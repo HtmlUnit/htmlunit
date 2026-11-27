@@ -8,6 +8,13 @@
 
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="Security, Bugfixes">
+            <action type="add" dev="rbri" issue="#782">
+                Web Authentication, first step: navigator.credentials (create(), get(), store() and
+                preventSilentAccess()), PublicKeyCredential (including isUserVerifyingPlatformAuthenticatorAvailable()
+                and isConditionalMediationAvailable()), AuthenticatorResponse, AuthenticatorAttestationResponse and
+                AuthenticatorAssertionResponse. There is no authenticator yet; public key requests are rejected with
+                a NotAllowedError like in a browser when the user cancels.
+            </action>
             <action type="update" dev="rbri">
                 DomElement: attach only the attributes that are really part of the element; no copy of the attribute list while creating DOM elements.
             </action>
