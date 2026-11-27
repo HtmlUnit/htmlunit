@@ -49,6 +49,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentLinkedDeque;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -107,6 +108,8 @@ import org.htmlunit.util.NameValuePair;
 import org.htmlunit.util.SerializableLock;
 import org.htmlunit.util.StringUtils;
 import org.htmlunit.util.UrlUtils;
+import org.htmlunit.webauthn.VirtualAuthenticator;
+import org.htmlunit.webauthn.VirtualAuthenticatorOptions;
 import org.htmlunit.websocket.JettyWebSocketAdapter.JettyWebSocketAdapterFactory;
 import org.htmlunit.websocket.WebSocketAdapter;
 import org.htmlunit.websocket.WebSocketAdapterFactory;
@@ -278,6 +281,8 @@ public class WebClient implements Serializable, AutoCloseable {
     private final StorageHolder storageHolder_ = new StorageHolder();
 
     private transient Set<BroadcastChannel> broadcastChannel_ = new HashSet<>();
+
+    private final List<VirtualAuthenticator> virtualAuthenticators_ = new CopyOnWriteArrayList<>();
 
     /**
      * Creates a web client instance using the browser version returned by
@@ -2354,6 +2359,38 @@ public class WebClient implements Serializable, AutoCloseable {
             throw new IllegalArgumentException("Null is not a valid IncorrectnessListener");
         }
         incorrectnessListener_ = listener;
+    }
+
+    /**
+     * Adds a virtual WebAuthn authenticator; {@code navigator.credentials.create()} and
+     * {@code navigator.credentials.get()} use the added authenticators (the first suitable one
+     * in the order they were added). This follows {@code HasVirtualAuthenticator} of Selenium WebDriver.
+     *
+     * @param options the options of the authenticator
+     * @return the new authenticator
+     */
+    public VirtualAuthenticator addVirtualAuthenticator(final VirtualAuthenticatorOptions options) {
+        final VirtualAuthenticator authenticator = new VirtualAuthenticator(options);
+        virtualAuthenticators_.add(authenticator);
+        return authenticator;
+    }
+
+    /**
+     * Removes a virtual WebAuthn authenticator (including all its credentials).
+     *
+     * @param authenticator the authenticator to remove
+     */
+    public void removeVirtualAuthenticator(final VirtualAuthenticator authenticator) {
+        virtualAuthenticators_.remove(authenticator);
+    }
+
+    /**
+     * Returns the virtual WebAuthn authenticators.
+     *
+     * @return an unmodifiable list of the authenticators in the order they were added
+     */
+    public List<VirtualAuthenticator> getVirtualAuthenticators() {
+        return Collections.unmodifiableList(virtualAuthenticators_);
     }
 
     /**

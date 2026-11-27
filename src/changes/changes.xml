@@ -9,6 +9,14 @@
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Bugfixes">
             <action type="add" dev="rbri" issue="#782">
+                Web Authentication: virtual authenticators (WebClient.addVirtualAuthenticator(),
+                following the virtual authenticator of Selenium WebDriver) for navigator.credentials.create()
+                and navigator.credentials.get(); ES256, EdDSA and RS256 credentials with attestation 'none',
+                resident (discoverable) credentials, user verification, excludeCredentials and allowCredentials.
+                PublicKeyCredential.toJSON(), parseCreationOptionsFromJSON() and parseRequestOptionsFromJSON()
+                are available.
+            </action>
+            <action type="add" dev="rbri" issue="#782">
                 Web Authentication, first step: navigator.credentials (create(), get(), store() and
                 preventSilentAccess()), PublicKeyCredential (including isUserVerifyingPlatformAuthenticatorAvailable()
                 and isConditionalMediationAvailable()), AuthenticatorResponse, AuthenticatorAttestationResponse and

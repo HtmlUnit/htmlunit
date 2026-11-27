@@ -111,6 +111,64 @@ public class PublicKeyCredential extends Credential {
     }
 
     /**
+     * Returns the JSON representation of this credential (all binary values base64url encoded).
+     * @return a new object
+     */
+    @JsxFunction
+    public Scriptable toJSON() {
+        final VarScope scope = getParentScope();
+
+        final Scriptable response = JavaScriptEngine.newObject(scope);
+        if (response_ != null) {
+            response_.fillJSON(response);
+        }
+
+        // the members in lexicographic order like the browsers
+        final Scriptable json = JavaScriptEngine.newObject(scope);
+        WebAuthnJson.put(json, "authenticatorAttachment", authenticatorAttachment_);
+        WebAuthnJson.put(json, "clientExtensionResults", JavaScriptEngine.newObject(scope));
+        WebAuthnJson.put(json, "id", getId());
+        WebAuthnJson.put(json, "rawId", WebAuthnJson.base64Url(rawId_));
+        WebAuthnJson.put(json, "response", response);
+        WebAuthnJson.put(json, "type", getType());
+        return json;
+    }
+
+    /**
+     * Converts the JSON representation of the options for {@code navigator.credentials.create()}
+     * (binary values base64url encoded) into the options.
+     * @param context the JavaScript context
+     * @param scope the scope
+     * @param thisObj the scriptable
+     * @param args the arguments passed into the method
+     * @param function the function
+     * @return the PublicKeyCredentialCreationOptions
+     */
+    @JsxStaticFunction
+    public static Scriptable parseCreationOptionsFromJSON(final Context context,
+            final VarScope scope, final Scriptable thisObj, final Object[] args, final Function function) {
+        return WebAuthnJson.parseCreationOptions(ScriptableObject.getTopLevelScope(scope), getWindow(thisObj),
+                args.length > 0 ? args[0] : JavaScriptEngine.UNDEFINED);
+    }
+
+    /**
+     * Converts the JSON representation of the options for {@code navigator.credentials.get()}
+     * (binary values base64url encoded) into the options.
+     * @param context the JavaScript context
+     * @param scope the scope
+     * @param thisObj the scriptable
+     * @param args the arguments passed into the method
+     * @param function the function
+     * @return the PublicKeyCredentialRequestOptions
+     */
+    @JsxStaticFunction
+    public static Scriptable parseRequestOptionsFromJSON(final Context context,
+            final VarScope scope, final Scriptable thisObj, final Object[] args, final Function function) {
+        return WebAuthnJson.parseRequestOptions(ScriptableObject.getTopLevelScope(scope), getWindow(thisObj),
+                args.length > 0 ? args[0] : JavaScriptEngine.UNDEFINED);
+    }
+
+    /**
      * Returns whether a user-verifying platform authenticator (e.g. Windows Hello or Touch ID)
      * is available; there is none in HtmlUnit.
      * @param context the JavaScript context

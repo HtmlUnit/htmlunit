@@ -29,8 +29,9 @@ import org.htmlunit.javascript.host.dom.DOMException;
 
 /**
  * JavaScript host object for {@code CredentialsContainer} ({@code navigator.credentials}).
- * So far no authenticator is available; public key requests are rejected
- * like a browser does when the user cancels the dialog.
+ * Public key requests (Web Authentication) use the virtual authenticators of the web client
+ * (see {@link org.htmlunit.WebClient#addVirtualAuthenticator(org.htmlunit.webauthn.VirtualAuthenticatorOptions)});
+ * without a suitable authenticator they are rejected like a browser does when the user cancels the dialog.
  *
  * @author Ahmed Ashour
  * @author Ronald Brill
@@ -48,7 +49,7 @@ public class CredentialsContainer extends HtmlUnitScriptable {
     private static final String PASSWORD = "password";
     private static final String FEDERATED = "federated";
 
-    /** The message of the browsers if the user canceled or no authenticator answered in time. */
+    /** The message of the browsers if the user canceled or no suitable authenticator answered in time. */
     static final String NOT_ALLOWED_MESSAGE = "The operation either timed out or was not allowed. "
             + "See: https://www.w3.org/TR/webauthn-2/#sctn-privacy-considerations-client.";
 
@@ -89,8 +90,7 @@ public class CredentialsContainer extends HtmlUnitScriptable {
         }
 
         if (publicKey) {
-            // no authenticator available; a browser waits for the user and rejects after the timeout
-            return rejectWithDOMException(NOT_ALLOWED_MESSAGE, DOMException.NOT_ALLOWED_ERR);
+            return publicKeyRequest(dictionary, "create", "PublicKeyCredentialCreationOptions");
         }
 
         if (LOG.isInfoEnabled()) {
@@ -136,8 +136,7 @@ public class CredentialsContainer extends HtmlUnitScriptable {
                         DOMException.NOT_SUPPORTED_ERR);
             }
 
-            // no authenticator available; a browser waits for the user and rejects after the timeout
-            return rejectWithDOMException(NOT_ALLOWED_MESSAGE, DOMException.NOT_ALLOWED_ERR);
+            return publicKeyRequest(dictionary, "get", "PublicKeyCredentialRequestOptions");
         }
 
         // no stored password or federated credentials
@@ -173,6 +172,36 @@ public class CredentialsContainer extends HtmlUnitScriptable {
     @JsxFunction
     public NativePromise preventSilentAccess() {
         return setupPromise(() -> JavaScriptEngine.UNDEFINED);
+    }
+
+    /**
+     * Processes a public key request using the virtual authenticators of the web client.
+     * @param dictionary the CredentialCreationOptions or CredentialRequestOptions
+     * @param method {@code create} or {@code get}
+     * @param optionsType the type of the publicKey member for error messages
+     * @return the promise
+     */
+    private NativePromise publicKeyRequest(final Scriptable dictionary, final String method,
+            final String optionsType) {
+        if (!(ScriptableObject.getProperty(dictionary, PUBLIC_KEY) instanceof Scriptable publicKey)) {
+            return rejectWithTypeError("Failed to execute '" + method + "' on 'CredentialsContainer': "
+                    + "Failed to read the 'publicKey' property from 'Credential"
+                    + ("create".equals(method) ? "Creation" : "Request") + "Options': "
+                    + "The provided value is not of type '" + optionsType + "'.");
+        }
+
+        try {
+            final PublicKeyCredential credential = "create".equals(method)
+                    ? WebAuthnClient.create(getWindow(), publicKey)
+                    : WebAuthnClient.get(getWindow(), publicKey);
+            return setupPromise(() -> credential);
+        }
+        catch (final WebAuthnClient.RequestException e) {
+            if (e.getCode() == WebAuthnClient.TYPE_ERROR) {
+                return rejectWithTypeError(e.getMessage());
+            }
+            return rejectWithDOMException(e.getMessage(), e.getCode());
+        }
     }
 
     /**

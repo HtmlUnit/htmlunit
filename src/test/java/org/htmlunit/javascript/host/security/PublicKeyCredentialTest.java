@@ -55,10 +55,6 @@ public class PublicKeyCredentialTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("done")
-    @HtmlUnitNYI(CHROME = {"toJSON", "done"},
-            EDGE = {"toJSON", "done"},
-            FF = {"toJSON", "done"},
-            FF_ESR = {"toJSON", "done"})
     public void prototypeMembers() throws Exception {
         final String js =
             "    var names = ['authenticatorAttachment', 'getClientExtensionResults', 'id', 'rawId', 'response',\n"
@@ -75,14 +71,10 @@ public class PublicKeyCredentialTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("done")
-    @HtmlUnitNYI(CHROME = {"getClientCapabilities", "parseCreationOptionsFromJSON",
-                "parseRequestOptionsFromJSON", "done"},
-            EDGE = {"getClientCapabilities", "parseCreationOptionsFromJSON",
-                "parseRequestOptionsFromJSON", "done"},
-            FF = {"getClientCapabilities", "parseCreationOptionsFromJSON",
-                "parseRequestOptionsFromJSON", "done"},
-            FF_ESR = {"getClientCapabilities", "parseCreationOptionsFromJSON",
-                "parseRequestOptionsFromJSON", "done"})
+    @HtmlUnitNYI(CHROME = {"getClientCapabilities", "done"},
+            EDGE = {"getClientCapabilities", "done"},
+            FF = {"getClientCapabilities", "done"},
+            FF_ESR = {"getClientCapabilities", "done"})
     public void staticMembers() throws Exception {
         final String js =
             "    var names = ['getClientCapabilities', 'isConditionalMediationAvailable',\n"

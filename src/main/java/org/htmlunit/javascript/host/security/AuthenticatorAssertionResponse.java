@@ -14,6 +14,7 @@
  */
 package org.htmlunit.javascript.host.security;
 
+import org.htmlunit.corejs.javascript.Scriptable;
 import org.htmlunit.corejs.javascript.typedarrays.NativeArrayBuffer;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
@@ -61,6 +62,20 @@ public class AuthenticatorAssertionResponse extends AuthenticatorResponse {
         authenticatorData_ = ArrayBuffers.copy(authenticatorData);
         signature_ = ArrayBuffers.copy(signature);
         userHandle_ = ArrayBuffers.copy(userHandle);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    void fillJSON(final Scriptable json) {
+        // the members in lexicographic order like the browsers
+        WebAuthnJson.put(json, "authenticatorData", WebAuthnJson.base64Url(authenticatorData_));
+        super.fillJSON(json);
+        WebAuthnJson.put(json, "signature", WebAuthnJson.base64Url(signature_));
+        if (userHandle_ != null) {
+            WebAuthnJson.put(json, "userHandle", WebAuthnJson.base64Url(userHandle_));
+        }
     }
 
     /**

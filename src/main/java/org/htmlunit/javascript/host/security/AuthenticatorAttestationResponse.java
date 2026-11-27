@@ -73,6 +73,22 @@ public class AuthenticatorAttestationResponse extends AuthenticatorResponse {
     }
 
     /**
+     * {@inheritDoc}
+     */
+    @Override
+    void fillJSON(final Scriptable json) {
+        // the members in lexicographic order like the browsers
+        WebAuthnJson.put(json, "attestationObject", WebAuthnJson.base64Url(attestationObject_));
+        WebAuthnJson.put(json, "authenticatorData", WebAuthnJson.base64Url(authenticatorData_));
+        super.fillJSON(json);
+        if (publicKey_ != null) {
+            WebAuthnJson.put(json, "publicKey", WebAuthnJson.base64Url(publicKey_));
+        }
+        WebAuthnJson.put(json, "publicKeyAlgorithm", Integer.valueOf((int) publicKeyAlgorithm_));
+        WebAuthnJson.put(json, "transports", getTransports());
+    }
+
+    /**
      * Returns the attestation object (CBOR encoded).
      * @return the attestation object as ArrayBuffer
      */
