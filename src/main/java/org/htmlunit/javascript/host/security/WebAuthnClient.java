@@ -224,7 +224,7 @@ final class WebAuthnClient {
 
     private <T extends ScriptableObject> T initHostObject(final T object,
             final Class<? extends org.htmlunit.javascript.HtmlUnitScriptable> type) {
-        object.setParentScope(window_);
+        object.setParentScope(window_.getParentScope());
         object.setPrototype(window_.getPrototype(type));
         return object;
     }
