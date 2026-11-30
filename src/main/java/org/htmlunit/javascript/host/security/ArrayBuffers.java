@@ -14,9 +14,12 @@
  */
 package org.htmlunit.javascript.host.security;
 
+import java.util.Arrays;
+
 import org.htmlunit.corejs.javascript.ScriptableObject;
 import org.htmlunit.corejs.javascript.VarScope;
 import org.htmlunit.corejs.javascript.typedarrays.NativeArrayBuffer;
+import org.htmlunit.corejs.javascript.typedarrays.NativeArrayBufferView;
 
 /**
  * Helper to create the ArrayBuffers of the Web Authentication objects.
@@ -37,6 +40,29 @@ final class ArrayBuffers {
     @SuppressWarnings("PMD.ReturnEmptyCollectionRatherThanNull") // null is a valid value (e.g. no user handle)
     static byte[] copy(final byte[] data) {
         return data == null ? null : data.clone();
+    }
+
+    /**
+     * Returns a copy of the bytes of a BufferSource (ArrayBuffer or ArrayBufferView).
+     * @param value the value
+     * @return the bytes or {@code null} if the value is not a BufferSource
+     */
+    @SuppressWarnings("PMD.ReturnEmptyCollectionRatherThanNull") // null signals the wrong type
+    static byte[] toBytes(final Object value) {
+        if (value instanceof NativeArrayBuffer buffer) {
+            if (buffer.isDetached()) {
+                return new byte[0];
+            }
+            return Arrays.copyOf(buffer.getBuffer(), buffer.getLength());
+        }
+        if (value instanceof NativeArrayBufferView view) {
+            if (view.getBuffer().isDetached()) {
+                return new byte[0];
+            }
+            return Arrays.copyOfRange(view.getBuffer().getBuffer(),
+                    view.getByteOffset(), view.getByteOffset() + view.getByteLength());
+        }
+        return null;
     }
 
     /**

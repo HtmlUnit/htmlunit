@@ -14,6 +14,7 @@
  */
 package org.htmlunit.javascript.host.security;
 
+import org.htmlunit.corejs.javascript.Scriptable;
 import org.htmlunit.corejs.javascript.typedarrays.NativeArrayBuffer;
 import org.htmlunit.javascript.HtmlUnitScriptable;
 import org.htmlunit.javascript.JavaScriptEngine;
@@ -49,6 +50,14 @@ public class AuthenticatorResponse extends HtmlUnitScriptable {
      */
     protected void setClientDataJSON(final byte[] clientDataJSON) {
         clientDataJSON_ = ArrayBuffers.copy(clientDataJSON);
+    }
+
+    /**
+     * Adds the members of the JSON representation (see {@code PublicKeyCredential.toJSON()}).
+     * @param json the object to fill
+     */
+    void fillJSON(final Scriptable json) {
+        WebAuthnJson.put(json, "clientDataJSON", WebAuthnJson.base64Url(clientDataJSON_));
     }
 
     /**
