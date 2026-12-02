@@ -566,6 +566,32 @@ public class ContentSecurityPolicyScriptTest extends WebDriverTestCase {
     }
 
     /**
+     * Javascript urls as src of an iframe are blocked by script-src 'self'.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("violation script-src-elem inline")
+    public void javascriptUrl_iframeSrc() throws Exception {
+        loadPageVerify("script-src 'self'", "",
+                "<iframe src=\"javascript:parent.log('iframe')\"></iframe>\n");
+    }
+
+    /**
+     * Javascript urls opened by window.open() are blocked by script-src 'self'.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("violation script-src-elem inline")
+    public void javascriptUrl_windowOpen() throws Exception {
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "test.js"),
+                "window.open(\"javascript:opener.log('open')\", 'w');\n",
+                MimeType.TEXT_JAVASCRIPT);
+        loadPageVerify("script-src 'self'", "", "<script src='test.js'></script>\n");
+    }
+
+    /**
      * Calls of eval(), new Function() and setTimeout(string) are blocked by script-src 'self'.
      *
      * @throws Exception if the test fails

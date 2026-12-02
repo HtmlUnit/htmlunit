@@ -87,6 +87,7 @@ import org.htmlunit.html.HtmlObject;
 import org.htmlunit.html.HtmlPage;
 import org.htmlunit.html.HtmlSelect;
 import org.htmlunit.html.HtmlTextArea;
+import org.htmlunit.html.csp.ContentSecurityPolicy;
 import org.htmlunit.javascript.AbstractJavaScriptEngine;
 import org.htmlunit.javascript.HtmlUnitContextFactory;
 import org.htmlunit.javascript.HtmlUnitScriptable;
@@ -502,6 +503,20 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
                 return null;
             }
             return getProxy(existingWindow);
+        }
+
+        // a javascript: url is checked against the script-src of the opener's Content-Security-Policy;
+        // if blocked the window is opened (or the existing window returned) but the script is not executed
+        if (newUrl != null && "javascript".equals(newUrl.getProtocol())
+                && openerPage instanceof HtmlPage openerHtmlPage
+                && !ContentSecurityPolicy.allowsJavaScriptUrl(openerHtmlPage, null, newUrl.toExternalForm())) {
+            if (!StringUtils.isEmptyOrNull(windowName)) {
+                final WebWindow existingWindow = webClient.findTargetWindow(webWindow_, windowName);
+                if (existingWindow != null) {
+                    return getProxy(existingWindow);
+                }
+            }
+            return getProxy(webClient.openWindow(UrlUtils.URL_ABOUT_BLANK, windowName, webWindow_));
         }
 
         final WebWindow newWebWindow = webClient.openWindow(newUrl, windowName, webWindow_);

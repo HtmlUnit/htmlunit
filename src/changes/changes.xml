@@ -8,6 +8,11 @@
 
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Bugfixes">
+            <action type="fix" dev="Vidya m">
+                Content-Security-Policy: a javascript: url used as src of a frame/iframe or opened with
+                window.open() is checked against script-src like the browsers do; so far the script was
+                executed even if the policy does not allow inline scripts.
+            </action>
             <action type="add" dev="rbri">
                 Canvas: Path2D implemented (constructor with a Path2D or a svg path string, addPath(), closePath(),
                 moveTo(), lineTo(), bezierCurveTo(), quadraticCurveTo(), arc(), arcTo(), ellipse(), rect() and
