@@ -144,6 +144,7 @@ public class CSSStyleSheet extends StyleSheet {
      */
     @JsxGetter
     public CSSRuleList getRules() {
+        checkOriginClean("read the 'rules' property from");
         return getCssRules();
     }
 
@@ -153,6 +154,7 @@ public class CSSStyleSheet extends StyleSheet {
      */
     @JsxGetter
     public CSSRuleList getCssRules() {
+        checkOriginClean("read the 'cssRules' property from");
         initCssRules();
         return cssRules_;
     }
@@ -166,6 +168,7 @@ public class CSSStyleSheet extends StyleSheet {
      */
     @JsxFunction
     public int insertRule(final String rule, final int position) {
+        checkOriginClean("execute 'insertRule' on");
         try {
             initCssRules();
             getCssStyleSheet().getWrappedSheet().insertRule(rule, fixIndex(position));
@@ -241,6 +244,7 @@ public class CSSStyleSheet extends StyleSheet {
      */
     @JsxFunction
     public void deleteRule(final int position) {
+        checkOriginClean("execute 'deleteRule' on");
         try {
             initCssRules();
             getCssStyleSheet().getWrappedSheet().deleteRule(fixIndex(position));
@@ -260,6 +264,7 @@ public class CSSStyleSheet extends StyleSheet {
      */
     @JsxFunction
     public int addRule(final String selector, final String rule) {
+        checkOriginClean("execute 'addRule' on");
         String completeRule = selector + " {" + rule + "}";
         try {
             initCssRules();
@@ -291,6 +296,7 @@ public class CSSStyleSheet extends StyleSheet {
      */
     @JsxFunction
     public void removeRule(final int position) {
+        checkOriginClean("execute 'removeRule' on");
         try {
             initCssRules();
             getCssStyleSheet().getWrappedSheet().deleteRule(fixIndex(position));
@@ -309,6 +315,21 @@ public class CSSStyleSheet extends StyleSheet {
     @Override
     public String getUri() {
         return getCssStyleSheet().getUri();
+    }
+
+    /**
+     * The rules of a stylesheet that was not loaded from a CORS-same-origin response are not
+     * accessible from script (the origin-clean flag of the CSSOM).
+     *
+     * @param action the action to report in the error message
+     * @see <a href="https://drafts.csswg.org/cssom/#dom-cssstylesheet-cssrules">CSSOM - cssRules</a>
+     */
+    private void checkOriginClean(final String action) {
+        if (!getCssStyleSheet().isOriginClean()) {
+            throw JavaScriptEngine.asJavaScriptException(getWindow(),
+                    "Failed to " + action + " 'CSSStyleSheet': Cannot access rules",
+                    org.htmlunit.javascript.host.dom.DOMException.SECURITY_ERR);
+        }
     }
 
     private void initCssRules() {

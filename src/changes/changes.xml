@@ -156,6 +156,13 @@
                 response is already available, and the script does not see the state changing.
             </action>
             <action type="fix" dev="Vidya m">
+                The rules of a stylesheet loaded from another origin are no longer readable from script
+                (origin-clean flag of the CSSOM): cssRules, rules, insertRule(), deleteRule(), addRule()
+                and removeRule() throw a SecurityError like in the browsers. So far a page could read the
+                content of every text/css response of another origin (sent with the cookies of the user)
+                through document.styleSheets.
+            </action>
+            <action type="fix" dev="Vidya m">
                 A carriage return, line feed or double quote in the field name or the file name of a
                 multipart/form-data part is now escaped (%0D, %0A, %22) like in the browsers; so far
                 such a character (e.g. from a script controlled FormData field or file name) broke out
