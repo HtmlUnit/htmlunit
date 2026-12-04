@@ -19,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.htmlunit.CodeStyleTest;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -293,6 +294,62 @@ public class TestCaseCorrectorTest {
         assertEquals("\"a b\"", TestCaseCorrector.compact("\"a b\""));
         assertEquals("\"a\\\" + \\\"b\"", TestCaseCorrector.compact("\"a\\\" + \\\"b\""));
         assertEquals("{\"\",\"\"}", TestCaseCorrector.compact("{\"\", \"\"}"));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void alertsToList() throws Exception {
+        assertEquals(List.of("\"a\""), CodeStyleTest.alertsToList(lines(
+                "    @Alerts(\"a\")",
+                "    public void test() throws Exception {"), 0));
+
+        assertEquals(List.of("DEFAULT = \"rgb(0, 0, 0)\"", "FF = {\"a)\", \"(b\"}"),
+                CodeStyleTest.alertsToList(lines(
+                "    @Alerts(DEFAULT = \"rgb(0, 0, 0)\",",
+                "            FF = {\"a)\", \"(b\"})",
+                "    public void test() throws Exception {"), 0));
+    }
+
+    /**
+     * The end of the annotation is the matching parenthesis, not the end of a line.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void alertsToListTrailingComment() throws Exception {
+        assertEquals(List.of("\"a\""), CodeStyleTest.alertsToList(lines(
+                "    @Alerts(\"a\") // comment",
+                "    @HtmlUnitNYI(CHROME = \"b\")",
+                "    public void test() throws Exception {"), 0));
+    }
+
+    /**
+     * A line ending with a parenthesis is not the end of the annotation.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void alertsToListParenthesesInExpression() throws Exception {
+        assertEquals(List.of("DEFAULT = (\"a\"\n                + \"b\")", "FF = \"c\""),
+                CodeStyleTest.alertsToList(lines(
+                "    @Alerts(DEFAULT = (\"a\"",
+                "                + \"b\"),",
+                "            FF = \"c\")",
+                "    public void test() throws Exception {"), 0));
+    }
+
+    /**
+     * Escaped quotes inside of strings.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void alertsToListEscapedQuotes() throws Exception {
+        // source:  @Alerts({"a\")",
+        //                    "b"})
+        assertEquals(List.of("{\"a\\\")\",\n             \"b\"}"), CodeStyleTest.alertsToList(lines(
+                "    @Alerts({\"a\\\")\",",
+                "             \"b\"})",
+                "    public void test() throws Exception {"), 0));
     }
 
     private static List<String> lines(final String... lines) {

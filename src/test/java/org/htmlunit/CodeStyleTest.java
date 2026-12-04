@@ -693,22 +693,49 @@ public class CodeStyleTest {
         if (!lines.get(alertsIndex).startsWith("    @Alerts(")) {
             throw new IllegalArgumentException("No @Alerts found in " + (alertsIndex + 1));
         }
+        // the annotation ends with the parenthesis matching the opening one; parentheses
+        // inside of strings (e.g. "rgb(0, 0, 0)") are ignored
         final StringBuilder alerts = new StringBuilder();
-        for (int i = alertsIndex;; i++) {
+        int depth = 1;
+        boolean insideString = false;
+        boolean closed = false;
+        for (int i = alertsIndex; !closed; i++) {
             final String line = lines.get(i);
-            if (!alerts.isEmpty()) {
-                alerts.append('\n');
-            }
-            if (line.startsWith("    @Alerts(")) {
-                alerts.append(line.substring("    @Alerts(".length()));
+            int start = 0;
+            if (i == alertsIndex) {
+                start = "    @Alerts(".length();
             }
             else {
-                alerts.append(line);
+                alerts.append('\n');
             }
-            if (line.endsWith(")")) {
-                alerts.deleteCharAt(alerts.length() - 1);
-                break;
+
+            int end = line.length();
+            for (int c = start; c < line.length(); c++) {
+                final char ch = line.charAt(c);
+                if (insideString) {
+                    if (ch == '\\') {
+                        c++;
+                    }
+                    else if (ch == '"') {
+                        insideString = false;
+                    }
+                }
+                else if (ch == '"') {
+                    insideString = true;
+                }
+                else if (ch == '(') {
+                    depth++;
+                }
+                else if (ch == ')') {
+                    depth--;
+                    if (depth == 0) {
+                        end = c;
+                        closed = true;
+                        break;
+                    }
+                }
             }
+            alerts.append(line, start, end);
         }
         final List<String> list = alertsToList(alerts.toString());
         if (!preserveCommas) {
