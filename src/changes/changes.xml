@@ -8,6 +8,9 @@
 
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Bugfixes">
+            <action type="add" dev="rbri">
+                StyleSheet.media implemented.
+            </action>
             <action type="fix" dev="rbri">
                 Content-Security-Policy: a javascript: url assigned to the location of another window
                 (e.g. the parent sets the location of a frame) is checked against the policy of the page

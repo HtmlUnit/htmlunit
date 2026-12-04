@@ -54,10 +54,10 @@ public class MediaList extends HtmlUnitScriptable {
 
     /**
      * Creates a new instance.
-     * @param parent the parent style
+     * @param parent the parent style sheet
      * @param cssMediaList the css media list that this host object exposes
      */
-    public MediaList(final CSSStyleSheet parent, final CssMediaList cssMediaList) {
+    public MediaList(final StyleSheet parent, final CssMediaList cssMediaList) {
         super();
         cssMediaList_ = cssMediaList;
         setParentScope(parent.getParentScope());

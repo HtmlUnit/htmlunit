@@ -10318,10 +10318,10 @@ public class ElementPropertiesTest extends WebDriverTestCase {
     @Test
     @Alerts("addRule(),cssRules,deleteRule(),disabled,href,insertRule(),media,ownerNode,"
                 + "ownerRule,parentStyleSheet,removeRule(),replace(),replaceSync(),rules,title,type")
-    @HtmlUnitNYI(CHROME = "addRule(),cssRules,deleteRule(),href,insertRule(),ownerNode,removeRule(),rules",
-            EDGE = "addRule(),cssRules,deleteRule(),href,insertRule(),ownerNode,removeRule(),rules",
-            FF = "addRule(),cssRules,deleteRule(),href,insertRule(),ownerNode,removeRule(),rules",
-            FF_ESR = "addRule(),cssRules,deleteRule(),href,insertRule(),ownerNode,removeRule(),rules")
+    @HtmlUnitNYI(CHROME = "addRule(),cssRules,deleteRule(),href,insertRule(),media,ownerNode,removeRule(),rules",
+            EDGE = "addRule(),cssRules,deleteRule(),href,insertRule(),media,ownerNode,removeRule(),rules",
+            FF = "addRule(),cssRules,deleteRule(),href,insertRule(),media,ownerNode,removeRule(),rules",
+            FF_ESR = "addRule(),cssRules,deleteRule(),href,insertRule(),media,ownerNode,removeRule(),rules")
     public void cssStyleSheet() throws Exception {
         testString("", "document.styleSheets[0]");
     }

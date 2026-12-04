@@ -2152,4 +2152,71 @@ public class CSSStyleSheetTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"0", "", "true"})
+    public void sheetMedia_styleWithoutMedia() throws Exception {
+        sheetMedia("<style>div { color: red }</style>\n");
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"2", "screen, print", "true"})
+    public void sheetMedia_style() throws Exception {
+        sheetMedia("<style media='screen, print'>div { color: red }</style>\n");
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"1", "print", "true"})
+    public void sheetMedia_link() throws Exception {
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "simple.css"), "div { color: red }", "text/css");
+        sheetMedia("<link rel='stylesheet' href='simple.css' media='print'>\n");
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"1", "print", "2", "screen, print"})
+    public void sheetMedia_attributeChanged() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<style id='s' media='print'>div { color: red }</style>\n"
+            + "</head><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var sheet = document.getElementById('s').sheet;\n"
+            + "  var media = sheet.media;\n"
+            + "  log(media.length);\n"
+            + "  log(media.mediaText);\n"
+            + "  document.getElementById('s').media = 'screen, print';\n"
+            + "  sheet = document.getElementById('s').sheet;\n"
+            + "  log(sheet.media.length);\n"
+            + "  log(sheet.media.mediaText);\n"
+            + "</script></body></html>";
+        loadPageVerifyTitle2(html);
+    }
+
+    private void sheetMedia(final String sheet) throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + sheet
+            + "</head><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var media = document.styleSheets[0].media;\n"
+            + "  log(media.length);\n"
+            + "  log(media.mediaText);\n"
+            + "  log(media === document.styleSheets[0].media);\n"
+            + "</script></body></html>";
+        loadPageVerifyTitle2(html);
+    }
 }

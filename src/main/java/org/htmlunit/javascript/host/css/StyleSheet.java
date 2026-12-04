@@ -19,6 +19,9 @@ import java.net.URL;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
+import org.htmlunit.css.CssMediaList;
+import org.htmlunit.css.CssStyleSheet;
+import org.htmlunit.cssparser.dom.MediaListImpl;
 import org.htmlunit.html.DomNode;
 import org.htmlunit.html.HtmlLink;
 import org.htmlunit.html.HtmlPage;
@@ -28,6 +31,7 @@ import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxGetter;
 import org.htmlunit.javascript.host.html.HTMLElement;
+import org.htmlunit.util.StringUtils;
 
 /**
  * A JavaScript object for {@code StyleSheet}.
@@ -44,6 +48,10 @@ public class StyleSheet extends HtmlUnitScriptable {
 
     /** The HTML element which owns this stylesheet. */
     private final HTMLElement ownerNode_;
+
+    /** The media list; recreated if the media attribute of the owner node changes. */
+    private MediaList media_;
+    private String mediaSource_;
 
     /**
      * Default constructor.
@@ -77,6 +85,42 @@ public class StyleSheet extends HtmlUnitScriptable {
     @JsxGetter
     public HTMLElement getOwnerNode() {
         return ownerNode_;
+    }
+
+    /**
+     * Returns the media list of this stylesheet, based on the media attribute of
+     * the owning style or link element.
+     * @return the media list
+     */
+    @JsxGetter
+    public MediaList getMedia() {
+        DomNode node = null;
+        String media = null;
+        if (ownerNode_ != null) {
+            node = ownerNode_.getDomNodeOrDie();
+            if (node instanceof HtmlStyle style) {
+                media = style.getMediaAttribute();
+            }
+            else if (node instanceof HtmlLink link) {
+                media = link.getMediaAttribute();
+            }
+        }
+        if (media == null) {
+            media = "";
+        }
+
+        if (media_ == null || !media.equals(mediaSource_)) {
+            final MediaListImpl mediaList;
+            if (node == null || StringUtils.isBlank(media)) {
+                mediaList = new MediaListImpl(null);
+            }
+            else {
+                mediaList = CssStyleSheet.parseMedia(media, node.getPage().getWebClient());
+            }
+            mediaSource_ = media;
+            media_ = new MediaList(this, new CssMediaList(mediaList));
+        }
+        return media_;
     }
 
     /**
