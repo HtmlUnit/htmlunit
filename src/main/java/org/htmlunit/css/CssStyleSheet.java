@@ -24,6 +24,7 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 import java.io.Serializable;
 import java.io.StringReader;
+import java.net.MalformedURLException;
 import java.net.URL;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
@@ -35,6 +36,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.regex.Pattern;
 
 import org.apache.commons.io.IOUtils;
@@ -104,6 +106,7 @@ import org.htmlunit.html.HtmlTextArea;
 import org.htmlunit.html.ValidatableHtmlElement;
 import org.htmlunit.html.csp.ContentSecurityPolicy;
 import org.htmlunit.javascript.host.css.MediaList;
+import org.htmlunit.javascript.host.fetch.CorsLoader;
 import org.htmlunit.util.MimeType;
 import org.htmlunit.util.StringUtils;
 import org.htmlunit.util.UrlUtils;
@@ -163,6 +166,9 @@ public class CssStyleSheet implements Serializable {
 
     /** True if this (imported) style sheet was not loaded because of the Content-Security-Policy. */
     private boolean blockedByContentSecurityPolicy_;
+
+    /** False if the response this style sheet was built from was not CORS-same-origin. */
+    private boolean originClean_ = true;
 
     /** cache parsed media strings. */
     private static final Map<String, MediaListImpl> MEDIA = Collections.synchronizedMap(new HashMap<>(100));
@@ -271,6 +277,19 @@ public class CssStyleSheet implements Serializable {
     }
 
     /**
+     * Returns whether the rules of this stylesheet may be read by script (the origin-clean flag
+     * of the CSSOM). The flag is set for stylesheets of the page itself ({@code <style>} elements,
+     * constructed stylesheets) and for stylesheets loaded from a response that is CORS-same-origin.
+     *
+     * @return {@code true} if the rules of this stylesheet may be read by script
+     * @see <a href="https://drafts.csswg.org/cssom/#concept-css-style-sheet-origin-clean-flag">
+     *     CSSOM - origin-clean flag</a>
+     */
+    public boolean isOriginClean() {
+        return originClean_;
+    }
+
+    /**
      * Returns {@code true} if this stylesheet is enabled.
      * @return {@code true} if this stylesheet is enabled
      */
@@ -301,6 +320,21 @@ public class CssStyleSheet implements Serializable {
             final WebRequest request;
             final WebResponse response;
             final WebClient client = page.getWebClient();
+
+            // Origin-clean flag: the response is no longer CORS-same-origin as soon as one url of the
+            // redirect chain has another origin than the page - also if the chain returns to the origin
+            // of the page (same -> other -> same). The request url and the final url are known
+            // afterwards, the redirect targets in between are only visible here; therefore this filter
+            // records them. It never blocks a redirect.
+            final URL originUrl = page.getOriginUrl();
+            final boolean[] crossOriginRedirect = {false};
+            final Predicate<URL> trackingFilter = redirectUrl -> {
+                if (!isSameOriginStyleSheetUrl(originUrl, redirectUrl)) {
+                    crossOriginRedirect[0] = true;
+                }
+                return true;
+            };
+
             if (link == null) {
                 // Use href.
                 final BrowserVersion browser = client.getBrowserVersion();
@@ -318,11 +352,15 @@ public class CssStyleSheet implements Serializable {
                 request.setDefaultResponseContentCharset(UTF_8);
 
                 if (page.getContentSecurityPolicy() != null) {
-                    // like the browsers, redirects are checked (and upgraded) also
+                    // like the browsers, redirects are checked (and upgraded) also;
+                    // the request has only one filter, both checks are combined
                     final URL importUrl = request.getUrl();
                     ContentSecurityPolicy.upgradeInsecureRedirects(page, request);
-                    request.setRedirectFilter(
-                        redirectUrl -> ContentSecurityPolicy.allowsExternalStyle(page, null, redirectUrl, importUrl));
+                    request.setRedirectFilter(trackingFilter.and(
+                        redirectUrl -> ContentSecurityPolicy.allowsExternalStyle(page, null, redirectUrl, importUrl)));
+                }
+                else {
+                    request.setRedirectFilter(trackingFilter);
                 }
 
                 // our cache is a bit strange;
@@ -354,6 +392,7 @@ public class CssStyleSheet implements Serializable {
                     // https://www.w3.org/TR/css-syntax-3/#input-byte-stream
                     request.setDefaultResponseContentCharset(UTF_8);
                 }
+                request.setRedirectFilter(trackingFilter);
 
                 // our cache is a bit strange;
                 // loadWebResponse check the cache for the web response
@@ -364,13 +403,18 @@ public class CssStyleSheet implements Serializable {
                 }
             }
 
+            final boolean originClean = isCorsSameOrigin(link, response, originUrl, request.getUrl(),
+                                                        crossOriginRedirect[0]);
+
             // now we can look into the cache with the fixed request for
             // a cached style sheet
             final Cache cache = client.getCache();
             final Object fromCache = cache.getCachedObject(request);
             if (fromCache instanceof CSSStyleSheetImpl impl) {
                 uri = request.getUrl().toExternalForm();
-                return new CssStyleSheet(element, impl, uri);
+                final CssStyleSheet cached = new CssStyleSheet(element, impl, uri);
+                cached.originClean_ = originClean;
+                return cached;
             }
 
             uri = response.getWebRequest().getUrl().toExternalForm();
@@ -399,6 +443,7 @@ public class CssStyleSheet implements Serializable {
             else {
                 sheet = new CssStyleSheet(element, "", uri);
             }
+            sheet.originClean_ = originClean;
 
             // cache the style sheet
             if (!cache.cacheIfPossible(request, response, sheet.getWrappedSheet())) {
@@ -421,6 +466,63 @@ public class CssStyleSheet implements Serializable {
             }
             return new CssStyleSheet(element, "", uri);
         }
+    }
+
+    /**
+     * Determines whether the response a stylesheet was built from is CORS-same-origin; the rules of a
+     * stylesheet that is not CORS-same-origin are not readable from script (see {@link #isOriginClean()}).
+     * The response is CORS-same-origin if the request url, all redirect targets and the final url have
+     * the origin of the page. With a crossorigin attribute a cross-origin response has to pass the
+     * CORS check instead.
+     *
+     * @param link the link of the stylesheet ({@code null} for an {@code @import})
+     * @param response the response
+     * @param originUrl the url of the origin of the page
+     * @param requestUrl the url of the stylesheet request
+     * @param crossOriginRedirect whether one of the redirect targets has another origin than the page
+     * @return {@code true} if the response is CORS-same-origin
+     */
+    private static boolean isCorsSameOrigin(final HtmlLink link, final WebResponse response, final URL originUrl,
+            final URL requestUrl, final boolean crossOriginRedirect) {
+        if (!crossOriginRedirect
+                && isSameOriginStyleSheetUrl(originUrl, requestUrl)
+                && isSameOriginStyleSheetUrl(originUrl, response.getWebRequest().getUrl())) {
+            return true;
+        }
+
+        if (link == null || !link.hasAttribute("crossorigin")) {
+            // no-cors mode: the response is opaque
+            return false;
+        }
+
+        // cors mode: a response passing the CORS check is CORS-same-origin
+        return CorsLoader.getCorsFailure(response, CorsLoader.serializeOrigin(originUrl),
+                "use-credentials".equalsIgnoreCase(link.getAttributeDirect("crossorigin"))) == null;
+    }
+
+    /**
+     * Returns whether the url of a stylesheet (or of a redirect target) has the same origin as the page.
+     * Data urls are always same-origin (the fetch of a data url is a basic response),
+     * blob urls have the origin of the url they were created for.
+     *
+     * @param originUrl the url of the origin of the page
+     * @param url the url to check
+     * @return {@code true} if the url has the same origin as the page
+     */
+    private static boolean isSameOriginStyleSheetUrl(final URL originUrl, final URL url) {
+        final String protocol = url.getProtocol();
+        if ("data".equalsIgnoreCase(protocol)) {
+            return true;
+        }
+        if ("blob".equalsIgnoreCase(protocol)) {
+            try {
+                return UrlUtils.isSameOrigin(originUrl, new URL(url.toExternalForm().substring(5)));
+            }
+            catch (final MalformedURLException e) {
+                return false;
+            }
+        }
+        return UrlUtils.isSameOrigin(originUrl, url);
     }
 
     /**

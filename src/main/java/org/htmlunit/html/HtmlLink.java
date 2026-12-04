@@ -20,6 +20,7 @@ import java.io.IOException;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.Map;
+import java.util.function.Predicate;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -223,10 +224,14 @@ public class HtmlLink extends HtmlElement {
                     return null;
                 }
 
-                // like the browsers, redirects are checked (and upgraded) also
+                // like the browsers, redirects are checked (and upgraded) also;
+                // the request has only one filter, the checks are combined
                 ContentSecurityPolicy.upgradeInsecureRedirects(htmlPage, request);
-                request.setRedirectFilter(redirectUrl
-                        -> ContentSecurityPolicy.allowsExternalStyle(htmlPage, this, redirectUrl, styleUrl));
+                final Predicate<URL> policyFilter = redirectUrl
+                        -> ContentSecurityPolicy.allowsExternalStyle(htmlPage, this, redirectUrl, styleUrl);
+                final Predicate<URL> redirectFilter = request.getRedirectFilter();
+                request.setRedirectFilter(
+                        redirectFilter == null ? policyFilter : redirectFilter.and(policyFilter));
             }
 
             try {
