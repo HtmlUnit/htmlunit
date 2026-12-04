@@ -9,6 +9,14 @@
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Bugfixes">
             <action type="add" dev="rbri">
+                CanvasRenderingContext2D: setLineDash(), getLineDash(), lineDashOffset, strokeText()
+                and createPattern() (image or canvas source, all repetitions) implemented.
+            </action>
+            <action type="fix" dev="rbri">
+                CanvasRenderingContext2D: the line width (and the line dash) of stroke(), strokeRect()
+                and strokeText() is scaled with the current transformation.
+            </action>
+            <action type="add" dev="rbri">
                 StyleSheet.media implemented.
             </action>
             <action type="fix" dev="rbri">

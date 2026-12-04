@@ -15,6 +15,7 @@
 package org.htmlunit.javascript.host.canvas;
 
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.Locale;
 
 import org.apache.commons.lang3.StringUtils;
@@ -23,6 +24,7 @@ import org.apache.commons.logging.LogFactory;
 import org.htmlunit.corejs.javascript.Context;
 import org.htmlunit.corejs.javascript.Function;
 import org.htmlunit.corejs.javascript.Scriptable;
+import org.htmlunit.corejs.javascript.ScriptableObject;
 import org.htmlunit.corejs.javascript.VarScope;
 import org.htmlunit.html.HtmlImage;
 import org.htmlunit.javascript.HtmlUnitScriptable;
@@ -40,6 +42,7 @@ import org.htmlunit.platform.canvas.rendering.RecordedPath;
 import org.htmlunit.platform.canvas.rendering.RenderingBackend;
 import org.htmlunit.platform.canvas.rendering.RenderingBackend.LineCap;
 import org.htmlunit.platform.canvas.rendering.RenderingBackend.LineJoin;
+import org.htmlunit.platform.canvas.rendering.RenderingBackend.PatternRepetition;
 import org.htmlunit.platform.canvas.rendering.RenderingBackend.TextAlign;
 import org.htmlunit.platform.canvas.rendering.RenderingBackend.TextBaseline;
 import org.htmlunit.platform.canvas.rendering.RenderingBackend.WindingRule;
@@ -61,6 +64,8 @@ public class CanvasRenderingContext2D extends HtmlUnitScriptable {
 
     private static final Log LOG = LogFactory.getLog(CanvasRenderingContext2D.class);
     private static final String TYPE = "CanvasRenderingContext2D";
+    private static final String CREATE_PATTERN_FAILED =
+            "Failed to execute 'createPattern' on 'CanvasRenderingContext2D': ";
 
     private HTMLCanvasElement canvas_;
     private RenderingBackend renderingBackend_;
@@ -140,11 +145,16 @@ public class CanvasRenderingContext2D extends HtmlUnitScriptable {
 
     /**
      * Sets the {@code fillStyle} property.
-     * @param fillStyle the {@code fillStyle} property value
+     * @param fillStyle the {@code fillStyle} property value (a color or a {@link CanvasPattern})
      */
     @JsxSetter
-    public void setFillStyle(final String fillStyle) {
-        getRenderingBackend().setFillStyle(fillStyle);
+    public void setFillStyle(final Object fillStyle) {
+        if (fillStyle instanceof CanvasPattern pattern) {
+            taintIfNeeded(pattern);
+            getRenderingBackend().setFillPattern(pattern.getPattern());
+            return;
+        }
+        getRenderingBackend().setFillStyle(JavaScriptEngine.toString(fillStyle));
     }
 
     /**
@@ -159,11 +169,27 @@ public class CanvasRenderingContext2D extends HtmlUnitScriptable {
 
     /**
      * Sets the {@code strokeStyle} property.
-     * @param strokeStyle the {@code strokeStyle} property value
+     * @param strokeStyle the {@code strokeStyle} property value (a color or a {@link CanvasPattern})
      */
     @JsxSetter
-    public void setStrokeStyle(final String strokeStyle) {
-        getRenderingBackend().setStrokeStyle(strokeStyle);
+    public void setStrokeStyle(final Object strokeStyle) {
+        if (strokeStyle instanceof CanvasPattern pattern) {
+            taintIfNeeded(pattern);
+            getRenderingBackend().setStrokePattern(pattern.getPattern());
+            return;
+        }
+        getRenderingBackend().setStrokeStyle(JavaScriptEngine.toString(strokeStyle));
+    }
+
+    /**
+     * A pattern made of cross-origin data taints the canvas. The browsers taint the canvas
+     * when something is drawn with the pattern; we do this already when the pattern is assigned.
+     * @param pattern the pattern
+     */
+    private void taintIfNeeded(final CanvasPattern pattern) {
+        if (!pattern.isOriginClean()) {
+            canvas_.setOriginCleanFalse();
+        }
     }
 
     /**
@@ -349,11 +375,116 @@ public class CanvasRenderingContext2D extends HtmlUnitScriptable {
     }
 
     /**
-     * Creates a pattern.
+     * Creates a pattern using the given image (an image or a canvas) and repetition.
+     * @param image the image to repeat
+     * @param repetition how to repeat the image ("repeat", "repeat-x", "repeat-y", "no-repeat")
+     * @return the new pattern or {@code null} if the image is not (yet) available
      */
     @JsxFunction
-    public void createPattern() {
-        LOG.info("CanvasRenderingContext2D.createPattern() not yet implemented");
+    public CanvasPattern createPattern(final Object image, final Object repetition) {
+        final RenderingBackend.Pattern pattern;
+        final boolean originClean;
+
+        if (image instanceof HTMLImageElement imageElem) {
+            final HtmlImage htmlImage = (HtmlImage) imageElem.getDomNodeOrDie();
+            if (isBroken(htmlImage)) {
+                throw JavaScriptEngine.asJavaScriptException(this,
+                        CREATE_PATTERN_FAILED
+                                + "The HTMLImageElement provided is in the 'broken' state.",
+                        DOMException.INVALID_STATE_ERR);
+            }
+
+            final PatternRepetition patternRepetition = toPatternRepetition(repetition);
+            try {
+                final org.htmlunit.platform.image.ImageData imageData = htmlImage.getImageData();
+                if (imageData == null) {
+                    return null;
+                }
+                pattern = getRenderingBackend().createPattern(imageData, patternRepetition);
+            }
+            catch (final IOException e) {
+                if (LOG.isInfoEnabled()) {
+                    LOG.info("There is no ImageReader available for your image with src '" + imageElem.getSrc()
+                            + "'. Please have a look at https://www.htmlunit.org/images-howto.html "
+                            + "for a possible solution.");
+                }
+                return null;
+            }
+            originClean = !htmlImage.isCorsCrossOrigin();
+        }
+        else if (image instanceof HTMLCanvasElement canvasElem) {
+            final int width = canvasElem.getWidth();
+            final int height = canvasElem.getHeight();
+            if (width == 0 || height == 0) {
+                throw JavaScriptEngine.asJavaScriptException(this,
+                        CREATE_PATTERN_FAILED
+                                + "The image argument is a canvas element with a width or height of 0.",
+                        DOMException.INVALID_STATE_ERR);
+            }
+
+            final PatternRepetition patternRepetition = toPatternRepetition(repetition);
+            final CanvasRenderingContext2D context = canvasElem.getRenderingContext2D();
+            final byte[] rgba;
+            if (context == null) {
+                // nothing drawn so far, the canvas is transparent
+                rgba = new byte[width * height * 4];
+            }
+            else {
+                rgba = context.getRenderingBackend().getBytes(width, height, 0, 0);
+            }
+            pattern = getRenderingBackend().createPattern(rgba, width, height, patternRepetition);
+            originClean = canvasElem.isOriginClean();
+        }
+        else {
+            throw JavaScriptEngine.typeError(CREATE_PATTERN_FAILED
+                    + "The provided value is not of type '(HTMLCanvasElement or HTMLImageElement)'.");
+        }
+
+        if (pattern == null) {
+            return null;
+        }
+
+        final CanvasPattern canvasPattern = new CanvasPattern(pattern, originClean);
+        canvasPattern.setParentScope(getParentScope());
+        canvasPattern.setPrototype(getPrototype(canvasPattern.getClass()));
+        return canvasPattern;
+    }
+
+    /**
+     * Returns whether the image is broken; problems reading the image are reported
+     * later when the image data is read.
+     * @param htmlImage the image
+     * @return true if the image is broken
+     */
+    private static boolean isBroken(final HtmlImage htmlImage) {
+        try {
+            return htmlImage.isBroken();
+        }
+        catch (final IOException e) {
+            return false;
+        }
+    }
+
+    private PatternRepetition toPatternRepetition(final Object repetition) {
+        final String value;
+        if (repetition == null) {
+            value = "";
+        }
+        else {
+            value = JavaScriptEngine.toString(repetition);
+        }
+
+        return switch (value) {
+            case "", "repeat" -> PatternRepetition.REPEAT;
+            case "repeat-x" -> PatternRepetition.REPEAT_X;
+            case "repeat-y" -> PatternRepetition.REPEAT_Y;
+            case "no-repeat" -> PatternRepetition.NO_REPEAT;
+            default -> throw JavaScriptEngine.asJavaScriptException(this,
+                    CREATE_PATTERN_FAILED
+                            + "The provided type ('" + value + "') is not one of 'repeat', "
+                            + "'no-repeat', 'repeat-x', or 'repeat-y'.",
+                    DOMException.SYNTAX_ERR);
+        };
     }
 
     /**
@@ -614,11 +745,35 @@ public class CanvasRenderingContext2D extends HtmlUnitScriptable {
     }
 
     /**
-     * Dummy placeholder.
+     * Returns the current line dash pattern.
+     * @return a new array with the dash and gap lengths
      */
     @JsxFunction(functionName = "getLineDash")
-    public void lineDash() {
-        LOG.info("CanvasRenderingContext2D.getLineDash() not yet implemented");
+    public Scriptable lineDash() {
+        final double[] segments = getRenderingBackend().getLineDash();
+        final Object[] values = Arrays.stream(segments).boxed().toArray();
+        return JavaScriptEngine.newArray(getParentScope(), values);
+    }
+
+    /**
+     * Returns the {@code lineDashOffset} property.
+     * @return the {@code lineDashOffset} property
+     */
+    @JsxGetter
+    public double getLineDashOffset() {
+        return getRenderingBackend().getLineDashOffset();
+    }
+
+    /**
+     * Sets the {@code lineDashOffset} property; non-finite values are ignored.
+     * @param lineDashOffset the {@code lineDashOffset} property value
+     */
+    @JsxSetter
+    public void setLineDashOffset(final Object lineDashOffset) {
+        final double offset = JavaScriptEngine.toNumber(lineDashOffset);
+        if (Double.isFinite(offset)) {
+            getRenderingBackend().setLineDashOffset(offset);
+        }
     }
 
     /**
@@ -853,11 +1008,32 @@ public class CanvasRenderingContext2D extends HtmlUnitScriptable {
     }
 
     /**
-     * Dummy placeholder.
+     * Sets the line dash pattern. The call is ignored if one of the values is negative
+     * or not finite; an odd number of values is repeated to get an even number.
+     * @param segments the dash and gap lengths; an empty array means solid lines
      */
     @JsxFunction
-    public void setLineDash() {
-        LOG.info("CanvasRenderingContext2D.setLineDash() not yet implemented");
+    public void setLineDash(final Object segments) {
+        if (!(segments instanceof Scriptable array) || !ScriptableObject.hasProperty(array, "length")) {
+            throw JavaScriptEngine.typeError("Failed to execute 'setLineDash' on 'CanvasRenderingContext2D': "
+                    + "The provided value cannot be converted to a sequence.");
+        }
+
+        final double arrayLength = JavaScriptEngine.toNumber(ScriptableObject.getProperty(array, "length"));
+        final int length = (int) Math.max(0, Math.min(arrayLength, Integer.MAX_VALUE / 2));
+        final double[] values = new double[length % 2 == 0 ? length : length * 2];
+        for (int i = 0; i < length; i++) {
+            final Object element = ScriptableObject.getProperty(array, i);
+            final double value = element == Scriptable.NOT_FOUND ? Double.NaN : JavaScriptEngine.toNumber(element);
+            if (!Double.isFinite(value) || value < 0) {
+                return;
+            }
+            values[i] = value;
+            if (length % 2 != 0) {
+                values[i + length] = value;
+            }
+        }
+        getRenderingBackend().setLineDash(values);
     }
 
     /**
@@ -908,11 +1084,17 @@ public class CanvasRenderingContext2D extends HtmlUnitScriptable {
     }
 
     /**
-     * Dummy placeholder.
+     * Strokes the outlines of the characters of the given text at the given (x, y) position.
+     * @param text the text
+     * @param x the x
+     * @param y the y
      */
     @JsxFunction
-    public void strokeText() {
-        LOG.info("CanvasRenderingContext2D.strokeText() not yet implemented");
+    public void strokeText(final String text, final double x, final double y) {
+        if (!Path2D.areFinite(x, y)) {
+            return;
+        }
+        getRenderingBackend().strokeText(text, x, y);
     }
 
     /**

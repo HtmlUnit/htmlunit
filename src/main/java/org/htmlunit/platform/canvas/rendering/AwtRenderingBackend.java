@@ -21,14 +21,18 @@ import java.awt.Composite;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
+import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.Shape;
+import java.awt.TexturePaint;
+import java.awt.font.GlyphVector;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Arc2D;
 import java.awt.geom.NoninvertibleTransformException;
 import java.awt.geom.Path2D;
 import java.awt.geom.PathIterator;
 import java.awt.geom.Point2D;
+import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -36,6 +40,7 @@ import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Base64;
 import java.util.Deque;
 import java.util.HashMap;
@@ -77,6 +82,11 @@ public class AwtRenderingBackend implements RenderingBackend {
     private float lineWidth_;
     private Color fillColor_;
     private Color strokeColor_;
+    private AwtPattern fillPattern_;
+    private AwtPattern strokePattern_;
+
+    private double[] lineDash_;
+    private double lineDashOffset_;
 
     private LineCap lineCap_;
     private LineJoin lineJoin_;
@@ -289,6 +299,9 @@ public class AwtRenderingBackend implements RenderingBackend {
         lineJoin_ = LineJoin.MITER;
         miterLimit_ = 10.0f;
 
+        lineDash_ = new double[0];
+        lineDashOffset_ = 0;
+
         textAlign_ = TextAlign.START;
         textBaseline_ = TextBaseline.ALPHABETIC;
 
@@ -365,8 +378,11 @@ public class AwtRenderingBackend implements RenderingBackend {
         // in the other direction draws the whole ellipse (like the browsers do)
         if ((!anticlockwise && extendAngle >= 360) || (anticlockwise && extendAngle <= -360)
                 || (Math.abs(extendAngle) >= 360 && Math.abs(Math.IEEEremainder(extendAngle, 360)) < 1e-9)) {
+            // start at the start angle and run in the drawing direction (this matters for
+            // dashes and for the line connecting the current point with the start of the arc);
+            // Arc2D angles are counterclockwise on the screen, the canvas angles clockwise
             arc = new Arc2D.Double(x - radiusX, y - radiusY, radiusX * 2, radiusY * 2,
-                    0, 360, Arc2D.OPEN);
+                    reverseAngle(startAngleDegree), anticlockwise ? 360 : -360, Arc2D.OPEN);
         }
         else {
             startAngleDegree = reverseAngle(startAngleDegree);
@@ -577,8 +593,7 @@ public class AwtRenderingBackend implements RenderingBackend {
             shape.append(path2d, false);
         }
 
-        graphics2D_.setColor(fillColor_);
-        graphics2D_.fill(shape);
+        fillDeviceShape(shape);
     }
 
     /**
@@ -723,8 +738,7 @@ public class AwtRenderingBackend implements RenderingBackend {
             catch (final NoninvertibleTransformException e) {
                 return false;
             }
-            final BasicStroke stroke = new BasicStroke(getLineWidth(),
-                    toAwtLineCap(lineCap_), toAwtLineJoin(lineJoin_), miterLimit_);
+            final BasicStroke stroke = createStroke();
 
             for (final Path2D path2d : subPaths_) {
                 if (hasSegments(path2d)) {
@@ -775,8 +789,7 @@ public class AwtRenderingBackend implements RenderingBackend {
             LOG.debug("[" + id_ + "] fillRect(" + x + ", "  + y + ", "  + w + ", "  + h + ")");
         }
 
-        graphics2D_.setColor(fillColor_);
-        graphics2D_.fill(rectPath(x, y, w, h));
+        fillDeviceShape(rectPath(x, y, w, h));
     }
 
     /**
@@ -786,6 +799,12 @@ public class AwtRenderingBackend implements RenderingBackend {
     public void fillText(final String text, final double x, final double y) {
         if (LOG.isDebugEnabled()) {
             LOG.debug("[" + id_ + "] fillText('" + text + "', "  + x + ", "  + y + ")");
+        }
+
+        if (fillPattern_ != null) {
+            // drawString() can't restrict the pattern to the repetition area; use the outline of the text
+            fillUserShape(textOutline(text, x, y), fillColor_, fillPattern_);
+            return;
         }
 
         final AffineTransform savedTransform = graphics2D_.getTransform();
@@ -988,6 +1007,7 @@ public class AwtRenderingBackend implements RenderingBackend {
      * {@inheritDoc}
      */
     @Override
+    @SuppressWarnings("PMD.NullAssignment") // a color replaces the pattern
     public void setFillStyle(final String fillStyle) {
         if (LOG.isDebugEnabled()) {
             LOG.debug("[" + id_ + "] setFillStyle(" + fillStyle + ")");
@@ -996,6 +1016,7 @@ public class AwtRenderingBackend implements RenderingBackend {
         final Color color = extractColor(fillStyle);
         if (color != null) {
             fillColor_ = color;
+            fillPattern_ = null;
         }
     }
 
@@ -1003,6 +1024,7 @@ public class AwtRenderingBackend implements RenderingBackend {
      * {@inheritDoc}
      */
     @Override
+    @SuppressWarnings("PMD.NullAssignment") // a color replaces the pattern
     public void setStrokeStyle(final String strokeStyle) {
         if (LOG.isDebugEnabled()) {
             LOG.debug("[" + id_ + "] setStrokeStyle(" + strokeStyle + ")");
@@ -1011,6 +1033,7 @@ public class AwtRenderingBackend implements RenderingBackend {
         final Color color = extractColor(strokeStyle);
         if (color != null) {
             strokeColor_ = color;
+            strokePattern_ = null;
         }
     }
 
@@ -1119,15 +1142,13 @@ public class AwtRenderingBackend implements RenderingBackend {
             LOG.debug("[" + id_ + "] stroke()");
         }
 
-        graphics2D_.setStroke(new BasicStroke(getLineWidth(),
-                toAwtLineCap(lineCap_), toAwtLineJoin(lineJoin_), miterLimit_));
-        graphics2D_.setColor(strokeColor_);
-
+        final Path2D shape = new Path2D.Double();
         for (final Path2D path2d : subPaths_) {
             if (hasSegments(path2d)) {
-                graphics2D_.draw(path2d);
+                shape.append(path2d, false);
             }
         }
+        strokeDeviceShape(shape);
     }
 
     /**
@@ -1139,10 +1160,7 @@ public class AwtRenderingBackend implements RenderingBackend {
             LOG.debug("[" + id_ + "] strokeRect(" + x + ", "  + y + ", "  + w + ", "  + h + ")");
         }
 
-        graphics2D_.setStroke(new BasicStroke(getLineWidth(),
-                toAwtLineCap(lineCap_), toAwtLineJoin(lineJoin_), miterLimit_));
-        graphics2D_.setColor(strokeColor_);
-        graphics2D_.draw(rectPath(x, y, w, h));
+        strokeDeviceShape(rectPath(x, y, w, h));
     }
 
     /**
@@ -1327,6 +1345,301 @@ public class AwtRenderingBackend implements RenderingBackend {
         textBaseline_ = textBaseline;
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void strokeText(final String text, final double x, final double y) {
+        if (LOG.isDebugEnabled()) {
+            LOG.debug("[" + id_ + "] strokeText('" + text + "', "  + x + ", "  + y + ")");
+        }
+
+        strokeUserShape(textOutline(text, x, y));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public double[] getLineDash() {
+        return lineDash_.clone();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void setLineDash(final double[] segments) {
+        if (LOG.isDebugEnabled()) {
+            LOG.debug("[" + id_ + "] setLineDash(" + Arrays.toString(segments) + ")");
+        }
+        lineDash_ = segments.clone();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public double getLineDashOffset() {
+        return lineDashOffset_;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void setLineDashOffset(final double lineDashOffset) {
+        if (LOG.isDebugEnabled()) {
+            LOG.debug("[" + id_ + "] setLineDashOffset(" + lineDashOffset + ")");
+        }
+        lineDashOffset_ = lineDashOffset;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Pattern createPattern(final org.htmlunit.platform.image.ImageData imageData,
+            final PatternRepetition repetition) throws IOException {
+        if (LOG.isDebugEnabled()) {
+            LOG.debug("[" + id_ + "] createPattern(image, " + repetition + ")");
+        }
+
+        try {
+            final ImageReader imageReader = ((ImageIOImageData) imageData).getImageReader();
+            if (imageReader.getNumImages(true) == 0) {
+                return null;
+            }
+
+            final BufferedImage img = imageReader.read(0);
+            final BufferedImage copy = new BufferedImage(img.getWidth(), img.getHeight(), BufferedImage.TYPE_INT_ARGB);
+            final Graphics2D graphics = copy.createGraphics();
+            try {
+                graphics.drawImage(img, 0, 0, null);
+            }
+            finally {
+                graphics.dispose();
+            }
+            return new AwtPattern(copy, repetition);
+        }
+        catch (final ClassCastException e) {
+            LOG.error("[" + id_ + "] createPattern(..) failed", e);
+            return null;
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Pattern createPattern(final byte[] rgba, final int width, final int height,
+            final PatternRepetition repetition) {
+        if (LOG.isDebugEnabled()) {
+            LOG.debug("[" + id_ + "] createPattern(" + width + ", " + height + ", " + repetition + ")");
+        }
+
+        final BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+        int index = 0;
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                final int r = rgba[index++] & 0xFF;
+                final int g = rgba[index++] & 0xFF;
+                final int b = rgba[index++] & 0xFF;
+                final int a = rgba[index++] & 0xFF;
+                image.setRGB(x, y, (a << 24) | (r << 16) | (g << 8) | b);
+            }
+        }
+        return new AwtPattern(image, repetition);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void setFillPattern(final Pattern pattern) {
+        if (LOG.isDebugEnabled()) {
+            LOG.debug("[" + id_ + "] setFillPattern()");
+        }
+        if (pattern instanceof AwtPattern awtPattern) {
+            fillPattern_ = awtPattern;
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void setStrokePattern(final Pattern pattern) {
+        if (LOG.isDebugEnabled()) {
+            LOG.debug("[" + id_ + "] setStrokePattern()");
+        }
+        if (pattern instanceof AwtPattern awtPattern) {
+            strokePattern_ = awtPattern;
+        }
+    }
+
+    /**
+     * Creates the stroke for the current line settings (width, cap, join, miter limit and dash);
+     * the stroke has to be applied in user space.
+     * @return the stroke
+     */
+    private BasicStroke createStroke() {
+        final int cap = toAwtLineCap(lineCap_);
+        final int join = toAwtLineJoin(lineJoin_);
+
+        final float[] dash = new float[lineDash_.length];
+        double total = 0;
+        for (int i = 0; i < dash.length; i++) {
+            dash[i] = (float) lineDash_[i];
+            total += dash[i];
+        }
+        // all lengths zero (or no pattern at all) means a solid line
+        if (total <= 0 || !Double.isFinite(total)) {
+            return new BasicStroke(lineWidth_, cap, join, miterLimit_);
+        }
+
+        // AWT does not support a negative phase
+        double phase = lineDashOffset_ % total;
+        if (phase < 0) {
+            phase += total;
+        }
+        return new BasicStroke(lineWidth_, cap, join, miterLimit_, dash, (float) phase);
+    }
+
+    /**
+     * Fills the given shape (in device coordinates) with the current fill style.
+     * @param deviceShape the shape
+     */
+    private void fillDeviceShape(final Shape deviceShape) {
+        if (fillPattern_ == null) {
+            graphics2D_.setColor(fillColor_);
+            graphics2D_.fill(deviceShape);
+            return;
+        }
+
+        // the pattern is defined in user space
+        final AffineTransform inverse;
+        try {
+            inverse = transformation_.createInverse();
+        }
+        catch (final NoninvertibleTransformException e) {
+            return;
+        }
+        fillUserShape(inverse.createTransformedShape(deviceShape), fillColor_, fillPattern_);
+    }
+
+    /**
+     * Fills the given shape (in user coordinates) with the given color or pattern.
+     * @param userShape the shape
+     * @param color the color to use if there is no pattern
+     * @param pattern the pattern or {@code null}
+     */
+    private void fillUserShape(final Shape userShape, final Color color, final AwtPattern pattern) {
+        paintInUserSpace(color, pattern, () -> graphics2D_.fill(userShape));
+    }
+
+    /**
+     * Strokes the given shape (in device coordinates) with the current stroke style;
+     * the line width (and the dash pattern) is defined in user space, therefore a
+     * scaled context draws thicker lines.
+     * @param deviceShape the shape
+     */
+    private void strokeDeviceShape(final Shape deviceShape) {
+        final AffineTransform inverse;
+        try {
+            inverse = transformation_.createInverse();
+        }
+        catch (final NoninvertibleTransformException e) {
+            // nothing visible can be drawn with this transformation
+            return;
+        }
+        strokeUserShape(inverse.createTransformedShape(deviceShape));
+    }
+
+    /**
+     * Strokes the given shape (in user coordinates) with the current stroke style.
+     * @param userShape the shape
+     */
+    private void strokeUserShape(final Shape userShape) {
+        final BasicStroke stroke = createStroke();
+        paintInUserSpace(strokeColor_, strokePattern_, () -> {
+            graphics2D_.setStroke(stroke);
+            graphics2D_.draw(userShape);
+        });
+    }
+
+    /**
+     * Runs the painting action with the current transformation as transformation of
+     * the graphics and the given color or pattern as paint. The area painted with
+     * a pattern is restricted based on the repetition of the pattern.
+     * @param color the color to use if there is no pattern
+     * @param pattern the pattern or {@code null}
+     * @param action the painting
+     */
+    private void paintInUserSpace(final Color color, final AwtPattern pattern, final Runnable action) {
+        final AffineTransform savedTransform = graphics2D_.getTransform();
+        final Shape savedClip = graphics2D_.getClip();
+        try {
+            graphics2D_.setTransform(transformation_);
+            if (pattern == null) {
+                graphics2D_.setColor(color);
+            }
+            else {
+                graphics2D_.setPaint(pattern.createPaint());
+                final Shape region = pattern.getRegion(userBounds());
+                if (region != null) {
+                    graphics2D_.clip(region);
+                }
+            }
+            action.run();
+        }
+        finally {
+            graphics2D_.setTransform(savedTransform);
+            graphics2D_.setClip(savedClip);
+        }
+    }
+
+    /**
+     * Returns the bounds of the whole canvas in user coordinates.
+     * @return the bounds
+     */
+    private Rectangle2D userBounds() {
+        try {
+            return transformation_.createInverse()
+                    .createTransformedShape(new Rectangle(0, 0, image_.getWidth(), image_.getHeight()))
+                    .getBounds2D();
+        }
+        catch (final NoninvertibleTransformException e) {
+            return new Rectangle2D.Double();
+        }
+    }
+
+    /**
+     * Returns the outline of the given text (in user coordinates) based on the
+     * current font, text alignment and baseline.
+     * @param text the text
+     * @param x the x
+     * @param y the y
+     * @return the outline
+     */
+    private Shape textOutline(final String text, final double x, final double y) {
+        final AffineTransform savedTransform = graphics2D_.getTransform();
+        try {
+            graphics2D_.setTransform(transformation_);
+
+            final FontMetrics metrics = graphics2D_.getFontMetrics();
+            final double drawX = x - textAlignOffset(metrics.getStringBounds(text, graphics2D_).getWidth());
+            final double drawY = y + textBaselineOffset(metrics);
+
+            final GlyphVector glyphs = graphics2D_.getFont()
+                    .createGlyphVector(graphics2D_.getFontRenderContext(), text);
+            return glyphs.getOutline((float) drawX, (float) drawY);
+        }
+        finally {
+            graphics2D_.setTransform(savedTransform);
+        }
+    }
+
     private Path2D getCurrentSubPath() {
         if (subPaths_.isEmpty()) {
             final Path2D subPath = new Path2D.Double();
@@ -1437,17 +1750,57 @@ public class AwtRenderingBackend implements RenderingBackend {
         };
     }
 
+    /**
+     * A pattern; the image is repeated in user space starting at the origin.
+     */
+    private static final class AwtPattern implements Pattern {
+        private final BufferedImage image_;
+        private final PatternRepetition repetition_;
+
+        AwtPattern(final BufferedImage image, final PatternRepetition repetition) {
+            image_ = image;
+            repetition_ = repetition;
+        }
+
+        TexturePaint createPaint() {
+            return new TexturePaint(image_, new Rectangle2D.Double(0, 0, image_.getWidth(), image_.getHeight()));
+        }
+
+        /**
+         * Returns the area (in user coordinates) covered by the pattern.
+         * @param userBounds the bounds of the canvas in user coordinates
+         * @return the area or {@code null} if the pattern covers everything
+         */
+        Shape getRegion(final Rectangle2D userBounds) {
+            final double minX = Math.min(0, userBounds.getMinX()) - 1;
+            final double minY = Math.min(0, userBounds.getMinY()) - 1;
+            final double maxX = Math.max(image_.getWidth(), userBounds.getMaxX()) + 1;
+            final double maxY = Math.max(image_.getHeight(), userBounds.getMaxY()) + 1;
+
+            return switch (repetition_) {
+                case REPEAT -> null;
+                case REPEAT_X -> new Rectangle2D.Double(minX, 0, maxX - minX, image_.getHeight());
+                case REPEAT_Y -> new Rectangle2D.Double(0, minY, image_.getWidth(), maxY - minY);
+                case NO_REPEAT -> new Rectangle2D.Double(0, 0, image_.getWidth(), image_.getHeight());
+            };
+        }
+    }
+
     private static final class SaveState {
         private final AffineTransform transformation_;
         private final float globalAlpha_;
         private final float lineWidth_;
         private final Color fillColor_;
         private final Color strokeColor_;
+        private final AwtPattern fillPattern_;
+        private final AwtPattern strokePattern_;
         private final Shape clip_;
 
         private final LineCap lineCap_;
         private final LineJoin lineJoin_;
         private final float miterLimit_;
+        private final double[] lineDash_;
+        private final double lineDashOffset_;
 
         private final Font font_;
         private final TextAlign textAlign_;
@@ -1459,10 +1812,15 @@ public class AwtRenderingBackend implements RenderingBackend {
             lineWidth_ = backend.lineWidth_;
             fillColor_ = backend.fillColor_;
             strokeColor_ = backend.strokeColor_;
+            fillPattern_ = backend.fillPattern_;
+            strokePattern_ = backend.strokePattern_;
 
             lineCap_ = backend.lineCap_;
             lineJoin_ = backend.lineJoin_;
             miterLimit_ = backend.miterLimit_;
+            // setLineDash() always stores a new array, no copy needed
+            lineDash_ = backend.lineDash_;
+            lineDashOffset_ = backend.lineDashOffset_;
 
             // Defensive copy — getClip() can return a live mutable shape
             // on some Graphics2D implementations
@@ -1480,12 +1838,16 @@ public class AwtRenderingBackend implements RenderingBackend {
             backend.lineWidth_ = lineWidth_;
             backend.fillColor_ = fillColor_;
             backend.strokeColor_ = strokeColor_;
+            backend.fillPattern_ = fillPattern_;
+            backend.strokePattern_ = strokePattern_;
 
             backend.updateGlobalAlpha(globalAlpha_);
 
             backend.lineCap_ = lineCap_;
             backend.lineJoin_ = lineJoin_;
             backend.miterLimit_ = miterLimit_;
+            backend.lineDash_ = lineDash_;
+            backend.lineDashOffset_ = lineDashOffset_;
 
             // Restore clip with another defensive copy so this SaveState
             // remains reusable if somehow applyOn is called more than once

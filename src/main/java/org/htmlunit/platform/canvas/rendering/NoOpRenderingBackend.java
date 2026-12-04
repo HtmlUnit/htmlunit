@@ -32,6 +32,8 @@ public class NoOpRenderingBackend implements RenderingBackend {
 
     private static final AtomicInteger ID_GENERATOR = new AtomicInteger();
     private final int id_;
+    private double[] lineDash_ = new double[0];
+    private double lineDashOffset_;
 
     /**
      * Constructor.
@@ -508,6 +510,98 @@ public class NoOpRenderingBackend implements RenderingBackend {
     public void setTextBaseline(final TextBaseline textBaseline) {
         if (LOG.isDebugEnabled()) {
             LOG.debug("[" + id_ + "] setTextBaseline(" + textBaseline + ")");
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void strokeText(final String text, final double x, final double y) {
+        if (LOG.isDebugEnabled()) {
+            LOG.debug("[" + id_ + "] strokeText('" + text + "', " + x + ", " + y + ")");
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public double[] getLineDash() {
+        return lineDash_.clone();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void setLineDash(final double[] segments) {
+        if (LOG.isDebugEnabled()) {
+            LOG.debug("[" + id_ + "] setLineDash()");
+        }
+        lineDash_ = segments.clone();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public double getLineDashOffset() {
+        return lineDashOffset_;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void setLineDashOffset(final double lineDashOffset) {
+        if (LOG.isDebugEnabled()) {
+            LOG.debug("[" + id_ + "] setLineDashOffset(" + lineDashOffset + ")");
+        }
+        lineDashOffset_ = lineDashOffset;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Pattern createPattern(final org.htmlunit.platform.image.ImageData imageData,
+            final PatternRepetition repetition) throws IOException {
+        if (LOG.isDebugEnabled()) {
+            LOG.debug("[" + id_ + "] createPattern(image, " + repetition + ")");
+        }
+        return new Pattern() { };
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Pattern createPattern(final byte[] rgba, final int width, final int height,
+            final PatternRepetition repetition) {
+        if (LOG.isDebugEnabled()) {
+            LOG.debug("[" + id_ + "] createPattern(" + width + ", " + height + ", " + repetition + ")");
+        }
+        return new Pattern() { };
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void setFillPattern(final Pattern pattern) {
+        if (LOG.isDebugEnabled()) {
+            LOG.debug("[" + id_ + "] setFillPattern()");
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void setStrokePattern(final Pattern pattern) {
+        if (LOG.isDebugEnabled()) {
+            LOG.debug("[" + id_ + "] setStrokePattern()");
         }
     }
 }

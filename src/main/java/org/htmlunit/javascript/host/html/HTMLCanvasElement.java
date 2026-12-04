@@ -147,6 +147,14 @@ public class HTMLCanvasElement extends HTMLElement {
     }
 
     /**
+     * Returns the 2d rendering context of this canvas.
+     * @return the context or {@code null} if no 2d context was requested so far
+     */
+    public CanvasRenderingContext2D getRenderingContext2D() {
+        return context2d_;
+    }
+
+    /**
      * Returns the origin-clean flag of the canvas. The flag is set to false if cross-origin
      * data (e.g. an image of another origin) is drawn into the canvas; the content of such
      * a canvas can't be read back by script.

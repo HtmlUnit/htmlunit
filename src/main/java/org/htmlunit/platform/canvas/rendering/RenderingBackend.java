@@ -82,6 +82,27 @@ public interface RenderingBackend {
     }
 
     /**
+     * The repetition of a pattern.
+     */
+    enum PatternRepetition {
+        /** PatternRepetition.REPEAT (both directions). */
+        REPEAT,
+        /** PatternRepetition.REPEAT_X (horizontal only). */
+        REPEAT_X,
+        /** PatternRepetition.REPEAT_Y (vertical only). */
+        REPEAT_Y,
+        /** PatternRepetition.NO_REPEAT. */
+        NO_REPEAT
+    }
+
+    /**
+     * A pattern created by one of the {@code createPattern()} methods; to be used
+     * as fill or stroke style of the backend that created it.
+     */
+    interface Pattern {
+    }
+
+    /**
      * LineCap to be used while rendering.
      */
     enum LineCap {
@@ -494,4 +515,73 @@ public interface RenderingBackend {
      * @param textBaseline the text baseline
      */
     void setTextBaseline(TextBaseline textBaseline);
+
+    /**
+     * Strokes the outlines of the characters of the given text at the given (x, y) position.
+     * @param text the text
+     * @param x the x
+     * @param y the y
+     */
+    void strokeText(String text, double x, double y);
+
+    /**
+     * Returns the current line dash pattern.
+     *
+     * @return a copy of the line dash pattern (empty for solid lines)
+     */
+    double[] getLineDash();
+
+    /**
+     * Sets the line dash pattern; the caller has to validate the values
+     * (finite, not negative) and to make the length even.
+     * @param segments the dash and gap lengths (empty for solid lines)
+     */
+    void setLineDash(double[] segments);
+
+    /**
+     * Returns the line dash offset.
+     *
+     * @return the line dash offset
+     */
+    double getLineDashOffset();
+
+    /**
+     * Sets the line dash offset.
+     * @param lineDashOffset the line dash offset
+     */
+    void setLineDashOffset(double lineDashOffset);
+
+    /**
+     * Creates a pattern from the (first) image of the given image data.
+     *
+     * @param imageData the image
+     * @param repetition the repetition
+     * @return the pattern
+     * @throws IOException in case of problems reading the image
+     */
+    Pattern createPattern(org.htmlunit.platform.image.ImageData imageData, PatternRepetition repetition)
+            throws IOException;
+
+    /**
+     * Creates a pattern from the given pixels (e.g. the content of another canvas).
+     *
+     * @param rgba the color values (red, green, blue, alpha) of all pixels, row by row
+     * @param width the width
+     * @param height the height
+     * @param repetition the repetition
+     * @return the pattern
+     */
+    Pattern createPattern(byte[] rgba, int width, int height, PatternRepetition repetition);
+
+    /**
+     * Uses the given pattern (created by this backend) to fill shapes and text.
+     * @param pattern the pattern
+     */
+    void setFillPattern(Pattern pattern);
+
+    /**
+     * Uses the given pattern (created by this backend) to stroke shapes and text.
+     * @param pattern the pattern
+     */
+    void setStrokePattern(Pattern pattern);
 }

@@ -17,6 +17,7 @@ package org.htmlunit.javascript.host.canvas;
 import org.htmlunit.javascript.HtmlUnitScriptable;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
+import org.htmlunit.platform.canvas.rendering.RenderingBackend;
 
 /**
  * A JavaScript object for {@code CanvasPattern}.
@@ -29,11 +30,51 @@ import org.htmlunit.javascript.configuration.JsxConstructor;
 @JsxClass
 public class CanvasPattern extends HtmlUnitScriptable {
 
+    private final transient RenderingBackend.Pattern pattern_;
+    private final boolean originClean_;
+
+    /**
+     * Default constructor.
+     */
+    public CanvasPattern() {
+        super();
+        pattern_ = null;
+        originClean_ = true;
+    }
+
+    /**
+     * Creates a new instance.
+     * @param pattern the pattern of the rendering backend
+     * @param originClean false if the pattern was created from cross-origin data
+     */
+    public CanvasPattern(final RenderingBackend.Pattern pattern, final boolean originClean) {
+        super();
+        pattern_ = pattern;
+        originClean_ = originClean;
+    }
+
     /**
      * JavaScript constructor.
      */
     @JsxConstructor
     public void jsConstructor() {
         // nothing to do
+    }
+
+    /**
+     * Returns the pattern of the rendering backend.
+     * @return the pattern
+     */
+    public RenderingBackend.Pattern getPattern() {
+        return pattern_;
+    }
+
+    /**
+     * Returns the origin-clean flag; false if the pattern was created from cross-origin data
+     * (using the pattern taints the canvas).
+     * @return the origin-clean flag
+     */
+    public boolean isOriginClean() {
+        return originClean_;
     }
 }

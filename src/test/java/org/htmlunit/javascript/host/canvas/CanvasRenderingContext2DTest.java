@@ -55,6 +55,33 @@ public class CanvasRenderingContext2DTest extends WebDriverTestCase {
             + "  return b;\n"
             + "}\n";
 
+    /** JavaScript creating a 4x4 canvas (red with two blue 2x2 squares) used as pattern source. */
+    private static final String PATTERN_SOURCE =
+            "var src = document.createElement('canvas');\n"
+            + "src.width = 4; src.height = 4;\n"
+            + "var sctx = src.getContext('2d');\n"
+            + "sctx.fillStyle = 'red'; sctx.fillRect(0, 0, 4, 4);\n"
+            + "sctx.fillStyle = 'blue'; sctx.fillRect(0, 0, 2, 2); sctx.fillRect(2, 2, 2, 2);\n";
+
+    private static final String PIXEL_FUNCTIONS =
+            "function alpha(ctx, x, y) { return ctx.getImageData(x, y, 1, 1).data[3]; }\n"
+            + "function rgba(ctx, x, y) { return ctx.getImageData(x, y, 1, 1).data.join(','); }\n"
+            + "function painted(ctx, w, h) {\n"
+            + "  var data = ctx.getImageData(0, 0, w, h).data;\n"
+            + "  var count = 0;\n"
+            + "  for (var i = 3; i < data.length; i += 4) { if (data[i] > 0) count++; }\n"
+            + "  return count;\n"
+            + "}\n"
+            // a 2x2 canvas: red, blue in the first row; blue, red in the second
+            + "function checker() {\n"
+            + "  var c = document.createElement('canvas');\n"
+            + "  c.width = 2; c.height = 2;\n"
+            + "  var cx = c.getContext('2d');\n"
+            + "  cx.fillStyle = 'red'; cx.fillRect(0, 0, 2, 2);\n"
+            + "  cx.fillStyle = 'blue'; cx.fillRect(1, 0, 1, 1); cx.fillRect(0, 1, 1, 1);\n"
+            + "  return c;\n"
+            + "}\n";
+
     /**
      * @throws Exception if an error occurs
      */
@@ -3915,6 +3942,731 @@ public class CanvasRenderingContext2DTest extends WebDriverTestCase {
             + "      log(context.isPointInPath(15, 15));\n"
             + "      log(context.isPointInPath(30, 30));\n";
         verifyPath(js);
+    }
+
+    /**
+     * The values of getLineDash() after setLineDash() with valid and invalid values.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"0", "5,10", "1,2,3,1,2,3", "1,2,3,1,2,3", "1,2,3,1,2,3", "1,2,3,1,2,3", "0.5,1.5", "", "2,3"})
+    public void lineDash() throws Exception {
+        verify("<canvas id='myCanvas' width='100' height='20'></canvas>\n",
+                PIXEL_FUNCTIONS
+                + "log(context.getLineDash().length);\n"
+                + "context.setLineDash([5, 10]);\n"
+                + "log(context.getLineDash());\n"
+                + "context.setLineDash([1, 2, 3]);\n"
+                + "log(context.getLineDash());\n"
+                + "context.setLineDash([1, -2]);\n"
+                + "log(context.getLineDash());\n"
+                + "context.setLineDash([1, NaN]);\n"
+                + "log(context.getLineDash());\n"
+                + "context.setLineDash([1, Infinity]);\n"
+                + "log(context.getLineDash());\n"
+                + "context.setLineDash(['0.5', 1.5]);\n"
+                + "log(context.getLineDash());\n"
+                + "context.setLineDash([]);\n"
+                + "log(context.getLineDash());\n"
+                + "context.setLineDash(new Float32Array([2, 3]));\n"
+                + "log(context.getLineDash());\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"5,10", "false"})
+    public void lineDashCopy() throws Exception {
+        verify("<canvas id='myCanvas' width='100' height='20'></canvas>\n",
+                PIXEL_FUNCTIONS
+                + "context.setLineDash([5, 10]);\n"
+                + "var dash = context.getLineDash();\n"
+                + "dash[0] = 42;\n"
+                + "log(context.getLineDash());\n"
+                + "log(context.getLineDash() === context.getLineDash());\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"TypeError", "TypeError", "4,4"})
+    public void lineDashWrongType() throws Exception {
+        verify("<canvas id='myCanvas' width='100' height='20'></canvas>\n",
+                PIXEL_FUNCTIONS
+                + "context.setLineDash([4]);\n"
+                + "try { context.setLineDash(); } catch(e) { logEx(e); }\n"
+                + "try { context.setLineDash(7); } catch(e) { logEx(e); }\n"
+                + "log(context.getLineDash());\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"0", "5", "-3.5", "-3.5", "-3.5", "7"})
+    public void lineDashOffset() throws Exception {
+        verify("<canvas id='myCanvas' width='100' height='20'></canvas>\n",
+                PIXEL_FUNCTIONS
+                + "log(context.lineDashOffset);\n"
+                + "context.lineDashOffset = 5;\n"
+                + "log(context.lineDashOffset);\n"
+                + "context.lineDashOffset = -3.5;\n"
+                + "log(context.lineDashOffset);\n"
+                + "context.lineDashOffset = NaN;\n"
+                + "log(context.lineDashOffset);\n"
+                + "context.lineDashOffset = Infinity;\n"
+                + "log(context.lineDashOffset);\n"
+                + "context.lineDashOffset = '7';\n"
+                + "log(context.lineDashOffset);\n");
+    }
+
+    /**
+     * save() and restore() include the line dash and the offset.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"", "0", "1,2", "3"})
+    public void lineDashSaveRestore() throws Exception {
+        verify("<canvas id='myCanvas' width='100' height='20'></canvas>\n",
+                PIXEL_FUNCTIONS
+                + "context.save();\n"
+                + "context.setLineDash([1, 2]);\n"
+                + "context.lineDashOffset = 3;\n"
+                + "context.save();\n"
+                + "context.setLineDash([]);\n"
+                + "context.lineDashOffset = 0;\n"
+                + "context.restore();\n"
+                + "var inner = context.getLineDash() + '|' + context.lineDashOffset;\n"
+                + "context.restore();\n"
+                + "log(context.getLineDash());\n"
+                + "log(context.lineDashOffset);\n"
+                + "log(inner.split('|')[0]);\n"
+                + "log(inner.split('|')[1]);\n");
+    }
+
+    /**
+     * Dash [10, 10]: the line is drawn from 0 to 10, 20 to 30, ...
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("255 0 255")
+    public void strokeDashed() throws Exception {
+        verify("<canvas id='myCanvas' width='100' height='20'></canvas>\n",
+                PIXEL_FUNCTIONS
+                + "context.setLineDash([10, 10]);\n"
+                + "context.lineWidth = 4;\n"
+                + "context.beginPath();\n"
+                + "context.moveTo(0, 10);\n"
+                + "context.lineTo(100, 10);\n"
+                + "context.stroke();\n"
+                + "log(alpha(context, 5, 10) + ' ' + alpha(context, 15, 10) + ' ' + alpha(context, 25, 10));\n");
+    }
+
+    /**
+     * Dash [10, 10] with offset 5: the line is drawn from 0 to 5, 15 to 25, ...
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("255 255 0")
+    public void strokeDashedOffset() throws Exception {
+        verify("<canvas id='myCanvas' width='100' height='20'></canvas>\n",
+                PIXEL_FUNCTIONS
+                + "context.setLineDash([10, 10]);\n"
+                + "context.lineDashOffset = 5;\n"
+                + "context.lineWidth = 4;\n"
+                + "context.beginPath();\n"
+                + "context.moveTo(0, 10);\n"
+                + "context.lineTo(100, 10);\n"
+                + "context.stroke();\n"
+                + "log(alpha(context, 2, 10) + ' ' + alpha(context, 20, 10) + ' ' + alpha(context, 10, 10));\n");
+    }
+
+    /**
+     * Dash [10, 10] with offset -5: the line is drawn from 5 to 15, 25 to 35, ...
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("0 255")
+    public void strokeDashedNegativeOffset() throws Exception {
+        verify("<canvas id='myCanvas' width='100' height='20'></canvas>\n",
+                PIXEL_FUNCTIONS
+                + "context.setLineDash([10, 10]);\n"
+                + "context.lineDashOffset = -5;\n"
+                + "context.lineWidth = 4;\n"
+                + "context.beginPath();\n"
+                + "context.moveTo(0, 10);\n"
+                + "context.lineTo(100, 10);\n"
+                + "context.stroke();\n"
+                + "log(alpha(context, 2, 10) + ' ' + alpha(context, 10, 10));\n");
+    }
+
+    /**
+     * All dash values zero: a solid line.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("255 255 255")
+    public void strokeDashedAllZero() throws Exception {
+        verify("<canvas id='myCanvas' width='100' height='20'></canvas>\n",
+                PIXEL_FUNCTIONS
+                + "context.setLineDash([0, 0]);\n"
+                + "context.lineWidth = 4;\n"
+                + "context.beginPath();\n"
+                + "context.moveTo(0, 10);\n"
+                + "context.lineTo(100, 10);\n"
+                + "context.stroke();\n"
+                + "log(alpha(context, 5, 10) + ' ' + alpha(context, 15, 10) + ' ' + alpha(context, 25, 10));\n");
+    }
+
+    /**
+     * The dash pattern is scaled with the transformation.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("255 0 255")
+    public void strokeDashedScaled() throws Exception {
+        verify("<canvas id='myCanvas' width='100' height='20'></canvas>\n",
+                PIXEL_FUNCTIONS
+                + "context.setLineDash([5, 5]);\n"
+                + "context.scale(2, 2);\n"
+                + "context.lineWidth = 2;\n"
+                + "context.beginPath();\n"
+                + "context.moveTo(0, 5);\n"
+                + "context.lineTo(50, 5);\n"
+                + "context.stroke();\n"
+                + "log(alpha(context, 5, 10) + ' ' + alpha(context, 15, 10) + ' ' + alpha(context, 25, 10));\n");
+    }
+
+    /**
+     * The line width is scaled with the transformation (4px instead of 1px).
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("255 255 255 0 0")
+    public void strokeScaledLineWidth() throws Exception {
+        verify("<canvas id='myCanvas' width='100' height='100'></canvas>\n",
+                PIXEL_FUNCTIONS
+                + "context.scale(4, 4);\n"
+                + "context.lineWidth = 1;\n"
+                + "context.beginPath();\n"
+                + "context.moveTo(1, 10);\n"
+                + "context.lineTo(20, 10);\n"
+                + "context.stroke();\n"
+                + "log(alpha(context, 40, 38) + ' ' + alpha(context, 40, 40) + ' ' + alpha(context, 40, 41)\n"
+                + "    + ' ' + alpha(context, 40, 43) + ' ' + alpha(context, 40, 36));\n");
+    }
+
+    /**
+     * scale(1, 4): horizontal lines are four times thicker, vertical lines keep the width.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("255 255 0 255 0")
+    public void strokeNonUniformScaledLineWidth() throws Exception {
+        verify("<canvas id='myCanvas' width='100' height='100'></canvas>\n",
+                PIXEL_FUNCTIONS
+                + "context.scale(1, 4);\n"
+                + "context.lineWidth = 2;\n"
+                + "context.beginPath();\n"
+                + "context.moveTo(10, 10);\n"
+                + "context.lineTo(90, 10);\n"
+                + "context.moveTo(50, 2);\n"
+                + "context.lineTo(50, 8);\n"
+                + "context.stroke();\n"
+                + "log(alpha(context, 70, 37) + ' ' + alpha(context, 70, 42) + ' ' + alpha(context, 70, 46)\n"
+                + "    + ' ' + alpha(context, 50, 20) + ' ' + alpha(context, 52, 20));\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("255 255 0")
+    public void strokeRectScaledLineWidth() throws Exception {
+        verify("<canvas id='myCanvas' width='100' height='100'></canvas>\n",
+                PIXEL_FUNCTIONS
+                + "context.scale(5, 5);\n"
+                + "context.strokeRect(2, 2, 10, 10);\n"
+                + "log(alpha(context, 30, 9) + ' ' + alpha(context, 30, 11) + ' ' + alpha(context, 30, 13));\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true", "true", "0"})
+    public void strokeTextPaints() throws Exception {
+        verify("<canvas id='myCanvas' width='200' height='60'></canvas>\n",
+                PIXEL_FUNCTIONS
+                + "context.font = '40px sans-serif';\n"
+                + "context.strokeText('H', 10, 50);\n"
+                + "var stroked = painted(context, 200, 60);\n"
+                + "log(stroked > 0);\n"
+                + "context.clearRect(0, 0, 200, 60);\n"
+                + "context.fillText('H', 10, 50);\n"
+                + "log(painted(context, 200, 60) > 0);\n"
+                + "context.clearRect(0, 0, 200, 60);\n"
+                + "context.strokeText('H', NaN, 50);\n"
+                + "log(painted(context, 200, 60));\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"[object CanvasPattern]", "true", "true"})
+    public void createPattern() throws Exception {
+        verify("<canvas id='myCanvas' width='100' height='20'></canvas>\n",
+                PIXEL_FUNCTIONS
+                + "var pattern = context.createPattern(checker(), 'repeat');\n"
+                + "log(Object.prototype.toString.call(pattern));\n"
+                + "log(context.createPattern(checker(), null) instanceof CanvasPattern);\n"
+                + "log(context.createPattern(checker(), '') instanceof CanvasPattern);\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"SyntaxError/DOMException", "SyntaxError/DOMException", "SyntaxError/DOMException"})
+    public void createPatternRepetition() throws Exception {
+        verify("<canvas id='myCanvas' width='100' height='20'></canvas>\n",
+                PIXEL_FUNCTIONS
+                + "try { context.createPattern(checker(), 'xyz'); } catch(e) { logEx(e); }\n"
+                + "try { context.createPattern(checker(), 'REPEAT'); } catch(e) { logEx(e); }\n"
+                + "try { context.createPattern(checker(), undefined); } catch(e) { logEx(e); }\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"TypeError", "TypeError", "InvalidStateError/DOMException"})
+    public void createPatternInvalidImage() throws Exception {
+        verify("<canvas id='myCanvas' width='100' height='20'></canvas>\n",
+                PIXEL_FUNCTIONS
+                + "try { context.createPattern({}, 'repeat'); } catch(e) { logEx(e); }\n"
+                + "try { context.createPattern(null, 'repeat'); } catch(e) { logEx(e); }\n"
+                + "var empty = document.createElement('canvas');\n"
+                + "empty.width = 0;\n"
+                + "try { context.createPattern(empty, 'repeat'); } catch(e) { logEx(e); }\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"255,0,0,255", "0,0,255,255", "255,0,0,255", "0,0,255,255"})
+    public void fillPatternRepeat() throws Exception {
+        verify("<canvas id='myCanvas' width='100' height='20'></canvas>\n",
+                PIXEL_FUNCTIONS
+                + "context.fillStyle = context.createPattern(checker(), 'repeat');\n"
+                + "context.fillRect(0, 0, 20, 20);\n"
+                + "log(rgba(context, 0, 0));\n"
+                + "log(rgba(context, 1, 0));\n"
+                + "log(rgba(context, 12, 12));\n"
+                + "log(rgba(context, 13, 12));\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"255,0,0,255", "0", "0", "0"})
+    public void fillPatternNoRepeat() throws Exception {
+        verify("<canvas id='myCanvas' width='100' height='20'></canvas>\n",
+                PIXEL_FUNCTIONS
+                + "context.fillStyle = context.createPattern(checker(), 'no-repeat');\n"
+                + "context.fillRect(0, 0, 20, 20);\n"
+                + "log(rgba(context, 1, 1));\n"
+                + "log(alpha(context, 3, 3));\n"
+                + "log(alpha(context, 3, 0));\n"
+                + "log(alpha(context, 0, 3));\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"255", "0"})
+    public void fillPatternRepeatX() throws Exception {
+        verify("<canvas id='myCanvas' width='100' height='20'></canvas>\n",
+                PIXEL_FUNCTIONS
+                + "context.fillStyle = context.createPattern(checker(), 'repeat-x');\n"
+                + "context.fillRect(0, 0, 20, 20);\n"
+                + "log(alpha(context, 15, 1));\n"
+                + "log(alpha(context, 1, 5));\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"255", "0"})
+    public void fillPatternRepeatY() throws Exception {
+        verify("<canvas id='myCanvas' width='100' height='20'></canvas>\n",
+                PIXEL_FUNCTIONS
+                + "context.fillStyle = context.createPattern(checker(), 'repeat-y');\n"
+                + "context.fillRect(0, 0, 20, 20);\n"
+                + "log(alpha(context, 1, 15));\n"
+                + "log(alpha(context, 5, 1));\n");
+    }
+
+    /**
+     * The pattern is placed in user space; it moves with the transformation.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"255,0,0,255", "0"})
+    public void fillPatternTranslated() throws Exception {
+        verify("<canvas id='myCanvas' width='100' height='20'></canvas>\n",
+                PIXEL_FUNCTIONS
+                + "context.fillStyle = context.createPattern(checker(), 'no-repeat');\n"
+                + "context.translate(5, 5);\n"
+                + "context.fillRect(-5, -5, 20, 20);\n"
+                + "log(rgba(context, 5, 5));\n"
+                + "log(alpha(context, 1, 1));\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"0,0,255,255", "0"})
+    public void fillPatternPath() throws Exception {
+        verify("<canvas id='myCanvas' width='100' height='20'></canvas>\n",
+                PIXEL_FUNCTIONS
+                + "context.fillStyle = context.createPattern(checker(), 'repeat');\n"
+                + "context.beginPath();\n"
+                + "context.rect(2, 2, 6, 6);\n"
+                + "context.fill();\n"
+                + "log(rgba(context, 3, 2));\n"
+                + "log(alpha(context, 10, 10));\n");
+    }
+
+    /**
+     * An invalid color keeps the pattern, a valid color replaces it.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"0,0,255,255", "0,255,0,255"})
+    public void fillPatternReplacedByColor() throws Exception {
+        verify("<canvas id='myCanvas' width='100' height='20'></canvas>\n",
+                PIXEL_FUNCTIONS
+                + "context.fillStyle = context.createPattern(checker(), 'repeat');\n"
+                + "context.fillStyle = 'not a color';\n"
+                + "context.fillRect(0, 0, 4, 4);\n"
+                + "log(rgba(context, 1, 0));\n"
+                + "context.fillStyle = 'lime';\n"
+                + "context.fillRect(0, 0, 4, 4);\n"
+                + "log(rgba(context, 1, 0));\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"255", "0"})
+    public void strokePattern() throws Exception {
+        verify("<canvas id='myCanvas' width='100' height='20'></canvas>\n",
+                PIXEL_FUNCTIONS
+                + "context.strokeStyle = context.createPattern(checker(), 'repeat');\n"
+                + "context.lineWidth = 4;\n"
+                + "context.beginPath();\n"
+                + "context.moveTo(0, 10);\n"
+                + "context.lineTo(20, 10);\n"
+                + "context.stroke();\n"
+                + "log(alpha(context, 10, 10));\n"
+                + "log(alpha(context, 10, 2));\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("255,0,0,255")
+    public void fillPatternSaveRestore() throws Exception {
+        verify("<canvas id='myCanvas' width='100' height='20'></canvas>\n",
+                PIXEL_FUNCTIONS
+                + "context.fillStyle = context.createPattern(checker(), 'repeat');\n"
+                + "context.save();\n"
+                + "context.fillStyle = 'lime';\n"
+                + "context.restore();\n"
+                + "context.fillRect(0, 0, 4, 4);\n"
+                + "log(rgba(context, 0, 0));\n");
+    }
+
+    /**
+     * A canvas without a context is transparent.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"[object CanvasPattern]", "0"})
+    public void createPatternEmptyCanvas() throws Exception {
+        verify("<canvas id='myCanvas' width='100' height='20'></canvas>\n",
+                PIXEL_FUNCTIONS
+                + "var source = document.createElement('canvas');\n"
+                + "source.width = 4; source.height = 4;\n"
+                + "var pattern = context.createPattern(source, 'repeat');\n"
+                + "log(Object.prototype.toString.call(pattern));\n"
+                + "context.fillStyle = pattern;\n"
+                + "context.fillRect(0, 0, 20, 20);\n"
+                + "log(painted(context, 20, 20));\n");
+    }
+
+    /**
+     * A dashed path with corners.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("data:image/png;base64,"
+            + "iVBORw0KGgoAAAANSUhEUgAAADwAAAAeCAYAAABwmH1PAAAAhUlEQVR4Xu3UQQrAIAxEUW/eoysI7eJjIO6myTzIop0gBNOOYdbB"
+            + "fM5FzNX60uY8FzFX60vjQdGBzFX69o2/7zM3z1WJVoa5St9+vhn47zxwdR7YzExZu5+WB67OA1fXbmC7tVfkUMRcrS/t+x5QxFyt"
+            + "L40HRQcyV+tL46pEK8Ncrc+snAX75fXQktbkiAAAAABJRU5ErkJggg==")
+    public void strokeDashedImage() throws Exception {
+        draw("<canvas id='myCanvas' width='60' height='30'></canvas>\n",
+                "context.strokeStyle = 'blue';\n"
+                + "context.lineWidth = 3;\n"
+                + "context.setLineDash([6, 4]);\n"
+                + "context.beginPath();\n"
+                + "context.moveTo(5, 5);\n"
+                + "context.lineTo(55, 5);\n"
+                + "context.lineTo(55, 25);\n"
+                + "context.lineTo(5, 25);\n"
+                + "context.stroke();\n");
+    }
+
+    /**
+     * A dashed path with offset and round caps.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("data:image/png;base64,"
+            + "iVBORw0KGgoAAAANSUhEUgAAADwAAAAeCAYAAABwmH1PAAAAqklEQVR4Xu2YCwqAIBBEF7tY9/AwHq2jGUlRia0fTGp3HixB7UiD"
+            + "Q6lEAEjGGyJvibxL1HbfFPZ+SMcSmj1TtqL3IzqW7KAdXmC0joWNTaeIDdFN+zUaQyy3NJTO9p8JM30YdvFTgcCwdGBYOjAsHX2G"
+            + "1S08jmWolqUlkI66SOv7aLX8lqo23K0b9bd0S4vhayxy1eEo5jUdDD+QjEqqSiKWqlG6+ewFQBwrKMCtJArcXVAAAAAASUVORK5C"
+            + "YII=")
+    public void strokeDashedOffsetImage() throws Exception {
+        draw("<canvas id='myCanvas' width='60' height='30'></canvas>\n",
+                "context.strokeStyle = 'blue';\n"
+                + "context.lineWidth = 3;\n"
+                + "context.setLineDash([8, 6]);\n"
+                + "context.lineDashOffset = 3;\n"
+                + "context.lineCap = 'round';\n"
+                + "context.beginPath();\n"
+                + "context.moveTo(5, 5);\n"
+                + "context.lineTo(55, 5);\n"
+                + "context.lineTo(55, 25);\n"
+                + "context.lineTo(5, 25);\n"
+                + "context.stroke();\n");
+    }
+
+    /**
+     * A dashed circle.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("data:image/png;base64,"
+            + "iVBORw0KGgoAAAANSUhEUgAAADwAAAA8CAYAAAA6/NlyAAAEZUlEQVR4AeyaacgVVRjHrxW0F60URVRUVB+KomghKtppgWgvgoiK"
+            + "SgRREdxQQVy+6Ac3cEFUUFxxAxdEXMB930D94L7iCioqCvr7yVyR95V3Zs6duZtXnt88M3N9n+f87zlz5sx95pbCTfavIbjeO7zR"
+            + "w40errNvoDGk66xDm8lp9HCzryS7Ez0JtRUOwWU4B/thA8yCTvA+5Grl7GFFvoyax0C7g80T8Cp8DX1hMfwNuVnWgu+jpUPhP2hq"
+            + "wzjxGjwFd0Y8i38L/oFxcABmQG6WpeAfaeV2+B/aQlM7zAmH7z78+Yhd+FUwEn6HJ+EoNLUuTU+EHmch+GmSL4BJ4HCdh/8YsrIO"
+            + "BOoNS+EBKMlKFfwK2TfDR+AE9B3+CzgIWdlyAh2Hd2EdvAjBVorg58m6EO4BRTv5TGM/a1tGQK/9bXhH02r8JxBkoYKfIZsz6oN4"
+            + "xX6IPwF5mdf9mwSfDX7Bc/DO+LhUVggVPIA0j8MmyFssKa7aGbZfwQq4DcZDagsV/BuZ+oHXbp49S4pm9gtnToOXUDd8KgsV7Cqp"
+            + "M5mcTHBltT1k+xO0HmxSDe1QweSpqE0l+ygYDC5VccmsVgWr7i827eAkJLY0glsT9VeoaUsj2AnCmdHbQ82KTirYicHbkJOUN/66"
+            + "F+z9T5F5rKSMWwouZV2N+TwdGydpD78RRVoT+Wpyj9KYd+B1iLWkgh3OBtvrpspwaWuTXO7qW6QeBPuUpsiH3cSRVLBPKcba6abK"
+            + "cI1tkzIV3MqIcBGqzW6PGnQp8i26pD18Norio1m0WzUu1ehLKrgj8n6CU1BtVhS8O0nDkgoeTrDJUI1WnJ19ioppXyH4B4DYwGX8"
+            + "D7n0cBnbnzrVl9FfzI18iy7pkG4xSAU/fI/cz8FK2AGxlkawP8lOJ+JAqBb7N2rIiMjHujSCLxDtG/C5uDhRcFgxs6zj71veMick"
+            + "bUUawZZRLIncSnALX7iK2l1kHwOjQdG4eEsj2Gjd2VgX+hlffIJityJmrcpKY5s02dMKPkJwf5PGFawlFZ+iPK4J0gpWVC82Vvy8"
+            + "jq0+PMJxzViIYIf05yj0mra+pOj7Oc7bXMfPJMm3EGwhgk3mmtqqgzWflzgxBPI0R5P3Wu8SY0lkTQuX3kIFm8mS6KfsOHnkOWt/"
+            + "QI614A+J5vQ4uLxTimDaUHBYv8COL6vgMjXrwVOIuAgshNvD/m61nuNgK1WwiS1s6a/H9zb6cyLkrRwfQy2CW/H/nhiaw/htdrxL"
+            + "4MItC8E3yu4rSu35wAntGN7HS++XXoMuUe/m3I3Ma3MiHygOV3AF5RD+w4MsyEuwNR9vXw75h2iob+kMwjvLbsT7O5SvMflGD4fX"
+            + "zGvTQlkfzviCi6WdJexnZnkJ9vUEV2W+j+F1575LwPm03M8UzG7B9bD+en7goCv4ChMuQyNUXoIJfc2cZOxta7qfcdbb2L34VrAF"
+            + "ymrlEFxWQXHJGoLjvqFa/7zRw7Xeg3Htb/Rw3DdU65/fdD18BQAA//90GILqAAAABklEQVQDAICIpXlOtBZZAAAAAElFTkSuQmCC")
+    public void strokeDashedArcImage() throws Exception {
+        draw("<canvas id='myCanvas' width='60' height='60'></canvas>\n",
+                "context.lineWidth = 2;\n"
+                + "context.setLineDash([10, 5]);\n"
+                + "context.beginPath();\n"
+                + "context.arc(30, 30, 20, 0, 2 * Math.PI);\n"
+                + "context.stroke();\n");
+    }
+
+    /**
+     * The line width is scaled with the transformation.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("data:image/png;base64,"
+            + "iVBORw0KGgoAAAANSUhEUgAAADwAAAA8CAYAAAA6/NlyAAABgElEQVR4Xu2WwY1CMQxEfaQSqqMHqttOto+skNYIgslPYnv8Y+VJ"
+            + "uSDFGb9BAqLNZpOGQnQtRPdk51rv+aQQXQrRbyEqSc5jl0u95xuF6CZcXPXc6v0+EFr+Eb4mZz2PrJz7uF2marn/YiBCUcftMqrL"
+            + "QahLUg8AYlKQyRAQZuWYDXLEtBjTYU6Yl2I+0BCXQlyGGuFWhttgBa5FuA6fxL0E9wcGgBQAeaQTmHzYQw2g4qGPfQEuHf7gCyHC"
+            + "Qx79J0x2xMORokMej5D8BjJAhOAPkCGQcpsggiDFHoIIg5A6hGcghNBhPEN5ylThEcxTpBqPcB4STbEM6CHQHMuQlvJcsQhqKc4d"
+            + "i7AW0qBoAlsIg6MJrZEVykxwjahwZsLPSDoVIwvMCDodI0uMyDk1PYuMiDk9Pcv0SFmK1kI9QpajtVRLxtJIi7VELI+0nCShvrc0"
+            + "woI522WElvO2y1Qt522XEVrO2y5TtZy3Xeal5fztMvyzVH+eFv7jUX++2ej5A77bbR1mpeFJAAAAAElFTkSuQmCC")
+    public void strokeScaledImage() throws Exception {
+        draw("<canvas id='myCanvas' width='60' height='60'></canvas>\n",
+                "context.scale(3, 3);\n"
+                + "context.lineWidth = 1;\n"
+                + "context.strokeStyle = 'red';\n"
+                + "context.beginPath();\n"
+                + "context.moveTo(2, 2);\n"
+                + "context.lineTo(18, 2);\n"
+                + "context.lineTo(10, 18);\n"
+                + "context.closePath();\n"
+                + "context.stroke();\n");
+    }
+
+    /**
+     * scale(4, 1): the left and right side of the circle are thicker.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("data:image/png;base64,"
+            + "iVBORw0KGgoAAAANSUhEUgAAAFAAAAA8CAYAAADxJz2MAAACHUlEQVR4Xu2YLatUURSGHxBBTAbrFYM2mwbDxSCIP0EtWsRmEIwX"
+            + "RLCIIIo/QDCZTFbRYNFgFCyaxGYTQfCDB/bAZnmGe3Rm7p1zeR94yzB77/Wu87XWghBCCCGEEEIIIYQQQgghhBDWgA1gE7gEXAdu"
+            + "A4+Bp8BL4A3wqegr8LvI3+r/XPui7fcAuAVcBS62Mz17EhwATgLXgPvAc+AD8GsgETstYzAWYzI2YzRWY941Drer/Ah4B/wcCLzq"
+            + "C/AaeNLulBvAFeAccBo42ulQPbD91v/HNa51D/dyT/f2DM+q51cZs7HrQS96WinHgS3g7UAwvb63R+shcBk4ARysm+0AnunZJuce"
+            + "8Ar4NhBvL73pUa9LYR9woV3Velivj+0ddBbYXzdZI4ztDHCnPdbVRy89690c/BfngfcDG8/0o728T9WFE8J3oR70Uv3NZA7MxT9x"
+            + "d2CjXn49j9VFE0Yveqo+e5mTUdwcWNzr2SK39RqjJ71Vv73MzbZ8HljY60hdsIfQW/Xby9xsSxI4X6MSmEd4vkY9wpKPyN8a/RGZ"
+            + "MbaMsRSYKpZgKyljZowtpC1KLU4tUte9kLbYt+i3+K8+ei1cSFfGtnK2S7ZNtk+2UbvdytlO2lbaXtpm1nh7Lb2Vm0eGCUsm46wV"
+            + "MhuoepUddnqn+A7y5e0wdNGBql9Ph7Pu57DWoa3D20kNVEMIIYQQQgghhBBCCCGEEMIe5g/YopB679URtQAAAABJRU5ErkJggg==")
+    public void strokeNonUniformScaledImage() throws Exception {
+        draw("<canvas id='myCanvas' width='80' height='60'></canvas>\n",
+                "context.scale(4, 1);\n"
+                + "context.lineWidth = 2;\n"
+                + "context.beginPath();\n"
+                + "context.arc(10, 30, 8, 0, 2 * Math.PI);\n"
+                + "context.stroke();\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("data:image/png;base64,"
+            + "iVBORw0KGgoAAAANSUhEUgAAADwAAAA8CAYAAAA6/NlyAAAEH0lEQVR4Xu2aTeRmVRzHPzVTSlPKZMhojFHSIqlFIhltZtVmGGYz"
+            + "JKPFbCLaRNqkRUW0KFKLESURKTKziDGLyBjDMDExpkXpVSWl9xcf7uH4OvN/fe597vN0P3w3z/+cc8/vf8895/dyYGJiYmJi+dkC"
+            + "XJY/LjNHgFPAffmHZeQG4Fvg305vADdno2XixcrYol+Ap4Crs/GiczvwR8Pgos+Ag9lpkTnWMLKlk8Dd2XnReLBh2EvA143f1d/A"
+            + "a8COHGgRuBI4HwZ92P3tOuA54PeG0epH4HHgihhz1Djh2og/gTuiza3A+w2Diz7tVsnocUn6lurJv5yNKvYBnzQMLjrebX6j5dWY"
+            + "8PfA9mwUbAUe7dqmwcqd3uPNM31U3NVtPvVkNWSt+I9xNfgJpNHqu85r01UdBR4v9QTPdW9vvfi9u8mlwUVngQey09DoQOTE/D43"
+            + "w37gQmPconeAPdlpCHQR9ZrqybyXjTaIR9wTwE8Ng9VvwDPAtuzYJ/rF9SQ8Yz12ZslNwFHgn4bR6gvgoSHCUCMfg4H64c9noxly"
+            + "D/BRw+Cij4F7s9MseTMe+FXnTfXNIeDzhsHKVfA6sDM7bRYD+lxih7NRj1wDPA382jBa/Qw8CVyVHTfC5V0Wo37A6e73odkNvN0w"
+            + "uOgicCA7rZeHY1Df9P3ZaGD2AmcaBhedAO7MTmvhWuDLGOytbDQn9MIeAb5pGKz+Al4BbsyOK/FsDOIuvSsbzZnrgRdWyLj8ADyW"
+            + "nVrc0h32dWd3xLFyG/BBw2D1bjZuYaPsqBzUwceKL6Wery/Nl7cqLgOXQxqsXD4uI5fTmPBzS+fIz3LN+MH74bsBpNHKDcONYyxh"
+            + "nBtqPT83XDfedeMW71afBhd5RHhUzBOPynSOPFI3hYe6h3saXKRToHMwNDpBOkP1XHSWZuIc6b7pxunOpcFK9083UHdwKHRz6zn4"
+            + "pmde39Jhd0fMZVSkw6/j3zcGMAYy9bMNdHrDEM1QLQ0uMsQz1OsLQ9T6ee7SvRfxDMYNyg3O02DlKjCoN7ifJSYfMtFvkmIwTL+Y"
+            + "hkkPrcj0jWkc0zmzwPRSPb7pp7lUKk24mXhLg4tM2Jm42wwmDnPcuVcoTbGaas2JFZmizdLMWjAlbGq4HsvU8SjQCzOpbnI9DVYm"
+            + "403Kr1a1qDHpX49hUcDiwKiwfGIZ5VJhnOUXDVktoe8/Jks1ln1GiwUzC2dpcJEFt5US+66Gur0FvYWoNVsitVSaBhdZYs2ct997"
+            + "1qMs2S4MFsOdcJZdizxjLaqXdHDWoSzGz+qIGxSXpNcgsiJZ5PUJr1Hk7wtRSF8JL7xkZfJS8iLN0qADkUW7Wu70o74tsBF0EfWL"
+            + "M2WjPN6WFiMfrzEWY73eOLorEX1gQG8WQ6/tf4Nh6FgShhMTExMTvfEfqPv9xL2OQSMAAAAASUVORK5CYII=")
+    public void strokeRectScaledRotatedImage() throws Exception {
+        draw("<canvas id='myCanvas' width='60' height='60'></canvas>\n",
+                "context.translate(30, 30);\n"
+                + "context.rotate(Math.PI / 6);\n"
+                + "context.scale(2, 2);\n"
+                + "context.lineWidth = 2;\n"
+                + "context.strokeRect(-10, -6, 20, 12);\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("data:image/png;base64,"
+            + "iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAYAAACM/rhtAAABoElEQVR4Xu1YS47CMBRzWXGocgruAhdgNRyEY3ANxJIVs+3s8cgp"
+            + "0oweSdqkebtaKqrbxH4q+bwXYMWKFT4gsCGwA/gF8ErgTuAHoC7d65neqc3G9ncDgS2BI8BvgKR+wuPxNsHVVn22Vq8xuCfwiAQw"
+            + "l6vv3qo2ADsCp4xxKZdWZ10qwQ7gZcKwhktzeZCNv5zlJ+tXiDDmXhmDpVzadWPyPVsfCeGWXB7ls5vAISHowQ/WPwstwgCfESEv"
+            + "Lq/5izmBfkLQg/c2jgx4zgh58bONIoOwt1oBb361USRB4JYR8uI3G0cSBIaIgDcfbBwZcMgIefGiAG8RAW9e9BdfM0JevGiSnCMC"
+            + "3rxomekzQl68aKFWvfGcEGzJ5TV/qxuhDfxDyIuXJQsjlAKFGiIm2JLLozzdEsZkkq+EcAsu7bqE9Q9Ky5MGS/nSlD8oqqK7TBjV"
+            + "cGkuL5qEsfpq+iWl1Sa4/3iPyVCnJIynuPouHXNTCLP7qOOMSAAprrbqUzdb66AagjsdEL337rsOjnSApIOkcW+l3qlN6SK8YsWK"
+            + "ufgFhd6tDO6AJlEAAAAASUVORK5CYII=")
+    public void fillPatternImage() throws Exception {
+        draw("<canvas id='myCanvas' width='40' height='40'></canvas>\n",
+                PATTERN_SOURCE
+                + "context.fillStyle = context.createPattern(src, 'repeat');\n"
+                + "context.beginPath();\n"
+                + "context.arc(20, 20, 15, 0, 2 * Math.PI);\n"
+                + "context.fill();\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("data:image/png;base64,"
+            + "iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAYAAACM/rhtAAAANklEQVR4Xu3OMQoAIAwEwfv/pyMKImgvKWYgaa7ZBAA+qZq3XlL3"
+            + "2kDzwBO2G5tpHwgAAADwGHLTH+HYuUrNAAAAAElFTkSuQmCC")
+    public void fillPatternNoRepeatImage() throws Exception {
+        draw("<canvas id='myCanvas' width='40' height='40'></canvas>\n",
+                PATTERN_SOURCE
+                + "context.fillStyle = context.createPattern(src, 'no-repeat');\n"
+                + "context.translate(10, 10);\n"
+                + "context.fillRect(-10, -10, 40, 40);\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("data:image/png;base64,"
+            + "iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAYAAACM/rhtAAAAOElEQVR4Xu3OsQoAIAgFwPf/P20UNEVLLQ53oPJ0MQGAT1WzVkv2"
+            + "aJSPRbN8PTTJ/R8EAAAAeDYAv6s+0LiXbj8AAAAASUVORK5CYII=")
+    public void fillPatternRepeatXImage() throws Exception {
+        draw("<canvas id='myCanvas' width='40' height='40'></canvas>\n",
+                PATTERN_SOURCE
+                + "context.fillStyle = context.createPattern(src, 'repeat-x');\n"
+                + "context.translate(0, 10);\n"
+                + "context.fillRect(0, -10, 40, 40);\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("data:image/png;base64,"
+            + "iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAYAAACM/rhtAAAAbklEQVR4Xs3RMQoAIBADwfz/0xEFEazsnIA21wxs8rx2vvUlva/A"
+            + "cOCBbSM2Hsgn5oF8Yh7IJ+aBfGIeyCfmgXxiHsgn5oF8Yh7IJ+aBfGIeyCfmgXxiHsgn5oF8Yh7IJ+aBfGIeyCfmgXziX8ABhgc+"
+            + "0J0JzuwAAAAASUVORK5CYII=")
+    public void fillPatternRepeatYImage() throws Exception {
+        draw("<canvas id='myCanvas' width='40' height='40'></canvas>\n",
+                PATTERN_SOURCE
+                + "context.fillStyle = context.createPattern(src, 'repeat-y');\n"
+                + "context.translate(10, 0);\n"
+                + "context.fillRect(-10, 0, 40, 40);\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("data:image/png;base64,"
+            + "iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAYAAACM/rhtAAAAxklEQVR4Xu2RQQrDMAwE/f9Pp/RQDIuVtTqyTp5Dwhx2EHiMy+Xy"
+            + "D8/zfD9j/H4trleE6LDPN4kDp30bHfa4XvHCOnDa9YoQHfb5JjhgKOjrMPkEFtzHAQPs63B6DbiPA4aCvg6TT2DBfRwwwL4Op9eA"
+            + "+zhgKOjrMPkEFtzHAQPs63B6DbiPA4aCvg6TT2DBfRwwwL4Op9eA+zhgKOjrMPkEFtxfB067XhGiwz7fJA6c9m102ON6xQvrwGnX"
+            + "K0J02OeXyyXNB48me71jOnfpAAAAAElFTkSuQmCC")
+    public void strokePatternImage() throws Exception {
+        draw("<canvas id='myCanvas' width='40' height='40'></canvas>\n",
+                PATTERN_SOURCE
+                + "context.strokeStyle = context.createPattern(src, 'repeat');\n"
+                + "context.lineWidth = 6;\n"
+                + "context.strokeRect(8, 8, 24, 24);\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("data:image/png;base64,"
+            + "iVBORw0KGgoAAAANSUhEUgAAADwAAAAUCAYAAADRA14pAAAA8UlEQVR4Xu2TsWoCQRRFDwj+gNbBMpWIdQh2FilS2KSxEgUrS5EU"
+            + "+QFBsI5YiR8hIT+Qyh8QsRCbQLCziDJwFx7LsoWVg+/AZS73zcBcdgccx3GceBgC38CTyZbKqkADKJlZHmOde0gPbok5cAZeTbZR"
+            + "lsxezCyPlfY/pge3RF7hLP0BJ+AT2AP/wAIoxFb4Sz7oqCwUCusa+JXfmvlBCr4VW+Es2V86KVMDpvJvQF9+FFvhLlCRdjmFQ5mJ"
+            + "fHgGHfn32ApnveGZ+Xo/91C4p9Uq+sLh0h+pSw6UFfVOg09UBprmTF3+GWibPY7jOM41XADQHG3C4JTH6wAAAABJRU5ErkJggg==")
+    public void strokeTextImage() throws Exception {
+        draw("<canvas id='myCanvas' width='60' height='20'></canvas>\n",
+                "context.strokeText('Html', 3, 14);\n");
     }
 
     private void draw(final String canvasSetup, final String drawJS) throws Exception {
