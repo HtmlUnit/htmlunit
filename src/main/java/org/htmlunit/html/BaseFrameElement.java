@@ -242,8 +242,13 @@ public abstract class BaseFrameElement extends HtmlElement {
 
             // about:blank is not fetched and javascript: urls are checked against script-src;
             // both are not checked against frame-src
-            final boolean[] redirectBlocked = {false};
             final String protocol = url.getProtocol();
+            if ("javascript".equals(protocol)
+                    && !ContentSecurityPolicy.allowsJavaScriptUrl((HtmlPage) page, this, url.toExternalForm())) {
+                // like the browsers, the frame keeps its initial about:blank document
+                return;
+            }
+            final boolean[] redirectBlocked = {false};
             if (!"about".equals(protocol) && !"javascript".equals(protocol)) {
                 final HtmlPage htmlPage = (HtmlPage) page;
                 final boolean allowed = ContentSecurityPolicy.allowsFrame(htmlPage, url);
