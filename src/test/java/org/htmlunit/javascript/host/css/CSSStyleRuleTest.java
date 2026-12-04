@@ -291,4 +291,400 @@ public class CSSStyleRuleTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "p::before"})
+    @HtmlUnitNYI(FF = {"1", "p::BEFORE"},
+            FF_ESR = {"1", "p::BEFORE"})
+    public void pseudoElementBeforeUpperCase() throws Exception {
+        final String css = "p::BEFORE { color: red; }";
+        final String js = "    var rules = document.styleSheets[0].cssRules;\n"
+            + "    log(rules.length);\n"
+            + "    log(rules[0].selectorText);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "p::before"})
+    @HtmlUnitNYI(FF = {"1", "p::Before"},
+            FF_ESR = {"1", "p::Before"})
+    public void pseudoElementBeforeMixedCase() throws Exception {
+        final String css = "p::Before { color: red; }";
+        final String js = "    var rules = document.styleSheets[0].cssRules;\n"
+            + "    log(rules.length);\n"
+            + "    log(rules[0].selectorText);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "p::before"})
+    @HtmlUnitNYI(CHROME = {"1", "p:before"},
+            EDGE = {"1", "p:before"},
+            FF = {"1", "p:BEFORE"},
+            FF_ESR = {"1", "p:BEFORE"})
+    public void pseudoElementBeforeSingleColonUpperCase() throws Exception {
+        final String css = "p:BEFORE { color: red; }";
+        final String js = "    var rules = document.styleSheets[0].cssRules;\n"
+            + "    log(rules.length);\n"
+            + "    log(rules[0].selectorText);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "p::after"})
+    @HtmlUnitNYI(FF = {"1", "p::AFTER"},
+            FF_ESR = {"1", "p::AFTER"})
+    public void pseudoElementAfterUpperCase() throws Exception {
+        final String css = "p::AFTER { color: red; }";
+        final String js = "    var rules = document.styleSheets[0].cssRules;\n"
+            + "    log(rules.length);\n"
+            + "    log(rules[0].selectorText);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "p::after"})
+    @HtmlUnitNYI(FF = {"1", "p::After"},
+            FF_ESR = {"1", "p::After"})
+    public void pseudoElementAfterMixedCase() throws Exception {
+        final String css = "p::After { color: red; }";
+        final String js = "    var rules = document.styleSheets[0].cssRules;\n"
+            + "    log(rules.length);\n"
+            + "    log(rules[0].selectorText);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "p::after"})
+    @HtmlUnitNYI(CHROME = {"1", "p:after"},
+            EDGE = {"1", "p:after"},
+            FF = {"1", "p:AFTER"},
+            FF_ESR = {"1", "p:AFTER"})
+    public void pseudoElementAfterSingleColonUpperCase() throws Exception {
+        final String css = "p:AFTER { color: red; }";
+        final String js = "    var rules = document.styleSheets[0].cssRules;\n"
+            + "    log(rules.length);\n"
+            + "    log(rules[0].selectorText);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "p::first-line"})
+    @HtmlUnitNYI(FF = {"1", "p::FIRST-LINE"},
+            FF_ESR = {"1", "p::FIRST-LINE"})
+    public void pseudoElementFirstLineUpperCase() throws Exception {
+        final String css = "p::FIRST-LINE { color: red; }";
+        final String js = "    var rules = document.styleSheets[0].cssRules;\n"
+            + "    log(rules.length);\n"
+            + "    log(rules[0].selectorText);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "p::first-line"})
+    @HtmlUnitNYI(FF = {"1", "p::First-Line"},
+            FF_ESR = {"1", "p::First-Line"})
+    public void pseudoElementFirstLineMixedCase() throws Exception {
+        final String css = "p::First-Line { color: red; }";
+        final String js = "    var rules = document.styleSheets[0].cssRules;\n"
+            + "    log(rules.length);\n"
+            + "    log(rules[0].selectorText);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "p::first-line"})
+    @HtmlUnitNYI(CHROME = {"1", "p:first-line"},
+            EDGE = {"1", "p:first-line"},
+            FF = {"1", "p:FIRST-LINE"},
+            FF_ESR = {"1", "p:FIRST-LINE"})
+    public void pseudoElementFirstLineSingleColonUpperCase() throws Exception {
+        final String css = "p:FIRST-LINE { color: red; }";
+        final String js = "    var rules = document.styleSheets[0].cssRules;\n"
+            + "    log(rules.length);\n"
+            + "    log(rules[0].selectorText);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "p::first-letter"})
+    @HtmlUnitNYI(FF = {"1", "p::FIRST-LETTER"},
+            FF_ESR = {"1", "p::FIRST-LETTER"})
+    public void pseudoElementFirstLetterUpperCase() throws Exception {
+        final String css = "p::FIRST-LETTER { color: red; }";
+        final String js = "    var rules = document.styleSheets[0].cssRules;\n"
+            + "    log(rules.length);\n"
+            + "    log(rules[0].selectorText);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "p::first-letter"})
+    @HtmlUnitNYI(FF = {"1", "p::First-Letter"},
+            FF_ESR = {"1", "p::First-Letter"})
+    public void pseudoElementFirstLetterMixedCase() throws Exception {
+        final String css = "p::First-Letter { color: red; }";
+        final String js = "    var rules = document.styleSheets[0].cssRules;\n"
+            + "    log(rules.length);\n"
+            + "    log(rules[0].selectorText);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "p::first-letter"})
+    @HtmlUnitNYI(CHROME = {"1", "p:first-letter"},
+            EDGE = {"1", "p:first-letter"},
+            FF = {"1", "p:FIRST-LETTER"},
+            FF_ESR = {"1", "p:FIRST-LETTER"})
+    public void pseudoElementFirstLetterSingleColonUpperCase() throws Exception {
+        final String css = "p:FIRST-LETTER { color: red; }";
+        final String js = "    var rules = document.styleSheets[0].cssRules;\n"
+            + "    log(rules.length);\n"
+            + "    log(rules[0].selectorText);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("\"x\"")
+    @HtmlUnitNYI(CHROME = "normal",
+            EDGE = "normal",
+            FF = "normal",
+            FF_ESR = "normal")
+    public void pseudoElementBeforeUpperCaseContent() throws Exception {
+        final String css = "#p::BEFORE { content: 'x'; }";
+        final String js = "    var p = document.getElementById('p');\n"
+            + "    log(window.getComputedStyle(p, '::before').content);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("\"x\"")
+    @HtmlUnitNYI(CHROME = "normal",
+            EDGE = "normal",
+            FF = "normal",
+            FF_ESR = "normal")
+    public void pseudoElementBeforeSingleColonUpperCaseContent() throws Exception {
+        final String css = "#p:BEFORE { content: 'x'; }";
+        final String js = "    var p = document.getElementById('p');\n"
+            + "    log(window.getComputedStyle(p, '::before').content);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("\"x\"")
+    @HtmlUnitNYI(CHROME = "normal",
+            EDGE = "normal",
+            FF = "normal",
+            FF_ESR = "normal")
+    public void pseudoElementAfterUpperCaseContent() throws Exception {
+        final String css = "#p::AFTER { content: 'x'; }";
+        final String js = "    var p = document.getElementById('p');\n"
+            + "    log(window.getComputedStyle(p, '::after').content);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("\"x\"")
+    @HtmlUnitNYI(CHROME = "normal",
+            EDGE = "normal",
+            FF = "normal",
+            FF_ESR = "normal")
+    public void pseudoElementAfterSingleColonUpperCaseContent() throws Exception {
+        final String css = "#p:AFTER { content: 'x'; }";
+        final String js = "    var p = document.getElementById('p');\n"
+            + "    log(window.getComputedStyle(p, '::after').content);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("rgb(255, 0, 0)")
+    @HtmlUnitNYI(CHROME = "rgb(0, 0, 0)",
+            EDGE = "rgb(0, 0, 0)",
+            FF = "rgb(0, 0, 0)",
+            FF_ESR = "rgb(0, 0, 0)")
+    public void pseudoElementFirstLineUpperCaseColor() throws Exception {
+        final String css = "#p::FIRST-LINE { color: red; }";
+        final String js = "    var p = document.getElementById('p');\n"
+            + "    log(window.getComputedStyle(p, '::first-line').color);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("rgb(255, 0, 0)")
+    @HtmlUnitNYI(CHROME = "rgb(0, 0, 0)",
+            EDGE = "rgb(0, 0, 0)",
+            FF = "rgb(0, 0, 0)",
+            FF_ESR = "rgb(0, 0, 0)")
+    public void pseudoElementFirstLetterUpperCaseColor() throws Exception {
+        final String css = "#p::FIRST-LETTER { color: red; }";
+        final String js = "    var p = document.getElementById('p');\n"
+            + "    log(window.getComputedStyle(p, '::first-letter').color);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "p::before, div::after"})
+    @HtmlUnitNYI(FF = {"1", "p::BEFORE, div::AFTER"},
+            FF_ESR = {"1", "p::BEFORE, div::AFTER"})
+    public void pseudoElementUpperCaseList() throws Exception {
+        final String css = "p::BEFORE, div::AFTER { color: red; }";
+        final String js = "    var rules = document.styleSheets[0].cssRules;\n"
+            + "    log(rules.length);\n"
+            + "    log(rules[0].selectorText);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("p::before { content: \"x\"; }")
+    @HtmlUnitNYI(CHROME = "p::BEFORE { content: \"x\"; }",
+            EDGE = "p::BEFORE { content: \"x\"; }",
+            FF = "p::BEFORE { content: \"x\"; }",
+            FF_ESR = "p::BEFORE { content: \"x\"; }")
+    public void pseudoElementUpperCaseCssText() throws Exception {
+        final String css = "p::BEFORE { content: 'x'; }";
+        final String js = "    log(document.styleSheets[0].cssRules[0].cssText);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "p::after"})
+    @HtmlUnitNYI(FF = {"1", "p::AFTER"},
+            FF_ESR = {"1", "p::AFTER"})
+    public void pseudoElementUpperCaseInsertRule() throws Exception {
+        final String css = "";
+        final String js = "    var sheet = document.styleSheets[0];\n"
+            + "    sheet.insertRule('p::AFTER { color: red; }', 0);\n"
+            + "    log(sheet.cssRules.length);\n"
+            + "    log(sheet.cssRules[0].selectorText);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "p::first-letter"})
+    @HtmlUnitNYI(FF = {"1", "p::FIRST-LETTER"},
+            FF_ESR = {"1", "p::FIRST-LETTER"})
+    public void pseudoElementUpperCaseInMedia() throws Exception {
+        final String css = "@media screen { p::FIRST-LETTER { color: red; } }";
+        final String js = "    var rules = document.styleSheets[0].cssRules[0].cssRules;\n"
+            + "    log(rules.length);\n"
+            + "    log(rules[0].selectorText);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"null", "0"})
+    public void pseudoElementUpperCaseQuerySelector() throws Exception {
+        final String css = "";
+        final String js = "    log(document.querySelector('p::BEFORE'));\n"
+            + "    log(document.querySelectorAll('p::AFTER').length);\n";
+        test(css, js);
+    }
+
+    /**
+     * Unknown pseudo-elements are still invalid; the rule is dropped.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "div"})
+    @HtmlUnitNYI(CHROME = {"2", "p::foo"},
+            EDGE = {"2", "p::foo"},
+            FF = {"2", "p::FOO"},
+            FF_ESR = {"2", "p::FOO"})
+    public void pseudoElementUnknownUpperCase() throws Exception {
+        final String css = "p::FOO { color: red; } div { color: blue; }";
+        final String js = "    var rules = document.styleSheets[0].cssRules;\n"
+            + "    log(rules.length);\n"
+            + "    log(rules[0].selectorText);\n";
+        test(css, js);
+    }
+
+    private void test(final String css, final String js) throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<style>\n" + css + "\n</style>\n"
+            + "<script>\n"
+            + LOG_TEXTAREA_FUNCTION
+            + "  function test() {\n"
+            + "    try {\n"
+            + js
+            + "    } catch(e) { logEx(e); }\n"
+            + "  }\n"
+            + "</script>\n"
+            + "</head><body onload='test()'>\n"
+            + "<p id='p'>HtmlUnit</p>\n"
+            + "<div id='d'>HtmlUnit</div>\n"
+            + LOG_TEXTAREA
+            + "</body></html>";
+
+        loadPageVerifyTextArea2(html);
+    }
 }

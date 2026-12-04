@@ -1087,4 +1087,469 @@ public class CSSMediaRuleTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @font-face inside @media; so far the whole media rule was dropped.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"2", "[object CSSMediaRule]", "2", "[object CSSFontFaceRule]", "HtmlUnit", "p", "div"})
+    @HtmlUnitNYI(CHROME = {"2", "[object CSSMediaRule]", "2", "[object CSSFontFaceRule]", "TypeError"},
+            EDGE = {"2", "[object CSSMediaRule]", "2", "[object CSSFontFaceRule]", "TypeError"},
+            FF = {"2", "[object CSSMediaRule]", "2", "[object CSSFontFaceRule]", "TypeError"},
+            FF_ESR = {"2", "[object CSSMediaRule]", "2", "[object CSSFontFaceRule]", "TypeError"})
+    public void fontFaceInMedia() throws Exception {
+        final String css = "@media screen { @font-face { font-family: HtmlUnit; src: url(test.woff); } p {"
+            + " color: red; } }\n div { color: blue; }";
+        final String js = "    var rules = document.styleSheets[0].cssRules;\n"
+            + "    log(rules.length);\n"
+            + "    log(rules[0]);\n"
+            + "    log(rules[0].cssRules.length);\n"
+            + "    log(rules[0].cssRules[0]);\n"
+            + "    log(rules[0].cssRules[0].style.fontFamily);\n"
+            + "    log(rules[0].cssRules[1].selectorText);\n"
+            + "    log(rules[1].selectorText);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("@media screen {\n  @font-face { font-family: HtmlUnit; src: url(\"test.woff\"); }\n  p { color: red; }\n}")
+    public void fontFaceInMediaCssText() throws Exception {
+        final String css = "@media screen { @font-face { font-family: HtmlUnit; src: url(test.woff); } p {"
+            + " color: red; } }";
+        final String js = "    log(document.styleSheets[0].cssRules[0].cssText);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true", "true"})
+    @HtmlUnitNYI(CHROME = {"false",
+                           "true"},
+            EDGE = {"false",
+                    "true"},
+            FF = {"false",
+                  "true"},
+            FF_ESR = {"false",
+                      "true"})
+    public void fontFaceInMediaParent() throws Exception {
+        final String css = "@media screen { @font-face { font-family: HtmlUnit; src: url(test.woff); } }";
+        final String js = "    var media = document.styleSheets[0].cssRules[0];\n"
+            + "    log(media.cssRules[0].parentRule === media);\n"
+            + "    log(media.cssRules[0].parentStyleSheet === document.styleSheets[0]);\n";
+        test(css, js);
+    }
+
+    /**
+     * The rules following the @font-face are applied and do not leak out of the @media rule.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"rgb(255, 0, 0)", "rgb(0, 0, 255)"})
+    public void fontFaceInMediaApplied() throws Exception {
+        final String css = "@media screen { @font-face { font-family: HtmlUnit; src: url(test.woff); } #p {"
+            + " color: red; } }\n #d { color: blue; }";
+        final String js = "    log(window.getComputedStyle(document.getElementById('p')).color);\n"
+            + "    log(window.getComputedStyle(document.getElementById('d')).color);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"2", "2", "rgb(0, 0, 0)", "rgb(0, 0, 255)"})
+    public void fontFaceInMediaNotMatching() throws Exception {
+        final String css = "@media print { @font-face { font-family: HtmlUnit; src: url(test.woff); } #p {"
+            + " color: red; } }\n #d { color: blue; }";
+        final String js = "    var rules = document.styleSheets[0].cssRules;\n"
+            + "    log(rules.length);\n"
+            + "    log(rules[0].cssRules.length);\n"
+            + "    log(window.getComputedStyle(document.getElementById('p')).color);\n"
+            + "    log(window.getComputedStyle(document.getElementById('d')).color);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"2", "[object CSSFontFaceRule]", "[object CSSFontFaceRule]"})
+    public void fontFaceInMediaFirstRule() throws Exception {
+        final String css = "@media screen { @font-face { font-family: HtmlUnit; src: url(test.woff); }"
+            + " @font-face { font-family: HtmlUnit2; } }";
+        final String js = "    var rules = document.styleSheets[0].cssRules[0].cssRules;\n"
+            + "    log(rules.length);\n"
+            + "    log(rules[0]);\n"
+            + "    log(rules[1]);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "1", "[object CSSFontFaceRule]"})
+    public void fontFaceInNestedMedia() throws Exception {
+        final String css = "@media screen { @media (min-width: 1px) { @font-face { font-family: HtmlUnit;"
+            + " src: url(test.woff); } } }";
+        final String js = "    var outer = document.styleSheets[0].cssRules[0];\n"
+            + "    log(outer.cssRules.length);\n"
+            + "    log(outer.cssRules[0].cssRules.length);\n"
+            + "    log(outer.cssRules[0].cssRules[0]);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "1", "[object CSSFontFaceRule]"})
+    public void fontFaceInMediaInsertRule() throws Exception {
+        final String css = "";
+        final String js = "    var sheet = document.styleSheets[0];\n"
+            + "    sheet.insertRule('@media screen { @font-face { font-family: HtmlUnit; } }', 0);\n"
+            + "    log(sheet.cssRules.length);\n"
+            + "    log(sheet.cssRules[0].cssRules.length);\n"
+            + "    log(sheet.cssRules[0].cssRules[0]);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"2", "[object CSSFontFaceRule]", "p"})
+    public void fontFaceInsertRuleIntoMedia() throws Exception {
+        final String css = "@media screen { p { color: red; } }";
+        final String js = "    var media = document.styleSheets[0].cssRules[0];\n"
+            + "    media.insertRule('@font-face { font-family: HtmlUnit; }', 0);\n"
+            + "    log(media.cssRules.length);\n"
+            + "    log(media.cssRules[0]);\n"
+            + "    log(media.cssRules[1].selectorText);\n";
+        test(css, js);
+    }
+
+    /**
+     * 'not' without media type; the implicit 'all' is not serialized.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "not (color)", "not (color)", "rgb(0, 0, 0)"})
+    public void mediaNotCondition() throws Exception {
+        final String css = "@media not (color) { #d { color: red; } }";
+        final String js = "    var rule = document.styleSheets[0].cssRules[0];\n"
+            + "    log(rule.media.length);\n"
+            + "    log(rule.media.mediaText);\n"
+            + "    log(rule.conditionText);\n"
+            + "    log(window.getComputedStyle(document.getElementById('d')).color);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "not (monochrome)", "not (monochrome)", "rgb(255, 0, 0)"})
+    @HtmlUnitNYI(CHROME = {"1",
+                           "not (monochrome)",
+                           "not (monochrome)",
+                           "rgb(0, 0, 0)"},
+            EDGE = {"1",
+                    "not (monochrome)",
+                    "not (monochrome)",
+                    "rgb(0, 0, 0)"},
+            FF = {"1",
+                  "not (monochrome)",
+                  "not (monochrome)",
+                  "rgb(0, 0, 0)"},
+            FF_ESR = {"1",
+                      "not (monochrome)",
+                      "not (monochrome)",
+                      "rgb(0, 0, 0)"})
+    public void mediaNotConditionMatching() throws Exception {
+        final String css = "@media not (monochrome) { #d { color: red; } }";
+        final String js = "    var rule = document.styleSheets[0].cssRules[0];\n"
+            + "    log(rule.media.length);\n"
+            + "    log(rule.media.mediaText);\n"
+            + "    log(rule.conditionText);\n"
+            + "    log(window.getComputedStyle(document.getElementById('d')).color);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "not (min-width: 1px)", "not (min-width: 1px)", "rgb(0, 0, 0)"})
+    public void mediaNotConditionMinWidth() throws Exception {
+        final String css = "@media not (min-width: 1px) { #d { color: red; } }";
+        final String js = "    var rule = document.styleSheets[0].cssRules[0];\n"
+            + "    log(rule.media.length);\n"
+            + "    log(rule.media.mediaText);\n"
+            + "    log(rule.conditionText);\n"
+            + "    log(window.getComputedStyle(document.getElementById('d')).color);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "not (max-width: 1px)", "not (max-width: 1px)", "rgb(255, 0, 0)"})
+    public void mediaNotConditionMaxWidth() throws Exception {
+        final String css = "@media not (max-width: 1px) { #d { color: red; } }";
+        final String js = "    var rule = document.styleSheets[0].cssRules[0];\n"
+            + "    log(rule.media.length);\n"
+            + "    log(rule.media.mediaText);\n"
+            + "    log(rule.conditionText);\n"
+            + "    log(window.getComputedStyle(document.getElementById('d')).color);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "not (color)", "not (color)", "rgb(0, 0, 0)"})
+    public void mediaNotConditionUpperCase() throws Exception {
+        final String css = "@media NOT (color) { #d { color: red; } }";
+        final String js = "    var rule = document.styleSheets[0].cssRules[0];\n"
+            + "    log(rule.media.length);\n"
+            + "    log(rule.media.mediaText);\n"
+            + "    log(rule.conditionText);\n"
+            + "    log(window.getComputedStyle(document.getElementById('d')).color);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "not ((color) and (min-width: 1px))", "not ((color) and (min-width: 1px))",
+             "rgb(0, 0, 0)"})
+    @HtmlUnitNYI(CHROME = "TypeError",
+            EDGE = "TypeError",
+            FF = "TypeError",
+            FF_ESR = "TypeError")
+    public void mediaNotConditionAnd() throws Exception {
+        final String css = "@media not ((color) and (min-width: 1px)) { #d { color: red; } }";
+        final String js = "    var rule = document.styleSheets[0].cssRules[0];\n"
+            + "    log(rule.media.length);\n"
+            + "    log(rule.media.mediaText);\n"
+            + "    log(rule.conditionText);\n"
+            + "    log(window.getComputedStyle(document.getElementById('d')).color);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "not print", "not print", "rgb(255, 0, 0)"})
+    public void mediaNotType() throws Exception {
+        final String css = "@media not print { #d { color: red; } }";
+        final String js = "    var rule = document.styleSheets[0].cssRules[0];\n"
+            + "    log(rule.media.length);\n"
+            + "    log(rule.media.mediaText);\n"
+            + "    log(rule.conditionText);\n"
+            + "    log(window.getComputedStyle(document.getElementById('d')).color);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "not screen and (color)", "not screen and (color)", "rgb(0, 0, 0)"})
+    public void mediaNotTypeAndCondition() throws Exception {
+        final String css = "@media not screen and (color) { #d { color: red; } }";
+        final String js = "    var rule = document.styleSheets[0].cssRules[0];\n"
+            + "    log(rule.media.length);\n"
+            + "    log(rule.media.mediaText);\n"
+            + "    log(rule.conditionText);\n"
+            + "    log(window.getComputedStyle(document.getElementById('d')).color);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "not all and (color)", "not all and (color)", "rgb(0, 0, 0)"})
+    public void mediaNotAllAndCondition() throws Exception {
+        final String css = "@media not all and (color) { #d { color: red; } }";
+        final String js = "    var rule = document.styleSheets[0].cssRules[0];\n"
+            + "    log(rule.media.length);\n"
+            + "    log(rule.media.mediaText);\n"
+            + "    log(rule.conditionText);\n"
+            + "    log(window.getComputedStyle(document.getElementById('d')).color);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "screen and not (color)", "screen and not (color)", "rgb(0, 0, 0)"})
+    @HtmlUnitNYI(CHROME = "TypeError",
+            EDGE = "TypeError",
+            FF = "TypeError",
+            FF_ESR = "TypeError")
+    public void mediaTypeAndNotCondition() throws Exception {
+        final String css = "@media screen and not (color) { #d { color: red; } }";
+        final String js = "    var rule = document.styleSheets[0].cssRules[0];\n"
+            + "    log(rule.media.length);\n"
+            + "    log(rule.media.mediaText);\n"
+            + "    log(rule.conditionText);\n"
+            + "    log(window.getComputedStyle(document.getElementById('d')).color);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"2", "not (color), print", "not (color), print", "rgb(0, 0, 0)"})
+    public void mediaNotConditionList() throws Exception {
+        final String css = "@media not (color), print { #d { color: red; } }";
+        final String js = "    var rule = document.styleSheets[0].cssRules[0];\n"
+            + "    log(rule.media.length);\n"
+            + "    log(rule.media.mediaText);\n"
+            + "    log(rule.conditionText);\n"
+            + "    log(window.getComputedStyle(document.getElementById('d')).color);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"2", "not (color), screen", "not (color), screen", "rgb(255, 0, 0)"})
+    public void mediaNotConditionListMatching() throws Exception {
+        final String css = "@media not (color), screen { #d { color: red; } }";
+        final String js = "    var rule = document.styleSheets[0].cssRules[0];\n"
+            + "    log(rule.media.length);\n"
+            + "    log(rule.media.mediaText);\n"
+            + "    log(rule.conditionText);\n"
+            + "    log(window.getComputedStyle(document.getElementById('d')).color);\n";
+        test(css, js);
+    }
+
+    /**
+     * 'color' is parsed as (unknown) media type.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "not color", "not color", "rgb(255, 0, 0)"})
+    public void mediaNotConditionMissingParentheses() throws Exception {
+        final String css = "@media not color { #d { color: red; } }";
+        final String js = "    var rule = document.styleSheets[0].cssRules[0];\n"
+            + "    log(rule.media.length);\n"
+            + "    log(rule.media.mediaText);\n"
+            + "    log(rule.conditionText);\n"
+            + "    log(window.getComputedStyle(document.getElementById('d')).color);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("not (color)")
+    public void mediaNotConditionItem() throws Exception {
+        final String css = "@media not (color) { p { color: red; } }";
+        final String js = "    log(document.styleSheets[0].cssRules[0].media.item(0));\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"not (color)", "1"})
+    @HtmlUnitNYI(CHROME = {"screen",
+                           "1"},
+            EDGE = {"screen",
+                    "1"},
+            FF = {"screen",
+                  "1"},
+            FF_ESR = {"screen",
+                      "1"})
+    public void mediaNotConditionSetMediaText() throws Exception {
+        final String css = "@media screen { p { color: red; } }";
+        final String js = "    var media = document.styleSheets[0].cssRules[0].media;\n"
+            + "    media.mediaText = 'not (color)';\n"
+            + "    log(media.mediaText);\n"
+            + "    log(media.length);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"screen, not (monochrome)", "2"})
+    @HtmlUnitNYI(CHROME = "TypeError",
+            EDGE = "TypeError",
+            FF = "TypeError",
+            FF_ESR = "TypeError")
+    public void mediaNotConditionAppendMedium() throws Exception {
+        final String css = "@media screen { p { color: red; } }";
+        final String js = "    var media = document.styleSheets[0].cssRules[0].media;\n"
+            + "    media.appendMedium('not (monochrome)');\n"
+            + "    log(media.mediaText);\n"
+            + "    log(media.length);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("@media not (color) {\n  p { color: red; }\n}")
+    public void mediaNotConditionCssText() throws Exception {
+        final String css = "@media not (color) { p { color: red; } }";
+        final String js = "    log(document.styleSheets[0].cssRules[0].cssText);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("not (color)")
+    public void mediaNotConditionInsertRule() throws Exception {
+        final String css = "";
+        final String js = "    var sheet = document.styleSheets[0];\n"
+            + "    sheet.insertRule('@media not (color) { p { color: red; } }', 0);\n"
+            + "    log(sheet.cssRules[0].media.mediaText);\n";
+        test(css, js);
+    }
+
+    private void test(final String css, final String js) throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<style>\n" + css + "\n</style>\n"
+            + "<script>\n"
+            + LOG_TEXTAREA_FUNCTION
+            + "  function test() {\n"
+            + "    try {\n"
+            + js
+            + "    } catch(e) { logEx(e); }\n"
+            + "  }\n"
+            + "</script>\n"
+            + "</head><body onload='test()'>\n"
+            + "<p id='p'>HtmlUnit</p>\n"
+            + "<div id='d'>HtmlUnit</div>\n"
+            + LOG_TEXTAREA
+            + "</body></html>";
+
+        loadPageVerifyTextArea2(html);
+    }
 }

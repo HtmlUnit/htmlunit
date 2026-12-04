@@ -13,6 +13,65 @@
                 window.open() is checked against script-src like the browsers do; so far the script was
                 executed even if the policy does not allow inline scripts.
             </action>
+            <action type="update" dev="rbri">
+                cssparser: @font-face rules inside of @media rules are supported.
+            </action>
+            <action type="update" dev="rbri">
+                cssparser: media queries support 'not' followed by a media condition without media type
+                (e.g. '@media not (color)').
+            </action>
+            <action type="update" dev="rbri">
+                cssparser: hsl() and hwb() accept plain numbers for saturation/lightness and whiteness/blackness
+                (e.g. 'hsl(120 75 25)').
+            </action>
+            <action type="update" dev="rbri">
+                cssparser: the pseudo-elements first-line, first-letter, before and after are case-insensitive.
+            </action>
+            <action type="fix" dev="rbri">
+                core-js: Reflect.get/getOwnPropertyDescriptor: return undefined, not SCRIPTABLE_UNDEFINED.
+            </action>
+            <action type="fix" dev="rbri">
+                core-js: Reflect: treat a missing propertyKey as the key "undefined".
+            </action>
+            <action type="fix" dev="rbri">
+                core-js: Reflect.defineProperty: validate the descriptor, don't swallow errors.
+            </action>
+            <action type="fix" dev="rbri">
+                core-js: Promise.allSettled: fix the status of rejected entries.
+            </action>
+            <action type="fix" dev="rbri">
+                core-js: Reflect.defineProperty with a non-object attributes must throw.
+            </action>
+            <action type="update" dev="rbri">
+                core-js: Introduce ScriptRuntime.toPropertyKey() and use it at several places.
+            </action>
+            <action type="fix" dev="RhinoTeam">
+                core-js: Throw when an Array method cannot set length, in non-strict code too.
+            </action>
+            <action type="fix" dev="rbri">
+                core-js: Map.groupBy: compare group keys with SameValueZero.
+            </action>
+            <action type="fix" dev="RhinoTeam">
+                core-js: Copy typed array elements as bytes when the element types match.
+            </action>
+            <action type="fix" dev="RhinoTeam">
+                core-js: Fix array methods that change an array with a non-writable length.
+            </action>
+            <action type="fix" dev="RhinoTeam">
+                core-js: Read toJSON once in JSON.stringify.
+            </action>
+            <action type="fix" dev="RhinoTeam">
+                core-js: Set the species result length when splice deletes nothing.
+            </action>
+            <action type="fix" dev="RhinoTeam">
+                core-js: Treat splice() without arguments like splice(0, 0).
+            </action>
+            <action type="fix" dev="RhinoTeam">
+                core-js: Keep the implementation object as prototype of JavaAdapter objects.
+            </action>
+            <action type="fix" dev="RhinoTeam">
+                core-js: Follow FlattenIntoArray in flat/flatMap; fix Reflect.has/get/deleteProperty with index keys.
+            </action>
             <action type="add" dev="rbri">
                 Canvas: Path2D implemented (constructor with a Path2D or a svg path string, addPath(), closePath(),
                 moveTo(), lineTo(), bezierCurveTo(), quadraticCurveTo(), arc(), arcTo(), ellipse(), rect() and
