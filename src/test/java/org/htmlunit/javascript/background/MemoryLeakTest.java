@@ -186,7 +186,7 @@ public class MemoryLeakTest extends SimpleWebTestCase {
     }
 
     /**
-     * fetch() with promise chains.
+     * Method fetch() with promise chains.
      * @throws Exception if the test fails
      */
     @Test
