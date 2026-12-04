@@ -8,6 +8,27 @@
 
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Bugfixes">
+            <action type="fix" dev="RhinoTeam">
+                core-js: Copy typed array elements as bytes when the element types match.
+            </action>
+            <action type="fix" dev="RhinoTeam">
+                core-js: Fix array methods that change an array with a non-writable length.
+            </action>
+            <action type="fix" dev="RhinoTeam">
+                core-js: Read toJSON once in JSON.stringify.
+            </action>
+            <action type="fix" dev="RhinoTeam">
+                core-js: Set the species result length when splice deletes nothing.
+            </action>
+            <action type="fix" dev="RhinoTeam">
+                core-js: Treat splice() without arguments like splice(0, 0).
+            </action>
+            <action type="fix" dev="RhinoTeam">
+                core-js: Keep the implementation object as prototype of JavaAdapter objects.
+            </action>
+            <action type="fix" dev="RhinoTeam">
+                core-js: Follow FlattenIntoArray in flat/flatMap; fix Reflect.has/get/deleteProperty with index keys.
+            </action>
             <action type="add" dev="rbri">
                 Canvas: Path2D implemented (constructor with a Path2D or a svg path string, addPath(), closePath(),
                 moveTo(), lineTo(), bezierCurveTo(), quadraticCurveTo(), arc(), arcTo(), ellipse(), rect() and
