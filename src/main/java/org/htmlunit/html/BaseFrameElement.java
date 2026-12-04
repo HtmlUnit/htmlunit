@@ -240,6 +240,10 @@ public abstract class BaseFrameElement extends HtmlElement {
             // the site for cookies of a frame is the one of its container document
             webRequest.setSiteForCookies(((HtmlPage) page).getSiteForCookiesUrl());
 
+            // the sandbox flags are determined when the frame starts loading; this is also
+            // done if the javascript: url is blocked (the frame keeps its about:blank document)
+            enclosedWindow_.setSandboxTokens(getEffectiveSandboxTokens((HtmlPage) page));
+
             // about:blank is not fetched and javascript: urls are checked against script-src;
             // both are not checked against frame-src
             final String protocol = url.getProtocol();
@@ -270,9 +274,6 @@ public abstract class BaseFrameElement extends HtmlElement {
                     return false;
                 });
             }
-
-            // the sandbox flags are determined when the frame starts loading
-            enclosedWindow_.setSandboxTokens(getEffectiveSandboxTokens((HtmlPage) page));
 
             try {
                 webClient.getPage(enclosedWindow_, webRequest);

@@ -519,6 +519,13 @@ public enum BrowserVersionFeatures {
     JS_WINDOW_OPEN_SANDBOXED_THROWS,
 
     /**
+     * window.open() of a javascript: url blocked by the Content-Security-Policy returns null
+     * (instead of a new about:blank window); an existing window with the given name is still returned.
+     */
+    @BrowserFeature({CHROME, EDGE})
+    JS_WINDOW_OPEN_JAVASCRIPT_URL_BLOCKED_NULL,
+
+    /**
      * Difference of window.outer/inner height is 138.
      */
     @BrowserFeature(EDGE)

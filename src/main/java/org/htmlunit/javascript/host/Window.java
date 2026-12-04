@@ -16,6 +16,7 @@ package org.htmlunit.javascript.host;
 
 import static org.htmlunit.BrowserVersionFeatures.EVENT_SCROLL_UIEVENT;
 import static org.htmlunit.BrowserVersionFeatures.JS_WINDOW_ERROR_EVENT_BUBBLES;
+import static org.htmlunit.BrowserVersionFeatures.JS_WINDOW_OPEN_JAVASCRIPT_URL_BLOCKED_NULL;
 import static org.htmlunit.BrowserVersionFeatures.JS_WINDOW_OPEN_LOCAL_FILE_THROWS;
 import static org.htmlunit.BrowserVersionFeatures.JS_WINDOW_OPEN_SANDBOXED_THROWS;
 import static org.htmlunit.BrowserVersionFeatures.JS_WINDOW_SELECTION_NULL_IF_INVISIBLE;
@@ -506,7 +507,8 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
         }
 
         // a javascript: url is checked against the script-src of the opener's Content-Security-Policy;
-        // if blocked the window is opened (or the existing window returned) but the script is not executed
+        // if blocked the script is not executed: an existing window with the given name is returned,
+        // otherwise Firefox opens an about:blank window and Chrome returns null
         if (newUrl != null && "javascript".equals(newUrl.getProtocol())
                 && openerPage instanceof HtmlPage openerHtmlPage
                 && !ContentSecurityPolicy.allowsJavaScriptUrl(openerHtmlPage, null, newUrl.toExternalForm())) {
@@ -515,6 +517,9 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
                 if (existingWindow != null) {
                     return getProxy(existingWindow);
                 }
+            }
+            if (webClient.getBrowserVersion().hasFeature(JS_WINDOW_OPEN_JAVASCRIPT_URL_BLOCKED_NULL)) {
+                return null;
             }
             return getProxy(webClient.openWindow(UrlUtils.URL_ABOUT_BLANK, windowName, webWindow_));
         }

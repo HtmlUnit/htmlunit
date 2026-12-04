@@ -26,6 +26,7 @@ import java.util.List;
 import org.htmlunit.HttpHeader;
 import org.htmlunit.WebDriverTestCase;
 import org.htmlunit.junit.annotation.Alerts;
+import org.htmlunit.junit.annotation.HtmlUnitNYI;
 import org.htmlunit.util.MimeType;
 import org.htmlunit.util.NameValuePair;
 import org.junit.jupiter.api.Test;
@@ -586,7 +587,255 @@ public class ContentSecurityPolicyScriptTest extends WebDriverTestCase {
     @Alerts("violation script-src-elem inline")
     public void javascriptUrl_windowOpen() throws Exception {
         getMockWebConnection().setResponse(new URL(URL_FIRST, "test.js"),
-                "window.open(\"javascript:opener.log('open')\", 'w');\n",
+                "var w = window.open(\"javascript:opener.log('open')\", 'w');\n"
+                + "setTimeout(function() { w.close(); }, 100);\n",
+                MimeType.TEXT_JAVASCRIPT);
+        loadPageVerify("script-src 'self'", "", "<script src='test.js'></script>\n");
+    }
+
+    /**
+     * Javascript urls as src of an iframe are allowed by 'unsafe-inline'.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("iframe")
+    public void javascriptUrl_iframeSrc_unsafeInline() throws Exception {
+        loadPageVerify("script-src 'self' 'unsafe-inline'", "",
+                "<iframe src=\"javascript:parent.log('iframe')\"></iframe>\n");
+    }
+
+    /**
+     * A report only policy reports the javascript url of an iframe but does not block it.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"violation script-src-elem inline", "violation script-src-elem inline", "iframe"},
+            FF = {"iframe", "violation script-src-elem inline", "violation script-src-elem inline"},
+            FF_ESR = {"iframe", "violation script-src-elem inline", "violation script-src-elem inline"})
+    @HtmlUnitNYI(CHROME = {"violation script-src-elem inline", "iframe"},
+            EDGE = {"violation script-src-elem inline", "iframe"},
+            FF = {"violation script-src-elem inline", "iframe"},
+            FF_ESR = {"violation script-src-elem inline", "iframe"})
+    public void javascriptUrl_iframeSrc_reportOnly() throws Exception {
+        loadPageVerify(HEADER_REPORT_ONLY, "script-src 'self'", "",
+                "<iframe src=\"javascript:parent.log('iframe')\"></iframe>\n");
+    }
+
+    /**
+     * A blocked javascript url as src of an iframe; the iframe keeps its about:blank document.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"violation script-src-elem inline", "about:blank", ""})
+    public void javascriptUrl_iframeSrc_content() throws Exception {
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "test.js"),
+                "window.addEventListener('load', function() {\n"
+                + "  var doc = document.getElementById('f').contentDocument;\n"
+                + "  log(doc.URL);\n"
+                + "  log(doc.body ? doc.body.innerHTML : 'no body');\n"
+                + "});\n",
+                MimeType.TEXT_JAVASCRIPT);
+        loadPageVerify("script-src 'self'", "",
+                "<iframe id='f' src=\"javascript:'<b>executed</b>'\"></iframe>\n"
+                + "<script src='test.js'></script>\n");
+    }
+
+    /**
+     * The result of the javascript url is the content of the iframe.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("<b>executed</b>")
+    public void javascriptUrl_iframeSrc_contentUnsafeInline() throws Exception {
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "test.js"),
+                "window.addEventListener('load', function() {\n"
+                + "  var doc = document.getElementById('f').contentDocument;\n"
+                + "  log(doc.body ? doc.body.innerHTML : 'no body');\n"
+                + "});\n",
+                MimeType.TEXT_JAVASCRIPT);
+        loadPageVerify("script-src 'self' 'unsafe-inline'", "",
+                "<iframe id='f' src=\"javascript:'<b>executed</b>'\"></iframe>\n"
+                + "<script src='test.js'></script>\n");
+    }
+
+    /**
+     * A blocked javascript url as src of a sandboxed iframe; the sandbox flags are applied to the about:blank document.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"violation script-src-elem inline", "null"},
+            FF = "null",
+            FF_ESR = "null")
+    @HtmlUnitNYI(CHROME = {"violation script-src-elem inline", "[object HTMLDocument]"},
+            EDGE = {"violation script-src-elem inline", "[object HTMLDocument]"},
+            FF = {"violation script-src-elem inline", "[object HTMLDocument]"},
+            FF_ESR = {"violation script-src-elem inline", "[object HTMLDocument]"})
+    public void javascriptUrl_iframeSrc_sandbox() throws Exception {
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "test.js"),
+                "window.addEventListener('load', function() {\n"
+                + "  log(document.getElementById('f').contentDocument);\n"
+                + "});\n",
+                MimeType.TEXT_JAVASCRIPT);
+        loadPageVerify("script-src 'self'", "",
+                "<iframe id='f' sandbox src=\"javascript:parent.log('iframe')\"></iframe>\n"
+                + "<script src='test.js'></script>\n");
+    }
+
+    /**
+     * Setting a javascript url as src of an iframe from a script; the violation is reported after the script.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"after", "violation script-src-elem inline"})
+    public void javascriptUrl_iframeSrcFromScript() throws Exception {
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "test.js"),
+                "document.getElementById('f').src = \"javascript:parent.log('iframe')\";\n"
+                + "log('after');\n",
+                MimeType.TEXT_JAVASCRIPT);
+        loadPageVerify("script-src 'self'", "",
+                "<iframe id='f'></iframe>\n"
+                + "<script src='test.js'></script>\n");
+    }
+
+    /**
+     * Setting a javascript url as src of an iframe from a script; the javascript url is evaluated after the script.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"after", "iframe"})
+    @HtmlUnitNYI(CHROME = {"iframe", "after"},
+            EDGE = {"iframe", "after"},
+            FF = {"iframe", "after"},
+            FF_ESR = {"iframe", "after"})
+    public void javascriptUrl_iframeSrcFromScript_unsafeInline() throws Exception {
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "test.js"),
+                "document.getElementById('f').src = \"javascript:parent.log('iframe')\";\n"
+                + "log('after');\n",
+                MimeType.TEXT_JAVASCRIPT);
+        loadPageVerify("script-src 'self' 'unsafe-inline'", "",
+                "<iframe id='f'></iframe>\n"
+                + "<script src='test.js'></script>\n");
+    }
+
+    /**
+     * Javascript urls as src of a frame are blocked by script-src 'self'.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("violation script-src-elem inline")
+    public void javascriptUrl_frameSrc() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script src='harness.js' nonce='harness'></script>\n"
+            + "</head>\n"
+            + "<frameset cols='50%,50%'>\n"
+            + "  <frame src=\"javascript:parent.log('frame')\">\n"
+            + "  <frame src='about:blank'>\n"
+            + "</frameset></html>";
+
+        final List<NameValuePair> headers = new ArrayList<>();
+        headers.add(new NameValuePair(HttpHeader.CONTENT_SECURIRY_POLICY, "script-src 'self'"));
+        getMockWebConnection().setResponse(URL_FIRST, html, 200, "OK", MimeType.TEXT_HTML, headers);
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "harness.js"), HARNESS_JS,
+                MimeType.TEXT_JAVASCRIPT);
+
+        final WebDriver driver = loadPage2(URL_FIRST, ISO_8859_1);
+        verifyWindowName2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+    }
+
+    /**
+     * Javascript urls opened by window.open() are allowed by 'unsafe-inline'.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("open")
+    public void javascriptUrl_windowOpen_unsafeInline() throws Exception {
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "test.js"),
+                "var w = window.open(\"javascript:opener.log('open')\", 'w');\n"
+                + "setTimeout(function() { w.close(); }, 100);\n",
+                MimeType.TEXT_JAVASCRIPT);
+        loadPageVerify("script-src 'self' 'unsafe-inline'", "", "<script src='test.js'></script>\n");
+    }
+
+    /**
+     * A report only policy reports the javascript url opened by window.open() but does not block it.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"violation script-src-elem inline", "violation script-src-elem inline", "open"},
+            FF = {"open", "violation script-src-elem inline", "violation script-src-elem inline"},
+            FF_ESR = {"open", "violation script-src-elem inline", "violation script-src-elem inline"})
+    @HtmlUnitNYI(CHROME = {"open", "violation script-src-elem inline"},
+            EDGE = {"open", "violation script-src-elem inline"},
+            FF = {"open", "violation script-src-elem inline"},
+            FF_ESR = {"open", "violation script-src-elem inline"})
+    public void javascriptUrl_windowOpen_reportOnly() throws Exception {
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "test.js"),
+                "var w = window.open(\"javascript:opener.log('open')\", 'w');\n"
+                + "setTimeout(function() { w.close(); }, 100);\n",
+                MimeType.TEXT_JAVASCRIPT);
+        loadPageVerify(HEADER_REPORT_ONLY, "script-src 'self'", "",
+                "<script src='test.js'></script>\n");
+    }
+
+    /**
+     * A blocked javascript url opened by window.open(); Firefox opens the window with about:blank,
+     * Chrome returns null.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"null", "violation script-src-elem inline"},
+            FF = {"about:blank", "violation script-src-elem inline"},
+            FF_ESR = {"about:blank", "violation script-src-elem inline"})
+    public void javascriptUrl_windowOpen_result() throws Exception {
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "test.js"),
+                "var w = window.open(\"javascript:opener.log('open')\", 'w');\n"
+                + "log(w == null ? 'null' : w.location.href);\n"
+                + "if (w) { setTimeout(function() { w.close(); }, 100); }\n",
+                MimeType.TEXT_JAVASCRIPT);
+        loadPageVerify("script-src 'self'", "", "<script src='test.js'></script>\n");
+    }
+
+    /**
+     * A blocked javascript url opened by window.open() in an existing window; the window is returned but not navigated.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true", "about:blank", "violation script-src-elem inline"})
+    public void javascriptUrl_windowOpen_existingWindow() throws Exception {
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "test.js"),
+                "var w = window.open('', 'w');\n"
+                + "var w2 = window.open(\"javascript:opener.log('open')\", 'w');\n"
+                + "log(w === w2);\n"
+                + "log(w2.location.href);\n"
+                + "setTimeout(function() { w.close(); }, 100);\n",
+                MimeType.TEXT_JAVASCRIPT);
+        loadPageVerify("script-src 'self'", "", "<script src='test.js'></script>\n");
+    }
+
+    /**
+     * A blocked javascript url opened by window.open() in the current window.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"after", "violation script-src-elem inline"})
+    public void javascriptUrl_windowOpen_self() throws Exception {
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "test.js"),
+                "window.open(\"javascript:log('self')\", '_self');\n"
+                + "log('after');\n",
                 MimeType.TEXT_JAVASCRIPT);
         loadPageVerify("script-src 'self'", "", "<script src='test.js'></script>\n");
     }
