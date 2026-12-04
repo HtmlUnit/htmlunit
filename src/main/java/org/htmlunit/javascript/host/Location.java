@@ -33,6 +33,7 @@ import org.htmlunit.corejs.javascript.Context;
 import org.htmlunit.corejs.javascript.Function;
 import org.htmlunit.corejs.javascript.FunctionObject;
 import org.htmlunit.corejs.javascript.ScriptableObject;
+import org.htmlunit.corejs.javascript.TopLevel;
 import org.htmlunit.corejs.javascript.VarScope;
 import org.htmlunit.html.FrameWindow;
 import org.htmlunit.html.HtmlPage;
@@ -336,7 +337,13 @@ public class Location extends HtmlUnitScriptable {
         if (newLocation.startsWith(JavaScriptURLConnection.JAVASCRIPT_PREFIX)) {
             final String script = newLocation.substring(11);
             final HtmlPage page = (HtmlPage) window_.getWebWindow().getEnclosedPage();
-            if (ContentSecurityPolicy.allowsJavaScriptUrl(page, null, newLocation)) {
+            // like the browsers, the javascript: url is checked against the policy of the page
+            // starting the navigation (e.g. the parent setting the location of a frame)
+            // and against the policy of the page in the navigated window (the script runs there)
+            final HtmlPage initiatorPage = getInitiatorPage(page);
+            if (ContentSecurityPolicy.allowsJavaScriptUrl(initiatorPage, null, newLocation)
+                    && (initiatorPage == page
+                        || ContentSecurityPolicy.allowsJavaScriptUrl(page, null, newLocation))) {
                 page.executeJavaScript(script, "new location value", 1);
             }
             return;
@@ -382,6 +389,21 @@ public class Location extends HtmlUnitScriptable {
             }
             throw e;
         }
+    }
+
+    /**
+     * Returns the page of the running script (the page starting a navigation).
+     *
+     * @param defaultPage the page to use if no script is running (or the page is not a html page)
+     * @return the page
+     */
+    private static HtmlPage getInitiatorPage(final HtmlPage defaultPage) {
+        final TopLevel scope = JavaScriptEngine.getTopCallScope();
+        if (scope != null && scope.getGlobalThis() instanceof Window callingWindow
+                && callingWindow.getWebWindow().getEnclosedPage() instanceof HtmlPage callingPage) {
+            return callingPage;
+        }
+        return defaultPage;
     }
 
     /**

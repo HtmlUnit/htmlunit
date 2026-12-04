@@ -8,6 +8,11 @@
 
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Bugfixes">
+            <action type="fix" dev="rbri">
+                Content-Security-Policy: a javascript: url assigned to the location of another window
+                (e.g. the parent sets the location of a frame) is checked against the policy of the page
+                starting the navigation.
+            </action>
             <action type="fix" dev="Vidya m">
                 Content-Security-Policy: a javascript: url used as src of a frame/iframe or opened with
                 window.open() is checked against script-src like the browsers do; so far the script was

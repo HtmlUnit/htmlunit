@@ -841,6 +841,148 @@ public class ContentSecurityPolicyScriptTest extends WebDriverTestCase {
     }
 
     /**
+     * A javascript url set as location of a frame is checked against the policy of the page
+     * starting the navigation (the parent).
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"after", "violation script-src-elem inline"})
+    public void javascriptUrl_locationOfFrame_policyOfParent() throws Exception {
+        setFrameResponse(null, "");
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "test.js"),
+                "window.addEventListener('load', function() {\n"
+                + "  var frame = document.getElementById('f').contentWindow;\n"
+                + "  frame.location.href = \"javascript:parent.log('frame')\";\n"
+                + "  log('after');\n"
+                + "});\n",
+                MimeType.TEXT_JAVASCRIPT);
+        loadPageVerify("script-src 'self'", "",
+                "<iframe id='f' src='frame.html'></iframe>\n"
+                + "<script src='test.js'></script>\n");
+    }
+
+    /**
+     * A javascript url set as location of a frame is also checked against the policy of the frame
+     * (the script runs there); the violation is reported to the frame.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("after")
+    public void javascriptUrl_locationOfFrame_policyOfFrame() throws Exception {
+        setFrameResponse("script-src 'self'", "");
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "test.js"),
+                "window.addEventListener('load', function() {\n"
+                + "  var frame = document.getElementById('f').contentWindow;\n"
+                + "  frame.location.href = \"javascript:parent.log('frame')\";\n"
+                + "  log('after');\n"
+                + "});\n",
+                MimeType.TEXT_JAVASCRIPT);
+        loadPageVerify(null, "",
+                "<iframe id='f' src='frame.html'></iframe>\n"
+                + "<script src='test.js'></script>\n");
+    }
+
+    /**
+     * A javascript url passed to location.assign() of a frame is checked against the policy of the parent.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"after", "violation script-src-elem inline"})
+    public void javascriptUrl_locationOfFrame_assign() throws Exception {
+        setFrameResponse(null, "");
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "test.js"),
+                "window.addEventListener('load', function() {\n"
+                + "  var frame = document.getElementById('f').contentWindow;\n"
+                + "  frame.location.assign(\"javascript:parent.log('frame')\");\n"
+                + "  log('after');\n"
+                + "});\n",
+                MimeType.TEXT_JAVASCRIPT);
+        loadPageVerify("script-src 'self'", "",
+                "<iframe id='f' src='frame.html'></iframe>\n"
+                + "<script src='test.js'></script>\n");
+    }
+
+    /**
+     * A javascript url passed to location.replace() of a frame is checked against the policy of the parent.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"after", "violation script-src-elem inline"})
+    public void javascriptUrl_locationOfFrame_replace() throws Exception {
+        setFrameResponse(null, "");
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "test.js"),
+                "window.addEventListener('load', function() {\n"
+                + "  var frame = document.getElementById('f').contentWindow;\n"
+                + "  frame.location.replace(\"javascript:parent.log('frame')\");\n"
+                + "  log('after');\n"
+                + "});\n",
+                MimeType.TEXT_JAVASCRIPT);
+        loadPageVerify("script-src 'self'", "",
+                "<iframe id='f' src='frame.html'></iframe>\n"
+                + "<script src='test.js'></script>\n");
+    }
+
+    /**
+     * A javascript url assigned to window.location of a frame is checked against the policy of the parent.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"after", "violation script-src-elem inline"})
+    public void javascriptUrl_locationOfFrame_window() throws Exception {
+        setFrameResponse(null, "");
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "test.js"),
+                "window.addEventListener('load', function() {\n"
+                + "  var frame = document.getElementById('f').contentWindow;\n"
+                + "  frame.location = \"javascript:parent.log('frame')\";\n"
+                + "  log('after');\n"
+                + "});\n",
+                MimeType.TEXT_JAVASCRIPT);
+        loadPageVerify("script-src 'self'", "",
+                "<iframe id='f' src='frame.html'></iframe>\n"
+                + "<script src='test.js'></script>\n");
+    }
+
+    /**
+     * A frame sets a javascript url as location of the parent; the url is checked against the policy
+     * of the frame and the violation is reported to the frame.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("frame violation script-src-elem")
+    public void javascriptUrl_locationOfParent_policyOfFrame() throws Exception {
+        setFrameResponse("script-src 'self'", "<script src='frame.js'></script>\n");
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "frame.js"),
+                "document.addEventListener('securitypolicyviolation', function(e) {\n"
+                + "  parent.log('frame violation ' + e.violatedDirective);\n"
+                + "});\n"
+                + "parent.location.href = \"javascript:log('parent')\";\n",
+                MimeType.TEXT_JAVASCRIPT);
+        loadPageVerify(null, "", "<iframe id='f' src='frame.html'></iframe>\n");
+    }
+
+    /**
+     * A frame sets a javascript url as location of the parent; the url is also checked against
+     * the policy of the parent (the script runs there).
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("violation script-src-elem inline")
+    public void javascriptUrl_locationOfParent_policyOfParent() throws Exception {
+        setFrameResponse(null, "<script src='frame.js'></script>\n");
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "frame.js"),
+                "parent.location.href = \"javascript:log('parent')\";\n",
+                MimeType.TEXT_JAVASCRIPT);
+        loadPageVerify("script-src 'self'", "", "<iframe id='f' src='frame.html'></iframe>\n");
+    }
+
+    /**
      * Calls of eval(), new Function() and setTimeout(string) are blocked by script-src 'self'.
      *
      * @throws Exception if the test fails
@@ -1182,6 +1324,24 @@ public class ContentSecurityPolicyScriptTest extends WebDriverTestCase {
                 MimeType.TEXT_JAVASCRIPT);
 
         return loadPage2(URL_FIRST, ISO_8859_1);
+    }
+
+    /**
+     * Delivers frame.html with the given policy header and body.
+     */
+    private void setFrameResponse(final String policy, final String body) throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head></head>\n"
+            + "<body>\n"
+            + body
+            + "</body></html>";
+
+        final List<NameValuePair> headers = new ArrayList<>();
+        if (policy != null) {
+            headers.add(new NameValuePair(HttpHeader.CONTENT_SECURIRY_POLICY, policy));
+        }
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "frame.html"), html, 200, "OK",
+                MimeType.TEXT_HTML, headers);
     }
 
     /**
