@@ -8,6 +8,44 @@
 
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Bugfixes">
+            <action type="update" dev="rbri">
+                cssparser: @font-face rules inside of @media rules are supported.
+            </action>
+            <action type="update" dev="rbri">
+                cssparser: media queries support 'not' followed by a media condition without media type
+                (e.g. '@media not (color)').
+            </action>
+            <action type="update" dev="rbri">
+                cssparser: hsl() and hwb() accept plain numbers for saturation/lightness and whiteness/blackness
+                (e.g. 'hsl(120 75 25)').
+            </action>
+            <action type="update" dev="rbri">
+                cssparser: the pseudo-elements first-line, first-letter, before and after are case-insensitive.
+            </action>
+            <action type="fix" dev="rbri">
+                core-js: Reflect.get/getOwnPropertyDescriptor: return undefined, not SCRIPTABLE_UNDEFINED.
+            </action>
+            <action type="fix" dev="rbri">
+                core-js: Reflect: treat a missing propertyKey as the key "undefined".
+            </action>
+            <action type="fix" dev="rbri">
+                core-js: Reflect.defineProperty: validate the descriptor, don't swallow errors.
+            </action>
+            <action type="fix" dev="rbri">
+                core-js: Promise.allSettled: fix the status of rejected entries.
+            </action>
+            <action type="fix" dev="rbri">
+                core-js: Reflect.defineProperty with a non-object attributes must throw.
+            </action>
+            <action type="update" dev="rbri">
+                core-js: Introduce ScriptRuntime.toPropertyKey() and use it at several places.
+            </action>
+            <action type="fix" dev="RhinoTeam">
+                core-js: Throw when an Array method cannot set length, in non-strict code too.
+            </action>
+            <action type="fix" dev="rbri">
+                core-js: Map.groupBy: compare group keys with SameValueZero.
+            </action>
             <action type="fix" dev="RhinoTeam">
                 core-js: Copy typed array elements as bytes when the element types match.
             </action>

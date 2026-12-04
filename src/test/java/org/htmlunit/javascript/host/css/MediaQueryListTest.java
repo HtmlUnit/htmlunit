@@ -16,6 +16,7 @@ package org.htmlunit.javascript.host.css;
 
 import org.htmlunit.WebDriverTestCase;
 import org.htmlunit.junit.annotation.Alerts;
+import org.htmlunit.junit.annotation.HtmlUnitNYI;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -74,5 +75,168 @@ public class MediaQueryListTest extends WebDriverTestCase {
             + "</body></html>";
 
         loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"not (color)", "false"})
+    public void matchMediaNotCondition() throws Exception {
+        final String css = "";
+        final String js = "    var mql = window.matchMedia('not (color)');\n"
+            + "    log(mql.media);\n"
+            + "    log(mql.matches);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"not (monochrome)", "true"})
+    @HtmlUnitNYI(CHROME = {"not (monochrome)", "false"},
+            EDGE = {"not (monochrome)", "false"},
+            FF = {"not (monochrome)", "false"},
+            FF_ESR = {"not (monochrome)", "false"})
+    public void matchMediaNotConditionMatching() throws Exception {
+        final String css = "";
+        final String js = "    var mql = window.matchMedia('not (monochrome)');\n"
+            + "    log(mql.media);\n"
+            + "    log(mql.matches);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"not (min-width: 1px)", "false"})
+    public void matchMediaNotConditionMinWidth() throws Exception {
+        final String css = "";
+        final String js = "    var mql = window.matchMedia('not (min-width: 1px)');\n"
+            + "    log(mql.media);\n"
+            + "    log(mql.matches);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"not all and (color)", "false"})
+    public void matchMediaNotAllAndCondition() throws Exception {
+        final String css = "";
+        final String js = "    var mql = window.matchMedia('not all and (color)');\n"
+            + "    log(mql.media);\n"
+            + "    log(mql.matches);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"screen and not (color)", "false"})
+    @HtmlUnitNYI(CHROME = {"screen and not (color)", "true"},
+            EDGE = {"screen and not (color)", "true"},
+            FF = {"screen and not (color)", "true"},
+            FF_ESR = {"screen and not (color)", "true"})
+    public void matchMediaTypeAndNotCondition() throws Exception {
+        final String css = "";
+        final String js = "    var mql = window.matchMedia('screen and not (color)');\n"
+            + "    log(mql.media);\n"
+            + "    log(mql.matches);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"not (color)", "false"})
+    @HtmlUnitNYI(CHROME = {"NOT (COLOR)", "false"},
+            EDGE = {"NOT (COLOR)", "false"},
+            FF = {"NOT (COLOR)", "false"},
+            FF_ESR = {"NOT (COLOR)", "false"})
+    public void matchMediaNotConditionUpperCase() throws Exception {
+        final String css = "";
+        final String js = "    var mql = window.matchMedia('NOT (COLOR)');\n"
+            + "    log(mql.media);\n"
+            + "    log(mql.matches);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"not (color), screen", "true"})
+    public void matchMediaNotConditionList() throws Exception {
+        final String css = "";
+        final String js = "    var mql = window.matchMedia('not (color), screen');\n"
+            + "    log(mql.media);\n"
+            + "    log(mql.matches);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"not color", "true"})
+    public void matchMediaNotConditionMissingParentheses() throws Exception {
+        final String css = "";
+        final String js = "    var mql = window.matchMedia('not color');\n"
+            + "    log(mql.media);\n"
+            + "    log(mql.matches);\n";
+        test(css, js);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"not (color)", "rgb(0, 0, 0)"})
+    public void styleMediaAttributeNotCondition() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<style media='not (color)'>\n"
+            + "  #d { color: red; }\n"
+            + "</style>\n"
+            + "<script>\n"
+            + LOG_TEXTAREA_FUNCTION
+            + "  function test() {\n"
+            + "    log(document.styleSheets[0].media.mediaText);\n"
+            + "    log(window.getComputedStyle(document.getElementById('d')).color);\n"
+            + "  }\n"
+            + "</script>\n"
+            + "</head><body onload='test()'>\n"
+            + "<div id='d'>HtmlUnit</div>\n"
+            + LOG_TEXTAREA
+            + "</body></html>";
+
+        loadPageVerifyTextArea2(html);
+    }
+
+    private void test(final String css, final String js) throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<style>\n" + css + "\n</style>\n"
+            + "<script>\n"
+            + LOG_TEXTAREA_FUNCTION
+            + "  function test() {\n"
+            + "    try {\n"
+            + js
+            + "    } catch(e) { logEx(e); }\n"
+            + "  }\n"
+            + "</script>\n"
+            + "</head><body onload='test()'>\n"
+            + "<p id='p'>HtmlUnit</p>\n"
+            + "<div id='d'>HtmlUnit</div>\n"
+            + LOG_TEXTAREA
+            + "</body></html>";
+
+        loadPageVerifyTextArea2(html);
     }
 }
