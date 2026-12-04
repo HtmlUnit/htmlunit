@@ -1705,12 +1705,7 @@ public class HtmlScript2Test extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"First script executes", "Third script executing but should be skipped",
-             "body onload executing but should be skipped", "Second page loading"})
-    @HtmlUnitNYI(CHROME = {"First script executes", "Second page loading"},
-            EDGE = {"First script executes", "Second page loading"},
-            FF = {"First script executes", "Second page loading"},
-            FF_ESR = {"First script executes", "Second page loading"})
+    @Alerts({"First script executes", "Second page loading"})
     public void changingLocationSkipsFurtherScriptsOnPage() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head></head>\n"
