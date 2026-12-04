@@ -171,67 +171,6 @@ public class HtmlFormTest extends SimpleWebTestCase {
     }
 
     /**
-     * @throws Exception if the test fails
-     */
-    @Test
-    public void submit_onSubmitHandler() throws Exception {
-        final String firstHtml = DOCTYPE_HTML
-                + "<html><head><title>First</title></head><body>\n"
-                + "<form method='get' action='" + URL_SECOND + "' onSubmit='alert(\"clicked\")'>\n"
-                + "<input name='button' type='submit' value='PushMe' id='button'/></form>\n"
-                + "</body></html>";
-        final String secondHtml = DOCTYPE_HTML + "<html><head><title>Second</title></head><body></body></html>";
-
-        final WebClient client = getWebClientWithMockWebConnection();
-        final List<String> collectedAlerts = new ArrayList<>();
-        client.setAlertHandler(new CollectingAlertHandler(collectedAlerts));
-
-        final MockWebConnection webConnection = getMockWebConnection();
-        webConnection.setResponse(URL_FIRST, firstHtml);
-        webConnection.setDefaultResponse(secondHtml);
-
-        final HtmlPage firstPage = client.getPage(URL_FIRST);
-        final HtmlSubmitInput button = firstPage.getHtmlElementById("button");
-
-        assertEquals(Collections.EMPTY_LIST, collectedAlerts);
-        final HtmlPage secondPage = button.click();
-        assertEquals("Second", secondPage.getTitleText());
-
-        assertEquals(new String[] {"clicked"}, collectedAlerts);
-    }
-
-    /**
-     * @throws Exception if the test fails
-     */
-    @Test
-    public void submit_onSubmitHandler_returnFalse() throws Exception {
-        final String firstHtml = DOCTYPE_HTML
-                + "<html><head><title>First</title></head><body>\n"
-                + "<form method='get' action='" + URL_SECOND + "' "
-                + "onSubmit='alert(\"clicked\");return false;'>\n"
-                + "<input name='button' type='submit' value='PushMe' id='button'/></form>\n"
-                + "</body></html>";
-        final String secondHtml = DOCTYPE_HTML + "<html><head><title>Second</title></head><body></body></html>";
-
-        final WebClient client = getWebClientWithMockWebConnection();
-        final List<String> collectedAlerts = new ArrayList<>();
-        client.setAlertHandler(new CollectingAlertHandler(collectedAlerts));
-
-        final MockWebConnection webConnection = getMockWebConnection();
-        webConnection.setResponse(URL_FIRST, firstHtml);
-        webConnection.setResponse(URL_SECOND, secondHtml);
-
-        final HtmlPage firstPage = client.getPage(URL_FIRST);
-        final HtmlSubmitInput button = firstPage.getHtmlElementById("button");
-
-        assertEquals(Collections.EMPTY_LIST, collectedAlerts);
-        final HtmlPage secondPage = button.click();
-        assertEquals(firstPage.getTitleText(), secondPage.getTitleText());
-
-        assertEquals(new String[] {"clicked"}, collectedAlerts);
-    }
-
-    /**
      * Testcase for 3072010.
      *
      * @throws Exception if the test fails
@@ -275,30 +214,6 @@ public class HtmlFormTest extends SimpleWebTestCase {
     }
 
     /**
-     * Regression test for NullPointerException when submitting forms.
-     * @throws Exception if the test fails
-     */
-    @Test
-    public void submit_onSubmitHandler_fails() throws Exception {
-        final String firstHtml = DOCTYPE_HTML
-                + "<html><head><title>First</title></head><body>\n"
-                + "<form method='get' action='" + URL_SECOND + "' onSubmit='return null'>\n"
-                + "<input name='button' type='submit' value='PushMe' id='button'/></form>\n"
-                + "</body></html>";
-        final String secondHtml = DOCTYPE_HTML + "<html><head><title>Second</title></head><body></body></html>";
-
-        final WebClient client = getWebClientWithMockWebConnection();
-        final MockWebConnection webConnection = getMockWebConnection();
-        webConnection.setResponse(URL_FIRST, firstHtml);
-        webConnection.setDefaultResponse(secondHtml);
-
-        final HtmlPage firstPage = client.getPage(URL_FIRST);
-        final HtmlSubmitInput button = firstPage.getHtmlElementById("button");
-        final HtmlPage secondPage = button.click();
-        assertEquals("Second", secondPage.getTitleText());
-    }
-
-    /**
      * @throws Exception if the test fails
      */
     @Test
@@ -329,96 +244,6 @@ public class HtmlFormTest extends SimpleWebTestCase {
         assertEquals("Second", secondPage.getTitleText());
 
         assertEquals(Collections.EMPTY_LIST, collectedAlerts);
-    }
-
-    /**
-     * @throws Exception if the test fails
-     */
-    @Test
-    public void submit_javascriptAction() throws Exception {
-        final String firstHtml = DOCTYPE_HTML
-                + "<html><head><title>First</title></head><body>\n"
-                + "<form method='get' action='javascript:alert(\"clicked\")'>\n"
-                + "<input name='button' type='submit' value='PushMe' id='button'/></form>\n"
-                + "</body></html>";
-        final String secondHtml = DOCTYPE_HTML + "<html><head><title>Second</title></head><body></body></html>";
-
-        final WebClient client = getWebClientWithMockWebConnection();
-        final List<String> collectedAlerts = new ArrayList<>();
-        client.setAlertHandler(new CollectingAlertHandler(collectedAlerts));
-
-        final MockWebConnection webConnection = getMockWebConnection();
-        webConnection.setResponse(URL_FIRST, firstHtml);
-        webConnection.setResponse(URL_SECOND, secondHtml);
-
-        final HtmlPage firstPage = client.getPage(URL_FIRST);
-        final HtmlSubmitInput button = firstPage.getHtmlElementById("button");
-
-        assertEquals(Collections.EMPTY_LIST, collectedAlerts);
-        final HtmlPage secondPage = button.click();
-        assertEquals(firstPage.getTitleText(), secondPage.getTitleText());
-
-        assertEquals(new String[] {"clicked"}, collectedAlerts);
-    }
-
-    /**
-     * @throws Exception if the test fails
-     */
-    @Test
-    public void submit_javascriptActionMixedCase() throws Exception {
-        final String firstHtml = DOCTYPE_HTML
-                + "<html><head><title>First</title></head><body>\n"
-                + "<form method='get' action='jaVAscrIpt:alert(\"clicked\")'>\n"
-                + "<input name='button' type='submit' value='PushMe' id='button'/></form>\n"
-                + "</body></html>";
-        final String secondHtml = DOCTYPE_HTML + "<html><head><title>Second</title></head><body></body></html>";
-
-        final WebClient client = getWebClientWithMockWebConnection();
-        final List<String> collectedAlerts = new ArrayList<>();
-        client.setAlertHandler(new CollectingAlertHandler(collectedAlerts));
-
-        final MockWebConnection webConnection = getMockWebConnection();
-        webConnection.setResponse(URL_FIRST, firstHtml);
-        webConnection.setResponse(URL_SECOND, secondHtml);
-
-        final HtmlPage firstPage = client.getPage(URL_FIRST);
-        final HtmlSubmitInput button = firstPage.getHtmlElementById("button");
-
-        assertEquals(Collections.EMPTY_LIST, collectedAlerts);
-        final HtmlPage secondPage = button.click();
-        assertEquals(firstPage.getTitleText(), secondPage.getTitleText());
-
-        assertEquals(new String[] {"clicked"}, collectedAlerts);
-    }
-
-    /**
-     * @throws Exception if the test fails
-     */
-    @Test
-    public void submit_javascriptActionLeadingWhitespace() throws Exception {
-        final String firstHtml = DOCTYPE_HTML
-                + "<html><head><title>First</title></head><body>\n"
-                + "<form method='get' action=' javascript:alert(\"clicked\")'>\n"
-                + "<input name='button' type='submit' value='PushMe' id='button'/></form>\n"
-                + "</body></html>";
-        final String secondHtml = DOCTYPE_HTML + "<html><head><title>Second</title></head><body></body></html>";
-
-        final WebClient client = getWebClientWithMockWebConnection();
-        final List<String> collectedAlerts = new ArrayList<>();
-        client.setAlertHandler(new CollectingAlertHandler(collectedAlerts));
-
-        final MockWebConnection webConnection = getMockWebConnection();
-        webConnection.setResponse(URL_FIRST, firstHtml);
-        webConnection.setResponse(URL_SECOND, secondHtml);
-
-        final HtmlPage firstPage = client.getPage(URL_FIRST);
-        final HtmlSubmitInput button = firstPage.getHtmlElementById("button");
-
-        assertEquals(Collections.EMPTY_LIST, collectedAlerts);
-        final HtmlPage secondPage = button.click();
-        assertEquals(firstPage.getTitleText(), secondPage.getTitleText());
-
-        assertEquals(new String[] {"clicked"}, collectedAlerts);
     }
 
     /**
@@ -494,45 +319,6 @@ public class HtmlFormTest extends SimpleWebTestCase {
 
         final String[] expectedAlerts = {"clicked", "reset"};
         assertEquals(expectedAlerts, collectedAlerts);
-    }
-
-    /**
-     * <p>Simulate a bug report where an anchor contained JavaScript that caused a form submit.
-     * According to the bug report, the form would be submitted even though the onsubmit
-     * handler would return false. This wasn't reproducible but I added a test for it anyway.</p>
-     *
-     * <p>UPDATE: If the form submit is triggered by JavaScript then the onsubmit handler is not
-     * supposed to be called so it doesn't matter what value it returns.</p>
-     * @throws Exception if the test fails
-     */
-    @Test
-    public void submit_AnchorCausesSubmit_onSubmitHandler_returnFalse() throws Exception {
-        final String firstHtml = DOCTYPE_HTML
-                + "<html><head><title>First</title></head>\n"
-                + "<script>function doalert(message){alert(message);}</script>\n"
-                + "<body><form name='form1' method='get' action='" + URL_SECOND + "' "
-                + "onSubmit='doalert(\"clicked\");return false;'>\n"
-                + "<input name='button' type='submit' value='PushMe' id='button'/></form>\n"
-                + "<a id='link1' href='javascript:document.form1.submit()'>Click me</a>\n"
-                + "</body></html>";
-        final String secondHtml = DOCTYPE_HTML + "<html><head><title>Second</title></head><body></body></html>";
-
-        final WebClient client = getWebClientWithMockWebConnection();
-        final List<String> collectedAlerts = new ArrayList<>();
-        client.setAlertHandler(new CollectingAlertHandler(collectedAlerts));
-
-        final MockWebConnection webConnection = getMockWebConnection();
-        webConnection.setResponse(URL_FIRST, firstHtml);
-        webConnection.setDefaultResponse(secondHtml);
-
-        final HtmlPage firstPage = client.getPage(URL_FIRST);
-        final HtmlAnchor anchor = firstPage.getHtmlElementById("link1");
-
-        assertEquals(Collections.EMPTY_LIST, collectedAlerts);
-        final HtmlPage secondPage = anchor.click();
-        assertEquals("Second", secondPage.getTitleText());
-
-        assertEquals(Collections.EMPTY_LIST, collectedAlerts);
     }
 
     /**
@@ -983,26 +769,6 @@ public class HtmlFormTest extends SimpleWebTestCase {
         final HtmlPage page = client.getPage(URL_FIRST);
 
         assertEquals(expectedRequestCharset, page.getCharset().name());
-    }
-
-    /**
-     * @throws Exception if the test fails
-     */
-    @Test
-    public void sumbit_submitInputValue() throws Exception {
-        final String html = DOCTYPE_HTML
-                + "<html><head>\n"
-                + "</head>\n"
-                + "<body>\n"
-                + "<form action='" + URL_SECOND + "'>\n"
-                + "  <input id='myButton' type='submit' name='Save'>\n"
-                + "</form>\n"
-                + "</body></html>";
-
-        final HtmlPage firstPage = loadPage(html);
-        final HtmlSubmitInput submitInput = firstPage.getHtmlElementById("myButton");
-        final HtmlPage secondPage = submitInput.click();
-        assertEquals(URL_SECOND + "?Save=Submit+Query", secondPage.getUrl());
     }
 
     /**

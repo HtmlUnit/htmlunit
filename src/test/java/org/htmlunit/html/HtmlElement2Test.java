@@ -721,4 +721,23 @@ public class HtmlElement2Test extends WebDriverTestCase {
         div.sendKeys(value);
         verifyTitle2(driver, getExpectedAlerts());
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("1")
+    public void typeOnFocus() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><title>foo</title></head><body>\n"
+            + "<form>\n"
+            + "  <input type='text' id='textfield1' onfocus='alert(1)'>\n"
+            + "</form>\n"
+            + "</body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("textfield1")).sendKeys("a");
+
+        verifyAlerts(driver, getExpectedAlerts());
+    }
 }

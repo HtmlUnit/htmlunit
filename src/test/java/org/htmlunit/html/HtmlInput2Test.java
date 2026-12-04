@@ -377,4 +377,19 @@ public final class HtmlInput2Test extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void onChangeHandlerNotFiredOnLoad() throws Exception {
+        final String htmlContent = DOCTYPE_HTML
+            + "<html><head><title>foo</title></head><body>\n"
+            + "<form id='form1'>\n"
+            + "<input type='file' name='text1' onchange='alert(\"changed\")')>\n"
+            + "</form></body></html>";
+
+        final WebDriver driver = loadPage2(htmlContent);
+        assertTrue(getCollectedAlerts(driver, 1).isEmpty());
+    }
 }

@@ -16,9 +16,6 @@ package org.htmlunit.html;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.htmlunit.MockWebConnection;
 import org.htmlunit.SimpleWebTestCase;
 import org.htmlunit.WebClient;
@@ -254,33 +251,6 @@ public class DomTextTest extends SimpleWebTestCase {
             i++;
         }
         return -1;
-    }
-
-    /**
-     * @throws Exception if the test fails
-     */
-    @Test
-    public void splitText2() throws Exception {
-        final String html = DOCTYPE_HTML
-            + "<html><head><title>foo</title><script>\n"
-            + "  function test() {\n"
-            + "    var div = document.getElementById('myDiv');\n"
-            + "    div.appendChild(document.createElement('a'));\n"
-            + "    var text = document.createTextNode('123456');\n"
-            + "    div.appendChild(text);\n"
-            + "    div.appendChild(document.createElement('hr'));\n"
-            + "    alert(div.childNodes.length);\n"
-            + "    text.splitText(3);\n"
-            + "    alert(div.childNodes.length);\n"
-            + "    alert(div.childNodes.item(2).nodeValue);\n"
-            + "  }\n"
-            + "</script></head><body onload='test()'>\n"
-            + "  <div id='myDiv'></div>\n"
-            + "</body></html>";
-        final String[] expectedAlerts = {"3", "4", "456"};
-        final List<String> collectedAlerts = new ArrayList<>();
-        loadPage(html, collectedAlerts);
-        assertEquals(expectedAlerts, collectedAlerts);
     }
 
     /**

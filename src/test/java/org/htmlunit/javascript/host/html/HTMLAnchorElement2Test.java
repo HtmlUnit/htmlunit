@@ -1731,4 +1731,20 @@ public class HTMLAnchorElement2Test extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("#arg")
+    public void readAnchorHash() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html>\n"
+            + "<body>\n"
+            + "  <a id='a' href='http://blah.com/abc.html#arg'>foo</a>\n"
+            + "  <script>alert(document.getElementById('a').hash);</script>\n"
+            + "</body></html>";
+
+        loadPageWithAlerts2(html);
+    }
 }

@@ -339,4 +339,30 @@ public class HTMLObjectElement2Test extends WebDriverTestCase {
         getMockWebConnection().setDefaultResponse("<p>object</p>", MimeType.TEXT_HTML);
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("undefined")
+    public void classid() throws Exception {
+        final String clsid = "clsid:TESTING-CLASS-ID";
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + "  function test() {\n"
+            + "    var obj = document.all.id1;\n"
+            + "    alert(obj.MESSAGE);\n"
+            + "    if (obj.GetMessage) {\n"
+            + "      alert(obj.GetMessage());\n"
+            + "    }\n"
+            + "  }\n"
+            + "</script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>\n"
+            + "  <object id='id1' classid='" + clsid + "'></object>\n"
+            + "</body></html>";
+
+        loadPageWithAlerts2(html);
+    }
 }

@@ -1253,4 +1253,27 @@ public class HTMLDocumentWrite2Test extends WebDriverTestCase {
         final WebDriver driver = loadPage2(html);
         verifyWindowName2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
     }
+
+    /**
+     * IE accepts the use of detached functions.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("exception occurred")
+    public void write_AssignedToVar() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><title>foo</title><script>\n"
+            + "function doTheFoo() {\n"
+            + "var d = document.writeln;\n"
+            + "try {\n"
+            + "  d('foo');\n"
+            + "} catch(e) { alert('exception occurred') }\n"
+            + "  document.writeln('foo');\n"
+            + "}\n"
+            + "</script></head><body onload='doTheFoo()'>\n"
+            + "<p>hello world</p>\n"
+            + "</body></html>";
+
+        loadPageWithAlerts2(html);
+    }
 }

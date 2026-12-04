@@ -568,60 +568,6 @@ public class HtmlPageTest extends SimpleWebTestCase {
     }
 
     /**
-     * @throws Exception if the test fails
-     */
-    @Test
-    public void onLoadHandler_BodyStatement() throws Exception {
-        final String htmlContent = DOCTYPE_HTML
-            + "<html><head><title>foo</title>\n"
-            + "</head><body onLoad='alert(\"foo\")'>\n"
-            + "</body></html>";
-        final List<String> collectedAlerts = new ArrayList<>();
-        final HtmlPage page = loadPage(htmlContent, collectedAlerts);
-        assertEquals("foo", page.getTitleText());
-
-        final String[] expectedAlerts = {"foo"};
-        assertEquals(expectedAlerts, collectedAlerts);
-    }
-
-    /**
-     * If the onload handler contains two statements then only the first would execute.
-     * @throws Exception if the test fails
-     */
-    @Test
-    public void onLoadHandler_TwoBodyStatements() throws Exception {
-        final String htmlContent = DOCTYPE_HTML
-            + "<html><head><title>foo</title>\n"
-            + "</head><body onLoad='alert(\"foo\");alert(\"bar\")'>\n"
-            + "</body></html>";
-        final List<String> collectedAlerts = new ArrayList<>();
-        final HtmlPage page = loadPage(htmlContent, collectedAlerts);
-        assertEquals("foo", page.getTitleText());
-
-        final String[] expectedAlerts = {"foo", "bar"};
-        assertEquals(expectedAlerts, collectedAlerts);
-    }
-
-    /**
-     * Regression test for bug #69.
-     * @throws Exception if the test fails
-     */
-    @Test
-    public void onLoadHandler_BodyName() throws Exception {
-        final String htmlContent = DOCTYPE_HTML
-            + "<html><head><title>foo</title>\n"
-            + "<script type='text/javascript'>\n"
-            + "  window.onload = function() {alert('foo')}</script>\n"
-            + "</head><body></body></html>";
-        final List<String> collectedAlerts = new ArrayList<>();
-        final HtmlPage page = loadPage(htmlContent, collectedAlerts);
-        assertEquals("foo", page.getTitleText());
-
-        final String[] expectedAlerts = {"foo"};
-        assertEquals(expectedAlerts, collectedAlerts);
-    }
-
-    /**
      * Regression test for bug #69.
      * @throws Exception if the test fails
      */
@@ -639,52 +585,6 @@ public class HtmlPageTest extends SimpleWebTestCase {
         page.getAnchorByName("alert").click();
 
         final String[] expectedAlerts = {"4711"};
-        assertEquals(expectedAlerts, collectedAlerts);
-    }
-
-    /**
-     * Regression test for window.onload property.
-     * @throws Exception if the test fails
-     */
-    @Test
-    public void onLoadHandler_ScriptName() throws Exception {
-        final String htmlContent = DOCTYPE_HTML
-            + "<html><head><title>foo</title>\n"
-            + "<script type='text/javascript'>\n"
-            + "load=function() {alert('foo')};\n"
-            + "onload=load\n"
-            + "</script></head><body></body></html>";
-        final List<String> collectedAlerts = new ArrayList<>();
-        final HtmlPage page = loadPage(htmlContent, collectedAlerts);
-        assertEquals("foo", page.getTitleText());
-
-        final String[] expectedAlerts = {"foo"};
-        assertEquals(expectedAlerts, collectedAlerts);
-    }
-
-    /**
-     * @throws Exception if the test fails
-     */
-    @Test
-    public void embeddedMetaTag_Regression() throws Exception {
-        final String htmlContent = DOCTYPE_HTML
-            + "<html><head><title>foo</title>\n"
-            + "</head><body>\n"
-            + "<table><tr><td>\n"
-            + "<meta name=vs_targetSchema content=\"http://schemas.microsoft.com/intellisense/ie5\">\n"
-            + "<form name='form1'>\n"
-            + "  <input type='text' name='textfield1' id='textfield1' value='foo' />\n"
-            + "  <input type='text' name='textfield2' id='textfield2'/>\n"
-            + "</form>\n"
-            + "</td></tr></table>\n"
-            + "</body></html>";
-        final List<String> collectedAlerts = new ArrayList<>();
-
-        // This used to blow up on page load
-        final HtmlPage page = loadPage(htmlContent, collectedAlerts);
-        assertEquals("foo", page.getTitleText());
-
-        final List<?> expectedAlerts = Collections.EMPTY_LIST;
         assertEquals(expectedAlerts, collectedAlerts);
     }
 
@@ -1627,42 +1527,6 @@ public class HtmlPageTest extends SimpleWebTestCase {
         p.setAttribute("title", "new new title");
         final String[] expectedValues2 = {"in listener 1", "in listener 2"};
         assertEquals(expectedValues2, collector);
-    }
-
-    /**
-     * @throws Exception if the test fails
-     */
-    @Test
-    public void caseInsensitiveRegexReplacement() throws Exception {
-        final String html = DOCTYPE_HTML
-            + "<html><body><script>\n"
-            + "var r = /^([#.]?)([a-z0-9\\*_-]*)/i;\n"
-            + "var s = '#userAgent';\n"
-            + "s = s.replace(r, '');\n"
-            + "alert(s.length);\n"
-            + "</script></body></html>";
-        final String[] expectedAlerts = {"0"};
-        final List<String> actualAlerts = new ArrayList<>();
-        loadPage(html, actualAlerts);
-        assertEquals(expectedAlerts, actualAlerts);
-    }
-
-    /**
-     * @throws Exception if the test fails
-     */
-    @Test
-    public void regexReplacementWithFunction() throws Exception {
-        final String html = DOCTYPE_HTML
-            + "<html><body><script>\n"
-            + "var r = /-([a-z])/ig;\n"
-            + "var s = 'font-size';\n"
-            + "s = s.replace(r, function(z,b){return b.toUpperCase();});\n"
-            + "alert(s);\n"
-            + "</script></body></html>";
-        final String[] expectedAlerts = {"fontSize"};
-        final List<String> collectedAlerts = new ArrayList<>();
-        loadPage(html, collectedAlerts);
-        assertEquals(expectedAlerts, collectedAlerts);
     }
 
     /**

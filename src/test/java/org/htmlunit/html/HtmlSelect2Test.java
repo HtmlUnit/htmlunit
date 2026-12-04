@@ -299,4 +299,24 @@ public class HtmlSelect2Test extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void onChangeResultPage() throws Exception {
+        final String htmlContent = DOCTYPE_HTML
+            + "<html><head><title>foo</title></head><body>\n"
+            + "<form id='form1'>\n"
+            + "<select name='select1' id='select1' onchange='location=\"about:blank\"'>\n"
+            + "  <option id='option1'>Option1</option>\n"
+            + "  <option id='option2' selected>Number Two</option>\n"
+            + "</select>\n"
+            + "</form></body></html>";
+
+        final WebDriver driver = loadPage2(htmlContent);
+        driver.findElement(By.id("option1")).click();
+
+        assertEquals("about:blank", () -> driver.getCurrentUrl(), DEFAULT_WAIT_TIME);
+    }
 }

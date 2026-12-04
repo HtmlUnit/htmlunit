@@ -14,9 +14,7 @@
  */
 package org.htmlunit.html;
 
-import java.util.ArrayList;
 import java.util.Collections;
-import java.util.List;
 import java.util.Map;
 
 import org.htmlunit.SimpleWebTestCase;
@@ -119,24 +117,4 @@ public class HtmlAttrTest extends SimpleWebTestCase {
         assertSame(HTML_ELEMENT, htmlAttr_.getParentNode());
     }
 
-    /**
-     * Test nodeType of {@link DomAttr}.
-     *
-     * @throws Exception if the test fails
-     */
-    @Test
-    public void nodeType() throws Exception {
-        final String content = DOCTYPE_HTML
-            + "<html><head><title>foo</title><script>\n"
-            + "  function test() {\n"
-            + "    var attr = document.createAttribute('myAttrib');\n"
-            + "    alert(attr.nodeType);\n"
-            + "  }\n"
-            + "</script></head><body onload='test()'>\n"
-            + "</body></html>";
-        final String[] expectedAlerts = {"2"};
-        final List<String> collectedAlerts = new ArrayList<>();
-        loadPage(content, collectedAlerts);
-        assertEquals(expectedAlerts, collectedAlerts);
-    }
 }

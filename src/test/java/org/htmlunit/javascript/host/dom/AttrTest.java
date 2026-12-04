@@ -414,4 +414,24 @@ public class AttrTest extends WebDriverTestCase {
         getMockWebConnection().setDefaultResponse(xml, MimeType.TEXT_XML);
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * Test nodeType of {@link DomAttr}.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("2")
+    public void nodeType() throws Exception {
+        final String content = DOCTYPE_HTML
+            + "<html><head><title>foo</title><script>\n"
+            + "  function test() {\n"
+            + "    var attr = document.createAttribute('myAttrib');\n"
+            + "    alert(attr.nodeType);\n"
+            + "  }\n"
+            + "</script></head><body onload='test()'>\n"
+            + "</body></html>";
+
+        loadPageWithAlerts2(content);
+    }
 }

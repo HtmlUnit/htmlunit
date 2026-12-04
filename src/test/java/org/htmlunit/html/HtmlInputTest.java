@@ -206,21 +206,6 @@ public final class HtmlInputTest extends SimpleWebTestCase {
     }
 
     /**
-     * @throws Exception if the test fails
-     */
-    @Test
-    public void onChangeHandlerNotFiredOnLoad() throws Exception {
-        final String htmlContent = DOCTYPE_HTML
-            + "<html><head><title>foo</title></head><body>\n"
-            + "<form id='form1'>\n"
-            + "<input type='file' name='text1' onchange='alert(\"changed\")')>\n"
-            + "</form></body></html>";
-        final List<String> collectedAlerts = new ArrayList<>();
-        loadPage(htmlContent, collectedAlerts);
-        assertEquals(Collections.EMPTY_LIST, collectedAlerts);
-    }
-
-    /**
      * @throws Exception
      *         if the test fails
      */

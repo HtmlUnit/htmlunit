@@ -2009,4 +2009,193 @@ public class HtmlForm2Test extends WebDriverTestCase {
             assertSame(expectedRequestCharset, getMockWebConnection().getLastWebRequest().getCharset());
         }
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("clicked")
+    public void submit_onSubmitHandler() throws Exception {
+        final String firstHtml = DOCTYPE_HTML
+                + "<html><head><title>First</title></head><body>\n"
+                + "<form method='get' action='" + URL_SECOND + "' onSubmit='alert(\"clicked\")'>\n"
+                + "<input name='button' type='submit' value='PushMe' id='button'/></form>\n"
+                + "</body></html>";
+        final String secondHtml = DOCTYPE_HTML + "<html><head><title>Second</title></head><body></body></html>";
+
+        getMockWebConnection().setDefaultResponse(secondHtml);
+
+        final WebDriver driver = loadPage2(firstHtml);
+        driver.findElement(By.id("button")).click();
+
+        verifyAlerts(driver, getExpectedAlerts());
+        assertTitle(driver, "Second");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("clicked")
+    public void submit_onSubmitHandler_returnFalse() throws Exception {
+        final String firstHtml = DOCTYPE_HTML
+                + "<html><head><title>First</title></head><body>\n"
+                + "<form method='get' action='" + URL_SECOND + "' "
+                + "onSubmit='alert(\"clicked\");return false;'>\n"
+                + "<input name='button' type='submit' value='PushMe' id='button'/></form>\n"
+                + "</body></html>";
+        final String secondHtml = DOCTYPE_HTML + "<html><head><title>Second</title></head><body></body></html>";
+
+        getMockWebConnection().setDefaultResponse(secondHtml);
+
+        final WebDriver driver = loadPage2(firstHtml);
+        driver.findElement(By.id("button")).click();
+
+        verifyAlerts(driver, getExpectedAlerts());
+        assertTitle(driver, "First");
+    }
+
+    /**
+     * Regression test for NullPointerException when submitting forms.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void submit_onSubmitHandler_fails() throws Exception {
+        final String firstHtml = DOCTYPE_HTML
+                + "<html><head><title>First</title></head><body>\n"
+                + "<form method='get' action='" + URL_SECOND + "' onSubmit='return null'>\n"
+                + "<input name='button' type='submit' value='PushMe' id='button'/></form>\n"
+                + "</body></html>";
+        final String secondHtml = DOCTYPE_HTML + "<html><head><title>Second</title></head><body></body></html>";
+
+        getMockWebConnection().setDefaultResponse(secondHtml);
+
+        final WebDriver driver = loadPage2(firstHtml);
+        driver.findElement(By.id("button")).click();
+
+        assertTitle(driver, "Second");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("clicked")
+    public void submit_javascriptAction() throws Exception {
+        final String firstHtml = DOCTYPE_HTML
+                + "<html><head><title>First</title></head><body>\n"
+                + "<form method='get' action='javascript:alert(\"clicked\")'>\n"
+                + "<input name='button' type='submit' value='PushMe' id='button'/></form>\n"
+                + "</body></html>";
+        final String secondHtml = DOCTYPE_HTML + "<html><head><title>Second</title></head><body></body></html>";
+
+        getMockWebConnection().setDefaultResponse(secondHtml);
+
+        final WebDriver driver = loadPage2(firstHtml);
+        driver.findElement(By.id("button")).click();
+
+        verifyAlerts(driver, getExpectedAlerts());
+        assertTitle(driver, "First");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("clicked")
+    public void submit_javascriptActionMixedCase() throws Exception {
+        final String firstHtml = DOCTYPE_HTML
+                + "<html><head><title>First</title></head><body>\n"
+                + "<form method='get' action='jaVAscrIpt:alert(\"clicked\")'>\n"
+                + "<input name='button' type='submit' value='PushMe' id='button'/></form>\n"
+                + "</body></html>";
+        final String secondHtml = DOCTYPE_HTML + "<html><head><title>Second</title></head><body></body></html>";
+
+        getMockWebConnection().setDefaultResponse(secondHtml);
+
+        final WebDriver driver = loadPage2(firstHtml);
+        driver.findElement(By.id("button")).click();
+
+        verifyAlerts(driver, getExpectedAlerts());
+        assertTitle(driver, "First");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("clicked")
+    public void submit_javascriptActionLeadingWhitespace() throws Exception {
+        final String firstHtml = DOCTYPE_HTML
+                + "<html><head><title>First</title></head><body>\n"
+                + "<form method='get' action=' javascript:alert(\"clicked\")'>\n"
+                + "<input name='button' type='submit' value='PushMe' id='button'/></form>\n"
+                + "</body></html>";
+        final String secondHtml = DOCTYPE_HTML + "<html><head><title>Second</title></head><body></body></html>";
+
+        getMockWebConnection().setDefaultResponse(secondHtml);
+
+        final WebDriver driver = loadPage2(firstHtml);
+        driver.findElement(By.id("button")).click();
+
+        verifyAlerts(driver, getExpectedAlerts());
+        assertTitle(driver, "First");
+    }
+
+    /**
+     * <p>Simulate a bug report where an anchor contained JavaScript that caused a form submit.
+     * According to the bug report, the form would be submitted even though the onsubmit
+     * handler would return false. This wasn't reproducible but I added a test for it anyway.</p>
+     *
+     * <p>UPDATE: If the form submit is triggered by JavaScript then the onsubmit handler is not
+     * supposed to be called so it doesn't matter what value it returns.</p>
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void submit_AnchorCausesSubmit_onSubmitHandler_returnFalse() throws Exception {
+        final String firstHtml = DOCTYPE_HTML
+                + "<html><head><title>First</title></head>\n"
+                + "<script>function doalert(message){alert(message);}</script>\n"
+                + "<body><form name='form1' method='get' action='" + URL_SECOND + "' "
+                + "onSubmit='doalert(\"clicked\");return false;'>\n"
+                + "<input name='button' type='submit' value='PushMe' id='button'/></form>\n"
+                + "<a id='link1' href='javascript:document.form1.submit()'>Click me</a>\n"
+                + "</body></html>";
+        final String secondHtml = DOCTYPE_HTML + "<html><head><title>Second</title></head><body></body></html>";
+
+        getMockWebConnection().setDefaultResponse(secondHtml);
+
+        final WebDriver driver = loadPage2(firstHtml);
+        driver.findElement(By.id("link1")).click();
+
+        assertTitle(driver, "Second");
+        assertTrue(getCollectedAlerts(driver, 1).isEmpty());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = "?Save=Submit",
+            FF = "?Save=Submit+Query",
+            FF_ESR = "?Save=Submit+Query")
+    @HtmlUnitNYI(CHROME = "?Save=Submit+Query", EDGE = "?Save=Submit+Query")
+    public void sumbit_submitInputValue() throws Exception {
+        final String html = DOCTYPE_HTML
+                + "<html><head>\n"
+                + "</head>\n"
+                + "<body>\n"
+                + "<form action='" + URL_SECOND + "'>\n"
+                + "  <input id='myButton' type='submit' name='Save'>\n"
+                + "</form>\n"
+                + "</body></html>";
+
+        getMockWebConnection().setDefaultResponse(DOCTYPE_HTML + "<html><head><title>second</title></head></html>");
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("myButton")).click();
+
+        assertTitle(driver, "second");
+        assertEquals(URL_SECOND + getExpectedAlerts()[0], driver.getCurrentUrl());
+    }
 }

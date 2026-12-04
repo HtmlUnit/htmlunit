@@ -596,4 +596,38 @@ public class RegExpTest extends WebDriverTestCase {
 
         loadPageVerifyTextArea2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("0")
+    public void caseInsensitiveRegexReplacement() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body><script>\n"
+            + "var r = /^([#.]?)([a-z0-9\\*_-]*)/i;\n"
+            + "var s = '#userAgent';\n"
+            + "s = s.replace(r, '');\n"
+            + "alert(s.length);\n"
+            + "</script></body></html>";
+
+        loadPageWithAlerts2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("fontSize")
+    public void regexReplacementWithFunction() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body><script>\n"
+            + "var r = /-([a-z])/ig;\n"
+            + "var s = 'font-size';\n"
+            + "s = s.replace(r, function(z,b){return b.toUpperCase();});\n"
+            + "alert(s);\n"
+            + "</script></body></html>";
+
+        loadPageWithAlerts2(html);
+    }
 }

@@ -318,29 +318,6 @@ public class HtmlAnchor2Test extends SimpleWebTestCase {
     }
 
     /**
-     * Regression test for bug #894.
-     * @throws Exception if the test fails
-     */
-    @Test
-    public void click_javascriptUrl_encoded() throws Exception {
-        final String htmlContent = DOCTYPE_HTML
-            + "<html><body><script>function hello() { alert('hello') }</script>\n"
-            + "<a href='javascript:%20hello%28%29' id='a1'>a1</a>\n"
-            + "<a href='javascript: hello%28%29' id='a2'>a2</a>\n"
-            + "<a href='javascript:hello%28%29' id='a3'>a3</a>\n"
-            + "</body></html>";
-
-        final List<String> collectedAlerts = new ArrayList<>();
-        final HtmlPage page = loadPage(htmlContent, collectedAlerts);
-        assertEquals(Collections.EMPTY_LIST, collectedAlerts);
-
-        page.getHtmlElementById("a1").click();
-        page.getHtmlElementById("a2").click();
-        page.getHtmlElementById("a3").click();
-        assertEquals(new String[] {"hello", "hello", "hello"}, collectedAlerts);
-    }
-
-    /**
      * Test for new openLinkInNewWindow() method.
      * @throws Exception on test failure
      */
@@ -402,73 +379,6 @@ public class HtmlAnchor2Test extends SimpleWebTestCase {
         assertEquals("Wrong new Page returned", "Popup", pageAfterClick.getTitleText());
         assertEquals("Original window not updated", "Second",
             ((HtmlPage) firstPage.getEnclosingWindow().getEnclosedPage()).getTitleText());
-    }
-
-    /**
-     * @throws Exception if an error occurs
-     */
-    @Test
-    public void preventDefault1() throws Exception {
-        final String html = DOCTYPE_HTML
-            + "<html><head><script>\n"
-            + "  function handler(e) {\n"
-            + "    if (e)\n"
-            + "      e.preventDefault();\n"
-            + "    else\n"
-            + "      return false;\n"
-            + "  }\n"
-            + "  function init() {\n"
-            + "    document.getElementById('a1').onclick = handler;\n"
-            + "  }\n"
-            + "</script></head>\n"
-            + "<body onload='init()'>\n"
-            + "<a href='" + URL_SECOND + "' id='a1'>Test</a>\n"
-            + "</body></html>";
-
-        final HtmlPage page = loadPage(html);
-        final HtmlAnchor a1 = page.getHtmlElementById("a1");
-        final HtmlPage secondPage = a1.click();
-        assertEquals(URL_FIRST, secondPage.getUrl());
-    }
-
-    /**
-     * @throws Exception if an error occurs
-     */
-    @Test
-    public void preventDefault2() throws Exception {
-        final String html = DOCTYPE_HTML
-            + "<html><head><script>\n"
-            + "  function handler(e) {\n"
-            + "    if (e.preventDefault)\n"
-            + "      e.preventDefault();\n"
-            + "    else\n"
-            + "      e.returnValue = false;\n"
-            + "  }\n"
-            + "</script></head>\n"
-            + "<body>\n"
-            + "<a href='" + URL_SECOND + "' id='a1' onclick='handler(event)'>Test</a>\n"
-            + "</body></html>";
-
-        final HtmlPage page = loadPage(html);
-        final HtmlAnchor a1 = page.getHtmlElementById("a1");
-        final HtmlPage secondPage = a1.click();
-        assertEquals(URL_FIRST, secondPage.getUrl());
-    }
-
-    /**
-     * @throws Exception if an error occurs
-     */
-    @Test
-    public void preventDefault3() throws Exception {
-        final String html = DOCTYPE_HTML
-            + "<html><body>\n"
-            + "<a href='" + URL_SECOND + "' id='a1' onclick='return false'>Test</a>\n"
-            + "</body></html>";
-
-        final HtmlPage page = loadPage(html);
-        final HtmlAnchor a1 = page.getHtmlElementById("a1");
-        final HtmlPage secondPage = a1.click();
-        assertEquals(URL_FIRST, secondPage.getUrl());
     }
 
     /**

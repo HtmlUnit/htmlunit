@@ -337,4 +337,64 @@ public class HtmlFrame2Test extends WebDriverTestCase {
         expandExpectedAlertsVariables(URL_SECOND);
         loadPageWithAlerts2(frame);
     }
+
+    /**
+     * Forward referencing issue in FrameSet.
+     * Test for bug #291
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("Success")
+    public void frameOnloadAccessOtherFrame() throws Exception {
+        final String framesContent = DOCTYPE_HTML
+            + "<html><head><title>Main</title>\n"
+            + "</head>\n"
+            + "  <frameset cols='18%,*'>\n"
+            + "    <frame name='menu' src='" + URL_SECOND + "'>\n"
+            + "    <frame name='button_pallete' src='about:blank'>\n"
+            + "  </frameset>\n"
+            + "</html>";
+
+        final String menuContent = DOCTYPE_HTML
+            + "<html><head><title>Menu</title>\n"
+            + "  <script>\n"
+            + "    function init() {\n"
+            + "      var oFrame = top.button_pallete;\n"
+            + "      alert((oFrame == null) ? 'Failure' : 'Success');\n"
+            + "    }\n"
+            + "  </script>\n"
+            + "</head>\n"
+            + "<body onload='init()'></body></html>";
+
+        getMockWebConnection().setResponse(URL_SECOND, menuContent);
+
+        final WebDriver driver = loadPageWithAlerts2(framesContent);
+        assertTitle(driver, "Main");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("2")
+    public void scriptUnderNoFrames() throws Exception {
+        final String firstContent = DOCTYPE_HTML
+            + "<html><head><title>first</title></head>\n"
+            + "<frameset cols='100%'>\n"
+            + "  <frame src='" + URL_SECOND + "'' id='frame1'/>\n"
+            + "  <noframes>\n"
+            + "    <div><script>alert(1);</script></div>\n"
+            + "    <script src='" + URL_THIRD + "'></script>\n"
+            + "   </noframes>\n"
+            + "</frameset></html>";
+        final String secondContent = DOCTYPE_HTML
+            + "<html><body><script>alert(2);</script></body></html>";
+        final String thirdContent
+            = "alert('3');\n";
+
+        getMockWebConnection().setResponse(URL_SECOND, secondContent);
+        getMockWebConnection().setResponse(URL_THIRD, thirdContent, "text/javascript");
+
+        loadPageWithAlerts2(firstContent);
+    }
 }

@@ -222,23 +222,4 @@ public class HtmlResetInputTest extends SimpleWebTestCase {
         assertSame(page, secondPage);
     }
 
-    /**
-     * @throws Exception if the test fails
-     */
-    @Test
-    public void outsideForm() throws Exception {
-        final String html = DOCTYPE_HTML
-            + "<html><head></head>\n"
-            + "<body>\n"
-            + "<input id='myInput' type='reset' onclick='alert(1)'>\n"
-            + "</body></html>";
-
-        final String[] expectedAlerts = {"1"};
-        final List<String> collectedAlerts = new ArrayList<>();
-        final HtmlPage page = loadPage(html, collectedAlerts);
-        final HtmlResetInput input = page.getHtmlElementById("myInput");
-        input.click();
-
-        assertEquals(expectedAlerts, collectedAlerts);
-    }
 }

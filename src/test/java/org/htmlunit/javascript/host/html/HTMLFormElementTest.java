@@ -4025,4 +4025,101 @@ public class HTMLFormElementTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void formSubmitDoesntCallOnSubmit() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><title>first</title></head><body>\n"
+            + "<form name='form1' method='get' action='" + URL_SECOND + "' onsubmit=\"this.action = 'foo.html'\">\n"
+            + "  <input type='submit' />\n"
+            + "</form>\n"
+            + "<a href='javascript:document.form1.submit()' id='link1'>Click me</a>\n"
+            + "</body></html>";
+        final String secondContent = DOCTYPE_HTML
+            + "<html><head><title>second</title></head><body>\n"
+            + "<p>hello world</p>\n"
+            + "</body></html>";
+
+        getMockWebConnection().setDefaultResponse(secondContent);
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("link1")).click();
+
+        assertTitle(driver, "second");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void formSubmit_MultipleButtons() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><title>first</title></head><body>\n"
+            + "<p>hello world</p>\n"
+            + "<form name='form1' method='get' action='" + URL_SECOND + "'>\n"
+            + "  <button type='submit' name='button1' id='button1'/>\n"
+            + "  <button type='submit' name='button2' />\n"
+            + "</form>\n"
+            + "</body></html>";
+        final String secondContent = DOCTYPE_HTML
+            + "<html><head><title>second</title></head><body>\n"
+            + "<p>hello world</p>\n"
+            + "</body></html>";
+
+        getMockWebConnection().setDefaultResponse(secondContent);
+
+        final WebDriver driver = loadPage2(html);
+        assertTitle(driver, "first");
+
+        driver.findElement(By.id("button1")).click();
+        assertTitle(driver, "second");
+        assertEquals(URL_SECOND + "?button1=", driver.getCurrentUrl());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("hi!")
+    public void lostFunction() throws Exception {
+        final String content = DOCTYPE_HTML
+            + "<html><head><title>foo</title><script>\n"
+            + " function onSubmit() { alert('hi!'); return false; }\n"
+            + "</script></head><body>\n"
+            + "<form onsubmit='return onSubmit();'>\n"
+            + "  <input type='submit' id='clickMe' />\n"
+            + "</form>\n"
+            + "</body></html>";
+
+        final WebDriver driver = loadPage2(content);
+        driver.findElement(By.id("clickMe")).click();
+
+        verifyAlerts(driver, getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("hi!")
+    public void assignedOnsubmit() throws Exception {
+        final String content = DOCTYPE_HTML
+            + "<html><head><title>foo</title><script>\n"
+            + "  function onSubmit() { alert('hi!'); return false; }\n"
+            + "  function init() { document.myForm.onsubmit = onSubmit; }\n"
+            + "  window.onload = init;\n"
+            + "</script></head><body>\n"
+            + "<form name='myForm'>\n"
+            + "  <input type='submit' id='clickMe' />\n"
+            + "</form>\n"
+            + "</body></html>";
+
+        final WebDriver driver = loadPage2(content);
+        driver.findElement(By.id("clickMe")).click();
+
+        verifyAlerts(driver, getExpectedAlerts());
+    }
 }

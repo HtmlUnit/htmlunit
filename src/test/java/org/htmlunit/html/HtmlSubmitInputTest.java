@@ -565,4 +565,25 @@ public class HtmlSubmitInputTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("1")
+    public void onclick() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head></head>\n"
+            + "<body>\n"
+            + "<form>\n"
+            + "  <input id='myInput'>\n"
+            + "  <input type='submit' onclick='alert(1)'>\n"
+            + "</form>\n"
+            + "</body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("myInput")).sendKeys("\n");
+
+        verifyAlerts(driver, getExpectedAlerts());
+    }
 }

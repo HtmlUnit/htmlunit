@@ -438,4 +438,22 @@ public class HtmlResetInput2Test extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("1")
+    public void outsideForm() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head></head>\n"
+            + "<body>\n"
+            + "<input id='myInput' type='reset' onclick='alert(1)'>\n"
+            + "</body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("myInput")).click();
+
+        verifyAlerts(driver, getExpectedAlerts());
+    }
 }

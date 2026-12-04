@@ -444,32 +444,6 @@ public class WindowTest extends SimpleWebTestCase {
     }
 
     /**
-     * Regression test for 1592723: window.open('', 'someName') should
-     * retrieve existing window named 'someName' rather than opening a new window
-     * if such a window exists.
-     * @throws Exception if the test fails
-     */
-    @Test
-    @Alerts({"true", "true", "true"})
-    public void openWindow_existingWindow() throws Exception {
-        final String html = DOCTYPE_HTML
-            + "<html><head><script>\n"
-            + "function test() {\n"
-            + "  var w1 = window.open('about:blank', 'foo');\n"
-            + "  alert(w1 != null);\n"
-            + "  var w2 = window.open('', 'foo');\n"
-            + "  alert(w1 == w2);\n"
-            + "  var w3 = window.open('', 'myFrame');\n"
-            + "  alert(w3 == window.frames.myFrame);\n"
-            + "}\n"
-            + "</script></head><body onload='test()'>\n"
-            + "<iframe name='myFrame' id='myFrame'></iframe>\n"
-            + "</body></html>";
-
-        loadPageWithAlerts(html);
-    }
-
-    /**
      * A page not loaded from a file is not allowed to open a local file;
      * no window is opened (Firefox throws).
      * @throws Exception if the test fails
@@ -1404,21 +1378,6 @@ public class WindowTest extends SimpleWebTestCase {
     }
 
     /**
-     * Regression test for bug #844.
-     * @throws Exception if an error occurs
-     */
-    @Test
-    @Alerts("x")
-    public void onbeforeunload_setToFunction() throws Exception {
-        final String html = DOCTYPE_HTML
-            + "<html><body><script>\n"
-            + "  window.onbeforeunload = function() { alert('x'); return 'x'; };\n"
-            + "  window.location = 'about:blank';\n"
-            + "</script></body></html>";
-        loadPageWithAlerts(html);
-    }
-
-    /**
      * @throws Exception if an error occurs
      */
     @Test
@@ -1528,31 +1487,6 @@ public class WindowTest extends SimpleWebTestCase {
 
         loadPage(html);
         assertEquals(getExpectedAlerts(), messages);
-    }
-
-    /**
-     * Regression test for http://sourceforge.net/p/htmlunit/bugs/234/
-     * and https://bugzilla.mozilla.org/show_bug.cgi?id=443491.
-     * @throws Exception if the test fails
-     */
-    @Test
-    public void overwriteFunctions_alert() throws Exception {
-        final String html = DOCTYPE_HTML
-            + "<html>\n"
-            + "<head>\n"
-            + "  <script language='JavaScript'>\n"
-            + "    function alert(x) {\n"
-            + "      document.title = x;\n"
-            + "    }\n"
-            + "    alert('hello');\n"
-            + "  </script>\n"
-            + "</head>\n"
-            + "<body>\n"
-            + "</body>\n"
-            + "</html>";
-
-        final HtmlPage page = loadPageWithAlerts(html);
-        assertEquals("hello", page.getTitleText());
     }
 
     /**

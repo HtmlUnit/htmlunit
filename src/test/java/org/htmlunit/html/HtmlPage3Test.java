@@ -756,4 +756,93 @@ public class HtmlPage3Test extends WebDriverTestCase {
 
         loadPageVerifyTitle2(content);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("foo")
+    public void onLoadHandler_BodyStatement() throws Exception {
+        final String htmlContent = DOCTYPE_HTML
+            + "<html><head><title>foo</title>\n"
+            + "</head><body onLoad='alert(\"foo\")'>\n"
+            + "</body></html>";
+
+        final WebDriver driver = loadPageWithAlerts2(htmlContent);
+        assertTitle(driver, "foo");
+    }
+
+    /**
+     * If the onload handler contains two statements then only the first would execute.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"foo", "bar"})
+    public void onLoadHandler_TwoBodyStatements() throws Exception {
+        final String htmlContent = DOCTYPE_HTML
+            + "<html><head><title>foo</title>\n"
+            + "</head><body onLoad='alert(\"foo\");alert(\"bar\")'>\n"
+            + "</body></html>";
+
+        final WebDriver driver = loadPageWithAlerts2(htmlContent);
+        assertTitle(driver, "foo");
+    }
+
+    /**
+     * Regression test for bug #69.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("foo")
+    public void onLoadHandler_BodyName() throws Exception {
+        final String htmlContent = DOCTYPE_HTML
+            + "<html><head><title>foo</title>\n"
+            + "<script type='text/javascript'>\n"
+            + "  window.onload = function() {alert('foo')}</script>\n"
+            + "</head><body></body></html>";
+
+        final WebDriver driver = loadPageWithAlerts2(htmlContent);
+        assertTitle(driver, "foo");
+    }
+
+    /**
+     * Regression test for window.onload property.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("foo")
+    public void onLoadHandler_ScriptName() throws Exception {
+        final String htmlContent = DOCTYPE_HTML
+            + "<html><head><title>foo</title>\n"
+            + "<script type='text/javascript'>\n"
+            + "load=function() {alert('foo')};\n"
+            + "onload=load\n"
+            + "</script></head><body></body></html>";
+
+        final WebDriver driver = loadPageWithAlerts2(htmlContent);
+        assertTitle(driver, "foo");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void embeddedMetaTag_Regression() throws Exception {
+        final String htmlContent = DOCTYPE_HTML
+            + "<html><head><title>foo</title>\n"
+            + "</head><body>\n"
+            + "<table><tr><td>\n"
+            + "<meta name=vs_targetSchema content=\"http://schemas.microsoft.com/intellisense/ie5\">\n"
+            + "<form name='form1'>\n"
+            + "  <input type='text' name='textfield1' id='textfield1' value='foo' />\n"
+            + "  <input type='text' name='textfield2' id='textfield2'/>\n"
+            + "</form>\n"
+            + "</td></tr></table>\n"
+            + "</body></html>";
+
+        // This used to blow up on page load
+        final WebDriver driver = loadPage2(htmlContent);
+        assertTitle(driver, "foo");
+        assertTrue(getCollectedAlerts(driver, 1).isEmpty());
+    }
 }

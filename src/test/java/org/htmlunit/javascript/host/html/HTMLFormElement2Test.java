@@ -19,11 +19,8 @@ import java.util.List;
 
 import org.htmlunit.Page;
 import org.htmlunit.SimpleWebTestCase;
-import org.htmlunit.html.HtmlAnchor;
-import org.htmlunit.html.HtmlButton;
 import org.htmlunit.html.HtmlFileInput;
 import org.htmlunit.html.HtmlPage;
-import org.htmlunit.html.HtmlSubmitInput;
 import org.htmlunit.junit.annotation.Alerts;
 import org.junit.jupiter.api.Test;
 
@@ -188,106 +185,6 @@ public class HTMLFormElement2Test extends SimpleWebTestCase {
 
         assertEquals("second", secondPage.getTitleText());
         assertEquals("MyNewWindow", secondPage.getEnclosingWindow().getName());
-    }
-
-    /**
-     * @throws Exception if the test fails
-     */
-    @Test
-    public void formSubmitDoesntCallOnSubmit() throws Exception {
-        final String html = DOCTYPE_HTML
-            + "<html><head><title>first</title></head><body>\n"
-            + "<form name='form1' method='get' action='" + URL_SECOND + "' onsubmit=\"this.action = 'foo.html'\">\n"
-            + "  <input type='submit' />\n"
-            + "</form>\n"
-            + "<a href='javascript:document.form1.submit()' id='link1'>Click me</a>\n"
-            + "</body></html>";
-        final String secondContent = DOCTYPE_HTML
-            + "<html><head><title>second</title></head><body>\n"
-            + "<p>hello world</p>\n"
-            + "</body></html>";
-
-        getMockWebConnection().setDefaultResponse(secondContent);
-
-        final HtmlPage page = loadPageWithAlerts(html);
-        final HtmlAnchor link = page.getHtmlElementById("link1");
-        final HtmlPage page2 = link.click();
-        assertEquals("second", page2.getTitleText());
-    }
-
-    /**
-     * @throws Exception if the test fails
-     */
-    @Test
-    public void formSubmit_MultipleButtons() throws Exception {
-        final String html = DOCTYPE_HTML
-            + "<html><head><title>first</title></head><body>\n"
-            + "<p>hello world</p>\n"
-            + "<form name='form1' method='get' action='" + URL_SECOND + "'>\n"
-            + "  <button type='submit' name='button1' id='button1'/>\n"
-            + "  <button type='submit' name='button2' />\n"
-            + "</form>\n"
-            + "</body></html>";
-        final String secondContent = DOCTYPE_HTML
-            + "<html><head><title>second</title></head><body>\n"
-            + "<p>hello world</p>\n"
-            + "</body></html>";
-
-        getMockWebConnection().setDefaultResponse(secondContent);
-
-        final HtmlPage page = loadPageWithAlerts(html);
-        assertEquals("first", page.getTitleText());
-
-        final HtmlButton button = page.getHtmlElementById("button1");
-        final HtmlPage secondPage = button.click();
-        assertEquals("second", secondPage.getTitleText());
-        assertEquals(URL_SECOND + "?button1=", secondPage.getUrl());
-    }
-
-    /**
-     * @throws Exception if the test fails
-     */
-    @Test
-    @Alerts("hi!")
-    public void lostFunction() throws Exception {
-        final String content = DOCTYPE_HTML
-            + "<html><head><title>foo</title><script>\n"
-            + " function onSubmit() { alert('hi!'); return false; }\n"
-            + "</script></head><body>\n"
-            + "<form onsubmit='return onSubmit();'>\n"
-            + "  <input type='submit' id='clickMe' />\n"
-            + "</form>\n"
-            + "</body></html>";
-
-        final List<String> collectedAlerts = new ArrayList<>();
-        final HtmlPage page = loadPage(content, collectedAlerts);
-        final HtmlSubmitInput button = page.getHtmlElementById("clickMe");
-        button.click();
-        assertEquals(getExpectedAlerts(), collectedAlerts);
-    }
-
-    /**
-     * @throws Exception if the test fails
-     */
-    @Test
-    @Alerts("hi!")
-    public void assignedOnsubmit() throws Exception {
-        final String content = DOCTYPE_HTML
-            + "<html><head><title>foo</title><script>\n"
-            + "  function onSubmit() { alert('hi!'); return false; }\n"
-            + "  function init() { document.myForm.onsubmit = onSubmit; }\n"
-            + "  window.onload = init;\n"
-            + "</script></head><body>\n"
-            + "<form name='myForm'>\n"
-            + "  <input type='submit' id='clickMe' />\n"
-            + "</form>\n"
-            + "</body></html>";
-
-        final List<String> collectedAlerts = new ArrayList<>();
-        final HtmlPage page = loadPage(content, collectedAlerts);
-        final HtmlSubmitInput button = page.getHtmlElementById("clickMe");
-        button.click();
-        assertEquals(getExpectedAlerts(), collectedAlerts);
     }
 
     /**

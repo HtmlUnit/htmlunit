@@ -945,25 +945,6 @@ public class HtmlElementTest extends SimpleWebTestCase {
     }
 
     /**
-     * @throws Exception if the test fails
-     */
-    @Test
-    public void typeOnFocus() throws Exception {
-        final String html = DOCTYPE_HTML
-            + "<html><head><title>foo</title></head><body>\n"
-            + "<form>\n"
-            + "  <input type='text' id='textfield1' onfocus='alert(1)'>\n"
-            + "</form>\n"
-            + "</body></html>";
-        final String[] expectedAlerts = {"1"};
-        final List<String> collectedAlerts = new ArrayList<>();
-        final HtmlPage page = loadPage(html, collectedAlerts);
-
-        page.getHtmlElementById("textfield1").type('a');
-        assertEquals(expectedAlerts, collectedAlerts);
-    }
-
-    /**
      * @throws Exception on test failure
      */
     @Test

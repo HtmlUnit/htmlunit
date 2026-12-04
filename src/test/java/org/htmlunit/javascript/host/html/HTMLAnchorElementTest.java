@@ -16,8 +16,6 @@ package org.htmlunit.javascript.host.html;
 
 import java.net.MalformedURLException;
 import java.net.URL;
-import java.util.ArrayList;
-import java.util.List;
 
 import org.htmlunit.Page;
 import org.htmlunit.SimpleWebTestCase;
@@ -94,23 +92,6 @@ public class HTMLAnchorElementTest extends SimpleWebTestCase {
         final HtmlPage page1 = loadPage(getBrowserVersion(), html, null, URL_GARGOYLE);
         final HtmlAnchor link = page1.getAnchors().get(0);
         assertEquals("http://www.gargoylesoftware.com/foo.html?p1=1&p2=2", link.getHrefAttribute());
-    }
-
-    /**
-     * @throws Exception if an error occurs
-     */
-    @Test
-    public void readAnchorHash() throws Exception {
-        final String html = DOCTYPE_HTML
-            + "<html>\n"
-            + "<body>\n"
-            + "  <a id='a' href='http://blah.com/abc.html#arg'>foo</a>\n"
-            + "  <script>alert(document.getElementById('a').hash);</script>\n"
-            + "</body></html>";
-        final List<String> actual = new ArrayList<>();
-        loadPage(html, actual);
-        final String[] expected = {"#arg"};
-        assertEquals(expected, actual);
     }
 
     /**

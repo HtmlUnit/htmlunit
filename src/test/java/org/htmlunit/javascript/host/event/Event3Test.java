@@ -136,27 +136,6 @@ public class Event3Test extends SimpleWebTestCase {
     }
 
     /**
-     * @throws Exception if the test fails
-     */
-    @Test
-    public void eventOnBlur() throws Exception {
-        final String content = DOCTYPE_HTML
-            + "<html><head></head><body>\n"
-            + "<form action='foo'>\n"
-            + "<input name='textField' id='textField' onblur='alert(event != null)'>\n"
-            + "<input type='submit' id='otherField'>\n"
-            + "</form>\n"
-            + "</body></html>";
-
-        final List<String> collectedAlerts = new ArrayList<>();
-        final HtmlPage page = loadPage(content, collectedAlerts);
-        page.getHtmlElementById("textField").focus();
-        page.getHtmlElementById("otherField").focus();
-        final String[] expectedAlerts = {"true"};
-        assertEquals(expectedAlerts, collectedAlerts);
-    }
-
-    /**
      * Test for bug 1976960: what happens with different return values at different levels?
      * @throws Exception if an error occurs
      */

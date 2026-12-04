@@ -21,7 +21,6 @@ import org.htmlunit.SimpleWebTestCase;
 import org.htmlunit.WebClient;
 import org.htmlunit.html.FrameWindow;
 import org.htmlunit.html.HtmlPage;
-import org.htmlunit.junit.annotation.Alerts;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -33,29 +32,6 @@ import org.junit.jupiter.api.Test;
  * @author Ronald Brill
  */
 public class HTMLDocumentWriteTest extends SimpleWebTestCase {
-
-    /**
-     * IE accepts the use of detached functions.
-     * @throws Exception if the test fails
-     */
-    @Test
-    @Alerts("exception occurred")
-    public void write_AssignedToVar() throws Exception {
-        final String html = DOCTYPE_HTML
-            + "<html><head><title>foo</title><script>\n"
-            + "function doTheFoo() {\n"
-            + "var d = document.writeln;\n"
-            + "try {\n"
-            + "  d('foo');\n"
-            + "} catch(e) { alert('exception occurred') }\n"
-            + "  document.writeln('foo');\n"
-            + "}\n"
-            + "</script></head><body onload='doTheFoo()'>\n"
-            + "<p>hello world</p>\n"
-            + "</body></html>";
-
-        loadPageWithAlerts(html);
-    }
 
     /**
      * @throws Exception if the test fails

@@ -20,6 +20,7 @@ import org.htmlunit.junit.annotation.HtmlUnitNYI;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 
@@ -1702,5 +1703,27 @@ public class EventTest extends WebDriverTestCase {
             + "</html>";
 
         loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("true")
+    public void eventOnBlur() throws Exception {
+        final String content = DOCTYPE_HTML
+            + "<html><head></head><body>\n"
+            + "<form action='foo'>\n"
+            + "<input name='textField' id='textField' onblur='alert(event != null)'>\n"
+            + "<input type='submit' id='otherField'>\n"
+            + "</form>\n"
+            + "</body></html>";
+
+        final WebDriver driver = loadPage2(content);
+        final WebElement textField = driver.findElement(By.id("textField"));
+        textField.click();
+        textField.sendKeys(Keys.TAB);
+
+        verifyAlerts(driver, getExpectedAlerts());
     }
 }

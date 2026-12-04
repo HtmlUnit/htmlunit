@@ -14,9 +14,6 @@
  */
 package org.htmlunit.html;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.htmlunit.SimpleWebTestCase;
 import org.htmlunit.junit.annotation.Alerts;
 import org.junit.jupiter.api.Test;
@@ -126,28 +123,6 @@ public class HtmlSubmitInput2Test extends SimpleWebTestCase {
         assertEquals("Press Me", submit.asNormalizedText());
 
         assertTrue(page.asXml().contains("value=\"Press Me\""));
-    }
-
-    /**
-     * @throws Exception if the test fails
-     */
-    @Test
-    @Alerts("1")
-    public void onclick() throws Exception {
-        final String html = DOCTYPE_HTML
-            + "<html><head></head>\n"
-            + "<body>\n"
-            + "<form>\n"
-            + "  <input id='myInput'>\n"
-            + "  <input type='submit' onclick='alert(1)'>\n"
-            + "</form>\n"
-            + "</body></html>";
-
-        final List<String> collectedAlerts = new ArrayList<>();
-        final HtmlPage page = loadPage(html, collectedAlerts);
-        page.getHtmlElementById("myInput").type('\n');
-
-        assertEquals(getExpectedAlerts(), collectedAlerts);
     }
 
     /**

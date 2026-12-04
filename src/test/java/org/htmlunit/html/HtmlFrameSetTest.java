@@ -170,50 +170,6 @@ public class HtmlFrameSetTest extends SimpleWebTestCase {
     }
 
     /**
-     * Forward referencing issue in FrameSet.
-     * Test for bug #291
-     * @throws Exception if the test fails
-     */
-    @Test
-    public void frameOnloadAccessOtherFrame() throws Exception {
-        final String framesContent = DOCTYPE_HTML
-            + "<html><head><title>Main</title>\n"
-            + "</head>\n"
-            + "  <frameset cols='18%,*'>\n"
-            + "    <frame name='menu' src='" + URL_SECOND + "'>\n"
-            + "    <frame name='button_pallete' src='about:blank'>\n"
-            + "  </frameset>\n"
-            + "</html>";
-
-        final String menuContent = DOCTYPE_HTML
-            + "<html><head><title>Menu</title>\n"
-            + "  <script>\n"
-            + "    function init() {\n"
-            + "      var oFrame = top.button_pallete;\n"
-            + "      alert((oFrame == null) ? 'Failure' : 'Success');\n"
-            + "    }\n"
-            + "  </script>\n"
-            + "</head>\n"
-            + "<body onload='init()'></body></html>";
-
-        final WebClient webClient = getWebClientWithMockWebConnection();
-
-        final MockWebConnection webConnection = getMockWebConnection();
-
-        final List<String> collectedAlerts = new ArrayList<>();
-        final String[] expectedAlerts = {"Success"};
-        webClient.setAlertHandler(new CollectingAlertHandler(collectedAlerts));
-
-        webConnection.setResponse(URL_FIRST, framesContent);
-        webConnection.setResponse(URL_SECOND, menuContent);
-
-        final HtmlPage framesPage = webClient.getPage(URL_FIRST);
-        assertEquals("Main", framesPage.getTitleText());
-
-        assertEquals(expectedAlerts, collectedAlerts);
-    }
-
-    /**
      * @throws Exception if the test fails
      */
     @Test
@@ -240,39 +196,6 @@ public class HtmlFrameSetTest extends SimpleWebTestCase {
 
         final Map<String, String> lastAdditionalHeaders = webConnection.getLastAdditionalHeaders();
         assertEquals(URL_FIRST.toString(), lastAdditionalHeaders.get(HttpHeader.REFERER));
-    }
-
-    /**
-     * @throws Exception if the test fails
-     */
-    @Test
-    public void scriptUnderNoFrames() throws Exception {
-        final String firstContent = DOCTYPE_HTML
-            + "<html><head><title>first</title></head>\n"
-            + "<frameset cols='100%'>\n"
-            + "  <frame src='" + URL_SECOND + "'' id='frame1'/>\n"
-            + "  <noframes>\n"
-            + "    <div><script>alert(1);</script></div>\n"
-            + "    <script src='" + URL_THIRD + "'></script>\n"
-            + "   </noframes>\n"
-            + "</frameset></html>";
-        final String secondContent = DOCTYPE_HTML
-            + "<html><body><script>alert(2);</script></body></html>";
-        final String thirdContent
-            = "alert('3');\n";
-        final WebClient client = getWebClientWithMockWebConnection();
-
-        final MockWebConnection webConnection = getMockWebConnection();
-        webConnection.setResponse(URL_FIRST, firstContent);
-        webConnection.setResponse(URL_SECOND, secondContent);
-        webConnection.setResponse(URL_THIRD, thirdContent, "text/javascript");
-
-        final String[] expectedAlerts = {"2"};
-        final ArrayList<String> collectedAlerts = new ArrayList<>();
-        client.setAlertHandler(new CollectingAlertHandler(collectedAlerts));
-
-        client.getPage(URL_FIRST);
-        assertEquals(expectedAlerts, collectedAlerts);
     }
 
     /**
