@@ -14,6 +14,8 @@
  */
 package org.htmlunit.html.xpath;
 
+import java.util.Locale;
+
 import org.htmlunit.WebDriverTestCase;
 import org.htmlunit.junit.annotation.Alerts;
 import org.htmlunit.junit.annotation.HtmlUnitNYI;
@@ -1420,6 +1422,392 @@ public class HtmlUnitXPath2Test extends WebDriverTestCase {
     }
 
     // -----------------------------------------------------------------------
+    // processing-instruction(), substring(), round(), position(), last(), number(), lang()
+    // -----------------------------------------------------------------------
+
+    /**
+     * processing-instruction() with a literal only selects the processing instructions with this target.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("")
+    public void processingInstructionLiteral() throws Exception {
+        compareXmlNodes("<root><?foo one?><a/><?bar two?><?foo three?></root>",
+                "processing-instruction(\"foo\")");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("")
+    public void processingInstructionLiteralSingleQuotes() throws Exception {
+        compareXmlNodes("<root><?foo one?><a/><?bar two?><?foo three?></root>",
+                "processing-instruction(\\'bar\\')");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("")
+    public void processingInstructionLiteralNotFound() throws Exception {
+        compareXmlNodes("<root><?foo one?><a/><?bar two?><?foo three?></root>",
+                "processing-instruction(\"baz\")");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("")
+    public void processingInstructionAll() throws Exception {
+        compareXmlNodes("<root><?foo one?><a/><?bar two?><?foo three?></root>",
+                "processing-instruction()");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("'2'")
+    public void processingInstructionLiteralCount() throws Exception {
+        compareXmlNumberValue("<root><?foo one?><a/><?bar two?><?foo three?></root>",
+                "count(//processing-instruction(\"foo\"))");
+    }
+
+    /**
+     * A processing instruction following an element named 'xml' is part of the tree.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("")
+    public void processingInstructionAfterXmlElement() throws Exception {
+        compareXmlNodes("<root><xml/><?foo one?></root>",
+                "processing-instruction()");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("")
+    public void processingInstructionAfterNestedXmlElement() throws Exception {
+        compareXmlNodes("<root><xml><?foo one?></xml><?bar two?></root>",
+                "processing-instruction()");
+    }
+
+    /**
+     * XPath 1.0: the length is rounded, round(0.5) is 1.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("'2'")
+    public void substringLengthBelowOneRoundedUp() throws Exception {
+        compareStringValue("substring(\"12345\", 2, 0.5)");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("''")
+    public void substringLengthBelowOneRoundedDown() throws Exception {
+        compareStringValue("substring(\"12345\", 2, 0.49)");
+    }
+
+    /**
+     * Example from the XPath 1.0 spec.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("'234'")
+    public void substringFractions() throws Exception {
+        compareStringValue("substring(\"12345\", 1.5, 2.6)");
+    }
+
+    /**
+     * Example from the XPath 1.0 spec.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("'12'")
+    public void substringZeroStart() throws Exception {
+        compareStringValue("substring(\"12345\", 0, 3)");
+    }
+
+    /**
+     * Example from the XPath 1.0 spec.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("''")
+    public void substringNaNStart() throws Exception {
+        compareStringValue("substring(\"12345\", 0 div 0, 3)");
+    }
+
+    /**
+     * Example from the XPath 1.0 spec.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("''")
+    public void substringNaNLength() throws Exception {
+        compareStringValue("substring(\"12345\", 1, 0 div 0)");
+    }
+
+    /**
+     * Example from the XPath 1.0 spec.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("'12345'")
+    public void substringInfiniteLength() throws Exception {
+        compareStringValue("substring(\"12345\", -42, 1 div 0)");
+    }
+
+    /**
+     * Example from the XPath 1.0 spec.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("''")
+    public void substringNegativeInfiniteStart() throws Exception {
+        compareStringValue("substring(\"12345\", -1 div 0, 1 div 0)");
+    }
+
+    /**
+     * A NaN start results in an empty string, independent of the length.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("''")
+    public void substringNaNStartInfiniteLength() throws Exception {
+        compareStringValue("substring(\"12345\", 0 div 0, 1 div 0)");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("''")
+    public void substringNaNStartNoLength() throws Exception {
+        compareStringValue("substring(\"12345\", 0 div 0)");
+    }
+
+    /**
+     * The largest double below 0.5 has to be rounded down.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("'1'")
+    public void roundBelowHalf() throws Exception {
+        compareNumberValue("round(0.49999999999999994)");
+    }
+
+    /**
+     * Rounding a negative value to zero results in negative zero.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("'-Infinity'")
+    public void roundNegativeBelowHalf() throws Exception {
+        compareNumberValue("1 div round(-0.49999999999999994)");
+    }
+
+    /**
+     * Integral values above 2^52 stay unchanged.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("'4503599627370498'")
+    public void roundLargeOdd() throws Exception {
+        compareNumberValue("round(4503599627370497)");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("'-4503599627370496'")
+    public void roundLargeNegativeOdd() throws Exception {
+        compareNumberValue("round(-4503599627370497)");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("'9007199254740992'")
+    public void roundLarge() throws Exception {
+        compareNumberValue("round(9007199254740992)");
+    }
+
+    /**
+     * Outside of a predicate the context position is 1.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("'1'")
+    public void positionOutsidePredicate() throws Exception {
+        compareNumberValue("position()");
+    }
+
+    /**
+     * Outside of a predicate the context size is 1.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("'1'")
+    public void lastOutsidePredicate() throws Exception {
+        compareNumberValue("last()");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("true")
+    public void positionOutsidePredicateCompare() throws Exception {
+        compareBooleanValue("position() = last()");
+    }
+
+    /**
+     * Leading and trailing XML whitespace is ignored.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("'12'")
+    public void numberXmlWhitespace() throws Exception {
+        compareNumberValue("number(\" \\t\\r\\n12 \\t\\r\\n\")");
+    }
+
+    /**
+     * A vertical tab is not XML whitespace.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = "'12'",
+            FF = "'NaN'",
+            FF_ESR = "'NaN'")
+    @HtmlUnitNYI(CHROME = "'NaN'",
+            EDGE = "'NaN'")
+    public void numberVerticalTab() throws Exception {
+        compareNumberValue("number(\"\\u000b12\")");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = "'12'",
+            FF = "'NaN'",
+            FF_ESR = "'NaN'")
+    @HtmlUnitNYI(CHROME = "'NaN'",
+            EDGE = "'NaN'")
+    public void numberTrailingVerticalTab() throws Exception {
+        compareNumberValue("number(\"12\\u000b\")");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = "'12'",
+            FF = "'NaN'",
+            FF_ESR = "'NaN'")
+    @HtmlUnitNYI(CHROME = "'NaN'",
+            EDGE = "'NaN'")
+    public void numberFormFeed() throws Exception {
+        compareNumberValue("number(\"\\u000c12\")");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("'NaN'")
+    public void numberNoBreakSpace() throws Exception {
+        compareNumberValue("number(\"\\u00a012\")");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("'-12.5'")
+    public void numberNegativeWithWhitespace() throws Exception {
+        compareNumberValue("number(\" -12.5\\n\")");
+    }
+
+    /**
+     * lang() is case insensitive and matches sub languages.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("p:a|")
+    public void langUpperCase() throws Exception {
+        compareXmlNodes("<root xml:lang=\"it-CH\"><p id=\"a\"/><q xml:lang=\"en\"><p id=\"b\"/></q></root>",
+                "//p[lang(\"IT\")]");
+    }
+
+    /**
+     * lang() is case insensitive independent of the default locale
+     * (in Turkish 'I'.toLowerCase() is a dotless i).
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("p:a|")
+    public void langUpperCaseTurkishLocale() throws Exception {
+        // the language comparison must not depend on the default locale
+        Locale.setDefault(Locale.forLanguageTag("tr-TR"));
+        try {
+            compareXmlNodes("<root xml:lang=\"it-CH\"><p id=\"a\"/><q xml:lang=\"en\"><p id=\"b\"/></q></root>",
+                    "//p[lang(\"IT\")]");
+        }
+        finally {
+            Locale.setDefault(Locale.US);
+        }
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("p:a|")
+    public void langSubLanguageTurkishLocale() throws Exception {
+        // the language comparison must not depend on the default locale
+        Locale.setDefault(Locale.forLanguageTag("tr-TR"));
+        try {
+            compareXmlNodes("<root xml:lang=\"it-CH\"><p id=\"a\"/><q xml:lang=\"en\"><p id=\"b\"/></q></root>",
+                    "//p[lang(\"IT-ch\")]");
+        }
+        finally {
+            Locale.setDefault(Locale.US);
+        }
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("p:b|")
+    public void langNested() throws Exception {
+        compareXmlNodes("<root xml:lang=\"it-CH\"><p id=\"a\"/><q xml:lang=\"en\"><p id=\"b\"/></q></root>",
+                "//p[lang(\"en\")]");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("")
+    public void langPrefixOnly() throws Exception {
+        compareXmlNodes("<root xml:lang=\"it-CH\"><p id=\"a\"/><q xml:lang=\"en\"><p id=\"b\"/></q></root>",
+                "//p[lang(\"i\")]");
+    }
+
+    // -----------------------------------------------------------------------
     // Private helpers
     // -----------------------------------------------------------------------
 
@@ -1443,6 +1831,50 @@ public class HtmlUnitXPath2Test extends WebDriverTestCase {
             + "    <p id='a' x='1' y='7'></p>\n"
             + "    <p id='b' y='13'></p>\n"
             + "  </div>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(content);
+    }
+
+    private void compareXmlNodes(final String xml, final String xpath) throws Exception {
+        final String content = DOCTYPE_HTML
+            + "<html>\n"
+            + "<head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "function test() {\n"
+            + "  try {\n"
+            + "    var doc = new DOMParser().parseFromString('" + xml + "', 'text/xml');\n"
+            + "    var res = '';\n"
+            + "    var result = doc.evaluate('" + xpath + "', doc, null, XPathResult.ANY_TYPE, null);\n"
+            + "    while (node = result.iterateNext()) {\n"
+            + "      res += node.nodeName + ':' + (node.id || node.data) + '|';\n"
+            + "    }\n"
+            + "    log(res);\n"
+            + "  } catch(e) { logEx(e) }\n"
+            + "}\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(content);
+    }
+
+    private void compareXmlNumberValue(final String xml, final String xpath) throws Exception {
+        final String content = DOCTYPE_HTML
+            + "<html>\n"
+            + "<head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "function test() {\n"
+            + "  try {\n"
+            + "    var doc = new DOMParser().parseFromString('" + xml + "', 'text/xml');\n"
+            + "    var result = doc.evaluate('" + xpath + "', doc, null, XPathResult.ANY_TYPE, null);\n"
+            + "    log(\"'\" + result.numberValue + \"'\");\n"
+            + "  } catch(e) { logEx(e) }\n"
+            + "}\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
             + "</body></html>";
 
         loadPageVerifyTitle2(content);

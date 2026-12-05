@@ -8,6 +8,39 @@
 
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Bugfixes">
+            <action type="fix" dev="rbri">
+                xpath: processing-instruction('name') with a literal argument failed with a ClassCastException
+                (regression since 5.6.0).
+            </action>
+            <action type="fix" dev="rbri">
+                xpath: substring() follows the XPath 1.0 rules for rounded lengths below 1
+                (e.g. substring('12345', 2, 0.5) is '2') and returns an empty string for a NaN start,
+                independent of the length; start and length are rounded like round() (FuncRound.round(double)).
+            </action>
+            <action type="fix" dev="rbri">
+                xpath: position() and last() return 1 outside of a predicate (was -1 and 0).
+            </action>
+            <action type="fix" dev="rbri">
+                xpath: number() only ignores XML whitespace (space, tab, carriage return, line feed);
+                strings with other leading or trailing control characters (e.g. vertical tab) are NaN.
+            </action>
+            <action type="fix" dev="rbri">
+                xpath: a processing instruction following an element named 'xml' was dropped from the tree.
+            </action>
+            <action type="fix" dev="rbri">
+                xpath: lang() no longer depends on the default locale (e.g. tr_TR).
+            </action>
+            <action type="update" dev="rbri">
+                xpath: XString.equals(Object) is type-strict (true only for another XString with the same value)
+                and consistent with the new hashCode(); use equals(XObject) for XPath comparison semantics.
+            </action>
+            <action type="update" dev="rbri">
+                xpath: DTMNodeProxy.hashCode() implemented, consistent with equals().
+            </action>
+            <action type="update" dev="rbri">
+                xpath: Many unit tests added (axes, node type tests, namespaces, documents with more than 65536 nodes,
+                XPath and XPathAPI, match patterns, comparison with the XPath engine of the JDK).
+            </action>
             <action type="add" dev="rbri">
                 CanvasRenderingContext2D: setLineDash(), getLineDash(), lineDashOffset, strokeText()
                 and createPattern() (image or canvas source, all repetitions) implemented.
