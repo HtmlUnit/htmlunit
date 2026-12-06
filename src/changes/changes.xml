@@ -8,6 +8,13 @@
 
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Bugfixes">
+            <action type="fix" dev="Vidya m">
+                The rules of a stylesheet loaded from another origin are no longer readable from script
+                (origin-clean flag of the CSSOM): cssRules, rules, insertRule(), deleteRule(), addRule()
+                and removeRule() throw a SecurityError like in the browsers. So far a page could read the
+                content of every text/css response of another origin (sent with the cookies of the user)
+                through document.styleSheets.
+            </action>
             <action type="fix" dev="rbri">
                 Fragment parsing: a parser used once with a raw text context (script, style, title, textarea, xmp,
                 plaintext) no longer parses all later fragments as raw text, and a raw text context after a normal
@@ -186,13 +193,6 @@
                 XMLHttpRequest: the state changes and the events of an asynchronous request are no longer processed
                 while a script of the page is running; handlers assigned after send() are called now also if the
                 response is already available, and the script does not see the state changing.
-            </action>
-            <action type="fix" dev="Vidya m">
-                The rules of a stylesheet loaded from another origin are no longer readable from script
-                (origin-clean flag of the CSSOM): cssRules, rules, insertRule(), deleteRule(), addRule()
-                and removeRule() throw a SecurityError like in the browsers. So far a page could read the
-                content of every text/css response of another origin (sent with the cookies of the user)
-                through document.styleSheets.
             </action>
             <action type="fix" dev="Vidya m">
                 A carriage return, line feed or double quote in the field name or the file name of a
