@@ -720,19 +720,9 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
             return originShadow_;
         }
 
-        final Page page = getWebWindow().getEnclosedPage();
-        if (page == null) {
+        final URL url = getDocumentOriginUrl(getWebWindow().getEnclosedPage());
+        if (url == null) {
             return NULL_ORIGIN;
-        }
-        final URL url;
-        if (page instanceof HtmlPage htmlPage) {
-            if (htmlPage.isOpaqueOrigin()) {
-                return NULL_ORIGIN;
-            }
-            url = htmlPage.getOriginUrl();
-        }
-        else {
-            url = page.getUrl();
         }
         return serializeOrigin(url);
     }
@@ -749,13 +739,32 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
     }
 
     /**
+     * Returns the url of the origin of the document of the given page; the origin of an about:blank
+     * or about:srcdoc document is the origin of its creator (see {@link HtmlPage#getOriginUrl()}).
+     * A document with an opaque origin (a sandboxed document without 'allow-same-origin') has no
+     * origin url, it is same origin with no other document.
+     *
+     * @param page the page of the document
+     * @return the url of the origin or {@code null} if the origin is opaque
+     */
+    static URL getDocumentOriginUrl(final Page page) {
+        if (page instanceof HtmlPage htmlPage) {
+            if (htmlPage.isOpaqueOrigin()) {
+                return null;
+            }
+            return htmlPage.getOriginUrl();
+        }
+        return page == null ? null : page.getUrl();
+    }
+
+    /**
      * Serializes the origin of the given url; only http(s) urls have a tuple origin,
      * all other urls (about:, data:, file:...) have an opaque origin ('null').
      *
      * @param url the url
      * @return the serialized origin
      */
-    private static String serializeOrigin(final URL url) {
+    static String serializeOrigin(final URL url) {
         final String protocol = url.getProtocol();
         if (!"http".equals(protocol) && !"https".equals(protocol)) {
             return NULL_ORIGIN;
@@ -2216,7 +2225,6 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
 
         final Window sender = (Window) getGlobalThis(scope);
         final Window receiver = (Window) thisObj;
-        final URL receiverURL = receiver.getWebWindow().getEnclosedPage().getUrl();
 
         final WebWindow webWindow = sender.getWebWindow();
         final Page page = webWindow.getEnclosedPage();
@@ -2225,7 +2233,11 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
         if (!StringUtils.equalsChar('*', targetOrigin)) {
             final URL targetURL;
             if (StringUtils.equalsChar('/', targetOrigin)) {
-                targetURL = senderURL;
+                targetURL = getDocumentOriginUrl(page);
+                if (targetURL == null) {
+                    // the sender has an opaque origin, no document has this origin
+                    return;
+                }
             }
             else {
                 try {
@@ -2240,13 +2252,10 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
                 }
             }
 
-            if (getPort(targetURL) != getPort(receiverURL)) {
-                return;
-            }
-            if (!targetURL.getHost().equals(receiverURL.getHost())) {
-                return;
-            }
-            if (!targetURL.getProtocol().equals(receiverURL.getProtocol())) {
+            // the target origin is matched against the origin of the receiving document, which is
+            // opaque for a sandboxed document and the origin of the creator for about:blank/srcdoc
+            final URL receiverURL = getDocumentOriginUrl(receiver.getWebWindow().getEnclosedPage());
+            if (receiverURL == null || !UrlUtils.isSameOrigin(targetURL, receiverURL)) {
                 return;
             }
         }

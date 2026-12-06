@@ -157,6 +157,27 @@ public class HtmlInlineFrameSandboxTest extends WebDriverTestCase {
     }
 
     /**
+     * A message with a target origin is not delivered to a sandboxed frame; the opaque origin
+     * of the frame is not the origin of the page.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"wildcard", "done"})
+    public void sandboxPostMessageTargetOrigin() throws Exception {
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "sandboxed.html"),
+                DOCTYPE_HTML + "<html><body><script>" + REPORT
+                + "window.addEventListener('message', function(e) { r(e.data); });"
+                + "</script></body></html>");
+
+        loadPageVerify("<iframe id='f' sandbox='allow-scripts' src='sandboxed.html'"
+                + " onload=\"var w = this.contentWindow;"
+                + " w.postMessage('targetOrigin', window.origin);"
+                + " w.postMessage('wildcard', '*');"
+                + " setTimeout(function() { log('done'); }, 100);\"></iframe>\n");
+    }
+
+    /**
      * Without allow-popups window.open() returns null.
      *
      * @throws Exception if the test fails

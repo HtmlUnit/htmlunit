@@ -109,6 +109,12 @@
                 window.open() is checked against script-src like the browsers do; so far the script was
                 executed even if the policy does not allow inline scripts.
             </action>
+            <action type="fix" dev="Vidya m">
+                BroadcastChannel.postMessage() and window.postMessage() use the origin of the document
+                instead of the url of the page: a sandboxed document without 'allow-same-origin' has an
+                opaque origin and is no longer same origin with the page embedding it, and an about:blank
+                or about:srcdoc document has the origin of its creator.
+            </action>
             <action type="update" dev="rbri">
                 cssparser: @font-face rules inside of @media rules are supported.
             </action>

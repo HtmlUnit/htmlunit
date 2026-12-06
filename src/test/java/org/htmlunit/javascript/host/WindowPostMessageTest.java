@@ -382,6 +382,32 @@ public class WindowPostMessageTest extends WebDriverTestCase {
         postMessageSameOrigin("https://localhost:" + PORT + "/");
     }
 
+    /**
+     * An about:srcdoc frame has the origin of its creator, so the url of the creator
+     * is a matching target origin.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("received")
+    public void postMessageSrcdocFrame_exactURL() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html>\n"
+            + "<head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "</script>\n"
+            + "</head>\n"
+            + "<body>\n"
+            + "  <iframe srcdoc=\"<script>window.addEventListener('message',"
+            + " function(e) { parent.log('received'); });</script>\""
+            + " onload=\"this.contentWindow.postMessage('hello', '" + URL_FIRST.toExternalForm() + "')\">"
+            + "</iframe>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
     private void postMessage(final String url) throws Exception {
         final String html = DOCTYPE_HTML
             + "<html>\n"

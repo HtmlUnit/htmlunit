@@ -147,8 +147,13 @@ public class BroadcastChannel extends EventTarget {
         final Window w = getWindow();
         final WebWindow webWindow = w.getWebWindow();
         final Page page = webWindow.getEnclosedPage();
-        final java.net.URL currentURL = page.getUrl();
-        final String origin = currentURL.getProtocol() + "://" + currentURL.getHost() + ':' + currentURL.getPort();
+
+        final java.net.URL currentURL = Window.getDocumentOriginUrl(page);
+        if (currentURL == null) {
+            // the origin of this document is opaque, there is no other document with this origin
+            return;
+        }
+        final String origin = Window.serializeOrigin(currentURL);
 
         final AbstractJavaScriptEngine<?> jsEngine = webWindow.getWebClient().getJavaScriptEngine();
 
@@ -159,8 +164,9 @@ public class BroadcastChannel extends EventTarget {
                 if (channel != this && name_.equals(channel.name_)) {
                     final Window channelWindow = channel.getWindow();
                     final Page channelPage = channelWindow.getWebWindow().getEnclosedPage();
+                    final java.net.URL channelURL = Window.getDocumentOriginUrl(channelPage);
 
-                    if (UrlUtils.isSameOrigin(currentURL, channelPage.getUrl())) {
+                    if (channelURL != null && UrlUtils.isSameOrigin(currentURL, channelURL)) {
                         final TopLevel scope = getTopLevelScope(channelWindow.getParentScope());
                         final Scriptable ports = JavaScriptEngine.newArray(scope, 0);
 
