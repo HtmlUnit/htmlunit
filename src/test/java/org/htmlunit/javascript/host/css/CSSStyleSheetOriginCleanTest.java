@@ -535,14 +535,6 @@ public class CSSStyleSheetOriginCleanTest extends WebDriverTestCase {
      */
     @Test
     @Alerts({"text/css", "screen", "null", "null", "rgb(255, 0, 0)", "false", "true", "rgb(0, 0, 0)"})
-    @HtmlUnitNYI(CHROME = {"undefined", "screen", "undefined", "undefined", "rgb(255, 0, 0)",
-                           "undefined", "true", "rgb(255, 0, 0)"},
-            EDGE = {"undefined", "screen", "undefined", "undefined", "rgb(255, 0, 0)",
-                    "undefined", "true", "rgb(255, 0, 0)"},
-            FF = {"undefined", "screen", "undefined", "undefined", "rgb(255, 0, 0)",
-                  "undefined", "true", "rgb(255, 0, 0)"},
-            FF_ESR = {"undefined", "screen", "undefined", "undefined", "rgb(255, 0, 0)",
-                      "undefined", "true", "rgb(255, 0, 0)"})
     public void crossOriginOtherMembers() throws Exception {
         setCss(URL_CROSS_ORIGIN_BASE, "style.css", CSS);
         loadPageVerify("<link rel='stylesheet' media='screen' href='" + URL_CROSS_ORIGIN_BASE + "style.css'>\n",

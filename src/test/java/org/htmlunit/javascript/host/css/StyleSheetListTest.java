@@ -38,6 +38,38 @@ import org.junit.jupiter.api.Test;
 public class StyleSheetListTest extends WebDriverTestCase {
 
     /**
+     * Stylesheets with a media not matching are part of the list also.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"3", "print", "not all", "screen"})
+    public void lengthMedia() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html>\n"
+            + "  <head>\n"
+            + "    <link href='style1.css' rel='stylesheet' media='print'>\n"
+            + "    <link href='style2.css' rel='stylesheet' media='not all'>\n"
+            + "    <style media='screen'>div.x { color: red; }</style>\n"
+            + "    <script>\n"
+            + LOG_TITLE_FUNCTION
+            + "      function test() {\n"
+            + "        log(document.styleSheets.length);\n"
+            + "        for (var i = 0; i < document.styleSheets.length; i++) {\n"
+            + "          log(document.styleSheets[i].media.mediaText);\n"
+            + "        }\n"
+            + "      }\n"
+            + "    </script>\n"
+            + "  </head>\n"
+            + "  <body onload='test()'>\n"
+            + "  </body>\n"
+            + "</html>";
+        getMockWebConnection().setDefaultResponse("div.y { color: green; }", MimeType.TEXT_CSS);
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
      * @throws Exception if an error occurs
      */
     @Test

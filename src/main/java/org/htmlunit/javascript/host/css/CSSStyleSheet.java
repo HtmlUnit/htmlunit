@@ -59,6 +59,9 @@ public class CSSStyleSheet extends StyleSheet {
     private CSSRuleList cssRules_;
     private List<Integer> cssRulesIndexFix_;
 
+    /** The import rule importing this stylesheet (if any). */
+    private CSSImportRule ownerRule_;
+
     /**
      * Creates a new empty stylesheet.
      */
@@ -134,8 +137,37 @@ public class CSSStyleSheet extends StyleSheet {
      * Returns the wrapped stylesheet.
      * @return the wrapped stylesheet
      */
+    @Override
     public CssStyleSheet getCssStyleSheet() {
         return styleSheet_;
+    }
+
+    /**
+     * Returns the import rule importing this stylesheet.
+     * @return the import rule or {@code null}
+     */
+    @JsxGetter
+    public CSSImportRule getOwnerRule() {
+        return ownerRule_;
+    }
+
+    /**
+     * Sets the import rule importing this stylesheet.
+     * @param ownerRule the import rule
+     */
+    void setOwnerRule(final CSSImportRule ownerRule) {
+        ownerRule_ = ownerRule;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public CSSStyleSheet getParentStyleSheet() {
+        if (ownerRule_ == null) {
+            return null;
+        }
+        return ownerRule_.getParentStyleSheet();
     }
 
     /**

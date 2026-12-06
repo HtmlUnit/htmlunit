@@ -2206,17 +2206,180 @@ public class CSSStyleSheetTest extends WebDriverTestCase {
     }
 
     private void sheetMedia(final String sheet) throws Exception {
+        // a link with a not matching media does not block the scripts;
+        // the stylesheet is available after the load event
         final String html = DOCTYPE_HTML
             + "<html><head>\n"
             + sheet
             + "</head><body>\n"
             + "<script>\n"
             + LOG_TITLE_FUNCTION
-            + "  var media = document.styleSheets[0].media;\n"
-            + "  log(media.length);\n"
-            + "  log(media.mediaText);\n"
-            + "  log(media === document.styleSheets[0].media);\n"
+            + "  window.onload = function() {\n"
+            + "    var media = document.styleSheets[0].media;\n"
+            + "    log(media.length);\n"
+            + "    log(media.mediaText);\n"
+            + "    log(media === document.styleSheets[0].media);\n"
+            + "  };\n"
             + "</script></body></html>";
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"text/css", "text/css", "text/css"})
+    public void sheetType() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<style id='s1'>#tester { color: red; }</style>\n"
+            + "<style id='s2' title='green'>@import url('imp.css');</style>\n"
+            + "</head><body>\n"
+            + "<div id='tester'>tester</div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "log(document.styleSheets[0].type);\n"
+            + "log(document.styleSheets[1].cssRules[0].styleSheet.type);\n"
+            + "log(new CSSStyleSheet().type);\n"
+            + "</script>\n"
+            + "</body></html>";
+
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "imp.css"), "p { color: blue; }", MimeType.TEXT_CSS);
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"null", "green", "null"})
+    public void sheetTitle() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<style id='s1'>#tester { color: red; }</style>\n"
+            + "<style id='s2' title='green'>@import url('imp.css');</style>\n"
+            + "</head><body>\n"
+            + "<div id='tester'>tester</div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "log(document.styleSheets[0].title);\n"
+            + "log(document.styleSheets[1].title);\n"
+            + "log(document.styleSheets[1].cssRules[0].styleSheet.title);\n"
+            + "</script>\n"
+            + "</body></html>";
+
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "imp.css"), "p { color: blue; }", MimeType.TEXT_CSS);
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * An empty title attribute is no title.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("null")
+    public void sheetTitleEmpty() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<style id='s1'>#tester { color: red; }</style>\n"
+            + "<style id='s2' title='green'>@import url('imp.css');</style>\n"
+            + "</head><body>\n"
+            + "<div id='tester'>tester</div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "document.getElementById('s1').title = '';\n"
+            + "log(document.styleSheets[0].title);\n"
+            + "</script>\n"
+            + "</body></html>";
+
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "imp.css"), "p { color: blue; }", MimeType.TEXT_CSS);
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"null", "null", "[object CSSImportRule]", "true", "true", "null"})
+    public void sheetOwnerRule() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<style id='s1'>#tester { color: red; }</style>\n"
+            + "<style id='s2' title='green'>@import url('imp.css');</style>\n"
+            + "</head><body>\n"
+            + "<div id='tester'>tester</div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "log(document.styleSheets[0].ownerRule);\n"
+            + "log(document.styleSheets[0].parentStyleSheet);\n"
+            + "var imported = document.styleSheets[1].cssRules[0].styleSheet;\n"
+            + "log(imported.ownerRule);\n"
+            + "log(imported.ownerRule === document.styleSheets[1].cssRules[0]);\n"
+            + "log(imported.parentStyleSheet === document.styleSheets[1]);\n"
+            + "log(imported.ownerNode);\n"
+            + "</script>\n"
+            + "</body></html>";
+
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "imp.css"), "p { color: blue; }", MimeType.TEXT_CSS);
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Disabling the stylesheet removes the styles; the style element reflects the state.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"false", "rgb(255, 0, 0)", "true", "true", "rgb(0, 0, 0)", "false", "false", "rgb(255, 0, 0)"})
+    public void sheetDisabled() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<style id='s1'>#tester { color: red; }</style>\n"
+            + "<style id='s2' title='green'>@import url('imp.css');</style>\n"
+            + "</head><body>\n"
+            + "<div id='tester'>tester</div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "var sheet = document.styleSheets[0];\n"
+            + "var tester = document.getElementById('tester');\n"
+            + "log(sheet.disabled);\n"
+            + "log(getComputedStyle(tester).color);\n"
+            + "sheet.disabled = true;\n"
+            + "log(sheet.disabled);\n"
+            + "log(document.getElementById('s1').disabled);\n"
+            + "log(getComputedStyle(tester).color);\n"
+            + "document.getElementById('s1').disabled = false;\n"
+            + "log(sheet.disabled);\n"
+            + "log(document.getElementById('s1').disabled);\n"
+            + "log(getComputedStyle(tester).color);\n"
+            + "</script>\n"
+            + "</body></html>";
+
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "imp.css"), "p { color: blue; }", MimeType.TEXT_CSS);
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"false", "true"})
+    public void sheetDisabledConstructed() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<style id='s1'>#tester { color: red; }</style>\n"
+            + "<style id='s2' title='green'>@import url('imp.css');</style>\n"
+            + "</head><body>\n"
+            + "<div id='tester'>tester</div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "var sheet = new CSSStyleSheet();\n"
+            + "log(sheet.disabled);\n"
+            + "sheet.disabled = true;\n"
+            + "log(sheet.disabled);\n"
+            + "</script>\n"
+            + "</body></html>";
+
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "imp.css"), "p { color: blue; }", MimeType.TEXT_CSS);
         loadPageVerifyTitle2(html);
     }
 }

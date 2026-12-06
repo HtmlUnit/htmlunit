@@ -64,6 +64,9 @@ public class StyleSheetList extends HtmlUnitScriptable {
      */
     private HTMLCollection nodes_;
 
+    /** True if {@link #nodes_} contains the stylesheets of all media. */
+    private boolean allMedia_;
+
     /**
      * Creates an instance.
      */
@@ -94,33 +97,69 @@ public class StyleSheetList extends HtmlUnitScriptable {
         final WebClient webClient = webWindow.getWebClient();
 
         if (webClient.getOptions().isCssEnabled()) {
-            nodes_ = new HTMLCollection(document.getDomNodeOrDie(), true);
-
-            nodes_.setEffectOnCacheFunction(
-                    (java.util.function.Function<HtmlAttributeChangeEvent, EffectOnCache> & Serializable)
-                    event -> {
-                        final HtmlElement node = event.getHtmlElement();
-                        if (node instanceof HtmlLink && "rel".equalsIgnoreCase(event.getName())) {
-                            return EffectOnCache.RESET;
-                        }
-                        return EffectOnCache.NONE;
-                    });
-
-            nodes_.setIsMatchingPredicate(
-                    (Predicate<DomNode> & Serializable)
-                    node -> {
-                        if (node instanceof HtmlStyle) {
-                            return true;
-                        }
-                        if (node instanceof HtmlLink link) {
-                            return link.isActiveStyleSheetLink();
-                        }
-                        return false;
-                    });
+            nodes_ = createNodes(document.getDomNodeOrDie(), false);
         }
         else {
             nodes_ = HTMLCollection.emptyCollection(getWindow().getDomNodeOrDie());
+            // nothing to add later
+            allMedia_ = true;
         }
+    }
+
+    /**
+     * Creates the collection of the style and link elements of the stylesheets.
+     * A link with a media not matching does not block the parser, the browsers load it in the
+     * background; it is part of the list after it was loaded. HtmlUnit adds these links when the
+     * page is completely loaded (the load event waits for them).
+     *
+     * @param documentNode the document
+     * @param allMedia whether to include the links with a media not matching
+     * @return the collection
+     */
+    private static HTMLCollection createNodes(final DomNode documentNode, final boolean allMedia) {
+        final HTMLCollection nodes = new HTMLCollection(documentNode, true);
+
+        nodes.setEffectOnCacheFunction(
+                (java.util.function.Function<HtmlAttributeChangeEvent, EffectOnCache> & Serializable)
+                event -> {
+                    final HtmlElement node = event.getHtmlElement();
+                    if (node instanceof HtmlLink
+                            && ("rel".equalsIgnoreCase(event.getName())
+                                    || (!allMedia && "media".equalsIgnoreCase(event.getName())))) {
+                        return EffectOnCache.RESET;
+                    }
+                    return EffectOnCache.NONE;
+                });
+
+        nodes.setIsMatchingPredicate(
+                (Predicate<DomNode> & Serializable)
+                node -> {
+                    if (node instanceof HtmlStyle) {
+                        return true;
+                    }
+                    if (node instanceof HtmlLink link) {
+                        return allMedia ? link.isStyleSheetLink() : link.isActiveStyleSheetLink();
+                    }
+                    return false;
+                });
+        return nodes;
+    }
+
+    /**
+     * Returns the collection; after the page is completely loaded the collection
+     * contains the stylesheets of all media.
+     * @return the collection
+     */
+    private HTMLCollection getNodes() {
+        if (!allMedia_ && nodes_ != null) {
+            final DomNode documentNode = nodes_.getDomNodeOrNull();
+            if (documentNode != null
+                    && DomNode.READY_STATE_COMPLETE.equals(documentNode.getPage().getReadyState())) {
+                nodes_ = createNodes(documentNode, true);
+                allMedia_ = true;
+            }
+        }
+        return nodes_;
     }
 
     /**
@@ -130,7 +169,7 @@ public class StyleSheetList extends HtmlUnitScriptable {
      */
     @JsxGetter
     public int getLength() {
-        return nodes_.getLength();
+        return getNodes().getLength();
     }
 
     /**
@@ -166,11 +205,12 @@ public class StyleSheetList extends HtmlUnitScriptable {
     @Override
     public Object get(final int index, final Scriptable start) {
         if (this == start) {
-            if (nodes_ == null || index < 0 || index >= nodes_.getLength()) {
+            final HTMLCollection nodes = getNodes();
+            if (nodes == null || index < 0 || index >= nodes.getLength()) {
                 return JavaScriptEngine.UNDEFINED;
             }
 
-            final HTMLElement element = (HTMLElement) nodes_.item(Integer.valueOf(index));
+            final HTMLElement element = (HTMLElement) nodes.item(Integer.valueOf(index));
 
             // <style type="text/css"> ... </style>
             if (element instanceof HTMLStyleElement styleElement) {

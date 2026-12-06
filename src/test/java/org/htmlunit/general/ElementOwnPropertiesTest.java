@@ -18627,13 +18627,13 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
     @Alerts("addRule(),constructor(),cssRules[GCE],deleteRule(),insertRule(),"
                 + "ownerRule[GCE],removeRule(),replace(),replaceSync(),rules[GCE]")
     @HtmlUnitNYI(CHROME = "addRule(),constructor(),cssRules[GCE],deleteRule(),"
-                + "insertRule(),removeRule(),rules[GCE]",
+                + "insertRule(),ownerRule[GCE],removeRule(),rules[GCE]",
             EDGE = "addRule(),constructor(),cssRules[GCE],deleteRule(),"
-                    + "insertRule(),removeRule(),rules[GCE]",
+                    + "insertRule(),ownerRule[GCE],removeRule(),rules[GCE]",
             FF = "addRule(),constructor(),cssRules[GCE],deleteRule(),"
-                    + "insertRule(),removeRule(),rules[GCE]",
+                    + "insertRule(),ownerRule[GCE],removeRule(),rules[GCE]",
             FF_ESR = "addRule(),constructor(),cssRules[GCE],deleteRule(),"
-                    + "insertRule(),removeRule(),rules[GCE]")
+                    + "insertRule(),ownerRule[GCE],removeRule(),rules[GCE]")
     public void cssStyleSheet() throws Exception {
         testString("", "document.styleSheets[0]");
     }

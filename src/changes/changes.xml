@@ -8,6 +8,14 @@
 
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Bugfixes">
+            <action type="fix" dev="rbri">
+                document.styleSheets contains the stylesheets of links with a media not matching
+                (e.g. media='print') once the page is loaded.
+            </action>
+            <action type="add" dev="rbri">
+                StyleSheet.type, title, parentStyleSheet and disabled as well as CSSStyleSheet.ownerRule
+                implemented; a disabled stylesheet is no longer applied.
+            </action>
             <action type="fix" dev="Vidya m">
                 The rules of a stylesheet loaded from another origin are no longer readable from script
                 (origin-clean flag of the CSSOM): cssRules, rules, insertRule(), deleteRule(), addRule()

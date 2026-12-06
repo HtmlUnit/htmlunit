@@ -30,6 +30,7 @@ import org.htmlunit.javascript.HtmlUnitScriptable;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxGetter;
+import org.htmlunit.javascript.configuration.JsxSetter;
 import org.htmlunit.javascript.host.html.HTMLElement;
 import org.htmlunit.util.StringUtils;
 
@@ -121,6 +122,75 @@ public class StyleSheet extends HtmlUnitScriptable {
             media_ = new MediaList(this, new CssMediaList(mediaList));
         }
         return media_;
+    }
+
+    /**
+     * Returns the type of this stylesheet; always {@code text/css}.
+     * @return the type
+     */
+    @JsxGetter
+    public String getType() {
+        return "text/css";
+    }
+
+    /**
+     * Returns the title of this stylesheet; the value of the title attribute of the owning
+     * style or link element.
+     * @return the title or {@code null} if there is no (or an empty) title
+     */
+    @JsxGetter
+    public String getTitle() {
+        if (ownerNode_ != null) {
+            final String title = ownerNode_.getDomNodeOrDie().getAttribute("title");
+            if (!StringUtils.isEmptyOrNull(title)) {
+                return title;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Returns the stylesheet that imports this one.
+     * @return the parent stylesheet or {@code null}
+     */
+    @JsxGetter
+    public CSSStyleSheet getParentStyleSheet() {
+        return null;
+    }
+
+    /**
+     * Returns the wrapped stylesheet.
+     * @return the wrapped stylesheet or {@code null}
+     */
+    public CssStyleSheet getCssStyleSheet() {
+        return null;
+    }
+
+    /**
+     * Returns the {@code disabled} property.
+     * @return true if this stylesheet is not applied
+     */
+    @JsxGetter
+    public boolean isDisabled() {
+        final CssStyleSheet sheet = getCssStyleSheet();
+        return sheet != null && !sheet.isEnabled();
+    }
+
+    /**
+     * Sets the {@code disabled} property; a disabled stylesheet is not applied.
+     * @param disabled the new value
+     */
+    @JsxSetter
+    public void setDisabled(final boolean disabled) {
+        final CssStyleSheet sheet = getCssStyleSheet();
+        if (sheet == null || disabled != sheet.isEnabled()) {
+            return;
+        }
+
+        sheet.setEnabled(!disabled);
+        if (ownerNode_ != null) {
+            ownerNode_.getDomNodeOrDie().getPage().clearComputedStyles();
+        }
     }
 
     /**

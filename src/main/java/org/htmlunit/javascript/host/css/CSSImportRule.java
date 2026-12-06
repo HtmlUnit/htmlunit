@@ -98,6 +98,7 @@ public class CSSImportRule extends CSSRule {
             final HTMLElement ownerNode = owningSheet.getOwnerNode();
             final CssStyleSheet importedSheet = owningSheet.getCssStyleSheet().getImportedStyleSheet(getImportRule());
             importedStylesheet_ = new CSSStyleSheet(null, getTopLevelScope(ownerNode.getParentScope()), importedSheet);
+            importedStylesheet_.setOwnerRule(this);
         }
         return importedStylesheet_;
     }

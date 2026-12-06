@@ -10318,10 +10318,14 @@ public class ElementPropertiesTest extends WebDriverTestCase {
     @Test
     @Alerts("addRule(),cssRules,deleteRule(),disabled,href,insertRule(),media,ownerNode,"
                 + "ownerRule,parentStyleSheet,removeRule(),replace(),replaceSync(),rules,title,type")
-    @HtmlUnitNYI(CHROME = "addRule(),cssRules,deleteRule(),href,insertRule(),media,ownerNode,removeRule(),rules",
-            EDGE = "addRule(),cssRules,deleteRule(),href,insertRule(),media,ownerNode,removeRule(),rules",
-            FF = "addRule(),cssRules,deleteRule(),href,insertRule(),media,ownerNode,removeRule(),rules",
-            FF_ESR = "addRule(),cssRules,deleteRule(),href,insertRule(),media,ownerNode,removeRule(),rules")
+    @HtmlUnitNYI(CHROME = "addRule(),cssRules,deleteRule(),disabled,href,insertRule(),media,ownerNode,"
+                + "ownerRule,parentStyleSheet,removeRule(),rules,title,type",
+            EDGE = "addRule(),cssRules,deleteRule(),disabled,href,insertRule(),media,ownerNode,"
+                    + "ownerRule,parentStyleSheet,removeRule(),rules,title,type",
+            FF = "addRule(),cssRules,deleteRule(),disabled,href,insertRule(),media,ownerNode,"
+                    + "ownerRule,parentStyleSheet,removeRule(),rules,title,type",
+            FF_ESR = "addRule(),cssRules,deleteRule(),disabled,href,insertRule(),media,ownerNode,"
+                    + "ownerRule,parentStyleSheet,removeRule(),rules,title,type")
     public void cssStyleSheet() throws Exception {
         testString("", "document.styleSheets[0]");
     }
