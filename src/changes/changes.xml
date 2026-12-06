@@ -9,6 +9,38 @@
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Bugfixes">
             <action type="fix" dev="rbri">
+                Fragment parsing: a parser used once with a raw text context (script, style, title, textarea, xmp,
+                plaintext) no longer parses all later fragments as raw text, and a raw text context after a normal
+                parse is no longer ignored. In a raw text context the whole input is text (as in browsers).
+                An svg/MathML context element is not raw text. DOMFragmentParser no longer fails with a
+                NullPointerException when a context element is closed (e.g. &lt;p&gt; in a p context).
+            </action>
+            <action type="fix" dev="rbri">
+                HTMLTagBalancer: a template inside head no longer loses its content
+                (e.g. &lt;head&gt;&lt;template&gt;&lt;div&gt;x&lt;/div&gt;&lt;/template&gt;&lt;/head&gt;);
+                the content of a template is parsed like body content, &lt;/head&gt; and &lt;body&gt;
+                inside a template are ignored.
+            </action>
+            <action type="fix" dev="rbri">
+                HTMLScanner: a '/' inside a start tag that is not part of '/>' no longer drops all following
+                attributes (e.g. &lt;img src=x / onerror=...&gt;); the slash is ignored like in browsers.
+                Also an attribute name consisting of '=' only is no longer reported as '=null'.
+            </action>
+            <action type="fix" dev="rbri">
+                HTMLScanner: the end tag of script, style, title, textarea, xmp, iframe, noembed, noframes and noscript
+                is now also recognized when it is followed by '/' or attributes (e.g. &lt;/script/&gt;, &lt;/title foo="x"&gt;).
+                Before, the element stayed open and the rest of the document became its text, unlike in browsers.
+            </action>
+            <action type="fix" dev="rbri">
+                HTMLScanner: a '&gt;' inside a quoted attribute value of an end tag no longer ends the tag
+                (e.g. &lt;/div title="&gt;"&gt; no longer adds '"&gt;' to the text).
+            </action>
+            <action type="fix" dev="rbri">
+                HTMLScanner: the text content of title, textarea, style and xmp is no longer changed by a text that
+                looks like an end tag. Spaces are kept, the case of the element name setting is no longer applied,
+                and a '&lt;' directly before the end tag no longer hides it.
+            </action>
+            <action type="fix" dev="rbri">
                 xpath: processing-instruction('name') with a literal argument failed with a ClassCastException
                 (regression since 5.6.0).
             </action>
