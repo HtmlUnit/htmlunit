@@ -591,6 +591,42 @@ public class HTMLParser4Test extends WebDriverTestCase {
     }
 
     /**
+     * Regression test for neko: an option start tag closes only an option being the current node;
+     * an option deeper in the stack of open elements stays open.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("<option>a<div>x<option>c</option></div></option>")
+    public void option_doesNotCloseOptionDeeperInStack() throws Exception {
+        verifyInnerHtmlOfDiv("<option>a<div>x<option>c</div>");
+    }
+
+    /**
+     * Regression test for neko: an option start tag inside a select closes the option of this
+     * select only, not an option outside of the select (and the select with it).
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("<option>x<select><option>a</option><option>b</option></select>y</option>")
+    public void option_doesNotCloseOptionOutsideSelect() throws Exception {
+        verifyInnerHtmlOfDiv("<option>x<select><option>a<option>b</select>y");
+    }
+
+    /**
+     * Regression test for neko: an optgroup start tag closes an open optgroup inside a select.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("<select><optgroup label=\"1\"><option>a</option></optgroup>"
+            + "<optgroup label=\"2\"><option>b</option></optgroup></select>")
+    public void optgroup_closesOptgroup() throws Exception {
+        verifyInnerHtmlOfDiv("<select><optgroup label='1'><option>a<optgroup label='2'><option>b</select>");
+    }
+
+    /**
      * Test for a case where complete HTML page is present inside DIV tag.
      * Browsers ignore only HTML, HEAD and BODY tags. Contents of HEAD and BODY are added to
      * the current node (DIV tag in test case).
@@ -1140,5 +1176,22 @@ public class HTMLParser4Test extends WebDriverTestCase {
 
         final WebDriver driver = loadPage2(URL_FIRST, StandardCharsets.UTF_8);
         verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    private void verifyInnerHtmlOfDiv(final String content) throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    log(document.getElementById('d').innerHTML);\n"
+            + "  }\n"
+            + "</script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>"
+            + "<div id='d'>" + content + "</div>"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
     }
 }

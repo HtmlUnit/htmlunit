@@ -34,6 +34,7 @@ import org.htmlunit.junit.annotation.HtmlUnitNYI;
 import org.htmlunit.util.MimeType;
 import org.htmlunit.util.MiniServer;
 import org.htmlunit.util.NameValuePair;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -739,5 +740,64 @@ public class HtmlPageEncodingTest extends WebDriverTestCase {
     @Alerts("a Ã¤ Ø£Ù‡Ù„Ø§Ù‹ Ð¼Ð¸Ñ€ æˆ¿é—´")
     void _null_null_null_null_true() throws Exception {
         charset(null, null, null, null, true);
+    }
+
+    /**
+     * The meta charset is found after the first 1024 bytes (the prescan of HtmlUnit misses it)
+     * but still inside the head; the browsers and neko (by replaying the recorded bytes)
+     * honor it.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("\u623F\u95F4")
+    public void lateMetaCharsetInHead() throws Exception {
+        lateMetaCharset(2 * 1024);
+    }
+
+    /**
+     * The meta charset is found inside the head after more than 64 KB; the browsers
+     * still honor it, neko stops recording the bytes after 64 KB and ignores it
+     * (HtmlUnit decodes the GB2312 bytes with the default ISO-8859-1).
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("\u623F\u95F4")
+    @HtmlUnitNYI(CHROME = "\u00B7\u00BF\u00BC\u00E4",
+            EDGE = "\u00B7\u00BF\u00BC\u00E4",
+            FF = "\u00B7\u00BF\u00BC\u00E4",
+            FF_ESR = "\u00B7\u00BF\u00BC\u00E4")
+    public void lateMetaCharsetInHeadAfterPlaybackLimit() throws Exception {
+        lateMetaCharset(70 * 1024);
+    }
+
+    private void lateMetaCharset(final int paddingSize) throws Exception {
+        // use always a different url to avoid caching effects
+        final URL htmlUrl = new URL(URL_FIRST, System.currentTimeMillis() + ".html");
+
+        final Charset gb2312 = Charset.forName("GB2312");
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            // a comment does not end the head
+            + "<!-- " + "x".repeat(paddingSize) + " -->\n"
+            + "<meta charset='gb2312'>\n"
+            + "<title>\u623F\u95F4</title>\n"
+            + "</head>\n"
+            + "<body>\n"
+            + "</body>\n"
+            + "</html>";
+
+        // no BOM and no charset in the header, the charset is tentative
+        getMockWebConnection().setResponse(htmlUrl, html.getBytes(gb2312), 200, "OK", MimeType.TEXT_HTML, null);
+
+        try (MiniServer miniServer1 = new MiniServer(PORT, getMockWebConnection())) {
+            miniServer1.start();
+
+            final WebDriver driver = getWebDriver();
+            driver.get(htmlUrl.toExternalForm());
+
+            assertEquals(getExpectedAlerts()[0], driver.getTitle());
+        }
     }
 }

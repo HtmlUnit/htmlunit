@@ -8,6 +8,42 @@
 
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Bugfixes">
+            <action type="update" dev="rbri">
+                neko: faster parsing with less memory for byte streams. If the charset is known from a
+                BOM or the charset of the Content-Type header, the bytes are no longer recorded for a
+                possible second decoding at all. Otherwise the recording grows geometrically (the
+                parsing of large documents without body content was quadratic, e.g. 3.5 s instead of
+                0.15 s for 16 MB) and stops at the end of the head or after 64 KB
+                (HTMLScanner.MAX_PLAYBACK_BYTES); a meta charset found later is ignored (HTML1018).
+            </action>
+            <action type="update" dev="rbri">
+                neko: The Xerces URI class is removed; system ids and DOM base URIs are resolved by the new SystemIdResolver following RFC 3986.
+                HTMLScanner.systemId() and fixURI() are also removed.
+            </action>
+            <action type="fix" dev="rbri">
+                neko: HTMLTagBalancer.endDocument() no longer switches the ignore-outside-content feature on.
+            </action>
+            <action type="update" dev="rbri">
+                neko: HTMLScanner.Scanner - new constants MORE and DONE for the result of scan(boolean);
+                the scan result codes of the scanner have one meaning each and a correct Javadoc.
+            </action>
+            <action type="update" dev="rbri">
+                neko: HTMLScanner.scanEntityRef() is now void.
+            </action>
+            <action type="fix" dev="rbri">
+                neko: PlaybackInputStream.read() returns unsigned bytes (0xFF was returned as -1 = end of stream);
+                an incomplete UTF-8 BOM at the end of the stream no longer adds a 0 byte;
+                a playback after a BOM starts behind the BOM.
+            </action>
+            <action type="fix" dev="rbri">
+                neko: HTMLConfiguration closes the streams also if a document handler throws a RuntimeException;
+                setDocumentHandler() removes the tag balancing listener of a previous handler.
+            </action>
+            <action type="fix" dev="rbri">
+                neko: option and optgroup start tags follow the HTML spec; an option no longer closes
+                an option deeper in the element stack (e.g. &lt;option&gt;a&lt;div&gt;x&lt;option&gt;c keeps
+                the second option inside the div).
+            </action>
             <action type="fix" dev="rbri">
                 neko: an option start tag closes an option of its own select only, no longer an option
                 outside of the select (and the select with it); an optgroup closes an open optgroup inside a select.
