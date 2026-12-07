@@ -281,4 +281,63 @@ public class HTMLParser5Test extends WebDriverTestCase {
         final String result = (String) ((JavascriptExecutor) getWebDriver()).executeScript(script);
         assertEquals(getExpectedAlerts()[0], result);
     }
+
+    /**
+     * Regression test for neko: a form inside a template inside a form is kept
+     * (the template content has its own form state).
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "f2", "f1"})
+    public void formInsideTemplateInsideForm() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var content = document.getElementById('t').content;\n"
+            + "    log(content.querySelectorAll('form').length);\n"
+            + "    log(content.querySelector('form').id);\n"
+            + "    log(document.getElementById('i').form.id);\n"
+            + "  }\n"
+            + "</script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>\n"
+            + "<form id='f1'>\n"
+            + "  <template id='t'><form id='f2'><input></form></template>\n"
+            + "  <input id='i'>\n"
+            + "</form>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Regression test for neko: two sibling forms set as innerHTML are both kept.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"2", "a", "b"})
+    public void siblingFormsInnerHtml() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var d = document.getElementById('d');\n"
+            + "    d.innerHTML = \"<form id='a'><input></form><form id='b'><input></form>\";\n"
+            + "    log(d.children.length);\n"
+            + "    log(d.children[0].id);\n"
+            + "    log(d.children[1].id);\n"
+            + "  }\n"
+            + "</script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>\n"
+            + "<div id='d'></div>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

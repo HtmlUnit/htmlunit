@@ -1486,4 +1486,85 @@ public class MalformedHtmlTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * Regression test for neko: a CR right after a '&lt;' inside of raw text elements
+     * is normalized to a newline.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"\"a<\\nb\"", "\"a<\\nb\"", "\"a<\\nb\""})
+    public void rawTextCrAfterLt() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<style id='s'>a<\rb</style>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    log(JSON.stringify(document.getElementById('t').value));\n"
+            + "    log(JSON.stringify(document.getElementById('s').textContent));\n"
+            + "    log(JSON.stringify(document.getElementById('x').textContent));\n"
+            + "  }\n"
+            + "</script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>\n"
+            + "<textarea id='t'>a<\rb</textarea>\n"
+            + "<xmp id='x'>a<\rb</xmp>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Regression test for neko: an entity right after a '&lt;' inside of title and textarea
+     * is decoded.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"a<&b", "a<&b", "a<&amp;b"})
+    public void rawTextEntityAfterLt() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<title>a<&amp;b</title>\n"
+            + "<script>\n"
+            + "  function test() {\n"
+            + "    var res = document.title + '\\u00a7';\n"
+            + "    res += document.getElementById('t').value + '\\u00a7';\n"
+            + "    res += document.getElementById('x').textContent + '\\u00a7';\n"
+            + "    document.title = res;\n"
+            + "  }\n"
+            + "</script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>\n"
+            + "<textarea id='t'>a<&amp;b</textarea>\n"
+            + "<xmp id='x'>a<&amp;b</xmp>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Regression test for neko: the plaintext element normalizes CR and CRLF to LF.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("\"a\\nb\\nc\\n\"")
+    public void plaintextNewlines() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    log(JSON.stringify(document.getElementById('p').textContent));\n"
+            + "  }\n"
+            + "</script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>"
+            + "<plaintext id='p'>a\r\nb\rc\n";
+
+        loadPageVerifyTitle2(html);
+    }
 }

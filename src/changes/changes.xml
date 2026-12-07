@@ -9,6 +9,31 @@
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Bugfixes">
             <action type="fix" dev="rbri">
+                neko: an option start tag closes an option of its own select only, no longer an option
+                outside of the select (and the select with it); an optgroup closes an open optgroup inside a select.
+            </action>
+            <action type="fix" dev="rbri">
+                neko: in raw text elements (title, textarea, style, xmp, ...) a CR right after a '&lt;'
+                is normalized to a newline and an entity right after a '&lt;' is decoded (title, textarea);
+                the plaintext element normalizes CR and CRLF to LF.
+            </action>
+            <action type="fix" dev="rbri">
+                neko: nested or implicitly closed svg and select elements no longer confuse the
+                balancer (e.g. the title of an outer svg, a later select); a form inside a template inside a form
+                is kept; with ignore-outside-content a second sibling form is no longer dropped.
+                The protected fields fOpenedSvg, fOpenedSelect and fTemplateFragment are removed.
+            </action>
+            <action type="fix" dev="rbri">
+                neko: a document starting with a byte order mark is decoded with the BOM's encoding;
+                a &lt;meta&gt; charset, an xml declaration or an encoding given with the XMLInputSource
+                no longer override it.
+            </action>
+            <action type="fix" dev="rbri">
+                neko: a duplicate attribute in a start tag is ignored, the first one wins (as in browsers);
+                before, SAX consumers got both and the DOM kept the last value.
+                Duplicates are reported as new error HTML1017.
+            </action>
+            <action type="fix" dev="rbri">
                 document.styleSheets contains the stylesheets of links with a media not matching
                 (e.g. media='print') once the page is loaded.
             </action>

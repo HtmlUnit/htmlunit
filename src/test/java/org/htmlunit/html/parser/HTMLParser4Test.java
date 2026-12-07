@@ -14,10 +14,14 @@
  */
 package org.htmlunit.html.parser;
 
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+
 import org.htmlunit.WebDriverTestCase;
 import org.htmlunit.html.HtmlPageTest;
 import org.htmlunit.junit.annotation.Alerts;
 import org.htmlunit.junit.annotation.HtmlUnitNYI;
+import org.htmlunit.util.MimeType;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.WebDriver;
 
@@ -321,6 +325,37 @@ public class HTMLParser4Test extends WebDriverTestCase {
     }
 
     /**
+     * Regression test for neko: for a duplicate attribute the first one wins.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"a", "a", "2", "x", "2"})
+    public void duplicatedAttributeFirstWins() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var i = document.getElementById('i');\n"
+            + "    log(i.value);\n"
+            + "    log(i.getAttribute('value'));\n"
+            + "    log(i.attributes.length);\n"
+            + "    var d = document.getElementById('d');\n"
+            + "    log(d.title);\n"
+            + "    log(d.attributes.length);\n"
+            + "  }\n"
+            + "</script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>\n"
+            + "  <input id='i' value='a' value='b'>\n"
+            + "  <div id='d' title='x' TITLE='y'></div>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
      * @throws Exception failure
      */
     @Test
@@ -487,6 +522,69 @@ public class HTMLParser4Test extends WebDriverTestCase {
             + "    <path fill=\"#4285F4\" />\n"
             + "    <path fill=\"#34A853\" />\n"
             + "  </svg>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Regression test for neko: a nested svg does not confuse the balancer;
+     * the title after the inner svg belongs to the outer svg.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"o", "http://www.w3.org/2000/svg", "", "after"})
+    public void svg_nestedSvgTitle() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            // read everything first, log() creates a title element
+            + "    var t = document.getElementsByTagName('title')[0];\n"
+            + "    var title = document.title;\n"
+            + "    log(t.parentNode.id);\n"
+            + "    log(t.namespaceURI);\n"
+            + "    log(title);\n"
+            + "    log(document.getElementById('o').nextSibling.id);\n"
+            + "  }\n"
+            + "</script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>"
+            + "<svg id='o'><svg id='i'></svg><title>t</title></svg>"
+            + "<div id='after'></div>"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Regression test for neko: a select start tag inside a select closes the select;
+     * a later select is parsed as usual.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"2", "s1", "1", "s3", "1"})
+    public void select_nestedSelect() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var selects = document.getElementsByTagName('select');\n"
+            + "    log(selects.length);\n"
+            + "    for (var i = 0; i < selects.length; i++) {\n"
+            + "      log(selects[i].id);\n"
+            + "      log(selects[i].options.length);\n"
+            + "    }\n"
+            + "  }\n"
+            + "</script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>"
+            + "<select id='s1'><option>a<select id='s2'><option>b</select>"
+            + "<select id='s3'><option>c</option></select>"
             + "</body></html>";
 
         loadPageVerifyTitle2(html);
@@ -991,5 +1089,56 @@ public class HTMLParser4Test extends WebDriverTestCase {
 
         final WebDriver driver = loadPage2(html);
         assertEquals(getExpectedAlerts()[0], driver.getTitle());
+    }
+
+    /**
+     * Regression test for neko: the byte order mark wins over the meta charset.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"UTF-8", "228"})
+    public void bomWinsOverMetaCharset() throws Exception {
+        bom("<meta charset='ISO-8859-1'>", MimeType.TEXT_HTML);
+    }
+
+    /**
+     * Regression test for neko: the byte order mark wins over the charset of the content type header.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"UTF-8", "228"})
+    public void bomWinsOverHeaderCharset() throws Exception {
+        bom("", MimeType.TEXT_HTML + ";charset=ISO-8859-1");
+    }
+
+    private void bom(final String meta, final String contentType) throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + meta
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    log(document.characterSet);\n"
+            + "    log(document.getElementById('d').textContent.charCodeAt(0));\n"
+            + "  }\n"
+            + "</script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>\n"
+            + "<div id='d'>\u00e4</div>\n"
+            + "</body></html>";
+
+        final byte[] content = html.getBytes(StandardCharsets.UTF_8);
+        final byte[] withBom = new byte[content.length + 3];
+        withBom[0] = (byte) 0xEF;
+        withBom[1] = (byte) 0xBB;
+        withBom[2] = (byte) 0xBF;
+        System.arraycopy(content, 0, withBom, 3, content.length);
+
+        getMockWebConnection().setResponse(URL_FIRST, withBom, 200, "OK", contentType, new ArrayList<>());
+
+        final WebDriver driver = loadPage2(URL_FIRST, StandardCharsets.UTF_8);
+        verifyTitle2(driver, getExpectedAlerts());
     }
 }

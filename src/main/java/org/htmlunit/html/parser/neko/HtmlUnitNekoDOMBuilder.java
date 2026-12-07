@@ -119,8 +119,9 @@ final class HtmlUnitNekoDOMBuilder extends AbstractSAXParser
     private boolean lastTagWasSynthesized_;
     private HtmlForm consumingForm_;
     private boolean formEndingIsAdjusting_;
-    private boolean insideSvg_;
-    private boolean insideTemplate_;
+    // depth counters, not flags: svg and template elements can be nested
+    private int svgDepth_;
+    private int templateDepth_;
 
     private static final String FEATURE_AUGMENTATIONS = "http://cyberneko.org/html/features/augmentations";
     private static final String FEATURE_PARSE_NOSCRIPT
@@ -194,7 +195,7 @@ final class HtmlUnitNekoDOMBuilder extends AbstractSAXParser
      * @param insideSvg true if the parsed content is svg content
      */
     void setInsideSvg(final boolean insideSvg) {
-        insideSvg_ = insideSvg;
+        svgDepth_ = insideSvg ? 1 : 0;
     }
 
     /**
@@ -284,12 +285,12 @@ final class HtmlUnitNekoDOMBuilder extends AbstractSAXParser
         }
 
         ElementFactory factory =
-                htmlParser_.getElementFactory(page_, namespace, qName, insideSvg_, false);
+                htmlParser_.getElementFactory(page_, namespace, qName, svgDepth_ > 0, false);
 
         // in xhtml (xml) the namespace decides; an svg element without the svg namespace
         // (e.g. inheriting the xhtml namespace) is an unknown html element
         if (page_ instanceof XHtmlPage
-                && !insideSvg_
+                && svgDepth_ == 0
                 && "svg".equals(tagLower)
                 && !Html.SVG_NAMESPACE.equals(namespace)
                 && !Html.SVG_NAMESPACE.equals(atts.getValue("xmlns"))) {
@@ -314,10 +315,10 @@ final class HtmlUnitNekoDOMBuilder extends AbstractSAXParser
         addNodeToRightParent(currentNode_, newElement);
 
         if (newElement instanceof HtmlSvg) {
-            insideSvg_ = true;
+            svgDepth_++;
         }
         else if (newElement instanceof HtmlTemplate) {
-            insideTemplate_ = true;
+            templateDepth_++;
         }
 
         // Forms own elements simply by enclosing source-wise rather than DOM parent-child relationship
@@ -342,12 +343,12 @@ final class HtmlUnitNekoDOMBuilder extends AbstractSAXParser
             oldBody.quietlyRemoveAndMoveChildrenTo(newElement);
         }
 
-        if (!insideSvg_ && isBodyTag) {
+        if (svgDepth_ == 0 && isBodyTag) {
             body_ = (HtmlElement) newElement;
         }
         else if (createdByJavascript_
                 && newElement instanceof ScriptElement script
-                && (!insideTemplate_
+                && (templateDepth_ == 0
                         || !page_.getWebClient().getBrowserVersion()
                                 .hasFeature(JS_SCRIPT_IN_TEMPLATE_EXECUTED_ON_ATTACH))) {
             script.markAsCreatedByDomParser();
@@ -510,13 +511,6 @@ final class HtmlUnitNekoDOMBuilder extends AbstractSAXParser
             }
         }
 
-        if ("svg".equals(tagLower)) {
-            insideSvg_ = false;
-        }
-        else if ("template".equals(tagLower)) {
-            insideTemplate_ = false;
-        }
-
         // this only avoids a problem when the stack is empty here
         // but for this case we made the problem before - the balancing
         // is broken already
@@ -525,6 +519,14 @@ final class HtmlUnitNekoDOMBuilder extends AbstractSAXParser
         }
 
         final DomNode previousNode = stack_.pop(); //remove currentElement from stack
+        // count the elements really closed; an svg inside of an svg is created by the
+        // svg factory (no HtmlSvg) and its end tag must not end the svg content
+        if (previousNode instanceof HtmlSvg && svgDepth_ > 0) {
+            svgDepth_--;
+        }
+        else if (previousNode instanceof HtmlTemplate && templateDepth_ > 0) {
+            templateDepth_--;
+        }
         previousNode.setEndLocation(locator_.getLineNumber(), locator_.getColumnNumber());
 
         if ("form".equals(tagLower) && !lastTagWasSynthesized_) {
