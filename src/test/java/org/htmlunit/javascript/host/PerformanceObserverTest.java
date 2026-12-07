@@ -16,7 +16,6 @@ package org.htmlunit.javascript.host;
 
 import org.htmlunit.WebDriverTestCase;
 import org.htmlunit.junit.annotation.Alerts;
-import org.htmlunit.junit.annotation.HtmlUnitNYI;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -277,8 +276,6 @@ public class PerformanceObserverTest extends WebDriverTestCase {
     @Alerts(DEFAULT = {"true", "TypeError", "-1"},
             FF = {"false", "9", "-1"},
             FF_ESR = {"false", "9", "-1"})
-    @HtmlUnitNYI(CHROME = {"true", "15", "-1"},
-            EDGE = {"true", "15", "-1"})
     public void supportedEntryTypesSameObject() throws Exception {
         runTest("var types = PerformanceObserver.supportedEntryTypes;\n"
                 + "log(types === PerformanceObserver.supportedEntryTypes);\n"
