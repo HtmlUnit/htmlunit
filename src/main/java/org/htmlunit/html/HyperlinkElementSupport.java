@@ -26,6 +26,7 @@ import java.util.Locale;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.htmlunit.BrowserVersion;
+import org.htmlunit.DocumentOrigin;
 import org.htmlunit.FormEncodingType;
 import org.htmlunit.HttpHeader;
 import org.htmlunit.HttpMethod;
@@ -146,15 +147,7 @@ public final class HyperlinkElementSupport {
             pingRequest.setAdditionalHeader(HttpHeader.PING_FROM, pageUrl.toExternalForm());
             pingRequest.setAdditionalHeader(HttpHeader.PING_TO, url.toExternalForm());
             pingRequest.setEncodingType(FormEncodingType.TEXT_PLAIN); // text/ping
-            try {
-                pingRequest.setAdditionalHeader(HttpHeader.ORIGIN,
-                        UrlUtils.getUrlWithProtocolAndAuthority(pageUrl).toExternalForm());
-            }
-            catch (final MalformedURLException e) {
-                if (LOG.isInfoEnabled()) {
-                    LOG.info("Invalid origin url '" + pageUrl + "'");
-                }
-            }
+            pingRequest.setAdditionalHeader(HttpHeader.ORIGIN, DocumentOrigin.of(page).serialize());
             if (browser.hasFeature(FORM_SUBMISSION_HEADER_CACHE_CONTROL_MAX_AGE)) {
                 pingRequest.setAdditionalHeader(HttpHeader.CACHE_CONTROL, "max-age=0");
             }

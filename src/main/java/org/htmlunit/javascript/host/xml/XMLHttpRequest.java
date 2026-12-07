@@ -46,6 +46,7 @@ import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.htmlunit.AjaxController;
 import org.htmlunit.BrowserVersion;
+import org.htmlunit.DocumentOrigin;
 import org.htmlunit.FormEncodingType;
 import org.htmlunit.HttpHeader;
 import org.htmlunit.HttpMethod;
@@ -94,7 +95,6 @@ import org.htmlunit.util.EncodingSniffer;
 import org.htmlunit.util.MimeType;
 import org.htmlunit.util.NameValuePair;
 import org.htmlunit.util.StringUtils;
-import org.htmlunit.util.UrlUtils;
 import org.htmlunit.util.WebResponseWrapper;
 import org.htmlunit.util.XUserDefinedCharset;
 import org.htmlunit.xml.XmlPage;
@@ -739,6 +739,8 @@ public class XMLHttpRequest extends XMLHttpRequestEventTarget {
             final URL pageUrl = containingPage.getUrl();
             // about:blank documents have the origin of their creator
             final URL originUrl = containingPage.getOriginUrl();
+            // the origin of the page; opaque for a sandboxed document
+            final DocumentOrigin origin = DocumentOrigin.of(containingPage);
             // upgrade-insecure-requests of the Content-Security-Policy
             final URL fullUrl = ContentSecurityPolicy.upgradeInsecureRequest(containingPage,
                                     containingPage.getFullyQualifiedUrl(url));
@@ -787,27 +789,14 @@ public class XMLHttpRequest extends XMLHttpRequestEventTarget {
                 isSameOrigin_ = true;
             }
             else if ("blob".equals(fullUrl.getProtocol())) {
-                boolean sameOrigin = false;
-                try {
-                    final URL blobOrigin = UrlUtils.toUrlUnsafe(fullUrl.toExternalForm().substring("blob:".length()));
-                    sameOrigin = UrlUtils.isSameOrigin(originUrl, blobOrigin);
-                }
-                catch (final MalformedURLException ignored) {
-                    // keep sameOrigin = false
-                }
-                isSameOrigin_ = sameOrigin;
+                isSameOrigin_ = origin.isSameOrigin(fullUrl);
             }
             else {
-                isSameOrigin_ = UrlUtils.isSameOrigin(originUrl, fullUrl);
+                isSameOrigin_ = origin.isSameOrigin(fullUrl);
                 final boolean alwaysAddOrigin = HttpMethod.GET != request.getHttpMethod()
                                                 && HttpMethod.HEAD != request.getHttpMethod();
                 if (alwaysAddOrigin || !isSameOrigin_) {
-                    final StringBuilder origin = new StringBuilder().append(originUrl.getProtocol()).append("://")
-                            .append(originUrl.getHost());
-                    if (originUrl.getPort() != -1) {
-                        origin.append(':').append(originUrl.getPort());
-                    }
-                    request.setAdditionalHeader(HttpHeader.ORIGIN, origin.toString());
+                    request.setAdditionalHeader(HttpHeader.ORIGIN, origin.serialize());
                 }
 
                 // password is ignored if no user defined

@@ -20,6 +20,7 @@ import static org.htmlunit.BrowserVersionFeatures.JS_WORKER_LOCAL_FILE_FORBIDDEN
 import java.net.URL;
 
 import org.htmlunit.BrowserVersion;
+import org.htmlunit.DocumentOrigin;
 import org.htmlunit.WebClient;
 import org.htmlunit.corejs.javascript.Context;
 import org.htmlunit.corejs.javascript.ContextAction;
@@ -84,7 +85,7 @@ public class Worker extends EventTarget {
             if (!browserVersion.hasFeature(JS_WORKER_LOCAL_FILE_FIRES_ERROR)) {
                 throw JavaScriptEngine.asJavaScriptException(owningWindow,
                         "Failed to construct 'Worker': Script at '" + workerUrl
-                        + "' cannot be accessed from origin '" + ownerPage.getOriginUrl() + "'.",
+                        + "' cannot be accessed from origin '" + DocumentOrigin.of(ownerPage).serialize() + "'.",
                         DOMException.SECURITY_ERR);
             }
         }

@@ -458,7 +458,6 @@ public class CSSStyleSheetOriginCleanTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("frame SecurityError")
-    @HtmlUnitNYI(CHROME = "frame 1", EDGE = "frame 1", FF = "frame 1", FF_ESR = "frame 1")
     public void sandboxedFrame() throws Exception {
         setCss(URL_FIRST, "style.css", CSS);
 

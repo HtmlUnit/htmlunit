@@ -37,6 +37,7 @@ import java.util.regex.Pattern;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.htmlunit.BrowserVersion;
+import org.htmlunit.DocumentOrigin;
 import org.htmlunit.ElementNotFoundException;
 import org.htmlunit.FormEncodingType;
 import org.htmlunit.HttpHeader;
@@ -372,15 +373,8 @@ public class HtmlForm extends HtmlElement {
                 request.setAdditionalHeader(HttpHeader.CACHE_CONTROL, "max-age=0");
             }
 
-            try {
-                request.setAdditionalHeader(HttpHeader.ORIGIN,
-                        UrlUtils.getUrlWithProtocolAndAuthority(htmlPage.getUrl()).toExternalForm());
-            }
-            catch (final MalformedURLException e) {
-                if (LOG.isInfoEnabled()) {
-                    LOG.info("Invalid origin url '" + htmlPage.getUrl() + "'");
-                }
-            }
+            // the origin of the document; 'null' for opaque origins (e.g. sandboxed documents)
+            request.setAdditionalHeader(HttpHeader.ORIGIN, DocumentOrigin.of(htmlPage).serialize());
         }
         request.setCharset(enc);
 

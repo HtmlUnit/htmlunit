@@ -36,6 +36,7 @@ import org.apache.commons.io.IOUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.htmlunit.BrowserVersion;
+import org.htmlunit.DocumentOrigin;
 import org.htmlunit.HttpHeader;
 import org.htmlunit.Page;
 import org.htmlunit.ScriptResult;
@@ -736,8 +737,7 @@ public class HtmlImage extends HtmlElement {
                         request.setFetchModeOverride(WebRequest.FetchMode.CORS);
 
                         if (browser.hasFeature(HTTP_HEADER_CH_UA)) {
-                            request.setAdditionalHeader(HttpHeader.ORIGIN,
-                                    UrlUtils.getUrlWithProtocolAndAuthority(page.getUrl()).toExternalForm());
+                            request.setAdditionalHeader(HttpHeader.ORIGIN, DocumentOrigin.of(page).serialize());
                         }
                     }
 
@@ -746,11 +746,12 @@ public class HtmlImage extends HtmlElement {
                     // returns to the origin of the page (same -> other -> same). The request url and the
                     // final url are known afterwards, the redirect targets in between are only visible
                     // here; therefore this filter records them. It never blocks a redirect.
-                    // The origin of the page is the origin of the creator for about:blank documents.
-                    final URL originUrl = page.getOriginUrl();
+                    // The origin of the page is the origin of the creator for about:blank documents
+                    // and opaque for sandboxed documents.
+                    final DocumentOrigin origin = DocumentOrigin.of(page);
                     final boolean[] crossOriginRedirect = {false};
                     final Predicate<URL> trackingFilter = redirectUrl -> {
-                        if (!isSameOriginImageUrl(originUrl, redirectUrl)) {
+                        if (!isSameOriginImageUrl(origin, redirectUrl)) {
                             crossOriginRedirect[0] = true;
                         }
                         return true;
@@ -768,12 +769,12 @@ public class HtmlImage extends HtmlElement {
                     }
 
                     imageWebResponse_ = webClient.loadWebResponse(request);
-                    if (isCrossOriginResponse(originUrl, url, crossOriginRedirect[0])) {
+                    if (isCrossOriginResponse(origin, url, crossOriginRedirect[0])) {
                         if (!hasAttribute("crossorigin")) {
                             // no-cors mode: the response is opaque
                             corsCrossOrigin_ = true;
                         }
-                        else if (!isCorsAllowed(originUrl, url)) {
+                        else if (!isCorsAllowed(origin, url)) {
                             // cors mode: a response failing the CORS check is a network error;
                             // like the browsers, the image is broken (error event, drawImage() throws).
                             // A response passing the check is CORS-same-origin.
@@ -847,12 +848,12 @@ public class HtmlImage extends HtmlElement {
      * Determines whether the current response is cross-origin; this is the case if the
      * request url, one of the redirect targets or the final url has another origin than the page.
      *
-     * @param originUrl the url of the origin of the page
+     * @param origin the origin of the page
      * @param requestUrl the url of the image request
      * @param crossOriginRedirect whether one of the redirect targets has another origin than the page
      * @return {@code true} if the response is cross-origin
      */
-    private boolean isCrossOriginResponse(final URL originUrl, final URL requestUrl,
+    private boolean isCrossOriginResponse(final DocumentOrigin origin, final URL requestUrl,
             final boolean crossOriginRedirect) {
         if (imageWebResponse_ == null) {
             return false;
@@ -861,8 +862,8 @@ public class HtmlImage extends HtmlElement {
         // the final url is the last redirect target and therefore already covered by the filter;
         // it is checked again as safety net (e.g. if the redirect filter was not called for a hop)
         return crossOriginRedirect
-                || !isSameOriginImageUrl(originUrl, requestUrl)
-                || !isSameOriginImageUrl(originUrl, imageWebResponse_.getWebRequest().getUrl());
+                || !isSameOriginImageUrl(origin, requestUrl)
+                || !isSameOriginImageUrl(origin, imageWebResponse_.getWebRequest().getUrl());
     }
 
     /**
@@ -873,20 +874,14 @@ public class HtmlImage extends HtmlElement {
      *
      * A response failing the check is logged (see {@link CorsLoader#LOGGER_NAME}).
      *
-     * @param originUrl the url of the origin of the page
+     * @param origin the origin of the page
      * @param requestUrl the url of the request
      * @return {@code true} if the response passes the CORS check
      * @see <a href="https://fetch.spec.whatwg.org/#cors-check">Fetch Standard - CORS check</a>
      */
-    private boolean isCorsAllowed(final URL originUrl, final URL requestUrl) {
-        // the serialized origin of the page
-        String origin = originUrl.getProtocol() + "://" + originUrl.getHost();
-        final int port = originUrl.getPort();
-        if (port != -1 && port != originUrl.getDefaultPort()) {
-            origin += ":" + port;
-        }
-
-        final String failure = CorsLoader.getCorsFailure(imageWebResponse_, origin,
+    private boolean isCorsAllowed(final DocumentOrigin origin, final URL requestUrl) {
+        final String serializedOrigin = origin.serialize();
+        final String failure = CorsLoader.getCorsFailure(imageWebResponse_, serializedOrigin,
                 "use-credentials".equalsIgnoreCase(getAttributeDirect("crossorigin")));
         if (failure == null) {
             return true;
@@ -894,7 +889,7 @@ public class HtmlImage extends HtmlElement {
 
         final URL responseUrl = imageWebResponse_.getWebRequest().getUrl();
         CorsLoader.logBlocked("image", responseUrl,
-                UrlUtils.sameFile(responseUrl, requestUrl) ? null : requestUrl, origin, failure);
+                UrlUtils.sameFile(responseUrl, requestUrl) ? null : requestUrl, serializedOrigin, failure);
         return false;
     }
 
@@ -903,24 +898,15 @@ public class HtmlImage extends HtmlElement {
      * Data urls are always same-origin (the fetch of a data url is a basic response),
      * blob urls have the origin of the url they were created for.
      *
-     * @param originUrl the url of the origin of the page
+     * @param origin the origin of the page
      * @param url the url to check
      * @return {@code true} if the url has the same origin as the page
      */
-    private static boolean isSameOriginImageUrl(final URL originUrl, final URL url) {
-        final String protocol = url.getProtocol();
-        if ("data".equalsIgnoreCase(protocol)) {
+    private static boolean isSameOriginImageUrl(final DocumentOrigin origin, final URL url) {
+        if ("data".equalsIgnoreCase(url.getProtocol())) {
             return true;
         }
-        if ("blob".equalsIgnoreCase(protocol)) {
-            try {
-                return UrlUtils.isSameOrigin(originUrl, new URL(url.toExternalForm().substring(5)));
-            }
-            catch (final MalformedURLException e) {
-                return false;
-            }
-        }
-        return UrlUtils.isSameOrigin(originUrl, url);
+        return origin.isSameOrigin(url);
     }
 
     /**

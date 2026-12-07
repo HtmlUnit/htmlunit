@@ -24,7 +24,6 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 import java.io.Serializable;
 import java.io.StringReader;
-import java.net.MalformedURLException;
 import java.net.URL;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
@@ -44,6 +43,7 @@ import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.htmlunit.BrowserVersion;
 import org.htmlunit.Cache;
+import org.htmlunit.DocumentOrigin;
 import org.htmlunit.FailingHttpStatusCodeException;
 import org.htmlunit.Page;
 import org.htmlunit.SgmlPage;
@@ -326,10 +326,11 @@ public class CssStyleSheet implements Serializable {
             // of the page (same -> other -> same). The request url and the final url are known
             // afterwards, the redirect targets in between are only visible here; therefore this filter
             // records them. It never blocks a redirect.
-            final URL originUrl = page.getOriginUrl();
+            // The origin of a sandboxed document is opaque.
+            final DocumentOrigin origin = DocumentOrigin.of(page);
             final boolean[] crossOriginRedirect = {false};
             final Predicate<URL> trackingFilter = redirectUrl -> {
-                if (!isSameOriginStyleSheetUrl(originUrl, redirectUrl)) {
+                if (!isSameOriginStyleSheetUrl(origin, redirectUrl)) {
                     crossOriginRedirect[0] = true;
                 }
                 return true;
@@ -403,7 +404,7 @@ public class CssStyleSheet implements Serializable {
                 }
             }
 
-            final boolean originClean = isCorsSameOrigin(link, response, originUrl, request.getUrl(),
+            final boolean originClean = isCorsSameOrigin(link, response, origin, request.getUrl(),
                                                         crossOriginRedirect[0]);
 
             // now we can look into the cache with the fixed request for
@@ -477,16 +478,16 @@ public class CssStyleSheet implements Serializable {
      *
      * @param link the link of the stylesheet ({@code null} for an {@code @import})
      * @param response the response
-     * @param originUrl the url of the origin of the page
+     * @param origin the origin of the page
      * @param requestUrl the url of the stylesheet request
      * @param crossOriginRedirect whether one of the redirect targets has another origin than the page
      * @return {@code true} if the response is CORS-same-origin
      */
-    private static boolean isCorsSameOrigin(final HtmlLink link, final WebResponse response, final URL originUrl,
-            final URL requestUrl, final boolean crossOriginRedirect) {
+    private static boolean isCorsSameOrigin(final HtmlLink link, final WebResponse response,
+            final DocumentOrigin origin, final URL requestUrl, final boolean crossOriginRedirect) {
         if (!crossOriginRedirect
-                && isSameOriginStyleSheetUrl(originUrl, requestUrl)
-                && isSameOriginStyleSheetUrl(originUrl, response.getWebRequest().getUrl())) {
+                && isSameOriginStyleSheetUrl(origin, requestUrl)
+                && isSameOriginStyleSheetUrl(origin, response.getWebRequest().getUrl())) {
             return true;
         }
 
@@ -496,7 +497,7 @@ public class CssStyleSheet implements Serializable {
         }
 
         // cors mode: a response passing the CORS check is CORS-same-origin
-        return CorsLoader.getCorsFailure(response, CorsLoader.serializeOrigin(originUrl),
+        return CorsLoader.getCorsFailure(response, origin.serialize(),
                 "use-credentials".equalsIgnoreCase(link.getAttributeDirect("crossorigin"))) == null;
     }
 
@@ -505,24 +506,15 @@ public class CssStyleSheet implements Serializable {
      * Data urls are always same-origin (the fetch of a data url is a basic response),
      * blob urls have the origin of the url they were created for.
      *
-     * @param originUrl the url of the origin of the page
+     * @param origin the origin of the page
      * @param url the url to check
      * @return {@code true} if the url has the same origin as the page
      */
-    private static boolean isSameOriginStyleSheetUrl(final URL originUrl, final URL url) {
-        final String protocol = url.getProtocol();
-        if ("data".equalsIgnoreCase(protocol)) {
+    private static boolean isSameOriginStyleSheetUrl(final DocumentOrigin origin, final URL url) {
+        if ("data".equalsIgnoreCase(url.getProtocol())) {
             return true;
         }
-        if ("blob".equalsIgnoreCase(protocol)) {
-            try {
-                return UrlUtils.isSameOrigin(originUrl, new URL(url.toExternalForm().substring(5)));
-            }
-            catch (final MalformedURLException e) {
-                return false;
-            }
-        }
-        return UrlUtils.isSameOrigin(originUrl, url);
+        return origin.isSameOrigin(url);
     }
 
     /**

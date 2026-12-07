@@ -28,6 +28,7 @@ import java.util.ArrayList;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
+import org.htmlunit.DocumentOrigin;
 import org.htmlunit.FormEncodingType;
 import org.htmlunit.HttpHeader;
 import org.htmlunit.HttpMethod;
@@ -57,7 +58,6 @@ import org.htmlunit.javascript.host.network.NetworkInformation;
 // living here; adjust this import (and the FormData branch below) accordingly.
 import org.htmlunit.javascript.host.xml.FormData;
 import org.htmlunit.util.StringUtils;
-import org.htmlunit.util.UrlUtils;
 
 /**
  * JavaScript host object for {@code Navigator}.
@@ -483,17 +483,11 @@ public class Navigator extends HtmlUnitScriptable {
 
         // a beacon is always a POST, so per Fetch's "Origin header" rules this is
         // added unconditionally, same as HyperlinkElementSupport's ping request
-        try {
-            request.setRefererHeader(pageUrl);
-            request.setReferrerPolicy(page.getReferrerPolicy());
-            request.setAdditionalHeader(HttpHeader.ORIGIN,
-                    UrlUtils.getUrlWithProtocolAndAuthority(pageUrl).toExternalForm());
-        }
-        catch (final MalformedURLException e) {
-            if (LOG.isInfoEnabled()) {
-                LOG.info("sendBeacon(): invalid origin url '" + pageUrl + "'", e);
-            }
-        }
+        // ('null' for opaque origins)
+        final DocumentOrigin origin = DocumentOrigin.of(page);
+        request.setRefererHeader(pageUrl);
+        request.setReferrerPolicy(page.getReferrerPolicy());
+        request.setAdditionalHeader(HttpHeader.ORIGIN, origin.serialize());
 
         // Sec-Fetch-* support (https://www.w3.org/TR/fetch-metadata/): a beacon has no
         // destination and is always no-cors, matching hyperlink-auditing (ping) requests.
@@ -512,7 +506,7 @@ public class Navigator extends HtmlUnitScriptable {
             if (CorsLoader.isPreflight(request)) {
                 final CorsLoader loader = new CorsLoader("sendBeacon", webWindow,
                         CorsLoader.CredentialsMode.INCLUDE, CorsLoader.RedirectMode.FOLLOW, 0);
-                final boolean sameOrigin = UrlUtils.isSameOrigin(pageUrl, targetUrl);
+                final boolean sameOrigin = origin.isSameOrigin(targetUrl);
                 if (!sameOrigin) {
                     final WebResponse preflightResponse = loader.sendPreflight(request);
                     // a blocked request is logged by the CorsLoader

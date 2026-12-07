@@ -33,6 +33,7 @@ import java.util.Map;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
+import org.htmlunit.DocumentOrigin;
 import org.htmlunit.HttpHeader;
 import org.htmlunit.HttpMethod;
 import org.htmlunit.ReferrerPolicy;
@@ -155,7 +156,9 @@ public final class Fetch {
         url = ContentSecurityPolicy.upgradeInsecureRequest(page, url);
 
         final URL originUrl = page.getOriginUrl();
-        if (!isSupportedUrl(originUrl, url, request.getMode())) {
+        // the origin of the page; opaque for a sandboxed document
+        final DocumentOrigin origin = DocumentOrigin.of(page);
+        if (!isSupportedUrl(origin, url, request.getMode())) {
             return null;
         }
 
@@ -222,10 +225,10 @@ public final class Fetch {
 
         // the Origin header is sent for requests to other origins in mode 'cors'
         // and for all methods but GET and HEAD
-        final boolean corsRequest = !isSameOrigin(originUrl, url) && "cors".equals(request.getMode());
-        if ((corsRequest || method != HttpMethod.GET && method != HttpMethod.HEAD)
-                && ("http".equals(originUrl.getProtocol()) || "https".equals(originUrl.getProtocol()))) {
-            webRequest.setAdditionalHeader(HttpHeader.ORIGIN, CorsLoader.serializeOrigin(originUrl));
+        // ('null' for opaque origins)
+        final boolean corsRequest = !isSameOrigin(origin, url) && "cors".equals(request.getMode());
+        if (corsRequest || method != HttpMethod.GET && method != HttpMethod.HEAD) {
+            webRequest.setAdditionalHeader(HttpHeader.ORIGIN, origin.serialize());
         }
 
         final FetchBody body = request.getFetchBody();
@@ -269,42 +272,36 @@ public final class Fetch {
         }
     }
 
-    private static boolean isSupportedUrl(final URL originUrl, final URL url, final String mode) {
+    private static boolean isSupportedUrl(final DocumentOrigin origin, final URL url, final String mode) {
         final String protocol = url.getProtocol();
         if ("data".equals(protocol)) {
             return !Request.SAME_ORIGIN.equals(mode);
         }
         if ("blob".equals(protocol)) {
-            try {
-                final URL blobOrigin = UrlUtils.toUrlUnsafe(url.toExternalForm().substring("blob:".length()));
-                return UrlUtils.isSameOrigin(originUrl, blobOrigin);
-            }
-            catch (final MalformedURLException e) {
-                return false;
-            }
+            return origin.isSameOrigin(url);
         }
         if (!"http".equals(protocol) && !"https".equals(protocol)) {
             return false;
         }
 
         // 'same-origin' does not allow other origins
-        return !Request.SAME_ORIGIN.equals(mode) || UrlUtils.isSameOrigin(originUrl, url);
+        return !Request.SAME_ORIGIN.equals(mode) || origin.isSameOrigin(url);
     }
 
     /**
      * Returns whether the url has the origin of the page (data: urls and same origin blob: urls too).
      *
-     * @param originUrl the url of the origin of the page
+     * @param origin the origin of the page
      * @param url the url
      * @return whether the url has the origin of the page
      */
-    static boolean isSameOrigin(final URL originUrl, final URL url) {
+    static boolean isSameOrigin(final DocumentOrigin origin, final URL url) {
         final String protocol = url.getProtocol();
         if ("data".equals(protocol) || "blob".equals(protocol)) {
             // only same origin blob urls are supported (see isSupportedUrl())
             return true;
         }
-        return UrlUtils.isSameOrigin(originUrl, url);
+        return origin.isSameOrigin(url);
     }
 
     /**
@@ -532,7 +529,7 @@ public final class Fetch {
             final URL url = webRequest.getUrl();
             loader.ensureConnectionAllowed(url, url);
 
-            final boolean sameOrigin = isSameOrigin(webRequest.getRequestingUrl(), url);
+            final boolean sameOrigin = isSameOrigin(loader.getOrigin(), url);
             if (!sameOrigin && requestMode == CorsLoader.RequestMode.NO_CORS
                     && redirectMode != CorsLoader.RedirectMode.FOLLOW) {
                 throw new CorsLoader.RedirectException(

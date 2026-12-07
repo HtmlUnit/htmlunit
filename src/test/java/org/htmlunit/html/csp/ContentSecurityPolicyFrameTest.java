@@ -324,10 +324,6 @@ public class ContentSecurityPolicyFrameTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("load null")
-    @HtmlUnitNYI(CHROME = "load doc",
-            EDGE = "load doc",
-            FF = "load doc",
-            FF_ESR = "load doc")
     public void dataUrlScheme() throws Exception {
         loadPageVerify("frame-src 'self' data:", addFrameJs("data:text/html,<p>data</p>"));
     }

@@ -50,6 +50,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.htmlunit.Cache;
+import org.htmlunit.DocumentOrigin;
 import org.htmlunit.ElementNotFoundException;
 import org.htmlunit.FailingHttpStatusCodeException;
 import org.htmlunit.History;
@@ -398,15 +399,18 @@ public class HtmlPage extends SgmlPage {
      * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
      *
      * Returns the page whose origin this page has. Like in the browsers, an about:blank or about:srcdoc
-     * document has the origin of its creator; for frames this is the parent document, for windows
-     * opened by window.open() the opener. For all other pages this is the page itself.
+     * document and the document created by a javascript: url have the origin of their creator; for frames
+     * this is the parent document, for windows opened by window.open() the opener. For all other pages
+     * this is the page itself.
      *
      * @return the page defining the origin of this page
      */
     public HtmlPage getOriginPage() {
-        final String urlString = getUrl().toExternalForm();
-        // about:blank and about:srcdoc documents have the origin of the creator (parent)
-        if (!UrlUtils.ABOUT_BLANK.equals(urlString) && !UrlUtils.ABOUT_SRCDOC.equals(urlString)) {
+        final URL url = getUrl();
+        final String urlString = url.toExternalForm();
+        // about:blank, about:srcdoc and javascript: url documents have the origin of the creator (parent)
+        if (!UrlUtils.ABOUT_BLANK.equals(urlString) && !UrlUtils.ABOUT_SRCDOC.equals(urlString)
+                && !"javascript".equalsIgnoreCase(url.getProtocol())) {
             return this;
         }
 
@@ -1456,10 +1460,9 @@ public class HtmlPage extends SgmlPage {
 
             // the Origin is the origin of this document (not the one of the script);
             // it is sent for cross-origin requests, Chrome sends it always
-            final boolean crossOriginRequest = !UrlUtils.isSameOrigin(getOriginUrl(), url);
-            if (crossOriginRequest || client.getBrowserVersion().hasFeature(HTTP_HEADER_CH_UA)) {
-                request.setAdditionalHeader(HttpHeader.ORIGIN, isOpaqueOrigin()
-                        ? "null" : UrlUtils.getUrlWithProtocolAndAuthority(getOriginUrl()).toExternalForm());
+            final DocumentOrigin origin = DocumentOrigin.of(this);
+            if (!origin.isSameOrigin(url) || client.getBrowserVersion().hasFeature(HTTP_HEADER_CH_UA)) {
+                request.setAdditionalHeader(HttpHeader.ORIGIN, origin.serialize());
             }
         }
 

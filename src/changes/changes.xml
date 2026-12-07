@@ -8,6 +8,16 @@
 
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Bugfixes">
+            <action type="fix" dev="rbri">
+                The origin of a document is used consistently for requests: the Origin header of form submissions,
+                hyperlink pings, sendBeacon(), images, scripts, XMLHttpRequest and fetch() is 'null' for sandboxed
+                documents without 'allow-same-origin' (and for pages loaded from a file) and the origin of the
+                creator for about:blank and about:srcdoc documents. Requests of a sandboxed document are always
+                cross-origin (CORS), images and stylesheets loaded by such a document are not origin-clean.
+                The parent can no longer access the contentDocument of a data: url iframe.
+                A document created by a javascript: url has the origin of its creator.
+                The default port is no longer part of the Origin header of XMLHttpRequest and fetch().
+            </action>
             <action type="fix" dev="rbri" due-to="Vidya m">
                 window.postMessage() and BroadcastChannel.postMessage() use the origin of the document:
                 a sandboxed document without 'allow-same-origin' and a data: url document have an opaque

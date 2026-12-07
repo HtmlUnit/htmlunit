@@ -16,11 +16,12 @@ package org.htmlunit.javascript.host.html;
 
 import static org.htmlunit.BrowserVersionFeatures.JS_IFRAME_ALWAYS_EXECUTE_ONLOAD;
 
+import org.htmlunit.DocumentOrigin;
+import org.htmlunit.Page;
 import org.htmlunit.html.BaseFrameElement;
 import org.htmlunit.html.FrameWindow;
 import org.htmlunit.html.FrameWindow.PageDenied;
 import org.htmlunit.html.HtmlInlineFrame;
-import org.htmlunit.html.HtmlPage;
 import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
@@ -123,10 +124,14 @@ public class HTMLIFrameElement extends HTMLElement {
         if (PageDenied.NONE != frameWindow.getPageDenied()) {
             return null;
         }
-        // the document of a sandboxed frame without 'allow-same-origin' has an opaque
-        // origin; the parent has no access
-        if (frameWindow.getEnclosedPage() instanceof HtmlPage framePage && framePage.isOpaqueOrigin()) {
-            return null;
+        // the document of a sandboxed frame without 'allow-same-origin' or of a data: url
+        // has an opaque origin; the parent has no access
+        final Page framePage = frameWindow.getEnclosedPage();
+        if (framePage != null) {
+            final DocumentOrigin frameOrigin = DocumentOrigin.of(framePage);
+            if (frameOrigin.isOpaque() && !frameOrigin.isSameOrigin(DocumentOrigin.of(getDomNodeOrDie().getPage()))) {
+                return null;
+            }
         }
         return ((Window) frameWindow.getScriptableObject()).getDocument_js();
     }

@@ -29,6 +29,7 @@ import java.util.TreeMap;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
+import org.htmlunit.DocumentOrigin;
 import org.htmlunit.HttpHeader;
 import org.htmlunit.HttpMethod;
 import org.htmlunit.WebClient;
@@ -71,6 +72,7 @@ public final class CorsLoader {
 
     private final String initiator_;
     private final WebWindow webWindow_;
+    private final DocumentOrigin origin_;
     private final CredentialsMode credentialsMode_;
     private final RedirectMode redirectMode_;
     private final int timeout_;
@@ -191,10 +193,21 @@ public final class CorsLoader {
             final RedirectMode redirectMode, final int timeout, final RequestMode requestMode) {
         initiator_ = initiator;
         webWindow_ = webWindow;
+        // the origin of the document sending the request; opaque for a sandboxed document
+        origin_ = DocumentOrigin.of(webWindow == null ? null : webWindow.getEnclosedPage());
         credentialsMode_ = credentialsMode;
         redirectMode_ = redirectMode;
         timeout_ = timeout;
         requestMode_ = requestMode;
+    }
+
+    /**
+     * Returns the origin of the document sending the request.
+     *
+     * @return the origin
+     */
+    public DocumentOrigin getOrigin() {
+        return origin_;
     }
 
     private boolean isIncludeCredentials() {
@@ -241,8 +254,7 @@ public final class CorsLoader {
      */
     public Result load(final WebRequest webRequest, final boolean sameOrigin) throws IOException {
         final WebClient wc = webWindow_.getWebClient();
-        final URL pageUrl = webRequest.getRequestingUrl();
-        final String pageOrigin = serializeOrigin(pageUrl);
+        final String pageOrigin = origin_.serialize();
 
         WebRequest request = webRequest;
         // the response tainting 'cors' of the fetch standard: as soon as an url of another origin is involved
@@ -296,7 +308,7 @@ public final class CorsLoader {
             ensureConnectionAllowed(nextUrl, webRequest.getUrl());
 
             final boolean crossOriginRedirect = !UrlUtils.isSameOrigin(currentUrl, nextUrl);
-            final boolean foreignTarget = !UrlUtils.isSameOrigin(pageUrl, nextUrl);
+            final boolean foreignTarget = !origin_.isSameOrigin(nextUrl);
             if (requestMode_ == RequestMode.SAME_ORIGIN && foreignTarget) {
                 throw new RedirectException("Redirect to another origin with request mode 'same-origin': "
                         + nextUrl);
@@ -306,7 +318,7 @@ public final class CorsLoader {
                 throw new RedirectException("Redirect to a URL with credentials is not allowed: " + currentUrl);
             }
 
-            if (crossOriginRedirect && !UrlUtils.isSameOrigin(pageUrl, currentUrl)) {
+            if (crossOriginRedirect && !origin_.isSameOrigin(currentUrl)) {
                 taintedOrigin = true;
             }
             corsTainting = corsTainting || foreignTarget;
@@ -424,26 +436,11 @@ public final class CorsLoader {
             final boolean taintedOrigin, final String pageOrigin) {
         final HttpMethod method = request.getHttpMethod();
         if (corsTainting || (method != HttpMethod.GET && method != HttpMethod.HEAD)) {
-            request.setAdditionalHeader(HttpHeader.ORIGIN, taintedOrigin ? "null" : pageOrigin);
+            request.setAdditionalHeader(HttpHeader.ORIGIN, taintedOrigin ? DocumentOrigin.NULL_ORIGIN : pageOrigin);
         }
         else {
             request.removeAdditionalHeader(HttpHeader.ORIGIN);
         }
-    }
-
-    /**
-     * Serializes the origin of the url (scheme, host and port).
-     *
-     * @param url the url
-     * @return the origin
-     */
-    public static String serializeOrigin(final URL url) {
-        final StringBuilder origin = new StringBuilder().append(url.getProtocol()).append("://")
-                .append(url.getHost());
-        if (url.getPort() != -1) {
-            origin.append(':').append(url.getPort());
-        }
-        return origin.toString();
     }
 
     /**

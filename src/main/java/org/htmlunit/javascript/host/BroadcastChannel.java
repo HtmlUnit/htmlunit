@@ -16,6 +16,7 @@ package org.htmlunit.javascript.host;
 
 import java.util.Set;
 
+import org.htmlunit.DocumentOrigin;
 import org.htmlunit.Page;
 import org.htmlunit.WebWindow;
 import org.htmlunit.corejs.javascript.Context;

@@ -12,16 +12,17 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.htmlunit.javascript.host;
+package org.htmlunit;
 
 import java.net.MalformedURLException;
 import java.net.URL;
 
-import org.htmlunit.Page;
 import org.htmlunit.html.HtmlPage;
 import org.htmlunit.util.UrlUtils;
 
 /**
+ * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+ *
  * The origin of a document; either a tuple origin (scheme, host, port) or an opaque origin.
  * An opaque origin is same origin only with itself; it is represented by the document
  * owning it (e.g. a sandboxed document without 'allow-same-origin' or a data: url document).
@@ -29,9 +30,10 @@ import org.htmlunit.util.UrlUtils;
  * @author Ronald Brill
  * @see <a href="https://html.spec.whatwg.org/multipage/browsers.html#origin">HTML Living Standard - origin</a>
  */
-final class DocumentOrigin {
+public final class DocumentOrigin {
 
-    private static final String NULL_ORIGIN = "null";
+    /** The serialization of an opaque origin. */
+    public static final String NULL_ORIGIN = "null";
 
     /** The url of a tuple origin; null for an opaque origin. */
     private final URL url_;
@@ -51,7 +53,7 @@ final class DocumentOrigin {
      * @param page the document, may be null
      * @return the origin
      */
-    static DocumentOrigin of(final Page page) {
+    public static DocumentOrigin of(final Page page) {
         if (page == null) {
             // no document, same origin with nothing
             return new DocumentOrigin(null, null);
@@ -116,13 +118,22 @@ final class DocumentOrigin {
     }
 
     /**
+     * Returns whether this is an opaque origin.
+     *
+     * @return true if opaque
+     */
+    public boolean isOpaque() {
+        return url_ == null;
+    }
+
+    /**
      * Returns whether this origin is same origin with the given one; opaque origins are
      * same origin only with themselves.
      *
      * @param other the other origin
      * @return true if same origin
      */
-    boolean isSameOrigin(final DocumentOrigin other) {
+    public boolean isSameOrigin(final DocumentOrigin other) {
         if (url_ == null || other.url_ == null) {
             return url_ == null && other.url_ == null
                     && opaqueOwner_ != null && opaqueOwner_ == other.opaqueOwner_;
@@ -131,21 +142,31 @@ final class DocumentOrigin {
     }
 
     /**
-     * Returns whether this origin is same origin with the origin of the given url.
+     * Returns whether this origin is same origin with the origin of the given url; the origin
+     * of a blob: url is the origin of the url inside. An opaque origin is never same origin
+     * with the origin of an url (urls like data: have a new opaque origin).
      *
      * @param url the url
      * @return true if same origin
      */
-    boolean isSameOrigin(final URL url) {
-        return url_ != null && UrlUtils.isSameOrigin(url_, url);
+    public boolean isSameOrigin(final URL url) {
+        if (url_ == null) {
+            return false;
+        }
+        if ("blob".equals(url.getProtocol())) {
+            final URL inner = innerBlobUrl(url);
+            return inner != null && UrlUtils.isSameOrigin(url_, inner);
+        }
+        return UrlUtils.isSameOrigin(url_, url);
     }
 
     /**
-     * Serializes this origin; opaque origins and the origins of file: urls are 'null'.
+     * Serializes this origin (e.g. for the 'Origin' header or {@code window.origin});
+     * opaque origins and the origins of file: urls are {@code null}.
      *
      * @return the serialized origin
      */
-    String serialize() {
+    public String serialize() {
         if (url_ == null) {
             return NULL_ORIGIN;
         }
@@ -161,5 +182,10 @@ final class DocumentOrigin {
             origin.append(':').append(port);
         }
         return origin.toString();
+    }
+
+    @Override
+    public String toString() {
+        return serialize();
     }
 }
