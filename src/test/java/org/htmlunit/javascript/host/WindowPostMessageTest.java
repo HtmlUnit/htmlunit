@@ -88,11 +88,11 @@ public class WindowPostMessageTest extends WebDriverTestCase {
             + "<html>\n"
             + "<head></head>\n"
             + "<body>\n"
-            + "  <iframe id='myFrame' src='" + URL_THIRD + "'></iframe>\n"
+            + "  <iframe id='myFrame' src='" + URL_SECOND + "'></iframe>\n"
 
             + "<script>\n"
             + LOG_TITLE_FUNCTION
-            + "  var win = document.getElementById('myFrame').contentWindow;\n"
+            + "  var win;\n"
 
             + "  function receiveMessage(event) {\n"
             + "    log('type: ' + event.type);\n"
@@ -104,15 +104,22 @@ public class WindowPostMessageTest extends WebDriverTestCase {
             + "    log('lastEventId: ' + event.lastEventId);\n"
             + "  }\n"
 
-            + "  win.addEventListener('message', receiveMessage, false);\n"
-            + "  win.postMessage('hello', '*');\n"
+            // wait for the (same origin) frame content; a message posted to the initial
+            // about:blank document of the still loading frame might get lost
+            + "  window.addEventListener('load', function() {\n"
+            + "    try {\n"
+            + "      win = document.getElementById('myFrame').contentWindow;\n"
+            + "      win.addEventListener('message', receiveMessage, false);\n"
+            + "      win.postMessage('hello', '*');\n"
+            + "    } catch(e) { logEx(e); }\n"
+            + "  });\n"
             + "</script>\n"
             + "</body></html>";
 
         final String iframe = DOCTYPE_HTML
                 + "<html><body><p>inside frame</p></body></html>";
 
-        getMockWebConnection().setResponse(URL_THIRD, iframe);
+        getMockWebConnection().setResponse(URL_SECOND, iframe);
 
         final WebDriver driver = loadPage2(html);
         verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
@@ -156,11 +163,11 @@ public class WindowPostMessageTest extends WebDriverTestCase {
             + "<html>\n"
             + "<head></head>\n"
             + "<body>\n"
-            + "  <iframe id='myFrame' src='" + URL_THIRD + "'></iframe>\n"
+            + "  <iframe id='myFrame' src='" + URL_SECOND + "'></iframe>\n"
 
             + "<script>\n"
             + LOG_TITLE_FUNCTION
-            + "  var win = document.getElementById('myFrame').contentWindow;\n"
+            + "  var win;\n"
 
             + "  function receiveMessage(event) {\n"
             + "    log('type: ' + event.type);\n"
@@ -172,15 +179,22 @@ public class WindowPostMessageTest extends WebDriverTestCase {
             + "    log('lastEventId: ' + event.lastEventId);\n"
             + "  }\n"
 
-            + "  win.addEventListener('message', receiveMessage, false);\n"
-            + "  win.postMessage('hello');\n"
+            // wait for the (same origin) frame content; a message posted to the initial
+            // about:blank document of the still loading frame might get lost
+            + "  window.addEventListener('load', function() {\n"
+            + "    try {\n"
+            + "      win = document.getElementById('myFrame').contentWindow;\n"
+            + "      win.addEventListener('message', receiveMessage, false);\n"
+            + "      win.postMessage('hello');\n"
+            + "    } catch(e) { logEx(e); }\n"
+            + "  });\n"
             + "</script>\n"
             + "</body></html>";
 
         final String iframe = DOCTYPE_HTML
                 + "<html><body><p>inside frame</p></body></html>";
 
-        getMockWebConnection().setResponse(URL_THIRD, iframe);
+        getMockWebConnection().setResponse(URL_SECOND, iframe);
 
         final WebDriver driver = loadPage2(html);
         verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
@@ -201,11 +215,11 @@ public class WindowPostMessageTest extends WebDriverTestCase {
             + "<html>\n"
             + "<head></head>\n"
             + "<body>\n"
-            + "  <iframe id='myFrame' src='" + URL_THIRD + "'></iframe>\n"
+            + "  <iframe id='myFrame' src='" + URL_SECOND + "'></iframe>\n"
 
             + "<script>\n"
             + LOG_TITLE_FUNCTION
-            + "  var win = document.getElementById('myFrame').contentWindow;\n"
+            + "  var win;\n"
 
             + "  function receiveMessage(event) {\n"
             + "    log('type: ' + event.type);\n"
@@ -217,17 +231,23 @@ public class WindowPostMessageTest extends WebDriverTestCase {
             + "    log('lastEventId: ' + event.lastEventId);\n"
             + "  }\n"
 
-            + "  win.addEventListener('message', receiveMessage, false);\n"
-
-            + "  uInt8Array = new Uint8Array(1);\n"
-            + "  win.postMessage('hello', [uInt8Array.buffer]);\n"
+            // wait for the (same origin) frame content; a message posted to the initial
+            // about:blank document of the still loading frame might get lost
+            + "  window.addEventListener('load', function() {\n"
+            + "    try {\n"
+            + "      win = document.getElementById('myFrame').contentWindow;\n"
+            + "      win.addEventListener('message', receiveMessage, false);\n"
+            + "      var uInt8Array = new Uint8Array(1);\n"
+            + "      win.postMessage('hello', [uInt8Array.buffer]);\n"
+            + "    } catch(e) { logEx(e); }\n"
+            + "  });\n"
             + "</script>\n"
             + "</body></html>";
 
         final String iframe = DOCTYPE_HTML
                 + "<html><body><p>inside frame</p></body></html>";
 
-        getMockWebConnection().setResponse(URL_THIRD, iframe);
+        getMockWebConnection().setResponse(URL_SECOND, iframe);
 
         final WebDriver driver = loadPage2(html);
         verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());

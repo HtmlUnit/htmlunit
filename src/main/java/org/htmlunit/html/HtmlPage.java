@@ -391,11 +391,23 @@ public class HtmlPage extends SgmlPage {
      * @return the url of the origin
      */
     public URL getOriginUrl() {
-        final URL url = getUrl();
-        final String urlString = url.toExternalForm();
+        return getOriginPage().getUrl();
+    }
+
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Returns the page whose origin this page has. Like in the browsers, an about:blank or about:srcdoc
+     * document has the origin of its creator; for frames this is the parent document, for windows
+     * opened by window.open() the opener. For all other pages this is the page itself.
+     *
+     * @return the page defining the origin of this page
+     */
+    public HtmlPage getOriginPage() {
+        final String urlString = getUrl().toExternalForm();
         // about:blank and about:srcdoc documents have the origin of the creator (parent)
         if (!UrlUtils.ABOUT_BLANK.equals(urlString) && !UrlUtils.ABOUT_SRCDOC.equals(urlString)) {
-            return url;
+            return this;
         }
 
         final WebWindow window = getEnclosingWindow();
@@ -407,9 +419,9 @@ public class HtmlPage extends SgmlPage {
             creator = topLevelWindow.getOpener();
         }
         if (creator != null && creator != window && creator.getEnclosedPage() instanceof HtmlPage creatorPage) {
-            return creatorPage.getOriginUrl();
+            return creatorPage.getOriginPage();
         }
-        return url;
+        return this;
     }
 
     /**

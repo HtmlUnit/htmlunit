@@ -8,6 +8,13 @@
 
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Bugfixes">
+            <action type="fix" dev="rbri" due-to="Vidya m">
+                window.postMessage() and BroadcastChannel.postMessage() use the origin of the document:
+                a sandboxed document without 'allow-same-origin' and a data: url document have an opaque
+                origin (same origin only with themselves, the event origin is 'null'), an about:blank or
+                about:srcdoc document has the origin of its creator. The origin of a BroadcastChannel
+                message no longer contains the port -1 for urls without port.
+            </action>
             <action type="update" dev="rbri">
                 neko: faster parsing with less memory for byte streams. If the charset is known from a
                 BOM or the charset of the Content-Type header, the bytes are no longer recorded for a

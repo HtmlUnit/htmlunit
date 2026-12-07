@@ -264,6 +264,170 @@ public class BroadcastChannelTest extends WebDriverTestCase {
     }
 
     /**
+     * A sandboxed frame without 'allow-same-origin' has an opaque origin, it is same origin
+     * with no other document.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"frame []", "main []"})
+    public void sandboxedIframe() throws Exception {
+        final String html = DOCTYPE_HTML
+                + "<html><head>\n"
+                + "<script>\n"
+                + LOG_TITLE_FUNCTION
+                + "  var received = '';\n"
+                + "  var bc = new BroadcastChannel('test');\n"
+                + "  bc.onmessage = function(e) { received += e.data; };\n"
+                + "  window.addEventListener('message', function(e) {\n"
+                + "    log(e.data);\n"
+                + "    log('main [' + received + ']');\n"
+                + "  });\n"
+                + "</script>\n"
+                + "</head><body>\n"
+                + "<iframe sandbox='allow-scripts' src='" + URL_SECOND + "'"
+                + " onload=\"bc.postMessage('fromMain')\"></iframe>\n"
+                + "</body></html>";
+
+        final String html2 = DOCTYPE_HTML
+                + "<html><body>\n"
+                + "<script>\n"
+                + "  var received = '';\n"
+                + "  var bc = new BroadcastChannel('test');\n"
+                + "  bc.onmessage = function(e) { received += e.data; };\n"
+                + "  bc.postMessage('fromFrame');\n"
+                + "  setTimeout(function() {\n"
+                + "    parent.postMessage('frame [' + received + ']', '*');\n"
+                + "  }, 100);\n"
+                + "</script>\n"
+                + "</body></html>";
+
+        getMockWebConnection().setResponse(URL_SECOND, html2);
+
+        final WebDriver driver = loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+        shutDownAll();
+    }
+
+    /**
+     * An about:srcdoc frame has the origin of its creator.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"frame [fromMain]", "main [fromFrame]"})
+    public void srcdocIframe() throws Exception {
+        final String html = DOCTYPE_HTML
+                + "<html><head>\n"
+                + "<script>\n"
+                + LOG_TITLE_FUNCTION
+                + "  var received = '';\n"
+                + "  var bc = new BroadcastChannel('test');\n"
+                + "  bc.onmessage = function(e) { received += e.data; };\n"
+                + "  window.addEventListener('message', function(e) {\n"
+                + "    log(e.data);\n"
+                + "    log('main [' + received + ']');\n"
+                + "  });\n"
+                + "</script>\n"
+                + "</head><body>\n"
+                + "<iframe srcdoc=\"<script>"
+                + "var received = '';"
+                + "var bc = new BroadcastChannel('test');"
+                + "bc.onmessage = function(e) { received += e.data; };"
+                + "bc.postMessage('fromFrame');"
+                + "setTimeout(function() { parent.postMessage('frame [' + received + ']', '*'); }, 100);"
+                + "</script>\""
+                + " onload=\"bc.postMessage('fromMain')\"></iframe>\n"
+                + "</body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+        shutDownAll();
+    }
+
+    /**
+     * With allow-same-origin the sandboxed frame has the origin of the page.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"frame [fromMain]", "main [fromFrame]"})
+    public void sandboxedIframeAllowSameOrigin() throws Exception {
+        final String html = DOCTYPE_HTML
+                + "<html><head>\n"
+                + "<script>\n"
+                + LOG_TITLE_FUNCTION
+                + "  var received = '';\n"
+                + "  var bc = new BroadcastChannel('test');\n"
+                + "  bc.onmessage = function(e) { received += e.data; };\n"
+                + "  window.addEventListener('message', function(e) {\n"
+                + "    log(e.data);\n"
+                + "    log('main [' + received + ']');\n"
+                + "  });\n"
+                + "</script>\n"
+                + "</head><body>\n"
+                + "<iframe sandbox='allow-scripts allow-same-origin' src='" + URL_SECOND + "'"
+                + " onload=\"bc.postMessage('fromMain')\"></iframe>\n"
+                + "</body></html>";
+
+        final String html2 = DOCTYPE_HTML
+                + "<html><body>\n"
+                + "<script>\n"
+                + "  var received = '';\n"
+                + "  var bc = new BroadcastChannel('test');\n"
+                + "  bc.onmessage = function(e) { received += e.data; };\n"
+                + "  bc.postMessage('fromFrame');\n"
+                + "  setTimeout(function() {\n"
+                + "    parent.postMessage('frame [' + received + ']', '*');\n"
+                + "  }, 100);\n"
+                + "</script>\n"
+                + "</body></html>";
+
+        getMockWebConnection().setResponse(URL_SECOND, html2);
+
+        final WebDriver driver = loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+        shutDownAll();
+    }
+
+    /**
+     * Each data: url document has its own opaque origin; two data: url frames do not
+     * receive the messages of each other.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("a [] b []")
+    public void dataUrlIframes() throws Exception {
+        final String frame = "<script>"
+                + "var received = '';"
+                + "var bc = new BroadcastChannel('test');"
+                + "bc.onmessage = function(e) { received += e.data; };"
+                + "setTimeout(function() { bc.postMessage(name); }, 50);"
+                + "setTimeout(function() { parent.postMessage(name + ' [' + received + ']', '*'); }, 200);"
+                + "</script>";
+
+        final String html = DOCTYPE_HTML
+                + "<html><head>\n"
+                + "<script>\n"
+                + LOG_TITLE_FUNCTION
+                + "  var results = [];\n"
+                + "  window.addEventListener('message', function(e) {\n"
+                + "    results.push(e.data);\n"
+                + "    if (results.length == 2) { log(results.sort().join(' ')); }\n"
+                + "  });\n"
+                + "</script>\n"
+                + "</head><body>\n"
+                + "<iframe name='a' src=\"data:text/html," + frame + "\"></iframe>\n"
+                + "<iframe name='b' src=\"data:text/html," + frame + "\"></iframe>\n"
+                + "</body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME.multipliedBy(2), driver, getExpectedAlerts());
+        shutDownAll();
+    }
+
+    /**
      * @throws Exception if an error occurs
      */
     @Test

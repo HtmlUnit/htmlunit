@@ -158,9 +158,6 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
 
     private static final Log LOG = LogFactory.getLog(Window.class);
 
-    // the serialization of an opaque origin
-    private static final String NULL_ORIGIN = "null";
-
     /** To be documented. */
     @JsxConstant({CHROME, EDGE})
     public static final int TEMPORARY = 0;
@@ -720,21 +717,7 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
             return originShadow_;
         }
 
-        final Page page = getWebWindow().getEnclosedPage();
-        if (page == null) {
-            return NULL_ORIGIN;
-        }
-        final URL url;
-        if (page instanceof HtmlPage htmlPage) {
-            if (htmlPage.isOpaqueOrigin()) {
-                return NULL_ORIGIN;
-            }
-            url = htmlPage.getOriginUrl();
-        }
-        else {
-            url = page.getUrl();
-        }
-        return serializeOrigin(url);
+        return DocumentOrigin.of(getWebWindow().getEnclosedPage()).serialize();
     }
 
     /**
@@ -746,27 +729,6 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
     @JsxSetter
     public void setOrigin(final Object origin) {
         originShadow_ = origin;
-    }
-
-    /**
-     * Serializes the origin of the given url; only http(s) urls have a tuple origin,
-     * all other urls (about:, data:, file:...) have an opaque origin ('null').
-     *
-     * @param url the url
-     * @return the serialized origin
-     */
-    private static String serializeOrigin(final URL url) {
-        final String protocol = url.getProtocol();
-        if (!"http".equals(protocol) && !"https".equals(protocol)) {
-            return NULL_ORIGIN;
-        }
-
-        final StringBuilder origin = new StringBuilder().append(protocol).append("://").append(url.getHost());
-        final int port = url.getPort();
-        if (port != -1 && port != url.getDefaultPort()) {
-            origin.append(':').append(port);
-        }
-        return origin.toString();
     }
 
     /**
@@ -2216,18 +2178,24 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
 
         final Window sender = (Window) getGlobalThis(scope);
         final Window receiver = (Window) thisObj;
-        final URL receiverURL = receiver.getWebWindow().getEnclosedPage().getUrl();
 
         final WebWindow webWindow = sender.getWebWindow();
         final Page page = webWindow.getEnclosedPage();
-        final URL senderURL = page.getUrl();
+        final DocumentOrigin senderOrigin = DocumentOrigin.of(page);
 
         if (!StringUtils.equalsChar('*', targetOrigin)) {
-            final URL targetURL;
+            // the target origin is matched against the origin of the document of the receiver;
+            // this is opaque for a sandboxed or data: document and the origin of the creator
+            // for an about:blank or about:srcdoc document
+            final DocumentOrigin receiverOrigin = DocumentOrigin.of(receiver.getWebWindow().getEnclosedPage());
             if (StringUtils.equalsChar('/', targetOrigin)) {
-                targetURL = senderURL;
+                // the origin of the sender; an opaque origin matches only itself
+                if (!senderOrigin.isSameOrigin(receiverOrigin)) {
+                    return;
+                }
             }
             else {
+                final URL targetURL;
                 try {
                     targetURL = new URL(targetOrigin);
                 }
@@ -2238,33 +2206,14 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
                                     + targetOrigin + "' was specified (reason: " + e.getMessage() + ".",
                             DOMException.SYNTAX_ERR, e);
                 }
-            }
 
-            if (getPort(targetURL) != getPort(receiverURL)) {
-                return;
-            }
-            if (!targetURL.getHost().equals(receiverURL.getHost())) {
-                return;
-            }
-            if (!targetURL.getProtocol().equals(receiverURL.getProtocol())) {
-                return;
+                if (!receiverOrigin.isSameOrigin(targetURL)) {
+                    return;
+                }
             }
         }
 
-        final String origin;
-        if (page instanceof HtmlPage senderPage && senderPage.isOpaqueOrigin()) {
-            // the origin of a sandboxed document without 'allow-same-origin'
-            origin = NULL_ORIGIN;
-        }
-        else {
-            try {
-                final URL originUrl = UrlUtils.getUrlWithoutPathRefQuery(senderURL);
-                origin = UrlUtils.removeRedundantPort(originUrl).toExternalForm();
-            }
-            catch (final MalformedURLException e) {
-                throw JavaScriptEngine.throwAsScriptRuntimeEx(e);
-            }
-        }
+        final String origin = senderOrigin.serialize();
 
         final MessageEvent event = new MessageEvent();
         event.initMessageEvent(Event.TYPE_MESSAGE, false, false, message, origin, "", sender, transfer);

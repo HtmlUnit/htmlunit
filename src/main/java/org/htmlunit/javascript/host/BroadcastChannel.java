@@ -36,7 +36,6 @@ import org.htmlunit.javascript.configuration.JsxSetter;
 import org.htmlunit.javascript.host.event.Event;
 import org.htmlunit.javascript.host.event.EventTarget;
 import org.htmlunit.javascript.host.event.MessageEvent;
-import org.htmlunit.util.UrlUtils;
 
 /**
  * JavaScript host object for {@code BroadcastChannel}.
@@ -146,9 +145,8 @@ public class BroadcastChannel extends EventTarget {
 
         final Window w = getWindow();
         final WebWindow webWindow = w.getWebWindow();
-        final Page page = webWindow.getEnclosedPage();
-        final java.net.URL currentURL = page.getUrl();
-        final String origin = currentURL.getProtocol() + "://" + currentURL.getHost() + ':' + currentURL.getPort();
+        final DocumentOrigin documentOrigin = DocumentOrigin.of(webWindow.getEnclosedPage());
+        final String origin = documentOrigin.serialize();
 
         final AbstractJavaScriptEngine<?> jsEngine = webWindow.getWebClient().getJavaScriptEngine();
 
@@ -160,7 +158,8 @@ public class BroadcastChannel extends EventTarget {
                     final Window channelWindow = channel.getWindow();
                     final Page channelPage = channelWindow.getWebWindow().getEnclosedPage();
 
-                    if (UrlUtils.isSameOrigin(currentURL, channelPage.getUrl())) {
+                    // opaque origins (sandboxed or data: documents) are same origin only with themselves
+                    if (documentOrigin.isSameOrigin(DocumentOrigin.of(channelPage))) {
                         final TopLevel scope = getTopLevelScope(channelWindow.getParentScope());
                         final Scriptable ports = JavaScriptEngine.newArray(scope, 0);
 

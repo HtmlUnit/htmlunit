@@ -157,6 +157,27 @@ public class HtmlInlineFrameSandboxTest extends WebDriverTestCase {
     }
 
     /**
+     * A message with a target origin is not delivered to a sandboxed frame; the opaque origin
+     * of the frame is not the origin of the page.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"wildcard", "done"})
+    public void sandboxPostMessageTargetOrigin() throws Exception {
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "sandboxed.html"),
+                DOCTYPE_HTML + "<html><body><script>" + REPORT
+                + "window.addEventListener('message', function(e) { r(e.data); });"
+                + "</script></body></html>");
+
+        loadPageVerify("<iframe id='f' sandbox='allow-scripts' src='sandboxed.html'"
+                + " onload=\"var w = this.contentWindow;"
+                + " w.postMessage('targetOrigin', window.origin);"
+                + " w.postMessage('wildcard', '*');"
+                + " setTimeout(function() { log('done'); }, 100);\"></iframe>\n");
+    }
+
+    /**
      * Without allow-popups window.open() returns null.
      *
      * @throws Exception if the test fails
@@ -233,6 +254,100 @@ public class HtmlInlineFrameSandboxTest extends WebDriverTestCase {
         loadPageVerify("<iframe id='f' srcdoc=\"<script>parent.log('frame ' + (window.origin == parent.origin));"
                 + "</script>\""
                 + " onload='this.sandbox = \"\"; log(this.contentDocument !== null)'></iframe>\n");
+    }
+
+    /**
+     * A sandboxed document can post a message to itself with the target origin '/';
+     * its opaque origin is same origin with itself.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"self x null", "done"})
+    public void sandboxPostMessageSlashToItself() throws Exception {
+        loadPageVerify("<iframe id='f' sandbox='allow-scripts' srcdoc=\"<script>" + REPORT
+                + "window.addEventListener('message', function(e) { r('self ' + e.data + ' ' + e.origin); });"
+                + "window.postMessage('x', '/');"
+                + "setTimeout(function() { r('done'); }, 100);"
+                + "</script>\"></iframe>\n");
+    }
+
+    /**
+     * A sandboxed document posting to its parent with the target origin '/'; the opaque
+     * origin of the sender is not the origin of the parent, the message is not delivered.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("done")
+    public void sandboxPostMessageSlashToParent() throws Exception {
+        loadPageVerify("<iframe id='f' sandbox='allow-scripts' srcdoc=\"<script>" + REPORT
+                + "parent.postMessage('slash', '/');"
+                + "setTimeout(function() { r('done'); }, 100);"
+                + "</script>\"></iframe>\n");
+    }
+
+    /**
+     * A frame inside of a sandboxed document inherits the sandbox flags; also a srcdoc frame
+     * gets its own opaque origin (and not the one of its creator). The target origin '/'
+     * does not match the sandboxed parent, only the message with '*' is delivered.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("got star null null")
+    public void sandboxNestedSrcdocFrame() throws Exception {
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "sandboxed.html"),
+                DOCTYPE_HTML + "<html><body><script>" + REPORT
+                + "window.addEventListener('message', function(e) { r('got ' + e.data + ' ' + e.origin); });"
+                + "</script>"
+                + "<iframe srcdoc=\"<script>"
+                + "parent.postMessage('slash ' + window.origin, '/');"
+                + "parent.postMessage('star ' + window.origin, '*');"
+                + "</script>\"></iframe>"
+                + "</body></html>");
+
+        loadPageVerify("<iframe id='f' sandbox='allow-scripts' src='sandboxed.html'></iframe>\n");
+    }
+
+    /**
+     * With allow-same-origin the frame has the origin of the page; a message with the
+     * origin of the page as target origin is delivered.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"targetOrigin", "wildcard", "done"})
+    public void sandboxAllowSameOriginPostMessageTargetOrigin() throws Exception {
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "sandboxed.html"),
+                DOCTYPE_HTML + "<html><body><script>" + REPORT
+                + "window.addEventListener('message', function(e) { r(e.data); });"
+                + "</script></body></html>");
+
+        loadPageVerify("<iframe id='f' sandbox='allow-scripts allow-same-origin' src='sandboxed.html'"
+                + " onload=\"var w = this.contentWindow;"
+                + " w.postMessage('targetOrigin', window.origin);"
+                + " w.postMessage('wildcard', '*');"
+                + " setTimeout(function() { log('done'); }, 100);\"></iframe>\n");
+    }
+
+    /**
+     * Two BroadcastChannels inside the same sandboxed document share the (opaque) origin.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"b hi", "done"})
+    public void sandboxBroadcastChannelSameDocument() throws Exception {
+        loadPageVerify("<iframe id='f' sandbox='allow-scripts' srcdoc=\"<script>" + REPORT
+                + "try {"
+                + "  var a = new BroadcastChannel('x');"
+                + "  var b = new BroadcastChannel('x');"
+                + "  b.onmessage = function(e) { r('b ' + e.data); };"
+                + "  a.postMessage('hi');"
+                + "} catch(e) { r(e.name); }"
+                + "setTimeout(function() { r('done'); }, 100);"
+                + "</script>\"></iframe>\n");
     }
 
     private void loadPageVerify(final String body) throws Exception {
