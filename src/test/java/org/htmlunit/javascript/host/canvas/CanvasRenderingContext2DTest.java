@@ -4656,6 +4656,8 @@ public class CanvasRenderingContext2DTest extends WebDriverTestCase {
     }
 
     /**
+     * The rendering of the text depends on the installed fonts.
+     *
      * @throws Exception if the test fails
      */
     @Test
@@ -4664,6 +4666,7 @@ public class CanvasRenderingContext2DTest extends WebDriverTestCase {
             + "+QFBsI5YiR8hIT+Qyh8QsRCbQLCziDJwFx7LsoWVg+/AZS73zcBcdgccx3GceBgC38CTyZbKqkADKJlZHmOde0gPbok5cAZeTbZR"
             + "lsxezCyPlfY/pge3RF7hLP0BJ+AT2AP/wAIoxFb4Sz7oqCwUCusa+JXfmvlBCr4VW+Es2V86KVMDpvJvQF9+FFvhLlCRdjmFQ5mJ"
             + "fHgGHfn32ApnveGZ+Xo/91C4p9Uq+sLh0h+pSw6UFfVOg09UBprmTF3+GWibPY7jOM41XADQHG3C4JTH6wAAAABJRU5ErkJggg==")
+    @DisabledOnOs(OS.LINUX)
     public void strokeTextImage() throws Exception {
         draw("<canvas id='myCanvas' width='60' height='20'></canvas>\n",
                 "context.strokeText('Html', 3, 14);\n");
