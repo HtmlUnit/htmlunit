@@ -508,6 +508,13 @@ public enum BrowserVersionFeatures {
     JS_WINDOW_INSTALL_TRIGGER_NULL,
 
     /**
+     * {@code window.open()} of a javascript: url blocked by the Content-Security-Policy returns null
+     * (instead of a new about:blank window); an existing window with the given name is still returned.
+     */
+    @BrowserFeature({CHROME, EDGE})
+    JS_WINDOW_OPEN_JAVASCRIPT_URL_BLOCKED_NULL,
+
+    /**
      * Method window.open() of a local file (file url) from a page that was not loaded from a file
      * throws an Error.
      */
@@ -517,13 +524,6 @@ public enum BrowserVersionFeatures {
     /** window.open() of a sandboxed document without 'allow-popups' throws an InvalidAccessError. */
     @BrowserFeature({FF, FF_ESR})
     JS_WINDOW_OPEN_SANDBOXED_THROWS,
-
-    /**
-     * window.open() of a javascript: url blocked by the Content-Security-Policy returns null
-     * (instead of a new about:blank window); an existing window with the given name is still returned.
-     */
-    @BrowserFeature({CHROME, EDGE})
-    JS_WINDOW_OPEN_JAVASCRIPT_URL_BLOCKED_NULL,
 
     /**
      * Difference of window.outer/inner height is 138.

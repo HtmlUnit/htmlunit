@@ -4023,7 +4023,7 @@ public class CanvasRenderingContext2DTest extends WebDriverTestCase {
     }
 
     /**
-     * save() and restore() include the line dash and the offset.
+     * {@code save()} and {@code restore()} include the line dash and the offset.
      * @throws Exception if the test fails
      */
     @Test
@@ -4159,7 +4159,7 @@ public class CanvasRenderingContext2DTest extends WebDriverTestCase {
     }
 
     /**
-     * scale(1, 4): horizontal lines are four times thicker, vertical lines keep the width.
+     * {@code scale(1, 4)}: horizontal lines are four times thicker, vertical lines keep the width.
      * @throws Exception if the test fails
      */
     @Test
@@ -4520,7 +4520,7 @@ public class CanvasRenderingContext2DTest extends WebDriverTestCase {
     }
 
     /**
-     * scale(4, 1): the left and right side of the circle are thicker.
+     * {@code scale(4, 1)}: the left and right side of the circle are thicker.
      * @throws Exception if the test fails
      */
     @Test

@@ -287,7 +287,7 @@ public class CSSStyleSheetOriginCleanTest extends WebDriverTestCase {
     }
 
     /**
-     * crossorigin='use-credentials' needs the origin and Access-Control-Allow-Credentials.
+     * {@code crossorigin='use-credentials'} needs the origin and Access-Control-Allow-Credentials.
      * Uses an own file name; a cached response of an earlier test would influence the result.
      *
      * @throws Exception if the test fails
@@ -321,7 +321,7 @@ public class CSSStyleSheetOriginCleanTest extends WebDriverTestCase {
     }
 
     /**
-     * crossorigin='use-credentials' does not accept the wildcard origin.
+     * {@code crossorigin='use-credentials'} does not accept the wildcard origin.
      *
      * @throws Exception if the test fails
      */

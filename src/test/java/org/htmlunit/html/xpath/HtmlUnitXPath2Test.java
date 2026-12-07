@@ -1426,7 +1426,7 @@ public class HtmlUnitXPath2Test extends WebDriverTestCase {
     // -----------------------------------------------------------------------
 
     /**
-     * processing-instruction() with a literal only selects the processing instructions with this target.
+     * {@code processing-instruction()} with a literal only selects the processing instructions with this target.
      * @throws Exception if the test fails
      */
     @Test
@@ -1741,7 +1741,7 @@ public class HtmlUnitXPath2Test extends WebDriverTestCase {
     }
 
     /**
-     * lang() is case insensitive and matches sub languages.
+     * {@code lang()} is case insensitive and matches sub languages.
      * @throws Exception if the test fails
      */
     @Test
@@ -1752,7 +1752,7 @@ public class HtmlUnitXPath2Test extends WebDriverTestCase {
     }
 
     /**
-     * lang() is case insensitive independent of the default locale
+     * {@code lang()} is case insensitive independent of the default locale
      * (in Turkish 'I'.toLowerCase() is a dotless i).
      * @throws Exception if the test fails
      */
