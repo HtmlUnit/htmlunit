@@ -14,7 +14,9 @@
  */
 package org.htmlunit;
 
+import static java.nio.charset.StandardCharsets.ISO_8859_1;
 import static java.nio.charset.StandardCharsets.UTF_8;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -190,7 +192,7 @@ public class WebResponseDataTest extends WebServerTestCase {
     }
 
     /**
-     * Tests that broken gzipped content is handled correctly.
+     * Tests that broken gzipped content is replaced by an error page.
      * @throws Exception if the test fails
      */
     @Test
@@ -200,12 +202,8 @@ public class WebResponseDataTest extends WebServerTestCase {
 
         final WebResponseData data = new WebResponseData("Plain Content".getBytes(),
                 HttpStatus.OK_200, HttpStatus.OK_200_MSG, headers);
-        try {
-            data.getBody();
-        }
-        catch (final RuntimeException e) {
-            assertTrue(e.getMessage(), StringUtils.contains(e.getMessage(), "Not in GZIP format"));
-        }
+        final String body = new String(data.getBody(), ISO_8859_1);
+        assertTrue(body, body.contains("<h1>Content Encoding Error</h1>"));
     }
 
     /**
@@ -240,12 +238,8 @@ public class WebResponseDataTest extends WebServerTestCase {
 
         final WebResponseData data = new WebResponseData("Plain Content".getBytes(),
                 HttpStatus.OK_200, HttpStatus.OK_200_MSG, headers);
-        try {
-            data.getBody();
-        }
-        catch (final RuntimeException e) {
-            assertTrue(e.getMessage(), StringUtils.contains(e.getMessage(), "Brotli stream decoding failed"));
-        }
+        final RuntimeException e = assertThrows(RuntimeException.class, data::getBody);
+        assertTrue(e.getMessage(), StringUtils.contains(e.getMessage(), "Brotli stream decoding failed"));
     }
 
     /**
