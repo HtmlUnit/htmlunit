@@ -14,7 +14,7 @@
  */
 package org.htmlunit;
 
-import static org.apache.http.client.utils.DateUtils.formatDate;
+import static org.htmlunit.http.HttpUtils.formatDate;
 
 import java.util.ArrayList;
 import java.util.Date;

@@ -21,8 +21,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.apache.http.client.utils.DateUtils;
 import org.htmlunit.http.Cookie;
+import org.htmlunit.http.HttpUtils;
 import org.htmlunit.util.MimeType;
 import org.htmlunit.util.NameValuePair;
 import org.junit.jupiter.api.Test;
@@ -218,7 +218,7 @@ public class CookieManager5Test extends WebServerTestCase {
         @Override
         protected void doGet(final HttpServletRequest req, final HttpServletResponse resp) throws IOException {
             resp.setStatus(200);
-            final String expires = DateUtils.formatDate(new Date(System.currentTimeMillis() + getTimeout()));
+            final String expires = HttpUtils.formatDate(new Date(System.currentTimeMillis() + getTimeout()));
             resp.setHeader("Set-Cookie", "first=1; expires=" + expires + ";");
             resp.getWriter().write(HTML_);
         }

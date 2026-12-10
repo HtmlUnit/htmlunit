@@ -28,10 +28,10 @@ import java.util.List;
 import java.util.Locale;
 import java.util.TimeZone;
 
-import org.apache.http.client.utils.DateUtils;
 import org.htmlunit.BrowserVersion;
 import org.htmlunit.WebDriverTestCase;
 import org.htmlunit.html.HtmlPage;
+import org.htmlunit.http.HttpUtils;
 import org.htmlunit.junit.annotation.Alerts;
 import org.htmlunit.junit.annotation.BuggyWebDriver;
 import org.htmlunit.junit.annotation.HtmlUnitNYI;
@@ -3140,7 +3140,7 @@ public class HTMLDocumentTest extends WebDriverTestCase {
         responseHeaders.clear();
         responseHeaders.add(new NameValuePair("Date", "Fri, 16 Oct 2009 13:59:47 GMT"));
 
-        expandExpectedAlertsVariables(DateUtils.formatDate(new Date()).substring(0, 17));
+        expandExpectedAlertsVariables(HttpUtils.formatDate(new Date()).substring(0, 17));
         final String html = DOCTYPE_HTML
                 + "<html><head><script>\n"
                 + LOG_TITLE_FUNCTION

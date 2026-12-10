@@ -528,7 +528,6 @@ public class ArchitectureTest {
 
             .and().doNotHaveFullyQualifiedName("org.htmlunit.WebClient")
             .and().doNotHaveFullyQualifiedName("org.htmlunit.WebRequest")
-            .and().doNotHaveFullyQualifiedName("org.htmlunit.http.Cookie")
             .and().doNotHaveFullyQualifiedName("org.htmlunit.DefaultCredentialsProvider")
 
             .and().resideOutsideOfPackage("org.htmlunit.httpclient..")
@@ -546,7 +545,6 @@ public class ArchitectureTest {
 
             .and().doNotHaveFullyQualifiedName("org.htmlunit.WebClient")
             .and().doNotHaveFullyQualifiedName("org.htmlunit.WebRequest")
-            .and().doNotHaveFullyQualifiedName("org.htmlunit.javascript.host.xml.XMLHttpRequest")
             .and().doNotHaveFullyQualifiedName("org.htmlunit.DefaultCredentialsProvider")
 
             .and().resideOutsideOfPackage("org.htmlunit.httpclient..")

@@ -14,7 +14,7 @@
  */
 package org.htmlunit;
 
-import static org.apache.http.client.utils.DateUtils.formatDate;
+import static org.htmlunit.http.HttpUtils.formatDate;
 import static org.htmlunit.HttpHeader.CACHE_CONTROL;
 import static org.htmlunit.HttpHeader.ETAG;
 import static org.htmlunit.HttpHeader.EXPIRES;

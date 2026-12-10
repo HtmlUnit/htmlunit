@@ -8,6 +8,14 @@
 
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Bugfixes">
+            <action type="update" dev="rbri">
+                HttpUtils.formatDate() is a full replacement for org.apache.http.client.utils.DateUtils.formatDate()
+                (same results, including the Julian calendar for dates before 1582 and an IllegalArgumentException
+                for null).
+            </action>
+            <action type="add" dev="rbri">
+                WebRequest.setCredentials(String, char[]) added.
+            </action>
             <action type="fix" dev="rbri">
                 HttpUtils.parseDate() throws a DateTimeException for dates in the asctime() format
                 (e.g. 'Sun Nov  6 08:49:37 1994') instead of parsing them; the space padded day is supported now.

@@ -18,6 +18,7 @@ import java.io.ByteArrayOutputStream;
 import java.nio.ByteBuffer;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
 import java.time.DateTimeException;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -28,6 +29,7 @@ import java.util.BitSet;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.TimeZone;
 
 import org.htmlunit.util.NameValuePair;
 
@@ -92,6 +94,7 @@ public final class HttpUtils {
     private static final String PATTERN_ASCTIME = "EEE MMM d HH:mm:ss yyyy";
 
     private static final ZoneId GMT_ID = ZoneId.of("GMT");
+    private static final TimeZone GMT = TimeZone.getTimeZone("GMT");
 
     /** ASCII time date formatter; this format has no time zone (always GMT). */
     private static final DateTimeFormatter FORMATTER_ASCTIME = new DateTimeFormatterBuilder()
@@ -143,16 +146,28 @@ public final class HttpUtils {
     }
 
     /**
-     * Formats the given date according to the RFC 1123 pattern.
+     * Formats the given date according to the RFC 1123 pattern (e.g. {@code Sun, 06 Nov 1994 08:49:37 GMT}).
+     * <p>
+     * This is a replacement for {@code org.apache.http.client.utils.DateUtils.formatDate(Date)} of
+     * HttpClient 4 and produces the same result; like HttpClient (and {@link java.text.SimpleDateFormat})
+     * the Julian calendar is used for dates before the Gregorian cutover (October 15, 1582).
+     * </p>
      *
      * @param date The date to format.
      * @return An RFC 1123 formatted date string.
+     * @throws IllegalArgumentException if the date is {@code null}
      *
      * @see #PATTERN_RFC1123
      */
     public static String formatDate(final Date date) {
-        final Instant instant = Instant.ofEpochMilli(date.getTime());
-        return FORMATTER_RFC1123.format(instant.atZone(GMT_ID));
+        if (date == null) {
+            throw new IllegalArgumentException("Date may not be null");
+        }
+
+        // SimpleDateFormat is not thread safe
+        final SimpleDateFormat format = new SimpleDateFormat(PATTERN_RFC1123, Locale.US);
+        format.setTimeZone(GMT);
+        return format.format(date);
     }
 
     /**

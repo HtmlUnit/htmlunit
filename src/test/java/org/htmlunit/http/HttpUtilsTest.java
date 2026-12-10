@@ -25,6 +25,7 @@ import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.TimeZone;
 
 import org.htmlunit.WebTestCase;
@@ -645,11 +646,76 @@ public class HttpUtilsTest extends WebTestCase {
     }
 
     /**
+     * Like HttpClient 4 (DateUtils.formatDate()).
      * @throws Exception if the test fails
      */
     @Test
     public void formatDateNull() throws Exception {
-        Assertions.assertThrows(NullPointerException.class, () -> HttpUtils.formatDate(null));
+        final IllegalArgumentException e =
+                Assertions.assertThrows(IllegalArgumentException.class, () -> HttpUtils.formatDate(null));
+        assertEquals("Date may not be null", e.getMessage());
+    }
+
+    /**
+     * The result does not depend on the default locale.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void formatDateDefaultLocale() throws Exception {
+        final Locale locale = Locale.getDefault();
+        try {
+            Locale.setDefault(Locale.GERMANY);
+            assertEquals("Sat, 13 Nov 2004 00:00:00 GMT",
+                    HttpUtils.formatDate(createDate(2004, Month.NOVEMBER, 13)));
+        }
+        finally {
+            Locale.setDefault(locale);
+        }
+    }
+
+    /**
+     * The first day of the Gregorian calendar.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void formatDateGregorianCutover() throws Exception {
+        assertEquals("Fri, 15 Oct 1582 00:00:00 GMT", HttpUtils.formatDate(new Date(-12219292800000L)));
+    }
+
+    /**
+     * Like HttpClient 4 (SimpleDateFormat), the Julian calendar is used before the Gregorian cutover.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void formatDateJulianCalendar() throws Exception {
+        assertEquals("Thu, 04 Oct 1582 23:59:59 GMT", HttpUtils.formatDate(new Date(-12219292800001L)));
+    }
+
+    /**
+     * Like HttpClient 4 (SimpleDateFormat), the Julian calendar is used before the Gregorian cutover.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void formatDateYear1() throws Exception {
+        // 0001-01-01T00:00:00Z (proleptic Gregorian)
+        assertEquals("Mon, 03 Jan 0001 00:00:00 GMT", HttpUtils.formatDate(new Date(-62135596800000L)));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void formatDateYear9999() throws Exception {
+        assertEquals("Fri, 31 Dec 9999 23:59:59 GMT", HttpUtils.formatDate(new Date(253402300799999L)));
+    }
+
+    /**
+     * Like HttpClient 4 (SimpleDateFormat), no sign for years with more than four digits.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void formatDateYear10000() throws Exception {
+        assertEquals("Sat, 01 Jan 10000 00:00:00 GMT", HttpUtils.formatDate(new Date(253402300800000L)));
     }
 
     /**
