@@ -746,8 +746,11 @@ public class HttpWebConnection implements WebConnection {
                     .build());
 
         // the timeouts are checked in the select interval (default 1 second)
+        // one I/O dispatcher thread is enough for one WebClient (the default is one thread per cpu core);
+        // every thread has its own selector, creating them for every WebClient is expensive
         final IOReactorConfig.Builder ioReactorConfig = IOReactorConfig.custom()
-                .setSelectInterval(TimeValue.ofMilliseconds(100));
+                .setSelectInterval(TimeValue.ofMilliseconds(100))
+                .setIoThreadCount(1);
         if (webRequest.isSocksProxy() && webRequest.getProxyHost() != null) {
             ioReactorConfig.setSocksProxyAddress(
                     new InetSocketAddress(webRequest.getProxyHost(), webRequest.getProxyPort()));
@@ -1702,6 +1705,7 @@ public class HttpWebConnection implements WebConnection {
         private volatile FutureCallback<Void> resultCallback_;
         private volatile Exception failure_;
         private volatile boolean bodyConsumed_;
+        private volatile boolean completed_;
 
         @Override
         public void consumeResponse(final HttpResponse response, final EntityDetails entityDetails,
@@ -1717,6 +1721,7 @@ public class HttpWebConnection implements WebConnection {
             }
             else {
                 bodyConsumed_ = true;
+                completed_ = true;
                 resultCallback.completed(null);
             }
             response_ = response;
@@ -1750,6 +1755,7 @@ public class HttpWebConnection implements WebConnection {
             if (buffer != null) {
                 buffer.markEndStream();
             }
+            completed_ = true;
             final FutureCallback<Void> resultCallback = resultCallback_;
             if (resultCallback != null) {
                 resultCallback.completed(null);
@@ -1758,6 +1764,12 @@ public class HttpWebConnection implements WebConnection {
 
         @Override
         public void failed(final Exception cause) {
+            // the response is complete; HttpClient cancels the exchange (InterruptedIOException)
+            // if the future is already completed when the exchange is started (race condition
+            // for fast responses)
+            if (completed_) {
+                return;
+            }
             if (failure_ == null) {
                 failure_ = cause;
             }
