@@ -23,12 +23,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
-import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.htmlunit.ScriptResult;
-import org.htmlunit.StringWebResponse;
-import org.htmlunit.WebClient;
 import org.htmlunit.WebWindow;
 import org.htmlunit.corejs.javascript.Context;
 import org.htmlunit.corejs.javascript.Function;
@@ -44,10 +41,8 @@ import org.htmlunit.html.HtmlElement;
 import org.htmlunit.html.HtmlForm;
 import org.htmlunit.html.HtmlImage;
 import org.htmlunit.html.HtmlPage;
-import org.htmlunit.html.HtmlScript;
 import org.htmlunit.javascript.HtmlUnitScriptable;
 import org.htmlunit.javascript.JavaScriptEngine;
-import org.htmlunit.javascript.PostponedAction;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxFunction;
@@ -92,27 +87,6 @@ import org.htmlunit.util.UrlUtils;
 public class HTMLDocument extends Document {
 
     private static final Log LOG = LogFactory.getLog(HTMLDocument.class);
-
-    private enum ParsingStatus { OUTSIDE, START, IN_NAME, INSIDE, IN_STRING, IN_COMMENT }
-
-    /** The buffer that will be used for calls to document.write(). */
-    private final StringBuilder writeBuilder_ = new StringBuilder();
-    private boolean writeInCurrentDocument_ = true;
-
-    private boolean closePostponedAction_;
-
-    /**
-     * Counts the external scripts currently executed that are not parser-blocking
-     * (async, defer, dynamically added); calls of document.write() made by these scripts are ignored.
-     */
-    private int ignoreDestructiveWritesCounter_;
-
-    /**
-     * An external script written by document.write() blocks the parser until it is executed.
-     * Content written and inline scripts written meanwhile have to be processed after this script.
-     */
-    private transient PostponedAction parsingBlockingScript_;
-    private transient List<PostponedAction> blockedByParsingBlockingScript_;
 
     /**
      * JavaScript constructor.
@@ -180,344 +154,17 @@ public class HTMLDocument extends Document {
     }
 
     /**
-     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
-     *
-     * Has to be called before and after the execution of an external script that is not
-     * parser-blocking (async, defer, dynamically added). Calls of <code>document.write()</code>
-     * made by these scripts are ignored (the 'ignore-destructive-writes counter' of the spec).
-     *
-     * @param executing indicates if executing or not
-     * @see <a href="https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#document.write()">
-     *     HTML spec - document.write()</a>
-     */
-    public void setExecutingDynamicExternalPosponed(final boolean executing) {
-        if (executing) {
-            ignoreDestructiveWritesCounter_++;
-        }
-        else if (ignoreDestructiveWritesCounter_ > 0) {
-            ignoreDestructiveWritesCounter_--;
-        }
-    }
-
-    /**
-     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
-     *
-     * Registers an external script written by <code>document.write()</code>. This script blocks the parser
-     * until it is executed; the content written and the inline scripts written in the meantime are
-     * processed after this script.
-     *
-     * @param scriptAction the action executing the script
-     * @return the action to be used (as postponed action) instead of the given one
-     */
-    public PostponedAction registerParsingBlockingScript(final PostponedAction scriptAction) {
-        final PostponedAction action = new PostponedAction(getPage(), scriptAction.toString()) {
-            private boolean executed_;
-
-            @Override
-            public void execute() throws Exception {
-                if (executed_) {
-                    return;
-                }
-                executed_ = true;
-
-                if (parsingBlockingScript_ == this) {
-                    parsingBlockingScript_ = null;
-                }
-                try {
-                    scriptAction.execute();
-                }
-                finally {
-                    processBlockedByParsingBlockingScript();
-                }
-            }
-
-            @Override
-            public boolean isStillAlive() {
-                return scriptAction.isStillAlive();
-            }
-        };
-
-        if (parsingBlockingScript_ == null) {
-            parsingBlockingScript_ = action;
-        }
-        else {
-            // already blocked by another script; execute this one later
-            addBlockedByParsingBlockingScript(action);
-        }
-        return action;
-    }
-
-    /**
-     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
-     *
-     * Registers the execution of an inline script written by <code>document.write()</code>. If the parser is
-     * blocked by an external script (see {@link #registerParsingBlockingScript(PostponedAction)}) the
-     * execution is postponed until this script was executed.
-     *
-     * @param scriptAction the action executing the script
-     * @return {@code true} if the execution is postponed; {@code false} if the caller has to execute the script
-     */
-    public boolean postponeIfParserBlocked(final PostponedAction scriptAction) {
-        if (parsingBlockingScript_ == null) {
-            return false;
-        }
-        addBlockedByParsingBlockingScript(scriptAction);
-        return true;
-    }
-
-    private void addBlockedByParsingBlockingScript(final PostponedAction action) {
-        if (blockedByParsingBlockingScript_ == null) {
-            blockedByParsingBlockingScript_ = new ArrayList<>();
-        }
-        blockedByParsingBlockingScript_.add(action);
-    }
-
-    private void processBlockedByParsingBlockingScript() throws Exception {
-        if (blockedByParsingBlockingScript_ == null) {
-            if (parsingBlockingScript_ != null) {
-                parsingBlockingScript_.execute();
-            }
-            return;
-        }
-        final List<PostponedAction> actions = blockedByParsingBlockingScript_;
-        blockedByParsingBlockingScript_ = null;
-
-        for (final PostponedAction action : actions) {
-            if (parsingBlockingScript_ != null) {
-                // the processed content contains a new external script;
-                // this one has to be executed first
-                // (this processes the content queued behind this script)
-                parsingBlockingScript_.execute();
-            }
-            if (action.isStillAlive()) {
-                action.execute();
-            }
-        }
-
-        if (parsingBlockingScript_ != null) {
-            parsingBlockingScript_.execute();
-        }
-    }
-
-    /**
      * JavaScript function "write".
      * <p>
-     * See http://www.whatwg.org/specs/web-apps/current-work/multipage/section-dynamic.html for
+     * See https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html for
      * a good description of the semantics of open(), write(), writeln() and close().
      * </p>
      *
      * @param content the content to write
      */
+    @Override
     protected void write(final String content) {
-        // calls from external scripts that are not parser-blocking (async, defer, dynamically added)
-        // are ignored
-        if (ignoreDestructiveWritesCounter_ > 0) {
-            if (LOG.isDebugEnabled()) {
-                LOG.debug("write: ignored, called from an external script that is not parser-blocking: " + content);
-            }
-            return;
-        }
-
-        if (LOG.isDebugEnabled()) {
-            LOG.debug("write: " + content);
-        }
-
-        final HtmlPage page = (HtmlPage) getDomNodeOrDie();
-        if (!page.isBeingParsed()) {
-            writeInCurrentDocument_ = false;
-        }
-
-        if (writeInCurrentDocument_ && parsingBlockingScript_ != null) {
-            // the parser is blocked by an external script, real browsers
-            // insert this content after the script
-            LOG.debug("write: parser blocked by an external script; content postponed");
-            addBlockedByParsingBlockingScript(new PostponedAction(page, "HTMLDocument.write") {
-                @Override
-                public void execute() {
-                    write(content);
-                }
-            });
-            return;
-        }
-
-        // Add content to the content buffer.
-        writeBuilder_.append(content);
-
-        // If open() was called; don't write to doc yet -- wait for call to close().
-        if (!writeInCurrentDocument_) {
-            LOG.debug("wrote content to buffer");
-            scheduleImplicitClose();
-            return;
-        }
-        final String bufferedContent = writeBuilder_.toString();
-        if (!canAlreadyBeParsed(bufferedContent)) {
-            LOG.debug("write: not enough content to parse it now");
-            return;
-        }
-
-        writeBuilder_.setLength(0);
-        page.writeInParsedStream(bufferedContent);
-    }
-
-    private void scheduleImplicitClose() {
-        if (!closePostponedAction_) {
-            closePostponedAction_ = true;
-            final HtmlPage page = (HtmlPage) getDomNodeOrDie();
-            final WebWindow enclosingWindow = page.getEnclosingWindow();
-            page.getWebClient().getJavaScriptEngine().addPostponedAction(
-                    new PostponedAction(page, "HTMLDocument.scheduleImplicitClose") {
-                        @Override
-                        public void execute() throws Exception {
-                            if (writeBuilder_.length() != 0) {
-                                close();
-                            }
-                            closePostponedAction_ = false;
-                        }
-
-                        @Override
-                        public boolean isStillAlive() {
-                            return !enclosingWindow.isClosed();
-                        }
-                    });
-        }
-    }
-
-    /**
-     * Indicates if the content is a well-formed HTML snippet that can already be parsed to be added to the DOM.
-     *
-     * @param content the HTML snippet
-     * @return {@code false} if it is not well-formed
-     */
-    static boolean canAlreadyBeParsed(final String content) {
-        // all <script> must have their </script> because the parser doesn't close automatically this tag
-        // All tags must be complete, that is from '<' to '>'.
-        ParsingStatus tagState = ParsingStatus.OUTSIDE;
-        int tagNameBeginIndex = 0;
-        int scriptTagCount = 0;
-        boolean tagIsOpen = true;
-        char stringBoundary = 0;
-        boolean stringSkipNextChar = false;
-        int index = 0;
-        char openingQuote = 0;
-        for (final char currentChar : content.toCharArray()) {
-            switch (tagState) {
-                case OUTSIDE:
-                    if (currentChar == '<') {
-                        tagState = ParsingStatus.START;
-                        tagIsOpen = true;
-                    }
-                    else if (scriptTagCount > 0 && (currentChar == '\'' || currentChar == '"')) {
-                        tagState = ParsingStatus.IN_STRING;
-                        stringBoundary = currentChar;
-                        stringSkipNextChar = false;
-                    }
-                    break;
-                case START:
-                    if (currentChar == '!' && scriptTagCount == 0 && content.startsWith("!--", index)) {
-                        // comments have to be complete
-                        tagState = ParsingStatus.IN_COMMENT;
-                        break;
-                    }
-                    if (currentChar == '/') {
-                        tagIsOpen = false;
-                        tagNameBeginIndex = index + 1;
-                    }
-                    else {
-                        tagNameBeginIndex = index;
-                    }
-                    tagState = ParsingStatus.IN_NAME;
-                    break;
-                case IN_NAME:
-                    if (Character.isWhitespace(currentChar) || currentChar == '>') {
-                        final String tagName = content.substring(tagNameBeginIndex, index);
-                        if ("script".equalsIgnoreCase(tagName)) {
-                            if (tagIsOpen) {
-                                scriptTagCount++;
-                            }
-                            else if (scriptTagCount > 0) {
-                                // Ignore extra close tags for now. Let the parser deal with them.
-                                scriptTagCount--;
-                            }
-                        }
-                        if (currentChar == '>') {
-                            tagState = ParsingStatus.OUTSIDE;
-                        }
-                        else {
-                            tagState = ParsingStatus.INSIDE;
-                        }
-                    }
-                    else if (!Character.isLetter(currentChar)) {
-                        tagState = ParsingStatus.OUTSIDE;
-                    }
-                    break;
-                case INSIDE:
-                    if (currentChar == openingQuote) {
-                        openingQuote = 0;
-                    }
-                    else if (openingQuote == 0) {
-                        if (currentChar == '\'' || currentChar == '"') {
-                            openingQuote = currentChar;
-                        }
-                        else if (currentChar == '>' && openingQuote == 0) {
-                            tagState = ParsingStatus.OUTSIDE;
-                        }
-                    }
-                    break;
-                case IN_COMMENT:
-                    if (currentChar == '>'
-                            && content.charAt(index - 1) == '-' && content.charAt(index - 2) == '-') {
-                        tagState = ParsingStatus.OUTSIDE;
-                    }
-                    break;
-                case IN_STRING:
-                    if (stringSkipNextChar) {
-                        stringSkipNextChar = false;
-                    }
-                    else {
-                        if (currentChar == stringBoundary) {
-                            tagState = ParsingStatus.OUTSIDE;
-                        }
-                        else if (currentChar == '\\') {
-                            stringSkipNextChar = true;
-                        }
-                    }
-                    break;
-                default:
-                    // nothing
-            }
-            index++;
-        }
-        if (scriptTagCount > 0 || tagState != ParsingStatus.OUTSIDE) {
-            if (LOG.isDebugEnabled()) {
-                final StringBuilder message = new StringBuilder()
-                    .append("canAlreadyBeParsed() returns false for content: '")
-                    .append(StringUtils.abbreviateMiddle(content, ".", 100))
-                    .append("' (scriptTagCount: ")
-                        .append(scriptTagCount)
-                    .append(" tagState: ")
-                        .append(tagState)
-                    .append(')');
-                LOG.debug(message.toString());
-            }
-            return false;
-        }
-
-        return true;
-    }
-
-    /**
-     * Gets the node that is the last one when exploring following nodes, depth-first.
-     * @param node the node to search
-     * @return the searched node
-     */
-    HtmlElement getLastHtmlElement(final HtmlElement node) {
-        final DomNode lastChild = node.getLastChild();
-        if (!(lastChild instanceof HtmlElement)
-                || lastChild instanceof HtmlScript) {
-            return node;
-        }
-
-        return getLastHtmlElement((HtmlElement) lastChild);
+        getPage().getDocumentWriteState().write(content);
     }
 
     /**
@@ -525,19 +172,10 @@ public class HTMLDocument extends Document {
      */
     @Override
     protected HTMLDocument open() {
-        // Any open() invocations are ignored during the parsing stage, because write() and
-        // writeln() invocations will directly append content to the current insertion point.
         final HtmlPage page = getPage();
-        if (page.isBeingParsed()) {
-            LOG.warn("Ignoring call to open() during the parsing stage.");
+        if (!page.getDocumentWriteState().open()) {
             return this;
         }
-
-        // We're not in the parsing stage; OK to continue.
-        if (!writeInCurrentDocument_) {
-            LOG.warn("Function open() called when document is already open.");
-        }
-        writeInCurrentDocument_ = false;
 
         // like the browsers, document.open() removes all event listeners and handlers
         // of the document, all its nodes and the window
@@ -563,29 +201,7 @@ public class HTMLDocument extends Document {
      */
     @Override
     public void close() throws IOException {
-        if (writeInCurrentDocument_) {
-            LOG.warn("close() called when document is not open.");
-        }
-        else {
-            final HtmlPage page = getPage();
-            final URL url = page.getUrl();
-            final StringWebResponse webResponse = new StringWebResponse(writeBuilder_.toString(), url);
-            webResponse.setFromJavascript(true);
-            writeInCurrentDocument_ = true;
-            writeBuilder_.setLength(0);
-
-            final WebClient webClient = page.getWebClient();
-            final WebWindow window = page.getEnclosingWindow();
-            // reset isAttachedToPageDuringOnload_ to trigger the onload event for chrome also
-            if (window instanceof FrameWindow frameWindow) {
-                final BaseFrameElement frame = frameWindow.getFrameElement();
-                final HtmlUnitScriptable scriptable = frame.getScriptableObject();
-                if (scriptable instanceof HTMLIFrameElement element) {
-                    element.onRefresh();
-                }
-            }
-            webClient.loadWebResponseInto(webResponse, window);
-        }
+        getPage().getDocumentWriteState().close();
     }
 
     /**
@@ -599,16 +215,14 @@ public class HTMLDocument extends Document {
     }
 
     /**
-     * Closes the document implicitly, i.e. flushes the <code>document.write</code> buffer (IE only).
+     * Closes the document implicitly, i.e. flushes the <code>document.write</code> buffer.
      */
     private void implicitCloseIfNecessary() {
-        if (!writeInCurrentDocument_) {
-            try {
-                close();
-            }
-            catch (final IOException e) {
-                throw JavaScriptEngine.throwAsScriptRuntimeEx(e);
-            }
+        try {
+            getPage().getDocumentWriteState().closeIfScriptCreatedParserActive();
+        }
+        catch (final IOException e) {
+            throw JavaScriptEngine.throwAsScriptRuntimeEx(e);
         }
     }
 
