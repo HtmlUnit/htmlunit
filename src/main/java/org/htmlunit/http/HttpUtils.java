@@ -14,15 +14,15 @@
  */
 package org.htmlunit.http;
 
+import java.io.ByteArrayOutputStream;
 import java.nio.ByteBuffer;
-import java.nio.CharBuffer;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+import java.time.DateTimeException;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
-import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.Date;
@@ -91,12 +91,15 @@ public final class HttpUtils {
      */
     private static final String PATTERN_ASCTIME = "EEE MMM d HH:mm:ss yyyy";
 
-    /** ASCII time date formatter. */
+    private static final ZoneId GMT_ID = ZoneId.of("GMT");
+
+    /** ASCII time date formatter; this format has no time zone (always GMT). */
     private static final DateTimeFormatter FORMATTER_ASCTIME = new DateTimeFormatterBuilder()
             .parseLenient()
             .parseCaseInsensitive()
             .appendPattern(PATTERN_ASCTIME)
-            .toFormatter(Locale.ENGLISH);
+            .toFormatter(Locale.ENGLISH)
+            .withZone(GMT_ID);
 
     /**
      * Standard date formatters: {@link #FORMATTER_RFC1123}, {@link #FORMATTER_RFC1036}, {@link #FORMATTER_ASCTIME}.
@@ -106,8 +109,6 @@ public final class HttpUtils {
         FORMATTER_RFC1036,
         FORMATTER_ASCTIME
     };
-
-    private static final ZoneId GMT_ID = ZoneId.of("GMT");
 
     /**
      * Parses a date value.  The formats used for parsing the date value are retrieved from
@@ -127,13 +128,15 @@ public final class HttpUtils {
         if (v.length() > 1 && v.startsWith("'") && v.endsWith("'")) {
             v = v.substring(1, v.length() - 1);
         }
+        // the asctime() format pads the day with a space (e.g. 'Wed Nov  3 00:00:00 2004')
+        v = v.replace("  ", " ");
 
         for (final DateTimeFormatter dateFormatter : STANDARD_PATTERNS) {
             try {
                 return new Date(Instant.from(dateFormatter.parse(v)).toEpochMilli());
             }
-            catch (final DateTimeParseException ignored) {
-                // ignore
+            catch (final DateTimeException ignored) {
+                // ignore, includes DateTimeParseException
             }
         }
         return null;
@@ -200,33 +203,58 @@ public final class HttpUtils {
             return null;
         }
 
-        final ByteBuffer bb = ByteBuffer.allocate(content.length());
-        final CharBuffer cb = CharBuffer.wrap(content);
-        while (cb.hasRemaining()) {
-            final char c = cb.get();
-            if (c == '%' && cb.remaining() >= 2) {
-                final char uc = cb.get();
-                final char lc = cb.get();
-                final int u = Character.digit(uc, 16);
-                final int l = Character.digit(lc, 16);
-                if (u != -1 && l != -1) {
-                    bb.put((byte) ((u << 4) + l));
+        final Charset cs = charset == null ? StandardCharsets.UTF_8 : charset;
+        final ByteArrayOutputStream bytes = new ByteArrayOutputStream(content.length());
+        final int length = content.length();
+        int i = 0;
+        while (i < length) {
+            final char c = content.charAt(i);
+            if (c == '%' && i + 2 < length) {
+                final int u = hexValue(content.charAt(i + 1));
+                final int l = hexValue(content.charAt(i + 2));
+                if (u == -1 || l == -1) {
+                    // like the browsers, only the percent char is kept
+                    bytes.write('%');
+                    i++;
                 }
                 else {
-                    bb.put((byte) '%');
-                    bb.put((byte) uc);
-                    bb.put((byte) lc);
+                    bytes.write((u << 4) + l);
+                    i += 3;
                 }
             }
             else if (c == '+') {
-                bb.put((byte) ' ');
+                bytes.write(' ');
+                i++;
+            }
+            else if (c < 0x80) {
+                bytes.write(c);
+                i++;
             }
             else {
-                bb.put((byte) c);
+                // not encoded non ASCII chars (e.g. from a request body) are encoded using the charset
+                int end = i + 1;
+                while (end < length && content.charAt(end) >= 0x80) {
+                    end++;
+                }
+                final byte[] encoded = content.substring(i, end).getBytes(cs);
+                bytes.write(encoded, 0, encoded.length);
+                i = end;
             }
         }
-        bb.flip();
-        return (charset == null ? StandardCharsets.UTF_8 : charset).decode(bb).toString();
+        return new String(bytes.toByteArray(), cs);
+    }
+
+    private static int hexValue(final char c) {
+        if (c >= '0' && c <= '9') {
+            return c - '0';
+        }
+        if (c >= 'a' && c <= 'f') {
+            return c - 'a' + 10;
+        }
+        if (c >= 'A' && c <= 'F') {
+            return c - 'A' + 10;
+        }
+        return -1;
     }
 
     /**
