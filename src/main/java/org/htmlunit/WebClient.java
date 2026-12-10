@@ -3094,6 +3094,22 @@ public class WebClient implements Serializable, AutoCloseable {
         final WebWindow targetWindow = resolveWindow(requestingWindow, target, true);
         final URL url = request.getUrl();
 
+        // a sandboxed document may navigate its own window and the windows of its descendants,
+        // the top window only with 'allow-top-navigation'; opening a new window (e.g. target
+        // '_blank') needs 'allow-popups'
+        if (requestingWindow.getEnclosedPage() instanceof HtmlPage requestingPage) {
+            if (targetWindow == null) {
+                if (!requestingPage.isSandboxAllowed("allow-popups")) {
+                    LOG.debug("Opening a window blocked because the document is sandboxed.");
+                    return;
+                }
+            }
+            else if (!requestingPage.isSandboxedNavigationAllowed(targetWindow)) {
+                LOG.debug("Navigation of the target window blocked because the document is sandboxed.");
+                return;
+            }
+        }
+
         if (targetWindow != null && HttpMethod.POST != request.getHttpMethod()) {
             final Page page = targetWindow.getEnclosedPage();
             if (page != null) {

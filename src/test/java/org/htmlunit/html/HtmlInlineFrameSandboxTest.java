@@ -21,6 +21,7 @@ import org.htmlunit.junit.annotation.Alerts;
 import org.htmlunit.junit.annotation.HtmlUnitNYI;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.openqa.selenium.WebDriver;
 
 /**
  * Tests for the sandbox attribute of {@link HtmlInlineFrame}.
@@ -348,6 +349,80 @@ public class HtmlInlineFrameSandboxTest extends WebDriverTestCase {
                 + "} catch(e) { r(e.name); }"
                 + "setTimeout(function() { r('done'); }, 100);"
                 + "</script>\"></iframe>\n");
+    }
+
+    /**
+     * Without allow-top-navigation a link of the frame can't navigate the top-level page.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void sandboxTopNavigationAnchor() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><title>Top Page</title></head>\n"
+            + "<body>\n"
+            + "  <iframe sandbox='allow-scripts' srcdoc=\"<a id='a' href='src.html' target='_top'>a</a>"
+            + "<script>document.getElementById('a').click();</script>\"></iframe>\n"
+            + "</body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        assertTitle(driver, "Top Page");
+    }
+
+    /**
+     * Without allow-top-navigation a form of the frame can't navigate the top-level page.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void sandboxTopNavigationForm() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><title>Top Page</title></head>\n"
+            + "<body>\n"
+            + "  <iframe sandbox='allow-scripts allow-forms' srcdoc=\"<form id='f' action='src.html' target='_top'>"
+            + "</form><script>document.getElementById('f').submit();</script>\"></iframe>\n"
+            + "</body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        assertTitle(driver, "Top Page");
+    }
+
+    /**
+     * Without allow-top-navigation window.open() of the frame can't navigate the top-level page.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void sandboxTopNavigationWindowOpen() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><title>Top Page</title></head>\n"
+            + "<body>\n"
+            + "  <iframe sandbox='allow-scripts allow-popups' srcdoc=\"<script>"
+            + "window.open('src.html', '_top');</script>\"></iframe>\n"
+            + "</body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        assertTitle(driver, "Top Page");
+        assertEquals(1, driver.getWindowHandles().size());
+    }
+
+    /**
+     * Without allow-popups a link of the frame can't open a new window.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void sandboxPopupsAnchor() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><title>Top Page</title></head>\n"
+            + "<body>\n"
+            + "  <iframe sandbox='allow-scripts' srcdoc=\"<a id='a' href='src.html' target='_blank'>a</a>"
+            + "<script>document.getElementById('a').click();</script>\"></iframe>\n"
+            + "</body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        assertTitle(driver, "Top Page");
+        assertEquals(1, driver.getWindowHandles().size());
     }
 
     private void loadPageVerify(final String body) throws Exception {

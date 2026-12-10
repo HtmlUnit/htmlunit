@@ -8,6 +8,13 @@
 
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Bugfixes">
+            <action type="fix" dev="Vidya m">
+                The navigation restrictions of a sandboxed document are applied to links, forms and
+                window.open() also: without 'allow-top-navigation' the top window is no longer navigated
+                by a link or a form with target='_top' or by window.open(url, '_top'), and without
+                'allow-popups' a link or a form with target='_blank' no longer opens a window. So far
+                this was only checked for the location of a window.
+            </action>
             <action type="fix" dev="rbri">
                No dialogs are shown while the page is unloading (beforeunload and unload
                handlers): alert() is ignored, confirm() returns false and prompt() returns null.

@@ -537,6 +537,16 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
             return getProxy(existingWindow);
         }
 
+        // a sandboxed document may navigate its own window and the windows of its descendants,
+        // the top window only with 'allow-top-navigation'; like for a local resource an existing
+        // window with this name is not navigated (but returned)
+        if (openerPage instanceof HtmlPage openerSandboxedPage && !StringUtils.isEmptyOrNull(windowName)) {
+            final WebWindow existingWindow = webClient.findTargetWindow(webWindow_, windowName);
+            if (existingWindow != null && !openerSandboxedPage.isSandboxedNavigationAllowed(existingWindow)) {
+                return getProxy(existingWindow);
+            }
+        }
+
         // a javascript: url is checked against the script-src of the opener's Content-Security-Policy;
         // if blocked the script is not executed: an existing window with the given name is returned,
         // otherwise Firefox opens an about:blank window and Chrome returns null
