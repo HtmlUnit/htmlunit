@@ -1106,6 +1106,16 @@ public class WebRequest implements Serializable {
     }
 
     /**
+     * Sets the credentials (user name and password) to use.
+     *
+     * @param username the user name
+     * @param password the password
+     */
+    public void setCredentials(final String username, final char[] password) {
+        credentials_ = new HtmlUnitUsernamePasswordCredentials(username, password);
+    }
+
+    /**
      * Returns the character set to use to perform the request.
      *
      * @return the character set to use to perform the request

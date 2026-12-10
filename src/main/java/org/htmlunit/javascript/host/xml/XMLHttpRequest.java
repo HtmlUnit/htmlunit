@@ -67,7 +67,6 @@ import org.htmlunit.corejs.javascript.typedarrays.NativeArrayBuffer;
 import org.htmlunit.corejs.javascript.typedarrays.NativeArrayBufferView;
 import org.htmlunit.html.HtmlPage;
 import org.htmlunit.html.csp.ContentSecurityPolicy;
-import org.htmlunit.httpclient.HtmlUnitUsernamePasswordCredentials;
 import org.htmlunit.javascript.HtmlUnitContextFactory;
 import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.javascript.background.BackgroundJavaScriptFactory;
@@ -808,8 +807,7 @@ public class XMLHttpRequest extends XMLHttpRequestEventTarget {
                         passwordCred = password.toString();
                     }
 
-                    request.setCredentials(
-                                new HtmlUnitUsernamePasswordCredentials(userCred, passwordCred.toCharArray()));
+                    request.setCredentials(userCred, passwordCred.toCharArray());
                 }
             }
             webRequest_ = request;

@@ -223,6 +223,43 @@ public class WebRequestTest {
      * @throws Exception if the test fails
      */
     @Test
+    public void credentialsNotSet() throws Exception {
+        final WebRequest request = new WebRequest(new URL("http://localhost/"));
+        assertNull(request.getCredentials());
+        assertNull(request.getUrlCredentials());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void setCredentialsUsernamePassword() throws Exception {
+        final WebRequest request = new WebRequest(new URL("http://localhost/"));
+        request.setCredentials("john.smith", "secret".toCharArray());
+
+        final Credentials credentials = request.getCredentials();
+        assertEquals(new BasicUserPrincipal("john.smith"), credentials.getUserPrincipal());
+        assertEquals("secret", credentials.getPassword());
+        assertNull(request.getUrlCredentials());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void setCredentialsUsernameEmptyPassword() throws Exception {
+        final WebRequest request = new WebRequest(new URL("http://localhost/"));
+        request.setCredentials("john.smith", new char[0]);
+
+        final Credentials credentials = request.getCredentials();
+        assertEquals(new BasicUserPrincipal("john.smith"), credentials.getUserPrincipal());
+        assertEquals("", credentials.getPassword());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
     public void credentialsEmptyURL() throws Exception {
         final URL url = new URL("http://:@localhost/");
         final WebRequest request = new WebRequest(url);
