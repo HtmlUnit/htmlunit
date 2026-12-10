@@ -59,9 +59,9 @@ import java.util.function.UnaryOperator;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
-import org.apache.http.NoHttpResponseException;
-import org.apache.http.client.CredentialsProvider;
-import org.apache.http.cookie.MalformedCookieException;
+import org.apache.hc.client5.http.auth.CredentialsStore;
+import org.apache.hc.client5.http.cookie.MalformedCookieException;
+import org.apache.hc.core5.http.NoHttpResponseException;
 import org.htmlunit.attachment.Attachment;
 import org.htmlunit.attachment.AttachmentHandler;
 import org.htmlunit.csp.Policy;
@@ -206,7 +206,7 @@ public class WebClient implements Serializable, AutoCloseable {
     };
 
     private transient WebConnection webConnection_;
-    private CredentialsProvider credentialsProvider_ = new DefaultCredentialsProvider();
+    private CredentialsStore credentialsProvider_ = new DefaultCredentialsProvider();
     private CookieManager cookieManager_ = new CookieManager();
     private WebSocketAdapterFactory webSocketAdapterFactory_;
     private transient AbstractJavaScriptEngine<?> scriptEngine_;
@@ -984,7 +984,7 @@ public class WebClient implements Serializable, AutoCloseable {
      * or Digest authentication.
      * @param credentialsProvider the new credentials provider to use to authenticate
      */
-    public void setCredentialsProvider(final CredentialsProvider credentialsProvider) {
+    public void setCredentialsProvider(final CredentialsStore credentialsProvider) {
         WebAssert.notNull("credentialsProvider", credentialsProvider);
         credentialsProvider_ = credentialsProvider;
     }
@@ -994,7 +994,7 @@ public class WebClient implements Serializable, AutoCloseable {
      * method returns an instance of {@link DefaultCredentialsProvider}.
      * @return the credentials provider for this client instance
      */
-    public CredentialsProvider getCredentialsProvider() {
+    public CredentialsStore getCredentialsProvider() {
         return credentialsProvider_;
     }
 

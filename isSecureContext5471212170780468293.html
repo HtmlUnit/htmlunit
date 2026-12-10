@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html><body><script>
+  function log(msg) { window.document.title += msg + '\u00a7'; }
+  function logEx(e) {
+    let toStr = null;
+    if (toStr === null && e instanceof EvalError) { toStr = ''; }
+    if (toStr === null && e instanceof RangeError) { toStr = ''; }
+    if (toStr === null && e instanceof ReferenceError) { toStr = ''; }
+    if (toStr === null && e instanceof SyntaxError) { toStr = ''; }
+    if (toStr === null && e instanceof TypeError) { toStr = ''; }
+    if (toStr === null && e instanceof URIError) { toStr = ''; }
+    if (toStr === null && e instanceof AggregateError) { toStr = '/AggregateError'; }
+    if (toStr === null && typeof InternalError == 'function' && e instanceof InternalError) { toStr = '/InternalError'; }
+    if (toStr === null) {
+      let rx = /\[object (.*)\]/;
+      toStr = Object.prototype.toString.call(e);
+      let match = rx.exec(toStr);
+      if (match != null) { toStr = '/' + match[1]; }
+    }    log(e.name + toStr);
+  }
+  log(window.hasOwnProperty('isSecureContext') ? isSecureContext : 'not available');
+</script></body></html>

@@ -20,7 +20,6 @@ import java.util.Collections;
 
 import org.htmlunit.WebDriverTestCase;
 import org.htmlunit.junit.annotation.Alerts;
-import org.htmlunit.junit.annotation.HtmlUnitNYI;
 import org.htmlunit.util.MimeType;
 import org.htmlunit.util.NameValuePair;
 import org.junit.jupiter.api.Test;
@@ -110,10 +109,6 @@ public class HtmlPage6Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"Error 400 Ambiguous URI empty segment", "1", "§§URL§§"})
-    @HtmlUnitNYI(CHROME = {"wrong§", "2", "§§URL§§abcd=§§URL1§§second/"},
-            EDGE = {"wrong§", "2", "§§URL§§abcd=§§URL1§§second/"},
-            FF = {"wrong§", "2", "§§URL§§abcd=§§URL1§§second/"},
-            FF_ESR = {"wrong§", "2", "§§URL§§abcd=§§URL1§§second/"})
     public void refresh_MetaTag_wrong_url_label() throws Exception {
         testRefresh_MetaTag("<META HTTP-EQUIV=\"Refresh\" CONTENT=\"0;abcd=§§URL§§\">");
         testRefresh_MetaTag("<META HTTP-EQUIV=\"Refresh\" CONTENT=\"0; abcd=§§URL§§\">");
@@ -181,10 +176,6 @@ public class HtmlPage6Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"Error 400 Ambiguous URI empty segment", "1", "§§URL§§"})
-    @HtmlUnitNYI(CHROME = {"wrong§", "2", "§§URL§§2;url=§§URL1§§second/"},
-            EDGE = {"wrong§", "2", "§§URL§§2;url=§§URL1§§second/"},
-            FF = {"wrong§", "2", "§§URL§§2;url=§§URL1§§second/"},
-            FF_ESR = {"wrong§", "2", "§§URL§§2;url=§§URL1§§second/"})
     public void refresh_MetaTag_DoubleComma() throws Exception {
         testRefresh_MetaTag("<META HTTP-EQUIV='Refresh' CONTENT='1,2;URL=§§URL§§'>");
     }
@@ -205,11 +196,6 @@ public class HtmlPage6Test extends WebDriverTestCase {
 
         expandExpectedAlertsVariables(URL_FIRST);
         final String[] expectedAlerts = getExpectedAlerts();
-        for (int i = 0; i < expectedAlerts.length; i++) {
-            expectedAlerts[i] = expectedAlerts[i]
-                                .replaceAll("§§URL1§§", URL_FIRST.toExternalForm().replace("http://", "http:/"));
-        }
-
         final int count = getMockWebConnection().getRequestCount();
         final WebDriver driver = loadPage2(firstContent);
         sleepRealBrowser(DEFAULT_WAIT_TIME.multipliedBy(2).toMillis());
@@ -292,10 +278,6 @@ public class HtmlPage6Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"Error 400 Ambiguous URI empty segment", "1", "§§URL§§"})
-    @HtmlUnitNYI(CHROME = {"wrong§", "2", "§§URL§§abcd=§§URL1§§second/"},
-            EDGE = {"wrong§", "2", "§§URL§§abcd=§§URL1§§second/"},
-            FF = {"wrong§", "2", "§§URL§§abcd=§§URL1§§second/"},
-            FF_ESR = {"wrong§", "2", "§§URL§§abcd=§§URL1§§second/"})
     public void refresh_HttpResponseHeader_wrong_url_label() throws Exception {
         testRefresh_HttpResponseHeader("0;abcd=§§URL§§");
         testRefresh_HttpResponseHeader("0; abcd=§§URL§§");
@@ -361,10 +343,6 @@ public class HtmlPage6Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"Error 400 Ambiguous URI empty segment", "1", "§§URL§§"})
-    @HtmlUnitNYI(CHROME = {"wrong§", "2", "§§URL§§2;url=§§URL1§§second/"},
-            EDGE = {"wrong§", "2", "§§URL§§2;url=§§URL1§§second/"},
-            FF = {"wrong§", "2", "§§URL§§2;url=§§URL1§§second/"},
-            FF_ESR = {"wrong§", "2", "§§URL§§2;url=§§URL1§§second/"})
     public void refresh_HttpResponseHeader_DoubleComma() throws Exception {
         testRefresh_HttpResponseHeader("1,2;URL=§§URL§§");
     }
@@ -386,11 +364,6 @@ public class HtmlPage6Test extends WebDriverTestCase {
 
         expandExpectedAlertsVariables(URL_FIRST);
         final String[] expectedAlerts = getExpectedAlerts();
-        for (int i = 0; i < expectedAlerts.length; i++) {
-            expectedAlerts[i] = expectedAlerts[i]
-                                .replaceAll("§§URL1§§", URL_FIRST.toExternalForm().replace("http://", "http:/"));
-        }
-
         final int count = getMockWebConnection().getRequestCount();
         final WebDriver driver = loadPage2(URL_FIRST, StandardCharsets.ISO_8859_1);
         sleepRealBrowser(DEFAULT_WAIT_TIME.multipliedBy(2).toMillis());

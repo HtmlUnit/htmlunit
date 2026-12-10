@@ -7,6 +7,39 @@
     </properties>
 
     <body>
+        <release version="6.0.0" date="xxxx xx, 2026" description="Bugfixes">
+            <action type="update" dev="rbri">
+                INCOMPATIBLE CHANGE: Apache HttpClient 4.5 is replaced by Apache HttpClient 5.6
+                (httpclient5 5.6.5, httpcore5 5.4.4); the dependency org.apache.httpcomponents:httpmime
+                is replaced by org.apache.httpcomponents.client5:httpclient5. The public api uses the
+                HttpClient 5 types (e.g. org.apache.hc.client5.http.auth.AuthScope and Credentials);
+                WebClient.getCredentialsProvider()/setCredentialsProvider() use a CredentialsStore,
+                Credentials.getPassword() returns a char[]. The protected methods of HttpWebConnection
+                are changed (createHttpClientBuilder() returns a HttpAsyncClientBuilder, downloadResponse()
+                and downloadResponseBody() use a ClassicHttpResponse).
+            </action>
+            <action type="add" dev="rbri">
+                HTTP/2 support: https requests use HTTP/2 if the server supports it (negotiated by ALPN),
+                like the browsers plain http requests are always HTTP/1.1. The request headers have the
+                same order as for HTTP/1.1 without the connection specific headers (e.g. Host, Connection).
+                The status message of a HTTP/2 response is empty.
+            </action>
+            <action type="update" dev="rbri">
+                The Content-Type of a multipart/form-data request has no charset parameter anymore;
+                a CORS preflight request has no Content-Length header anymore. Like the browsers, empty
+                segments of the url path (e.g. '//') are sent as they are (HttpClient 4 removed them).
+            </action>
+            <action type="remove" dev="rbri">
+                Versioned cookies (RFC 2965 Cookie2/Set-Cookie2, the version and comment attributes) are
+                no longer supported (the browsers ignore them too). The retry using SSLv3 only (if the
+                SSLv3 handshake failed) is removed. The classes HtmlUnitSSLConnectionSocketFactory,
+                SocksConnectionSocketFactory, HtmlUnitRedirectStrategie, HttpDelete, HttpOptions,
+                HtmlUnitVersionAttributeHandler and HtmlUnitBrowserCompatCookieHeaderValueFormatter
+                of the package org.htmlunit.httpclient are removed; HtmlUnitTlsStrategy is new.
+            </action>
+        </release>
+
+
         <release version="5.10.0" date="xxxx xx, 2026" description="Bugfixes">
             <action type="fix" dev="rbri">
                 open(), close(), write() and writeln() are defined at Document (instead of HTMLDocument) like in

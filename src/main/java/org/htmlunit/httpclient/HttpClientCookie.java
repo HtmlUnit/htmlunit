@@ -14,27 +14,29 @@
  */
 package org.htmlunit.httpclient;
 
-import org.apache.http.cookie.ClientCookie;
+import java.time.Instant;
+import java.util.Date;
+
 import org.htmlunit.http.Cookie;
 
 /**
- * Wrapper for {@link ClientCookie}.
+ * Wrapper for {@link org.apache.hc.client5.http.cookie.Cookie}.
  *
  * @author Ronald Brill
  */
 public class HttpClientCookie extends Cookie {
 
-    private final ClientCookie httpClientCookie_;
+    private final org.apache.hc.client5.http.cookie.Cookie httpClientCookie_;
 
     /**
      * Creates a new HtmlUnit cookie from the HttpClient cookie provided.
      * @param clientCookie the HttpClient cookie
      */
-    public HttpClientCookie(final ClientCookie clientCookie) {
+    public HttpClientCookie(final org.apache.hc.client5.http.cookie.Cookie clientCookie) {
         // just use this ctor but in fact we will overwrite by setting the httpClient Cookie
         super(clientCookie.getDomain(), clientCookie.getName(),
                 clientCookie.getValue(), clientCookie.getPath(),
-                clientCookie.getExpiryDate(), clientCookie.isSecure(),
+                toDate(clientCookie.getExpiryInstant()), clientCookie.isSecure(),
                 clientCookie.getAttribute("httponly") != null, clientCookie.getAttribute("samesite"));
 
         httpClientCookie_ = clientCookie;
@@ -43,9 +45,13 @@ public class HttpClientCookie extends Cookie {
     /**
      * Returns the underlying HttpClient representation of this cookie.
      *
-     * @return the corresponding HttpClient {@link ClientCookie}
+     * @return the corresponding HttpClient {@link org.apache.hc.client5.http.cookie.Cookie}
      */
-    public ClientCookie getHttpClientCookie() {
+    public org.apache.hc.client5.http.cookie.Cookie getHttpClientCookie() {
         return httpClientCookie_;
+    }
+
+    private static Date toDate(final Instant instant) {
+        return instant == null ? null : Date.from(instant);
     }
 }

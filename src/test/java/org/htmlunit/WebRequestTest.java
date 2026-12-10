@@ -23,8 +23,8 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 
 import org.apache.commons.lang3.SerializationUtils;
-import org.apache.http.auth.BasicUserPrincipal;
-import org.apache.http.auth.Credentials;
+import org.apache.hc.client5.http.auth.BasicUserPrincipal;
+import org.apache.hc.client5.http.auth.Credentials;
 import org.htmlunit.util.UrlUtils;
 import org.junit.jupiter.api.Test;
 
@@ -153,7 +153,7 @@ public class WebRequestTest {
         final WebRequest request = new WebRequest(url);
         final Credentials credentials = request.getUrlCredentials();
         assertEquals(new BasicUserPrincipal("john.smith"), credentials.getUserPrincipal());
-        assertEquals("secret", credentials.getPassword());
+        assertEquals("secret", String.valueOf(credentials.getPassword()));
     }
 
     /**
@@ -166,7 +166,7 @@ public class WebRequestTest {
         final Credentials credentials = request.getUrlCredentials();
         assertNotNull(credentials, "Credentials object is null");
         assertEquals(new BasicUserPrincipal("john.smith"), credentials.getUserPrincipal());
-        assertEquals("secret", credentials.getPassword());
+        assertEquals("secret", String.valueOf(credentials.getPassword()));
     }
 
     /**
@@ -179,7 +179,7 @@ public class WebRequestTest {
         final Credentials credentials = request.getUrlCredentials();
         assertNotNull(credentials, "Credentials object is null");
         assertEquals(new BasicUserPrincipal("john.smith"), credentials.getUserPrincipal());
-        assertEquals("secret", credentials.getPassword());
+        assertEquals("secret", String.valueOf(credentials.getPassword()));
     }
 
     /**
@@ -192,7 +192,7 @@ public class WebRequestTest {
         final Credentials credentials = request.getUrlCredentials();
         assertNotNull(credentials, "Credentials object is null");
         assertEquals(new BasicUserPrincipal("john.smith"), credentials.getUserPrincipal());
-        assertEquals("secret", credentials.getPassword());
+        assertEquals("secret", String.valueOf(credentials.getPassword()));
     }
 
     /**
@@ -204,7 +204,7 @@ public class WebRequestTest {
         final WebRequest request = new WebRequest(url);
         final Credentials credentials = request.getUrlCredentials();
         assertEquals(new BasicUserPrincipal("john.smith"), credentials.getUserPrincipal());
-        assertEquals("", credentials.getPassword());
+        assertEquals("", String.valueOf(credentials.getPassword()));
     }
 
     /**
@@ -216,7 +216,7 @@ public class WebRequestTest {
         final WebRequest request = new WebRequest(url);
         final Credentials credentials = request.getUrlCredentials();
         assertEquals(new BasicUserPrincipal(""), credentials.getUserPrincipal());
-        assertEquals("secret", credentials.getPassword());
+        assertEquals("secret", String.valueOf(credentials.getPassword()));
     }
 
     /**
@@ -265,7 +265,7 @@ public class WebRequestTest {
         final WebRequest request = new WebRequest(url);
         final Credentials credentials = request.getUrlCredentials();
         assertEquals(new BasicUserPrincipal(""), credentials.getUserPrincipal());
-        assertEquals("", credentials.getPassword());
+        assertEquals("", String.valueOf(credentials.getPassword()));
     }
 
     /**

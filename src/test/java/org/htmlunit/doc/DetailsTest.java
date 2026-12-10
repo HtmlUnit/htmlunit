@@ -21,8 +21,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-import org.apache.http.HttpResponse;
-import org.apache.http.client.methods.HttpUriRequest;
+import org.apache.hc.client5.http.classic.methods.HttpUriRequest;
+import org.apache.hc.core5.http.ClassicHttpResponse;
 import org.htmlunit.BrowserVersion;
 import org.htmlunit.HttpHeader;
 import org.htmlunit.HttpWebConnection;
@@ -115,7 +115,7 @@ public class DetailsTest extends WebServerTestCase {
             webClient.setWebConnection(new HttpWebConnection(webClient) {
                 @Override
                 protected WebResponse downloadResponse(final HttpUriRequest httpMethod,
-                        final WebRequest webRequest, final HttpResponse httpResponse,
+                        final WebRequest webRequest, final ClassicHttpResponse httpResponse,
                         final long startTime) throws IOException {
 
                     // check content length header

@@ -34,13 +34,13 @@ import org.apache.commons.fileupload2.core.FileUploadSizeException;
 import org.apache.commons.fileupload2.jakarta.JakartaServletFileUpload;
 import org.apache.commons.fileupload2.jakarta.JakartaServletRequestContext;
 import org.apache.commons.io.IOUtils;
-import org.apache.http.HttpResponse;
-import org.apache.http.client.methods.HttpPost;
-import org.apache.http.entity.ContentType;
-import org.apache.http.entity.mime.HttpMultipartMode;
-import org.apache.http.entity.mime.MultipartEntityBuilder;
-import org.apache.http.entity.mime.content.FileBody;
-import org.apache.http.impl.client.HttpClientBuilder;
+import org.apache.hc.client5.http.classic.methods.HttpPost;
+import org.apache.hc.client5.http.entity.mime.FileBody;
+import org.apache.hc.client5.http.entity.mime.HttpMultipartMode;
+import org.apache.hc.client5.http.entity.mime.MultipartEntityBuilder;
+import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
+import org.apache.hc.client5.http.impl.classic.HttpClients;
+import org.apache.hc.core5.http.ContentType;
 import org.htmlunit.WebServerTestCase;
 import org.htmlunit.util.MimeType;
 import org.junit.jupiter.api.Test;
@@ -129,16 +129,17 @@ public class HttpClientTest extends WebServerTestCase {
         final HttpPost filePost = new HttpPost(URL_FIRST + "upload2");
 
         final MultipartEntityBuilder builder = MultipartEntityBuilder.create();
-        builder.setMode(HttpMultipartMode.BROWSER_COMPATIBLE).setCharset(UTF_8);
+        builder.setMode(HttpMultipartMode.LEGACY).setCharset(UTF_8);
         builder.addPart("myInput", new FileBody(file, ContentType.APPLICATION_OCTET_STREAM));
 
         filePost.setEntity(builder.build());
 
-        final HttpClientBuilder clientBuilder = HttpClientBuilder.create();
-        final HttpResponse httpResponse = clientBuilder.build().execute(filePost);
-
-        try (InputStream content = httpResponse.getEntity().getContent()) {
-            final String response = new String(IOUtils.toByteArray(content));
+        try (CloseableHttpClient client = HttpClients.createDefault()) {
+            final String response = client.execute(filePost, httpResponse -> {
+                try (InputStream content = httpResponse.getEntity().getContent()) {
+                    return new String(IOUtils.toByteArray(content));
+                }
+            });
             //this is the value with ASCII encoding
             assertFalse("3F 3F 3F 3F 3F 3F 3F 3F 3F 3F 3F 2E 74 78 74 <br>myInput".equals(response));
         }

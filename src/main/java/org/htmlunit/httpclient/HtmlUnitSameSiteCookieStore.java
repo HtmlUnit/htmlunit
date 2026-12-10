@@ -14,15 +14,14 @@
  */
 package org.htmlunit.httpclient;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
-import org.apache.http.client.CookieStore;
-import org.apache.http.cookie.ClientCookie;
-import org.apache.http.cookie.Cookie;
-import org.apache.http.impl.cookie.BasicClientCookie;
+import org.apache.hc.client5.http.cookie.Cookie;
+import org.apache.hc.client5.http.cookie.CookieStore;
 
 /**
  * A {@link CookieStore} used for one request; returns only the cookies that are allowed
@@ -89,10 +88,7 @@ public final class HtmlUnitSameSiteCookieStore implements CookieStore {
     }
 
     private boolean isAllowed(final Cookie cookie, final long now) {
-        String sameSite = null;
-        if (cookie instanceof ClientCookie clientCookie) {
-            sameSite = clientCookie.getAttribute(HtmlUnitSameSiteHandler.SAMESITE_ATTR);
-        }
+        String sameSite = cookie.getAttribute(HtmlUnitSameSiteHandler.SAMESITE_ATTR);
         if (sameSite != null) {
             sameSite = sameSite.toLowerCase(Locale.ROOT);
         }
@@ -114,11 +110,8 @@ public final class HtmlUnitSameSiteCookieStore implements CookieStore {
         }
 
         // no (or an invalid) SameSite attribute: Lax-allowing-unsafe
-        if (cookie instanceof BasicClientCookie basicClientCookie) {
-            final Date creationDate = basicClientCookie.getCreationDate();
-            return creationDate != null && now - creationDate.getTime() < LAX_ALLOWING_UNSAFE_MILLIS;
-        }
-        return false;
+        final Instant creation = cookie.getCreationInstant();
+        return creation != null && now - creation.toEpochMilli() < LAX_ALLOWING_UNSAFE_MILLIS;
     }
 
     /**

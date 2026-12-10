@@ -531,7 +531,7 @@ public class ArchitectureTest {
             .and().doNotHaveFullyQualifiedName("org.htmlunit.DefaultCredentialsProvider")
 
             .and().resideOutsideOfPackage("org.htmlunit.httpclient..")
-        .should().dependOnClassesThat().resideInAnyPackage("org.apache.http..");
+        .should().dependOnClassesThat().resideInAnyPackage("org.apache.hc..");
 
     /**
      * Make sure the HttpWebConnection is the only entry into the HttpClient adapter.

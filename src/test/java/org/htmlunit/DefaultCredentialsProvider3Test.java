@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 import org.apache.commons.lang3.SerializationUtils;
-import org.apache.http.auth.AuthScope;
+import org.apache.hc.client5.http.auth.AuthScope;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -44,16 +44,16 @@ public class DefaultCredentialsProvider3Test {
         DefaultCredentialsProvider provider = new DefaultCredentialsProvider();
         provider.addCredentials(username, password, host, port, realm);
 
-        assertNotNull(provider.getCredentials(new AuthScope(host, port, realm, scheme)));
-        assertNull(provider.getCredentials(new AuthScope("invalidHost", port, realm, scheme)));
-        assertNotNull(provider.getCredentials(new AuthScope(host, port, realm, scheme)));
-        assertNull(provider.getCredentials(new AuthScope("invalidHost", port, realm, scheme)));
+        assertNotNull(provider.getCredentials(new AuthScope(null, host, port, realm, scheme), null));
+        assertNull(provider.getCredentials(new AuthScope(null, "invalidHost", port, realm, scheme), null));
+        assertNotNull(provider.getCredentials(new AuthScope(null, host, port, realm, scheme), null));
+        assertNull(provider.getCredentials(new AuthScope(null, "invalidHost", port, realm, scheme), null));
 
         provider = SerializationUtils.clone(provider);
 
-        assertNotNull(provider.getCredentials(new AuthScope(host, port, realm, scheme)));
-        assertNull(provider.getCredentials(new AuthScope("invalidHost", port, realm, scheme)));
-        assertNotNull(provider.getCredentials(new AuthScope(host, port, realm, scheme)));
-        assertNull(provider.getCredentials(new AuthScope("invalidHost", port, realm, scheme)));
+        assertNotNull(provider.getCredentials(new AuthScope(null, host, port, realm, scheme), null));
+        assertNull(provider.getCredentials(new AuthScope(null, "invalidHost", port, realm, scheme), null));
+        assertNotNull(provider.getCredentials(new AuthScope(null, host, port, realm, scheme), null));
+        assertNull(provider.getCredentials(new AuthScope(null, "invalidHost", port, realm, scheme), null));
     }
 }
