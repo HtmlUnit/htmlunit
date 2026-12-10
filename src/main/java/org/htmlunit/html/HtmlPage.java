@@ -1938,7 +1938,14 @@ public class HtmlPage extends SgmlPage {
         if (!getWebClient().isJavaScriptEnabled()) {
             return;
         }
-        getWebClient().getJavaScriptEngine().processPostponedActions();
+        final AbstractJavaScriptEngine<?> engine = getWebClient().getJavaScriptEngine();
+        // if the page is initialized while a script is running (e.g. the about:blank page
+        // of a frame created by the script), the postponed actions are processed when the
+        // script is finished
+        if (engine.isScriptRunning()) {
+            return;
+        }
+        engine.processPostponedActions();
     }
 
     /**

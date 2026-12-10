@@ -8,6 +8,11 @@
 
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Bugfixes">
+            <action type="fix" dev="rbri">
+                Actions postponed by a script (e.g. loading the content of a frame) were executed in the middle
+                of the script if a page (e.g. the about:blank page of a new frame) was initialized while the
+                script was running.
+            </action>
             <action type="update" dev="rbri">
                 websocket-client: jetty updated to 12.1.16.
             </action>
