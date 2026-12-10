@@ -8,6 +8,33 @@
 
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Bugfixes">
+            <action type="fix" dev="RhinoTeam">
+                core-js: Proxy getPrototypeOf trap returning null fixed.
+            </action>
+            <action type="fix" dev="rbri">
+                core-js: Proxy [[Get]] without a get trap uses the target's prototype chain.
+            </action>
+            <action type="fix" dev="rbri">
+                core-js: Reflect.apply: pass thisArgument unchanged.
+            </action>
+            <action type="fix" dev="rbri">
+                core-js: Array.prototype.copyWithin: copy present properties with value undefined.
+            </action>
+            <action type="fix" dev="RhinoTeam">
+                core-js: ES2025 Iterator helpers and Iterator.concat implemented.
+            </action>
+            <action type="fix" dev="rbri">
+                core-js: Proxy - report ownKeys trap keys the way ordinary objects do.
+            </action>
+            <action type="fix" dev="rbri">
+                core-js: Reflect.deleteProperty: don't delete inherited properties.
+            </action>
+            <action type="fix" dev="rbri">
+                core-js: String.fromCodePoint: convert each argument only once.
+            </action>
+            <action type="fix" dev="rbri">
+                core-js: TypedArray.prototype.with: convert a missing value as undefined.
+            </action>
             <action type="fix" dev="rbri">
                 open(), close(), write() and writeln() are defined at Document (instead of HTMLDocument) like in
                 all browsers; calling them for an XML document throws an InvalidStateError.
