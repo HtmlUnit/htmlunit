@@ -47,7 +47,9 @@ public abstract class WebServerTestCase extends WebTestCase {
     public enum SSLVariant {
         NONE,
         INSECURE,
-        SELF_SIGNED
+        SELF_SIGNED,
+        /** The insecure certificate; the server supports HTTP/2 and HTTP/1.1 (negotiated by ALPN). */
+        INSECURE_HTTP2
     }
 
     /** Timeout used when waiting for successful bind. */
@@ -89,7 +91,7 @@ public abstract class WebServerTestCase extends WebTestCase {
             throw new IllegalStateException("startWebServer() can not be called twice");
         }
 
-        server_ = JettyServerUtils.startWebServer(PORT, resourceBase, servlets, null, false, SSLVariant.NONE);
+        server_ = JettyServerUtils.startWebServer(PORT, resourceBase, servlets, null, false, getSSLVariant());
     }
 
     /**

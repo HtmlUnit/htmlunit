@@ -16,18 +16,17 @@ package org.htmlunit.httpclient;
 
 import java.util.Locale;
 
-import org.apache.http.conn.util.InetAddressUtils;
-import org.apache.http.conn.util.PublicSuffixMatcher;
-import org.apache.http.cookie.ClientCookie;
-import org.apache.http.cookie.Cookie;
-import org.apache.http.cookie.CookieOrigin;
-import org.apache.http.cookie.CookieRestrictionViolationException;
-import org.apache.http.cookie.MalformedCookieException;
-import org.apache.http.cookie.SetCookie;
-import org.apache.http.impl.cookie.BasicClientCookie;
-import org.apache.http.impl.cookie.BasicDomainHandler;
-import org.apache.http.util.Args;
-import org.apache.http.util.TextUtils;
+import org.apache.hc.client5.http.cookie.Cookie;
+import org.apache.hc.client5.http.cookie.CookieOrigin;
+import org.apache.hc.client5.http.cookie.CookieRestrictionViolationException;
+import org.apache.hc.client5.http.cookie.MalformedCookieException;
+import org.apache.hc.client5.http.cookie.SetCookie;
+import org.apache.hc.client5.http.impl.cookie.BasicClientCookie;
+import org.apache.hc.client5.http.impl.cookie.BasicDomainHandler;
+import org.apache.hc.client5.http.psl.PublicSuffixMatcher;
+import org.apache.hc.core5.net.InetAddressUtils;
+import org.apache.hc.core5.util.Args;
+import org.apache.hc.core5.util.TextUtils;
 import org.htmlunit.HttpHeader;
 
 /**
@@ -81,12 +80,12 @@ final class HtmlUnitDomainHandler extends BasicDomainHandler {
         // the cookie is a host-only cookie (no other host can match an ip address)
         final String host = origin.getHost();
         if (isIpAddress(host) && cookie instanceof BasicClientCookie clientCookie
-                && clientCookie.containsAttribute(ClientCookie.DOMAIN_ATTR)) {
+                && clientCookie.containsAttribute(Cookie.DOMAIN_ATTR)) {
             final String cookieDomain = cookie.getDomain();
             if (cookieDomain != null
                     && host.equalsIgnoreCase(cookieDomain.startsWith(".") ? cookieDomain.substring(1) : cookieDomain)) {
                 clientCookie.setDomain(host);
-                clientCookie.removeAttribute(ClientCookie.DOMAIN_ATTR);
+                clientCookie.removeAttribute(Cookie.DOMAIN_ATTR);
             }
         }
 
@@ -138,6 +137,6 @@ final class HtmlUnitDomainHandler extends BasicDomainHandler {
         if (h.startsWith("[") && h.endsWith("]")) {
             h = h.substring(1, h.length() - 1);
         }
-        return InetAddressUtils.isIPv4Address(h) || InetAddressUtils.isIPv6Address(h);
+        return InetAddressUtils.isIPv4(h) || InetAddressUtils.isIPv6(h);
     }
 }

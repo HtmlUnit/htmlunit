@@ -37,6 +37,8 @@ import org.eclipse.jetty.ee10.websocket.server.config.JettyWebSocketServletConta
 import org.eclipse.jetty.http.CookieCompliance;
 import org.eclipse.jetty.http.HttpVersion;
 import org.eclipse.jetty.http.UriCompliance;
+import org.eclipse.jetty.alpn.server.ALPNServerConnectionFactory;
+import org.eclipse.jetty.http2.server.HTTP2ServerConnectionFactory;
 import org.eclipse.jetty.security.Constraint;
 import org.eclipse.jetty.security.HashLoginService;
 import org.eclipse.jetty.security.authentication.BasicAuthenticator;
@@ -194,7 +196,8 @@ public final class JettyServerUtils {
             SslContextFactory.Server contextFactory = null;
 
             switch (sslVariant) {
-                case INSECURE: {
+                case INSECURE:
+                case INSECURE_HTTP2: {
                     final URL url = WebServerTestCase.class.getClassLoader().getResource("insecureSSL.pfx");
 
                     contextFactory = new SslContextFactory.Server();
@@ -229,8 +232,24 @@ public final class JettyServerUtils {
 
                 final HttpConnectionFactory httpConnectionFactory = new HttpConnectionFactory(sslConfiguration);
 
-                final SslConnectionFactory sslConnectionFactory = new SslConnectionFactory(contextFactory, HttpVersion.HTTP_1_1.asString());
-                final ServerConnector connector = new ServerConnector(server, sslConnectionFactory, httpConnectionFactory);
+                final ServerConnector connector;
+                if (sslVariant == SSLVariant.INSECURE_HTTP2) {
+                    // HTTP/2 is negotiated by ALPN; HTTP/1.1 is the fallback
+                    final HTTP2ServerConnectionFactory http2ConnectionFactory =
+                            new HTTP2ServerConnectionFactory(sslConfiguration);
+                    final ALPNServerConnectionFactory alpn = new ALPNServerConnectionFactory();
+                    alpn.setDefaultProtocol(httpConnectionFactory.getProtocol());
+
+                    final SslConnectionFactory sslConnectionFactory = new SslConnectionFactory(contextFactory,
+                            alpn.getProtocol());
+                    connector = new ServerConnector(server, sslConnectionFactory, alpn,
+                            http2ConnectionFactory, httpConnectionFactory);
+                }
+                else {
+                    final SslConnectionFactory sslConnectionFactory =
+                            new SslConnectionFactory(contextFactory, HttpVersion.HTTP_1_1.asString());
+                    connector = new ServerConnector(server, sslConnectionFactory, httpConnectionFactory);
+                }
                 connector.setPort(WebTestCase.PORT2);
                 server.addConnector(connector);
             }

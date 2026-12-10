@@ -41,7 +41,9 @@
                     In HtmlUnit, each class has its own log named according to the class's fully qualified name.
                 </p>
                 <p>
-                    HtmlUnit uses Apache HttpClient which uses <code>org.apache.http</code> to log headers and wire content.
+                    HtmlUnit uses Apache HttpClient 5 which logs (using SLF4J) the headers to
+                    <code>org.apache.hc.client5.http.headers</code> and the wire content to
+                    <code>org.apache.hc.client5.http.wire</code>.
                     Please read more in
                     <a href="https://hc.apache.org/httpcomponents-client-5.3.x/logging.html">HttpClient Logging Practices</a>.
                 </p>

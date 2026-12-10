@@ -29,19 +29,17 @@ import java.util.Set;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
-import org.apache.http.conn.util.InetAddressUtils;
-import org.apache.http.conn.util.PublicSuffixList;
-import org.apache.http.conn.util.PublicSuffixListParser;
-import org.apache.http.conn.util.PublicSuffixMatcher;
-import org.apache.http.conn.util.PublicSuffixMatcherLoader;
-import org.apache.http.cookie.ClientCookie;
-import org.apache.http.cookie.Cookie;
-import org.apache.http.cookie.CookieOrigin;
-import org.apache.http.cookie.CookieSpec;
-import org.apache.http.cookie.MalformedCookieException;
-import org.apache.http.impl.cookie.BasicClientCookie;
-import org.apache.http.message.BufferedHeader;
-import org.apache.http.util.CharArrayBuffer;
+import org.apache.hc.client5.http.cookie.Cookie;
+import org.apache.hc.client5.http.cookie.CookieOrigin;
+import org.apache.hc.client5.http.cookie.CookieSpec;
+import org.apache.hc.client5.http.cookie.MalformedCookieException;
+import org.apache.hc.client5.http.impl.cookie.BasicClientCookie;
+import org.apache.hc.client5.http.psl.PublicSuffixList;
+import org.apache.hc.client5.http.psl.PublicSuffixListParser;
+import org.apache.hc.client5.http.psl.PublicSuffixMatcher;
+import org.apache.hc.client5.http.psl.PublicSuffixMatcherLoader;
+import org.apache.hc.core5.http.message.BasicHeader;
+import org.apache.hc.core5.net.InetAddressUtils;
 import org.htmlunit.BrowserVersion;
 import org.htmlunit.util.UrlUtils;
 
@@ -76,7 +74,7 @@ public final class HttpClientConverter {
 
     private static PublicSuffixMatcher loadPublicSuffixMatcher() {
         // the list is part of the HttpClient jar
-        final URL url = PublicSuffixMatcherLoader.class.getResource("/mozilla/public-suffix-list.txt");
+        final URL url = PublicSuffixMatcherLoader.class.getResource("/org/publicsuffix/list/effective_tld_names.dat");
         if (url != null) {
             try (Reader reader = new InputStreamReader(url.openStream(), StandardCharsets.UTF_8)) {
                 // parse() ignores the sections; all rules are handled the same way
@@ -111,9 +109,14 @@ public final class HttpClientConverter {
      *         own site, never run through the public suffix list at all)
      */
     public static String registrableDomain(final String host) {
-        if (InetAddressUtils.isIPv4Address(host) || InetAddressUtils.isIPv6Address(host)) {
+        if (InetAddressUtils.isIPv4(host) || InetAddressUtils.isIPv6(host)) {
             return host;
         }
+        // the absolute form (trailing dot) is a different site but has the same registrable domain
+        if (host.length() > 1 && host.endsWith(".")) {
+            return registrableDomain(host.substring(0, host.length() - 1)) + ".";
+        }
+
         // getDomainRoot() returns null for a bare public suffix (e.g. 'com' or 'co.uk')
         final String domainRoot = PUBLIC_SUFFIX_MATCHER.getDomainRoot(host);
         return domainRoot == null ? host : IDN.toASCII(domainRoot);
@@ -274,20 +277,16 @@ public final class HttpClientConverter {
     public static List<org.htmlunit.http.Cookie> parseCookie(final String cookieString, final URL pageUrl,
                                                              final BrowserVersion browserVersion)
             throws MalformedCookieException {
-        final CharArrayBuffer buffer = new CharArrayBuffer(cookieString.length() + 22);
-        buffer.append("Set-Cookie: ");
-        buffer.append(cookieString);
-
         final CookieSpec cookieSpec = new HtmlUnitBrowserCompatCookieSpec(browserVersion);
         final CookieOrigin cookieOrigin = buildCookieOrigin(pageUrl);
-        final List<Cookie> cookies = cookieSpec.parse(new BufferedHeader(buffer), cookieOrigin);
+        final List<Cookie> cookies = cookieSpec.parse(new BasicHeader("Set-Cookie", cookieString), cookieOrigin);
 
         final List<org.htmlunit.http.Cookie> htmlUnitCookies = new ArrayList<>(cookies.size());
         for (final Cookie cookie : cookies) {
             // the same checks HttpClient does for Set-Cookie headers (e.g. the domain has to match the page)
             cookieSpec.validate(cookie, cookieOrigin);
 
-            final org.htmlunit.http.Cookie htmlUnitCookie = new HttpClientCookie((ClientCookie) cookie);
+            final org.htmlunit.http.Cookie htmlUnitCookie = new HttpClientCookie(cookie);
             htmlUnitCookies.add(htmlUnitCookie);
         }
         return htmlUnitCookies;
@@ -327,7 +326,7 @@ public final class HttpClientConverter {
         }
     }
 
-    private static ClientCookie toHttpClient(final org.htmlunit.http.Cookie cookie) {
+    private static Cookie toHttpClient(final org.htmlunit.http.Cookie cookie) {
         if (cookie instanceof HttpClientCookie) {
             return ((HttpClientCookie) cookie).getHttpClientCookie();
         }
@@ -337,10 +336,10 @@ public final class HttpClientConverter {
 
         httpClientCookie.setDomain(cookie.getDomain());
         // BasicDomainHandler.match(Cookie, CookieOrigin) checks the attribute also (see #333)
-        httpClientCookie.setAttribute(ClientCookie.DOMAIN_ATTR, cookie.getDomain());
+        httpClientCookie.setAttribute(Cookie.DOMAIN_ATTR, cookie.getDomain());
 
         httpClientCookie.setPath(cookie.getPath());
-        httpClientCookie.setExpiryDate(cookie.getExpires());
+        httpClientCookie.setExpiryDate(cookie.getExpires() == null ? null : cookie.getExpires().toInstant());
 
         httpClientCookie.setSecure(cookie.isSecure());
         if (cookie.isHttpOnly()) {

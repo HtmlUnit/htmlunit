@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.net.URL;
 
-import org.apache.http.cookie.MalformedCookieException;
+import org.apache.hc.client5.http.cookie.MalformedCookieException;
 import org.htmlunit.BrowserVersion;
 import org.junit.jupiter.api.Test;
 
@@ -106,9 +106,9 @@ public class HttpClientConverterTest {
 
     @Test
     public void trailingDotFqdnHost() {
-        // DNS absolute-FQDN form; unclear whether getDomainRoot() strips this or
-        // treats the trailing empty label as breaking the match - verify and adjust
-        assertEquals("", HttpClientConverter.registrableDomain("example.com."));
+        // DNS absolute-FQDN form; a different site with the same registrable domain
+        assertEquals("example.com.", HttpClientConverter.registrableDomain("example.com."));
+        assertEquals("example.com.", HttpClientConverter.registrableDomain("www.example.com."));
         assertEquals("example.com", HttpClientConverter.registrableDomain("example.com"));
 
         assertNotEquals(HttpClientConverter.registrableDomain("example.com"),
