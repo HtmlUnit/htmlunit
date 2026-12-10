@@ -8,6 +8,9 @@
 
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Bugfixes">
+            <action type="update" dev="rbri">
+                websocket-client: jetty updated to 12.1.16.
+            </action>
             <action type="fix" dev="RhinoTeam">
                 core-js: Proxy getPrototypeOf trap returning null fixed.
             </action>

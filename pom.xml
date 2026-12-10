@@ -47,7 +47,7 @@
         <htmlunit-cssparser.version>5.10.0-SNAPSHOT</htmlunit-cssparser.version>
         <htmlunit-corejs.version>5.10.0-SNAPSHOT</htmlunit-corejs.version>
         <htmlunit-neko.version>5.10.0-SNAPSHOT</htmlunit-neko.version>
-        <htmlunit-websocketclient.version>5.9.0</htmlunit-websocketclient.version>
+        <htmlunit-websocketclient.version>5.10.0-SNAPSHOT</htmlunit-websocketclient.version>
         <htmlunit-xpath.version>5.10.0-SNAPSHOT</htmlunit-xpath.version>
 
         <httpcomponents.version>4.5.14</httpcomponents.version>
@@ -64,7 +64,7 @@
         <!-- test dependencies -->
         <junit.version>6.1.3</junit.version>
         <junit-pioneer.version>2.3.0</junit-pioneer.version>
-        <jetty.version>12.1.15</jetty.version>
+        <jetty.version>12.1.16</jetty.version>
         <quercus.version>4.0.66</quercus.version>
         <logback-classic.version>1.6.8</logback-classic.version>
         <commons-text.version>1.15.0</commons-text.version>
@@ -73,19 +73,19 @@
         <imageio-batik.version>3.15.3</imageio-batik.version>
         <batik-transcoder.version>1.20</batik-transcoder.version>
         <jfreechart.version>1.5.6</jfreechart.version>
-        <maven-model.version>3.10.2</maven-model.version>
-        <maven-artifact.version>3.10.2</maven-artifact.version>
+        <maven-model.version>3.10.3</maven-model.version>
+        <maven-artifact.version>3.10.3</maven-artifact.version>
 
         <!-- quality -->
         <checkstyle.version>12.3.1</checkstyle.version>
         <spotbugs.version>4.10.5</spotbugs.version>
-        <pmd.version>7.29.0</pmd.version>
+        <pmd.version>7.30.0</pmd.version>
         <archunit.version>1.5.1</archunit.version>
         <dependencycheck.version>10.0.4</dependencycheck.version>
 
         <!-- plugins -->
         <central-publishing-plugin.version>0.12.0</central-publishing-plugin.version>
-        <build-helper-plugin.version>3.8.0</build-helper-plugin.version>
+        <build-helper-plugin.version>3.9.0</build-helper-plugin.version>
         <checkstyle-plugin.version>3.6.0</checkstyle-plugin.version>
         <pmd-plugin.version>3.28.0</pmd-plugin.version>
         <spotbugs-plugin.version>4.10.5.0</spotbugs-plugin.version>
