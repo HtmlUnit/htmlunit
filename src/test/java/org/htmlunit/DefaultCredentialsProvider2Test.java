@@ -14,6 +14,7 @@
  */
 package org.htmlunit;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.ByteArrayOutputStream;
@@ -60,13 +61,7 @@ public class DefaultCredentialsProvider2Test extends WebServerTestCase {
         ((DefaultCredentialsProvider) getWebClient().getCredentialsProvider())
                                         .addCredentials("joe", "jetty".toCharArray());
 
-        try {
-            loadPage("Hi There");
-            fail("Should not be authorized");
-        }
-        catch (final FailingHttpStatusCodeException e) {
-            //success
-        }
+        assertThrows(FailingHttpStatusCodeException.class, () -> loadPage("Hi There"), "Should not be authorized");
     }
 
     /**
@@ -81,13 +76,7 @@ public class DefaultCredentialsProvider2Test extends WebServerTestCase {
         ((DefaultCredentialsProvider) getWebClient().getCredentialsProvider())
                                         .addCredentials("jetty", "secret".toCharArray());
 
-        try {
-            loadPage("Hi There");
-            fail("Should not be authorized");
-        }
-        catch (final FailingHttpStatusCodeException e) {
-            //success
-        }
+        assertThrows(FailingHttpStatusCodeException.class, () -> loadPage("Hi There"), "Should not be authorized");
     }
 
     /**
@@ -148,13 +137,7 @@ public class DefaultCredentialsProvider2Test extends WebServerTestCase {
 
         getWebClient().getCredentialsProvider().clear();
 
-        try {
-            loadPage(html, URL_FIRST);
-            fail("Should not be authorized");
-        }
-        catch (final FailingHttpStatusCodeException e) {
-            //success
-        }
+        assertThrows(FailingHttpStatusCodeException.class, () -> loadPage(html, URL_FIRST), "Should not be authorized");
 
         final boolean urlWithCredentials = true;
 
@@ -197,14 +180,8 @@ public class DefaultCredentialsProvider2Test extends WebServerTestCase {
 
         getWebClient().getCredentialsProvider().clear();
 
-        try {
-            // no credentials
-            loadPage(html, URL_FIRST);
-            fail("Should not be authorized");
-        }
-        catch (final FailingHttpStatusCodeException e) {
-            //success
-        }
+        // no credentials
+        assertThrows(FailingHttpStatusCodeException.class, () -> loadPage(html, URL_FIRST), "Should not be authorized");
 
         final boolean urlWithCredentials = true;
 
@@ -261,14 +238,8 @@ public class DefaultCredentialsProvider2Test extends WebServerTestCase {
 
         getWebClient().getCredentialsProvider().clear();
 
-        try {
-            // no credentials
-            loadPage(html, URL_FIRST);
-            fail("Should not be authorized");
-        }
-        catch (final FailingHttpStatusCodeException e) {
-            //success
-        }
+        // no credentials
+        assertThrows(FailingHttpStatusCodeException.class, () -> loadPage(html, URL_FIRST), "Should not be authorized");
 
         final boolean urlWithCredentials = true;
 
@@ -299,14 +270,10 @@ public class DefaultCredentialsProvider2Test extends WebServerTestCase {
             }
         }
 
-        try {
+        assertThrows(FailingHttpStatusCodeException.class, () -> {
             final URL url = new URL("http://jetty:wrong@localhost:" + PORT + "/");
             loadPage(html, url);
-            fail("Should not be authorized");
-        }
-        catch (final FailingHttpStatusCodeException e) {
-            //success
-        }
+        }, "Should not be authorized");
     }
 
     /**
@@ -325,14 +292,10 @@ public class DefaultCredentialsProvider2Test extends WebServerTestCase {
         // use default credentials
         loadPageWithAlerts(URL_FIRST);
 
-        try {
+        assertThrows(FailingHttpStatusCodeException.class, () -> {
             final URL url = new URL("http://joe:jetty@localhost:" + PORT + "/");
             final HtmlPage page = loadPage(html, url);
-            fail("Should not be authorized");
-        }
-        catch (final FailingHttpStatusCodeException e) {
-            //success
-        }
+        }, "Should not be authorized");
     }
 
     /**
@@ -349,13 +312,7 @@ public class DefaultCredentialsProvider2Test extends WebServerTestCase {
                                         .addCredentials("joe", "hack".toCharArray());
 
         // use default wrong credentials
-        try {
-            loadPage(html, URL_FIRST);
-            fail("Should not be authorized");
-        }
-        catch (final FailingHttpStatusCodeException e) {
-            //success
-        }
+        assertThrows(FailingHttpStatusCodeException.class, () -> loadPage(html, URL_FIRST), "Should not be authorized");
 
         final boolean urlWithCredentials = true;
 

@@ -14,7 +14,7 @@
  */
 package org.htmlunit.util;
 
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
 import java.net.URL;
@@ -120,13 +120,7 @@ public class FalsifyingWebConnectionTest extends SimpleWebTestCase {
             }
         }) {
 
-            try {
-                webClient.getPage(URL_FIRST);
-                fail("HTTP Exception expected!");
-            }
-            catch (final FailingHttpStatusCodeException e) {
-                // that's fine
-            }
+            assertThrows(FailingHttpStatusCodeException.class, () -> webClient.getPage(URL_FIRST));
         }
     }
 }

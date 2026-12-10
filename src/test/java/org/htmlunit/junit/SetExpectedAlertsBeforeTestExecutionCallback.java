@@ -14,6 +14,8 @@
  */
 package org.htmlunit.junit;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
 import java.lang.reflect.Method;
 import java.util.Optional;
 
@@ -165,13 +167,9 @@ public class SetExpectedAlertsBeforeTestExecutionCallback implements BeforeTestE
     public static String[] firstDefinedOrGiven(final String[] given, final String[]... variants) {
         for (final String[] var : variants) {
             if (isDefined(var)) {
-                try {
-                    Assertions.assertArrayEquals(var, given);
-                    Assertions.fail("BuggyWebDriver duplicates expectations");
-                }
-                catch (final AssertionFailedError e) {
-                    // ok
-                }
+                assertThrows(AssertionFailedError.class,
+                        () -> Assertions.assertArrayEquals(var, given),
+                        "BuggyWebDriver duplicates expectations");
                 return var;
             }
         }

@@ -17,7 +17,7 @@ package org.htmlunit.javascript.host.html;
 import static java.nio.charset.StandardCharsets.ISO_8859_1;
 import static java.nio.charset.StandardCharsets.UTF_16;
 import static java.nio.charset.StandardCharsets.UTF_8;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.File;
 import java.net.URL;
@@ -1670,13 +1670,7 @@ public class HTMLFormElementTest extends WebDriverTestCase {
         final WebDriver driver = loadPage2(html);
         driver.findElement(By.id("clickMe")).click();
 
-        try {
-            driver.switchTo().window("foo2");
-            fail("Window foo2 found");
-        }
-        catch (final NoSuchWindowException e) {
-            // ok
-        }
+        assertThrows(NoSuchWindowException.class, () -> driver.switchTo().window("foo2"), "Window foo2 found");
         driver.switchTo().window("foo1");
         assertTitle(driver, "Name: foo1");
     }

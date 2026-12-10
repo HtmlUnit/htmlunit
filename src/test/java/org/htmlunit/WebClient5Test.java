@@ -14,7 +14,7 @@
  */
 package org.htmlunit;
 
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
 import java.net.URL;
@@ -45,11 +45,7 @@ public class WebClient5Test extends WebTestCase {
     @Test
     public void addRequestHeader_Cookie() throws Exception {
         try (WebClient wc = new WebClient()) {
-            wc.addRequestHeader(HttpHeader.COOKIE, "some_value");
-            fail("Should have thrown an exception ");
-        }
-        catch (final IllegalArgumentException e) {
-            //success
+            assertThrows(IllegalArgumentException.class, () -> wc.addRequestHeader(HttpHeader.COOKIE, "some_value"));
         }
     }
 

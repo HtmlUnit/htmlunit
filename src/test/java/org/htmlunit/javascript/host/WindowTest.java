@@ -14,7 +14,8 @@
  */
 package org.htmlunit.javascript.host;
 
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.net.URL;
 import java.util.ArrayList;
@@ -221,13 +222,9 @@ public class WindowTest extends SimpleWebTestCase {
         final HtmlInlineFrame secondFrame = firstPage.getHtmlElementById("secondFrame");
         final HtmlPage secondPage = (HtmlPage) secondFrame.getEnclosedPage();
         assertEquals("Second", secondPage.getTitleText());
-        try {
-            assertEquals(secondFrame.getEnclosedWindow(), webClient.getWebWindowByName("secondFrame"));
-            // Expected path
-        }
-        catch (final WebWindowNotFoundException e) {
-            fail("Expected secondFrame would be found before click.");
-        }
+        assertEquals(secondFrame.getEnclosedWindow(),
+                assertDoesNotThrow(() -> webClient.getWebWindowByName("secondFrame"),
+                        "Expected secondFrame would be found before click."));
         final HtmlAnchor anchor = secondPage.getHtmlElementById("link");
         final HtmlPage thirdPage = anchor.click();
         assertEquals("Third", thirdPage.getTitleText());
@@ -237,13 +234,9 @@ public class WindowTest extends SimpleWebTestCase {
         assertEquals("", thirdWindow.getName());
 
         assertEquals(thirdWindow, thirdWindow.getTopWindow());
-        try {
-            assertEquals(secondFrame.getEnclosedWindow(), webClient.getWebWindowByName("secondFrame"));
-            // Expected path
-        }
-        catch (final WebWindowNotFoundException e) {
-            fail("Expected secondFrame would be found after click.");
-        }
+        assertEquals(secondFrame.getEnclosedWindow(),
+                assertDoesNotThrow(() -> webClient.getWebWindowByName("secondFrame"),
+                        "Expected secondFrame would be found after click."));
 
         assertEquals(Collections.EMPTY_LIST, collectedAlerts);
     }
@@ -359,20 +352,12 @@ public class WindowTest extends SimpleWebTestCase {
         final WebWindow fourthWebWindow = fourthPage.getEnclosingWindow();
         assertSame(firstWebWindow, fourthWebWindow);
         assertSame(fourthWebWindow, fourthWebWindow.getTopWindow());
-        try {
-            webClient.getWebWindowByName("secondFrame");
-            fail("Did not expect secondFrame to still exist after click.");
-        }
-        catch (final WebWindowNotFoundException e) {
-            // Expected path
-        }
-        try {
-            webClient.getWebWindowByName("thirdFrame");
-            fail("Did not expect thirdFrame to still exist after click.");
-        }
-        catch (final WebWindowNotFoundException e) {
-            // Expected path
-        }
+        assertThrows(WebWindowNotFoundException.class,
+                () -> webClient.getWebWindowByName("secondFrame"),
+                "Did not expect secondFrame to still exist after click.");
+        assertThrows(WebWindowNotFoundException.class,
+                () -> webClient.getWebWindowByName("thirdFrame"),
+                "Did not expect thirdFrame to still exist after click.");
     }
 
     /**
@@ -426,21 +411,12 @@ public class WindowTest extends SimpleWebTestCase {
         final HtmlPage fourthPage = anchor.click();
         final WebWindow fourthWebWindow = fourthPage.getEnclosingWindow();
         assertSame(secondFrame.getEnclosedWindow(), fourthWebWindow);
-        try {
-            final WebWindow namedWindow = webClient.getWebWindowByName("secondFrame");
-            assertSame(namedWindow.getEnclosedPage(), fourthPage);
-            // Expected path
-        }
-        catch (final WebWindowNotFoundException e) {
-            fail("Expected secondFrame would be found after click.");
-        }
-        try {
-            webClient.getWebWindowByName("thirdFrame");
-            fail("Did not expect thirdFrame to still exist after click.");
-        }
-        catch (final WebWindowNotFoundException e) {
-            // Expected path
-        }
+        final WebWindow namedWindow = assertDoesNotThrow(() -> webClient.getWebWindowByName("secondFrame"),
+                "Expected secondFrame would be found after click.");
+        assertSame(namedWindow.getEnclosedPage(), fourthPage);
+        assertThrows(WebWindowNotFoundException.class,
+                () -> webClient.getWebWindowByName("thirdFrame"),
+                "Did not expect thirdFrame to still exist after click.");
     }
 
     /**

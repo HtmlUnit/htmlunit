@@ -14,6 +14,8 @@
  */
 package org.htmlunit.junit.annotation;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
 import java.lang.reflect.Method;
 
 import org.junit.jupiter.api.Assertions;
@@ -226,12 +228,7 @@ public class AnnotationUtilsTest {
     private void testFail(final String expectedMsg, final String methodName) throws Exception {
         final Method method = getClass().getMethod(methodName, (Class[]) null);
 
-        try {
-            AnnotationUtils.assertAlerts(method);
-            Assertions.fail("AssertionError expected");
-        }
-        catch (final AssertionError e) {
-            Assertions.assertEquals(expectedMsg, e.getMessage());
-        }
+        final AssertionError e = assertThrows(AssertionError.class, () -> AnnotationUtils.assertAlerts(method));
+        Assertions.assertEquals(expectedMsg, e.getMessage());
     }
 }

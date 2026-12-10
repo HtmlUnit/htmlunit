@@ -15,7 +15,6 @@
 package org.htmlunit;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;
@@ -73,20 +72,16 @@ public final class ScriptExceptionTest extends SimpleWebTestCase {
     }
 
     private void testScriptStackTrace(final String baseFileName) throws Exception {
-        try {
-            loadPage(getBrowserVersion(), getFileContent(baseFileName + ".html"), null,
-                new URL("http://www.gargoylesoftware.com/"));
-        }
-        catch (final ScriptException e) {
-            final StringWriter stringWriter = new StringWriter();
-            final PrintWriter printWriter = new PrintWriter(stringWriter);
-            e.printScriptStackTrace(printWriter);
+        final String html = getFileContent(baseFileName + ".html");
+        final ScriptException e = assertThrows(ScriptException.class,
+                () -> loadPage(getBrowserVersion(), html, null, new URL("http://www.gargoylesoftware.com/")));
 
-            final String expectedTrace = getFileContent(baseFileName + ".txt");
-            assertEquals(expectedTrace, stringWriter.toString());
-            return;
-        }
-        fail("Exception not thrown");
+        final StringWriter stringWriter = new StringWriter();
+        final PrintWriter printWriter = new PrintWriter(stringWriter);
+        e.printScriptStackTrace(printWriter);
+
+        final String expectedTrace = getFileContent(baseFileName + ".txt");
+        assertEquals(expectedTrace, stringWriter.toString());
     }
 
     /**
@@ -104,13 +99,10 @@ public final class ScriptExceptionTest extends SimpleWebTestCase {
         final WebClient webClient = getWebClient();
         final URL url = getClass().getClassLoader().getResource(fileName);
         assertNotNull(url);
-        try {
+        final ScriptException e = assertThrows(ScriptException.class, () -> {
             final HtmlPage page = webClient.getPage(url);
             page.getHtmlElementById("clickMe").click();
-            fail();
-        }
-        catch (final ScriptException e) {
-            assertEquals(errorLine, e.getFailingLineNumber());
-        }
+        });
+        assertEquals(errorLine, e.getFailingLineNumber());
     }
 }

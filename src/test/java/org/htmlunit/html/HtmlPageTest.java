@@ -662,13 +662,8 @@ public class HtmlPageTest extends SimpleWebTestCase {
 
         final WebClient client = getWebClient();
         assertTrue(client.getRefreshHandler() instanceof ImmediateRefreshHandler);
-        try {
-            loadPage(firstContent);
-            Assertions.fail("should have thrown");
-        }
-        catch (final RuntimeException e) {
-            assertTrue(e.getMessage().contains("could have caused an OutOfMemoryError"));
-        }
+        final RuntimeException e = assertThrows(RuntimeException.class, () -> loadPage(firstContent));
+        assertTrue(e.getMessage().contains("could have caused an OutOfMemoryError"));
         Thread.sleep(1000);
     }
 
@@ -687,13 +682,9 @@ public class HtmlPageTest extends SimpleWebTestCase {
 
         final WebClient client = getWebClient();
         client.setRefreshHandler(new WaitingRefreshHandler());
-        try {
-            loadPage(firstContent);
-            Assertions.fail("should have thrown");
-        }
-        catch (final FailingHttpStatusCodeException e) {
-            assertEquals(getExpectedAlerts()[0], e.getMessage());
-        }
+        final FailingHttpStatusCodeException e = assertThrows(FailingHttpStatusCodeException.class,
+                () -> loadPage(firstContent));
+        assertEquals(getExpectedAlerts()[0], e.getMessage());
     }
 
     /**
@@ -1080,21 +1071,13 @@ public class HtmlPageTest extends SimpleWebTestCase {
         final HtmlElement div1 = page.getHtmlElementById("div1");
         page.getHtmlElementById("div2"); // would throw if not found
         div1.remove();
-        try {
+        assertThrows(ElementNotFoundException.class, () -> {
             page.getHtmlElementById("div1"); // throws if not found
-            Assertions.fail("div1 should have been removed");
-        }
-        catch (final ElementNotFoundException e) {
-            // nothing
-        }
+        }, "div1 should have been removed");
 
-        try {
+        assertThrows(ElementNotFoundException.class, () -> {
             page.getHtmlElementById("div2"); // throws if not found
-            Assertions.fail("div2 should have been removed");
-        }
-        catch (final ElementNotFoundException e) {
-            // nothing
-        }
+        }, "div2 should have been removed");
     }
 
     /**
@@ -1338,13 +1321,7 @@ public class HtmlPageTest extends SimpleWebTestCase {
         assertNotSame(id1, clone.getHtmlElementById("id1"));
 
         page.getHtmlElementById("id2").remove();
-        try {
-            page.getHtmlElementById("id2");
-            Assertions.fail("should have thrown ElementNotFoundException");
-        }
-        catch (final ElementNotFoundException expected) {
-            // ignore
-        }
+        assertThrows(ElementNotFoundException.class, () -> page.getHtmlElementById("id2"));
         assertNotNull(clone.getHtmlElementById("id2"));
     }
 

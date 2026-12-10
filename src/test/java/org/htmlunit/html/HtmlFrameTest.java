@@ -14,7 +14,7 @@
  */
 package org.htmlunit.html;
 
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.net.URL;
 import java.util.ArrayList;
@@ -167,13 +167,9 @@ public class HtmlFrameTest extends SimpleWebTestCase {
         webConnection.setResponse(URL_SECOND, secondHtml);
         webConnection.setResponse(URL_THIRD, thirdHtml);
 
-        try {
-            webClient.getPage(URL_FIRST);
-            fail("Expected FailingHttpStatusCodeException");
-        }
-        catch (final FailingHttpStatusCodeException e) {
-            assertEquals(404, e.getStatusCode());
-        }
+        final FailingHttpStatusCodeException e = assertThrows(FailingHttpStatusCodeException.class,
+                () -> webClient.getPage(URL_FIRST));
+        assertEquals(404, e.getStatusCode());
     }
 
     /**

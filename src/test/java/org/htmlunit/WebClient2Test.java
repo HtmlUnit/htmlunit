@@ -16,7 +16,6 @@ package org.htmlunit;
 
 import static org.htmlunit.httpclient.HtmlUnitBrowserCompatCookieSpec.EMPTY_COOKIE_NAME;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.File;
 import java.io.IOException;
@@ -604,11 +603,9 @@ public class WebClient2Test extends SimpleWebTestCase {
 
         assertTrue("File '" + file + "' does not exist", new File(file).exists());
 
+        final String fileName = file;
         try (WebClient webClient = new WebClient(getBrowserVersion())) {
-            webClient.getPage(file);
-            fail("IOException expected");
-        }
-        catch (final IOException e) {
+            final IOException e = assertThrows(IOException.class, () -> webClient.getPage(fileName));
             assertTrue(e.getMessage(),
                     e.getMessage().startsWith("Unsupported protocol '")
                     || e.getMessage().startsWith("no protocol: /"));
@@ -642,10 +639,7 @@ public class WebClient2Test extends SimpleWebTestCase {
     @Test
     public void unknownProtocol() throws Exception {
         try (WebClient webClient = new WebClient(getBrowserVersion())) {
-            final HtmlPage page = webClient.getPage("unknown://simple.html");
-            fail("IOException expected");
-        }
-        catch (final IOException e) {
+            final IOException e = assertThrows(IOException.class, () -> webClient.getPage("unknown://simple.html"));
             assertEquals("Unsupported protocol 'unknown'", e.getMessage());
         }
     }

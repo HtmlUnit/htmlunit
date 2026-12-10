@@ -14,7 +14,7 @@
  */
 package org.htmlunit.html;
 
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.awt.GraphicsEnvironment;
 import java.util.Arrays;
@@ -118,13 +118,7 @@ public class HtmlTextInputTest extends WebDriverTestCase {
                 + "<html><body><input type='text' id='p' disabled='disabled'/></body></html>";
         final WebDriver driver = loadPage2(html);
         final WebElement p = driver.findElement(By.id("p"));
-        try {
-            p.sendKeys("abc");
-            fail();
-        }
-        catch (final InvalidElementStateException e) {
-            // as expected
-        }
+        assertThrows(InvalidElementStateException.class, () -> p.sendKeys("abc"));
 
         assertNull(p.getDomAttribute("value"));
         assertEquals("", p.getDomProperty("value"));

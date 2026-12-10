@@ -16,7 +16,7 @@ package org.htmlunit;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
 import java.net.URL;
@@ -101,13 +101,8 @@ public class MockWebConnectionTest extends SimpleWebTestCase {
         final WebResponse other = copy.getResponse(new WebRequest(new URL("http://localhost/other")));
         assertEquals("default", other.getContentAsString());
 
-        try {
-            copy.getResponse(new WebRequest(URL_THIRD));
-            fail("IOException expected");
-        }
-        catch (final IOException e) {
-            assertEquals("boom", e.getMessage());
-        }
+        final IOException e = assertThrows(IOException.class, () -> copy.getResponse(new WebRequest(URL_THIRD)));
+        assertEquals("boom", e.getMessage());
         assertEquals(5, copy.getRequestCount());
     }
 }

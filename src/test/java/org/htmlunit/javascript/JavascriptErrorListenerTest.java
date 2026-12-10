@@ -14,7 +14,7 @@
  */
 package org.htmlunit.javascript;
 
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.net.MalformedURLException;
 import java.net.URL;
@@ -68,13 +68,7 @@ public class JavascriptErrorListenerTest extends WebServerTestCase {
             + "<script src='" + URL_SECOND + "' type='text/javascript'></script></head>\n"
             + "<body></body></html>";
         webConnection.setResponse(URL_FIRST, content);
-        try {
-            webClient.getPage(URL_FIRST);
-            fail("FailingHttpStatusCodeException expected");
-        }
-        catch (final FailingHttpStatusCodeException e) {
-            // expected
-        }
+        assertThrows(FailingHttpStatusCodeException.class, () -> webClient.getPage(URL_FIRST));
 
         // test malformed script url error
         content = DOCTYPE_HTML
@@ -167,13 +161,7 @@ public class JavascriptErrorListenerTest extends WebServerTestCase {
             + "<script src='notExisting.js' type='text/javascript'></script></head>\n"
             + "<body></body></html>";
 
-        try {
-            loadPage(html);
-            fail("FailingHttpStatusCodeException expected");
-        }
-        catch (final FailingHttpStatusCodeException e) {
-            // expected
-        }
+        assertThrows(FailingHttpStatusCodeException.class, () -> loadPage(html));
 
         assertEquals("", javaScriptErrorListener.getScriptExceptions());
         assertEquals(URL_FIRST + "notExisting.js, "

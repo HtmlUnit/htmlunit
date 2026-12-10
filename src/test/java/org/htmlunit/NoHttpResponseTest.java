@@ -14,6 +14,8 @@
  */
 package org.htmlunit;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 
@@ -208,15 +210,10 @@ public class NoHttpResponseTest {
                         getBrowserVersion().getHtmlAcceptHeader(), getBrowserVersion().getAcceptEncodingHeader());
                 request.setCharset(StandardCharsets.UTF_8);
 
-                try {
-                    getWebClient().getPage(getWebClient().getCurrentWindow().getTopWindow(), request);
-                    Assertions.fail("FailingHttpStatusCodeException expected");
-                }
-                catch (final FailingHttpStatusCodeException e) {
-                    // expected
-                    assertEquals(0, e.getStatusCode());
-                    assertEquals("0 No HTTP Response for " + URL_FIRST, e.getMessage());
-                }
+                final FailingHttpStatusCodeException e = assertThrows(FailingHttpStatusCodeException.class,
+                        () -> getWebClient().getPage(getWebClient().getCurrentWindow().getTopWindow(), request));
+                assertEquals(0, e.getStatusCode());
+                assertEquals("0 No HTTP Response for " + URL_FIRST, e.getMessage());
             }
         }
     }

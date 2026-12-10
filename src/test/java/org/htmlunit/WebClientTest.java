@@ -16,6 +16,7 @@ package org.htmlunit;
 
 import static java.util.Arrays.asList;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.ByteArrayOutputStream;
@@ -95,13 +96,9 @@ public class WebClientTest extends SimpleWebTestCase {
                 MimeType.TEXT_PLAIN);
         client.setWebConnection(webConnection);
 
-        try {
-            client.getPage(new WebRequest(URL_FIRST, HttpMethod.POST));
-            fail("Expected FailingHttpStatusCodeException");
-        }
-        catch (final FailingHttpStatusCodeException e) {
-            assertEquals(401, e.getStatusCode());
-        }
+        final FailingHttpStatusCodeException e = assertThrows(FailingHttpStatusCodeException.class,
+                () -> client.getPage(new WebRequest(URL_FIRST, HttpMethod.POST)));
+        assertEquals(401, e.getStatusCode());
     }
 
     /**
@@ -619,13 +616,7 @@ public class WebClientTest extends SimpleWebTestCase {
     @Test
     public void setPageCreator_null() {
         final WebClient webClient = getWebClient();
-        try {
-            webClient.setPageCreator(null);
-            fail("Expected NullPointerException");
-        }
-        catch (final NullPointerException e) {
-            // expected path
-        }
+        assertThrows(NullPointerException.class, () -> webClient.setPageCreator(null));
     }
 
     /**
@@ -919,15 +910,11 @@ public class WebClientTest extends SimpleWebTestCase {
         webClient.setWebConnection(webConnection);
         webClient.getOptions().setThrowExceptionOnFailingStatusCode(true);
         webClient.getOptions().setPrintContentOnFailingStatusCode(false);
-        try {
-            webClient.getPage(URL_FIRST);
-            fail("Should have thrown");
-        }
-        catch (final FailingHttpStatusCodeException e) {
-            assertEquals(e.getStatusCode(), 500);
-            assertEquals(e.getStatusMessage(), "BOOM");
-            assertEquals(firstContent, e.getResponse().getContentAsString());
-        }
+        final FailingHttpStatusCodeException e = assertThrows(FailingHttpStatusCodeException.class,
+                () -> webClient.getPage(URL_FIRST));
+        assertEquals(e.getStatusCode(), 500);
+        assertEquals(e.getStatusMessage(), "BOOM");
+        assertEquals(firstContent, e.getResponse().getContentAsString());
         final HtmlPage page = (HtmlPage) webClient.getCurrentWindow().getEnclosedPage();
         assertEquals("Hello World", page.getTitleText());
     }

@@ -14,7 +14,7 @@
  */
 package org.htmlunit;
 
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.Collections;
 
@@ -55,13 +55,7 @@ public final class FailingHttpStatusCodeExceptionTest extends SimpleWebTestCase 
     public void failureByGetPage() throws Exception {
         getMockWebConnection().setDefaultResponse("Error: not found", 404, "Not Found", MimeType.TEXT_HTML);
         final WebClient client = getWebClientWithMockWebConnection();
-        try {
-            client.getPage(URL_FIRST);
-            fail("FailingHttpStatusCodeException expected");
-        }
-        catch (final FailingHttpStatusCodeException e) {
-            // expected
-        }
+        assertThrows(FailingHttpStatusCodeException.class, () -> client.getPage(URL_FIRST));
         assertEquals("Error: not found",
                 client.getCurrentWindow().getEnclosedPage().getWebResponse().getContentAsString());
     }
@@ -76,13 +70,8 @@ public final class FailingHttpStatusCodeExceptionTest extends SimpleWebTestCase 
         getMockWebConnection().setDefaultResponse("Error: not found", 404, "Not Found", MimeType.TEXT_HTML);
 
         final WebClient client = getWebClientWithMockWebConnection();
-        try {
-            final HtmlPage page = loadPageWithAlerts(html);
-            page.getAnchors().get(0).click();
-        }
-        catch (final FailingHttpStatusCodeException e) {
-            // expected
-        }
+        final HtmlPage page = loadPageWithAlerts(html);
+        assertThrows(FailingHttpStatusCodeException.class, () -> page.getAnchors().get(0).click());
         assertEquals("Error: not found",
                 client.getCurrentWindow().getEnclosedPage().getWebResponse().getContentAsString());
     }
@@ -101,13 +90,8 @@ public final class FailingHttpStatusCodeExceptionTest extends SimpleWebTestCase 
         getMockWebConnection().setDefaultResponse("Error: not found", 404, "Not Found", MimeType.TEXT_HTML);
 
         final WebClient client = getWebClientWithMockWebConnection();
-        try {
-            final HtmlPage page = loadPageWithAlerts(html);
-            page.getElementById("mySubmit").click();
-        }
-        catch (final FailingHttpStatusCodeException e) {
-            // expected
-        }
+        final HtmlPage page = loadPageWithAlerts(html);
+        assertThrows(FailingHttpStatusCodeException.class, () -> page.getElementById("mySubmit").click());
         assertEquals("Error: not found",
                 client.getCurrentWindow().getEnclosedPage().getWebResponse().getContentAsString());
     }

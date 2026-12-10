@@ -14,6 +14,7 @@
  */
 package org.htmlunit.javascript;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.ByteArrayOutputStream;
@@ -392,13 +393,8 @@ public class JavaScriptEngineTest extends SimpleWebTestCase {
 
         // the script can't be decoded and is not executed (like a network error);
         // therefore doTest() is not defined
-        try {
-            loadPageWithAlerts(htmlContent);
-            fail("ScriptException expected");
-        }
-        catch (final ScriptException e) {
-            assertTrue(e.getMessage(), e.getMessage().contains("doTest"));
-        }
+        final ScriptException e = assertThrows(ScriptException.class, () -> loadPageWithAlerts(htmlContent));
+        assertTrue(e.getMessage(), e.getMessage().contains("doTest"));
     }
 
     /**
@@ -638,45 +634,25 @@ public class JavaScriptEngineTest extends SimpleWebTestCase {
      */
     @Test
     public void activeXObjectNoMap() throws Exception {
-        try {
-            loadPage(getJavaScriptContent("new ActiveXObject()"));
-            fail("An exception should be thrown for zero argument constructor.");
-        }
-        catch (final ScriptException e) {
-            // Success
-        }
+        assertThrows(ScriptException.class,
+                () -> loadPage(getJavaScriptContent("new ActiveXObject()")),
+                "An exception should be thrown for zero argument constructor.");
 
-        try {
-            loadPage(getJavaScriptContent("new ActiveXObject(1, '2', '3')"));
-            fail("An exception should be thrown for a three argument constructor.");
-        }
-        catch (final ScriptException e) {
-            // Success
-        }
+        assertThrows(ScriptException.class,
+                () -> loadPage(getJavaScriptContent("new ActiveXObject(1, '2', '3')")),
+                "An exception should be thrown for a three argument constructor.");
 
-        try {
-            loadPage(getJavaScriptContent("new ActiveXObject(a)"));
-            fail("An exception should be thrown for an undefined parameter in the constructor.");
-        }
-        catch (final ScriptException e) {
-            // Success
-        }
+        assertThrows(ScriptException.class,
+                () -> loadPage(getJavaScriptContent("new ActiveXObject(a)")),
+                "An exception should be thrown for an undefined parameter in the constructor.");
 
-        try {
-            loadPage(getJavaScriptContent("new ActiveXObject(10)"));
-            fail("An exception should be thrown for an integer parameter in the constructor.");
-        }
-        catch (final ScriptException e) {
-            // Success
-        }
+        assertThrows(ScriptException.class,
+                () -> loadPage(getJavaScriptContent("new ActiveXObject(10)")),
+                "An exception should be thrown for an integer parameter in the constructor.");
 
-        try {
-            loadPage(getJavaScriptContent("new ActiveXObject('UnknownObject')"));
-            fail("An exception should be thrown for a null map.");
-        }
-        catch (final ScriptException e) {
-            // Success
-        }
+        assertThrows(ScriptException.class,
+                () -> loadPage(getJavaScriptContent("new ActiveXObject('UnknownObject')")),
+                "An exception should be thrown for a null map.");
     }
 
     private static String getJavaScriptContent(final String javascript) {
@@ -720,13 +696,7 @@ public class JavaScriptEngineTest extends SimpleWebTestCase {
         client.setAlertHandler(new CollectingAlertHandler(collectedAlerts));
 
         // first test with script exceptions thrown
-        try {
-            client.getPage(URL_FIRST);
-            fail("Should have thrown a script error");
-        }
-        catch (final Exception e) {
-            // nothing
-        }
+        assertThrows(Exception.class, () -> client.getPage(URL_FIRST));
         assertEquals(new String[] {"1"}, collectedAlerts);
         collectedAlerts.clear();
 

@@ -16,7 +16,7 @@ package org.htmlunit.javascript.host.html;
 
 import static java.nio.charset.StandardCharsets.ISO_8859_1;
 import static java.nio.charset.StandardCharsets.UTF_8;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
 import java.net.URL;
 import java.text.ParseException;
@@ -3231,12 +3231,7 @@ public class HTMLDocumentTest extends WebDriverTestCase {
         final WebDriver driver = loadPageWithAlerts2(html);
         final String lastModified = driver.findElement(By.id("i")).getDomProperty("value");
 
-        try {
-            new SimpleDateFormat("MM/dd/yyyy HH:mm:ss", Locale.ROOT).parse(lastModified);
-        }
-        catch (final ParseException e) {
-            fail(e.getMessage());
-        }
+        assertDoesNotThrow(() -> new SimpleDateFormat("MM/dd/yyyy HH:mm:ss", Locale.ROOT).parse(lastModified));
     }
 
     /**

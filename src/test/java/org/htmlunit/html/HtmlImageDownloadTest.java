@@ -14,6 +14,8 @@
  */
 package org.htmlunit.html;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -27,7 +29,6 @@ import org.htmlunit.WebResponse;
 import org.htmlunit.WebServerTestCase;
 import org.htmlunit.platform.image.ImageData;
 import org.htmlunit.platform.image.ImageIOImageData;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -99,12 +100,7 @@ public class HtmlImageDownloadTest extends WebServerTestCase {
         final HtmlImage htmlImage = getHtmlElementToTest("image1");
         final String url = "/HtmlImageDownloadTest.html";
         htmlImage.setAttribute("src", url);
-        try {
-            htmlImage.getImageData();
-            Assertions.fail("it was not an image!");
-        }
-        catch (final IOException expected) {
-        }
+        assertThrows(IOException.class, () -> htmlImage.getImageData(), "it was not an image!");
     }
 
     /**

@@ -18,13 +18,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -41,21 +41,9 @@ public class NamedAttrNodeMapImplTest {
      */
     @Test
     public void construction() throws Exception {
-        try {
-            new NamedAttrNodeMapImpl(null, true);
-            Assertions.fail("IllegalArgumentException expected.");
-        }
-        catch (final IllegalArgumentException e) {
-            // expected
-        }
+        assertThrows(IllegalArgumentException.class, () -> new NamedAttrNodeMapImpl(null, true));
 
-        try {
-            new NamedAttrNodeMapImpl(null, false);
-            Assertions.fail("IllegalArgumentException expected.");
-        }
-        catch (final IllegalArgumentException e) {
-            // expected
-        }
+        assertThrows(IllegalArgumentException.class, () -> new NamedAttrNodeMapImpl(null, false));
 
         final DomElement dom = new HtmlBreak("", null, null);
 

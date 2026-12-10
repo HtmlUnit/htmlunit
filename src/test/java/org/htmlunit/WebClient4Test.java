@@ -14,7 +14,7 @@
  */
 package org.htmlunit;
 
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
 import java.io.Writer;
@@ -91,12 +91,9 @@ public class WebClient4Test extends WebServerTestCase {
 
         final WebClient client = getWebClient();
 
-        try {
-            client.getPage("http://localhost:" + PORT + RedirectServlet307.URL);
-        }
-        catch (final Exception e) {
-            assertTrue(e.getMessage(), e.getMessage().contains("Too many redirects"));
-        }
+        final Exception e = assertThrows(Exception.class,
+                () -> client.getPage("http://localhost:" + PORT + RedirectServlet307.URL));
+        assertTrue(e.getMessage(), e.getMessage().contains("Too many redirects"));
     }
 
     /**
@@ -330,13 +327,7 @@ public class WebClient4Test extends WebServerTestCase {
         final WebClient client = getWebClient();
         client.getOptions().setTimeout(500);
 
-        try {
-            client.getPage(URL_FIRST);
-            fail("timeout expected!");
-        }
-        catch (final SocketTimeoutException e) {
-            // as expected
-        }
+        assertThrows(SocketTimeoutException.class, () -> client.getPage(URL_FIRST));
 
         // now configure higher timeout allowing to get the page
         client.getOptions().setTimeout(5000);
@@ -429,12 +420,8 @@ public class WebClient4Test extends WebServerTestCase {
 
         final WebClient client = getWebClient();
 
-        try {
-            client.getPage(URL_FIRST + "test1");
-        }
-        catch (final Exception e) {
-            assertTrue(e.getMessage(), e.getMessage().contains("Too many redirects"));
-        }
+        final Exception e = assertThrows(Exception.class, () -> client.getPage(URL_FIRST + "test1"));
+        assertTrue(e.getMessage(), e.getMessage().contains("Too many redirects"));
     }
 
     /**

@@ -14,6 +14,8 @@
  */
 package org.htmlunit.html;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -32,7 +34,6 @@ import org.htmlunit.WebWindow;
 import org.htmlunit.junit.annotation.Alerts;
 import org.htmlunit.util.MimeType;
 import org.htmlunit.util.NameValuePair;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -396,13 +397,7 @@ public class HtmlFormTest extends SimpleWebTestCase {
         assertEquals(Collections.EMPTY_LIST, form.getInputsByValue("none-matching"));
 
         assertEquals("Get first", "button", form.getInputByValue("bar").getNameAttribute());
-        try {
-            form.getInputByValue("none-matching");
-            Assertions.fail("Expected ElementNotFoundException");
-        }
-        catch (final ElementNotFoundException e) {
-            // Expected path.
-        }
+        assertThrows(ElementNotFoundException.class, () -> form.getInputByValue("none-matching"));
     }
 
 
@@ -486,13 +481,9 @@ public class HtmlFormTest extends SimpleWebTestCase {
         assertEquals("First textarea with name 'ta2'", page.getElementById("ta2_1"),
                 form.getTextAreaByName("ta2"));
 
-        try {
-            form.getTextAreaByName("ta3");
-            Assertions.fail("Expected ElementNotFoundException as there is no textarea with name 'ta3'");
-        }
-        catch (final ElementNotFoundException e) {
-            // pass: exception is expected
-        }
+        assertThrows(ElementNotFoundException.class,
+                () -> form.getTextAreaByName("ta3"),
+                "Expected ElementNotFoundException as there is no textarea with name 'ta3'");
     }
 
     /**
@@ -519,13 +510,9 @@ public class HtmlFormTest extends SimpleWebTestCase {
         assertEquals("First button with name 'b2'", page.getElementById("b2_1"),
                 form.getButtonByName("b2"));
 
-        try {
-            form.getTextAreaByName("b3");
-            Assertions.fail("Expected ElementNotFoundException as there is no button with name 'b3'");
-        }
-        catch (final ElementNotFoundException e) {
-            // pass: exception is expected
-        }
+        assertThrows(ElementNotFoundException.class,
+                () -> form.getTextAreaByName("b3"),
+                "Expected ElementNotFoundException as there is no button with name 'b3'");
     }
 
     /**

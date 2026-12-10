@@ -14,7 +14,7 @@
  */
 package org.htmlunit.html.xpath;
 
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -183,12 +183,7 @@ public class HtmlUnitXPathTest extends SimpleWebTestCase {
         final HtmlPage page = loadPage(content);
         final String value = page.getFirstByXPath("string(//option)");
         final int[] expectedValues = {102, 111, 111, 160, 97, 110, 100, 160, 102, 111, 111};
-        int index = 0;
-        for (final int v : expectedValues) {
-            if (value.codePointAt(index++) != v) {
-                fail();
-            }
-        }
+        assertArrayEquals(expectedValues, value.codePoints().toArray());
     }
 
     /**

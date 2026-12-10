@@ -15,8 +15,8 @@
 package org.htmlunit.util;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
 
 import java.util.Date;
 
@@ -36,13 +36,8 @@ public class CookieTest {
      */
     @Test
     public void domain() throws Exception {
-        try {
-            new Cookie(null, "a", "one", null, null, false, false, null);
-            fail("IllegalArgumentException expected");
-        }
-        catch (final IllegalArgumentException e) {
-            // expected
-        }
+        assertThrows(IllegalArgumentException.class,
+                () -> new Cookie(null, "a", "one", null, null, false, false, null));
 
         final Cookie cookie1 = new Cookie("localhost", "a", "one", "/", null, false, false, null);
         assertEquals("localhost", cookie1.getDomain());

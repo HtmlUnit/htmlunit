@@ -14,7 +14,8 @@
  */
 package org.htmlunit.html;
 
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.net.URL;
 import java.util.ArrayList;
@@ -62,25 +63,16 @@ public class HtmlScriptTest extends SimpleWebTestCase {
         webConnection.setResponse(URL_FIRST, html);
         client.setWebConnection(webConnection);
 
-        try {
-            client.getPage(URL_FIRST);
-            fail("Should throw.");
-        }
-        catch (final FailingHttpStatusCodeException e) {
-            final String url = URL_FIRST.toExternalForm();
-            assertTrue("exception contains URL of failing script", e.getMessage().contains(url));
-            assertEquals(404, e.getStatusCode());
-            assertEquals("Not Found", e.getStatusMessage());
-        }
+        final FailingHttpStatusCodeException e = assertThrows(FailingHttpStatusCodeException.class,
+                () -> client.getPage(URL_FIRST));
+        final String url = URL_FIRST.toExternalForm();
+        assertTrue("exception contains URL of failing script", e.getMessage().contains(url));
+        assertEquals(404, e.getStatusCode());
+        assertEquals("Not Found", e.getStatusMessage());
 
         client.getOptions().setThrowExceptionOnFailingStatusCode(false);
 
-        try {
-            client.getPage(URL_FIRST);
-        }
-        catch (final FailingHttpStatusCodeException e) {
-            fail("Should not throw.");
-        }
+        assertDoesNotThrow(() -> client.getPage(URL_FIRST));
     }
 
     /**

@@ -14,6 +14,8 @@
  */
 package org.htmlunit.html;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -25,7 +27,6 @@ import org.htmlunit.javascript.HtmlUnitScriptable;
 import org.htmlunit.junit.annotation.Alerts;
 import org.htmlunit.util.MimeType;
 import org.htmlunit.xml.XmlPage;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.xml.sax.helpers.AttributesImpl;
 
@@ -211,24 +212,16 @@ public class DomNodeTest extends SimpleWebTestCase {
         final DomNode newNode = page.getWebClient().getPageCreator().getHtmlParser()
                                     .getFactory(HtmlDivision.TAG_NAME)
                                     .createElement(page, HtmlDivision.TAG_NAME, attributes);
-        try {
-            page.getHtmlElementById("newElt");
-            Assertions.fail("Element should not exist yet");
-        }
-        catch (final ElementNotFoundException e) {
-            // nothing to do, it's ok
-        }
+        assertThrows(ElementNotFoundException.class,
+                () -> page.getHtmlElementById("newElt"),
+                "Element should not exist yet");
 
         node.replace(newNode);
 
         page.getHtmlElementById("newElt");
-        try {
-            page.getHtmlElementById("tag");
-            Assertions.fail("Element should not exist anymore");
-        }
-        catch (final ElementNotFoundException e) {
-            // nothing to do, it's ok
-        }
+        assertThrows(ElementNotFoundException.class,
+                () -> page.getHtmlElementById("tag"),
+                "Element should not exist anymore");
 
         newNode.insertBefore(node);
         page.getHtmlElementById("tag");
