@@ -496,6 +496,42 @@ public class HtmlPage extends SgmlPage {
     /**
      * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
      *
+     * Returns whether this document is allowed to navigate the given window; a sandboxed document
+     * may navigate its own window and the windows of its descendants, the top window only with
+     * 'allow-top-navigation'. A document that is not sandboxed may navigate every window.
+     *
+     * @param targetWindow the window to be navigated
+     * @return true if the navigation is allowed
+     * @see <a href="https://html.spec.whatwg.org/multipage/document-sequences.html#allowed-to-navigate">
+     *     HTML Living Standard - allowed to navigate</a>
+     */
+    public boolean isSandboxedNavigationAllowed(final WebWindow targetWindow) {
+        if (sandboxTokens_ == null) {
+            return true;
+        }
+
+        final WebWindow enclosingWindow = getEnclosingWindow();
+
+        // the window itself or a descendant
+        WebWindow window = targetWindow;
+        while (true) {
+            if (window == enclosingWindow) {
+                return true;
+            }
+            final WebWindow parent = window.getParentWindow();
+            if (parent == null || parent == window) {
+                break;
+            }
+            window = parent;
+        }
+
+        return targetWindow == enclosingWindow.getTopWindow()
+                && isSandboxAllowed("allow-top-navigation");
+    }
+
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
      * Returns whether this document has an opaque origin: a sandboxed document without 'allow-same-origin'.
      * Such a document has no access to the cookies and the storage.
      *
