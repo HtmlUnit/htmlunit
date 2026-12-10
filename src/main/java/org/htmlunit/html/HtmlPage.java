@@ -181,6 +181,7 @@ public class HtmlPage extends SgmlPage {
     private transient ThreadLocal<SnippetParserCount> snippetParserCount_ = new ThreadLocal<>();
     private Collection<HtmlAttributeChangeListener> attributeListeners_;
     private List<PostponedAction> afterLoadActions_ = Collections.synchronizedList(new ArrayList<>());
+    private List<PostponedAction> writtenAsyncScripts_ = Collections.synchronizedList(new ArrayList<>());
     private boolean cleaning_;
     private HtmlBase base_;
     private URL baseUrl_;
@@ -578,6 +579,7 @@ public class HtmlPage extends SgmlPage {
 
         // postponed actions are more or less the async scripts,
         // they are running in real browsers whenever the download is done
+        scheduleAsyncScriptsWrittenByDocumentWrite();
         processPostponedActionsIfNeeded();
 
         loadFrames();
@@ -1958,8 +1960,20 @@ public class HtmlPage extends SgmlPage {
                 }
             }
         }
+        // deferred scripts are not parser-blocking; calls of document.write() are ignored
+        final HTMLDocument jsDoc = getScriptableObject() instanceof HTMLDocument htmlDoc ? htmlDoc : null;
         for (final HtmlScript script : scripts) {
-            ScriptElementSupport.executeScriptIfNeeded(script, true, true);
+            if (jsDoc != null) {
+                jsDoc.setExecutingDynamicExternalPosponed(true);
+            }
+            try {
+                ScriptElementSupport.executeScriptIfNeeded(script, true, true);
+            }
+            finally {
+                if (jsDoc != null) {
+                    jsDoc.setExecutingDynamicExternalPosponed(false);
+                }
+            }
         }
     }
 
@@ -2632,6 +2646,7 @@ public class HtmlPage extends SgmlPage {
             result.selectionRanges_ = new ArrayList<>(3);
             // the original one is synchronized so we should do that here too, shouldn't we?
             result.afterLoadActions_ = Collections.synchronizedList(new ArrayList<>());
+            result.writtenAsyncScripts_ = Collections.synchronizedList(new ArrayList<>());
             result.frameElements_ = new ArrayList<>();
             for (DomNode child = getFirstChild(); child != null; child = child.getNextSibling()) {
                 result.appendChild(child.cloneNode(true));
@@ -2744,6 +2759,48 @@ public class HtmlPage extends SgmlPage {
                 "The Document may not have a child of this type: " + newChild.getNodeType());
         }
         super.checkChildHierarchy(newChild);
+    }
+
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Registers the execution of an async external script written by <code>document.write()</code>.
+     * Real browsers continue parsing the document while the script is downloaded; therefore the
+     * execution has to be scheduled after the script calling <code>document.write()</code> is finished.
+     * The action is handed over to the JavaScript engine by
+     * {@link #scheduleAsyncScriptsWrittenByDocumentWrite()}.
+     *
+     * @param action the action executing the async script
+     */
+    public void addAsyncScriptWrittenByDocumentWrite(final PostponedAction action) {
+        writtenAsyncScripts_.add(action);
+    }
+
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Hands over all async scripts registered by {@link #addAsyncScriptWrittenByDocumentWrite(PostponedAction)}
+     * to the JavaScript engine (as postponed actions). This is called by the parser before the
+     * next script is executed and when the parsing is done.
+     */
+    public void scheduleAsyncScriptsWrittenByDocumentWrite() {
+        if (writtenAsyncScripts_.isEmpty()) {
+            return;
+        }
+
+        final WebClient webClient = getWebClient();
+        if (!webClient.isJavaScriptEnabled()) {
+            writtenAsyncScripts_.clear();
+            return;
+        }
+
+        final AbstractJavaScriptEngine<?> engine = webClient.getJavaScriptEngine();
+        synchronized (writtenAsyncScripts_) {
+            for (final PostponedAction action : writtenAsyncScripts_) {
+                engine.addPostponedAction(action);
+            }
+            writtenAsyncScripts_.clear();
+        }
     }
 
     /**

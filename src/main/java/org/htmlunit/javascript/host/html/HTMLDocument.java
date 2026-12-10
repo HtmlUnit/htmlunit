@@ -95,14 +95,26 @@ public class HTMLDocument extends Document {
 
     private static final Log LOG = LogFactory.getLog(HTMLDocument.class);
 
-    private enum ParsingStatus { OUTSIDE, START, IN_NAME, INSIDE, IN_STRING }
+    private enum ParsingStatus { OUTSIDE, START, IN_NAME, INSIDE, IN_STRING, IN_COMMENT }
 
     /** The buffer that will be used for calls to document.write(). */
     private final StringBuilder writeBuilder_ = new StringBuilder();
     private boolean writeInCurrentDocument_ = true;
 
     private boolean closePostponedAction_;
-    private boolean executionExternalPostponed_;
+
+    /**
+     * Counts the external scripts currently executed that are not parser-blocking
+     * (async, defer, dynamically added); calls of document.write() made by these scripts are ignored.
+     */
+    private int ignoreDestructiveWritesCounter_;
+
+    /**
+     * An external script written by document.write() blocks the parser until it is executed.
+     * Content written and inline scripts written meanwhile have to be processed after this script.
+     */
+    private transient PostponedAction parsingBlockingScript_;
+    private transient List<PostponedAction> blockedByParsingBlockingScript_;
 
     /**
      * JavaScript constructor.
@@ -235,13 +247,123 @@ public class HTMLDocument extends Document {
     }
 
     /**
-     * This a hack!!! A cleaner way is welcome.
-     * Handle a case where document.write() is simply ignored.
-     * See HTMLDocumentWrite2Test.write_fromScriptAddedWithAppendChild_external.
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Has to be called before and after the execution of an external script that is not
+     * parser-blocking (async, defer, dynamically added). Calls of <code>document.write()</code>
+     * made by these scripts are ignored (the 'ignore-destructive-writes counter' of the spec).
+     *
      * @param executing indicates if executing or not
+     * @see <a href="https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#document.write()">
+     *     HTML spec - document.write()</a>
      */
     public void setExecutingDynamicExternalPosponed(final boolean executing) {
-        executionExternalPostponed_ = executing;
+        if (executing) {
+            ignoreDestructiveWritesCounter_++;
+        }
+        else if (ignoreDestructiveWritesCounter_ > 0) {
+            ignoreDestructiveWritesCounter_--;
+        }
+    }
+
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Registers an external script written by <code>document.write()</code>. This script blocks the parser
+     * until it is executed; the content written and the inline scripts written in the meantime are
+     * processed after this script.
+     *
+     * @param scriptAction the action executing the script
+     * @return the action to be used (as postponed action) instead of the given one
+     */
+    public PostponedAction registerParsingBlockingScript(final PostponedAction scriptAction) {
+        final PostponedAction action = new PostponedAction(getPage(), scriptAction.toString()) {
+            private boolean executed_;
+
+            @Override
+            public void execute() throws Exception {
+                if (executed_) {
+                    return;
+                }
+                executed_ = true;
+
+                if (parsingBlockingScript_ == this) {
+                    parsingBlockingScript_ = null;
+                }
+                try {
+                    scriptAction.execute();
+                }
+                finally {
+                    processBlockedByParsingBlockingScript();
+                }
+            }
+
+            @Override
+            public boolean isStillAlive() {
+                return scriptAction.isStillAlive();
+            }
+        };
+
+        if (parsingBlockingScript_ == null) {
+            parsingBlockingScript_ = action;
+        }
+        else {
+            // already blocked by another script; execute this one later
+            addBlockedByParsingBlockingScript(action);
+        }
+        return action;
+    }
+
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Registers the execution of an inline script written by <code>document.write()</code>. If the parser is
+     * blocked by an external script (see {@link #registerParsingBlockingScript(PostponedAction)}) the
+     * execution is postponed until this script was executed.
+     *
+     * @param scriptAction the action executing the script
+     * @return {@code true} if the execution is postponed; {@code false} if the caller has to execute the script
+     */
+    public boolean postponeIfParserBlocked(final PostponedAction scriptAction) {
+        if (parsingBlockingScript_ == null) {
+            return false;
+        }
+        addBlockedByParsingBlockingScript(scriptAction);
+        return true;
+    }
+
+    private void addBlockedByParsingBlockingScript(final PostponedAction action) {
+        if (blockedByParsingBlockingScript_ == null) {
+            blockedByParsingBlockingScript_ = new ArrayList<>();
+        }
+        blockedByParsingBlockingScript_.add(action);
+    }
+
+    private void processBlockedByParsingBlockingScript() throws Exception {
+        if (blockedByParsingBlockingScript_ == null) {
+            if (parsingBlockingScript_ != null) {
+                parsingBlockingScript_.execute();
+            }
+            return;
+        }
+        final List<PostponedAction> actions = blockedByParsingBlockingScript_;
+        blockedByParsingBlockingScript_ = null;
+
+        for (final PostponedAction action : actions) {
+            if (parsingBlockingScript_ != null) {
+                // the processed content contains a new external script;
+                // this one has to be executed first
+                // (this processes the content queued behind this script)
+                parsingBlockingScript_.execute();
+            }
+            if (action.isStillAlive()) {
+                action.execute();
+            }
+        }
+
+        if (parsingBlockingScript_ != null) {
+            parsingBlockingScript_.execute();
+        }
     }
 
     /**
@@ -254,10 +376,11 @@ public class HTMLDocument extends Document {
      * @param content the content to write
      */
     protected void write(final String content) {
-        // really strange: if called from an external script loaded as postponed action, write is ignored!!!
-        if (executionExternalPostponed_) {
+        // calls from external scripts that are not parser-blocking (async, defer, dynamically added)
+        // are ignored
+        if (ignoreDestructiveWritesCounter_ > 0) {
             if (LOG.isDebugEnabled()) {
-                LOG.debug("skipping write for external posponed: " + content);
+                LOG.debug("write: ignored, called from an external script that is not parser-blocking: " + content);
             }
             return;
         }
@@ -269,6 +392,19 @@ public class HTMLDocument extends Document {
         final HtmlPage page = (HtmlPage) getDomNodeOrDie();
         if (!page.isBeingParsed()) {
             writeInCurrentDocument_ = false;
+        }
+
+        if (writeInCurrentDocument_ && parsingBlockingScript_ != null) {
+            // the parser is blocked by an external script, real browsers
+            // insert this content after the script
+            LOG.debug("write: parser blocked by an external script; content postponed");
+            addBlockedByParsingBlockingScript(new PostponedAction(page, "HTMLDocument.write") {
+                @Override
+                public void execute() {
+                    write(content);
+                }
+            });
+            return;
         }
 
         // Add content to the content buffer.
@@ -344,6 +480,11 @@ public class HTMLDocument extends Document {
                     }
                     break;
                 case START:
+                    if (currentChar == '!' && scriptTagCount == 0 && content.startsWith("!--", index)) {
+                        // comments have to be complete
+                        tagState = ParsingStatus.IN_COMMENT;
+                        break;
+                    }
                     if (currentChar == '/') {
                         tagIsOpen = false;
                         tagNameBeginIndex = index + 1;
@@ -387,6 +528,12 @@ public class HTMLDocument extends Document {
                         else if (currentChar == '>' && openingQuote == 0) {
                             tagState = ParsingStatus.OUTSIDE;
                         }
+                    }
+                    break;
+                case IN_COMMENT:
+                    if (currentChar == '>'
+                            && content.charAt(index - 1) == '-' && content.charAt(index - 2) == '-') {
+                        tagState = ParsingStatus.OUTSIDE;
                     }
                     break;
                 case IN_STRING:
@@ -463,7 +610,7 @@ public class HTMLDocument extends Document {
         final HtmlPage page = getPage();
         if (page.isBeingParsed()) {
             LOG.warn("Ignoring call to open() during the parsing stage.");
-            return null;
+            return this;
         }
 
         // We're not in the parsing stage; OK to continue.

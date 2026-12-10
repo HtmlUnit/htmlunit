@@ -9,6 +9,23 @@
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Bugfixes">
             <action type="fix" dev="rbri">
+                document.write(): async scripts written by document.write() are no longer executed before
+                the parser continues with the rest of the page.
+            </action>
+            <action type="fix" dev="rbri">
+                document.write(): an external script written by document.write() blocks the parser; content and
+                inline scripts written afterwards are processed after the external script was executed.
+            </action>
+            <action type="fix" dev="rbri">
+                document.write() calls from async and deferred external scripts are ignored (like the browsers do).
+            </action>
+            <action type="fix" dev="rbri">
+                document.write(): comments split over many write calls are handled correctly.
+            </action>
+            <action type="fix" dev="rbri">
+                document.open() returns the document also if called while the page is parsed.
+            </action>
+            <action type="fix" dev="rbri">
                 Content that can't be decoded (content-encoding gzip, deflate or br) is replaced by the
                 'Content Encoding Error' page in all cases; before this was only done for a broken gzip header,
                 broken compressed data, broken deflate or brotli content resulted in exceptions while reading

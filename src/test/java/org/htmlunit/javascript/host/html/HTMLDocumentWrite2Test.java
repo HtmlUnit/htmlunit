@@ -947,10 +947,6 @@ public class HTMLDocumentWrite2Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"0", "foo1", "1", "2", "3", "4", "5", "A", "B", "foo3"})
-    @HtmlUnitNYI(CHROME = {"0", "foo1", "1", "2", "3", "4", "foo3", "A", "B", "5"},
-            EDGE = {"0", "foo1", "1", "2", "3", "4", "foo3", "A", "B", "5"},
-            FF = {"0", "foo1", "1", "2", "3", "4", "foo3", "A", "B", "5"},
-            FF_ESR = {"0", "foo1", "1", "2", "3", "4", "foo3", "A", "B", "5"})
     public void writeScriptInManyTimes() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html>\n"
@@ -990,10 +986,6 @@ public class HTMLDocumentWrite2Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"0", "foo1", "1", "foo2", "2", "3", "4", "A", "foo3"})
-    @HtmlUnitNYI(CHROME = {"0", "foo1", "1", "foo2", "2", "3", "foo3", "A", "4"},
-            EDGE = {"0", "foo1", "1", "foo2", "2", "3", "foo3", "A", "4"},
-            FF = {"0", "foo1", "1", "foo2", "2", "3", "foo3", "A", "4"},
-            FF_ESR = {"0", "foo1", "1", "foo2", "2", "3", "foo3", "A", "4"})
     public void writeScriptPostponed() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html>\n"
@@ -1032,10 +1024,6 @@ public class HTMLDocumentWrite2Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"0", "A", "1", "foo2", "2", "3", "4", "B", "foo3"})
-    @HtmlUnitNYI(CHROME = {"0", "A", "1", "foo2", "2", "3", "foo3", "B", "4"},
-            EDGE = {"0", "A", "1", "foo2", "2", "3", "foo3", "B", "4"},
-            FF = {"0", "A", "1", "foo2", "2", "3", "foo3", "B", "4"},
-            FF_ESR = {"0", "A", "1", "foo2", "2", "3", "foo3", "B", "4"})
     public void writeScriptPostponedBeforeWrite() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html>\n"
@@ -1275,5 +1263,517 @@ public class HTMLDocumentWrite2Test extends WebDriverTestCase {
             + "</body></html>";
 
         loadPageWithAlerts2(html);
+    }
+
+    /**
+     * An async script written by document.write() does not block the parser.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"after-write", "s1 undefined", "s2 undefined", "js"})
+    @HtmlUnitNYI(CHROME = {"after-write", "s1 undefined", "js", "s2 Hello"},
+            EDGE = {"after-write", "s1 undefined", "js", "s2 Hello"},
+            FF = {"after-write", "s1 undefined", "js", "s2 Hello"},
+            FF_ESR = {"after-write", "s1 undefined", "js", "s2 Hello"})
+    public void writeExternalAsyncScriptFollowedByTwoScripts() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_WINDOW_NAME_FUNCTION
+            + "  document.write('<scr' + 'ipt async src=\"script.js\"></scr' + 'ipt>');\n"
+            + "  log('after-write');\n"
+            + "</script>\n"
+            + "<script>log('s1 ' + window.foo);</script>\n"
+            + "<script>log('s2 ' + window.foo);</script>\n"
+            + "</head>\n"
+            + "<body></body></html>";
+
+        getMockWebConnection().setDefaultResponse("log('js'); window.foo = 'Hello'", MimeType.TEXT_JAVASCRIPT);
+        final WebDriver driver = loadPage2(html);
+        verifyWindowName2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+    }
+
+    /**
+     * The parser stops after an external script written by document.write(); an inline
+     * script written by the same call is executed after the external one.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"after-write", "js", "inline Hello"})
+    public void writeExternalAndInlineScriptInOneCall() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_WINDOW_NAME_FUNCTION
+            + "  document.write('<scr' + 'ipt src=\"script.js\"></scr' + 'ipt>'\n"
+            + "      + '<scr' + 'ipt>log(\"inline \" + window.foo);</scr' + 'ipt>');\n"
+            + "  log('after-write');\n"
+            + "</script>\n"
+            + "</head>\n"
+            + "<body></body></html>";
+
+        getMockWebConnection().setDefaultResponse("log('js'); window.foo = 'Hello'", MimeType.TEXT_JAVASCRIPT);
+        final WebDriver driver = loadPage2(html);
+        verifyWindowName2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+    }
+
+    /**
+     * Content written by an external script (written by document.write()) is inserted
+     * before the content written by the script that wrote the external script.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("SCRIPT SCRIPT B I")
+    public void writeFromWrittenExternalScriptOrder() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_WINDOW_NAME_FUNCTION
+            + "</script>\n"
+            + "</head>\n"
+            + "<body>\n"
+            + "<div id='d'><script>\n"
+            + "  document.write('<scr' + 'ipt src=\"script.js\"></scr' + 'ipt>');\n"
+            + "  document.write('<i>i</i>');\n"
+            + "</script></div>\n"
+            + "<script>\n"
+            + "  var tags = [];\n"
+            + "  var children = document.getElementById('d').children;\n"
+            + "  for (var i = 0; i < children.length; i++) {\n"
+            + "    tags.push(children[i].tagName);\n"
+            + "  }\n"
+            + "  log(tags.join(' '));\n"
+            + "</script>\n"
+            + "</body></html>";
+
+        getMockWebConnection().setDefaultResponse("document.write('<b>b</b>');", MimeType.TEXT_JAVASCRIPT);
+        final WebDriver driver = loadPage2(html);
+        verifyWindowName2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+    }
+
+    /**
+     * Calls of document.write() from async external scripts are ignored.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"null", "onload null"})
+    public void writeFromAsyncScriptIgnored() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_WINDOW_NAME_FUNCTION
+            + "</script>\n"
+            + "<script async src='script.js'></script>\n"
+            + "</head>\n"
+            + "<body onload='log(\"onload \" + document.getElementById(\"w\"))'>\n"
+            + "</body></html>";
+
+        getMockWebConnection().setDefaultResponse(
+                "document.write('<p id=\"w\">written</p>'); log(document.getElementById('w'));",
+                MimeType.TEXT_JAVASCRIPT);
+        final WebDriver driver = loadPage2(html);
+        verifyWindowName2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+    }
+
+    /**
+     * Calls of document.write() from deferred external scripts are ignored.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"null", "onload null"})
+    public void writeFromDeferScriptIgnored() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_WINDOW_NAME_FUNCTION
+            + "</script>\n"
+            + "<script defer src='script.js'></script>\n"
+            + "</head>\n"
+            + "<body onload='log(\"onload \" + document.getElementById(\"w\"))'>\n"
+            + "</body></html>";
+
+        getMockWebConnection().setDefaultResponse(
+                "document.write('<p id=\"w\">written</p>'); log(document.getElementById('w'));",
+                MimeType.TEXT_JAVASCRIPT);
+        final WebDriver driver = loadPage2(html);
+        verifyWindowName2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+    }
+
+    /**
+     * After the page is loaded, document.write() opens a new document; the written
+     * content is parsed directly (not only when calling close()).
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"[object HTMLParagraphElement]", "null", "[object HTMLParagraphElement]"})
+    public void writeAfterLoadElementsAvailableBeforeClose() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_WINDOW_NAME_FUNCTION
+            + "  function test() {\n"
+            + "    document.write('<p id=\"w\">written</p>');\n"
+            + "    log(document.getElementById('w'));\n"
+            + "    log(document.getElementById('old'));\n"
+            + "    document.close();\n"
+            + "    log(document.getElementById('w'));\n"
+            + "  }\n"
+            + "</script>\n"
+            + "</head>\n"
+            + "<body onload='setTimeout(test, 4);'>\n"
+            + "<p id='old'>old</p>\n"
+            + "</body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyWindowName2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"[object HTMLBodyElement]", "0"})
+    public void openCloseWithoutWrite() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_WINDOW_NAME_FUNCTION
+            + "  function test() {\n"
+            + "    document.open();\n"
+            + "    document.close();\n"
+            + "    log(document.body);\n"
+            + "    log(document.body.childNodes.length);\n"
+            + "  }\n"
+            + "</script>\n"
+            + "</head>\n"
+            + "<body onload='setTimeout(test, 4);'>\n"
+            + "<p id='old'>old</p>\n"
+            + "</body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyWindowName2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"[object HTMLParagraphElement]", "<p id=\"p\">x</p>"})
+    public void writeIntoIframeElementsAvailableBeforeClose() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_WINDOW_NAME_FUNCTION
+            + "  function test() {\n"
+            + "    var frame = document.createElement('iframe');\n"
+            + "    document.body.appendChild(frame);\n"
+            + "    var doc = frame.contentDocument;\n"
+            + "    doc.open();\n"
+            + "    doc.write('<p id=\"p\">x</p>');\n"
+            + "    log(doc.getElementById('p'));\n"
+            + "    doc.close();\n"
+            + "    log(doc.body.innerHTML);\n"
+            + "  }\n"
+            + "</script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>\n"
+            + "</body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyWindowName2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+    }
+
+    /**
+     * Document.close() is ignored while the page is parsed.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"[object HTMLElement]", "[object HTMLParagraphElement]"})
+    public void closeIgnoredDuringParsing() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_WINDOW_NAME_FUNCTION
+            + "</script>\n"
+            + "</head>\n"
+            + "<body>\n"
+            + "<script>\n"
+            + "  document.write('<b id=\"b\">b</b>');\n"
+            + "  document.close();\n"
+            + "  log(document.getElementById('b'));\n"
+            + "</script>\n"
+            + "<p id='p'>p</p>\n"
+            + "<script>log(document.getElementById('p'));</script>\n"
+            + "</body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyWindowName2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"ab1nullundefinedtrue", "2"})
+    public void writeManyArguments() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_WINDOW_NAME_FUNCTION
+            + "</script>\n"
+            + "</head>\n"
+            + "<body>\n"
+            + "<span id='s'><script>document.write('a', 'b', 1, null, undefined, true);</script></span>\n"
+            + "<script>\n"
+            + "  var s = document.getElementById('s');\n"
+            + "  log(s.lastChild.data);\n"
+            + "  log(s.childNodes.length);\n"
+            + "</script>\n"
+            + "</body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyWindowName2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"SCRIPT", "1"})
+    public void writeNoArguments() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_WINDOW_NAME_FUNCTION
+            + "</script>\n"
+            + "</head>\n"
+            + "<body>\n"
+            + "<span id='s'><script>document.write(); document.writeln;</script></span>\n"
+            + "<script>\n"
+            + "  var s = document.getElementById('s');\n"
+            + "  log(s.lastChild.nodeName);\n"
+            + "  log(s.childNodes.length);\n"
+            + "</script>\n"
+            + "</body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyWindowName2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"\"ab\\n\"", "2"})
+    public void writelnManyArguments() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_WINDOW_NAME_FUNCTION
+            + "</script>\n"
+            + "</head>\n"
+            + "<body>\n"
+            + "<span id='s'><script>document.writeln('a', 'b');</script></span>\n"
+            + "<script>\n"
+            + "  var s = document.getElementById('s');\n"
+            + "  log(JSON.stringify(s.lastChild.data));\n"
+            + "  log(s.childNodes.length);\n"
+            + "</script>\n"
+            + "</body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyWindowName2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("[object HTMLElement]")
+    public void writeObjectWithToString() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_WINDOW_NAME_FUNCTION
+            + "</script>\n"
+            + "</head>\n"
+            + "<body>\n"
+            + "<script>\n"
+            + "  document.write({ toString: function() { return '<b id=\"b\">b</b>'; } });\n"
+            + "</script>\n"
+            + "<script>log(document.getElementById('b'));</script>\n"
+            + "</body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyWindowName2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"function", "InvalidStateError"})
+    @HtmlUnitNYI(CHROME = {"undefined", "TypeError"},
+            EDGE = {"undefined", "TypeError"},
+            FF = {"undefined", "TypeError"},
+            FF_ESR = {"undefined", "TypeError"})
+    public void writeXmlDocument() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_WINDOW_NAME_FUNCTION
+            + "  var doc = document.implementation.createDocument(null, 'root', null);\n"
+            + "  log(typeof doc.write);\n"
+            + "  try {\n"
+            + "    doc.write('<b>b</b>');\n"
+            + "  } catch(e) { log(e.name); }\n"
+            + "</script>\n"
+            + "</head>\n"
+            + "<body></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyWindowName2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"[object HTMLParagraphElement]", "3", "#comment"})
+    public void writeCommentInManyCalls() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_WINDOW_NAME_FUNCTION
+            + "</script>\n"
+            + "</head>\n"
+            + "<body>\n"
+            + "<div id='d'><script>\n"
+            + "  document.write('<!-- ');\n"
+            + "  document.write('x -->');\n"
+            + "  document.write('<p id=\"p\">t</p>');\n"
+            + "</script></div>\n"
+            + "<script>\n"
+            + "  var d = document.getElementById('d');\n"
+            + "  log(document.getElementById('p'));\n"
+            + "  log(d.childNodes.length);\n"
+            + "  log(d.childNodes[1].nodeName);\n"
+            + "</script>\n"
+            + "</body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyWindowName2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1 < 2 and 3 > 2", "2"})
+    public void writeLessThanInText() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_WINDOW_NAME_FUNCTION
+            + "</script>\n"
+            + "</head>\n"
+            + "<body>\n"
+            + "<span id='s'><script>\n"
+            + "  document.write('1 < 2');\n"
+            + "  document.write(' and 3 > 2');\n"
+            + "</script></span>\n"
+            + "<script>\n"
+            + "  var s = document.getElementById('s');\n"
+            + "  log(s.lastChild.data);\n"
+            + "  log(s.childNodes.length);\n"
+            + "</script>\n"
+            + "</body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyWindowName2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"inner", "after", "[object HTMLElement]"})
+    public void writeFromWrittenInlineScript() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_WINDOW_NAME_FUNCTION
+            + "</script>\n"
+            + "</head>\n"
+            + "<body>\n"
+            + "<script>\n"
+            + "  document.write('<scr' + 'ipt>document.write(\"<b id=n>n</b>\"); log(\"inner\");</scr' + 'ipt>');\n"
+            + "  log('after');\n"
+            + "</script>\n"
+            + "<script>log(document.getElementById('n'));</script>\n"
+            + "</body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyWindowName2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * Document.open() is ignored while the page is parsed but returns the document.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true", "1", "[object HTMLParagraphElement]"})
+    public void openDuringParsingReturnsDocument() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_WINDOW_NAME_FUNCTION
+            + "</script>\n"
+            + "</head>\n"
+            + "<body>\n"
+            + "<p id='p1'>1</p>\n"
+            + "<script>\n"
+            + "  log(document.open() === document);\n"
+            + "  log(document.getElementById('p1').textContent);\n"
+            + "</script>\n"
+            + "<p id='p2'>2</p>\n"
+            + "<script>log(document.getElementById('p2'));</script>\n"
+            + "</body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyWindowName2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * After the page is loaded, all the content written before document.close() ends up
+     * in the new document - also if the document is accessed in between.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"[object HTMLParagraphElement]", "ab"})
+    @HtmlUnitNYI(CHROME = {"[object HTMLParagraphElement]", "b"},
+            EDGE = {"[object HTMLParagraphElement]", "b"},
+            FF = {"[object HTMLParagraphElement]", "b"},
+            FF_ESR = {"[object HTMLParagraphElement]", "b"})
+    public void writeAfterLoadInterleavedWithDomAccess() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_WINDOW_NAME_FUNCTION
+            + "  function test() {\n"
+            + "    document.write('<p id=\"a\">a</p>');\n"
+            + "    log(document.getElementById('a'));\n"
+            + "    document.write('<p id=\"b\">b</p>');\n"
+            + "    document.close();\n"
+            + "    log(document.body.textContent);\n"
+            + "  }\n"
+            + "</script>\n"
+            + "</head>\n"
+            + "<body onload='setTimeout(test, 4);'>\n"
+            + "<p id='old'>old</p>\n"
+            + "</body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyWindowName2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
     }
 }

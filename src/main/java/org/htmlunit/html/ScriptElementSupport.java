@@ -107,13 +107,15 @@ public final class ScriptElementSupport {
             final PostponedAction action = new PostponedAction(page, description.toString()) {
                 @Override
                 public void execute() {
+                    // external scripts that are not parser-blocking (async, dynamically added)
+                    // are not allowed to call document.write()
                     // see HTMLDocument.setExecutingDynamicExternalPosponed(boolean)
                     HTMLDocument jsDoc = null;
                     final Window window = webWindow.getScriptableObject();
-                    if (window != null) {
+                    if (window != null && !hasNoSrcAttrib
+                            && (element.getStartLineNumber() == -1 || element.hasAttribute("async"))) {
                         jsDoc = (HTMLDocument) window.getDocument();
-                        jsDoc.setExecutingDynamicExternalPosponed(element.getStartLineNumber() == -1
-                                && !hasNoSrcAttrib);
+                        jsDoc.setExecutingDynamicExternalPosponed(true);
                     }
                     try {
                         executeScriptIfNeeded(script, false, false);
@@ -127,11 +129,38 @@ public final class ScriptElementSupport {
             };
 
             final AbstractJavaScriptEngine<?> engine = webClient.getJavaScriptEngine();
+            final boolean scriptRunning = engine != null && engine.isScriptRunning();
+            final HtmlPage htmlPage = page instanceof HtmlPage hp ? hp : null;
+            if (htmlPage != null && !scriptRunning && script.wasParserInserted()) {
+                // the parser has continued after the script calling document.write()
+                htmlPage.scheduleAsyncScriptsWrittenByDocumentWrite();
+            }
+
             if (element.hasAttribute("async") && !hasNoSrcAttrib) {
-                engine.addPostponedAction(action);
+                if (htmlPage != null && scriptRunning && script.wasParserInserted() && htmlPage.isBeingParsed()) {
+                    // written by document.write(); the postponed actions are processed at the
+                    // end of the current script but real browsers continue parsing
+                    // while the async script is downloaded
+                    htmlPage.addAsyncScriptWrittenByDocumentWrite(action);
+                }
+                else {
+                    engine.addPostponedAction(action);
+                }
             }
             else if (postponed && !hasNoSrcAttrib) {
-                engine.addPostponedAction(action);
+                // external script written by document.write(); blocks the parser until executed
+                if (htmlPage != null && htmlPage.getScriptableObject() instanceof HTMLDocument doc) {
+                    engine.addPostponedAction(doc.registerParsingBlockingScript(action));
+                }
+                else {
+                    engine.addPostponedAction(action);
+                }
+            }
+            else if (postponed && htmlPage != null && htmlPage.getScriptableObject() instanceof HTMLDocument doc
+                        && doc.postponeIfParserBlocked(action)) {
+                // inline script written by document.write() while the parser
+                // is blocked by an external script
+                LOG.debug("Execution of written inline script postponed; parser is blocked by an external script");
             }
             else {
                 try {

@@ -49,5 +49,16 @@ public class HTMLDocument3Test {
 
         // check quoting only inside script tags
         assertTrue(HTMLDocument.canAlreadyBeParsed("<script>var test ='abc';</script><p>it's fun</p>"));
+
+        // comments have to be complete
+        assertTrue(HTMLDocument.canAlreadyBeParsed("<!-- x -->"));
+        assertTrue(HTMLDocument.canAlreadyBeParsed("<!---->"));
+        assertTrue(HTMLDocument.canAlreadyBeParsed("<!-->"));
+        assertTrue(HTMLDocument.canAlreadyBeParsed("<!-- <p> -->"));
+        assertTrue(HTMLDocument.canAlreadyBeParsed("<!-- x --><p>it's fun</p>"));
+        assertFalse(HTMLDocument.canAlreadyBeParsed("<!-- "));
+        assertFalse(HTMLDocument.canAlreadyBeParsed("<!-- x --"));
+        assertFalse(HTMLDocument.canAlreadyBeParsed("<!-- x -> <p>"));
+        assertFalse(HTMLDocument.canAlreadyBeParsed("<p>text</p><!-- x"));
     }
 }
