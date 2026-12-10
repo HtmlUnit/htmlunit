@@ -1613,10 +1613,6 @@ public class HTMLDocumentWrite2Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"function", "InvalidStateError"})
-    @HtmlUnitNYI(CHROME = {"undefined", "TypeError"},
-            EDGE = {"undefined", "TypeError"},
-            FF = {"undefined", "TypeError"},
-            FF_ESR = {"undefined", "TypeError"})
     public void writeXmlDocument() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head>\n"
@@ -1774,6 +1770,125 @@ public class HTMLDocumentWrite2Test extends WebDriverTestCase {
             + "</body></html>";
 
         final WebDriver driver = loadPage2(html);
+        verifyWindowName2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("InvalidStateError")
+    public void writelnXmlDocument() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_WINDOW_NAME_FUNCTION
+            + "  var doc = document.implementation.createDocument(null, 'root', null);\n"
+            + "  try {\n"
+            + "    doc.writeln('<b>b</b>');\n"
+            + "    log('done');\n"
+            + "  } catch(e) { log(e.name); }\n"
+            + "</script>\n"
+            + "</head>\n"
+            + "<body></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyWindowName2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("InvalidStateError")
+    public void openXmlDocument() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_WINDOW_NAME_FUNCTION
+            + "  var doc = document.implementation.createDocument(null, 'root', null);\n"
+            + "  try {\n"
+            + "    doc.open();\n"
+            + "    log('done');\n"
+            + "  } catch(e) { log(e.name); }\n"
+            + "</script>\n"
+            + "</head>\n"
+            + "<body></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyWindowName2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("InvalidStateError")
+    public void closeXmlDocument() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_WINDOW_NAME_FUNCTION
+            + "  var doc = document.implementation.createDocument(null, 'root', null);\n"
+            + "  try {\n"
+            + "    doc.close();\n"
+            + "    log('done');\n"
+            + "  } catch(e) { log(e.name); }\n"
+            + "</script>\n"
+            + "</head>\n"
+            + "<body></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyWindowName2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true", "true", "false", "false"})
+    public void dynamicMarkupInsertionFunctionsDefinedAtDocument() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_WINDOW_NAME_FUNCTION
+            + "  log(Document.prototype.hasOwnProperty('write'));\n"
+            + "  log(Document.prototype.hasOwnProperty('close'));\n"
+            + "  log(HTMLDocument.prototype.hasOwnProperty('open'));\n"
+            + "  log(HTMLDocument.prototype.hasOwnProperty('writeln'));\n"
+            + "</script>\n"
+            + "</head>\n"
+            + "<body></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyWindowName2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * Document.open() called with three arguments works like window.open().
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"false", "myWin"})
+    public void openWithThreeArgumentsOpensWindow() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_WINDOW_NAME_FUNCTION
+            + "  function test() {\n"
+            + "    var w = document.open('', 'myWin', '');\n"
+            + "    log(w === document);\n"
+            + "    log(w.name);\n"
+            + "    w.close();\n"
+            + "  }\n"
+            + "</script>\n"
+            + "</head>\n"
+            + "<body>\n"
+            + "<button id='b' onclick='test()'>open</button>\n"
+            + "</body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("b")).click();
         verifyWindowName2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
     }
 }

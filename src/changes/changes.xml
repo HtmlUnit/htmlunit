@@ -9,6 +9,13 @@
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Bugfixes">
             <action type="fix" dev="rbri">
+                open(), close(), write() and writeln() are defined at Document (instead of HTMLDocument) like in
+                all browsers; calling them for an XML document throws an InvalidStateError.
+            </action>
+            <action type="fix" dev="rbri">
+                document.open() called with three arguments works like window.open().
+            </action>
+            <action type="fix" dev="rbri">
                 document.write(): async scripts written by document.write() are no longer executed before
                 the parser continues with the rest of the page.
             </action>

@@ -15,8 +15,6 @@
 package org.htmlunit.javascript.host.html;
 
 import static org.htmlunit.BrowserVersionFeatures.HTMLDOCUMENT_ELEMENTS_BY_NAME_EMPTY;
-import static org.htmlunit.javascript.configuration.SupportedBrowser.FF;
-import static org.htmlunit.javascript.configuration.SupportedBrowser.FF_ESR;
 
 import java.io.IOException;
 import java.io.Serializable;
@@ -167,35 +165,6 @@ public class HTMLDocument extends Document {
     }
 
     /**
-     * JavaScript function "write" may accept a variable number of arguments.
-     * @param context the JavaScript context
-     * @param scope the scope
-     * @param thisObj the scriptable
-     * @param args the arguments passed into the method
-     * @param function the function
-     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Document/write">MDN Documentation</a>
-     */
-    @JsxFunction
-    public static void write(final Context context, final VarScope scope,
-            final Scriptable thisObj, final Object[] args, final Function function) {
-        final HTMLDocument thisAsDocument = getDocument(thisObj);
-        thisAsDocument.write(concatArgsAsString(args));
-    }
-
-    /**
-     * Converts the arguments to strings and concatenate them.
-     * @param args the JavaScript arguments
-     * @return the string concatenation
-     */
-    private static String concatArgsAsString(final Object[] args) {
-        final StringBuilder builder = new StringBuilder();
-        for (final Object arg : args) {
-            builder.append(JavaScriptEngine.toString(arg));
-        }
-        return builder.toString();
-    }
-
-    /**
      * Moves a given Node inside the invoking node as a direct child, before a given reference node.
      *
      * @param context the JavaScript context
@@ -208,42 +177,6 @@ public class HTMLDocument extends Document {
     public static void moveBefore(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
         moveBeforeImpl(thisObj, args, "Document");
-    }
-
-    /**
-     * JavaScript function "writeln" may accept a variable number of arguments.
-     * @param context the JavaScript context
-     * @param scope the scope
-     * @param thisObj the scriptable
-     * @param args the arguments passed into the method
-     * @param function the function
-     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Document/writeln">MDN Documentation</a>
-     */
-    @JsxFunction
-    public static void writeln(final Context context, final VarScope scope,
-            final Scriptable thisObj, final Object[] args, final Function function) {
-        final HTMLDocument thisAsDocument = getDocument(thisObj);
-        thisAsDocument.write(concatArgsAsString(args) + "\n");
-    }
-
-    /**
-     * Returns the current document instance, using <code>thisObj</code> as a hint.
-     * @param thisObj a hint as to the current document (maybe the prototype when function is used without "this")
-     * @return the current document instance
-     */
-    private static HTMLDocument getDocument(final Scriptable thisObj) {
-        // if function is used "detached", then thisObj is the top scope (ie Window), not the real object
-        // cf unit test DocumentTest#testDocumentWrite_AssignedToVar
-        // may be the prototype too
-        // cf DocumentTest#testDocumentWrite_AssignedToVar2
-        if (thisObj instanceof HTMLDocument document && thisObj.getPrototype() instanceof HTMLDocument) {
-            return document;
-        }
-        if (thisObj instanceof DocumentProxy proxy && thisObj.getPrototype() instanceof HTMLDocument) {
-            return (HTMLDocument) proxy.getDelegee();
-        }
-
-        throw JavaScriptEngine.reportRuntimeError("Function can't be used detached from document");
     }
 
     /**
@@ -588,23 +521,10 @@ public class HTMLDocument extends Document {
     }
 
     /**
-     * JavaScript function "open".
-     * <p>
-     * See http://www.whatwg.org/specs/web-apps/current-work/multipage/section-dynamic.html for
-     * a good description of the semantics of open(), write(), writeln() and close().
-     * </p>
-     *
-     * @param url when a new document is opened, <i>url</i> is a String that specifies a MIME type for the document.
-     *        When a new window is opened, <i>url</i> is a String that specifies the URL to render in the new window
-     * @param name the name
-     * @param features the features
-     * @param replace whether to replace in the history list or not
-     * @return a reference to the new document object
-     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Document/open">MDN Documentation</a>
+     * {@inheritDoc}
      */
-    @JsxFunction
-    public HTMLDocument open(final Object url, final Object name, final Object features,
-            final Object replace) {
+    @Override
+    protected HTMLDocument open() {
         // Any open() invocations are ignored during the parsing stage, because write() and
         // writeln() invocations will directly append content to the current insertion point.
         final HtmlPage page = getPage();
@@ -642,7 +562,6 @@ public class HTMLDocument extends Document {
      * {@inheritDoc}
      */
     @Override
-    @JsxFunction({FF, FF_ESR})
     public void close() throws IOException {
         if (writeInCurrentDocument_) {
             LOG.warn("close() called when document is not open.");

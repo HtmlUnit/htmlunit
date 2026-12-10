@@ -117,6 +117,7 @@ import org.htmlunit.javascript.host.event.ProgressEvent;
 import org.htmlunit.javascript.host.event.TextEvent;
 import org.htmlunit.javascript.host.event.UIEvent;
 import org.htmlunit.javascript.host.event.WheelEvent;
+import org.htmlunit.javascript.host.html.DocumentProxy;
 import org.htmlunit.javascript.host.html.HTMLAllCollection;
 import org.htmlunit.javascript.host.html.HTMLBodyElement;
 import org.htmlunit.javascript.host.html.HTMLCollection;
@@ -924,16 +925,130 @@ public class Document extends Node {
     }
 
     /**
+     * JavaScript function {@code write}; accepts a variable number of arguments.
+     * @param context the JavaScript context
+     * @param scope the scope
+     * @param thisObj the scriptable
+     * @param args the arguments passed into the method
+     * @param function the function
+     * @see <a href="https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-document-write">
+     *     HTML spec - document.write()</a>
+     */
+    @JsxFunction
+    public static void write(final Context context, final VarScope scope,
+            final Scriptable thisObj, final Object[] args, final Function function) {
+        getDocumentForDynamicMarkupInsertion(thisObj).write(concatArgsAsString(args));
+    }
+
+    /**
+     * JavaScript function {@code writeln}; accepts a variable number of arguments.
+     * @param context the JavaScript context
+     * @param scope the scope
+     * @param thisObj the scriptable
+     * @param args the arguments passed into the method
+     * @param function the function
+     * @see <a href="https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-document-writeln">
+     *     HTML spec - document.writeln()</a>
+     */
+    @JsxFunction
+    public static void writeln(final Context context, final VarScope scope,
+            final Scriptable thisObj, final Object[] args, final Function function) {
+        getDocumentForDynamicMarkupInsertion(thisObj).write(concatArgsAsString(args) + "\n");
+    }
+
+    /**
+     * JavaScript function {@code open}.
+     * Called with three arguments (url, name, features) this works like {@code window.open()}.
+     * @param context the JavaScript context
+     * @param scope the scope
+     * @param thisObj the scriptable
+     * @param args the arguments passed into the method
+     * @param function the function
+     * @return the document or the opened window
+     * @see <a href="https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-document-open">
+     *     HTML spec - document.open()</a>
+     */
+    @JsxFunction
+    @JsxAnyReturnType
+    public static Object open(final Context context, final VarScope scope,
+            final Scriptable thisObj, final Object[] args, final Function function) {
+        final Document document = getDocumentForDynamicMarkupInsertion(thisObj);
+        if (args.length > 2) {
+            return document.getWindow().open(args[0], args[1], args[2], JavaScriptEngine.UNDEFINED);
+        }
+        return document.open();
+    }
+
+    /**
      * JavaScript function {@code close}.
-     * <p>See <a href="http://www.whatwg.org/specs/web-apps/current-work/multipage/section-dynamic.html">
-     * http://www.whatwg.org/specs/web-apps/current-work/multipage/section-dynamic.html</a> for
+     * <p>See <a href="https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html">
+     * HTML spec - dynamic markup insertion</a> for
      * a good description of the semantics of open(), write(), writeln() and close().</p>
      *
      * @throws IOException if an IO problem occurs
      */
-    @JsxFunction({CHROME, EDGE})
+    @JsxFunction
     public void close() throws IOException {
-        // nothing to do
+        throw invalidStateErrorForDynamicMarkupInsertion("close");
+    }
+
+    /**
+     * Opens the document for writing.
+     * XML documents are not supported; this implementation throws an InvalidStateError.
+     * @return the document
+     */
+    protected Document open() {
+        throw invalidStateErrorForDynamicMarkupInsertion("open");
+    }
+
+    /**
+     * Writes the given content into the document.
+     * XML documents are not supported; this implementation throws an InvalidStateError.
+     * @param content the content to write
+     */
+    protected void write(final String content) {
+        throw invalidStateErrorForDynamicMarkupInsertion("write");
+    }
+
+    private RuntimeException invalidStateErrorForDynamicMarkupInsertion(final String functionName) {
+        return JavaScriptEngine.asJavaScriptException(
+                getWindow(),
+                "Failed to execute '" + functionName + "' on 'Document': "
+                        + "Only HTML documents support " + functionName + "().",
+                org.htmlunit.javascript.host.dom.DOMException.INVALID_STATE_ERR);
+    }
+
+    /**
+     * Converts the arguments to strings and concatenate them.
+     * @param args the JavaScript arguments
+     * @return the string concatenation
+     */
+    private static String concatArgsAsString(final Object[] args) {
+        final StringBuilder builder = new StringBuilder();
+        for (final Object arg : args) {
+            builder.append(JavaScriptEngine.toString(arg));
+        }
+        return builder.toString();
+    }
+
+    /**
+     * Returns the current document instance, using <code>thisObj</code> as a hint.
+     * @param thisObj a hint as to the current document (maybe the prototype when function is used without "this")
+     * @return the current document instance
+     */
+    private static Document getDocumentForDynamicMarkupInsertion(final Scriptable thisObj) {
+        // if function is used "detached", then thisObj is the top scope (ie Window), not the real object
+        // cf unit test HTMLDocumentWrite2Test#write_AssignedToVar
+        // may be the prototype too
+        // cf HTMLDocumentWrite2Test#write_AssignedToVar2
+        if (thisObj instanceof Document document && thisObj.getPrototype() instanceof Document) {
+            return document;
+        }
+        if (thisObj instanceof DocumentProxy proxy && thisObj.getPrototype() instanceof Document) {
+            return proxy.getDelegee();
+        }
+
+        throw JavaScriptEngine.reportRuntimeError("Function can't be used detached from document");
     }
 
     /**

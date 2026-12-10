@@ -6724,11 +6724,12 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "onpointerlockerror,onpointermove,onpointerout,onpointerover,onpointerup,onprogress,onratechange,"
                 + "onreadystatechange,onreset,onresize,onscroll,onsearch,onseeked,onseeking,onselect,onselectionchange,"
                 + "onselectstart,onstalled,onsubmit,onsuspend,ontimeupdate,ontoggle,onvolumechange,onwaiting,"
-                + "onwebkitfullscreenchange,onwebkitfullscreenerror,onwheel,ownerDocument,parentElement,parentNode,"
+                + "onwebkitfullscreenchange,onwebkitfullscreenerror,onwheel,open(),ownerDocument,parentElement,"
+                + "parentNode,"
                 + "plugins,previousSibling,PROCESSING_INSTRUCTION_NODE,queryCommandEnabled(),queryCommandSupported(),"
                 + "querySelector(),querySelectorAll(),readyState,referrer,releaseEvents(),removeChild(),"
                 + "removeEventListener(),replaceChild(),rootElement,scripts,styleSheets,TEXT_NODE,textContent,"
-                + "title,URL,vlinkColor,xmlEncoding,xmlStandalone,xmlVersion",
+                + "title,URL,vlinkColor,write(),writeln(),xmlEncoding,xmlStandalone,xmlVersion",
             EDGE = "activeElement,addEventListener(),adoptNode(),alinkColor,all,anchors,appendChild(),"
                 + "applets,ATTRIBUTE_NODE,baseURI,bgColor,body,captureEvents(),CDATA_SECTION_NODE,characterSet,"
                 + "charset,childElementCount,childNodes,children,clear(),cloneNode(),close(),COMMENT_NODE,"
@@ -6760,14 +6761,16 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "onpointerlockerror,onpointermove,onpointerout,onpointerover,onpointerup,onprogress,onratechange,"
                 + "onreadystatechange,onreset,onresize,onscroll,onsearch,onseeked,onseeking,onselect,onselectionchange,"
                 + "onselectstart,onstalled,onsubmit,onsuspend,ontimeupdate,ontoggle,onvolumechange,onwaiting,"
-                + "onwebkitfullscreenchange,onwebkitfullscreenerror,onwheel,ownerDocument,parentElement,parentNode,"
+                + "onwebkitfullscreenchange,onwebkitfullscreenerror,onwheel,open(),ownerDocument,parentElement,"
+                + "parentNode,"
                 + "plugins,previousSibling,PROCESSING_INSTRUCTION_NODE,queryCommandEnabled(),queryCommandSupported(),"
                 + "querySelector(),querySelectorAll(),readyState,referrer,releaseEvents(),removeChild(),"
                 + "removeEventListener(),replaceChild(),rootElement,scripts,styleSheets,TEXT_NODE,textContent,"
-                + "title,URL,vlinkColor,xmlEncoding,xmlStandalone,xmlVersion",
+                + "title,URL,vlinkColor,write(),writeln(),xmlEncoding,xmlStandalone,xmlVersion",
             FF_ESR = "activeElement,addEventListener(),adoptNode(),alinkColor,all,anchors,appendChild(),applets,"
                 + "ATTRIBUTE_NODE,baseURI,bgColor,body,captureEvents(),CDATA_SECTION_NODE,characterSet,charset,"
-                + "childElementCount,childNodes,children,clear(),cloneNode(),COMMENT_NODE,compareDocumentPosition(),"
+                + "childElementCount,childNodes,children,clear(),cloneNode(),close(),COMMENT_NODE,"
+                + "compareDocumentPosition(),"
                 + "compatMode,contains(),contentType,cookie,createAttribute(),createCDATASection(),createComment(),"
                 + "createDocumentFragment(),createElement(),createElementNS(),createEvent(),createNodeIterator(),"
                 + "createNSResolver(),createProcessingInstruction(),createRange(),createTextNode(),createTreeWalker(),"
@@ -6789,14 +6792,15 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "onloadstart,onmousedown,onmouseenter,onmouseleave,onmousemove,onmouseout,onmouseover,onmouseup,"
                 + "onmozfullscreenchange,onmozfullscreenerror,onpaste,onpause,onplay,onplaying,onprogress,"
                 + "onratechange,onreadystatechange,onreset,onresize,onscroll,onseeked,onseeking,onselect,"
-                + "onselectstart,onstalled,onsubmit,onsuspend,ontimeupdate,onvolumechange,onwaiting,onwheel,"
+                + "onselectstart,onstalled,onsubmit,onsuspend,ontimeupdate,onvolumechange,onwaiting,onwheel,open(),"
                 + "ownerDocument,parentElement,parentNode,plugins,previousSibling,PROCESSING_INSTRUCTION_NODE,"
                 + "queryCommandEnabled(),queryCommandSupported(),querySelector(),querySelectorAll(),readyState,"
                 + "referrer,releaseCapture(),releaseEvents(),removeChild(),removeEventListener(),replaceChild(),"
-                + "rootElement,scripts,styleSheets,TEXT_NODE,textContent,title,URL,vlinkColor",
+                + "rootElement,scripts,styleSheets,TEXT_NODE,textContent,title,URL,vlinkColor,write(),writeln()",
             FF = "activeElement,addEventListener(),adoptNode(),alinkColor,all,anchors,appendChild(),applets,"
                 + "ATTRIBUTE_NODE,baseURI,bgColor,body,captureEvents(),CDATA_SECTION_NODE,characterSet,charset,"
-                + "childElementCount,childNodes,children,clear(),cloneNode(),COMMENT_NODE,compareDocumentPosition(),"
+                + "childElementCount,childNodes,children,clear(),cloneNode(),close(),COMMENT_NODE,"
+                + "compareDocumentPosition(),"
                 + "compatMode,contains(),contentType,cookie,createAttribute(),createCDATASection(),createComment(),"
                 + "createDocumentFragment(),createElement(),createElementNS(),createEvent(),createNodeIterator(),"
                 + "createNSResolver(),createProcessingInstruction(),createRange(),createTextNode(),createTreeWalker(),"
@@ -6818,11 +6822,11 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "onloadstart,onmousedown,onmouseenter,onmouseleave,onmousemove,onmouseout,onmouseover,onmouseup,"
                 + "onmozfullscreenchange,onmozfullscreenerror,onpaste,onpause,onplay,onplaying,onprogress,"
                 + "onratechange,onreadystatechange,onreset,onresize,onscroll,onseeked,onseeking,onselect,"
-                + "onselectstart,onstalled,onsubmit,onsuspend,ontimeupdate,onvolumechange,onwaiting,onwheel,"
+                + "onselectstart,onstalled,onsubmit,onsuspend,ontimeupdate,onvolumechange,onwaiting,onwheel,open(),"
                 + "ownerDocument,parentElement,parentNode,plugins,previousSibling,PROCESSING_INSTRUCTION_NODE,"
                 + "queryCommandEnabled(),queryCommandSupported(),querySelector(),querySelectorAll(),readyState,"
                 + "referrer,releaseCapture(),releaseEvents(),removeChild(),removeEventListener(),replaceChild(),"
-                + "rootElement,scripts,styleSheets,TEXT_NODE,textContent,title,URL,vlinkColor")
+                + "rootElement,scripts,styleSheets,TEXT_NODE,textContent,title,URL,vlinkColor,write(),writeln()")
     public void xmlDocument() throws Exception {
         testString("", "xmlDocument");
     }
