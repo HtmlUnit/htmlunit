@@ -301,7 +301,8 @@ public class HtmlImage extends HtmlElement {
                 try {
                     downloadImageIfNeeded();
                     // if the download was a success
-                    if (imageWebResponse_ != null && imageWebResponse_.isSuccess()) {
+                    if (imageWebResponse_ != null && imageWebResponse_.isSuccess()
+                            && !imageWebResponse_.isContentEncodingError()) {
                         if (imageWebResponse_.getStatusCode() != HttpStatus.NO_CONTENT_204) {
                             loadSuccessful = true; // Trigger the onload handler
                         }
@@ -841,7 +842,8 @@ public class HtmlImage extends HtmlElement {
         downloadImageIfNeeded();
         return imageWebResponse_ == null
                 || !imageWebResponse_.isSuccess()
-                || imageWebResponse_.getStatusCode() == HttpStatus.NO_CONTENT_204;
+                || imageWebResponse_.getStatusCode() == HttpStatus.NO_CONTENT_204
+                || imageWebResponse_.isContentEncodingError();
     }
 
     /**

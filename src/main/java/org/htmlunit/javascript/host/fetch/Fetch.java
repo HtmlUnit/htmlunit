@@ -475,7 +475,8 @@ public final class Fetch {
             FetchBody body = null;
             if (content != null && !isNullBodyStatus(status)
                     && webRequest.getHttpMethod() != HttpMethod.HEAD) {
-                body = FetchBody.of(content, null);
+                // like the browsers, reading a content that can't be decoded fails
+                body = webResponse.isContentEncodingError() ? FetchBody.networkError() : FetchBody.of(content, null);
             }
 
             final Response response;

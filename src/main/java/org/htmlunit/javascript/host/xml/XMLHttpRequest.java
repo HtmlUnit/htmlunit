@@ -1045,6 +1045,11 @@ public class XMLHttpRequest extends XMLHttpRequestEventTarget {
             // follows the redirects like the fetch standard describes it
             // and checks the CORS headers of all responses of a cross origin request
             final WebResponse loadedResponse = loadWebResponseFollowingRedirects(loader);
+            if (loadedResponse.isContentEncodingError()) {
+                // like the browsers, a content that can't be decoded is a network error
+                throw new IOException("Decoding the content of '" + loadedResponse.getWebRequest().getUrl()
+                        + "' failed (content encoding error).");
+            }
             LOG.debug("Web response loaded successfully.");
 
             synchronized (pageLock) {

@@ -63,6 +63,15 @@ public class WebResponseWrapper extends WebResponse {
 
     /**
      * {@inheritDoc}
+     * The default behavior of this method is to return isContentEncodingError() on the wrapped webResponse object.
+     */
+    @Override
+    public boolean isContentEncodingError() {
+        return wrappedWebResponse_.isContentEncodingError();
+    }
+
+    /**
+     * {@inheritDoc}
      * The default behavior of this method is to return getContentAsStream() on the wrapped webResponse object.
      */
     @Override

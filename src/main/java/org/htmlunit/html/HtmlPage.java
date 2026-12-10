@@ -1501,6 +1501,9 @@ public class HtmlPage extends SgmlPage {
         if (!response.isSuccess()) {
             throw new IOException("Unable to download JavaScript from '" + url + "' (status " + statusCode + ").");
         }
+        if (response.isContentEncodingError()) {
+            throw new IOException("Unable to decode JavaScript from '" + url + "' (content encoding error).");
+        }
 
         final String contentType = response.getContentType();
         if (contentType != null) {

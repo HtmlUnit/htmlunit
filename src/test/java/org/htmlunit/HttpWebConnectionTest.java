@@ -673,6 +673,8 @@ public class HttpWebConnectionTest extends WebServerTestCase {
     @Test
     public void contentSizeBlocking() throws Exception {
         stopWebServer();
+        // the test runs once for every browser
+        BigContentServlet.SENT_ = 0;
 
         final Map<String, Class<? extends Servlet>> servlets = new HashMap<>();
         servlets.put("/big", BigContentServlet.class);

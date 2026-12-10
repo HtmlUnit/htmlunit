@@ -390,12 +390,14 @@ public class JavaScriptEngineTest extends SimpleWebTestCase {
             + "</head><body onload='doTest();alert(\"done\");'>\n"
             + "</body></html>";
 
+        // the script can't be decoded and is not executed (like a network error);
+        // therefore doTest() is not defined
         try {
             loadPageWithAlerts(htmlContent);
             fail("ScriptException expected");
         }
         catch (final ScriptException e) {
-            // expected
+            assertTrue(e.getMessage(), e.getMessage().contains("doTest"));
         }
     }
 

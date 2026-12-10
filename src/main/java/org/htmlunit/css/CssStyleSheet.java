@@ -423,6 +423,11 @@ public class CssStyleSheet implements Serializable {
             client.throwFailingHttpStatusCodeExceptionIfNecessary(response);
             // CSS content must have downloaded OK; go ahead and build the corresponding stylesheet.
 
+            // like the browsers, a content that can't be decoded is a network error
+            if (response.isContentEncodingError()) {
+                return new CssStyleSheet(element, "", uri);
+            }
+
             final CssStyleSheet sheet;
             final String contentType = response.getContentType();
             if (StringUtils.isEmptyOrNull(contentType) || MimeType.TEXT_CSS.equals(contentType)) {

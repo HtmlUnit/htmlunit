@@ -323,6 +323,17 @@ public class WebResponse implements Serializable {
     }
 
     /**
+     * Returns whether the content can't be decoded (e.g. broken gzip content); the content
+     * is replaced by an error page in this case. The browsers handle such a response like
+     * a network error.
+     *
+     * @return {@code true} if the content can't be decoded
+     */
+    public boolean isContentEncodingError() {
+        return responseData_ != null && responseData_.isContentEncodingError();
+    }
+
+    /**
      * Returns the length of the content data.
      * @return the length
      */

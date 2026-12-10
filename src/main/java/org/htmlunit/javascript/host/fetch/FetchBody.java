@@ -57,12 +57,27 @@ final class FetchBody implements Serializable {
 
     private final byte[] bytes_;
     private final String contentType_;
+    private final boolean networkError_;
     private boolean used_;
     private ReadableStream stream_;
 
     private FetchBody(final byte[] bytes, final String contentType) {
+        this(bytes, contentType, false);
+    }
+
+    private FetchBody(final byte[] bytes, final String contentType, final boolean networkError) {
         bytes_ = bytes;
         contentType_ = contentType;
+        networkError_ = networkError;
+    }
+
+    /**
+     * Creates a body that fails to be read (e.g. because the content can't be decoded).
+     *
+     * @return the body
+     */
+    static FetchBody networkError() {
+        return new FetchBody(new byte[0], null, true);
     }
 
     /**
@@ -195,7 +210,7 @@ final class FetchBody implements Serializable {
      * @return the copy
      */
     FetchBody copy() {
-        return new FetchBody(bytes_, contentType_);
+        return new FetchBody(bytes_, contentType_, networkError_);
     }
 
     /**
@@ -235,6 +250,9 @@ final class FetchBody implements Serializable {
                 throw JavaScriptEngine.typeError("Body has already been consumed.");
             }
             body.used_ = true;
+            if (body.networkError_) {
+                throw JavaScriptEngine.typeError("Failed to fetch");
+            }
             bytes = body.bytes_;
         }
 

@@ -16,17 +16,19 @@ package org.htmlunit;
 
 import static java.nio.charset.StandardCharsets.ISO_8859_1;
 import static java.nio.charset.StandardCharsets.UTF_8;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.Writer;
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.htmlunit.html.HtmlPage;
@@ -198,13 +200,7 @@ public class WebResponseDataTest extends WebServerTestCase {
      */
     @Test
     public void brokenGZippedContent() throws Exception {
-        final List<NameValuePair> headers = new ArrayList<>();
-        headers.add(new NameValuePair("Content-Encoding", "gzip"));
-
-        final WebResponseData data = new WebResponseData("Plain Content".getBytes(),
-                HttpStatus.OK_200, HttpStatus.OK_200_MSG, headers);
-        final String body = new String(data.getBody(), ISO_8859_1);
-        assertTrue(body, body.contains("<h1>Content Encoding Error</h1>"));
+        assertContentEncodingError("Plain Content".getBytes(UTF_8), "gzip");
     }
 
     /**
@@ -229,18 +225,357 @@ public class WebResponseDataTest extends WebServerTestCase {
     }
 
     /**
-     * Tests that broken gzipped content is handled correctly.
+     * Tests that broken brotli content is replaced by an error page.
      * @throws Exception if the test fails
      */
     @Test
     public void brokenBrotliContent() throws Exception {
-        final List<NameValuePair> headers = new ArrayList<>();
-        headers.add(new NameValuePair("Content-Encoding", "br"));
+        assertContentEncodingError("Plain Content".getBytes(UTF_8), "br");
+    }
 
-        final WebResponseData data = new WebResponseData("Plain Content".getBytes(),
+    /**
+     * Truncated brotli content is replaced by an error page; the brotli decoder (a copy of the
+     * original code) does not support truncated content. The browsers use the content decoded so far.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void truncatedBrotliContent() throws Exception {
+        final byte[] brotli = ContentEncodingTest.BROTLI_CONTENT;
+        assertContentEncodingError(Arrays.copyOf(brotli, brotli.length - 1), "br");
+    }
+
+    /**
+     * Tests that broken deflate content is replaced by an error page.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void brokenDeflateContent() throws Exception {
+        assertContentEncodingError("Plain Content".getBytes(UTF_8), "deflate");
+    }
+
+    /**
+     * Tests that gzipped content with broken compressed data is replaced by an error page;
+     * this is detected before any content is returned.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void gZippedContentBrokenData() throws Exception {
+        final byte[] gzip = ContentEncodingTest.gzip("Some content");
+        // invalid block type
+        gzip[10] = (byte) 0xff;
+        assertContentEncodingError(gzip, "gzip");
+    }
+
+    /**
+     * Like the browsers, a truncated gzip header is not an error; the content is empty.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void gZippedContentTruncatedHeader() throws Exception {
+        assertEquals("", assertDecoded(Arrays.copyOf(ContentEncodingTest.gzip("Some content"), 5), "gzip"));
+    }
+
+    /**
+     * Like the browsers, a truncated gzip header is not an error; the content is empty.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void gZippedContentMagicOnly() throws Exception {
+        assertEquals("", assertDecoded(new byte[] {0x1f, (byte) 0x8b}, "gzip"));
+    }
+
+    /**
+     * A truncated gzip header with a wrong magic is an error.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void gZippedContentTruncatedHeaderWrongMagic() throws Exception {
+        assertContentEncodingError(new byte[] {0x1f, (byte) 0x8c}, "gzip");
+    }
+
+    /**
+     * A gzip header with an unsupported compression method is an error.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void gZippedContentWrongMethod() throws Exception {
+        final byte[] gzip = ContentEncodingTest.gzip("Some content");
+        gzip[2] = 7;
+        assertContentEncodingError(gzip, "gzip");
+    }
+
+    /**
+     * Like the browsers, only the first member of gzipped content is used.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void gZippedContentTwoMembers() throws Exception {
+        final byte[] gzip = ContentEncodingTest.gzip("Some content");
+        final byte[] content = Arrays.copyOf(gzip, 2 * gzip.length);
+        System.arraycopy(gzip, 0, content, gzip.length, gzip.length);
+        assertEquals("Some content", assertDecoded(content, "gzip"));
+    }
+
+    /**
+     * Gzipped content with optional header fields (extra field, file name, comment, header crc).
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void gZippedContentOptionalHeaderFields() throws Exception {
+        final byte[] gzip = ContentEncodingTest.gzip("Some content");
+        final byte[] fields = {3, 0, 'a', 'b', 'c', 'n', 'a', 'm', 'e', 0, 'c', 'o', 'm', 0, 0x12, 0x34};
+        final byte[] content = new byte[gzip.length + fields.length];
+        System.arraycopy(gzip, 0, content, 0, 10);
+        // FHCRC, FEXTRA, FNAME, FCOMMENT
+        content[3] = (byte) (2 | 4 | 8 | 16);
+        System.arraycopy(fields, 0, content, 10, fields.length);
+        System.arraycopy(gzip, 10, content, 10 + fields.length, gzip.length - 10);
+        assertEquals("Some content", assertDecoded(content, "gzip"));
+    }
+
+    /**
+     * Like the browsers, garbage after the gzip member is ignored.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void gZippedContentTrailingGarbage() throws Exception {
+        final byte[] gzip = ContentEncodingTest.gzip("Some content");
+        assertEquals("Some content", assertDecoded(Arrays.copyOf(gzip, gzip.length + 7), "gzip"));
+    }
+
+    /**
+     * Tests that broken content encoded twice is replaced by an error page.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void brokenContentEncodedTwice() throws Exception {
+        // the inner encoding is broken
+        assertContentEncodingError(ContentEncodingTest.gzip("Plain Content"), "deflate, gzip");
+    }
+
+    /**
+     * Like the browsers, the decoded part of truncated gzipped content is used.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void truncatedGZippedContent() throws Exception {
+        final StringBuilder content = new StringBuilder("Some content");
+        for (int i = 0; i < 2_000; i++) {
+            content.append(' ').append(i * 7919);
+        }
+        final byte[] gzip = ContentEncodingTest.gzip(content.toString());
+        final String body = assertDecoded(Arrays.copyOf(gzip, gzip.length / 2), "gzip");
+        assertTrue(body.length() > 100);
+        assertTrue(content.toString().startsWith(body));
+    }
+
+    /**
+     * Like the browsers, the trailer (checksum and size) of gzipped content is optional.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void gZippedContentMissingTrailer() throws Exception {
+        final byte[] gzip = ContentEncodingTest.gzip("Some content");
+        assertEquals("Some content", assertDecoded(Arrays.copyOf(gzip, gzip.length - 8), "gzip"));
+    }
+
+    /**
+     * Like the browsers, the checksum of gzipped content is not checked.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void gZippedContentWrongChecksum() throws Exception {
+        final byte[] gzip = ContentEncodingTest.gzip("Some content");
+        gzip[gzip.length - 8] ^= 0x55;
+        assertEquals("Some content", assertDecoded(gzip, "gzip"));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void gZippedContentUpperCase() throws Exception {
+        assertEquals("Some content", assertDecoded(ContentEncodingTest.gzip("Some content"), "GZIP"));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void xGZippedContent() throws Exception {
+        assertEquals("Some content", assertDecoded(ContentEncodingTest.gzip("Some content"), "x-gzip"));
+    }
+
+    /**
+     * Before this was handled as gzip only.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void deflateAndGZippedContent() throws Exception {
+        final byte[] content = ContentEncodingTest.gzip(ContentEncodingTest.zlib("Some content"));
+        assertEquals("Some content", assertDecoded(content, "deflate, gzip"));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void gZippedTwiceContent() throws Exception {
+        final byte[] content = ContentEncodingTest.gzip(ContentEncodingTest.gzip("Some content"));
+        assertEquals("Some content", assertDecoded(content, "gzip,gzip"));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void brotliContentUpperCase() throws Exception {
+        final byte[] brotli = IOUtils.toByteArray(getClass().getClassLoader().getResourceAsStream(BROTLI_FILE));
+        assertTrue(assertDecoded(brotli, "BR").contains("Test"));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void identityContent() throws Exception {
+        assertEquals("Some content", assertDecoded("Some content".getBytes(UTF_8), "identity"));
+    }
+
+    /**
+     * Like the browsers, content with an unknown content encoding is used as it is.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void unknownContentEncoding() throws Exception {
+        assertEquals("Some content", assertDecoded("Some content".getBytes(UTF_8), "unknown"));
+    }
+
+    /**
+     * Like the browsers, content with an unknown content encoding is used as it is.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void gzipAndUnknownContentEncoding() throws Exception {
+        assertEquals("Some content", assertDecoded("Some content".getBytes(UTF_8), "gzip, unknown"));
+    }
+
+    /**
+     * Raw deflate content stored in a file; the stream of the file does not support mark/reset.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void deflateRawContentOnFile() throws Exception {
+        final File file = File.createTempFile("htmlunit", ".deflate");
+        try {
+            FileUtils.writeByteArrayToFile(file, ContentEncodingTest.rawDeflate("Some content"));
+
+            final List<NameValuePair> headers = new ArrayList<>();
+            headers.add(new NameValuePair("Content-Encoding", "deflate"));
+            final WebResponseData data = new WebResponseData(new DownloadedContent.OnFile(file, false),
+                    HttpStatus.OK_200, HttpStatus.OK_200_MSG, headers);
+            assertFalse(data.isContentEncodingError());
+            assertEquals("Some content", new String(data.getBody(), UTF_8));
+        }
+        finally {
+            FileUtils.deleteQuietly(file);
+        }
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void deflateZlibContent() throws Exception {
+        assertEquals("Some content", assertDecoded(ContentEncodingTest.zlib("Some content"), "deflate"));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void deflateRawContent() throws Exception {
+        assertEquals("Some content", assertDecoded(ContentEncodingTest.rawDeflate("Some content"), "deflate"));
+    }
+
+    /**
+     * Like the browsers, the zlib checksum is optional.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void deflateZlibContentMissingChecksum() throws Exception {
+        final byte[] zlib = ContentEncodingTest.zlib("Some content");
+        assertEquals("Some content", assertDecoded(Arrays.copyOf(zlib, zlib.length - 4), "deflate"));
+    }
+
+    /**
+     * The content type may have parameters.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void gzipOnlyTextHtmlWithCharset() throws Exception {
+        final List<NameValuePair> headers = new ArrayList<>();
+        headers.add(new NameValuePair("Content-Encoding", "gzip-only-text/html"));
+        headers.add(new NameValuePair("content-type", "text/html; charset=utf-8"));
+
+        final WebResponseData data = new WebResponseData(ContentEncodingTest.gzip("Some content"),
                 HttpStatus.OK_200, HttpStatus.OK_200_MSG, headers);
-        final RuntimeException e = assertThrows(RuntimeException.class, data::getBody);
-        assertTrue(e.getMessage(), StringUtils.contains(e.getMessage(), "Brotli stream decoding failed"));
+        assertEquals("Some content", new String(data.getBody(), UTF_8));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void noContentEncodingError() throws Exception {
+        final WebResponseData data = new WebResponseData("Some content".getBytes(UTF_8),
+                HttpStatus.OK_200, HttpStatus.OK_200_MSG, new ArrayList<>());
+        assertFalse(data.isContentEncodingError());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void noContentEncodingErrorEmptyContent() throws Exception {
+        final List<NameValuePair> headers = new ArrayList<>();
+        headers.add(new NameValuePair("Content-Encoding", "gzip"));
+        final WebResponseData data = new WebResponseData(new byte[0],
+                HttpStatus.OK_200, HttpStatus.OK_200_MSG, headers);
+        assertFalse(data.isContentEncodingError());
+    }
+
+    private String assertDecoded(final byte[] content, final String contentEncoding) throws Exception {
+        final List<NameValuePair> headers = new ArrayList<>();
+        headers.add(new NameValuePair("Content-Encoding", contentEncoding));
+
+        final WebResponseData data = new WebResponseData(content, HttpStatus.OK_200, HttpStatus.OK_200_MSG, headers);
+        assertFalse(data.isContentEncodingError());
+        final String body = new String(data.getBody(), UTF_8);
+
+        final WebResponse response = new WebResponse(data, new URL("http://test.com"), HttpMethod.GET, 1000);
+        assertFalse(response.isContentEncodingError());
+        assertEquals(body, response.getContentAsString(UTF_8));
+        return body;
+    }
+
+    private void assertContentEncodingError(final byte[] content, final String contentEncoding)
+            throws Exception {
+        final List<NameValuePair> headers = new ArrayList<>();
+        headers.add(new NameValuePair("Content-Encoding", contentEncoding));
+
+        final WebResponseData data = new WebResponseData(content, HttpStatus.OK_200, HttpStatus.OK_200_MSG, headers);
+        assertTrue(data.isContentEncodingError());
+        final String body = new String(data.getBody(), ISO_8859_1);
+        assertTrue(body, body.contains("<h1>Content Encoding Error</h1>"));
+
+        try (InputStream in = data.getInputStream()) {
+            assertEquals(body, IOUtils.toString(in, ISO_8859_1));
+        }
+
+        final WebResponse response = new WebResponse(data, new URL("http://test.com"), HttpMethod.GET, 1000);
+        assertTrue(response.isContentEncodingError());
+        assertEquals(body, response.getContentAsString(ISO_8859_1));
     }
 
     /**

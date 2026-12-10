@@ -8,6 +8,29 @@
 
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Bugfixes">
+            <action type="fix" dev="rbri">
+                Content that can't be decoded (content-encoding gzip, deflate or br) is replaced by the
+                'Content Encoding Error' page in all cases; before this was only done for a broken gzip header,
+                broken compressed data, broken deflate or brotli content resulted in exceptions while reading
+                the content (WebResponse.getContentAsString() returned null).
+            </action>
+            <action type="fix" dev="rbri">
+                A content that can't be decoded is handled as network error for subresources:
+                XMLHttpRequest fires the error event, reading the body of a fetch response rejects with a
+                TypeError, scripts are not executed and stylesheets, scripts and images fire the error event.
+                New method WebResponse.isContentEncodingError().
+            </action>
+            <action type="fix" dev="rbri">
+                Truncated gzip/deflate content (also a truncated gzip header) is no
+                longer an error; the content decoded so far is used. Like the browsers, the gzip trailer
+                (checksum and size) is not checked and only the first gzip member is used.
+                Truncated brotli content is still an error (not supported by the brotli decoder).
+            </action>
+            <action type="fix" dev="rbri">
+                The content-encoding header supports multiple codings (e.g. 'deflate, gzip'), the coding names
+                are case-insensitive (e.g. 'BR'); like the browsers, content with an unknown coding is used as it is.
+                Raw deflate content was not decoded if the content was stored in a file.
+            </action>
             <action type="update" dev="rbri">
                 HttpUtils.formatDate() is a full replacement for org.apache.http.client.utils.DateUtils.formatDate()
                 (same results, including the Julian calendar for dates before 1582 and an IllegalArgumentException

@@ -241,7 +241,7 @@ public class HtmlLink extends HtmlElement {
                     fireEvent(webClient, Event.TYPE_ERROR, isStylesheetRequest);
                     return null;
                 }
-                if (response.isSuccess()) {
+                if (response.isSuccess() && !response.isContentEncodingError()) {
                     if (isStylesheetRequest
                             && webClient.getBrowserVersion()
                                  .hasFeature(HTMLLINK_CHECK_RESPONSE_TYPE_FOR_STYLESHEET)) {
