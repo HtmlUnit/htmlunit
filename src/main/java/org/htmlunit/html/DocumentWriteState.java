@@ -20,7 +20,6 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.htmlunit.StringWebResponse;
@@ -28,6 +27,7 @@ import org.htmlunit.WebClient;
 import org.htmlunit.WebWindow;
 import org.htmlunit.javascript.HtmlUnitScriptable;
 import org.htmlunit.javascript.PostponedAction;
+import org.htmlunit.html.parser.HTMLParserDOMBuilder;
 import org.htmlunit.javascript.host.html.HTMLIFrameElement;
 
 /**
@@ -60,17 +60,21 @@ public class DocumentWriteState implements Serializable {
 
     private static final Log LOG = LogFactory.getLog(DocumentWriteState.class);
 
-    private enum ParsingStatus { OUTSIDE, START, IN_NAME, INSIDE, IN_STRING, IN_COMMENT }
-
     private final HtmlPage page_;
 
-    /** Content written but not parsed so far (incomplete content or content for the script-created parser). */
+    /** Content written for the script-created parser. */
     private final StringBuilder buffer_ = new StringBuilder();
 
     private boolean scriptCreatedParser_;
     private boolean implicitCloseScheduled_;
 
     private int scriptNestingLevel_;
+
+    /**
+     * The insertions into the content of the parser; one for each script executed by the parser
+     * (entries are {@code null} as long as the script has not written something).
+     */
+    private transient List<HTMLParserDOMBuilder.Insertion> insertions_;
     private int ignoreDestructiveWritesCounter_;
 
     private transient PostponedAction parsingBlockingScript_;
@@ -112,6 +116,10 @@ public class DocumentWriteState implements Serializable {
      */
     public void enterParserScript() {
         scriptNestingLevel_++;
+        if (insertions_ == null) {
+            insertions_ = new ArrayList<>();
+        }
+        insertions_.add(null);
     }
 
     /**
@@ -121,6 +129,13 @@ public class DocumentWriteState implements Serializable {
     public void leaveParserScript() {
         if (scriptNestingLevel_ > 0) {
             scriptNestingLevel_--;
+        }
+        if (insertions_ != null && !insertions_.isEmpty()) {
+            final HTMLParserDOMBuilder.Insertion insertion = insertions_.remove(insertions_.size() - 1);
+            if (insertion != null) {
+                // the parser continues with the incomplete rest followed by the remaining content
+                insertion.finish();
+            }
         }
     }
 
@@ -195,15 +210,26 @@ public class DocumentWriteState implements Serializable {
             return;
         }
 
-        buffer_.append(content);
-        final String bufferedContent = buffer_.toString();
-        if (!canAlreadyBeParsed(bufferedContent)) {
-            LOG.debug("write: not enough content to parse it now");
+        final HTMLParserDOMBuilder builder = page_.getDOMBuilder();
+        if (builder == null) {
+            LOG.warn("write: no parser available; content ignored");
             return;
         }
 
-        buffer_.setLength(0);
-        page_.writeInParsedStream(bufferedContent);
+        if (scriptNestingLevel_ == 0 || insertions_ == null || insertions_.isEmpty()) {
+            final HTMLParserDOMBuilder.Insertion insertion = builder.startInsertion();
+            insertion.write(content);
+            insertion.finish();
+            return;
+        }
+
+        final int last = insertions_.size() - 1;
+        HTMLParserDOMBuilder.Insertion insertion = insertions_.get(last);
+        if (insertion == null) {
+            insertion = builder.startInsertion();
+            insertions_.set(last, insertion);
+        }
+        insertion.write(content);
     }
 
     /**
@@ -385,128 +411,5 @@ public class DocumentWriteState implements Serializable {
         if (parsingBlockingScript_ != null) {
             parsingBlockingScript_.execute();
         }
-    }
-
-    /**
-     * Indicates if the content is a well-formed HTML snippet that can already be parsed to be added to the DOM.
-     *
-     * @param content the HTML snippet
-     * @return {@code false} if it is not well-formed
-     */
-    static boolean canAlreadyBeParsed(final String content) {
-        // all <script> must have their </script> because the parser doesn't close automatically this tag
-        // All tags must be complete, that is from '<' to '>'.
-        ParsingStatus tagState = ParsingStatus.OUTSIDE;
-        int tagNameBeginIndex = 0;
-        int scriptTagCount = 0;
-        boolean tagIsOpen = true;
-        char stringBoundary = 0;
-        boolean stringSkipNextChar = false;
-        int index = 0;
-        char openingQuote = 0;
-        for (final char currentChar : content.toCharArray()) {
-            switch (tagState) {
-                case OUTSIDE:
-                    if (currentChar == '<') {
-                        tagState = ParsingStatus.START;
-                        tagIsOpen = true;
-                    }
-                    else if (scriptTagCount > 0 && (currentChar == '\'' || currentChar == '"')) {
-                        tagState = ParsingStatus.IN_STRING;
-                        stringBoundary = currentChar;
-                        stringSkipNextChar = false;
-                    }
-                    break;
-                case START:
-                    if (currentChar == '!' && scriptTagCount == 0 && content.startsWith("!--", index)) {
-                        // comments have to be complete
-                        tagState = ParsingStatus.IN_COMMENT;
-                        break;
-                    }
-                    if (currentChar == '/') {
-                        tagIsOpen = false;
-                        tagNameBeginIndex = index + 1;
-                    }
-                    else {
-                        tagNameBeginIndex = index;
-                    }
-                    tagState = ParsingStatus.IN_NAME;
-                    break;
-                case IN_NAME:
-                    if (Character.isWhitespace(currentChar) || currentChar == '>') {
-                        final String tagName = content.substring(tagNameBeginIndex, index);
-                        if ("script".equalsIgnoreCase(tagName)) {
-                            if (tagIsOpen) {
-                                scriptTagCount++;
-                            }
-                            else if (scriptTagCount > 0) {
-                                // Ignore extra close tags for now. Let the parser deal with them.
-                                scriptTagCount--;
-                            }
-                        }
-                        if (currentChar == '>') {
-                            tagState = ParsingStatus.OUTSIDE;
-                        }
-                        else {
-                            tagState = ParsingStatus.INSIDE;
-                        }
-                    }
-                    else if (!Character.isLetter(currentChar)) {
-                        tagState = ParsingStatus.OUTSIDE;
-                    }
-                    break;
-                case INSIDE:
-                    if (currentChar == openingQuote) {
-                        openingQuote = 0;
-                    }
-                    else if (openingQuote == 0) {
-                        if (currentChar == '\'' || currentChar == '"') {
-                            openingQuote = currentChar;
-                        }
-                        else if (currentChar == '>' && openingQuote == 0) {
-                            tagState = ParsingStatus.OUTSIDE;
-                        }
-                    }
-                    break;
-                case IN_COMMENT:
-                    if (currentChar == '>'
-                            && content.charAt(index - 1) == '-' && content.charAt(index - 2) == '-') {
-                        tagState = ParsingStatus.OUTSIDE;
-                    }
-                    break;
-                case IN_STRING:
-                    if (stringSkipNextChar) {
-                        stringSkipNextChar = false;
-                    }
-                    else {
-                        if (currentChar == stringBoundary) {
-                            tagState = ParsingStatus.OUTSIDE;
-                        }
-                        else if (currentChar == '\\') {
-                            stringSkipNextChar = true;
-                        }
-                    }
-                    break;
-                default:
-                    // nothing
-            }
-            index++;
-        }
-        if (scriptTagCount > 0 || tagState != ParsingStatus.OUTSIDE) {
-            if (LOG.isDebugEnabled()) {
-                final StringBuilder message = new StringBuilder()
-                    .append("canAlreadyBeParsed() returns false for content: '")
-                    .append(StringUtils.abbreviateMiddle(content, ".", 100))
-                    .append("' (scriptTagCount: ")
-                        .append(scriptTagCount)
-                    .append(" tagState: ")
-                        .append(tagState)
-                    .append(')');
-                LOG.debug(message.toString());
-            }
-            return false;
-        }
-
-        return true;
     }
 }

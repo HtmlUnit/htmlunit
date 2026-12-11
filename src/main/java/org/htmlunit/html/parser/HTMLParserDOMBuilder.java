@@ -35,8 +35,33 @@ public interface HTMLParserDOMBuilder {
     /**
      * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
      *
-     * Parses and then inserts the specified HTML content into the HTML content currently being parsed.
-     * @param html the HTML content to push
+     * Starts the insertion of content (e.g. written by <code>document.write()</code>) at the current
+     * position of the parser (the 'insertion point').
+     *
+     * @return the insertion
      */
-    void pushInputString(String html);
+    Insertion startInsertion();
+
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Content inserted at the current position of the parser.
+     */
+    interface Insertion {
+
+        /**
+         * Parses the given content (together with the incomplete rest of the previous calls) as far
+         * as possible and adds it to the DOM. Incomplete markup at the end (e.g. <code>&lt;a href='</code>)
+         * is processed together with the content of the next call.
+         *
+         * @param html the HTML content to insert
+         */
+        void write(String html);
+
+        /**
+         * Ends the insertion; the parser continues with the incomplete rest followed
+         * by the remaining content of the document.
+         */
+        void finish();
+    }
 }

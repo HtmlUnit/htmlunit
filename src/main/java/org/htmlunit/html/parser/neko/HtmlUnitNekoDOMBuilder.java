@@ -17,16 +17,13 @@ package org.htmlunit.html.parser.neko;
 import static org.htmlunit.BrowserVersionFeatures.JS_SCRIPT_IN_TEMPLATE_EXECUTED_ON_ATTACH;
 
 import java.io.IOException;
-import java.io.StringReader;
 import java.net.URL;
-import java.nio.charset.Charset;
 import java.util.ArrayDeque;
 import java.util.Deque;
 
 import org.htmlunit.BrowserVersion;
 import org.htmlunit.ObjectInstantiationException;
 import org.htmlunit.WebClient;
-import org.htmlunit.WebResponse;
 import org.htmlunit.cyberneko.HTMLConfiguration;
 import org.htmlunit.cyberneko.HTMLElements;
 import org.htmlunit.cyberneko.HTMLScanner;
@@ -128,24 +125,33 @@ final class HtmlUnitNekoDOMBuilder extends AbstractSAXParser
         = "http://cyberneko.org/html/features/parse-noscript-content";
 
     /**
-     * Parses and then inserts the specified HTML content into the HTML content currently being parsed.
-     * @param html the HTML content to push
+     * {@inheritDoc}
      */
     @Override
-    public void pushInputString(final String html) {
-        page_.registerParsingStart();
-        page_.registerInlineSnippetParsingStart();
-        try {
-            final WebResponse webResponse = page_.getWebResponse();
-            final Charset charset = webResponse.getContentCharset();
-            final String url = webResponse.getWebRequest().getUrl().toString();
-            final XMLInputSource in = new XMLInputSource(null, url, null, new StringReader(html), charset.name());
-            ((HTMLConfiguration) parserConfiguration_).evaluateInputSource(in);
-        }
-        finally {
-            page_.registerParsingEnd();
-            page_.registerInlineSnippetParsingEnd();
-        }
+    public Insertion startInsertion() {
+        final String url = page_.getWebResponse().getWebRequest().getUrl().toString();
+        final HTMLScanner.IncrementalEvaluation evaluation =
+                ((HTMLConfiguration) parserConfiguration_).startIncrementalEvaluation(url);
+
+        return new Insertion() {
+            @Override
+            public void write(final String html) {
+                page_.registerParsingStart();
+                page_.registerInlineSnippetParsingStart();
+                try {
+                    evaluation.evaluate(html);
+                }
+                finally {
+                    page_.registerParsingEnd();
+                    page_.registerInlineSnippetParsingEnd();
+                }
+            }
+
+            @Override
+            public void finish() {
+                evaluation.finish();
+            }
+        };
     }
 
     /**

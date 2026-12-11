@@ -1887,4 +1887,128 @@ public class HTMLDocumentWrite2Test extends WebDriverTestCase {
         driver.findElement(By.id("b")).click();
         verifyWindowName2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
     }
+
+    /**
+     * The content of a textarea is raw text, also if written by many calls.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("<b>x</b>")
+    public void writeTextareaInManyCalls() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_WINDOW_NAME_FUNCTION
+            + "</script>\n"
+            + "</head>\n"
+            + "<body>\n"
+            + "<script>\n"
+            + "  document.write('<textarea id=\"t\">');\n"
+            + "  document.write('<b>x</b>');\n"
+            + "  document.write('</textarea>');\n"
+            + "  log(document.getElementById('t').value);\n"
+            + "</script>\n"
+            + "</body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyWindowName2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * The content of a style is raw text, also if written by many calls.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("p { color: red; }")
+    public void writeStyleInManyCalls() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_WINDOW_NAME_FUNCTION
+            + "</script>\n"
+            + "</head>\n"
+            + "<body>\n"
+            + "<script>\n"
+            + "  document.write('<style id=\"s\">');\n"
+            + "  document.write('p { color: red; }');\n"
+            + "  document.write('</style>');\n"
+            + "  log(document.getElementById('s').textContent);\n"
+            + "</script>\n"
+            + "</body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyWindowName2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * The written script is executed when the end tag is complete.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "2"})
+    public void writeScriptEndTagInManyCalls() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_WINDOW_NAME_FUNCTION
+            + "</script>\n"
+            + "</head>\n"
+            + "<body>\n"
+            + "<script>\n"
+            + "  document.write('<scr' + 'ipt>log(1);</scr');\n"
+            + "  document.write('ipt>');\n"
+            + "  log(2);\n"
+            + "</script>\n"
+            + "</body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyWindowName2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * Incomplete markup written by a script is continued by the content of the document.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("[object HTMLSpanElement]")
+    public void writeIncompleteTagContinuedByDocument() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_WINDOW_NAME_FUNCTION
+            + "</script>\n"
+            + "</head>\n"
+            + "<body>\n"
+            + "<script>document.write('<span');</script> id='s'>x</span>\n"
+            + "<script>log(document.getElementById('s'));</script>\n"
+            + "</body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyWindowName2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * An element written by a script contains the following content of the document.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"[object HTMLDivElement]", "abc"})
+    public void writeUnclosedElementContainsDocumentContent() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_WINDOW_NAME_FUNCTION
+            + "</script>\n"
+            + "</head>\n"
+            + "<body>\n"
+            + "<script>\n"
+            + "  document.write('<div id=\"x\">');\n"
+            + "  log(document.getElementById('x'));\n"
+            + "</script>abc</div>\n"
+            + "<script>log(document.getElementById('x').textContent);</script>\n"
+            + "</body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyWindowName2(driver, getExpectedAlerts());
+    }
 }

@@ -2930,18 +2930,6 @@ public class HtmlPage extends SgmlPage {
 
     /**
      * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
-     * <p>
-     * Parses the given string as would it belong to the content being parsed
-     * at the current parsing position
-     * </p>
-     * @param string the HTML code to write in place
-     */
-    public void writeInParsedStream(final String string) {
-        getDOMBuilder().pushInputString(string);
-    }
-
-    /**
-     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
      *
      * Sets the builder to allow page to send content from document.write(ln) calls.
      * @param htmlUnitDOMBuilder the builder

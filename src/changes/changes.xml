@@ -9,6 +9,12 @@
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Bugfixes">
             <action type="fix" dev="rbri">
+                document.write(): the written content is tokenized by the parser at the insertion point; markup
+                split over many calls of document.write() (tags, comments, entity references, end tags of scripts),
+                the content of raw text elements (textarea, style, title) written by many calls and incomplete
+                markup continued by the content of the document are handled like in real browsers.
+            </action>
+            <action type="fix" dev="rbri">
                 Async scripts inserted by the parser (page content or document.write()) are executed after the
                 parsing is done (after the deferred scripts and the DOMContentLoaded event, before the load event);
                 before they were executed at the end of the next script.
