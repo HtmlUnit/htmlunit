@@ -8,6 +8,26 @@
 
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Bugfixes">
+            <action type="fix" dev="rbri">
+                Sandboxed documents: a popup opened by the sandboxed document can be navigated by this document
+                (link, form, window.open(), location); the navigation restrictions were applying also to these popups.
+            </action>
+            <action type="fix" dev="rbri">
+                Sandboxed documents: 'allow-top-navigation-by-user-activation' is supported; a link clicked by the
+                user navigates the top-level page, a link clicked by a script does not.
+            </action>
+            <action type="fix" dev="rbri">
+                Sandboxed documents: window.open() needs 'allow-popups' only to open a new window; an existing window
+                (e.g. '_self', '_top' or a named window) can be navigated without this flag.
+            </action>
+            <action type="fix" dev="rbri">
+                Sandboxed documents: a blocked navigation no longer refreshes the target frame; blocked navigations
+                and blocked popups are reported to the IncorrectnessListener.
+            </action>
+            <action type="fix" dev="rbri">
+                Sec-Fetch-User is no longer sent for the navigation of a link clicked by a script
+                (anchor.click(), area.click()).
+            </action>
             <action type="fix" dev="Vidya m">
                 The navigation restrictions of a sandboxed document are applied to links, forms and
                 window.open() also: without 'allow-top-navigation' the top window is no longer navigated

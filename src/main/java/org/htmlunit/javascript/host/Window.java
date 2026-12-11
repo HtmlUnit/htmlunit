@@ -476,17 +476,6 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
         if (!JavaScriptEngine.isUndefined(features)) {
             featuresString = JavaScriptEngine.toString(features);
         }
-        // a sandboxed document without 'allow-popups' can't open windows
-        if (getWebWindow().getEnclosedPage() instanceof HtmlPage openerPage
-                && !openerPage.isSandboxAllowed("allow-popups")) {
-            if (getBrowserVersion().hasFeature(JS_WINDOW_OPEN_SANDBOXED_THROWS)) {
-                throw JavaScriptEngine.asJavaScriptException(this,
-                        "The document is sandboxed and lacks the 'allow-popups' flag.",
-                        DOMException.INVALID_ACCESS_ERR);
-            }
-            return null;
-        }
-
         final WebClient webClient = getWebWindow().getWebClient();
 
         if (webClient.getOptions().isPopupBlockerEnabled()) {
@@ -539,12 +528,32 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
             return getProxy(existingWindow);
         }
 
-        // a sandboxed document may navigate its own window and the windows of its descendants,
-        // the top window only with 'allow-top-navigation'; like for a local resource an existing
-        // window with this name is not navigated (but returned)
-        if (openerPage instanceof HtmlPage openerSandboxedPage && !StringUtils.isEmptyOrNull(windowName)) {
-            final WebWindow existingWindow = webClient.findTargetWindow(webWindow_, windowName);
-            if (existingWindow != null && !openerSandboxedPage.isSandboxedNavigationAllowed(existingWindow)) {
+        // a sandboxed document without 'allow-popups' can't open new windows; it may navigate its own
+        // window, the windows of its descendants and the popups it has opened, the top window only
+        // with 'allow-top-navigation'; like for a local resource an existing window with this name
+        // is not navigated (but returned)
+        if (openerPage instanceof HtmlPage openerSandboxedPage && openerSandboxedPage.getSandboxTokens() != null) {
+            WebWindow existingWindow = null;
+            if (!StringUtils.isEmptyOrNull(windowName)) {
+                existingWindow = webClient.findTargetWindow(webWindow_, windowName);
+            }
+
+            if (existingWindow == null) {
+                if (!openerSandboxedPage.isSandboxAllowed("allow-popups")) {
+                    webClient.getIncorrectnessListener().notify("Blocked opening '" + newUrl
+                            + "' in a new window because the document is sandboxed"
+                            + " and lacks the 'allow-popups' flag.", this);
+                    if (getBrowserVersion().hasFeature(JS_WINDOW_OPEN_SANDBOXED_THROWS)) {
+                        throw JavaScriptEngine.asJavaScriptException(this,
+                                "The document is sandboxed and lacks the 'allow-popups' flag.",
+                                DOMException.INVALID_ACCESS_ERR);
+                    }
+                    return null;
+                }
+            }
+            else if (!openerSandboxedPage.isSandboxedNavigationAllowed(existingWindow)) {
+                webClient.getIncorrectnessListener().notify("Unsafe attempt to initiate navigation to '"
+                        + newUrl + "' from a sandboxed document.", this);
                 return getProxy(existingWindow);
             }
         }

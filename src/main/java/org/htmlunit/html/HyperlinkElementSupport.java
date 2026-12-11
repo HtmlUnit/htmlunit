@@ -184,12 +184,9 @@ public final class HyperlinkElementSupport {
         // The initiator must be set regardless of "noreferrer", since Sec-Fetch-Site
         // reflects the true relationship between initiator and target even when the
         // Referer header itself is suppressed.
-        // TODO: userActivation is hardcoded to true here because doClickStateUpdate()
-        // currently has no way to tell a real (WebDriver-simulated) click apart from a
-        // script-triggered one (e.g. anchor.click()/area.click()); real browsers only
-        // send Sec-Fetch-User for the former. Once the click/event dispatch path exposes
-        // a trusted/user-gesture flag, thread it through instead of hardcoding this.
-        webRequest.markAsNavigation(page.getUrl(), true);
+        // the navigation is user activated if the link was clicked by the user (not by anchor.click()
+        // or area.click() called from a script); real browsers only send Sec-Fetch-User for the former
+        webRequest.markAsNavigation(page.getUrl(), DomElement.isUserActivation());
 
         if (!relContainsNoreferrer(element)) {
             webRequest.setRefererHeader(page.getUrl());

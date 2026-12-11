@@ -496,16 +496,32 @@ public class HtmlPage extends SgmlPage {
     /**
      * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
      *
-     * Returns whether this document is allowed to navigate the given window; a sandboxed document
-     * may navigate its own window and the windows of its descendants, the top window only with
-     * 'allow-top-navigation'. A document that is not sandboxed may navigate every window.
+     * Returns whether this document is allowed to navigate the given window (without user activation).
      *
      * @param targetWindow the window to be navigated
+     * @return true if the navigation is allowed
+     * @see #isSandboxedNavigationAllowed(WebWindow, boolean)
+     */
+    public boolean isSandboxedNavigationAllowed(final WebWindow targetWindow) {
+        return isSandboxedNavigationAllowed(targetWindow, false);
+    }
+
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Returns whether this document is allowed to navigate the given window; a sandboxed document
+     * may navigate its own window, the windows of its descendants and the popups it has opened
+     * (it is their 'one permitted sandboxed navigator'). The top window can be navigated with
+     * 'allow-top-navigation' or, if the navigation was started by the user, with
+     * 'allow-top-navigation-by-user-activation'. A document that is not sandboxed may navigate every window.
+     *
+     * @param targetWindow the window to be navigated
+     * @param userActivation whether the navigation was started by the user (e.g. a click on a link)
      * @return true if the navigation is allowed
      * @see <a href="https://html.spec.whatwg.org/multipage/document-sequences.html#allowed-to-navigate">
      *     HTML Living Standard - allowed to navigate</a>
      */
-    public boolean isSandboxedNavigationAllowed(final WebWindow targetWindow) {
+    public boolean isSandboxedNavigationAllowed(final WebWindow targetWindow, final boolean userActivation) {
         if (sandboxTokens_ == null) {
             return true;
         }
@@ -525,8 +541,17 @@ public class HtmlPage extends SgmlPage {
             window = parent;
         }
 
-        return targetWindow == enclosingWindow.getTopWindow()
-                && isSandboxAllowed("allow-top-navigation");
+        // a popup opened by this document
+        if (targetWindow instanceof TopLevelWindow topLevelWindow
+                && topLevelWindow.getOpener() == enclosingWindow) {
+            return true;
+        }
+
+        if (targetWindow == enclosingWindow.getTopWindow()) {
+            return isSandboxAllowed("allow-top-navigation")
+                    || userActivation && isSandboxAllowed("allow-top-navigation-by-user-activation");
+        }
+        return false;
     }
 
     /**

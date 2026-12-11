@@ -20,6 +20,7 @@ import org.htmlunit.WebDriverTestCase;
 import org.htmlunit.junit.annotation.Alerts;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 
 /**
@@ -47,6 +48,8 @@ public class HtmlInlineFrameSandboxTest extends WebDriverTestCase {
     public void setupSrc() throws Exception {
         getMockWebConnection().setResponse(new URL(URL_FIRST, "src.html"),
                 DOCTYPE_HTML + "<html><body><p>src</p></body></html>");
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "navigated.html"),
+                DOCTYPE_HTML + "<html><head><title>navigated</title></head><body></body></html>");
     }
 
     /**
@@ -351,16 +354,24 @@ public class HtmlInlineFrameSandboxTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
+    @Alerts({"clicked", "still here"})
     public void sandboxTopNavigationAnchor() throws Exception {
-        final String html = DOCTYPE_HTML
-            + "<html><head><title>Top Page</title></head>\n"
-            + "<body>\n"
-            + "  <iframe sandbox='allow-scripts' srcdoc=\"<a id='a' href='src.html' target='_top'>a</a>"
-            + "<script>document.getElementById('a').click();</script>\"></iframe>\n"
-            + "</body></html>";
+        loadPageVerify("<iframe sandbox='allow-scripts' srcdoc=\"<a id='a' href='navigated.html' target='_top'>a</a>"
+                + "<script>" + REPORT + "document.getElementById('a').click(); r('clicked');"
+                + "setTimeout(function() { r('still here'); }, 200);</script>\"></iframe>\n");
+    }
 
-        final WebDriver driver = loadPage2(html);
-        assertTitle(driver, "Top Page");
+    /**
+     * With allow-top-navigation a link of the frame navigates the top-level page.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("navigated")
+    public void sandboxTopNavigationAnchorAllowed() throws Exception {
+        loadPageVerifyNavigated("<iframe sandbox='allow-scripts allow-top-navigation'"
+                + " srcdoc=\"<a id='a' href='navigated.html' target='_top'>a</a>"
+                + "<script>document.getElementById('a').click();</script>\"></iframe>\n");
     }
 
     /**
@@ -369,16 +380,26 @@ public class HtmlInlineFrameSandboxTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
+    @Alerts(DEFAULT = {"submitted", "still here"},
+            FF_ESR = {})
     public void sandboxTopNavigationForm() throws Exception {
-        final String html = DOCTYPE_HTML
-            + "<html><head><title>Top Page</title></head>\n"
-            + "<body>\n"
-            + "  <iframe sandbox='allow-scripts allow-forms' srcdoc=\"<form id='f' action='src.html' target='_top'>"
-            + "</form><script>document.getElementById('f').submit();</script>\"></iframe>\n"
-            + "</body></html>";
+        loadPageVerify("<iframe sandbox='allow-scripts allow-forms'"
+                + " srcdoc=\"<form id='f' action='navigated.html' target='_top'>"
+                + "</form><script>" + REPORT + "document.getElementById('f').submit(); r('submitted');"
+                + "setTimeout(function() { r('still here'); }, 200);</script>\"></iframe>\n");
+    }
 
-        final WebDriver driver = loadPage2(html);
-        assertTitle(driver, "Top Page");
+    /**
+     * With allow-top-navigation a form of the frame navigates the top-level page.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("navigated")
+    public void sandboxTopNavigationFormAllowed() throws Exception {
+        loadPageVerifyNavigated("<iframe sandbox='allow-scripts allow-forms allow-top-navigation'"
+                + " srcdoc=\"<form id='f' action='navigated.html' target='_top'>"
+                + "</form><script>document.getElementById('f').submit();</script>\"></iframe>\n");
     }
 
     /**
@@ -387,17 +408,65 @@ public class HtmlInlineFrameSandboxTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
+    @Alerts(DEFAULT = {"opened", "still here"},
+            FF = {},
+            FF_ESR = {})
     public void sandboxTopNavigationWindowOpen() throws Exception {
-        final String html = DOCTYPE_HTML
-            + "<html><head><title>Top Page</title></head>\n"
-            + "<body>\n"
-            + "  <iframe sandbox='allow-scripts allow-popups' srcdoc=\"<script>"
-            + "window.open('src.html', '_top');</script>\"></iframe>\n"
-            + "</body></html>";
+        loadPageVerify("<iframe sandbox='allow-scripts allow-popups' srcdoc=\"<script>" + REPORT
+                + "window.open('navigated.html', '_top'); r('opened');"
+                + "setTimeout(function() { r('still here'); }, 200);</script>\"></iframe>\n");
+    }
 
-        final WebDriver driver = loadPage2(html);
-        assertTitle(driver, "Top Page");
-        assertEquals(1, driver.getWindowHandles().size());
+    /**
+     * With allow-top-navigation window.open() of the frame navigates the top-level page.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("navigated")
+    public void sandboxTopNavigationWindowOpenAllowed() throws Exception {
+        loadPageVerifyNavigated("<iframe sandbox='allow-scripts allow-popups allow-top-navigation' srcdoc=\"<script>"
+                + "window.open('navigated.html', '_top');</script>\"></iframe>\n");
+    }
+
+    /**
+     * Navigating the top-level page by window.open() does not open a new window, allow-popups is not required.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("navigated")
+    public void sandboxTopNavigationWindowOpenWithoutPopups() throws Exception {
+        loadPageVerifyNavigated("<iframe sandbox='allow-scripts allow-top-navigation' srcdoc=\"<script>"
+                + "window.open('navigated.html', '_top');</script>\"></iframe>\n");
+    }
+
+    /**
+     * Navigating the own window by window.open() does not open a new window, allow-popups is not required.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("self navigated")
+    public void sandboxSelfNavigationWindowOpenWithoutPopups() throws Exception {
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "self.html"), DOCTYPE_HTML
+                + "<html><body><script>parent.postMessage('self navigated', '*');</script></body></html>");
+        loadPageVerify("<iframe sandbox='allow-scripts' srcdoc=\"<script>"
+                + "window.open('self.html', '_self');</script>\"></iframe>\n");
+    }
+
+    /**
+     * A sandboxed document can navigate its own window.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("self navigated")
+    public void sandboxSelfNavigationAnchor() throws Exception {
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "self.html"), DOCTYPE_HTML
+                + "<html><body><script>parent.postMessage('self navigated', '*');</script></body></html>");
+        loadPageVerify("<iframe sandbox='allow-scripts' srcdoc=\"<a id='a' href='self.html'>a</a>"
+                + "<script>document.getElementById('a').click();</script>\"></iframe>\n");
     }
 
     /**
@@ -406,25 +475,168 @@ public class HtmlInlineFrameSandboxTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
+    @Alerts({"clicked", "still here", "1"})
     public void sandboxPopupsAnchor() throws Exception {
+        loadPageVerify("<iframe sandbox='allow-scripts' srcdoc=\"<a id='a' href='src.html' target='_blank'>a</a>"
+                + "<script>" + REPORT + "document.getElementById('a').click(); r('clicked');"
+                + "setTimeout(function() { r('still here'); }, 200);</script>\"></iframe>\n",
+                "if (e.data == 'still here') { log(window.length); }\n");
+    }
+
+    /**
+     * With allow-popups a link of the frame opens a new window.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void sandboxPopupsAnchorAllowed() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><title>Top Page</title></head>\n"
             + "<body>\n"
-            + "  <iframe sandbox='allow-scripts' srcdoc=\"<a id='a' href='src.html' target='_blank'>a</a>"
+            + "  <iframe sandbox='allow-scripts allow-popups' srcdoc=\"<a id='a' href='src.html' target='_blank'>a</a>"
             + "<script>document.getElementById('a').click();</script>\"></iframe>\n"
             + "</body></html>";
 
         final WebDriver driver = loadPage2(html);
-        assertTitle(driver, "Top Page");
-        assertEquals(1, driver.getWindowHandles().size());
+        assertEquals(2, () -> driver.getWindowHandles().size(), DEFAULT_WAIT_TIME);
+    }
+
+    /**
+     * A sandboxed document can't navigate its parent (if the parent is not the top-level page).
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"clicked", "still here"})
+    public void sandboxParentNavigationAnchor() throws Exception {
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "middle.html"), DOCTYPE_HTML
+                + "<html><body>\n"
+                + "<iframe sandbox='allow-scripts' srcdoc=\"<a id='a' href='navigated.html' target='_parent'>a</a>"
+                + "<script>function r(v) { top.postMessage(String(v), '*'); }"
+                + "document.getElementById('a').click(); r('clicked');"
+                + "setTimeout(function() { r('still here'); }, 200);</script>\"></iframe>\n"
+                + "</body></html>");
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "navigated.html"), DOCTYPE_HTML
+                + "<html><body><script>top.postMessage('navigated', '*');</script></body></html>");
+
+        loadPageVerify("<iframe src='middle.html'></iframe>\n");
+    }
+
+    /**
+     * A sandboxed document can't navigate a sibling frame.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"clicked", "still here", "/src.html"})
+    public void sandboxSiblingNavigationAnchor() throws Exception {
+        loadPageVerify("<iframe name='sib' src='src.html'></iframe>\n"
+                + "<iframe sandbox='allow-scripts' srcdoc=\"<a id='a' href='navigated.html' target='sib'>a</a>"
+                + "<script>" + REPORT + "document.getElementById('a').click(); r('clicked');"
+                + "setTimeout(function() { r('still here'); }, 200);</script>\"></iframe>\n",
+                "if (e.data == 'still here') { log(frames.sib.location.pathname); }\n");
+    }
+
+    /**
+     * A sandboxed document can navigate a child frame.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("child navigated")
+    public void sandboxChildNavigationAnchor() throws Exception {
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "child.html"), DOCTYPE_HTML
+                + "<html><body><script>top.postMessage('child navigated', '*');</script></body></html>");
+
+        loadPageVerify("<iframe sandbox='allow-scripts' srcdoc=\"<iframe name='child'></iframe>"
+                + "<a id='a' href='child.html' target='child'>a</a>"
+                + "<script>document.getElementById('a').click();</script>\"></iframe>\n");
+    }
+
+    /**
+     * A sandboxed document can navigate a popup opened by itself by a link.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("popup navigated")
+    public void sandboxPopupNavigationAnchor() throws Exception {
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "popup.html"), DOCTYPE_HTML
+                + "<html><body><script>opener.postMessage('popup navigated', '*');</script></body></html>");
+
+        loadPageVerify("<iframe sandbox='allow-scripts allow-popups'"
+                + " srcdoc=\"<a id='a' href='popup.html' target='foo'>a</a>"
+                + "<script>" + REPORT + "window.onmessage = function(e) { r(e.data); };"
+                + "window.open('about:blank', 'foo'); document.getElementById('a').click();</script>\"></iframe>\n");
+    }
+
+    /**
+     * A sandboxed document can navigate a popup opened by itself by window.open().
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("popup navigated")
+    public void sandboxPopupNavigationWindowOpen() throws Exception {
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "popup.html"), DOCTYPE_HTML
+                + "<html><body><script>opener.postMessage('popup navigated', '*');</script></body></html>");
+
+        loadPageVerify("<iframe sandbox='allow-scripts allow-popups' srcdoc=\"<script>" + REPORT
+                + "window.onmessage = function(e) { r(e.data); };"
+                + "window.open('about:blank', 'foo'); window.open('popup.html', 'foo');</script>\"></iframe>\n");
+    }
+
+    /**
+     * With allow-top-navigation-by-user-activation a link clicked by a script can't navigate
+     * the top-level page.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"clicked", "still here"})
+    public void sandboxTopNavigationByUserActivationScriptClick() throws Exception {
+        loadPageVerify("<iframe sandbox='allow-scripts allow-top-navigation-by-user-activation'"
+                + " srcdoc=\"<a id='a' href='navigated.html' target='_top'>a</a>"
+                + "<script>" + REPORT + "document.getElementById('a').click(); r('clicked');"
+                + "setTimeout(function() { r('still here'); }, 200);</script>\"></iframe>\n");
+    }
+
+    /**
+     * With allow-top-navigation-by-user-activation a link clicked by the user navigates
+     * the top-level page.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("navigated")
+    public void sandboxTopNavigationByUserActivationUserClick() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><title>Top Page</title></head>\n"
+            + "<body>\n"
+            + "  <iframe id='f' sandbox='allow-scripts allow-top-navigation-by-user-activation'"
+            + " srcdoc=\"<a id='a' href='navigated.html' target='_top'>a</a>\"></iframe>\n"
+            + "</body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        driver.switchTo().frame("f");
+        driver.findElement(By.id("a")).click();
+        driver.switchTo().defaultContent();
+        assertEquals(getExpectedAlerts()[0], () -> driver.getTitle(), DEFAULT_WAIT_TIME);
     }
 
     private void loadPageVerify(final String body) throws Exception {
+        loadPageVerify(body, "");
+    }
+
+    private void loadPageVerify(final String body, final String messageListener) throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head>\n"
             + "<script>\n"
             + LOG_TITLE_FUNCTION
-            + "  window.addEventListener('message', function(e) { log(e.data); });\n"
+            + "  window.addEventListener('message', function(e) {\n"
+            + "    log(e.data);\n"
+            + messageListener
+            + "  });\n"
             + "</script>\n"
             + "</head><body>\n"
             + body
@@ -432,5 +644,16 @@ public class HtmlInlineFrameSandboxTest extends WebDriverTestCase {
 
         loadPage2(html);
         verifyTitle2(DEFAULT_WAIT_TIME, getWebDriver(), getExpectedAlerts());
+    }
+
+    private void loadPageVerifyNavigated(final String body) throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><title>Top Page</title></head>\n"
+            + "<body>\n"
+            + body
+            + "</body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        assertEquals(getExpectedAlerts()[0], () -> driver.getTitle(), DEFAULT_WAIT_TIME);
     }
 }

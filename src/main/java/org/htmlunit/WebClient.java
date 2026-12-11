@@ -3091,24 +3091,31 @@ public class WebClient implements Serializable, AutoCloseable {
         final WebRequest request, final boolean checkHash,
         final String forceAttachmentWithFilename, final String description) {
 
-        final WebWindow targetWindow = resolveWindow(requestingWindow, target, true);
-        final URL url = request.getUrl();
-
-        // a sandboxed document may navigate its own window and the windows of its descendants,
-        // the top window only with 'allow-top-navigation'; opening a new window (e.g. target
-        // '_blank') needs 'allow-popups'
-        if (requestingWindow.getEnclosedPage() instanceof HtmlPage requestingPage) {
-            if (targetWindow == null) {
+        // a sandboxed document may navigate its own window, the windows of its descendants and the
+        // popups it has opened, the top window only with 'allow-top-navigation' (or with
+        // 'allow-top-navigation-by-user-activation' for a navigation started by the user);
+        // opening a new window (e.g. target '_blank') needs 'allow-popups'.
+        // This is checked before resolveWindow(), the frame found there gets refreshed.
+        if (requestingWindow.getEnclosedPage() instanceof HtmlPage requestingPage
+                && requestingPage.getSandboxTokens() != null) {
+            final WebWindow window = findTargetWindow(requestingWindow, target);
+            if (window == null) {
                 if (!requestingPage.isSandboxAllowed("allow-popups")) {
-                    LOG.debug("Opening a window blocked because the document is sandboxed.");
+                    getIncorrectnessListener().notify("Blocked opening '" + request.getUrl()
+                            + "' in a new window because the document is sandboxed"
+                            + " and lacks the 'allow-popups' flag.", this);
                     return;
                 }
             }
-            else if (!requestingPage.isSandboxedNavigationAllowed(targetWindow)) {
-                LOG.debug("Navigation of the target window blocked because the document is sandboxed.");
+            else if (!requestingPage.isSandboxedNavigationAllowed(window, request.isUserActivation())) {
+                getIncorrectnessListener().notify("Unsafe attempt to initiate navigation to '"
+                        + request.getUrl() + "' from a sandboxed document.", this);
                 return;
             }
         }
+
+        final WebWindow targetWindow = resolveWindow(requestingWindow, target, true);
+        final URL url = request.getUrl();
 
         if (targetWindow != null && HttpMethod.POST != request.getHttpMethod()) {
             final Page page = targetWindow.getEnclosedPage();

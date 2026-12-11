@@ -75,6 +75,9 @@ public class DomElement extends DomNamespaceNode implements Element {
 
     private static final Log LOG = LogFactory.getLog(DomElement.class);
 
+    /** Whether the click currently processed was done by the user (see {@link #isUserActivation()}). */
+    private static final ThreadLocal<Boolean> USER_ACTIVATION = new ThreadLocal<>();
+
     /** id. */
     public static final String ID_ATTRIBUTE = "id";
 
@@ -1291,7 +1294,14 @@ public class DomElement extends DomNamespaceNode implements Element {
 
         final WebClient webClient = page.getWebClient();
         if (!webClient.isJavaScriptEnabled()) {
-            doClickStateUpdate(shiftKey, ctrlKey);
+            final Boolean previous = USER_ACTIVATION.get();
+            USER_ACTIVATION.set(Boolean.TRUE);
+            try {
+                doClickStateUpdate(shiftKey, ctrlKey);
+            }
+            finally {
+                USER_ACTIVATION.set(previous);
+            }
 
             webClient.loadDownloadedResponses();
             return (P) getPage().getWebClient().getCurrentWindow().getEnclosedPage();
@@ -1304,7 +1314,7 @@ public class DomElement extends DomNamespaceNode implements Element {
         boolean stateUpdated = false;
         boolean changed = false;
         if (isStateUpdateFirst()) {
-            changed = doClickStateUpdate(shiftKey, ctrlKey);
+            changed = doClickStateUpdate(event, shiftKey, ctrlKey);
             stateUpdated = true;
         }
 
@@ -1313,7 +1323,7 @@ public class DomElement extends DomNamespaceNode implements Element {
 
         final boolean pageAlreadyChanged = contentPage != page.getEnclosingWindow().getEnclosedPage();
         if (!pageAlreadyChanged && !stateUpdated && !eventIsAborted) {
-            changed = doClickStateUpdate(shiftKey, ctrlKey);
+            changed = doClickStateUpdate(event, shiftKey, ctrlKey);
         }
 
         if (changed) {
@@ -1322,6 +1332,37 @@ public class DomElement extends DomNamespaceNode implements Element {
 
         webClient.loadDownloadedResponses();
         return (P) getPage().getWebClient().getCurrentWindow().getEnclosedPage();
+    }
+
+    /**
+     * Calls {@link #doClickStateUpdate(boolean, boolean)}; while the state is updated
+     * {@link #isUserActivation()} returns {@code true} if the click is trusted (a click of the user,
+     * not the click() method called by a script).
+     */
+    private boolean doClickStateUpdate(final Event event, final boolean shiftKey, final boolean ctrlKey)
+            throws IOException {
+        final Boolean previous = USER_ACTIVATION.get();
+        USER_ACTIVATION.set(isUserActivation() || event.isIsTrusted());
+        try {
+            return doClickStateUpdate(shiftKey, ctrlKey);
+        }
+        finally {
+            USER_ACTIVATION.set(previous);
+        }
+    }
+
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Returns whether the click currently processed (e.g. the navigation started by a link) was done
+     * by the user (a trusted click event, not the click() method called by a script); the
+     * 'transient activation' of the spec. Clicks done without JavaScript support are always done
+     * by the user.
+     *
+     * @return {@code true} if the current click was done by the user
+     */
+    public static boolean isUserActivation() {
+        return Boolean.TRUE.equals(USER_ACTIVATION.get());
     }
 
     /**

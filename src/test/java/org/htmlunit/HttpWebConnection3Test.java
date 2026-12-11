@@ -1112,7 +1112,6 @@ public class HttpWebConnection3Test extends WebDriverTestCase {
                            "Accept: §§ACCEPT§§",
                            "Sec-Fetch-Site: same-origin",
                            "Sec-Fetch-Mode: navigate",
-                           "Sec-Fetch-User: ?1", // wrong
                            "Sec-Fetch-Dest: document",
                            "Referer: http://localhost:§§PORT§§/",
                            "Accept-Encoding: gzip, deflate, br",
@@ -1128,7 +1127,6 @@ public class HttpWebConnection3Test extends WebDriverTestCase {
                     "Accept: §§ACCEPT§§",
                     "Sec-Fetch-Site: same-origin",
                     "Sec-Fetch-Mode: navigate",
-                    "Sec-Fetch-User: ?1", // wrong
                     "Sec-Fetch-Dest: document",
                     "Referer: http://localhost:§§PORT§§/",
                     "Accept-Encoding: gzip, deflate, br",
@@ -1145,7 +1143,6 @@ public class HttpWebConnection3Test extends WebDriverTestCase {
                   "Sec-Fetch-Dest: document",
                   "Sec-Fetch-Mode: navigate",
                   "Sec-Fetch-Site: same-origin",
-                  "Sec-Fetch-User: ?1", // wrong
                   "Priority: u=0, i"},
             FF_ESR = {"GET /2.html HTTP/1.1",
                       "Host: localhost:§§PORT§§",
@@ -1159,7 +1156,6 @@ public class HttpWebConnection3Test extends WebDriverTestCase {
                       "Sec-Fetch-Dest: document",
                       "Sec-Fetch-Mode: navigate",
                       "Sec-Fetch-Site: same-origin",
-                      "Sec-Fetch-User: ?1", // wrong
                       "Priority: u=0, i"})
     public void anchorClickFromScript() throws Exception {
         String html = DOCTYPE_HTML
@@ -1774,7 +1770,6 @@ public class HttpWebConnection3Test extends WebDriverTestCase {
                            "Accept: §§ACCEPT§§",
                            "Sec-Fetch-Site: same-origin",
                            "Sec-Fetch-Mode: navigate",
-                           "Sec-Fetch-User: ?1", // wrong
                            "Sec-Fetch-Dest: document",
                            "Referer: http://localhost:§§PORT§§/",
                            "Accept-Encoding: gzip, deflate, br",
@@ -1790,7 +1785,6 @@ public class HttpWebConnection3Test extends WebDriverTestCase {
                     "Accept: §§ACCEPT§§",
                     "Sec-Fetch-Site: same-origin",
                     "Sec-Fetch-Mode: navigate",
-                    "Sec-Fetch-User: ?1", // wrong
                     "Sec-Fetch-Dest: document",
                     "Referer: http://localhost:§§PORT§§/",
                     "Accept-Encoding: gzip, deflate, br",
@@ -1807,7 +1801,6 @@ public class HttpWebConnection3Test extends WebDriverTestCase {
                   "Sec-Fetch-Dest: document",
                   "Sec-Fetch-Mode: navigate",
                   "Sec-Fetch-Site: same-origin",
-                  "Sec-Fetch-User: ?1", // wrong
                   "Priority: u=0, i"},
             FF_ESR = {"GET /2.html HTTP/1.1",
                       "Host: localhost:§§PORT§§",
@@ -1821,7 +1814,6 @@ public class HttpWebConnection3Test extends WebDriverTestCase {
                       "Sec-Fetch-Dest: document",
                       "Sec-Fetch-Mode: navigate",
                       "Sec-Fetch-Site: same-origin",
-                      "Sec-Fetch-User: ?1", // wrong
                       "Priority: u=0, i"})
     public void areaClickFromScript() throws Exception {
         String html = DOCTYPE_HTML
