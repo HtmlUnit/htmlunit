@@ -1944,11 +1944,15 @@ public class Window2Test extends WebDriverTestCase {
             + "</form>\n"
             + "</body></html>";
         getMockWebConnection().setDefaultResponse("Error: not found", 404, "Not Found", MimeType.TEXT_HTML);
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "page2"),
+                DOCTYPE_HTML + "<html><head><title>page2</title></head><body></body></html>");
 
         final WebDriver driver = loadPage2(html);
         driver.findElement(By.id("it")).click();
 
-        assertEquals(URL_FIRST + "page2", driver.getCurrentUrl());
+        // the form submission is done async by real browsers
+        assertEquals(URL_FIRST + "page2", () -> driver.getCurrentUrl(), DEFAULT_WAIT_TIME);
+        assertTitle(driver, "page2");
     }
 
     /**
@@ -2087,11 +2091,15 @@ public class Window2Test extends WebDriverTestCase {
             + "</form>\n"
             + "</body></html>";
         getMockWebConnection().setDefaultResponse("Error: not found", 404, "Not Found", MimeType.TEXT_HTML);
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "page2"),
+                DOCTYPE_HTML + "<html><head><title>page2</title></head><body></body></html>");
 
         final WebDriver driver = loadPage2(html);
         driver.findElement(By.id("it")).click();
 
-        assertEquals(URL_FIRST + "page2", driver.getCurrentUrl());
+        // the form submission is done async by real browsers
+        assertEquals(URL_FIRST + "page2", () -> driver.getCurrentUrl(), DEFAULT_WAIT_TIME);
+        assertTitle(driver, "page2");
     }
 
     /**
@@ -3790,6 +3798,7 @@ public class Window2Test extends WebDriverTestCase {
 
     /**
      * Real browsers do not show dialogs while the page is unloading.
+     * Chrome/Edge no longer fire the unload event (unload deprecation).
      * @throws Exception if an error occurs
      */
     @Test
