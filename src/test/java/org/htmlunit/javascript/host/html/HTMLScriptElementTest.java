@@ -1188,6 +1188,30 @@ public class HTMLScriptElementTest extends WebDriverTestCase {
     }
 
     /**
+     * Real browsers continue parsing while an async script is downloaded.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"s1 undefined", "s2 undefined", "js"})
+    public void asyncFollowedByTwoScripts() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_WINDOW_NAME_FUNCTION
+            + "</script>\n"
+            + "<script async src='script.js'></script>\n"
+            + "<script>log('s1 ' + window.foo);</script>\n"
+            + "<script>log('s2 ' + window.foo);</script>\n"
+            + "</head>\n"
+            + "<body></body></html>";
+
+        getMockWebConnection().setDefaultResponse("log('js'); window.foo = 'Hello'", MimeType.TEXT_JAVASCRIPT);
+        final WebDriver driver = loadPage2(html);
+        verifyWindowName2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+    }
+
+    /**
      * The async attribute must not be used if the src attribute is absent (i.e. for inline scripts)
      * for classic scripts, in this case it would have no effect.
      *

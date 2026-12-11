@@ -182,6 +182,7 @@ public class HtmlPage extends SgmlPage {
     private Collection<HtmlAttributeChangeListener> attributeListeners_;
     private List<PostponedAction> afterLoadActions_ = Collections.synchronizedList(new ArrayList<>());
     private DocumentWriteState documentWriteState_ = new DocumentWriteState(this);
+    private transient List<PostponedAction> scriptsToExecuteAsSoonAsPossible_;
     private boolean cleaning_;
     private HtmlBase base_;
     private URL baseUrl_;
@@ -579,7 +580,7 @@ public class HtmlPage extends SgmlPage {
 
         // postponed actions are more or less the async scripts,
         // they are running in real browsers whenever the download is done
-        documentWriteState_.scheduleWrittenAsyncScripts();
+        executeScriptsToExecuteAsSoonAsPossible();
         processPostponedActionsIfNeeded();
 
         loadFrames();
@@ -1934,6 +1935,42 @@ public class HtmlPage extends SgmlPage {
         return getWebResponse().getResponseHeaderValue("Refresh");
     }
 
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Adds an async external script inserted by the parser (page content or document.write()) to the
+     * 'set of scripts that will execute as soon as possible'. Real browsers continue parsing the
+     * document while the script is downloaded; HtmlUnit executes these scripts when the parsing is done
+     * (after the deferred scripts and the DOMContentLoaded event, before the load event).
+     *
+     * @param action the action executing the async script
+     * @see <a href="https://html.spec.whatwg.org/multipage/parsing.html#the-end">HTML spec - the end</a>
+     */
+    public void addScriptToExecuteAsSoonAsPossible(final PostponedAction action) {
+        if (scriptsToExecuteAsSoonAsPossible_ == null) {
+            scriptsToExecuteAsSoonAsPossible_ = new ArrayList<>();
+        }
+        scriptsToExecuteAsSoonAsPossible_.add(action);
+    }
+
+    private void executeScriptsToExecuteAsSoonAsPossible() {
+        if (scriptsToExecuteAsSoonAsPossible_ == null) {
+            return;
+        }
+
+        final List<PostponedAction> actions = scriptsToExecuteAsSoonAsPossible_;
+        scriptsToExecuteAsSoonAsPossible_ = null;
+
+        if (!getWebClient().isJavaScriptEnabled()) {
+            return;
+        }
+
+        final AbstractJavaScriptEngine<?> engine = getWebClient().getJavaScriptEngine();
+        for (final PostponedAction action : actions) {
+            engine.addPostponedAction(action);
+        }
+    }
+
     private void processPostponedActionsIfNeeded() {
         if (!getWebClient().isJavaScriptEnabled()) {
             return;
@@ -2649,6 +2686,7 @@ public class HtmlPage extends SgmlPage {
             // the original one is synchronized so we should do that here too, shouldn't we?
             result.afterLoadActions_ = Collections.synchronizedList(new ArrayList<>());
             result.documentWriteState_ = new DocumentWriteState(result);
+            result.scriptsToExecuteAsSoonAsPossible_ = null;
             result.frameElements_ = new ArrayList<>();
             for (DomNode child = getFirstChild(); child != null; child = child.getNextSibling()) {
                 result.appendChild(child.cloneNode(true));

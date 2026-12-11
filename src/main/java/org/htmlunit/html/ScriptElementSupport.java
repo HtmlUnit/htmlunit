@@ -128,18 +128,10 @@ public final class ScriptElementSupport {
             };
 
             final AbstractJavaScriptEngine<?> engine = webClient.getJavaScriptEngine();
-            final boolean scriptRunning = engine != null && engine.isScriptRunning();
-            if (writeState != null && !scriptRunning && script.wasParserInserted()) {
-                // the parser has continued after the script calling document.write()
-                writeState.scheduleWrittenAsyncScripts();
-            }
-
             if (element.hasAttribute("async") && !hasNoSrcAttrib) {
-                if (writeState != null && scriptRunning && script.wasParserInserted() && htmlPage.isBeingParsed()) {
-                    // written by document.write(); the postponed actions are processed at the
-                    // end of the current script but real browsers continue parsing
-                    // while the async script is downloaded
-                    writeState.addWrittenAsyncScript(action);
+                if (htmlPage != null && script.wasParserInserted() && htmlPage.isBeingParsed()) {
+                    // real browsers continue parsing while the async script is downloaded
+                    htmlPage.addScriptToExecuteAsSoonAsPossible(action);
                 }
                 else {
                     engine.addPostponedAction(action);

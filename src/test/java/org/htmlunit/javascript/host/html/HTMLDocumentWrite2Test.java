@@ -1271,10 +1271,6 @@ public class HTMLDocumentWrite2Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"after-write", "s1 undefined", "s2 undefined", "js"})
-    @HtmlUnitNYI(CHROME = {"after-write", "s1 undefined", "js", "s2 Hello"},
-            EDGE = {"after-write", "s1 undefined", "js", "s2 Hello"},
-            FF = {"after-write", "s1 undefined", "js", "s2 Hello"},
-            FF_ESR = {"after-write", "s1 undefined", "js", "s2 Hello"})
     public void writeExternalAsyncScriptFollowedByTwoScripts() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head>\n"

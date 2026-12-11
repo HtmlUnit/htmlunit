@@ -26,7 +26,6 @@ import org.apache.commons.logging.LogFactory;
 import org.htmlunit.StringWebResponse;
 import org.htmlunit.WebClient;
 import org.htmlunit.WebWindow;
-import org.htmlunit.javascript.AbstractJavaScriptEngine;
 import org.htmlunit.javascript.HtmlUnitScriptable;
 import org.htmlunit.javascript.PostponedAction;
 import org.htmlunit.javascript.host.html.HTMLIFrameElement;
@@ -76,7 +75,6 @@ public class DocumentWriteState implements Serializable {
 
     private transient PostponedAction parsingBlockingScript_;
     private transient List<PostponedAction> blockedByParsingBlockingScript_;
-    private transient List<PostponedAction> writtenAsyncScripts_;
 
     /**
      * Ctor.
@@ -386,45 +384,6 @@ public class DocumentWriteState implements Serializable {
 
         if (parsingBlockingScript_ != null) {
             parsingBlockingScript_.execute();
-        }
-    }
-
-    /**
-     * Registers the execution of an async external script written by <code>document.write()</code>.
-     * Real browsers continue parsing the document while the script is downloaded; therefore the
-     * execution has to be scheduled after the script calling <code>document.write()</code> is finished.
-     * The action is handed over to the JavaScript engine by {@link #scheduleWrittenAsyncScripts()}.
-     *
-     * @param action the action executing the async script
-     */
-    public void addWrittenAsyncScript(final PostponedAction action) {
-        if (writtenAsyncScripts_ == null) {
-            writtenAsyncScripts_ = new ArrayList<>();
-        }
-        writtenAsyncScripts_.add(action);
-    }
-
-    /**
-     * Hands over all async scripts registered by {@link #addWrittenAsyncScript(PostponedAction)}
-     * to the JavaScript engine (as postponed actions). This is called by the parser before the
-     * next script is executed and when the parsing is done.
-     */
-    public void scheduleWrittenAsyncScripts() {
-        if (writtenAsyncScripts_ == null || writtenAsyncScripts_.isEmpty()) {
-            return;
-        }
-
-        final List<PostponedAction> actions = writtenAsyncScripts_;
-        writtenAsyncScripts_ = null;
-
-        final WebClient webClient = page_.getWebClient();
-        if (!webClient.isJavaScriptEnabled()) {
-            return;
-        }
-
-        final AbstractJavaScriptEngine<?> engine = webClient.getJavaScriptEngine();
-        for (final PostponedAction action : actions) {
-            engine.addPostponedAction(action);
         }
     }
 

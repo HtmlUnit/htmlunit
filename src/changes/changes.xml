@@ -9,6 +9,11 @@
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Bugfixes">
             <action type="fix" dev="rbri">
+                Async scripts inserted by the parser (page content or document.write()) are executed after the
+                parsing is done (after the deferred scripts and the DOMContentLoaded event, before the load event);
+                before they were executed at the end of the next script.
+            </action>
+            <action type="fix" dev="rbri">
                 Actions postponed by a script (e.g. loading the content of a frame) were executed in the middle
                 of the script if a page (e.g. the about:blank page of a new frame) was initialized while the
                 script was running.
