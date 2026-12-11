@@ -22,6 +22,7 @@ import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxGetter;
 import org.htmlunit.javascript.configuration.JsxSetter;
+import org.htmlunit.javascript.host.CrossOriginAccess;
 import org.htmlunit.javascript.host.Window;
 import org.htmlunit.javascript.host.WindowProxy;
 
@@ -77,7 +78,13 @@ public class HTMLFrameElement extends HTMLElement {
         if (PageDenied.NONE != frameWindow.getPageDenied()) {
             return null;
         }
-        return ((Window) frameWindow.getScriptableObject()).getDocument_js();
+        // null if the document of the frame is not same origin-domain with the document
+        // of the running script (e.g. a cross-origin, sandboxed or data: url frame)
+        final Window frameJsWindow = frameWindow.getScriptableObject();
+        if (!CrossOriginAccess.isAccessAllowed(frameJsWindow, getWindow())) {
+            return null;
+        }
+        return frameJsWindow.getDocument_js();
     }
 
     /**

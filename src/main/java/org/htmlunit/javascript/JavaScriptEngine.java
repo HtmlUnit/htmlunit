@@ -292,6 +292,9 @@ public class JavaScriptEngine implements AbstractJavaScriptEngine<Script> {
         jsWindow.initialize(scope, webWindow, page);
 
         applyPolyfills(webClient, browserVersion, cx, scope, jsWindow);
+
+        // the initialization may be triggered by a script of another window (e.g. by adding a frame)
+        jsWindow.enableCrossOriginChecks();
     }
 
     /**

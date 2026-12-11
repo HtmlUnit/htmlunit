@@ -32,6 +32,7 @@ import org.htmlunit.WebWindow;
 import org.htmlunit.corejs.javascript.Context;
 import org.htmlunit.corejs.javascript.Function;
 import org.htmlunit.corejs.javascript.FunctionObject;
+import org.htmlunit.corejs.javascript.Scriptable;
 import org.htmlunit.corejs.javascript.ScriptableObject;
 import org.htmlunit.corejs.javascript.TopLevel;
 import org.htmlunit.corejs.javascript.VarScope;
@@ -217,12 +218,49 @@ public class Location extends HtmlUnitScriptable {
 
     /**
      * {@inheritDoc}
+     * A script of a window that is not same origin-domain can only call {@code replace()}
+     * (see {@link CrossOriginAccess}).
+     */
+    @Override
+    public Object get(final String name, final Scriptable start) {
+        if (!CrossOriginAccess.checkLocationRead(window_, name)) {
+            return JavaScriptEngine.UNDEFINED;
+        }
+        return super.get(name, start);
+    }
+
+    /**
+     * {@inheritDoc}
+     * A script of a window that is not same origin-domain can only call {@code replace()}
+     * (see {@link CrossOriginAccess}).
+     */
+    @Override
+    public boolean has(final String name, final Scriptable start) {
+        CrossOriginAccess.checkLocationHas(window_, name);
+        return super.has(name, start);
+    }
+
+    /**
+     * {@inheritDoc}
+     * A script of a window that is not same origin-domain can only set {@code href}
+     * (see {@link CrossOriginAccess}).
+     */
+    @Override
+    public void put(final String name, final Scriptable start, final Object value) {
+        CrossOriginAccess.checkLocationWrite(window_, name);
+        super.put(name, start, value);
+    }
+
+    /**
+     * {@inheritDoc}
      */
     @Override
     public Object getDefaultValue(final Class<?> hint) {
         if (getPrototype() != null
                 && window_ != null
                 && (hint == null || String.class.equals(hint))) {
+            // toString() is not accessible for a script of a window that is not same origin-domain
+            CrossOriginAccess.checkLocationRead(window_, "toString");
             return getHref();
         }
         return super.getDefaultValue(hint);

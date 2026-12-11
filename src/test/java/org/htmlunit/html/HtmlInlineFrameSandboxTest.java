@@ -18,7 +18,6 @@ import java.net.URL;
 
 import org.htmlunit.WebDriverTestCase;
 import org.htmlunit.junit.annotation.Alerts;
-import org.htmlunit.junit.annotation.HtmlUnitNYI;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -64,16 +63,11 @@ public class HtmlInlineFrameSandboxTest extends WebDriverTestCase {
 
     /**
      * CSP allow-scripts: the frame has an opaque origin.
-     * <p>HtmlUnit has no cross-origin restrictions for parent.document.</p>
      *
      * @throws Exception if the test fails
      */
     @Test
     @Alerts({"null", "about:srcdoc", "", "SecurityError", "SecurityError", "SecurityError", "done"})
-    @HtmlUnitNYI(CHROME = {"null", "about:srcdoc", "", "SecurityError", "SecurityError", "", "done"},
-            EDGE = {"null", "about:srcdoc", "", "SecurityError", "SecurityError", "", "done"},
-            FF = {"null", "about:srcdoc", "", "SecurityError", "SecurityError", "", "done"},
-            FF_ESR = {"null", "about:srcdoc", "", "SecurityError", "SecurityError", "", "done"})
     public void sandboxAllowScripts() throws Exception {
         loadPageVerify("<iframe id='f' sandbox='allow-scripts' srcdoc=\"<script>" + REPORT
                 + "r(window.origin);"

@@ -202,6 +202,8 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
 
     private Document document_;
     private DocumentProxy documentProxy_;
+    // the cross-origin checks are enabled after the initialization
+    private boolean crossOriginChecks_;
     private Navigator navigator_;
     private Object clientInformation_;
     // the value set by script (origin is replaceable)
@@ -1083,6 +1085,15 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
     public HtmlUnitScriptable getFrameElement() {
         final WebWindow window = getWebWindow();
         if (window instanceof FrameWindow frameWindow) {
+            // null if the document containing the frame is not same origin-domain
+            // with the document of the running script
+            final Page containerPage = frameWindow.getEnclosingPage();
+            final Object containerWindow = containerPage == null
+                    ? null : containerPage.getEnclosingWindow().getScriptableObject();
+            if (containerWindow instanceof Window
+                    && !CrossOriginAccess.isAccessAllowed((Window) containerWindow, this)) {
+                return null;
+            }
             return frameWindow.getFrameElement().getScriptableObject();
         }
         return null;
@@ -4019,8 +4030,48 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
         return getWebWindow().getWebClient().getBrowserVersion();
     }
 
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Enables the cross-origin checks for this window (see {@link CrossOriginAccess}); called
+     * when the initialization is done.
+     */
+    public void enableCrossOriginChecks() {
+        crossOriginChecks_ = true;
+    }
+
+    /**
+     * {@inheritDoc}
+     * A script of a window that is not same origin-domain has access only to some members
+     * (see {@link CrossOriginAccess}).
+     */
+    @Override
+    public Object get(final String name, final Scriptable start) {
+        if (crossOriginChecks_ && !CrossOriginAccess.checkWindowRead(this, name)) {
+            return JavaScriptEngine.UNDEFINED;
+        }
+        return super.get(name, start);
+    }
+
+    /**
+     * {@inheritDoc}
+     * A script of a window that is not same origin-domain has access only to some members
+     * (see {@link CrossOriginAccess}).
+     */
+    @Override
+    public boolean has(final String name, final Scriptable start) {
+        if (crossOriginChecks_) {
+            CrossOriginAccess.checkWindowRead(this, name);
+        }
+        return super.has(name, start);
+    }
+
     @Override
     public void put(final String name, final Scriptable start, final Object value) {
+        if (crossOriginChecks_) {
+            CrossOriginAccess.checkWindowWrite(this, name);
+        }
+
         // see https://dom.spec.whatwg.org/#window-current-event
         // because event is replaceable we need this hack here
         if ("event".equals(name)) {

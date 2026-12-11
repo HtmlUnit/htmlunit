@@ -9,6 +9,29 @@
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Bugfixes">
             <action type="fix" dev="rbri">
+                Like in the browsers, a script has only restricted access to windows whose documents are not
+                same origin-domain (e.g. cross-origin or sandboxed frames, popups, the opener): only blur(), close(),
+                closed, focus(), frames, length, location, opener, parent, postMessage(), self, top, window
+                and the child frames are accessible, the location only supports replace() and setting href;
+                all other access throws a SecurityError. HTMLIFrameElement.contentDocument,
+                HTMLFrameElement.contentDocument and window.frameElement are null for such documents.
+            </action>
+            <action type="fix" dev="rbri">
+                An about:blank document with query or fragment (e.g. 'about:blank?query') has the origin of its
+                creator (like about:blank).
+            </action>
+            <action type="fix" dev="rbri">
+                neko: A CDATA section that is not closed at the end of the input keeps its trailing ']' characters
+                and no longer gets a closing "]]" added.
+            </action>
+            <action type="fix" dev="rbri">
+                neko: Only ASCII whitespace (TAB, LF, FF, CR, SPACE) separates attributes and ends tag names, attribute names
+                and unquoted values; NUL in tag and attribute names is replaced by U+FFFD.
+            </action>
+            <action type="fix" dev="rbri">
+                neko: Pull parsing (HTMLConfiguration.parse(false) until it returns false) now sends endDocument.
+            </action>
+            <action type="fix" dev="rbri">
                 No dialogs are shown while the page is unloading (beforeunload and unload
                 handlers): alert() is ignored, confirm() returns false and prompt() returns null.
             </action>

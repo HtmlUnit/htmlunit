@@ -39,8 +39,7 @@ import org.openqa.selenium.WebDriver;
  * </p>
  * <p>
  * Known differences (HtmlUnitNYI): HtmlUnit delivers the message posted by the frame before the load
- * event of the frame, the content document of cross origin and data: frames is accessible,
- * and like Chrome HtmlUnit fires the load event for blocked frames (Firefox does not).
+ * event of the frame and like Chrome HtmlUnit fires the load event for blocked frames (Firefox does not).
  * </p>
  *
  * @author Ronald Brill
@@ -82,10 +81,10 @@ public class ContentSecurityPolicyFrameTest extends WebDriverTestCase {
      */
     @Test
     @Alerts({"load null", "loaded /frame.html"})
-    @HtmlUnitNYI(CHROME = {"loaded /frame.html", "load doc"},
-            EDGE = {"loaded /frame.html", "load doc"},
-            FF = {"loaded /frame.html", "load doc"},
-            FF_ESR = {"loaded /frame.html", "load doc"})
+    @HtmlUnitNYI(CHROME = {"loaded /frame.html", "load null"},
+            EDGE = {"loaded /frame.html", "load null"},
+            FF = {"loaded /frame.html", "load null"},
+            FF_ESR = {"loaded /frame.html", "load null"})
     public void noPolicy() throws Exception {
         setFrameResponse(URL_CROSS_ORIGIN_BASE, "frame.html");
         loadPageVerify(null, addFrameJs(URL_CROSS_ORIGIN_BASE + "frame.html"));
@@ -131,10 +130,10 @@ public class ContentSecurityPolicyFrameTest extends WebDriverTestCase {
      */
     @Test
     @Alerts({"load null", "loaded /frame.html"})
-    @HtmlUnitNYI(CHROME = {"loaded /frame.html", "load doc"},
-            EDGE = {"loaded /frame.html", "load doc"},
-            FF = {"loaded /frame.html", "load doc"},
-            FF_ESR = {"loaded /frame.html", "load doc"})
+    @HtmlUnitNYI(CHROME = {"loaded /frame.html", "load null"},
+            EDGE = {"loaded /frame.html", "load null"},
+            FF = {"loaded /frame.html", "load null"},
+            FF_ESR = {"loaded /frame.html", "load null"})
     public void frameSrcHostSource() throws Exception {
         setFrameResponse(URL_CROSS_ORIGIN_BASE, "frame.html");
         loadPageVerify("frame-src 'self' http://localhost:" + PORT2,
@@ -199,10 +198,10 @@ public class ContentSecurityPolicyFrameTest extends WebDriverTestCase {
      */
     @Test
     @Alerts({"load null", "loaded /frame.html"})
-    @HtmlUnitNYI(CHROME = {"loaded /frame.html", "load doc"},
-            EDGE = {"loaded /frame.html", "load doc"},
-            FF = {"loaded /frame.html", "load doc"},
-            FF_ESR = {"loaded /frame.html", "load doc"})
+    @HtmlUnitNYI(CHROME = {"loaded /frame.html", "load null"},
+            EDGE = {"loaded /frame.html", "load null"},
+            FF = {"loaded /frame.html", "load null"},
+            FF_ESR = {"loaded /frame.html", "load null"})
     public void frameSrcOverridesChildSrc() throws Exception {
         setFrameResponse(URL_CROSS_ORIGIN_BASE, "frame.html");
         loadPageVerify("child-src 'none'; frame-src *", addFrameJs(URL_CROSS_ORIGIN_BASE + "frame.html"));
@@ -220,10 +219,10 @@ public class ContentSecurityPolicyFrameTest extends WebDriverTestCase {
                        "loaded /frame.html"},
             FF = {"violation frame-src §§URL§§ report", "load null", "loaded /frame.html"},
             FF_ESR = {"violation frame-src §§URL§§ report", "load null", "loaded /frame.html"})
-    @HtmlUnitNYI(CHROME = {"violation frame-src §§URL§§ report", "loaded /frame.html", "load doc"},
-            EDGE = {"violation frame-src §§URL§§ report", "loaded /frame.html", "load doc"},
-            FF = {"violation frame-src §§URL§§ report", "loaded /frame.html", "load doc"},
-            FF_ESR = {"violation frame-src §§URL§§ report", "loaded /frame.html", "load doc"})
+    @HtmlUnitNYI(CHROME = {"violation frame-src §§URL§§ report", "loaded /frame.html", "load null"},
+            EDGE = {"violation frame-src §§URL§§ report", "loaded /frame.html", "load null"},
+            FF = {"violation frame-src §§URL§§ report", "loaded /frame.html", "load null"},
+            FF_ESR = {"violation frame-src §§URL§§ report", "loaded /frame.html", "load null"})
     public void reportOnly() throws Exception {
         expandExpectedAlertsVariables("http://localhost:" + PORT2);
         setFrameResponse(URL_CROSS_ORIGIN_BASE, "frame.html");

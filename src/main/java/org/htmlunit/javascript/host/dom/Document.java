@@ -223,6 +223,8 @@ public class Document extends Node {
     private String compatMode_;
     private int documentMode_ = -1;
     private String domain_;
+    // whether document.domain was set by script
+    private boolean domainSet_;
     private String lastModified_;
     private ScriptableObject currentScript_;
     private transient FontFaceSet fonts_;
@@ -1596,6 +1598,8 @@ public class Document extends Node {
 
         final String currentDomain = getDomain();
         if (currentDomain.equalsIgnoreCase(domain)) {
+            // setting the domain to itself is relevant for the cross-origin checks
+            domainSet_ = true;
             return;
         }
 
@@ -1611,6 +1615,19 @@ public class Document extends Node {
         }
 
         domain_ = domain;
+        domainSet_ = true;
+    }
+
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Returns the domain set by script ({@code document.domain}); documents of different origins
+     * have access to each other if both have set the same domain.
+     *
+     * @return the domain or {@code null} if not set by script
+     */
+    public String getExplicitDomain() {
+        return domainSet_ ? domain_ : null;
     }
 
     /**

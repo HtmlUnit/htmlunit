@@ -411,10 +411,9 @@ public class HtmlPage extends SgmlPage {
      */
     public HtmlPage getOriginPage() {
         final URL url = getUrl();
-        final String urlString = url.toExternalForm();
-        // about:blank, about:srcdoc and javascript: url documents have the origin of the creator (parent)
-        if (!UrlUtils.ABOUT_BLANK.equals(urlString) && !UrlUtils.ABOUT_SRCDOC.equals(urlString)
-                && !"javascript".equalsIgnoreCase(url.getProtocol())) {
+        // about:blank (also with query or fragment), about:srcdoc and javascript: url documents
+        // have the origin of the creator (parent)
+        if (!isAboutBlankOrSrcdoc(url) && !"javascript".equalsIgnoreCase(url.getProtocol())) {
             return this;
         }
 
@@ -430,6 +429,21 @@ public class HtmlPage extends SgmlPage {
             return creatorPage.getOriginPage();
         }
         return this;
+    }
+
+    /**
+     * Returns whether the url matches about:blank (query and fragment are ignored) or is about:srcdoc.
+     * @see <a href="https://html.spec.whatwg.org/multipage/urls-and-fetching.html#matches-about:blank">
+     *     HTML spec - matches about:blank</a>
+     */
+    private static boolean isAboutBlankOrSrcdoc(final URL url) {
+        if (!"about".equalsIgnoreCase(url.getProtocol())) {
+            return false;
+        }
+        if (UrlUtils.ABOUT_SRCDOC.equals(url.toExternalForm())) {
+            return true;
+        }
+        return "blank".equals(url.getPath());
     }
 
     /**

@@ -16,8 +16,6 @@ package org.htmlunit.javascript.host.html;
 
 import static org.htmlunit.BrowserVersionFeatures.JS_IFRAME_ALWAYS_EXECUTE_ONLOAD;
 
-import org.htmlunit.DocumentOrigin;
-import org.htmlunit.Page;
 import org.htmlunit.html.BaseFrameElement;
 import org.htmlunit.html.FrameWindow;
 import org.htmlunit.html.FrameWindow.PageDenied;
@@ -27,6 +25,7 @@ import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxGetter;
 import org.htmlunit.javascript.configuration.JsxSetter;
+import org.htmlunit.javascript.host.CrossOriginAccess;
 import org.htmlunit.javascript.host.Window;
 import org.htmlunit.javascript.host.WindowProxy;
 import org.htmlunit.javascript.host.dom.DOMTokenList;
@@ -124,16 +123,13 @@ public class HTMLIFrameElement extends HTMLElement {
         if (PageDenied.NONE != frameWindow.getPageDenied()) {
             return null;
         }
-        // the document of a sandboxed frame without 'allow-same-origin' or of a data: url
-        // has an opaque origin; the parent has no access
-        final Page framePage = frameWindow.getEnclosedPage();
-        if (framePage != null) {
-            final DocumentOrigin frameOrigin = DocumentOrigin.of(framePage);
-            if (frameOrigin.isOpaque() && !frameOrigin.isSameOrigin(DocumentOrigin.of(getDomNodeOrDie().getPage()))) {
-                return null;
-            }
+        // null if the document of the frame is not same origin-domain with the document
+        // of the running script (e.g. a cross-origin, sandboxed or data: url frame)
+        final Window frameJsWindow = frameWindow.getScriptableObject();
+        if (!CrossOriginAccess.isAccessAllowed(frameJsWindow, getWindow())) {
+            return null;
         }
-        return ((Window) frameWindow.getScriptableObject()).getDocument_js();
+        return frameJsWindow.getDocument_js();
     }
 
     /**
