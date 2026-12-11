@@ -1319,24 +1319,26 @@ public class WindowTest extends SimpleWebTestCase {
      * @throws Exception if an error occurs
      */
     @Test
-    @Alerts("x")
     public void onbeforeunload_calledBeforeDownload() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><body><script>\n"
-            + "  window.onbeforeunload = function() { alert('x'); return 'hello'; };\n"
+            + "  window.onbeforeunload = function() { return 'hello'; };\n"
             + "  window.location = 'foo.html';\n"
             + "</script></body></html>";
 
         final WebClient webClient = getWebClientWithMockWebConnection();
         getMockWebConnection().setDefaultResponse("");
 
+        final List<String> messages = new ArrayList<>();
         final OnbeforeunloadHandler handler = (page, returnValue) -> {
+            messages.add(returnValue);
             final String[] expectedRequests = {""};
             assertEquals(expectedRequests, getMockWebConnection().getRequestedUrls(URL_FIRST));
             return true;
         };
         webClient.setOnbeforeunloadHandler(handler);
         loadPageWithAlerts(html);
+        assertEquals(Arrays.asList("hello"), messages);
 
         final String[] expectedRequests = {"", "foo.html"};
         assertEquals(expectedRequests, getMockWebConnection().getRequestedUrls(URL_FIRST));

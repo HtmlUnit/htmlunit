@@ -848,14 +848,12 @@ public class Window2Test extends WebDriverTestCase {
      * @throws Exception if an error occurs
      */
     @Test
-    @Alerts("window1window2")
+    @Alerts({"window1", "window2"})
     public void openWindowParamReplace() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head>\n"
             + "<script>\n"
-            + "  function info(msg) {\n"
-            + "    document.title += msg;\n"
-            + "  }\n"
+            + LOG_TITLE_FUNCTION
             + "</script>\n"
             + "</head>\n"
             + "<body>\n"
@@ -868,13 +866,12 @@ public class Window2Test extends WebDriverTestCase {
             + "<html><head></head>\n"
             + "<body>\n"
             + "<script>\n"
-            + "  window.opener.info(window.name);\n"
+            + "  window.opener.log(window.name);\n"
             + "</script>\n"
             + "</body></html>";
         getMockWebConnection().setDefaultResponse(windowContent);
         final WebDriver driver = loadPage2(html);
-
-        assertEquals(getExpectedAlerts()[0], () -> driver.getTitle(), Duration.ofMillis(400));
+        verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
 
         // for unknown reason, the selenium driven browser is in an invalid state after this test
         releaseResources();
@@ -2163,7 +2160,7 @@ public class Window2Test extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts("-onsubmit-")
+    @Alerts("onsubmit")
     public void onsubmit_withHandler() throws Exception {
         shutDownAll();
 
@@ -2171,22 +2168,26 @@ public class Window2Test extends WebDriverTestCase {
             + "<html>\n"
             + "<head>\n"
             + "  <title>Title</title>\n"
+            + "<script>\n"
+            + LOG_WINDOW_NAME_FUNCTION
+            + "</script>\n"
             + "</head>\n"
             + "<body>\n"
-            + "<form>\n"
+            + "<form action='" + URL_SECOND + "'>\n"
             + "  <input type='submit' id='it' value='submit' />\n"
             + "</form>\n"
             + "<script>\n"
             + "  window.onsubmit = function() {\n"
-            + "    window.name = window.name + '-onsubmit-' + '\\u00a7';\n" // hack
+            + "    log('onsubmit');\n"
             + "  }\n"
             + "</script>\n"
             + "</body></html>";
 
+        getMockWebConnection().setResponse(URL_SECOND, DOCTYPE_HTML + "<html><body>second</body></html>");
         final WebDriver driver = loadPage2(html);
         driver.findElement(By.id("it")).click();
 
-        verifyWindowName2(driver, getExpectedAlerts()[0]);
+        verifyWindowName2(driver, getExpectedAlerts());
     }
 
     /**
@@ -3693,19 +3694,20 @@ public class Window2Test extends WebDriverTestCase {
     public void openWindow_existingWindow() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
             + "function test() {\n"
             + "  var w1 = window.open('about:blank', 'foo');\n"
-            + "  alert(w1 != null);\n"
+            + "  log(w1 != null);\n"
             + "  var w2 = window.open('', 'foo');\n"
-            + "  alert(w1 == w2);\n"
+            + "  log(w1 == w2);\n"
             + "  var w3 = window.open('', 'myFrame');\n"
-            + "  alert(w3 == window.frames.myFrame);\n"
+            + "  log(w3 == window.frames.myFrame);\n"
             + "}\n"
             + "</script></head><body onload='test()'>\n"
             + "<iframe name='myFrame' id='myFrame'></iframe>\n"
             + "</body></html>";
 
-        loadPageWithAlerts2(html);
+        loadPageVerifyTitle2(html);
     }
 
     /**
@@ -3714,15 +3716,107 @@ public class Window2Test extends WebDriverTestCase {
      * @throws Exception if an error occurs
      */
     @Test
-    @Alerts({})
-    @HtmlUnitNYI(CHROME = "x", EDGE = "x", FF = "x", FF_ESR = "x")
+    @Alerts({"onbeforeunload", "after alert"})
     public void onbeforeunload_setToFunction() throws Exception {
         final String html = DOCTYPE_HTML
-            + "<html><body><script>\n"
-            + "  window.onbeforeunload = function() { alert('x'); return 'x'; };\n"
+            + "<html>\n"
+            + "<head>\n"
+            + "<script>\n"
+            + LOG_WINDOW_NAME_FUNCTION
+            + "</script>\n"
+            + "</head>\n"
+            + "<body><script>\n"
+            + "  window.onbeforeunload = function() {\n"
+            + "    log('onbeforeunload');\n"
+            + "    alert('x');\n"
+            + "    log('after alert');\n"
+            + "  };\n"
             + "  window.location = 'about:blank';\n"
             + "</script></body></html>";
-        loadPageWithAlerts2(html);
+
+        final WebDriver driver = loadPage2(html);
+        verifyWindowName2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * Real browsers do not show dialogs while the page is unloading; confirm() returns false.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("false")
+    public void onbeforeunload_confirm() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html>\n"
+            + "<head>\n"
+            + "<script>\n"
+            + LOG_WINDOW_NAME_FUNCTION
+            + "</script>\n"
+            + "</head>\n"
+            + "<body><script>\n"
+            + "  window.onbeforeunload = function() {\n"
+            + "    log(confirm('x'));\n"
+            + "  };\n"
+            + "  window.location = 'about:blank';\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyWindowName2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * Real browsers do not show dialogs while the page is unloading; prompt() returns null.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("null")
+    public void onbeforeunload_prompt() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html>\n"
+            + "<head>\n"
+            + "<script>\n"
+            + LOG_WINDOW_NAME_FUNCTION
+            + "</script>\n"
+            + "</head>\n"
+            + "<body><script>\n"
+            + "  window.onbeforeunload = function() {\n"
+            + "    log(prompt('x'));\n"
+            + "  };\n"
+            + "  window.location = 'about:blank';\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyWindowName2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * Real browsers do not show dialogs while the page is unloading.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts(DEFAULT = {"onunload", "after alert"},
+            CHROME = {},
+            EDGE = {})
+    @HtmlUnitNYI(CHROME = {"onunload", "after alert"},
+            EDGE = {"onunload", "after alert"})
+    public void onunload_alert() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html>\n"
+            + "<head>\n"
+            + "<script>\n"
+            + LOG_WINDOW_NAME_FUNCTION
+            + "</script>\n"
+            + "</head>\n"
+            + "<body><script>\n"
+            + "  window.onunload = function() {\n"
+            + "    log('onunload');\n"
+            + "    alert('x');\n"
+            + "    log('after alert');\n"
+            + "  };\n"
+            + "  window.location = 'about:blank';\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyWindowName2(driver, getExpectedAlerts());
     }
 
     /**

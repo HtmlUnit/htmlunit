@@ -1519,16 +1519,17 @@ public class HtmlPageTest extends SimpleWebTestCase {
     }
 
     /**
+     * The unload handler is executed; dialogs (alert) are not shown while unloading,
+     * therefore the handler writes to the window name.
      * @throws Exception if the test fails
      */
     @Test
     public void onunLoadHandler() throws Exception {
         final String htmlContent = DOCTYPE_HTML
             + "<html><head><title>foo</title>\n"
-            + "</head><body onunload='alert(\"foo\");alert(\"bar\")'>\n"
+            + "</head><body onunload='window.name += \"foo;\"; window.name += \"bar;\"; alert(\"x\")'>\n"
             + "</body></html>";
 
-        final String[] expectedAlerts = {"foo", "bar"};
         final List<String> collectedAlerts = new ArrayList<>();
         final WebClient client = getWebClient();
         client.setAlertHandler(new CollectingAlertHandler(collectedAlerts));
@@ -1539,7 +1540,8 @@ public class HtmlPageTest extends SimpleWebTestCase {
         client.getPage(URL_FIRST);
         client.getPage(URL_FIRST);
 
-        assertEquals(expectedAlerts, collectedAlerts);
+        assertEquals("foo;bar;", client.getCurrentWindow().getName());
+        assertTrue(collectedAlerts.isEmpty());
     }
 
     /**

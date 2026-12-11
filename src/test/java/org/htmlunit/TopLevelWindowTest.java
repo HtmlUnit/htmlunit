@@ -317,13 +317,12 @@ public class TopLevelWindowTest extends SimpleWebTestCase {
      */
     @Test
     public void onBeforeUnloadCalledOnClose() throws Exception {
-        final String html = DOCTYPE_HTML + "<html><body onbeforeunload='alert(7)'>abc</body></html>";
-        final List<String> alerts = new ArrayList<>();
-        final HtmlPage page = loadPage(html, alerts);
-        assertTrue(alerts.isEmpty());
+        final String html = DOCTYPE_HTML + "<html><body onbeforeunload='window.name = 7'>abc</body></html>";
+        final HtmlPage page = loadPage(html);
         final TopLevelWindow w = (TopLevelWindow) page.getEnclosingWindow();
+        assertEquals("", w.getName());
         w.close();
-        assertEquals(Arrays.asList("7"), alerts);
+        assertEquals("7", w.getName());
     }
 
     /**
@@ -333,25 +332,23 @@ public class TopLevelWindowTest extends SimpleWebTestCase {
      * @throws Exception if an error occurs
      */
     @Test
-    @Alerts("closing")
     public void setTimeoutDuringOnUnload() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head>\n"
             + "<script>\n"
             + "function f() {\n"
-            + "  alert('closing');\n"
-            + "  setTimeout(function() { alert('started in onunload'); }, 0);\n"
+            + "  window.name = 'closing';\n"
+            + "  setTimeout(function() { window.name += ' - started in onunload'; }, 0);\n"
             + "}\n"
             + "window.addEventListener('unload', f, true);\n"
             + "</script></head>\n"
             + "<body></body></html>";
-        final List<String> alerts = new ArrayList<>();
-        final HtmlPage page = loadPage(html, alerts);
-        assertTrue(alerts.isEmpty());
+        final HtmlPage page = loadPage(html);
         final TopLevelWindow w = (TopLevelWindow) page.getEnclosingWindow();
+        assertEquals("", w.getName());
         w.close();
         getWebClient().waitForBackgroundJavaScript(1000);
-        assertEquals(getExpectedAlerts(), alerts);
+        assertEquals("closing", w.getName());
     }
 
 }

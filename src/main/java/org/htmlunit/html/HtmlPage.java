@@ -184,6 +184,8 @@ public class HtmlPage extends SgmlPage {
     private DocumentWriteState documentWriteState_ = new DocumentWriteState(this);
     private transient List<PostponedAction> scriptsToExecuteAsSoonAsPossible_;
     private boolean cleaning_;
+    /** The 'unload counter' of the spec; > 0 while the beforeunload/unload handlers are executed. */
+    private int unloadCounter_;
     private HtmlBase base_;
     private URL baseUrl_;
     // the href of the base element checked against the Content-Security-Policy (base-uri) and the result
@@ -1682,6 +1684,36 @@ public class HtmlPage extends SgmlPage {
             return true;
         }
 
+        final boolean unload = Event.TYPE_BEFORE_UNLOAD.equals(eventType) || Event.TYPE_UNLOAD.equals(eventType);
+        if (unload) {
+            unloadCounter_++;
+        }
+        try {
+            return doExecuteEventHandlersIfNeeded(eventType);
+        }
+        finally {
+            if (unload) {
+                unloadCounter_--;
+            }
+        }
+    }
+
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Returns {@code true} while the beforeunload or unload event handlers of this page are executed
+     * (the 'unload counter' of the spec is greater than zero). Real browsers do not show
+     * dialogs (alert, confirm, prompt) in this state.
+     *
+     * @return {@code true} while the page is unloading
+     * @see <a href="https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html#cannot-show-simple-dialogs">
+     *     HTML spec - cannot show simple dialogs</a>
+     */
+    public boolean isUnloading() {
+        return unloadCounter_ > 0;
+    }
+
+    private boolean doExecuteEventHandlersIfNeeded(final String eventType) {
         // Execute the specified event on the document element.
         final WebWindow window = getEnclosingWindow();
         if (window.getScriptableObject() instanceof Window) {

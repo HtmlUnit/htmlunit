@@ -283,6 +283,13 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
         // use Object as parameter and perform String conversion by ourself
         // this allows to place breakpoint here and "see" the message object and its properties
         final String stringMessage = JavaScriptEngine.toString(message);
+        if (cannotShowSimpleDialogs()) {
+            if (LOG.isDebugEnabled()) {
+                LOG.debug("window.alert(\"" + stringMessage + "\") ignored while the page is unloading");
+            }
+            return;
+        }
+
         final AlertHandler handler = getWebWindow().getWebClient().getAlertHandler();
         if (handler == null) {
             if (LOG.isWarnEnabled()) {
@@ -292,6 +299,18 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
         else {
             handler.handleAlert(document_.getPage(), stringMessage);
         }
+    }
+
+    /**
+     * Real browsers do not show dialogs (alert, confirm, prompt) while
+     * the page is unloading (beforeunload/unload event handlers).
+     *
+     * @return {@code true} if no dialog can be shown
+     * @see <a href="https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html#cannot-show-simple-dialogs">
+     *     HTML spec - cannot show simple dialogs</a>
+     */
+    private boolean cannotShowSimpleDialogs() {
+        return document_ != null && document_.getPage() instanceof HtmlPage page && page.isUnloading();
     }
 
     /**
@@ -336,6 +355,13 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
      */
     @JsxFunction
     public boolean confirm(final String message) {
+        if (cannotShowSimpleDialogs()) {
+            if (LOG.isDebugEnabled()) {
+                LOG.debug("window.confirm(\"" + message + "\") ignored while the page is unloading");
+            }
+            return false;
+        }
+
         final ConfirmHandler handler = getWebWindow().getWebClient().getConfirmHandler();
         if (handler == null) {
             if (LOG.isWarnEnabled()) {
@@ -355,6 +381,13 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
      */
     @JsxFunction
     public String prompt(final String message, final Object defaultValue) {
+        if (cannotShowSimpleDialogs()) {
+            if (LOG.isDebugEnabled()) {
+                LOG.debug("window.prompt(\"" + message + "\") ignored while the page is unloading");
+            }
+            return null;
+        }
+
         final PromptHandler handler = getWebWindow().getWebClient().getPromptHandler();
         if (handler == null) {
             if (LOG.isWarnEnabled()) {
