@@ -9,9 +9,9 @@
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Bugfixes">
             <action type="fix" dev="rbri">
-               No dialogs are shown while the page is unloading (beforeunload and unload
-               handlers): alert() is ignored, confirm() returns false and prompt() returns null.
-           </action>
+                No dialogs are shown while the page is unloading (beforeunload and unload
+                handlers): alert() is ignored, confirm() returns false and prompt() returns null.
+            </action>
             <action type="update" dev="rbri">
                 document.open() (explicit or implicit by document.write() after the page was loaded) no longer
                 creates a new page; like in real browsers the page (document and window) is reused and a
