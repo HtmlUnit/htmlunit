@@ -14,6 +14,8 @@
  */
 package org.htmlunit.html.parser;
 
+import java.io.IOException;
+
 /**
  * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
  *
@@ -63,5 +65,30 @@ public interface HTMLParserDOMBuilder {
          * by the remaining content of the document.
          */
         void finish();
+    }
+
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * A script-created parser (<code>document.open()</code>): the content is passed by
+     * {@link #write(String)} (<code>document.write()</code>), {@link #close()} ends the document
+     * (<code>document.close()</code>).
+     */
+    interface ScriptCreatedParser {
+
+        /**
+         * Parses the given content (together with the incomplete rest of the previous calls) as far
+         * as possible and adds it to the DOM.
+         *
+         * @param html the HTML content to add
+         */
+        void write(String html);
+
+        /**
+         * Ends the document; the incomplete rest is parsed and all open elements are closed.
+         *
+         * @throws IOException in case of error
+         */
+        void close() throws IOException;
     }
 }

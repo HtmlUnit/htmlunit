@@ -125,6 +125,47 @@ final class HtmlUnitNekoDOMBuilder extends AbstractSAXParser
         = "http://cyberneko.org/html/features/parse-noscript-content";
 
     /**
+     * Starts a script-created parser (document.open()) for the (empty) page.
+     * @return the parser
+     * @throws IOException in case of error
+     */
+    ScriptCreatedParser startScriptCreatedParser() throws IOException {
+        final HTMLParserDOMBuilder oldBuilder = page_.getDOMBuilder();
+        page_.setDOMBuilder(this);
+        reset();
+        final HTMLConfiguration configuration = (HTMLConfiguration) parserConfiguration_;
+        final HTMLScanner.IncrementalEvaluation evaluation =
+                configuration.startScriptCreatedParser(page_.getUrl().toString());
+
+        return new ScriptCreatedParser() {
+            @Override
+            public void write(final String html) {
+                page_.registerParsingStart();
+                page_.registerInlineSnippetParsingStart();
+                try {
+                    evaluation.evaluate(html);
+                }
+                finally {
+                    page_.registerParsingEnd();
+                    page_.registerInlineSnippetParsingEnd();
+                }
+            }
+
+            @Override
+            public void close() throws IOException {
+                page_.registerParsingStart();
+                try {
+                    configuration.closeScriptCreatedParser(evaluation);
+                }
+                finally {
+                    page_.registerParsingEnd();
+                    page_.setDOMBuilder(oldBuilder);
+                }
+            }
+        };
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override

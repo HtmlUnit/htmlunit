@@ -95,4 +95,16 @@ public interface HTMLParser {
      */
     void parse(WebClient webClient, WebResponse webResponse, HtmlPage page,
             boolean xhtml, boolean createdByJavascript) throws IOException;
+
+    /**
+     * Starts a script-created parser (<code>document.open()</code>) for the given page;
+     * the page has to be empty.
+     *
+     * @param webClient the {@link WebClient}
+     * @param page the HtmlPage to add the nodes
+     * @return the parser
+     * @throws IOException if there is an IO error
+     */
+    HTMLParserDOMBuilder.ScriptCreatedParser startScriptCreatedParser(WebClient webClient, HtmlPage page)
+            throws IOException;
 }

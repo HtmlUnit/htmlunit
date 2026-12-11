@@ -22,13 +22,13 @@ import java.util.List;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
-import org.htmlunit.StringWebResponse;
 import org.htmlunit.WebClient;
 import org.htmlunit.WebWindow;
-import org.htmlunit.javascript.HtmlUnitScriptable;
 import org.htmlunit.javascript.PostponedAction;
 import org.htmlunit.html.parser.HTMLParserDOMBuilder;
-import org.htmlunit.javascript.host.html.HTMLIFrameElement;
+import org.htmlunit.javascript.host.Window;
+import org.htmlunit.javascript.host.event.EventTarget;
+import org.htmlunit.util.UrlUtils;
 
 /**
  * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
@@ -47,8 +47,8 @@ import org.htmlunit.javascript.host.html.HTMLIFrameElement;
  *       writes are ignored</li>
  *   <li><b>pending parsing-blocking script</b> - an external script written by document.write(); the parser
  *       has to wait until this script was executed</li>
- *   <li><b>script-created parser</b> - created by document.open() (explicit or implicit); HtmlUnit buffers the
- *       content until document.close() is called</li>
+ *   <li><b>script-created parser</b> - created by document.open() (explicit or implicit); the content
+ *       is parsed by write() and the document ends with document.close()</li>
  * </ul>
  *
  * @see <a href="https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html">
@@ -62,11 +62,8 @@ public class DocumentWriteState implements Serializable {
 
     private final HtmlPage page_;
 
-    /** Content written for the script-created parser. */
-    private final StringBuilder buffer_ = new StringBuilder();
-
-    private boolean scriptCreatedParser_;
-    private boolean implicitCloseScheduled_;
+    /** The script-created parser (document.open()), {@code null} if not open. */
+    private transient HTMLParserDOMBuilder.ScriptCreatedParser scriptCreatedParser_;
 
     private int scriptNestingLevel_;
 
@@ -93,7 +90,7 @@ public class DocumentWriteState implements Serializable {
      * @return {@code true} if a script-created parser (document.open()) is active
      */
     public boolean isScriptCreatedParserActive() {
-        return scriptCreatedParser_;
+        return scriptCreatedParser_ != null;
     }
 
     /**
@@ -101,7 +98,7 @@ public class DocumentWriteState implements Serializable {
      * @return {@code true} if the insertion point is defined
      */
     public boolean isInsertionPointDefined() {
-        if (scriptCreatedParser_) {
+        if (scriptCreatedParser_ != null) {
             return true;
         }
         // HtmlUnit executes some of the scripts that are not parser-blocking (e.g. dynamically added external
@@ -182,19 +179,12 @@ public class DocumentWriteState implements Serializable {
             }
             else {
                 // implicit document.open()
-                scriptCreatedParser_ = true;
+                open();
             }
         }
 
         if (LOG.isDebugEnabled()) {
             LOG.debug("write: " + content);
-        }
-
-        if (scriptCreatedParser_) {
-            // the content is parsed when the document gets closed
-            buffer_.append(content);
-            scheduleImplicitClose();
-            return;
         }
 
         if (parsingBlockingScript_ != null) {
@@ -207,6 +197,11 @@ public class DocumentWriteState implements Serializable {
                     write(content);
                 }
             });
+            return;
+        }
+
+        if (scriptCreatedParser_ != null) {
+            scriptCreatedParser_.write(content);
             return;
         }
 
@@ -233,8 +228,11 @@ public class DocumentWriteState implements Serializable {
     }
 
     /**
-     * The 'document open steps'.
+     * The 'document open steps': removes all nodes and event listeners of the page and starts a
+     * script-created parser; the page (and the document) is kept.
      * @return {@code false} if the call is ignored because the page is parsed
+     * @see <a href="https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#document-open-steps">
+     *     HTML spec - document open steps</a>
      */
     public boolean open() {
         // Any open() invocations are ignored during the parsing stage, because write() and
@@ -244,75 +242,66 @@ public class DocumentWriteState implements Serializable {
             return false;
         }
 
-        if (scriptCreatedParser_) {
-            LOG.warn("Function open() called when document is already open.");
+        if (scriptCreatedParser_ != null) {
+            // the open document is replaced
+            LOG.debug("open() called when document is already open.");
+            scriptCreatedParser_ = null;
         }
-        scriptCreatedParser_ = true;
+
+        // like the browsers, document.open() removes all event listeners and handlers
+        // of the document, all its nodes and the window
+        for (final DomNode node : page_.getDescendants()) {
+            if (node.getScriptableObjectIfCreated() instanceof EventTarget target) {
+                target.removeAllEventListeners();
+            }
+        }
+        if (page_.getScriptableObjectIfCreated() instanceof EventTarget document) {
+            document.removeAllEventListeners();
+        }
+        final WebWindow webWindow = page_.getEnclosingWindow();
+        if (webWindow != null && webWindow.getScriptableObject() instanceof Window window) {
+            window.removeAllEventListeners();
+        }
+
+        if (webWindow instanceof FrameWindow frameWindow) {
+            // stop the (pending) navigations of the frame
+            frameWindow.getFrameElement().abortPendingNavigations();
+
+            if (UrlUtils.ABOUT_BLANK.equals(page_.getUrl().toExternalForm())) {
+                final URL enclosingUrl = frameWindow.getEnclosingPage().getUrl();
+                page_.getWebResponse().getWebRequest().setUrl(enclosingUrl);
+            }
+        }
+
+        page_.resetForDocumentOpen();
+
+        final WebClient webClient = page_.getWebClient();
+        try {
+            scriptCreatedParser_ = webClient.getPageCreator().getHtmlParser()
+                                        .startScriptCreatedParser(webClient, page_);
+        }
+        catch (final IOException e) {
+            throw new RuntimeException(e);
+        }
         return true;
     }
 
     /**
-     * The 'document.close()' steps; parses the content written since the document was opened
-     * and replaces the page.
+     * The 'document.close()' steps; ends the script-created parser and runs 'the end' of the
+     * parsing (DOMContentLoaded and load events).
      * @throws IOException if an IO problem occurs
      */
     public void close() throws IOException {
-        if (!scriptCreatedParser_) {
-            LOG.warn("close() called when document is not open.");
+        if (scriptCreatedParser_ == null) {
+            LOG.debug("close() called when document is not open.");
             return;
         }
 
-        final URL url = page_.getUrl();
-        final StringWebResponse webResponse = new StringWebResponse(buffer_.toString(), url);
-        webResponse.setFromJavascript(true);
-        scriptCreatedParser_ = false;
-        buffer_.setLength(0);
+        final HTMLParserDOMBuilder.ScriptCreatedParser parser = scriptCreatedParser_;
+        scriptCreatedParser_ = null;
+        parser.close();
 
-        final WebClient webClient = page_.getWebClient();
-        final WebWindow window = page_.getEnclosingWindow();
-        // reset isAttachedToPageDuringOnload_ to trigger the onload event for chrome also
-        if (window instanceof FrameWindow frameWindow) {
-            final BaseFrameElement frame = frameWindow.getFrameElement();
-            final HtmlUnitScriptable scriptable = frame.getScriptableObject();
-            if (scriptable instanceof HTMLIFrameElement element) {
-                element.onRefresh();
-            }
-        }
-        webClient.loadWebResponseInto(webResponse, window);
-    }
-
-    /**
-     * Closes the document if a script-created parser is active.
-     * @throws IOException if an IO problem occurs
-     */
-    public void closeIfScriptCreatedParserActive() throws IOException {
-        if (scriptCreatedParser_) {
-            close();
-        }
-    }
-
-    private void scheduleImplicitClose() {
-        if (implicitCloseScheduled_) {
-            return;
-        }
-
-        implicitCloseScheduled_ = true;
-        final WebWindow enclosingWindow = page_.getEnclosingWindow();
-        page_.getWebClient().getJavaScriptEngine().addPostponedAction(
-                new PostponedAction(page_, "DocumentWriteState.scheduleImplicitClose") {
-                    @Override
-                    public void execute() throws Exception {
-                        if (buffer_.length() != 0) {
-                            close();
-                        }
-                        implicitCloseScheduled_ = false;
-                    }
-
-                    @Override
-                    public boolean isStillAlive() {
-                        return !enclosingWindow.isClosed();
-                    }
-                });
+        page_.initialize();
     }
 
     /**

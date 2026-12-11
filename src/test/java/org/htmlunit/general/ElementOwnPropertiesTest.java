@@ -16409,13 +16409,13 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
             EDGE = "constructor()",
             FF = "constructor()",
             FF_ESR = "constructor()")
-    @HtmlUnitNYI(CHROME = "constructor(),dispatchEvent(),documentElement[GCE],getElementById(),"
+    @HtmlUnitNYI(CHROME = "constructor(),dispatchEvent(),getElementById(),"
                 + "moveBefore()",
-            EDGE = "constructor(),dispatchEvent(),documentElement[GCE],getElementById(),"
+            EDGE = "constructor(),dispatchEvent(),getElementById(),"
                 + "moveBefore()",
-            FF = "constructor(),dispatchEvent(),documentElement[GCE],getElementById(),"
+            FF = "constructor(),dispatchEvent(),getElementById(),"
                 + "moveBefore()",
-            FF_ESR = "constructor(),dispatchEvent(),documentElement[GCE],getElementById(),"
+            FF_ESR = "constructor(),dispatchEvent(),getElementById(),"
                 + "moveBefore()")
     public void htmlDocument() throws Exception {
         testString("", "document");

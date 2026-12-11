@@ -8,6 +8,14 @@
 
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Bugfixes">
+            <action type="update" dev="rbri">
+                document.open() (explicit or implicit by document.write() after the page was loaded) no longer
+                creates a new page; like in real browsers the page (document and window) is reused and a
+                script-created parser processes the written content directly (the elements are available before
+                document.close() is called). The document is no longer closed implicitly at the end of the script
+                or by document.getElementById()/getElementsByName()/documentElement; without document.close() the
+                document stays in ready state 'loading'. No history entry is created.
+            </action>
             <action type="fix" dev="rbri">
                 document.write(): the written content is tokenized by the parser at the insertion point; markup
                 split over many calls of document.write() (tags, comments, entity references, end tags of scripts),

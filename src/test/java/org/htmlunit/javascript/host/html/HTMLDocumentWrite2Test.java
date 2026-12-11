@@ -299,10 +299,6 @@ public class HTMLDocumentWrite2Test extends WebDriverTestCase {
      */
     @Test
     @Alerts("#1")
-    @HtmlUnitNYI(CHROME = "#0",
-            EDGE = "#0",
-            FF = "#0",
-            FF_ESR = "#0")
     public void writeInNewWindowAndReadFormCollection() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head>\n"
@@ -1743,10 +1739,6 @@ public class HTMLDocumentWrite2Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"[object HTMLParagraphElement]", "ab"})
-    @HtmlUnitNYI(CHROME = {"[object HTMLParagraphElement]", "b"},
-            EDGE = {"[object HTMLParagraphElement]", "b"},
-            FF = {"[object HTMLParagraphElement]", "b"},
-            FF_ESR = {"[object HTMLParagraphElement]", "b"})
     public void writeAfterLoadInterleavedWithDomAccess() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head>\n"
@@ -2010,5 +2002,122 @@ public class HTMLDocumentWrite2Test extends WebDriverTestCase {
 
         final WebDriver driver = loadPage2(html);
         verifyWindowName2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * Document.open() keeps the document object.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true", "[object HTMLParagraphElement]", "null"})
+    public void openKeepsDocument() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_WINDOW_NAME_FUNCTION
+            + "  function test() {\n"
+            + "    var d = document;\n"
+            + "    document.open();\n"
+            + "    document.write('<p id=\"n\">n</p>');\n"
+            + "    log(d === document);\n"
+            + "    log(d.getElementById('n'));\n"
+            + "    log(d.getElementById('old'));\n"
+            + "    document.close();\n"
+            + "  }\n"
+            + "</script>\n"
+            + "</head>\n"
+            + "<body onload='setTimeout(test, 4);'>\n"
+            + "<p id='old'>old</p>\n"
+            + "</body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyWindowName2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+    }
+
+    /**
+     * Document.open() keeps the window (and the global variables).
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"string", "string"})
+    public void openKeepsGlobals() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_WINDOW_NAME_FUNCTION
+            + "  function test() {\n"
+            + "    window.myGlobal = 'global';\n"
+            + "    document.open();\n"
+            + "    document.write('<scr' + 'ipt>log(typeof myGlobal);</scr' + 'ipt>');\n"
+            + "    document.close();\n"
+            + "    log(typeof myGlobal);\n"
+            + "  }\n"
+            + "</script>\n"
+            + "</head>\n"
+            + "<body onload='setTimeout(test, 4);'>\n"
+            + "<p id='old'>old</p>\n"
+            + "</body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyWindowName2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+    }
+
+    /**
+     * Without document.close() the document stays in state loading.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"loading", "loading"})
+    public void writeWithoutCloseStaysLoading() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_WINDOW_NAME_FUNCTION
+            + "  function test() {\n"
+            + "    document.write('<p>x</p>');\n"
+            + "    log(document.readyState);\n"
+            + "    setTimeout(function() { log(document.readyState); }, 10);\n"
+            + "  }\n"
+            + "</script>\n"
+            + "</head>\n"
+            + "<body onload='setTimeout(test, 4);'>\n"
+            + "<p id='old'>old</p>\n"
+            + "</body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyWindowName2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+    }
+
+    /**
+     * Document.close() ends the document; the load event is fired.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"before close", "onload", "after close", "complete"},
+            FF = {"before close", "after close", "interactive", "onload"},
+            FF_ESR = {"before close", "after close", "interactive", "onload"})
+    @HtmlUnitNYI(FF = {"before close", "onload", "after close", "complete"},
+            FF_ESR = {"before close", "onload", "after close", "complete"})
+    public void closeFiresLoad() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_WINDOW_NAME_FUNCTION
+            + "  function test() {\n"
+            + "    document.open();\n"
+            + "    document.write('<body onload=\"log(\\'onload\\')\">');\n"
+            + "    log('before close');\n"
+            + "    document.close();\n"
+            + "    log('after close');\n"
+            + "    log(document.readyState);\n"
+            + "  }\n"
+            + "</script>\n"
+            + "</head>\n"
+            + "<body onload='setTimeout(test, 4);'>\n"
+            + "<p id='old'>old</p>\n"
+            + "</body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyWindowName2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
     }
 }

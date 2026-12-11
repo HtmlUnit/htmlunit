@@ -2804,6 +2804,23 @@ public class HtmlPage extends SgmlPage {
     /**
      * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
      *
+     * Removes all the content for <code>document.open()</code>; the page is reused for the
+     * content written by the script-created parser.
+     */
+    public void resetForDocumentOpen() {
+        deregisterFramesIfNeeded();
+        frameElements_.clear();
+        removeAllChildren();
+        autofocusCandidates_ = null;
+        autofocusProcessed_ = false;
+        autofocusJobScheduled_ = false;
+        scriptsToExecuteAsSoonAsPossible_ = null;
+        setReadyState(READY_STATE_LOADING);
+    }
+
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
      * @return the state of the dynamic markup insertion (document.open(), document.write()...)
      */
     public DocumentWriteState getDocumentWriteState() {

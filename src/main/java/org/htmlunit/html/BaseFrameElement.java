@@ -66,6 +66,8 @@ public abstract class BaseFrameElement extends HtmlElement {
     private static final Log LOG = LogFactory.getLog(BaseFrameElement.class);
     private FrameWindow enclosedWindow_;
     private boolean contentLoaded_;
+    /** Incremented if the pending navigations are aborted (document.open()). */
+    private int navigationId_;
     private boolean loadSrcWhenAddedToPage_;
 
     /**
@@ -169,6 +171,15 @@ public abstract class BaseFrameElement extends HtmlElement {
      */
     void setContentLoaded() {
         contentLoaded_ = true;
+    }
+
+    /**
+     * Aborts the pending (postponed) navigations of this frame; called if the document of the frame
+     * gets opened by <code>document.open()</code>.
+     */
+    void abortPendingNavigations() {
+        contentLoaded_ = true;
+        navigationId_++;
     }
 
     private void loadInnerPageIfPossible(final String src) throws FailingHttpStatusCodeException {
@@ -566,6 +577,7 @@ public abstract class BaseFrameElement extends HtmlElement {
         }
         else {
             final Page pageInFrame = getEnclosedPage();
+            final int navigationId = navigationId_;
             final PostponedAction action = new PostponedAction(getPage(), "BaseFrame.loadSrc") {
                 @Override
                 public void execute() throws Exception {
@@ -576,8 +588,9 @@ public abstract class BaseFrameElement extends HtmlElement {
 
                 @Override
                 public boolean isStillAlive() {
-                    // skip if page in frame has already been changed
-                    return super.isStillAlive() && pageInFrame == getEnclosedPage();
+                    // skip if page in frame has already been changed or document.open() was called
+                    return super.isStillAlive() && pageInFrame == getEnclosedPage()
+                            && navigationId == navigationId_;
                 }
             };
             jsEngine.addPostponedAction(action);
@@ -602,6 +615,7 @@ public abstract class BaseFrameElement extends HtmlElement {
         }
         else {
             final Page pageInFrame = getEnclosedPage();
+            final int navigationId = navigationId_;
             final PostponedAction action = new PostponedAction(getPage(), "BaseFrame.loadSrcdoc") {
                 @Override
                 public void execute() throws Exception {
@@ -612,8 +626,9 @@ public abstract class BaseFrameElement extends HtmlElement {
 
                 @Override
                 public boolean isStillAlive() {
-                    // skip if page in frame has already been changed
-                    return super.isStillAlive() && pageInFrame == getEnclosedPage();
+                    // skip if page in frame has already been changed or document.open() was called
+                    return super.isStillAlive() && pageInFrame == getEnclosedPage()
+                            && navigationId == navigationId_;
                 }
             };
             jsEngine.addPostponedAction(action);
@@ -714,6 +729,7 @@ public abstract class BaseFrameElement extends HtmlElement {
             }
             else {
                 final Page pageInFrame = getEnclosedPage();
+                final int navigationId = navigationId_;
                 final PostponedAction action = new PostponedAction(getPage(), "BaseFrame.removeAttribute") {
                     @Override
                     public void execute() throws Exception {
@@ -722,8 +738,9 @@ public abstract class BaseFrameElement extends HtmlElement {
 
                     @Override
                     public boolean isStillAlive() {
-                        // skip if page in frame has already been changed
-                        return super.isStillAlive() && pageInFrame == getEnclosedPage();
+                        // skip if page in frame has already been changed or document.open() was called
+                        return super.isStillAlive() && pageInFrame == getEnclosedPage()
+                                && navigationId == navigationId_;
                     }
                 };
                 jsEngine.addPostponedAction(action);

@@ -43,6 +43,7 @@ import org.htmlunit.html.HtmlSvg;
 import org.htmlunit.html.UnknownElementFactory;
 import org.htmlunit.html.XHtmlPage;
 import org.htmlunit.html.parser.HTMLParser;
+import org.htmlunit.html.parser.HTMLParserDOMBuilder;
 import org.htmlunit.svg.SvgElementFactory;
 import org.htmlunit.svg.SvgForeignObject;
 import org.htmlunit.util.StringUtils;
@@ -135,6 +136,27 @@ public final class HtmlUnitNekoHtmlParser implements HTMLParser {
             htmlPage.registerParsingEnd();
             htmlPage.registerSnippetParsingEnd();
         }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public HTMLParserDOMBuilder.ScriptCreatedParser startScriptCreatedParser(final WebClient webClient,
+            final HtmlPage page) throws IOException {
+        final URL url = page.getUrl();
+        final HtmlUnitNekoDOMBuilder domBuilder =
+                new HtmlUnitNekoDOMBuilder(this, webClient, page, url, null, false);
+        try {
+            final int bufferSize = webClient.getOptions().getNekoReaderBufferSize();
+            if (bufferSize > 0) {
+                domBuilder.setProperty(HTMLScanner.READER_BUFFER_SIZE, bufferSize);
+            }
+        }
+        catch (final Exception e) {
+            throw new ObjectInstantiationException("Error setting HTML parser feature", e);
+        }
+        return domBuilder.startScriptCreatedParser();
     }
 
     /**

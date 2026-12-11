@@ -18,7 +18,6 @@ import static org.htmlunit.BrowserVersionFeatures.HTMLDOCUMENT_ELEMENTS_BY_NAME_
 
 import java.io.IOException;
 import java.io.Serializable;
-import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
@@ -26,7 +25,6 @@ import java.util.function.Supplier;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.htmlunit.ScriptResult;
-import org.htmlunit.WebWindow;
 import org.htmlunit.corejs.javascript.Context;
 import org.htmlunit.corejs.javascript.Function;
 import org.htmlunit.corejs.javascript.Scriptable;
@@ -35,7 +33,6 @@ import org.htmlunit.html.BaseFrameElement;
 import org.htmlunit.html.DomDocumentFragment;
 import org.htmlunit.html.DomElement;
 import org.htmlunit.html.DomNode;
-import org.htmlunit.html.FrameWindow;
 import org.htmlunit.html.HtmlAttributeChangeEvent;
 import org.htmlunit.html.HtmlElement;
 import org.htmlunit.html.HtmlForm;
@@ -46,9 +43,7 @@ import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxFunction;
-import org.htmlunit.javascript.configuration.JsxGetter;
 import org.htmlunit.javascript.configuration.JsxStaticFunction;
-import org.htmlunit.javascript.host.Element;
 import org.htmlunit.javascript.host.dom.AbstractList.EffectOnCache;
 import org.htmlunit.javascript.host.dom.Attr;
 import org.htmlunit.javascript.host.dom.Document;
@@ -56,8 +51,6 @@ import org.htmlunit.javascript.host.dom.Node;
 import org.htmlunit.javascript.host.dom.NodeList;
 import org.htmlunit.javascript.host.dom.Selection;
 import org.htmlunit.javascript.host.event.Event;
-import org.htmlunit.javascript.host.event.EventTarget;
-import org.htmlunit.util.UrlUtils;
 
 /**
  * A JavaScript object for {@code HTMLDocument}.
@@ -172,27 +165,7 @@ public class HTMLDocument extends Document {
      */
     @Override
     protected HTMLDocument open() {
-        final HtmlPage page = getPage();
-        if (!page.getDocumentWriteState().open()) {
-            return this;
-        }
-
-        // like the browsers, document.open() removes all event listeners and handlers
-        // of the document, all its nodes and the window
-        for (final DomNode node : page.getDescendants()) {
-            if (node.getScriptableObjectIfCreated() instanceof EventTarget target) {
-                target.removeAllEventListeners();
-            }
-        }
-        removeAllEventListeners();
-        getWindow().removeAllEventListeners();
-
-        final WebWindow ww = getWindow().getWebWindow();
-        if (ww instanceof FrameWindow window
-                && UrlUtils.ABOUT_BLANK.equals(getPage().getUrl().toExternalForm())) {
-            final URL enclosingUrl = window.getEnclosingPage().getUrl();
-            getPage().getWebResponse().getWebRequest().setUrl(enclosingUrl);
-        }
+        getPage().getDocumentWriteState().open();
         return this;
     }
 
@@ -202,28 +175,6 @@ public class HTMLDocument extends Document {
     @Override
     public void close() throws IOException {
         getPage().getDocumentWriteState().close();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @JsxGetter
-    @Override
-    public Element getDocumentElement() {
-        implicitCloseIfNecessary();
-        return super.getDocumentElement();
-    }
-
-    /**
-     * Closes the document implicitly, i.e. flushes the <code>document.write</code> buffer.
-     */
-    private void implicitCloseIfNecessary() {
-        try {
-            getPage().getDocumentWriteState().closeIfScriptCreatedParserActive();
-        }
-        catch (final IOException e) {
-            throw JavaScriptEngine.throwAsScriptRuntimeEx(e);
-        }
     }
 
     /**
@@ -276,7 +227,6 @@ public class HTMLDocument extends Document {
     @JsxFunction
     @Override
     public HtmlUnitScriptable getElementById(final String id) {
-        implicitCloseIfNecessary();
         final DomElement domElement = getPage().getElementById(id);
         if (domElement == null) {
             // Just fall through - result is already set to null
@@ -311,8 +261,6 @@ public class HTMLDocument extends Document {
      */
     @Override
     public NodeList getElementsByName(final String elementName) {
-        implicitCloseIfNecessary();
-
         if ("null".equals(elementName)
                 || (elementName.isEmpty()
                     && getBrowserVersion().hasFeature(HTMLDOCUMENT_ELEMENTS_BY_NAME_EMPTY))) {
