@@ -181,7 +181,7 @@ public class Attr extends Node {
      * @return this attribute itself, since it has no parent node
      */
     @Override
-    public Node getRootNode() {
+    public Node getRootNode(final Object options) {
         return this;
     }
 }

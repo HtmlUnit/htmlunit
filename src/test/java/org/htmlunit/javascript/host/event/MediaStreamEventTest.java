@@ -175,10 +175,6 @@ public class MediaStreamEventTest extends WebDriverTestCase {
      */
     @Test
     @Alerts({"[object MediaStreamEvent]", "addstream", "true", "true", "true"})
-    @HtmlUnitNYI(CHROME = {"[object MediaStreamEvent]", "addstream", "true", "true", "false"},
-            EDGE = {"[object MediaStreamEvent]", "addstream", "true", "true", "false"},
-            FF =  {"[object MediaStreamEvent]", "addstream", "true", "true", "false"},
-            FF_ESR = {"[object MediaStreamEvent]", "addstream", "true", "true", "false"})
     public void create_ctorAllDetails() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"

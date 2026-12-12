@@ -41,6 +41,7 @@ import org.htmlunit.html.DomComment;
 import org.htmlunit.html.DomDocumentType;
 import org.htmlunit.html.DomElement;
 import org.htmlunit.html.DomNode;
+import org.htmlunit.html.DomShadowRoot;
 import org.htmlunit.html.DomText;
 import org.htmlunit.html.ElementFactory;
 import org.htmlunit.html.Html;
@@ -576,6 +577,15 @@ final class HtmlUnitNekoDOMBuilder extends AbstractSAXParser
         }
         previousNode.setEndLocation(locator_.getLineNumber(), locator_.getColumnNumber());
 
+        if (previousNode instanceof HtmlTemplate template
+                && !createdByJavascript_ && !page_.isParsingHtmlSnippet()
+                && attachDeclarativeShadowRoot(template)) {
+            if (!stack_.isEmpty()) {
+                currentNode_ = stack_.peek();
+            }
+            return;
+        }
+
         if ("form".equals(tagLower) && !lastTagWasSynthesized_) {
             // We get here if the </form> was on the same DOM tree depth as the <form> that started it,
             // otherwise HTMLTagBalancer gives us the end through ignoredEndElement()
@@ -835,6 +845,42 @@ final class HtmlUnitNekoDOMBuilder extends AbstractSAXParser
         finally {
             page_.setDOMBuilder(oldBuilder);
         }
+    }
+
+    /**
+     * Declarative shadow DOM: a template with a shadowrootmode attribute attaches a shadow root
+     * to the parent element; the content of the template becomes the content of the shadow root
+     * and the template is removed.
+     *
+     * @param template the template
+     * @return true if the template was replaced by a shadow root
+     */
+    private static boolean attachDeclarativeShadowRoot(final HtmlTemplate template) {
+        final String mode = StringUtils.toRootLowerCase(template.getAttributeDirect("shadowrootmode"));
+        if (!DomShadowRoot.MODE_OPEN.equals(mode) && !DomShadowRoot.MODE_CLOSED.equals(mode)) {
+            return false;
+        }
+        if (!(template.getParentNode() instanceof DomElement host)
+                || !host.isValidShadowHost()
+                || host.getShadowRoot() != null) {
+            return false;
+        }
+
+        final DomShadowRoot shadowRoot = host.attachShadow(mode,
+                DomElement.isAttributeDefined(template.getAttributeDirect("shadowrootdelegatesfocus")),
+                DomShadowRoot.SLOT_ASSIGNMENT_NAMED,
+                DomElement.isAttributeDefined(template.getAttributeDirect("shadowrootclonable")),
+                DomElement.isAttributeDefined(template.getAttributeDirect("shadowrootserializable")),
+                true);
+
+        template.remove();
+        DomNode child = template.getContent().getFirstChild();
+        while (child != null) {
+            final DomNode next = child.getNextSibling();
+            shadowRoot.appendChild(child);
+            child = next;
+        }
+        return true;
     }
 
     private static void appendChild(final DomNode parent, final DomNode child) {

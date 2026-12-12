@@ -104,7 +104,7 @@ public class HtmlSerializerNormalizedText {
      * @param node the node to process
      */
     protected void appendChildren(final HtmlSerializerTextBuilder builder, final DomNode node) {
-        for (final DomNode child : node.getChildren()) {
+        for (final DomNode child : node.getFlatTreeChildren()) {
             appendNode(builder, child);
         }
     }

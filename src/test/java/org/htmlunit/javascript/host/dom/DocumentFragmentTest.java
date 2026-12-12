@@ -1593,4 +1593,37 @@ public class DocumentFragmentTest extends WebDriverTestCase {
             + "</body></html>";
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * DocumentFragment.getElementById() searches all descendants.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"DIV", "INPUT", "null"})
+    public void fragmentGetElementByIdDescendant() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var fragment = document.createDocumentFragment();\n"
+            + "    fragment.appendChild(document.createTextNode('text'));\n"
+            + "    var d = document.createElement('div');\n"
+            + "    d.id = 'myDiv';\n"
+            + "    fragment.appendChild(d);\n"
+            + "    var e = document.createElement('input');\n"
+            + "    e.id = 'first';\n"
+            + "    d.appendChild(e);\n"
+            + "    try {\n"
+            + "      log(fragment.getElementById('myDiv').tagName);\n"
+            + "      log(fragment.getElementById('first').tagName);\n"
+            + "      log(fragment.getElementById('unknown'));\n"
+            + "    } catch(e) {\n"
+            + "      logEx(e);\n"
+            + "    }\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body></html>";
+        loadPageVerifyTitle2(html);
+    }
 }

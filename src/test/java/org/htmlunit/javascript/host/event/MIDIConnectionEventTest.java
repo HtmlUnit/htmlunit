@@ -175,10 +175,6 @@ public class MIDIConnectionEventTest extends WebDriverTestCase {
      */
     @Test
     @Alerts({"[object MIDIConnectionEvent]", "statechange", "true", "true", "true"})
-    @HtmlUnitNYI(CHROME = {"[object MIDIConnectionEvent]", "statechange", "true", "true", "false"},
-            EDGE = {"[object MIDIConnectionEvent]", "statechange", "true", "true", "false"},
-            FF = {"[object MIDIConnectionEvent]", "statechange", "true", "true", "false"},
-            FF_ESR = {"[object MIDIConnectionEvent]", "statechange", "true", "true", "false"})
     public void create_ctorAllDetails() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"

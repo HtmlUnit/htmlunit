@@ -18,6 +18,8 @@ import static org.htmlunit.javascript.configuration.SupportedBrowser.FF;
 import static org.htmlunit.javascript.configuration.SupportedBrowser.FF_ESR;
 
 import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
 
 import org.htmlunit.ScriptResult;
 import org.htmlunit.corejs.javascript.Context;
@@ -503,6 +505,22 @@ public class Event extends HtmlUnitScriptable {
      */
     private boolean isTrusted_ = true;
 
+    /** Whether the event propagates across the shadow DOM boundary into the light DOM. */
+    private boolean composed_;
+
+    /** The propagation path while dispatching; used by composedPath(). */
+    private List<EventTarget> path_;
+    private boolean[] pathRootOfClosedTree_;
+    private boolean[] pathSlotInClosedTree_;
+
+    /** The UI events fired by the user agent that are composed. */
+    private static final Set<String> COMPOSED_TYPES = Set.of(
+            "auxclick", "beforeinput", "blur", "click", "compositionend", "compositionstart",
+            "compositionupdate", "contextmenu", "dblclick", "focus", "focusin", "focusout",
+            "input", "keydown", "keypress", "keyup", "mousedown", "mousemove", "mouseout",
+            "mouseover", "mouseup", "pointercancel", "pointerdown", "pointermove", "pointerout",
+            "pointerover", "pointerup", "touchcancel", "touchend", "touchmove", "touchstart", "wheel");
+
     /**
      * Creates a new event instance.
      *
@@ -526,6 +544,7 @@ public class Event extends HtmlUnitScriptable {
         srcElement_ = target;
         target_ = target;
         currentTarget_ = target;
+        composed_ = COMPOSED_TYPES.contains(type);
 
         setParentScope(target.getParentScope());
         setPrototype(getPrototype(getClass()));
@@ -607,6 +626,7 @@ public class Event extends HtmlUnitScriptable {
         if (details != null && !JavaScriptEngine.isUndefined(details)) {
             bubbles = JavaScriptEngine.toBoolean(details.get("bubbles"));
             cancelable  = JavaScriptEngine.toBoolean(details.get("cancelable"));
+            composed_ = JavaScriptEngine.toBoolean(details.get("composed"));
         }
         initEvent(type, bubbles, cancelable);
     }
@@ -1067,11 +1087,122 @@ public class Event extends HtmlUnitScriptable {
     /**
      * Returns the {@code composed} property.
      *
-     * @return {@code false} as the default implementation
+     * @return whether the event propagates across the shadow DOM boundary into the light DOM
      */
     @JsxGetter
     public boolean isComposed() {
-        return false;
+        return composed_;
+    }
+
+    /**
+     * Sets the {@code composed} flag.
+     *
+     * @param composed the new value
+     */
+    public void setComposed(final boolean composed) {
+        composed_ = composed;
+    }
+
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Sets the propagation path (or {@code null} after the dispatch).
+     *
+     * @param path the invocation targets
+     * @param rootOfClosedTree for every entry whether the entry is a closed shadow root
+     * @param slotInClosedTree for every entry whether the entry is a slot in a closed shadow tree
+     */
+    public void setPath(final List<EventTarget> path, final boolean[] rootOfClosedTree,
+            final boolean[] slotInClosedTree) {
+        path_ = path;
+        pathRootOfClosedTree_ = rootOfClosedTree;
+        pathSlotInClosedTree_ = slotInClosedTree;
+    }
+
+    /**
+     * Returns the event's path; the nodes inside of closed shadow trees are hidden
+     * depending on the current target.
+     *
+     * @return the event's path
+     * @see <a href="https://dom.spec.whatwg.org/#dom-event-composedpath">DOM Standard - composedPath()</a>
+     */
+    @JsxFunction
+    public Scriptable composedPath() {
+        final List<Object> composedPath = new ArrayList<>();
+        if (path_ == null || path_.isEmpty() || currentTarget_ == null) {
+            return JavaScriptEngine.newArray(getParentScope(), composedPath.toArray());
+        }
+
+        composedPath.add(currentTarget_);
+
+        int currentTargetIndex = 0;
+        int currentTargetHiddenSubtreeLevel = 0;
+        int index = path_.size() - 1;
+        while (index >= 0) {
+            if (pathRootOfClosedTree_[index]) {
+                currentTargetHiddenSubtreeLevel++;
+            }
+            if (path_.get(index) == currentTarget_) {
+                currentTargetIndex = index;
+                break;
+            }
+            if (pathSlotInClosedTree_[index]) {
+                currentTargetHiddenSubtreeLevel--;
+            }
+            index--;
+        }
+
+        int currentHiddenLevel = currentTargetHiddenSubtreeLevel;
+        int maxHiddenLevel = currentTargetHiddenSubtreeLevel;
+        index = currentTargetIndex - 1;
+        while (index >= 0) {
+            if (pathRootOfClosedTree_[index]) {
+                currentHiddenLevel++;
+            }
+            if (currentHiddenLevel <= maxHiddenLevel) {
+                composedPath.add(0, path_.get(index));
+            }
+            if (pathSlotInClosedTree_[index]) {
+                currentHiddenLevel--;
+                if (currentHiddenLevel < maxHiddenLevel) {
+                    maxHiddenLevel = currentHiddenLevel;
+                }
+            }
+            index--;
+        }
+
+        currentHiddenLevel = currentTargetHiddenSubtreeLevel;
+        maxHiddenLevel = currentTargetHiddenSubtreeLevel;
+        index = currentTargetIndex + 1;
+        while (index < path_.size()) {
+            if (pathSlotInClosedTree_[index]) {
+                currentHiddenLevel++;
+            }
+            if (currentHiddenLevel <= maxHiddenLevel) {
+                composedPath.add(path_.get(index));
+            }
+            if (pathRootOfClosedTree_[index]) {
+                currentHiddenLevel--;
+                if (currentHiddenLevel < maxHiddenLevel) {
+                    maxHiddenLevel = currentHiddenLevel;
+                }
+            }
+            index++;
+        }
+
+        return JavaScriptEngine.newArray(getParentScope(), composedPath.toArray());
+    }
+
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Sets the (retargeted) target and srcElement during the dispatch.
+     *
+     * @param target the target, may be {@code null}
+     */
+    public void setRetargetedTarget(final EventTarget target) {
+        target_ = target;
+        srcElement_ = target;
     }
 
     /**

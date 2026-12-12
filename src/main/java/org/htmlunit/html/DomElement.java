@@ -28,6 +28,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.Set;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -133,6 +134,19 @@ public class DomElement extends DomNamespaceNode implements Element {
 
     /** The internal nonce slot; null if the slot follows the nonce attribute. */
     private String nonce_;
+
+    /** The shadow root attached to this element; null if this element is not a shadow host. */
+    private DomShadowRoot shadowRoot_;
+
+    /** The local names of the elements that can be a shadow host (in addition to custom elements). */
+    private static final Set<String> VALID_SHADOW_HOST_NAMES = Set.of(
+            "article", "aside", "blockquote", "body", "div", "footer",
+            "h1", "h2", "h3", "h4", "h5", "h6", "header", "main", "nav", "p", "section", "span");
+
+    /** Names that are not valid custom element names even if they contain a hyphen. */
+    private static final Set<String> RESERVED_CUSTOM_ELEMENT_NAMES = Set.of(
+            "annotation-xml", "color-profile", "font-face", "font-face-src", "font-face-uri",
+            "font-face-format", "font-face-name", "missing-glyph");
 
     /**
      * Returns whether the given attribute value stands for a defined attribute, i.e. whether
@@ -899,7 +913,92 @@ public class DomElement extends DomNamespaceNode implements Element {
         final DomElement clone = (DomElement) super.cloneNode(deep);
         clone.attributes_ = new NamedAttrNodeMapImpl(clone, isAttributeCaseSensitive());
         clone.attributes_.putAll(attributes_);
+
+        clone.shadowRoot_ = null;
+        if (shadowRoot_ != null && shadowRoot_.isClonable()) {
+            final DomShadowRoot shadowClone = clone.attachShadow(shadowRoot_.getMode(),
+                    shadowRoot_.isDelegatesFocus(), shadowRoot_.getSlotAssignment(),
+                    true, shadowRoot_.isSerializable(), shadowRoot_.isDeclarative());
+            for (final DomNode child : shadowRoot_.getChildren()) {
+                shadowClone.appendChild(child.cloneNode(true));
+            }
+        }
         return clone;
+    }
+
+    /**
+     * Returns whether this element can be a shadow host.
+     *
+     * @return whether this element can be a shadow host
+     * @see <a href="https://dom.spec.whatwg.org/#dom-element-attachshadow">DOM Standard - attachShadow</a>
+     */
+    public boolean isValidShadowHost() {
+        if (!(this instanceof HtmlElement)) {
+            return false;
+        }
+        final String namespace = getNamespaceURI();
+        if (namespace != null && !Html.XHTML_NAMESPACE.equals(namespace)) {
+            return false;
+        }
+        final String localName = getLocalName();
+        return VALID_SHADOW_HOST_NAMES.contains(localName) || isValidCustomElementName(localName);
+    }
+
+    /**
+     * Returns whether the given name is a valid custom element name.
+     *
+     * @param name the name to check
+     * @return whether the given name is a valid custom element name
+     * @see <a href="https://html.spec.whatwg.org/#valid-custom-element-name">HTML Standard -
+     *      valid custom element name</a>
+     */
+    public static boolean isValidCustomElementName(final String name) {
+        if (name == null || name.isEmpty()) {
+            return false;
+        }
+        final char first = name.charAt(0);
+        if (first < 'a' || first > 'z') {
+            return false;
+        }
+        if (name.indexOf('-') < 0 || RESERVED_CUSTOM_ELEMENT_NAMES.contains(name)) {
+            return false;
+        }
+        for (int i = 0; i < name.length(); i++) {
+            final char c = name.charAt(i);
+            if (c >= 'A' && c <= 'Z') {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Attaches a shadow root to this element. The caller is responsible for the checks
+     * ({@link #isValidShadowHost()} and that there is no shadow root yet).
+     *
+     * @param mode the mode ({@link DomShadowRoot#MODE_OPEN} or {@link DomShadowRoot#MODE_CLOSED})
+     * @param delegatesFocus the delegates focus flag
+     * @param slotAssignment the slot assignment
+     * @param clonable the clonable flag
+     * @param serializable the serializable flag
+     * @param declarative whether the shadow root is created by a template (declarative shadow DOM)
+     * @return the new shadow root
+     */
+    public DomShadowRoot attachShadow(final String mode, final boolean delegatesFocus,
+            final String slotAssignment, final boolean clonable, final boolean serializable,
+            final boolean declarative) {
+        shadowRoot_ = new DomShadowRoot(getPage(), this, mode, delegatesFocus, slotAssignment,
+                clonable, serializable, declarative);
+        return shadowRoot_;
+    }
+
+    /**
+     * Returns the shadow root attached to this element (regardless of the mode).
+     *
+     * @return the shadow root or {@code null} if this element is not a shadow host
+     */
+    public DomShadowRoot getShadowRoot() {
+        return shadowRoot_;
     }
 
     /**

@@ -695,6 +695,13 @@ public abstract class DomNode implements Cloneable, Serializable, Node {
             return false;
         }
 
+        // the children of a shadow host are only rendered if assigned to a slot
+        for (DomNode node = this; node != null; node = node.parent_) {
+            if (!node.isPartOfFlatTree()) {
+                return false;
+            }
+        }
+
         final Page page = getPage();
         final WebWindow window = page.getEnclosingWindow();
         final WebClient webClient = window.getWebClient();
@@ -1089,6 +1096,10 @@ public abstract class DomNode implements Cloneable, Serializable, Node {
                 }
                 domNode.onAllChildrenAddedToPage(true);
             }
+
+            if (!wasAlreadyAttached) {
+                attachShadowTrees(domNode, page);
+            }
         }
 
         if (this instanceof DomDocumentFragment) {
@@ -1097,6 +1108,225 @@ public abstract class DomNode implements Cloneable, Serializable, Node {
 
         if (page == null || page.isDomChangeListenerInUse()) {
             fireNodeAdded(this, domNode);
+        }
+    }
+
+    /**
+     * Marks the shadow trees of the given node and its (shadow-including) descendants as
+     * attached to the page; the host was just connected.
+     *
+     * @param node the node that was connected
+     * @param page the page
+     */
+    private static void attachShadowTrees(final DomNode node, final SgmlPage page) {
+        for (final DomShadowRoot shadowRoot : getShadowRoots(node)) {
+            for (final DomNode shadowChild : shadowRoot.getChildren()) {
+                if (shadowChild.attachedToPage_) {
+                    continue;
+                }
+                shadowChild.attachedToPage_ = true;
+                if (null != page && page.isHtmlPage()) {
+                    ((HtmlPage) page).notifyNodeAdded(shadowChild);
+                }
+                for (final DomNode descendant : shadowChild.getDescendants()) {
+                    descendant.attachedToPage_ = true;
+                    descendant.onAllChildrenAddedToPage(true);
+                }
+                shadowChild.onAllChildrenAddedToPage(true);
+                attachShadowTrees(shadowChild, page);
+            }
+        }
+    }
+
+    /**
+     * Marks the shadow trees of the given node and its (shadow-including) descendants as
+     * not attached to the page.
+     *
+     * @param node the node that was disconnected
+     */
+    private static void detachShadowTrees(final DomNode node) {
+        for (final DomShadowRoot shadowRoot : getShadowRoots(node)) {
+            for (final DomNode shadowChild : shadowRoot.getChildren()) {
+                shadowChild.attachedToPage_ = false;
+                for (final DomNode descendant : shadowChild.getDescendants()) {
+                    descendant.attachedToPage_ = false;
+                }
+                detachShadowTrees(shadowChild);
+            }
+        }
+    }
+
+    /**
+     * Returns the shadow roots of the given node and its descendants (not including the
+     * descendants of the shadow trees).
+     *
+     * @param node the node
+     * @return the shadow roots
+     */
+    private static List<DomShadowRoot> getShadowRoots(final DomNode node) {
+        final List<DomShadowRoot> result = new ArrayList<>();
+        if (node instanceof DomElement element && element.getShadowRoot() != null) {
+            result.add(element.getShadowRoot());
+        }
+        if (node.firstChild_ != null) {
+            for (final DomElement element : node.getDomElementDescendants()) {
+                if (element.getShadowRoot() != null) {
+                    result.add(element.getShadowRoot());
+                }
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Returns the slot this node is assigned to (find a slot).
+     *
+     * @param open if true only slots of open shadow roots are returned
+     * @return the slot or {@code null}
+     * @see <a href="https://dom.spec.whatwg.org/#find-a-slot">DOM Standard - find a slot</a>
+     */
+    public HtmlSlot getAssignedSlot(final boolean open) {
+        if (!(this instanceof DomElement || this instanceof DomText)) {
+            return null;
+        }
+        if (!(parent_ instanceof DomElement parentElement)) {
+            return null;
+        }
+        final DomShadowRoot shadowRoot = parentElement.getShadowRoot();
+        if (shadowRoot == null || (open && shadowRoot.isClosed())) {
+            return null;
+        }
+        return shadowRoot.findSlot(this);
+    }
+
+    /**
+     * Returns whether this node is connected (shadow-including); nodes inside a shadow tree
+     * are connected if the shadow host is connected.
+     *
+     * @return whether this node is connected
+     */
+    public boolean isConnected() {
+        DomNode node = this;
+        while (node.parent_ != null) {
+            node = node.parent_;
+        }
+        if (node instanceof DomShadowRoot shadowRoot) {
+            return shadowRoot.getHost().isConnected();
+        }
+        return node instanceof SgmlPage;
+    }
+
+    /**
+     * Returns the root of this node (the top most ancestor).
+     *
+     * @param composed if true, the shadow roots are passed (shadow-including root)
+     * @return the root
+     */
+    public DomNode getRootNode(final boolean composed) {
+        DomNode node = this;
+        while (true) {
+            while (node.parent_ != null) {
+                node = node.parent_;
+            }
+            if (composed && node instanceof DomShadowRoot shadowRoot) {
+                node = shadowRoot.getHost();
+            }
+            else {
+                return node;
+            }
+        }
+    }
+
+    /**
+     * Returns the children of this node in the flat tree (the tree that is rendered).
+     * For a shadow host these are the children of the shadow root, for a slot inside a
+     * shadow tree the assigned nodes (or the children of the slot if nothing is assigned).
+     *
+     * @return the children in the flat tree
+     */
+    public Iterable<DomNode> getFlatTreeChildren() {
+        if (this instanceof DomElement element && element.getShadowRoot() != null) {
+            return element.getShadowRoot().getChildren();
+        }
+        if (this instanceof HtmlSlot slot) {
+            return slot.getRenderedNodes();
+        }
+        return getChildren();
+    }
+
+    /**
+     * Returns the parent of this node in the flat tree (the tree that is rendered);
+     * for a slotted node this is the slot, for the children of a shadow root the host.
+     *
+     * @return the parent in the flat tree
+     */
+    public DomNode getFlatTreeParentNode() {
+        final HtmlSlot slot = getAssignedSlot(false);
+        if (slot != null) {
+            return slot;
+        }
+        if (parent_ instanceof DomShadowRoot shadowRoot) {
+            return shadowRoot.getHost();
+        }
+        return parent_;
+    }
+
+    /**
+     * Returns whether this node is rendered in the flat tree; the children of a shadow host
+     * are only rendered if they are assigned to a slot.
+     *
+     * @return false if this node is a child of a shadow host and not assigned to a slot
+     */
+    public boolean isPartOfFlatTree() {
+        if (parent_ instanceof DomElement element && element.getShadowRoot() != null) {
+            return getAssignedSlot(false) != null;
+        }
+        return true;
+    }
+
+    /**
+     * Returns whether this node is a shadow-including inclusive ancestor of the given node.
+     *
+     * @param node the node to check
+     * @return whether this node is a shadow-including inclusive ancestor of the given node
+     */
+    public boolean isShadowIncludingInclusiveAncestorOf(final DomNode node) {
+        DomNode current = node;
+        while (current != null) {
+            if (current == this) {
+                return true;
+            }
+            if (current.parent_ != null) {
+                current = current.parent_;
+            }
+            else if (current instanceof DomShadowRoot shadowRoot) {
+                current = shadowRoot.getHost();
+            }
+            else {
+                return false;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Retargets node a against node b; as long as the root of a is a shadow root that is not
+     * a shadow-including inclusive ancestor of b, a is replaced by the host of this shadow root.
+     *
+     * @param a the node to retarget
+     * @param b the node to retarget against
+     * @return the retargeted node
+     * @see <a href="https://dom.spec.whatwg.org/#retarget">DOM Standard - retarget</a>
+     */
+    public static DomNode retarget(final DomNode a, final DomNode b) {
+        DomNode current = a;
+        while (true) {
+            final DomNode root = current.getRootNode(false);
+            if (!(root instanceof DomShadowRoot shadowRoot)
+                    || (b != null && shadowRoot.isShadowIncludingInclusiveAncestorOf(b))) {
+                return current;
+            }
+            current = shadowRoot.getHost();
         }
     }
 
@@ -1192,6 +1422,7 @@ public abstract class DomNode implements Cloneable, Serializable, Node {
         for (final DomNode descendant : getDescendants()) {
             descendant.attachedToPage_ = false;
         }
+        detachShadowTrees(this);
     }
 
     /**

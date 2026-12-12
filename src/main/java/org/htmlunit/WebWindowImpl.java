@@ -31,7 +31,10 @@ import org.htmlunit.css.ComputedCssStyleDeclaration;
 import org.htmlunit.css.CssStyleSheet;
 import org.htmlunit.css.ElementCssStyleDeclaration;
 import org.htmlunit.html.DomElement;
+import org.htmlunit.html.DomNode;
+import org.htmlunit.html.DomShadowRoot;
 import org.htmlunit.html.HtmlPage;
+import org.htmlunit.html.HtmlStyle;
 import org.htmlunit.javascript.AbstractJavaScriptEngine;
 import org.htmlunit.javascript.HtmlUnitScriptable;
 import org.htmlunit.javascript.background.BackgroundJavaScriptFactory;
@@ -446,7 +449,23 @@ public abstract class WebWindowImpl implements WebWindow {
 
             if (webClient.getOptions().isCssEnabled()) {
                 final boolean trace = LOG.isTraceEnabled();
-                for (final CssStyleSheet cssStyleSheet : htmlPage.getStyleSheets()) {
+
+                // the styles of the document do not apply to the elements of a shadow tree,
+                // only the style elements of the shadow tree itself
+                final List<CssStyleSheet> styleSheets;
+                if (element.getRootNode(false) instanceof DomShadowRoot shadowRoot) {
+                    styleSheets = new ArrayList<>();
+                    for (final DomNode node : shadowRoot.getDescendants()) {
+                        if (node instanceof HtmlStyle style) {
+                            styleSheets.add(style.getSheet());
+                        }
+                    }
+                }
+                else {
+                    styleSheets = htmlPage.getStyleSheets();
+                }
+
+                for (final CssStyleSheet cssStyleSheet : styleSheets) {
                     if (cssStyleSheet != null
                             && cssStyleSheet.isEnabled()
                             && cssStyleSheet.isActive()) {

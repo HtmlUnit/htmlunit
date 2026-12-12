@@ -7,6 +7,19 @@
     </properties>
 
     <body>
+            <action type="add" dev="rbri">
+                First shadow DOM support: Element.attachShadow(), Element.shadowRoot, ShadowRoot (mode, host,
+                delegatesFocus, slotAssignment, clonable, serializable, innerHTML, getHTML(), activeElement),
+                slots (HTMLSlotElement.assignedNodes()/assignedElements()/assign(), Element.slot, assignedSlot),
+                declarative shadow DOM (template shadowrootmode), Node.getRootNode({composed}), Node.isConnected,
+                Element.getHTML({serializableShadowRoots, shadowRoots}), event retargeting, Event.composed and
+                Event.composedPath(). The styles of the document no longer apply to the shadow tree (the style
+                elements of the shadow tree are used; :host and ::slotted are not supported so far).
+            </action>
+            <action type="fix" dev="rbri">
+                DocumentFragment.getElementById() searches all descendants, not only the children.
+            </action>
+
         <release version="5.10.0" date="xxxx xx, 2026" description="Firefox 162, Chrome/Edge 159, Security, Neko, XPath, CSS, Bugfixes">
             <action type="fix" dev="rbri" issue="#1223">
                 Refresh (meta tag and response header): the url is no longer lower cased; only the 'url=' label
@@ -292,21 +305,21 @@
                 inside a template are ignored.
             </action>
             <action type="fix" dev="rbri">
-                neko: a '/' inside a start tag that is not part of '/>' no longer drops all following
+                HTMLScanner: a '/' inside a start tag that is not part of '/>' no longer drops all following
                 attributes (e.g. &lt;img src=x / onerror=...&gt;); the slash is ignored like in browsers.
                 Also an attribute name consisting of '=' only is no longer reported as '=null'.
             </action>
             <action type="fix" dev="rbri">
-                neko: the end tag of script, style, title, textarea, xmp, iframe, noembed, noframes and noscript
+                HTMLScanner: the end tag of script, style, title, textarea, xmp, iframe, noembed, noframes and noscript
                 is now also recognized when it is followed by '/' or attributes (e.g. &lt;/script/&gt;, &lt;/title foo="x"&gt;).
                 Before, the element stayed open and the rest of the document became its text, unlike in browsers.
             </action>
             <action type="fix" dev="rbri">
-                neko: a '&gt;' inside a quoted attribute value of an end tag no longer ends the tag
+                HTMLScanner: a '&gt;' inside a quoted attribute value of an end tag no longer ends the tag
                 (e.g. &lt;/div title="&gt;"&gt; no longer adds '"&gt;' to the text).
             </action>
             <action type="fix" dev="rbri">
-                neko: the text content of title, textarea, style and xmp is no longer changed by a text that
+                HTMLScanner: the text content of title, textarea, style and xmp is no longer changed by a text that
                 looks like an end tag. Spaces are kept, the case of the element name setting is no longer applied,
                 and a '&lt;' directly before the end tag no longer hides it.
             </action>
@@ -1664,42 +1677,42 @@
                 core-js: Function.prototype.toString() dropping the name of object literal methods.
             </action>
             <action type="update" dev="rbri">
-                neko: the nesting depth of the generated document is now limited to 512 elements (like
+                HTMLTagBalancer: the nesting depth of the generated document is now limited to 512 elements (like
                 browsers do); elements beyond that depth are reported as empty elements. This protects tree
                 consumers against stack overflows caused by thousands of unclosed tags.
             </action>
             <action type="fix" dev="rbri">
-                neko: fixed an ArrayIndexOutOfBoundsException (found by a fuzzer) when the input ends in the
+                HTMLScanner: fixed an ArrayIndexOutOfBoundsException (found by a fuzzer) when the input ends in the
                 middle of the end tag of a title, textarea, style or similar element. A read that hit the end of the
                 input consumed nothing, but the following rewind still moved the read position back; the cut off end
                 tag is now handled as plain text.
             </action>
             <action type="fix" dev="rbri">
-                neko: elements like &lt;a&gt; and &lt;nobr&gt; are now un-nested like real browsers do
+                HTMLTagBalancer: elements like &lt;a&gt; and &lt;nobr&gt; are now un-nested like real browsers do
                 (limited form of the HTML5 adoption agency algorithm / active formatting elements), e.g.
                 &lt;a href="1"&gt;1&lt;div&gt;&lt;a href="2"&gt;2&lt;/a&gt;&lt;/div&gt; no longer produces nested anchors.
             </action>
             <action type="fix" dev="rbri">
-                neko: the formatting elements are reopened correctly after an end tag closed
+                HTMLTagBalancer: the formatting elements are reopened correctly after an end tag closed
                 them together with other (special) elements.
             </action>
             <action type="add" dev="rbri">
-                neko: new HTML5_SPECIAL flag for HTMLElements. Element to mark the elements
+                HTMLTagBalancer: new HTML5_SPECIAL flag for HTMLElements. Element to mark the elements
                 that stop the un-nesting of formatting elements.
             </action>
             <action type="update" dev="rbri">
-                neko: protection against denial of service attacks - the searches on the element stack
+                HTMLTagBalancer: protection against denial of service attacks - the searches on the element stack
                 (parent lookup, implicit close, end tag matching, table/form context, &lt;a&gt;/&lt;nobr&gt; un-nesting) are
                 limited to 100 stack entries, so crafted input with a deep element stack no longer causes quadratic
                 parsing time. This changes the result for html where an end tag has to close more than 100 unclosed
                 elements; the end tag is now ignored.
             </action>
             <action type="update" dev="rbri">
-                neko: the element stack now grows geometrically up to a limit and linearly beyond, and is
+                HTMLTagBalancer: the element stack now grows geometrically up to a limit and linearly beyond, and is
                 shrunk again when the parser is reset after a very large document.
             </action>
             <action type="update" dev="rbri">
-                neko: performance improvements - O(1) "is element open" check using counters for all
+                HTMLTagBalancer: performance improvements - O(1) "is element open" check using counters for all
                 element types, cheaper handling of discarded html/body start tags, and fewer attribute copies for
                 non formatting inline elements.
             </action>

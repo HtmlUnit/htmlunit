@@ -177,8 +177,8 @@ public class MIDIMessageEventTest extends WebDriverTestCase {
     @Alerts(DEFAULT = {"[object MIDIMessageEvent]", "midimessage", "true", "true", "true"},
             FF = {"[object MIDIMessageEvent]", "midimessage", "true", "true", "false"},
             FF_ESR = {"[object MIDIMessageEvent]", "midimessage", "true", "true", "false"})
-    @HtmlUnitNYI(CHROME = {"[object MIDIMessageEvent]", "midimessage", "true", "true", "false"},
-            EDGE = {"[object MIDIMessageEvent]", "midimessage", "true", "true", "false"})
+    @HtmlUnitNYI(FF = {"[object MIDIMessageEvent]", "midimessage", "true", "true", "true"},
+            FF_ESR = {"[object MIDIMessageEvent]", "midimessage", "true", "true", "true"})
     public void create_ctorAllDetails() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"

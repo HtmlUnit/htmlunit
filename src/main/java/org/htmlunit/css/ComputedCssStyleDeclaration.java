@@ -392,7 +392,8 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
 
         String value = decl.getStyleAttribute(definition.getAttributeName());
         if (value.isEmpty()) {
-            final DomNode parent = domElem.getParentNode();
+            // inherit along the flat tree (slotted nodes from the slot, shadow content from the host)
+            final DomNode parent = domElem.getFlatTreeParentNode();
             if (isDefInheritable && parent instanceof DomElement element) {
                 final WebWindow window = domElem.getPage().getEnclosingWindow();
 

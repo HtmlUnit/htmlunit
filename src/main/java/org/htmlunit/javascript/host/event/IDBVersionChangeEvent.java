@@ -42,5 +42,6 @@ public class IDBVersionChangeEvent extends Event {
 
         setBubbles(false);
         setCancelable(false);
+        setComposed(false);
     }
 }

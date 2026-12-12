@@ -149,7 +149,10 @@ public class HtmlSerializerInnerOuterText {
     protected void appendChildren(final HtmlSerializerTextBuilder builder, final DomNode node,
             final Mode mode, final boolean insideHead, final boolean insideSelect) {
         for (final DomNode child : node.getChildren()) {
-            appendNode(builder, child, mode, insideHead, insideSelect);
+            // the children of a shadow host are only rendered if assigned to a slot
+            if (child.isPartOfFlatTree()) {
+                appendNode(builder, child, mode, insideHead, insideSelect);
+            }
         }
     }
 
