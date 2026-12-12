@@ -175,10 +175,6 @@ public class ClipboardEventTest extends WebDriverTestCase {
      */
     @Test
     @Alerts({"[object ClipboardEvent]", "copy", "true", "true", "true"})
-    @HtmlUnitNYI(CHROME = {"[object ClipboardEvent]", "copy", "true", "true", "false"},
-            EDGE = {"[object ClipboardEvent]", "copy", "true", "true", "false"},
-            FF = {"[object ClipboardEvent]", "copy", "true", "true", "false"},
-            FF_ESR = {"[object ClipboardEvent]", "copy", "true", "true", "false"})
     public void create_ctorAllDetails() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"

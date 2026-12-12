@@ -26,6 +26,7 @@ import org.htmlunit.SgmlPage;
 import org.htmlunit.corejs.javascript.Context;
 import org.htmlunit.corejs.javascript.Function;
 import org.htmlunit.corejs.javascript.Scriptable;
+import org.htmlunit.corejs.javascript.ScriptableObject;
 import org.htmlunit.corejs.javascript.VarScope;
 import org.htmlunit.html.DomDocumentFragment;
 import org.htmlunit.html.DomElement;
@@ -842,18 +843,27 @@ public class Node extends EventTarget {
     /**
      * Returns the root node of this node's tree.
      *
+     * @param options the options; if composed is true the shadow-including root is returned
      * @return the root node
      */
     @JsxFunction
-    public Node getRootNode() {
-        Node parent = this;
-        while (parent != null) {
-            if (parent instanceof Document || parent instanceof DocumentFragment) {
-                return parent;
-            }
-            parent = parent.getParent();
+    public Node getRootNode(final Object options) {
+        boolean composed = false;
+        if (options instanceof Scriptable scriptable) {
+            final Object value = ScriptableObject.getProperty(scriptable, "composed");
+            composed = value != Scriptable.NOT_FOUND && JavaScriptEngine.toBoolean(value);
         }
-        return this;
+        return getDomNodeOrDie().getRootNode(composed).getScriptableObject();
+    }
+
+    /**
+     * Returns whether this node is connected (shadow-including) to a document.
+     *
+     * @return whether this node is connected
+     */
+    @JsxGetter(propertyName = "isConnected")
+    public boolean isConnected_js() {
+        return getDomNodeOrDie().isConnected();
     }
 
     /**

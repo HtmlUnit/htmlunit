@@ -28,6 +28,7 @@ import java.io.IOException;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Predicate;
@@ -54,10 +55,12 @@ import org.htmlunit.html.DomComment;
 import org.htmlunit.html.DomElement;
 import org.htmlunit.html.DomNode;
 import org.htmlunit.html.DomProcessingInstruction;
+import org.htmlunit.html.DomShadowRoot;
 import org.htmlunit.html.DomText;
 import org.htmlunit.html.HtmlElement;
 import org.htmlunit.html.HtmlElement.DisplayStyle;
 import org.htmlunit.html.HtmlScript;
+import org.htmlunit.html.HtmlSlot;
 import org.htmlunit.html.HtmlStyle;
 import org.htmlunit.html.HtmlTemplate;
 import org.htmlunit.html.XHtmlPage;
@@ -75,6 +78,7 @@ import org.htmlunit.javascript.host.dom.DOMException;
 import org.htmlunit.javascript.host.dom.DOMTokenList;
 import org.htmlunit.javascript.host.dom.Node;
 import org.htmlunit.javascript.host.dom.NodeList;
+import org.htmlunit.javascript.host.dom.ShadowRoot;
 import org.htmlunit.javascript.host.event.Event;
 import org.htmlunit.javascript.host.event.EventHandler;
 import org.htmlunit.javascript.host.event.UIEvent;
@@ -108,6 +112,8 @@ public class Element extends Node {
     static final String POSITION_AFTER_BEGIN = "afterbegin";
     static final String POSITION_BEFORE_END = "beforeend";
     static final String POSITION_AFTER_END = "afterend";
+
+    private static final String ATTACH_SHADOW_ERROR_PREFIX = "Failed to execute 'attachShadow' on 'Element': ";
 
     private static final Pattern CLASS_NAMES_SPLIT_PATTERN = Pattern.compile("\\s");
     private static final Pattern PRINT_NODE_PATTERN = Pattern.compile(" {2}");
@@ -922,14 +928,100 @@ public class Element extends Node {
     }
 
     /**
-     * Returns the contents of this node as HTML, ignoring shadow DOM parameters as shadow DOM is not supported.
+     * Returns the contents of this node as HTML; the shadow roots are serialized
+     * depending on the options.
      *
+     * @param options the options (serializableShadowRoots, shadowRoots)
      * @return the contents of this node as HTML
      */
     @JsxFunction
-    public String getHTML() {
-        // ignore the params because we have no shadow dom support so far
-        return getInnerHTML();
+    public String getHTML(final Object options) {
+        final ShadowRootSerialization shadowRoots = ShadowRootSerialization.of(options);
+        final DomNode domNode = getDomNodeOrDie();
+        if (shadowRoots == null || isXmlSerialization(domNode)) {
+            return getInnerHTML();
+        }
+        if (isEndTagForbidden() && getBrowserVersion().hasFeature(JS_INNER_HTML_VOID_ELEMENT_EMPTY)) {
+            return "";
+        }
+
+        final String tagName = getTagName();
+        final boolean isPlain = "SCRIPT".equals(tagName) || "STYLE".equals(tagName);
+        final boolean rawText = domNode instanceof DomElement e && isRawTextElement(e);
+
+        final StringBuilder buf = new StringBuilder();
+        printChildren(buf, domNode, !isPlain, isPlain || rawText ? TextEscape.NONE : TextEscape.HTML, shadowRoots);
+        return buf.toString();
+    }
+
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Serializes the children of the given shadow root (of this host).
+     *
+     * @param shadowRoot the shadow root
+     * @param options the getHTML() options or {@code null}
+     * @return the contents of the shadow root as HTML
+     */
+    public String getInnerHTMLOfShadowRoot(final DomShadowRoot shadowRoot, final Object options) {
+        final ShadowRootSerialization shadowRoots = ShadowRootSerialization.of(options);
+        final StringBuilder buf = new StringBuilder();
+        for (final DomNode child : shadowRoot.getChildren()) {
+            printNode(buf, child, true, TextEscape.HTML, shadowRoots);
+        }
+        return buf.toString();
+    }
+
+    /**
+     * The options of getHTML() for the shadow roots.
+     */
+    private static final class ShadowRootSerialization {
+        private final boolean serializableShadowRoots_;
+        private final List<DomShadowRoot> shadowRoots_;
+
+        private ShadowRootSerialization(final boolean serializableShadowRoots,
+                final List<DomShadowRoot> shadowRoots) {
+            serializableShadowRoots_ = serializableShadowRoots;
+            shadowRoots_ = shadowRoots;
+        }
+
+        /**
+         * Creates the options from the given getHTML() options object.
+         *
+         * @param options the options object
+         * @return the options or {@code null} if no shadow root is serialized
+         */
+        static ShadowRootSerialization of(final Object options) {
+            if (!(options instanceof Scriptable scriptable)) {
+                return null;
+            }
+
+            final Object serializable = ScriptableObject.getProperty(scriptable, "serializableShadowRoots");
+            final boolean serializableShadowRoots = serializable != Scriptable.NOT_FOUND
+                    && JavaScriptEngine.toBoolean(serializable);
+
+            final List<DomShadowRoot> shadowRoots = new ArrayList<>();
+            final Object roots = ScriptableObject.getProperty(scriptable, "shadowRoots");
+            if (roots instanceof Scriptable rootsScriptable) {
+                final Object length = ScriptableObject.getProperty(rootsScriptable, "length");
+                if (length instanceof Number number) {
+                    for (int i = 0; i < number.intValue(); i++) {
+                        if (ScriptableObject.getProperty(rootsScriptable, i) instanceof ShadowRoot shadowRoot) {
+                            shadowRoots.add(shadowRoot.getDomNodeOrDie());
+                        }
+                    }
+                }
+            }
+
+            if (!serializableShadowRoots && shadowRoots.isEmpty()) {
+                return null;
+            }
+            return new ShadowRootSerialization(serializableShadowRoots, shadowRoots);
+        }
+
+        boolean includes(final DomShadowRoot shadowRoot) {
+            return (serializableShadowRoots_ && shadowRoot.isSerializable()) || shadowRoots_.contains(shadowRoot);
+        }
     }
 
     /**
@@ -1105,14 +1197,40 @@ public class Element extends Node {
 
     protected final void printChildren(final StringBuilder builder, final DomNode node,
             final boolean html, final TextEscape escape) {
+        printChildren(builder, node, html, escape, null);
+    }
+
+    private void printChildren(final StringBuilder builder, final DomNode node,
+            final boolean html, final TextEscape escape, final ShadowRootSerialization shadowRoots) {
+        if (html && shadowRoots != null && node instanceof DomElement element) {
+            final DomShadowRoot shadowRoot = element.getShadowRoot();
+            if (shadowRoot != null && shadowRoots.includes(shadowRoot)) {
+                builder.append("<template shadowrootmode=\"").append(shadowRoot.getMode()).append('"');
+                if (shadowRoot.isDelegatesFocus()) {
+                    builder.append(" shadowrootdelegatesfocus=\"\"");
+                }
+                if (shadowRoot.isSerializable()) {
+                    builder.append(" shadowrootserializable=\"\"");
+                }
+                if (shadowRoot.isClonable()) {
+                    builder.append(" shadowrootclonable=\"\"");
+                }
+                builder.append('>');
+                for (final DomNode child : shadowRoot.getChildren()) {
+                    printNode(builder, child, html, TextEscape.HTML, shadowRoots);
+                }
+                builder.append("</template>");
+            }
+        }
+
         if (node instanceof HtmlTemplate template) {
             for (final DomNode child : template.getContent().getChildren()) {
-                printNode(builder, child, html, escape);
+                printNode(builder, child, html, escape, shadowRoots);
             }
             return;
         }
         for (final DomNode child : node.getChildren()) {
-            printNode(builder, child, html, escape);
+            printNode(builder, child, html, escape, shadowRoots);
         }
     }
 
@@ -1126,6 +1244,11 @@ public class Element extends Node {
      */
     protected void printNode(final StringBuilder builder, final DomNode node,
             final boolean html, final TextEscape escape) {
+        printNode(builder, node, html, escape, null);
+    }
+
+    private void printNode(final StringBuilder builder, final DomNode node,
+            final boolean html, final TextEscape escape, final ShadowRootSerialization shadowRoots) {
         if (node instanceof DomComment) {
             if (html) {
                 // Remove whitespace sequences.
@@ -1195,7 +1318,7 @@ public class Element extends Node {
             final TextEscape childEscape = !isHtml || (mode == TextEscape.HTML && isRawTextElement(element))
                     ? TextEscape.NONE
                     : mode;
-            printChildren(builder, node, isHtml, childEscape);
+            printChildren(builder, node, isHtml, childEscape, shadowRoots);
             builder.append("</").append(tag).append('>');
         }
         else {
@@ -1243,6 +1366,129 @@ public class Element extends Node {
      */
     protected boolean isEndTagForbidden() {
         return false;
+    }
+
+    /**
+     * Attaches a shadow root to this element.
+     *
+     * @param init the ShadowRootInit dictionary
+     * @return the shadow root
+     * @see <a href="https://dom.spec.whatwg.org/#dom-element-attachshadow">DOM Standard - attachShadow</a>
+     */
+    @JsxFunction
+    public ShadowRoot attachShadow(final Object init) {
+        if (!(init instanceof Scriptable initScriptable)) {
+            throw JavaScriptEngine.typeError(ATTACH_SHADOW_ERROR_PREFIX
+                    + "1 argument required, but only 0 present.");
+        }
+
+        final Object modeObj = ScriptableObject.getProperty(initScriptable, "mode");
+        if (modeObj == Scriptable.NOT_FOUND || JavaScriptEngine.isUndefined(modeObj)) {
+            throw JavaScriptEngine.typeError(ATTACH_SHADOW_ERROR_PREFIX
+                    + "Failed to read the 'mode' property from 'ShadowRootInit': Required member is undefined.");
+        }
+        final String mode = JavaScriptEngine.toString(modeObj);
+        if (!DomShadowRoot.MODE_OPEN.equals(mode) && !DomShadowRoot.MODE_CLOSED.equals(mode)) {
+            throw JavaScriptEngine.typeError(ATTACH_SHADOW_ERROR_PREFIX
+                    + "Failed to read the 'mode' property from 'ShadowRootInit': The provided value '" + mode
+                    + "' is not a valid enum value of type ShadowRootMode.");
+        }
+
+        String slotAssignment = DomShadowRoot.SLOT_ASSIGNMENT_NAMED;
+        final Object slotAssignmentObj = ScriptableObject.getProperty(initScriptable, "slotAssignment");
+        if (slotAssignmentObj != Scriptable.NOT_FOUND && !JavaScriptEngine.isUndefined(slotAssignmentObj)) {
+            slotAssignment = JavaScriptEngine.toString(slotAssignmentObj);
+            if (!DomShadowRoot.SLOT_ASSIGNMENT_NAMED.equals(slotAssignment)
+                    && !DomShadowRoot.SLOT_ASSIGNMENT_MANUAL.equals(slotAssignment)) {
+                throw JavaScriptEngine.typeError(ATTACH_SHADOW_ERROR_PREFIX
+                        + "Failed to read the 'slotAssignment' property from 'ShadowRootInit': The provided value '"
+                        + slotAssignment + "' is not a valid enum value of type SlotAssignmentMode.");
+            }
+        }
+
+        final boolean delegatesFocus = getBooleanProperty(initScriptable, "delegatesFocus");
+        final boolean clonable = getBooleanProperty(initScriptable, "clonable");
+        final boolean serializable = getBooleanProperty(initScriptable, "serializable");
+
+        final DomElement element = getDomNodeOrDie();
+        if (!element.isValidShadowHost()) {
+            throw JavaScriptEngine.asJavaScriptException(
+                    getWindow(),
+                    ATTACH_SHADOW_ERROR_PREFIX + "This element does not support attachShadow",
+                    DOMException.NOT_SUPPORTED_ERR);
+        }
+
+        final DomShadowRoot existing = element.getShadowRoot();
+        if (existing != null) {
+            if (existing.isDeclarative() && existing.getMode().equals(mode)) {
+                existing.removeAllChildren();
+                existing.setDeclarative(false);
+                return existing.getScriptableObject();
+            }
+            throw JavaScriptEngine.asJavaScriptException(
+                    getWindow(),
+                    ATTACH_SHADOW_ERROR_PREFIX
+                            + "Shadow root cannot be created on a host which already hosts a shadow tree.",
+                    DOMException.NOT_SUPPORTED_ERR);
+        }
+
+        final DomShadowRoot shadowRoot =
+                element.attachShadow(mode, delegatesFocus, slotAssignment, clonable, serializable, false);
+        return shadowRoot.getScriptableObject();
+    }
+
+    private static boolean getBooleanProperty(final Scriptable scriptable, final String name) {
+        final Object value = ScriptableObject.getProperty(scriptable, name);
+        return value != Scriptable.NOT_FOUND && JavaScriptEngine.toBoolean(value);
+    }
+
+    /**
+     * Returns the open shadow root attached to this element.
+     *
+     * @return the shadow root or {@code null} if there is no shadow root or the shadow root is closed
+     */
+    @JsxGetter
+    public ShadowRoot getShadowRoot() {
+        final DomShadowRoot shadowRoot = getDomNodeOrDie().getShadowRoot();
+        if (shadowRoot == null || shadowRoot.isClosed()) {
+            return null;
+        }
+        return shadowRoot.getScriptableObject();
+    }
+
+    /**
+     * Returns the value of the {@code slot} attribute.
+     *
+     * @return the value of the {@code slot} attribute
+     */
+    @JsxGetter
+    public String getSlot() {
+        final String slot = getDomNodeOrDie().getAttributeDirect("slot");
+        return isAttributeDefined(slot) ? slot : "";
+    }
+
+    /**
+     * Sets the value of the {@code slot} attribute.
+     *
+     * @param slot the new value
+     */
+    @JsxSetter
+    public void setSlot(final String slot) {
+        getDomNodeOrDie().setAttribute("slot", slot);
+    }
+
+    /**
+     * Returns the slot this element is assigned to (open shadow roots only).
+     *
+     * @return the slot or {@code null}
+     */
+    @JsxGetter
+    public HtmlUnitScriptable getAssignedSlot() {
+        final HtmlSlot slot = getDomNodeOrDie().getAssignedSlot(true);
+        if (slot == null) {
+            return null;
+        }
+        return slot.getScriptableObject();
     }
 
     /**

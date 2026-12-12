@@ -357,7 +357,8 @@ public final class ScriptElementSupport {
 
         // If the script's root ancestor node is not the page, then the script is not a part of the page.
         // If it isn't yet part of the page, don't execute the script; it's probably just being cloned.
-        return ignorePageIsAncestor || element.getPage().isAncestorOf(element);
+        // Scripts inside of shadow trees are executed if the host is part of the page.
+        return ignorePageIsAncestor || element.getPage().isShadowIncludingInclusiveAncestorOf(element);
     }
 
     /**

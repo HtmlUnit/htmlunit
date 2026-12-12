@@ -397,8 +397,13 @@ public class HTMLDocument extends Document {
      */
     @Override
     public HTMLElement getActiveElement() {
-        final HtmlElement activeElement = getPage().getActiveElement();
+        final HtmlPage page = getPage();
+        final HtmlElement activeElement = page.getActiveElement();
         if (activeElement != null) {
+            // an element inside a shadow tree is retargeted to the host
+            if (DomNode.retarget(activeElement, page) instanceof HtmlElement retargeted) {
+                return retargeted.getScriptableObject();
+            }
             return activeElement.getScriptableObject();
         }
         return null;

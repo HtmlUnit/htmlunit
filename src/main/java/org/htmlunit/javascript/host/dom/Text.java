@@ -15,6 +15,7 @@
 package org.htmlunit.javascript.host.dom;
 
 import org.htmlunit.html.DomText;
+import org.htmlunit.html.HtmlSlot;
 import org.htmlunit.javascript.HtmlUnitScriptable;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
@@ -63,5 +64,19 @@ public class Text extends CharacterData {
     @JsxGetter
     public String getWholeText() {
         return ((DomText) getDomNodeOrDie()).getWholeText();
+    }
+
+    /**
+     * Returns the slot this text is assigned to (open shadow roots only).
+     *
+     * @return the slot or {@code null}
+     */
+    @JsxGetter
+    public HtmlUnitScriptable getAssignedSlot() {
+        final HtmlSlot slot = getDomNodeOrDie().getAssignedSlot(true);
+        if (slot == null) {
+            return null;
+        }
+        return slot.getScriptableObject();
     }
 }

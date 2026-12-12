@@ -52,6 +52,7 @@ import org.htmlunit.html.HtmlRadioButtonInput;
 import org.htmlunit.html.HtmlResetInput;
 import org.htmlunit.html.HtmlScript;
 import org.htmlunit.html.HtmlSelect;
+import org.htmlunit.html.HtmlSlot;
 import org.htmlunit.html.HtmlStyle;
 import org.htmlunit.html.HtmlSubmitInput;
 import org.htmlunit.html.HtmlSummary;
@@ -160,7 +161,7 @@ public class HtmlSerializerVisibleText {
      */
     protected void appendChildren(final HtmlSerializerTextBuilder builder, final DomNode node, final Mode mode) {
         final Mode childMode = updateWhiteSpaceStyle(node, mode);
-        for (final DomNode child : node.getChildren()) {
+        for (final DomNode child : node.getFlatTreeChildren()) {
             appendNode(builder, child, childMode);
         }
     }
@@ -273,7 +274,8 @@ public class HtmlSerializerVisibleText {
     protected void appendDomNode(final HtmlSerializerTextBuilder builder,
             final DomNode domNode, final Mode mode) {
         final boolean block;
-        if (domNode instanceof HtmlBody) {
+        if (domNode instanceof HtmlBody || domNode instanceof HtmlSlot) {
+            // a slot is replaced by the assigned nodes
             block = false;
         }
         else if (domNode instanceof DomElement element) {

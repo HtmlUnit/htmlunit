@@ -25,8 +25,10 @@ import org.htmlunit.corejs.javascript.Function;
 import org.htmlunit.corejs.javascript.Scriptable;
 import org.htmlunit.html.DomElement;
 import org.htmlunit.html.DomNode;
+import org.htmlunit.html.DomShadowRoot;
 import org.htmlunit.html.HtmlElement;
 import org.htmlunit.html.HtmlLabel;
+import org.htmlunit.html.HtmlSlot;
 import org.htmlunit.javascript.HtmlUnitScriptable;
 import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.javascript.configuration.JsxClass;
@@ -145,6 +147,11 @@ public class EventTarget extends HtmlUnitScriptable {
             window.setCurrentEvent(event);
         }
 
+        // the target before the dispatch; inside of shadow trees the target is changed (retargeted)
+        final EventTarget originalTarget = event.getTarget() instanceof EventTarget et ? et : this;
+        boolean shadowTreeInvolved = false;
+        List<DomNode> pathNodes = null;
+
         try {
             // These can be null if we aren't tied to a DOM node
             final DomNode ourNode = getDomNodeOrNull();
@@ -153,19 +160,57 @@ public class EventTarget extends HtmlUnitScriptable {
             // Determine the propagation path which is fixed here and not affected by
             // DOM tree modification from intermediate listeners (tested in Chrome)
             final List<EventTarget> propagationPath = new ArrayList<>();
+            pathNodes = new ArrayList<>();
+            final List<Boolean> rootOfClosedTree = new ArrayList<>();
+            final List<Boolean> slotInClosedTree = new ArrayList<>();
 
             // We're added to the propagation path first
             propagationPath.add(this);
+            pathNodes.add(ourNode);
+            rootOfClosedTree.add(ourNode instanceof DomShadowRoot root && root.isClosed());
+            slotInClosedTree.add(Boolean.FALSE);
+            if (ourNode instanceof DomShadowRoot) {
+                shadowTreeInvolved = true;
+            }
 
             // Then add all our parents if we have any (pure JS object such as XMLHttpRequest
             // and MessagePort, etc. will not have any parents)
-            for (DomNode parent = ourParentNode; parent != null; parent = parent.getParentNode()) {
+            final DomNode ourRoot = ourNode == null ? null : ourNode.getRootNode(false);
+            DomNode current = ourNode;
+            while (current != null) {
+                // get the parent
+                final DomNode parent;
+                boolean isSlotInClosedTree = false;
+                final HtmlSlot slot = current.getAssignedSlot(false);
+                if (slot != null) {
+                    // an assigned slottable propagates to the slot
+                    parent = slot;
+                    isSlotInClosedTree = slot.getRootNode(false) instanceof DomShadowRoot root && root.isClosed();
+                    shadowTreeInvolved = true;
+                }
+                else if (current instanceof DomShadowRoot shadowRoot) {
+                    // a not composed event does not leave the shadow tree of the target
+                    shadowTreeInvolved = true;
+                    parent = !event.isComposed() && shadowRoot == ourRoot ? null : shadowRoot.getHost();
+                }
+                else {
+                    parent = current.getParentNode();
+                }
+
+                if (parent == null) {
+                    break;
+                }
+
                 // scroll does not bubble into the document/window
                 if (Event.TYPE_SCROLL.equals(event.getType()) && parent instanceof Page) {
                     break;
                 }
 
                 propagationPath.add(parent.getScriptableObject());
+                pathNodes.add(parent);
+                rootOfClosedTree.add(parent instanceof DomShadowRoot root && root.isClosed());
+                slotInClosedTree.add(isSlotInClosedTree);
+                current = parent;
             }
 
             // The load event has some unnatural behavior that we need to handle specially
@@ -176,16 +221,43 @@ public class EventTarget extends HtmlUnitScriptable {
                 // Add Window if the propagation path reached Document
                 if (window != null && propagationPath.get(propagationPath.size() - 1) instanceof Document) {
                     propagationPath.add(window);
+                    // the target is retargeted against the document
+                    pathNodes.add(pathNodes.get(pathNodes.size() - 1));
+                    rootOfClosedTree.add(Boolean.FALSE);
+                    slotInClosedTree.add(Boolean.FALSE);
+                }
+            }
+
+            final int size = propagationPath.size();
+            final boolean[] rootOfClosedTreeArray = new boolean[size];
+            final boolean[] slotInClosedTreeArray = new boolean[size];
+            for (int i = 0; i < size; i++) {
+                rootOfClosedTreeArray[i] = rootOfClosedTree.get(i);
+                slotInClosedTreeArray[i] = slotInClosedTree.get(i);
+            }
+            event.setPath(propagationPath, rootOfClosedTreeArray, slotInClosedTreeArray);
+
+            // the shadow hosts on the path are 'at target' (the retargeted target is the host itself)
+            final boolean[] atTarget = new boolean[size];
+            if (shadowTreeInvolved) {
+                for (int i = 1; i < size; i++) {
+                    final DomNode node = pathNodes.get(i);
+                    atTarget[i] = node == pathNodes.get(i - 1) ? atTarget[i - 1]
+                                    : node != null && DomNode.retarget(ourNode, node) == node;
                 }
             }
 
             // capturing phase
             event.setEventPhase(Event.CAPTURING_PHASE);
 
-            for (int i = propagationPath.size() - 1; i >= 1; i--) {
+            for (int i = size - 1; i >= 1; i--) {
                 final EventTarget jsNode = propagationPath.get(i);
                 final EventListenersContainer elc = jsNode.eventListenersContainer_;
                 if (elc != null) {
+                    if (shadowTreeInvolved) {
+                        retarget(event, ourNode, pathNodes.get(i), originalTarget);
+                        event.setEventPhase(atTarget[i] ? Event.AT_TARGET : Event.CAPTURING_PHASE);
+                    }
                     elc.executeCapturingListeners(event, new Object[] {event});
                     if (event.isPropagationStopped()) {
                         return new ScriptResult(null);
@@ -202,6 +274,9 @@ public class EventTarget extends HtmlUnitScriptable {
                 final EventTarget jsNode = propagationPath.get(0);
                 final EventListenersContainer elc = jsNode.eventListenersContainer_;
                 if (elc != null) {
+                    if (shadowTreeInvolved) {
+                        event.setRetargetedTarget(originalTarget);
+                    }
                     elc.executeAtTargetListeners(event, new Object[] {event});
                     if (event.isPropagationStopped()) {
                         return new ScriptResult(null);
@@ -210,16 +285,26 @@ public class EventTarget extends HtmlUnitScriptable {
             }
 
             // bubbling phase
-            if (event.isBubbles()) {
+            if (event.isBubbles() || shadowTreeInvolved) {
                 // This belongs here inside the block because events that don't bubble never set
                 // eventPhase = 3 (tested in Chrome)
-                event.setEventPhase(Event.BUBBLING_PHASE);
+                if (event.isBubbles()) {
+                    event.setEventPhase(Event.BUBBLING_PHASE);
+                }
 
-                final int size = propagationPath.size();
                 for (int i = 1; i < size; i++) {
+                    // the shadow hosts are 'at target' also for events not bubbling
+                    if (!event.isBubbles() && !atTarget[i]) {
+                        continue;
+                    }
+
                     final EventTarget jsNode = propagationPath.get(i);
                     final EventListenersContainer elc = jsNode.eventListenersContainer_;
                     if (elc != null) {
+                        if (shadowTreeInvolved) {
+                            retarget(event, ourNode, pathNodes.get(i), originalTarget);
+                            event.setEventPhase(atTarget[i] ? Event.AT_TARGET : Event.BUBBLING_PHASE);
+                        }
                         elc.executeBubblingListeners(event, new Object[] {event});
                         if (event.isPropagationStopped()) {
                             return new ScriptResult(null);
@@ -253,6 +338,26 @@ public class EventTarget extends HtmlUnitScriptable {
 
         }
         finally {
+            event.setPath(null, null, null);
+            if (shadowTreeInvolved) {
+                // the target is the target in the outermost tree of the path;
+                // the target is cleared if this is still inside a shadow tree
+                final DomNode targetNode = originalTarget.getDomNodeOrNull();
+                final DomNode last = pathNodes.get(pathNodes.size() - 1);
+                if (targetNode == null || last == null) {
+                    event.setRetargetedTarget(originalTarget);
+                }
+                else {
+                    final DomNode retargeted = DomNode.retarget(targetNode, last);
+                    if (retargeted.getRootNode(false) instanceof DomShadowRoot) {
+                        event.setRetargetedTarget(null);
+                    }
+                    else {
+                        event.setRetargetedTarget(retargeted.getScriptableObject());
+                    }
+                }
+            }
+
             event.endFire();
             if (window != null) {
                 window.setCurrentEvent(previousEvent); // reset event
@@ -260,6 +365,28 @@ public class EventTarget extends HtmlUnitScriptable {
         }
 
         return new ScriptResult(null);
+    }
+
+    /**
+     * Sets the target of the event retargeted against the given node of the path.
+     *
+     * @param event the event
+     * @param targetNode the dom node of the target
+     * @param pathNode the node of the path
+     * @param originalTarget the target before the dispatch
+     */
+    private static void retarget(final Event event, final DomNode targetNode, final DomNode pathNode,
+            final EventTarget originalTarget) {
+        if (targetNode == null || pathNode == null) {
+            event.setRetargetedTarget(originalTarget);
+            return;
+        }
+        final DomNode retargeted = DomNode.retarget(targetNode, pathNode);
+        if (retargeted == targetNode) {
+            event.setRetargetedTarget(originalTarget);
+            return;
+        }
+        event.setRetargetedTarget(retargeted.getScriptableObject());
     }
 
     /**
