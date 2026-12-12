@@ -54,6 +54,18 @@
                 JavaScript execution is enabled by default in <code>WebClient</code>, matching standard web browser behavior.
             </p>
 
+            <subsection name="Import Maps" id="import_maps">
+                <p>
+                    Import maps (<code>&lt;script type="importmap"&gt;</code>) are not supported. HtmlUnit does not use them
+                    to resolve module specifiers. Bundle or transpile applications that rely on import maps into a form
+                    supported by HtmlUnit, or provide equivalent classic scripts.
+                </p>
+                <p>
+                    For pages that start asynchronous JavaScript work, see the
+                    <a href="faq.html#AJAXDoesNotWork">AJAX FAQ</a> for options that wait for background execution.
+                </p>
+            </subsection>
+
             <subsection name="Handling JavaScript Exceptions" id="handling_javascript_exceptions">
                 <p>
                     <strong>Key Difference from Real Browsers:</strong> By default, HtmlUnit halts script execution when an unhandled JavaScript error occurs.
