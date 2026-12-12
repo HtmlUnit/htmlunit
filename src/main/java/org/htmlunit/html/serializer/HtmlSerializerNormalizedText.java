@@ -62,6 +62,7 @@ import org.htmlunit.html.HtmlTitle;
 import org.htmlunit.html.HtmlUnorderedList;
 import org.htmlunit.html.TableRowGroup;
 import org.htmlunit.html.serializer.HtmlSerializerNormalizedText.HtmlSerializerTextBuilder.Mode;
+import org.htmlunit.util.StringUtils;
 
 /**
  * Utility to handle conversion from HTML code to string.
@@ -678,7 +679,7 @@ public class HtmlSerializerNormalizedText {
                 final char c = content.charAt(i);
 
                 if (mode == Mode.NORMALIZE) {
-                    if (isSpace(c)) {
+                    if (StringUtils.isAsciiWhitespace(c)) {
                         switch (state_) {
                             case EMPTY:
                             case TRIM:
@@ -831,10 +832,6 @@ public class HtmlSerializerNormalizedText {
          */
         public String getText() {
             return builder_.substring(0, trimRightPos_);
-        }
-
-        private static boolean isSpace(final char ch) {
-            return ch == ' ' || ch == '\t' || ch == '\n' || ch == '\f' || ch == '\r';
         }
     }
 }

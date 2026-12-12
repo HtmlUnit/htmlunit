@@ -8,6 +8,11 @@
 
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Bugfixes">
+            <action type="fix" dev="rbri" issue="#1223">
+                Refresh (meta tag and response header): the url is no longer lower cased; only the 'url=' label
+                is case-insensitive. The url part is now parsed following the 'shared declarative refresh steps'
+                of the HTML spec (a quoted url ends at the closing quote, an incomplete label is part of the url).
+            </action>
             <action type="fix" dev="rbri">
                 Sandboxed documents: a popup opened by the sandboxed document can be navigated by this document
                 (link, form, window.open(), location); the navigation restrictions were applying also to these popups.

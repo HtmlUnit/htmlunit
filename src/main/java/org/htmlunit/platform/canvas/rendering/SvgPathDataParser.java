@@ -14,6 +14,8 @@
  */
 package org.htmlunit.platform.canvas.rendering;
 
+import org.htmlunit.util.StringUtils;
+
 /**
  * Parser for the SVG path data syntax (the {@code d} attribute of the svg path element)
  * as used by the {@code Path2D(String)} constructor.
@@ -398,7 +400,7 @@ public final class SvgPathDataParser {
     }
 
     private void skipWhitespace() {
-        while (pos_ < data_.length() && isWhitespace(data_.charAt(pos_))) {
+        while (pos_ < data_.length() && StringUtils.isAsciiWhitespace(data_.charAt(pos_))) {
             pos_++;
         }
     }
@@ -409,10 +411,6 @@ public final class SvgPathDataParser {
             pos_++;
             skipWhitespace();
         }
-    }
-
-    private static boolean isWhitespace(final char c) {
-        return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f';
     }
 
     private static boolean isDigit(final char c) {

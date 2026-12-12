@@ -20,6 +20,8 @@ import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import org.htmlunit.util.StringUtils;
+
 /**
  * Parser for the CSS transform lists used by the {@link DOMMatrixReadOnly} and {@link DOMMatrix}
  * constructors and by {@link DOMMatrix#setMatrixValue(String)}.
@@ -93,7 +95,7 @@ final class DOMMatrixTransformListParser {
             is3D |= apply(name, splitArguments(text.substring(open + 1, close)), result);
 
             pos = close + 1;
-            while (pos < text.length() && isCssWhitespace(text.charAt(pos))) {
+            while (pos < text.length() && StringUtils.isAsciiWhitespace(text.charAt(pos))) {
                 pos++;
             }
         }
@@ -344,16 +346,12 @@ final class DOMMatrixTransformListParser {
     private static String trimCssWhitespace(final String text) {
         int start = 0;
         int end = text.length();
-        while (start < end && isCssWhitespace(text.charAt(start))) {
+        while (start < end && StringUtils.isAsciiWhitespace(text.charAt(start))) {
             start++;
         }
-        while (end > start && isCssWhitespace(text.charAt(end - 1))) {
+        while (end > start && StringUtils.isAsciiWhitespace(text.charAt(end - 1))) {
             end--;
         }
         return text.substring(start, end);
-    }
-
-    private static boolean isCssWhitespace(final char c) {
-        return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f';
     }
 }

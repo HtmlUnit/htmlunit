@@ -79,6 +79,7 @@ import org.htmlunit.html.csp.ContentSecurityPolicy;
 import org.htmlunit.html.impl.SimpleRange;
 import org.htmlunit.html.parser.HTMLParserDOMBuilder;
 import org.htmlunit.http.HttpStatus;
+import org.htmlunit.http.HttpUtils;
 import org.htmlunit.javascript.AbstractJavaScriptEngine;
 import org.htmlunit.javascript.HtmlUnitScriptable;
 import org.htmlunit.javascript.JavaScriptEngine;
@@ -1639,7 +1640,7 @@ public class HtmlPage extends SgmlPage {
         boolean pendingSpace = false;
         for (int i = 0; i < titleTextContent.length(); i++) {
             final char c = titleTextContent.charAt(i);
-            if (c == ' ' || c == '\t' || c == '\n' || c == '\f' || c == '\r') {
+            if (org.htmlunit.util.StringUtils.isAsciiWhitespace(c)) {
                 pendingSpace = sb.length() > 0;
             }
             else {
@@ -1937,48 +1938,28 @@ public class HtmlPage extends SgmlPage {
                 return;
             }
 
-            String urlPart = refreshString.substring(index);
-            final char separator = urlPart.charAt(0);
-            if (";, \r\n\t".indexOf(separator) >= 0) {
-                urlPart = StringUtils.stripStart(urlPart, ";, \r\n\t");
-                urlPart = urlPart.toLowerCase(Locale.ROOT);
-                if (urlPart.startsWith("url")) {
-                    urlPart = urlPart.substring(3);
-                    urlPart = urlPart.trim();
-
-                    if (urlPart.length() > 0 && urlPart.charAt(0) == '=') {
-                        urlPart = urlPart.substring(1);
-                        urlPart = urlPart.trim();
-                    }
-                }
-
-                if (org.htmlunit.util.StringUtils.isBlank(urlPart)) {
-                    //content='10; URL=' is treated as content='10'
-                    url = getUrl();
-                }
-                else {
-                    if (urlPart.charAt(0) == '"' || urlPart.charAt(0) == 0x27) {
-                        urlPart = urlPart.substring(1);
-                    }
-                    if (urlPart.charAt(urlPart.length() - 1) == '"' || urlPart.charAt(urlPart.length() - 1) == 0x27) {
-                        urlPart = urlPart.substring(0, urlPart.length() - 1);
-                    }
-                    try {
-                        url = getFullyQualifiedUrl(urlPart);
-                    }
-                    catch (final MalformedURLException e) {
-                        if (LOG.isErrorEnabled()) {
-                            LOG.error("Malformed URL in refresh string: " + refreshString, e);
-                        }
-                        return;
-                    }
-                }
-            }
-            else {
+            final String urlString = HttpUtils.parseRefreshUrl(refreshString, index);
+            if (urlString == null) {
                 if (LOG.isErrorEnabled()) {
                     LOG.error("Malformed refresh string (separator after time missing): " + refreshString);
                 }
                 return;
+            }
+
+            if (org.htmlunit.util.StringUtils.isBlank(urlString)) {
+                //content='10; URL=' is treated as content='10'
+                url = getUrl();
+            }
+            else {
+                try {
+                    url = getFullyQualifiedUrl(urlString);
+                }
+                catch (final MalformedURLException e) {
+                    if (LOG.isErrorEnabled()) {
+                        LOG.error("Malformed URL in refresh string: " + refreshString, e);
+                    }
+                    return;
+                }
             }
         }
 

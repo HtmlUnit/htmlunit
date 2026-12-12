@@ -104,6 +104,20 @@ public final class StringUtils {
     }
 
     /**
+     * Returns {@code true} if the given char is ASCII whitespace (tab, line feed, form feed,
+     * carriage return or space). This is the whitespace definition used by the HTML, DOM, CSS
+     * and SVG specifications; {@link Character#isWhitespace(char)} is different
+     * (e.g. it does not include the form feed).
+     *
+     * @param c the char to check
+     * @return {@code true} if the given char is ASCII whitespace
+     * @see <a href="https://infra.spec.whatwg.org/#ascii-whitespace">Infra Standard - ASCII whitespace</a>
+     */
+    public static boolean isAsciiWhitespace(final char c) {
+        return c == ' ' || c == '\t' || c == '\n' || c == '\f' || c == '\r';
+    }
+
+    /**
      * Returns {@code true} if the given sequence is {@code null}, empty, or contains only whitespace.
      *
      * @param s the sequence to check

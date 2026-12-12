@@ -32,6 +32,7 @@ import java.util.Locale;
 import java.util.TimeZone;
 
 import org.htmlunit.util.NameValuePair;
+import org.htmlunit.util.StringUtils;
 
 /**
  * Http related utils.
@@ -432,5 +433,89 @@ public final class HttpUtils {
             return pos_ >= upperBound_;
         }
     }
-}
 
+    /**
+     * Extracts the url from a refresh value (meta tag or Refresh response header), starting at the
+     * position directly after the time. Only the label 'url' is case-insensitive, the url
+     * itself is returned unchanged.
+     *
+     * @param refresh the refresh value
+     * @param start the position directly after the time
+     * @return the url string (empty if there is no url) or {@code null} if the separator
+     *         after the time is missing
+     * @see <a href="https://html.spec.whatwg.org/multipage/semantics.html#shared-declarative-refresh-steps">
+     *      HTML Standard - shared declarative refresh steps</a>
+     */
+    public static String parseRefreshUrl(final String refresh, final int start) {
+        final int length = refresh.length();
+        int position = start;
+
+        if (position < length) {
+            final char separator = refresh.charAt(position);
+            if (separator != ';' && separator != ',' && !StringUtils.isAsciiWhitespace(separator)) {
+                return null;
+            }
+            position = skipAsciiWhitespace(refresh, position);
+            if (position < length && (refresh.charAt(position) == ';' || refresh.charAt(position) == ',')) {
+                position++;
+            }
+            position = skipAsciiWhitespace(refresh, position);
+        }
+
+        if (position >= length) {
+            return "";
+        }
+
+        // 'url =' is optional; if the label is incomplete, the whole remainder is the url
+        final int urlStart = position;
+        if (isCharAt(refresh, position, 'u', 'U')) {
+            position++;
+            if (!isCharAt(refresh, position, 'r', 'R')) {
+                return refresh.substring(urlStart);
+            }
+            position++;
+            if (!isCharAt(refresh, position, 'l', 'L')) {
+                return refresh.substring(urlStart);
+            }
+            position++;
+            position = skipAsciiWhitespace(refresh, position);
+            if (!isCharAt(refresh, position, '=', '=')) {
+                return refresh.substring(urlStart);
+            }
+            position++;
+            position = skipAsciiWhitespace(refresh, position);
+        }
+
+        // skip quotes
+        char quote = 0;
+        if (isCharAt(refresh, position, '"', '\'')) {
+            quote = refresh.charAt(position);
+            position++;
+        }
+
+        String urlString = refresh.substring(position);
+        if (quote != 0) {
+            final int end = urlString.indexOf(quote);
+            if (end > -1) {
+                urlString = urlString.substring(0, end);
+            }
+        }
+        return urlString;
+    }
+
+    private static boolean isCharAt(final String string, final int position, final char c1, final char c2) {
+        if (position >= string.length()) {
+            return false;
+        }
+        final char c = string.charAt(position);
+        return c == c1 || c == c2;
+    }
+
+    private static int skipAsciiWhitespace(final String string, final int start) {
+        int position = start;
+        while (position < string.length() && StringUtils.isAsciiWhitespace(string.charAt(position))) {
+            position++;
+        }
+        return position;
+    }
+}

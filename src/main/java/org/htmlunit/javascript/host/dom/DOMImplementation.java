@@ -271,8 +271,7 @@ public class DOMImplementation extends HtmlUnitScriptable {
         final int length = name.length();
         for (int i = 0; i < length; i++) {
             final char c = name.charAt(i);
-            if (c == '>' || c == '\u0000'
-                    || c == ' ' || c == '\t' || c == '\n' || c == '\f' || c == '\r') {
+            if (c == '>' || c == '\u0000' || StringUtils.isAsciiWhitespace(c)) {
                 return false;
             }
         }

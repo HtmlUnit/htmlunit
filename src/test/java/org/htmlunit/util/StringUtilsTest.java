@@ -37,6 +37,25 @@ public class StringUtilsTest {
      * @throws Exception if the test fails
      */
     @Test
+    public void isAsciiWhitespace() throws Exception {
+        assertTrue(StringUtils.isAsciiWhitespace(' '));
+        assertTrue(StringUtils.isAsciiWhitespace('\t'));
+        assertTrue(StringUtils.isAsciiWhitespace('\n'));
+        assertTrue(StringUtils.isAsciiWhitespace('\f'));
+        assertTrue(StringUtils.isAsciiWhitespace('\r'));
+
+        assertFalse(StringUtils.isAsciiWhitespace('a'));
+        assertFalse(StringUtils.isAsciiWhitespace('\u0000'));
+        assertFalse(StringUtils.isAsciiWhitespace('\u000B'));
+        assertFalse(StringUtils.isAsciiWhitespace('\u00A0'));
+        assertFalse(StringUtils.isAsciiWhitespace('\u2003'));
+        assertFalse(StringUtils.isAsciiWhitespace('\u3000'));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
     public void isEmptyString() throws Exception {
         assertFalse(StringUtils.isEmptyString(null));
         assertTrue(StringUtils.isEmptyString(""));

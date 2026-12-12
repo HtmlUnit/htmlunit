@@ -1397,4 +1397,130 @@ public class HttpUtilsTest extends WebTestCase {
         }
         return HttpUtils.toQueryFormFields(params, charset);
     }
+
+    // parseRefreshUrl
+
+    private static String refreshUrl(final String refresh) {
+        // the time is always a single digit in these tests
+        return HttpUtils.parseRefreshUrl(refresh, 1);
+    }
+
+    /**
+     * The url is not changed (case sensitive).
+     */
+    @Test
+    public void parseRefreshUrlCaseSensitive() {
+        assertEquals("http://Host/Path?Query=Value#Frag", refreshUrl("5;url=http://Host/Path?Query=Value#Frag"));
+        assertEquals("Path/File.html?Query=Value", refreshUrl("5;URL=Path/File.html?Query=Value"));
+        assertEquals("Path/File.html", refreshUrl("5;Path/File.html"));
+    }
+
+    /**
+     * The label 'url' is case-insensitive.
+     */
+    @Test
+    public void parseRefreshUrlLabelCaseInsensitive() {
+        assertEquals("Foo", refreshUrl("5;url=Foo"));
+        assertEquals("Foo", refreshUrl("5;URL=Foo"));
+        assertEquals("Foo", refreshUrl("5;uRl=Foo"));
+    }
+
+    /**
+     * The separators between time and url.
+     */
+    @Test
+    public void parseRefreshUrlSeparator() {
+        assertEquals("Foo", refreshUrl("5;Foo"));
+        assertEquals("Foo", refreshUrl("5,Foo"));
+        assertEquals("Foo", refreshUrl("5 Foo"));
+        assertEquals("Foo", refreshUrl("5\tFoo"));
+        assertEquals("Foo", refreshUrl("5\nFoo"));
+        assertEquals("Foo", refreshUrl("5\fFoo"));
+        assertEquals("Foo", refreshUrl("5\rFoo"));
+        assertEquals("Foo", refreshUrl("5 ; URL=Foo"));
+        assertEquals("Foo", refreshUrl("5 , URL=Foo"));
+    }
+
+    /**
+     * Only one ';' or ',' is a separator.
+     */
+    @Test
+    public void parseRefreshUrlDoubleSeparator() {
+        assertEquals(";Foo", refreshUrl("5;;Foo"));
+        assertEquals(",URL=Foo", refreshUrl("5;,URL=Foo"));
+    }
+
+    /**
+     * A missing separator is an error.
+     */
+    @Test
+    public void parseRefreshUrlMissingSeparator() {
+        assertNull(refreshUrl("5Foo"));
+        assertNull(refreshUrl("5URL=Foo"));
+        assertNull(refreshUrl("5=Foo"));
+    }
+
+    /**
+     * No url at all.
+     */
+    @Test
+    public void parseRefreshUrlNoUrl() {
+        assertEquals("", refreshUrl("5"));
+        assertEquals("", refreshUrl("5;"));
+        assertEquals("", refreshUrl("5 ; "));
+        assertEquals("", refreshUrl("5;URL="));
+        assertEquals("", refreshUrl("5;URL= "));
+    }
+
+    /**
+     * Whitespace around the '='.
+     */
+    @Test
+    public void parseRefreshUrlWhitespaceAroundEquals() {
+        assertEquals("Foo", refreshUrl("5;URL = Foo"));
+        assertEquals("Foo", refreshUrl("5;URL\t=\tFoo"));
+    }
+
+    /**
+     * An incomplete label is part of the url.
+     */
+    @Test
+    public void parseRefreshUrlIncompleteLabel() {
+        assertEquals("url", refreshUrl("5;url"));
+        assertEquals("urlFoo", refreshUrl("5;urlFoo"));
+        assertEquals("url Foo", refreshUrl("5;url Foo"));
+        assertEquals("uFoo", refreshUrl("5;uFoo"));
+        assertEquals("urFoo", refreshUrl("5;urFoo"));
+    }
+
+    /**
+     * Quoted urls.
+     */
+    @Test
+    public void parseRefreshUrlQuoted() {
+        assertEquals("Foo", refreshUrl("5;URL='Foo'"));
+        assertEquals("Foo", refreshUrl("5;URL=\"Foo\""));
+        assertEquals("Foo", refreshUrl("5;'Foo'"));
+        assertEquals("Foo Bar", refreshUrl("5;URL='Foo Bar'"));
+    }
+
+    /**
+     * The url ends at the closing quote.
+     */
+    @Test
+    public void parseRefreshUrlQuotedTrailingText() {
+        assertEquals("Foo", refreshUrl("5;URL='Foo'Bar"));
+        assertEquals("Foo", refreshUrl("5;URL=\"Foo\" Bar"));
+        assertEquals("Foo\"Bar", refreshUrl("5;URL='Foo\"Bar'"));
+    }
+
+    /**
+     * A missing closing quote is ignored, a quote without an opening quote is part of the url.
+     */
+    @Test
+    public void parseRefreshUrlUnbalancedQuotes() {
+        assertEquals("Foo", refreshUrl("5;URL='Foo"));
+        assertEquals("Foo'", refreshUrl("5;URL=Foo'"));
+        assertEquals("Foo\"", refreshUrl("5;URL=Foo\""));
+    }
 }

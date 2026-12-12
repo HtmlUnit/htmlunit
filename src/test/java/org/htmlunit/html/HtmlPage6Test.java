@@ -14,6 +14,7 @@
  */
 package org.htmlunit.html;
 
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Collections;
@@ -181,18 +182,164 @@ public class HtmlPage6Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"Error 400 Ambiguous URI empty segment", "1", "§§URL§§"})
-    @HtmlUnitNYI(CHROME = {"wrong§", "2", "§§URL§§2;url=§§URL1§§second/"},
-            EDGE = {"wrong§", "2", "§§URL§§2;url=§§URL1§§second/"},
-            FF = {"wrong§", "2", "§§URL§§2;url=§§URL1§§second/"},
-            FF_ESR = {"wrong§", "2", "§§URL§§2;url=§§URL1§§second/"})
+    @HtmlUnitNYI(CHROME = {"wrong§", "2", "§§URL§§2;URL=§§URL1§§second/"},
+            EDGE = {"wrong§", "2", "§§URL§§2;URL=§§URL1§§second/"},
+            FF = {"wrong§", "2", "§§URL§§2;URL=§§URL1§§second/"},
+            FF_ESR = {"wrong§", "2", "§§URL§§2;URL=§§URL1§§second/"})
     public void refresh_MetaTag_DoubleComma() throws Exception {
         testRefresh_MetaTag("<META HTTP-EQUIV='Refresh' CONTENT='1,2;URL=§§URL§§'>");
     }
 
+    /**
+     * The url is used case sensitive (issue #1223).
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"second§", "2", "§§URL§§Mixed/Case.html?Query=Value"})
+    public void refresh_MetaTag_urlCaseSensitive() throws Exception {
+        testRefresh_MetaTag("<META HTTP-EQUIV='Refresh' CONTENT='0;URL=§§URL§§'>", mixedCaseUrl());
+        testRefresh_MetaTag("<META HTTP-EQUIV='Refresh' CONTENT='0; url=§§URL§§'>", mixedCaseUrl());
+    }
+
+    /**
+     * The url without label is used case sensitive.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"second§", "2", "§§URL§§Mixed/Case.html?Query=Value"})
+    public void refresh_MetaTag_urlCaseSensitiveNoLabel() throws Exception {
+        testRefresh_MetaTag("<META HTTP-EQUIV='Refresh' CONTENT='0;§§URL§§'>", mixedCaseUrl());
+    }
+
+    /**
+     * The quoted url is used case sensitive.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"second§", "2", "§§URL§§Mixed/Case.html?Query=Value"})
+    public void refresh_MetaTag_urlCaseSensitiveQuoted() throws Exception {
+        testRefresh_MetaTag("<META HTTP-EQUIV='Refresh' CONTENT='0;URL=\"§§URL§§\"'>", mixedCaseUrl());
+        testRefresh_MetaTag("<META HTTP-EQUIV='Refresh' CONTENT='0;URL=&#39;§§URL§§&#39;'>", mixedCaseUrl());
+    }
+
+    /**
+     * The relative url is used case sensitive.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"second§", "2", "§§URL§§Mixed/Case.html?Query=Value"})
+    public void refresh_MetaTag_relativeUrlCaseSensitive() throws Exception {
+        testRefresh_MetaTag("<META HTTP-EQUIV='Refresh' CONTENT='0;URL=Mixed/Case.html?Query=Value'>",
+                mixedCaseUrl());
+    }
+
+    /**
+     * Whitespace around the '=' is ignored.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"second§", "2", "§§URL§§Mixed/Case.html?Query=Value"})
+    public void refresh_MetaTag_urlWhitespaceAroundEquals() throws Exception {
+        testRefresh_MetaTag("<META HTTP-EQUIV='Refresh' CONTENT='0; URL = §§URL§§'>", mixedCaseUrl());
+    }
+
+    /**
+     * The quoted url ends at the closing quote.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"second§", "2", "§§URL§§Mixed/Case.html?Query=Value"})
+    public void refresh_MetaTag_urlQuotedTrailingText() throws Exception {
+        testRefresh_MetaTag("<META HTTP-EQUIV='Refresh' CONTENT='0;URL=\"§§URL§§\"Trailing'>",
+                mixedCaseUrl());
+    }
+
+    /**
+     * The url is used case sensitive (issue #1223).
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"second§", "2", "§§URL§§Mixed/Case.html?Query=Value"})
+    public void refresh_HttpResponseHeader_urlCaseSensitive() throws Exception {
+        testRefresh_HttpResponseHeader("0;URL=§§URL§§", mixedCaseUrl());
+        testRefresh_HttpResponseHeader("0; url=§§URL§§", mixedCaseUrl());
+    }
+
+    /**
+     * The url without label is used case sensitive.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"second§", "2", "§§URL§§Mixed/Case.html?Query=Value"})
+    public void refresh_HttpResponseHeader_urlCaseSensitiveNoLabel() throws Exception {
+        testRefresh_HttpResponseHeader("0;§§URL§§", mixedCaseUrl());
+    }
+
+    /**
+     * The quoted url is used case sensitive.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"second§", "2", "§§URL§§Mixed/Case.html?Query=Value"})
+    public void refresh_HttpResponseHeader_urlCaseSensitiveQuoted() throws Exception {
+        testRefresh_HttpResponseHeader("0;URL=\"§§URL§§\"", mixedCaseUrl());
+        testRefresh_HttpResponseHeader("0;URL='§§URL§§'", mixedCaseUrl());
+    }
+
+    /**
+     * The relative url is used case sensitive.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"second§", "2", "§§URL§§Mixed/Case.html?Query=Value"})
+    public void refresh_HttpResponseHeader_relativeUrlCaseSensitive() throws Exception {
+        testRefresh_HttpResponseHeader("0;URL=Mixed/Case.html?Query=Value", mixedCaseUrl());
+    }
+
+    /**
+     * Whitespace around the '=' is ignored.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"second§", "2", "§§URL§§Mixed/Case.html?Query=Value"})
+    public void refresh_HttpResponseHeader_urlWhitespaceAroundEquals() throws Exception {
+        testRefresh_HttpResponseHeader("0; URL = §§URL§§", mixedCaseUrl());
+    }
+
+    /**
+     * The quoted url ends at the closing quote.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"second§", "2", "§§URL§§Mixed/Case.html?Query=Value"})
+    public void refresh_HttpResponseHeader_urlQuotedTrailingText() throws Exception {
+        testRefresh_HttpResponseHeader("0;URL=\"§§URL§§\"Trailing", mixedCaseUrl());
+    }
+
+    private URL mixedCaseUrl() throws Exception {
+        return new URL(URL_FIRST, "Mixed/Case.html?Query=Value");
+    }
+
     private void testRefresh_MetaTag(final String metaTag) throws Exception {
+        testRefresh_MetaTag(metaTag, URL_SECOND);
+    }
+
+    private void testRefresh_MetaTag(final String metaTag, final URL target) throws Exception {
         final String firstContent = DOCTYPE_HTML
             + "<html><head><title>first§</title>\n"
-            + metaTag.replace("§§URL§§", URL_SECOND.toString()) + "\n"
+            + metaTag.replace("§§URL§§", target.toString()) + "\n"
             + "</head><body></body></html>";
 
         final String secondContent = DOCTYPE_HTML
@@ -200,7 +347,7 @@ public class HtmlPage6Test extends WebDriverTestCase {
         final String wrongContent = DOCTYPE_HTML
                 + "<html><head><title>wrong§</title></head><body></body></html>";
 
-        getMockWebConnection().setResponse(URL_SECOND, secondContent);
+        getMockWebConnection().setResponse(target, secondContent);
         getMockWebConnection().setDefaultResponse(wrongContent);
 
         expandExpectedAlertsVariables(URL_FIRST);
@@ -361,15 +508,19 @@ public class HtmlPage6Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"Error 400 Ambiguous URI empty segment", "1", "§§URL§§"})
-    @HtmlUnitNYI(CHROME = {"wrong§", "2", "§§URL§§2;url=§§URL1§§second/"},
-            EDGE = {"wrong§", "2", "§§URL§§2;url=§§URL1§§second/"},
-            FF = {"wrong§", "2", "§§URL§§2;url=§§URL1§§second/"},
-            FF_ESR = {"wrong§", "2", "§§URL§§2;url=§§URL1§§second/"})
+    @HtmlUnitNYI(CHROME = {"wrong§", "2", "§§URL§§2;URL=§§URL1§§second/"},
+            EDGE = {"wrong§", "2", "§§URL§§2;URL=§§URL1§§second/"},
+            FF = {"wrong§", "2", "§§URL§§2;URL=§§URL1§§second/"},
+            FF_ESR = {"wrong§", "2", "§§URL§§2;URL=§§URL1§§second/"})
     public void refresh_HttpResponseHeader_DoubleComma() throws Exception {
         testRefresh_HttpResponseHeader("1,2;URL=§§URL§§");
     }
 
     private void testRefresh_HttpResponseHeader(final String refreshHeader) throws Exception {
+        testRefresh_HttpResponseHeader(refreshHeader, URL_SECOND);
+    }
+
+    private void testRefresh_HttpResponseHeader(final String refreshHeader, final URL target) throws Exception {
         final String firstContent = DOCTYPE_HTML
                 + "<html><head><title>first§</title>\n"
                 + "</head><body></body></html>";
@@ -378,10 +529,10 @@ public class HtmlPage6Test extends WebDriverTestCase {
         final String wrongContent = DOCTYPE_HTML
                 + "<html><head><title>wrong§</title></head><body></body></html>";
 
-        final String header = refreshHeader.replace("§§URL§§", URL_SECOND.toString());
+        final String header = refreshHeader.replace("§§URL§§", target.toString());
         getMockWebConnection().setResponse(URL_FIRST, firstContent, 200, "OK", MimeType.TEXT_HTML, Collections
                 .singletonList(new NameValuePair("Refresh", header)));
-        getMockWebConnection().setResponse(URL_SECOND, secondContent);
+        getMockWebConnection().setResponse(target, secondContent);
         getMockWebConnection().setDefaultResponse(wrongContent);
 
         expandExpectedAlertsVariables(URL_FIRST);
