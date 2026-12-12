@@ -8,6 +8,12 @@
 
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Firefox 162, Chrome/Edge 159, Security, Neko, XPath, CSS, Bugfixes">
+            <action type="fix" dev="rbri">
+                core-js: Object rest: exclude a computed null key.
+            </action>
+            <action type="fix" dev="rbri">
+                core-js: Object rest: exclude numeric literal keys.
+            </action>
             <action type="add" dev="rbri">
                 FF: HTMLBodyElement and HTMLFrameSetElement onpagereveal and onpageswap event handlers.
             </action>
