@@ -3006,9 +3006,9 @@ public class ElementOwnPropertySymbolsTest extends WebDriverTestCase {
     @Alerts(DEFAULT = "Symbol(Symbol.toStringTag) [C] [Document],"
                 + "Symbol(Symbol.unscopables) [C] [{\"append\":true,\"fullscreen\":true,"
                     + "\"prepend\":true,\"replaceChildren\":true}]",
-            FF = "Symbol(Symbol.toStringTag) [C] [Document],"
-                    + "Symbol(Symbol.unscopables) [C] [{\"fullscreen\":true,\"prepend\":true,"
-                    + "\"append\":true,\"replaceChildren\":true}]",
+            FF = "Symbol(Symbol.toStringTag) [C] [Document],Symbol(Symbol.unscopables) [C] [{\"parsed\":true,"
+                + "\"contentLoaded\":true,\"loaded\":true,\"fullscreen\":true,\"prepend\":true,\"append\":true,"
+                + "\"replaceChildren\":true}]",
             FF_ESR = "Symbol(Symbol.toStringTag) [C] [Document],"
                     + "Symbol(Symbol.unscopables) [C] [{\"fullscreen\":true,\"prepend\":true,"
                     + "\"append\":true,\"replaceChildren\":true}]")

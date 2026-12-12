@@ -2012,7 +2012,6 @@ public class InnerHtmlSerializationTest extends WebDriverTestCase {
      */
     @Test
     @Alerts(DEFAULT = "<?xml-stylesheet href=\"a&b\"?>",
-            FF = "<?xml-stylesheet href=\"a&b\">",
             FF_ESR = "<?xml-stylesheet href=\"a&b\">")
     public void nodeProcessingInstruction_innerHtml() throws Exception {
         htmlScript("var d = document.createElement('div');\n"

@@ -70,7 +70,7 @@ import org.htmlunit.util.StringUtils;
 public final class BrowserVersion implements Serializable {
 
     /** Latest Firefox. */
-    public static final BrowserVersion FIREFOX = new BrowserVersion(160, "FF");
+    public static final BrowserVersion FIREFOX = new BrowserVersion(162, "FF");
 
     private static final int FIREFOX_ESR_NUMERIC = 153;
 
@@ -78,10 +78,10 @@ public final class BrowserVersion implements Serializable {
     public static final BrowserVersion FIREFOX_ESR = new BrowserVersion(FIREFOX_ESR_NUMERIC, "FF-ESR");
 
     /** Latest Chrome. */
-    public static final BrowserVersion CHROME = new BrowserVersion(158, "Chrome");
+    public static final BrowserVersion CHROME = new BrowserVersion(159, "Chrome");
 
     /** Latest Edge. */
-    public static final BrowserVersion EDGE = new BrowserVersion(158, "Edge");
+    public static final BrowserVersion EDGE = new BrowserVersion(159, "Edge");
 
     /**
      * Array with all supported browsers.
@@ -202,8 +202,8 @@ public final class BrowserVersion implements Serializable {
         CHROME.cssAcceptHeader_ = "text/css,*/*;q=0.1";
         CHROME.scriptAcceptHeader_ = "*/*";
 
-        CHROME.secClientHintUserAgentHeader_ = "\"Chromium\";v=\""
-                + CHROME.getBrowserVersionNumeric() + "\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\""
+        CHROME.secClientHintUserAgentHeader_ = "\"Google Chrome\";v=\""
+                + CHROME.getBrowserVersionNumeric() + "\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\""
                 + CHROME.getBrowserVersionNumeric() + "\"";
 
         CHROME.fontHeights_ = new int[] {
@@ -249,8 +249,8 @@ public final class BrowserVersion implements Serializable {
         EDGE.cssAcceptHeader_ = "text/css,*/*;q=0.1";
         EDGE.scriptAcceptHeader_ = "*/*";
 
-        EDGE.secClientHintUserAgentHeader_ = "\"Chromium\";v=\""
-                + EDGE.getBrowserVersionNumeric() + "\", \"Not.A/Brand\";v=\"24\", \"Microsoft Edge\";v=\""
+        EDGE.secClientHintUserAgentHeader_ = "\"Microsoft Edge\";v=\""
+                + EDGE.getBrowserVersionNumeric() + "\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\""
                 + EDGE.getBrowserVersionNumeric() + "\"";
 
         EDGE.fontHeights_ = new int[] {

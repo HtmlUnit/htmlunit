@@ -504,25 +504,25 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "onwaiting,onwebkitanimationend,onwebkitanimationiteration,onwebkitanimationstart,"
                 + "onwebkittransitionend,onwheel,outerText,popover,showPopover(),spellcheck,style,tabIndex,title,"
                 + "togglePopover(),translate,virtualKeyboardPolicy,writingSuggestions",
-            FF = "accessKey,accessKeyLabel,attachInternals(),autocapitalize,autocorrect,autofocus,blur(),click(),"
-                + "contentEditable,dataset,dir,draggable,enterKeyHint,focus(),hidden,hidePopover(),inert,innerText,"
-                + "inputMode,isContentEditable,lang,nonce,offsetHeight,offsetLeft,offsetParent,offsetTop,"
-                + "offsetWidth,onabort,onanimationcancel,onanimationend,onanimationiteration,onanimationstart,"
-                + "onauxclick,onbeforeinput,onbeforematch,onbeforetoggle,onblur,oncancel,oncanplay,oncanplaythrough,"
-                + "onchange,onclick,onclose,oncommand,oncontentvisibilityautostatechange,oncontextlost,"
-                + "oncontextmenu,oncontextrestored,oncopy,oncuechange,oncut,ondblclick,ondrag,ondragend,ondragenter,"
-                + "ondragexit,ondragleave,ondragover,ondragstart,ondrop,ondurationchange,onemptied,onended,onerror,"
-                + "onfocus,onformdata,ongotpointercapture,oninput,oninvalid,onkeydown,onkeypress,onkeyup,onload,"
-                + "onloadeddata,onloadedmetadata,onloadstart,onlostpointercapture,onmousedown,onmouseenter,"
-                + "onmouseleave,onmousemove,onmouseout,onmouseover,onmouseup,onmozfullscreenchange,"
-                + "onmozfullscreenerror,onpaste,onpause,onplay,onplaying,onpointercancel,onpointerdown,"
-                + "onpointerenter,onpointerleave,onpointermove,onpointerout,onpointerover,onpointerrawupdate,"
-                + "onpointerup,onprogress,onratechange,onreset,onresize,onscroll,onscrollend,"
-                + "onsecuritypolicyviolation,onseeked,onseeking,onselect,onselectionchange,onselectstart,"
-                + "onslotchange,onstalled,onsubmit,onsuspend,ontimeupdate,ontoggle,ontransitioncancel,"
-                + "ontransitionend,ontransitionrun,ontransitionstart,onvolumechange,onwaiting,onwebkitanimationend,"
-                + "onwebkitanimationiteration,onwebkitanimationstart,onwebkittransitionend,onwheel,outerText,"
-                + "popover,showPopover(),spellcheck,style,tabIndex,title,togglePopover(),"
+            FF = "accessKey,accessKeyLabel,attachInternals(),attributeStyleMap,autocapitalize,autocorrect,"
+                + "autofocus,blur(),click(),contentEditable,dataset,dir,draggable,enterKeyHint,focus(),"
+                + "headingOffset,headingReset,hidden,hidePopover(),inert,innerText,inputMode,isContentEditable,lang,"
+                + "nonce,offsetHeight,offsetLeft,offsetParent,offsetTop,offsetWidth,onabort,onanimationcancel,"
+                + "onanimationend,onanimationiteration,onanimationstart,onauxclick,onbeforeinput,onbeforematch,"
+                + "onbeforetoggle,onblur,oncancel,oncanplay,oncanplaythrough,onchange,onclick,onclose,oncommand,"
+                + "oncontentvisibilityautostatechange,oncontextlost,oncontextmenu,oncontextrestored,oncopy,"
+                + "oncuechange,oncut,ondblclick,ondrag,ondragend,ondragenter,ondragexit,ondragleave,ondragover,"
+                + "ondragstart,ondrop,ondurationchange,onemptied,onended,onerror,onfocus,onformdata,"
+                + "ongotpointercapture,oninput,oninvalid,onkeydown,onkeypress,onkeyup,onload,onloadeddata,"
+                + "onloadedmetadata,onloadstart,onlostpointercapture,onmousedown,onmouseenter,onmouseleave,"
+                + "onmousemove,onmouseout,onmouseover,onmouseup,onmozfullscreenchange,onmozfullscreenerror,onpaste,"
+                + "onpause,onplay,onplaying,onpointercancel,onpointerdown,onpointerenter,onpointerleave,"
+                + "onpointermove,onpointerout,onpointerover,onpointerrawupdate,onpointerup,onprogress,onratechange,"
+                + "onreset,onresize,onscroll,onscrollend,onsecuritypolicyviolation,onseeked,onseeking,onselect,"
+                + "onselectionchange,onselectstart,onslotchange,onstalled,onsubmit,onsuspend,ontimeupdate,ontoggle,"
+                + "ontransitioncancel,ontransitionend,ontransitionrun,ontransitionstart,onvolumechange,onwaiting,"
+                + "onwebkitanimationend,onwebkitanimationiteration,onwebkitanimationstart,onwebkittransitionend,"
+                + "onwheel,outerText,popover,showPopover(),spellcheck,style,tabIndex,title,togglePopover(),"
                 + "translate",
             FF_ESR = "accessKey,accessKeyLabel,attachInternals(),autocapitalize,autocorrect,autofocus,blur(),click(),"
                 + "contentEditable,dataset,dir,draggable,enterKeyHint,focus(),hidden,hidePopover(),inert,innerText,"
@@ -693,11 +693,11 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "ariaRoleDescription,ariaRowCount,ariaRowIndex,ariaRowIndexText,ariaRowSpan,ariaSelected,"
                 + "ariaSetSize,ariaSort,ariaValueMax,ariaValueMin,ariaValueNow,ariaValueText,attachShadow(),"
                 + "attributes,checkVisibility(),childElementCount,children,classList,className,clientHeight,"
-                + "clientLeft,clientTop,clientWidth,closest(),currentCSSZoom,customElementRegistry,"
-                + "firstElementChild,getAnimations(),getAttribute(),getAttributeNames(),getAttributeNode(),"
-                + "getAttributeNodeNS(),getAttributeNS(),getBoundingClientRect(),getClientRects(),"
-                + "getElementsByClassName(),getElementsByTagName(),getElementsByTagNameNS(),getHTML(),"
-                + "hasAttribute(),hasAttributeNS(),hasAttributes(),hasPointerCapture(),id,innerHTML,"
+                + "clientLeft,clientTop,clientWidth,closest(),computedStyleMap(),currentCSSZoom,"
+                + "customElementRegistry,firstElementChild,getAnimations(),getAttribute(),getAttributeNames(),"
+                + "getAttributeNode(),getAttributeNodeNS(),getAttributeNS(),getBoundingClientRect(),"
+                + "getClientRects(),getElementsByClassName(),getElementsByTagName(),getElementsByTagNameNS(),"
+                + "getHTML(),hasAttribute(),hasAttributeNS(),hasAttributes(),hasPointerCapture(),id,innerHTML,"
                 + "insertAdjacentElement(),insertAdjacentHTML(),insertAdjacentText(),lastElementChild,localName,"
                 + "matches(),moveBefore(),mozMatchesSelector(),mozRequestFullScreen(),namespaceURI,"
                 + "onfullscreenchange,onfullscreenerror,outerHTML,part,prefix,prepend(),querySelector(),"
@@ -706,8 +706,7 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "requestPointerLock(),role,scroll(),scrollBy(),scrollHeight,scrollIntoView(),scrollLeft,"
                 + "scrollLeftMax,scrollTo(),scrollTop,scrollTopMax,scrollWidth,setAttribute(),setAttributeNode(),"
                 + "setAttributeNodeNS(),setAttributeNS(),setCapture(),setHTML(),setHTMLUnsafe(),setPointerCapture(),"
-                + "shadowRoot,slot,tagName,toggleAttribute(),"
-                + "webkitMatchesSelector()",
+                + "shadowRoot,slot,tagName,toggleAttribute(),webkitMatchesSelector()",
             FF_ESR = "animate(),append(),ariaActiveDescendantElement,ariaAtomic,ariaAutoComplete,ariaBrailleLabel,"
                 + "ariaBrailleRoleDescription,ariaBusy,ariaChecked,ariaColCount,ariaColIndex,ariaColIndexText,"
                 + "ariaColSpan,ariaControlsElements,ariaCurrent,ariaDescribedByElements,ariaDescription,"
@@ -878,11 +877,11 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "ariaRoleDescription,ariaRowCount,ariaRowIndex,ariaRowIndexText,ariaRowSpan,ariaSelected,"
                 + "ariaSetSize,ariaSort,ariaValueMax,ariaValueMin,ariaValueNow,ariaValueText,assignedSlot,"
                 + "attachShadow(),attributes,before(),checkVisibility(),classList,className,clientHeight,clientLeft,"
-                + "clientTop,clientWidth,closest(),currentCSSZoom,customElementRegistry,getAnimations(),"
-                + "getAttribute(),getAttributeNames(),getAttributeNode(),getAttributeNodeNS(),getAttributeNS(),"
-                + "getBoundingClientRect(),getClientRects(),getElementsByClassName(),getElementsByTagName(),"
-                + "getElementsByTagNameNS(),getHTML(),hasAttribute(),hasAttributeNS(),hasAttributes(),"
-                + "hasPointerCapture(),id,innerHTML,insertAdjacentElement(),insertAdjacentHTML(),"
+                + "clientTop,clientWidth,closest(),computedStyleMap(),currentCSSZoom,customElementRegistry,"
+                + "getAnimations(),getAttribute(),getAttributeNames(),getAttributeNode(),getAttributeNodeNS(),"
+                + "getAttributeNS(),getBoundingClientRect(),getClientRects(),getElementsByClassName(),"
+                + "getElementsByTagName(),getElementsByTagNameNS(),getHTML(),hasAttribute(),hasAttributeNS(),"
+                + "hasAttributes(),hasPointerCapture(),id,innerHTML,insertAdjacentElement(),insertAdjacentHTML(),"
                 + "insertAdjacentText(),localName,matches(),mozMatchesSelector(),mozRequestFullScreen(),"
                 + "namespaceURI,nextElementSibling,onfullscreenchange,onfullscreenerror,outerHTML,part,prefix,"
                 + "previousElementSibling,releaseCapture(),releasePointerCapture(),remove(),removeAttribute(),"
@@ -890,8 +889,7 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "role,scroll(),scrollBy(),scrollHeight,scrollIntoView(),scrollLeft,scrollLeftMax,scrollTo(),"
                 + "scrollTop,scrollTopMax,scrollWidth,setAttribute(),setAttributeNode(),setAttributeNodeNS(),"
                 + "setAttributeNS(),setCapture(),setHTML(),setHTMLUnsafe(),setPointerCapture(),shadowRoot,slot,"
-                + "tagName,toggleAttribute(),"
-                + "webkitMatchesSelector()",
+                + "tagName,toggleAttribute(),webkitMatchesSelector()",
             FF_ESR = "after(),animate(),ariaActiveDescendantElement,ariaAtomic,ariaAutoComplete,ariaBrailleLabel,"
                 + "ariaBrailleRoleDescription,ariaBusy,ariaChecked,ariaColCount,ariaColIndex,ariaColIndexText,"
                 + "ariaColSpan,ariaControlsElements,ariaCurrent,ariaDescribedByElements,ariaDescription,"
@@ -1136,22 +1134,22 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "onkeydown,onkeypress,onkeyup,onlanguagechange,onload(),onloadeddata,onloadedmetadata,onloadstart,"
                 + "onlostpointercapture,onmessage,onmessageerror,onmousedown,onmouseenter,onmouseleave,onmousemove,"
                 + "onmouseout,onmouseover,onmouseup,onmozfullscreenchange,onmozfullscreenerror,onoffline,ononline,"
-                + "onpagehide,onpageshow,onpaste,onpause,onplay,onplaying,onpointercancel,onpointerdown,"
-                + "onpointerenter,onpointerleave,onpointermove,onpointerout,onpointerover,onpointerrawupdate,"
-                + "onpointerup,onpopstate,onprogress,onratechange,onrejectionhandled,onreset,onresize,onscroll,"
-                + "onscrollend,onsecuritypolicyviolation,onseeked,onseeking,onselect,onselectionchange,"
-                + "onselectstart,onslotchange,onstalled,onstorage,onsubmit,onsuspend,ontimeupdate,ontoggle,"
-                + "ontransitioncancel,ontransitionend,ontransitionrun,ontransitionstart,onunhandledrejection,"
-                + "onunload,onvolumechange,onwaiting,onwebkitanimationend,onwebkitanimationiteration,"
-                + "onwebkitanimationstart,onwebkittransitionend,onwheel,open(),opener,origin,originAgentCluster,"
-                + "outerHeight,outerWidth,pageXOffset,pageYOffset,parent,performance,personalbar,postMessage(),"
-                + "print(),process(),prompt(),queueMicrotask(),releaseEvents(),removeEventListener(),reportError(),"
-                + "requestAnimationFrame(),requestIdleCallback(),resizeBy(),resizeTo(),scheduler,screen,screenLeft,"
-                + "screenTop,screenX,screenY,scroll(),scrollbars,scrollBy(),scrollByLines(),scrollByPages(),"
-                + "scrollMaxX,scrollMaxY,scrollTo(),scrollX,scrollY,self,sessionStorage,setInterval(),"
-                + "setResizable(),setTimeout(),sortFunction(),speechSynthesis,status,statusbar,stop(),"
-                + "structuredClone(),test(),toolbar,top,trustedTypes,updateCommands(),visualViewport,"
-                + "window",
+                + "onpagehide,onpagereveal,onpageshow,onpageswap,onpaste,onpause,onplay,onplaying,onpointercancel,"
+                + "onpointerdown,onpointerenter,onpointerleave,onpointermove,onpointerout,onpointerover,"
+                + "onpointerrawupdate,onpointerup,onpopstate,onprogress,onratechange,onrejectionhandled,onreset,"
+                + "onresize,onscroll,onscrollend,onsecuritypolicyviolation,onseeked,onseeking,onselect,"
+                + "onselectionchange,onselectstart,onslotchange,onstalled,onstorage,onsubmit,onsuspend,ontimeupdate,"
+                + "ontoggle,ontransitioncancel,ontransitionend,ontransitionrun,ontransitionstart,"
+                + "onunhandledrejection,onunload,onvolumechange,onwaiting,onwebkitanimationend,"
+                + "onwebkitanimationiteration,onwebkitanimationstart,onwebkittransitionend,onwheel,open(),opener,"
+                + "origin,originAgentCluster,outerHeight,outerWidth,pageXOffset,pageYOffset,parent,performance,"
+                + "personalbar,postMessage(),print(),process(),prompt(),pushManager,queueMicrotask(),"
+                + "releaseEvents(),removeEventListener(),reportError(),requestAnimationFrame(),"
+                + "requestIdleCallback(),resizeBy(),resizeTo(),scheduler,screen,screenLeft,screenTop,screenX,"
+                + "screenY,scroll(),scrollbars,scrollBy(),scrollByLines(),scrollByPages(),scrollMaxX,scrollMaxY,"
+                + "scrollTo(),scrollX,scrollY,self,sessionStorage,setInterval(),setResizable(),setTimeout(),"
+                + "sortFunction(),speechSynthesis,status,statusbar,stop(),structuredClone(),test(),toolbar,top,"
+                + "trustedTypes,updateCommands(),visualViewport,window",
             FF_ESR = "addEventListener(),alert(),atob(),blur(),btoa(),caches,cancelAnimationFrame(),"
                 + "cancelIdleCallback(),captureEvents(),clearInterval(),clearTimeout(),clientInformation,close(),"
                 + "closed,confirm(),cookieStore,createImageBitmap(),crossOriginIsolated,crypto,customElements,"
@@ -1326,13 +1324,11 @@ public class ElementPropertiesTest extends WebDriverTestCase {
     @Test
     @Alerts(DEFAULT = "charset,coords,download,hash,host,hostname,href,hreflang,name,origin,password,pathname,ping,"
                 + "port,protocol,referrerPolicy,rel,relList,rev,search,shape,target,text,type,username",
-            CHROME = "attributionSrc,charset,coords,download,hash,host,hostname,href,hreflang,interestForElement,name,"
-                + "origin,password,pathname,ping,port,protocol,referrerPolicy,rel,relList,rev,search,shape,target,"
-                + "text,type,"
+            CHROME = "charset,coords,download,hash,host,hostname,href,hreflang,interestForElement,name,origin,password,"
+                + "pathname,ping,port,protocol,referrerPolicy,rel,relList,rev,search,shape,target,text,type,"
                 + "username",
-            EDGE = "attributionSrc,charset,coords,download,hash,host,hostname,href,hreflang,interestForElement,name,"
-                + "origin,password,pathname,ping,port,protocol,referrerPolicy,rel,relList,rev,search,shape,target,"
-                + "text,type,"
+            EDGE = "charset,coords,download,hash,host,hostname,href,hreflang,interestForElement,name,origin,password,"
+                + "pathname,ping,port,protocol,referrerPolicy,rel,relList,rev,search,shape,target,text,type,"
                 + "username")
     @HtmlUnitNYI(
             CHROME = "charset,coords,download,hash,host,hostname,href,hreflang,name,"
@@ -1373,12 +1369,10 @@ public class ElementPropertiesTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(CHROME = "alt,attributionSrc,coords,download,hash,host,hostname,href,interestForElement,noHref,origin,"
-                + "password,pathname,ping,port,protocol,referrerPolicy,rel,relList,search,shape,target,"
-                + "username",
-            EDGE = "alt,attributionSrc,coords,download,hash,host,hostname,href,interestForElement,noHref,origin,"
-                + "password,pathname,ping,port,protocol,referrerPolicy,rel,relList,search,shape,target,"
-                + "username",
+    @Alerts(CHROME = "alt,coords,download,hash,host,hostname,href,interestForElement,noHref,origin,password,pathname,"
+                + "ping,port,protocol,referrerPolicy,rel,relList,search,shape,target,username",
+            EDGE = "alt,coords,download,hash,host,hostname,href,interestForElement,noHref,origin,password,pathname,"
+                + "ping,port,protocol,referrerPolicy,rel,relList,search,shape,target,username",
             FF = "alt,coords,download,hash,host,hostname,href,hreflang,noHref,origin,password,pathname,ping,port,"
                 + "protocol,referrerPolicy,rel,relList,search,shape,target,type,"
                 + "username",
@@ -1576,11 +1570,10 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "ongamepaddisconnected,onhashchange,onlanguagechange,onmessage,onmessageerror,onoffline,ononline,"
                 + "onpagehide,onpageshow,onpopstate,onrejectionhandled,onstorage,onunhandledrejection,onunload,text,"
                 + "vLink",
-            FF = "aLink,background,bgColor,link,onafterprint,onbeforeprint,onbeforeunload,"
-                + "ongamepadconnected,ongamepaddisconnected,onhashchange,"
-                + "onlanguagechange,onmessage,onmessageerror,"
-                + "onoffline,ononline,onpagehide,onpageshow,onpopstate,onrejectionhandled,"
-                + "onstorage,onunhandledrejection,onunload,text,vLink",
+            FF = "aLink,background,bgColor,link,onafterprint,onbeforeprint,onbeforeunload,ongamepadconnected,"
+                + "ongamepaddisconnected,onhashchange,onlanguagechange,onmessage,onmessageerror,onoffline,ononline,"
+                + "onpagehide,onpagereveal,onpageshow,onpageswap,onpopstate,onrejectionhandled,onstorage,"
+                + "onunhandledrejection,onunload,text,vLink",
             FF_ESR = "aLink,background,bgColor,link,onafterprint,onbeforeprint,onbeforeunload,"
                 + "ongamepadconnected,ongamepaddisconnected,onhashchange,"
                 + "onlanguagechange,onmessage,onmessageerror,"
@@ -2005,8 +1998,8 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "onpopstate,onrejectionhandled,onstorage,onunhandledrejection,onunload,"
                 + "rows",
             FF = "cols,onafterprint,onbeforeprint,onbeforeunload,ongamepadconnected,ongamepaddisconnected,"
-                + "onhashchange,onlanguagechange,onmessage,onmessageerror,onoffline,ononline,"
-                + "onpagehide,onpageshow,onpopstate,onrejectionhandled,onstorage,onunhandledrejection,"
+                + "onhashchange,onlanguagechange,onmessage,onmessageerror,onoffline,ononline,onpagehide,"
+                + "onpagereveal,onpageshow,onpageswap,onpopstate,onrejectionhandled,onstorage,onunhandledrejection,"
                 + "onunload,rows",
             FF_ESR = "cols,onafterprint,onbeforeprint,onbeforeunload,ongamepadconnected,ongamepaddisconnected,"
                 + "onhashchange,onlanguagechange,onmessage,onmessageerror,onoffline,ononline,"
@@ -2147,14 +2140,12 @@ public class ElementPropertiesTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(CHROME = "adAuctionHeaders,align,allow,allowFullscreen,allowPaymentRequest,browsingTopics,contentDocument,"
-                + "contentWindow,credentialless,csp,featurePolicy,frameBorder,getSVGDocument(),height,loading,"
-                + "longDesc,marginHeight,marginWidth,name,privateToken,referrerPolicy,sandbox,scrolling,src,srcdoc,"
-                + "width",
-            EDGE = "adAuctionHeaders,align,allow,allowFullscreen,allowPaymentRequest,browsingTopics,contentDocument,"
-                + "contentWindow,credentialless,csp,featurePolicy,frameBorder,getSVGDocument(),height,loading,"
-                + "longDesc,marginHeight,marginWidth,name,privateToken,referrerPolicy,sandbox,scrolling,src,srcdoc,"
-                + "width",
+    @Alerts(CHROME = "align,allow,allowFullscreen,allowPaymentRequest,contentDocument,contentWindow,credentialless,csp,"
+                + "featurePolicy,frameBorder,getSVGDocument(),height,loading,longDesc,marginHeight,marginWidth,name,"
+                + "privateToken,referrerPolicy,sandbox,scrolling,src,srcdoc,width",
+            EDGE = "align,allow,allowFullscreen,allowPaymentRequest,contentDocument,contentWindow,credentialless,csp,"
+                + "featurePolicy,frameBorder,getSVGDocument(),height,loading,longDesc,marginHeight,marginWidth,name,"
+                + "privateToken,referrerPolicy,sandbox,scrolling,src,srcdoc,width",
             FF = "align,allow,allowFullscreen,contentDocument,contentWindow,frameBorder,getSVGDocument(),height,"
                 + "loading,longDesc,marginHeight,marginWidth,name,referrerPolicy,sandbox,scrolling,src,srcdoc,"
                 + "width",
@@ -2186,14 +2177,12 @@ public class ElementPropertiesTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(CHROME = "align,alt,attributionSrc,border,browsingTopics,complete,crossOrigin,currentSrc,decode(),decoding,"
-                + "fetchPriority,height,hspace,isMap,loading,longDesc,lowsrc,name,naturalHeight,naturalWidth,"
-                + "referrerPolicy,sizes,src,srcset,useMap,vspace,width,x,"
-                + "y",
-            EDGE = "align,alt,attributionSrc,border,browsingTopics,complete,crossOrigin,currentSrc,decode(),decoding,"
-                + "fetchPriority,height,hspace,isMap,loading,longDesc,lowsrc,name,naturalHeight,naturalWidth,"
-                + "referrerPolicy,sizes,src,srcset,useMap,vspace,width,x,"
-                + "y",
+    @Alerts(CHROME = "align,alt,border,complete,crossOrigin,currentSrc,decode(),decoding,fetchPriority,height,hspace,"
+                + "isMap,loading,longDesc,lowsrc,name,naturalHeight,naturalWidth,referrerPolicy,sizes,src,srcset,"
+                + "useMap,vspace,width,x,y",
+            EDGE = "align,alt,border,complete,crossOrigin,currentSrc,decode(),decoding,fetchPriority,height,hspace,"
+                + "isMap,loading,longDesc,lowsrc,name,naturalHeight,naturalWidth,referrerPolicy,sizes,src,srcset,"
+                + "useMap,vspace,width,x,y",
             FF = "align,alt,border,complete,crossOrigin,currentSrc,decode(),decoding,fetchPriority,height,hspace,"
                 + "isMap,loading,longDesc,lowsrc,name,naturalHeight,naturalWidth,referrerPolicy,sizes,src,srcset,"
                 + "useMap,vspace,width,x,"
@@ -2345,9 +2334,8 @@ public class ElementPropertiesTest extends WebDriverTestCase {
             EDGE = "as,blocking,charset,crossOrigin,disabled,fetchPriority,href,hreflang,imageSizes,imageSrcset,"
                 + "integrity,media,referrerPolicy,rel,relList,rev,sheet,sizes,target,"
                 + "type",
-            FF = "as,charset,crossOrigin,disabled,fetchPriority,href,hreflang,imageSizes,imageSrcset,integrity,"
-                + "media,referrerPolicy,rel,relList,rev,sheet,sizes,target,"
-                + "type",
+            FF = "as,blocking,charset,crossOrigin,disabled,fetchPriority,href,hreflang,imageSizes,imageSrcset,"
+                + "integrity,media,referrerPolicy,rel,relList,rev,sheet,sizes,target,type",
             FF_ESR = "as,charset,crossOrigin,disabled,fetchPriority,href,hreflang,imageSizes,imageSrcset,integrity,"
                 + "media,referrerPolicy,rel,relList,rev,sheet,sizes,target,"
                 + "type")
@@ -2828,15 +2816,12 @@ public class ElementPropertiesTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(CHROME = "async,attributionSrc,blocking,charset,crossOrigin,defer,event,fetchPriority,htmlFor,integrity,"
-                + "noModule,referrerPolicy,src,text,"
-                + "type",
-            EDGE = "async,attributionSrc,blocking,charset,crossOrigin,defer,event,fetchPriority,htmlFor,integrity,"
-                + "noModule,referrerPolicy,src,text,"
-                + "type",
-            FF = "async,charset,crossOrigin,defer,event,fetchPriority,htmlFor,integrity,noModule,referrerPolicy,"
-                + "src,text,"
-                + "type",
+    @Alerts(CHROME = "async,blocking,charset,crossOrigin,defer,event,fetchPriority,htmlFor,integrity,noModule,"
+                + "referrerPolicy,src,text,type",
+            EDGE = "async,blocking,charset,crossOrigin,defer,event,fetchPriority,htmlFor,integrity,noModule,"
+                + "referrerPolicy,src,text,type",
+            FF = "async,blocking,charset,crossOrigin,defer,event,fetchPriority,htmlFor,integrity,noModule,"
+                + "referrerPolicy,src,text,type",
             FF_ESR = "async,charset,crossOrigin,defer,event,fetchPriority,htmlFor,integrity,noModule,referrerPolicy,"
                 + "src,text,"
                 + "type")
@@ -2982,7 +2967,8 @@ public class ElementPropertiesTest extends WebDriverTestCase {
     @Test
     @Alerts(DEFAULT = "disabled,media,sheet,type",
             CHROME = "blocking,disabled,media,sheet,type",
-            EDGE = "blocking,disabled,media,sheet,type")
+            EDGE = "blocking,disabled,media,sheet,type",
+            FF = "blocking,disabled,media,sheet,type")
     @HtmlUnitNYI(
             CHROME = "disabled,media,sheet,type",
             EDGE = "disabled,media,sheet,type")
@@ -5949,14 +5935,14 @@ public class ElementPropertiesTest extends WebDriverTestCase {
     @Test
     @Alerts(CHROME = "activeElement,activeViewTransition,addEventListener(),adoptedStyleSheets,adoptNode(),alinkColor,"
                 + "all,anchors,append(),appendChild(),applets,ariaNotify(),ATTRIBUTE_NODE,baseURI,bgColor,body,"
-                + "browsingTopics(),captureEvents(),caretPositionFromPoint(),caretRangeFromPoint(),"
-                + "CDATA_SECTION_NODE,characterSet,charset,childElementCount,childNodes,children,clear(),"
-                + "cloneNode(),close(),COMMENT_NODE,compareDocumentPosition(),compatMode,contains(),contentType,"
-                + "cookie,createAttribute(),createAttributeNS(),createCDATASection(),createComment(),"
-                + "createDocumentFragment(),createElement(),createElementNS(),createEvent(),createExpression(),"
-                + "createNodeIterator(),createNSResolver(),createProcessingInstruction(),createRange(),"
-                + "createTextNode(),createTreeWalker(),currentScript,customElementRegistry,defaultView,designMode,"
-                + "dir,dispatchEvent(),doctype,DOCUMENT_FRAGMENT_NODE,DOCUMENT_NODE,DOCUMENT_POSITION_CONTAINED_BY,"
+                + "captureEvents(),caretPositionFromPoint(),caretRangeFromPoint(),CDATA_SECTION_NODE,characterSet,"
+                + "charset,childElementCount,childNodes,children,clear(),cloneNode(),close(),COMMENT_NODE,"
+                + "compareDocumentPosition(),compatMode,contains(),contentType,cookie,createAttribute(),"
+                + "createAttributeNS(),createCDATASection(),createComment(),createDocumentFragment(),"
+                + "createElement(),createElementNS(),createEvent(),createExpression(),createNodeIterator(),"
+                + "createNSResolver(),createProcessingInstruction(),createRange(),createTextNode(),"
+                + "createTreeWalker(),currentScript,customElementRegistry,defaultView,designMode,dir,"
+                + "dispatchEvent(),doctype,DOCUMENT_FRAGMENT_NODE,DOCUMENT_NODE,DOCUMENT_POSITION_CONTAINED_BY,"
                 + "DOCUMENT_POSITION_CONTAINS,DOCUMENT_POSITION_DISCONNECTED,DOCUMENT_POSITION_FOLLOWING,"
                 + "DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC,DOCUMENT_POSITION_PRECEDING,DOCUMENT_TYPE_NODE,"
                 + "documentElement,documentURI,domain,ELEMENT_NODE,elementFromPoint(),elementsFromPoint(),embeds,"
@@ -6000,14 +5986,14 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "writeln(),xmlEncoding,xmlStandalone,xmlVersion",
             EDGE = "activeElement,activeViewTransition,addEventListener(),adoptedStyleSheets,adoptNode(),alinkColor,"
                 + "all,anchors,append(),appendChild(),applets,ariaNotify(),ATTRIBUTE_NODE,baseURI,bgColor,body,"
-                + "browsingTopics(),captureEvents(),caretPositionFromPoint(),caretRangeFromPoint(),"
-                + "CDATA_SECTION_NODE,characterSet,charset,childElementCount,childNodes,children,clear(),"
-                + "cloneNode(),close(),COMMENT_NODE,compareDocumentPosition(),compatMode,contains(),contentType,"
-                + "cookie,createAttribute(),createAttributeNS(),createCDATASection(),createComment(),"
-                + "createDocumentFragment(),createElement(),createElementNS(),createEvent(),createExpression(),"
-                + "createNodeIterator(),createNSResolver(),createProcessingInstruction(),createRange(),"
-                + "createTextNode(),createTreeWalker(),currentScript,customElementRegistry,defaultView,designMode,"
-                + "dir,dispatchEvent(),doctype,DOCUMENT_FRAGMENT_NODE,DOCUMENT_NODE,DOCUMENT_POSITION_CONTAINED_BY,"
+                + "captureEvents(),caretPositionFromPoint(),caretRangeFromPoint(),CDATA_SECTION_NODE,characterSet,"
+                + "charset,childElementCount,childNodes,children,clear(),cloneNode(),close(),COMMENT_NODE,"
+                + "compareDocumentPosition(),compatMode,contains(),contentType,cookie,createAttribute(),"
+                + "createAttributeNS(),createCDATASection(),createComment(),createDocumentFragment(),"
+                + "createElement(),createElementNS(),createEvent(),createExpression(),createNodeIterator(),"
+                + "createNSResolver(),createProcessingInstruction(),createRange(),createTextNode(),"
+                + "createTreeWalker(),currentScript,customElementRegistry,defaultView,designMode,dir,"
+                + "dispatchEvent(),doctype,DOCUMENT_FRAGMENT_NODE,DOCUMENT_NODE,DOCUMENT_POSITION_CONTAINED_BY,"
                 + "DOCUMENT_POSITION_CONTAINS,DOCUMENT_POSITION_DISCONNECTED,DOCUMENT_POSITION_FOLLOWING,"
                 + "DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC,DOCUMENT_POSITION_PRECEDING,DOCUMENT_TYPE_NODE,"
                 + "documentElement,documentURI,domain,ELEMENT_NODE,elementFromPoint(),elementsFromPoint(),embeds,"
@@ -6161,14 +6147,14 @@ public class ElementPropertiesTest extends WebDriverTestCase {
     @Test
     @Alerts(CHROME = "activeElement,activeViewTransition,addEventListener(),adoptedStyleSheets,adoptNode(),alinkColor,"
                 + "all,anchors,append(),appendChild(),applets,ariaNotify(),ATTRIBUTE_NODE,baseURI,bgColor,body,"
-                + "browsingTopics(),captureEvents(),caretPositionFromPoint(),caretRangeFromPoint(),"
-                + "CDATA_SECTION_NODE,characterSet,charset,childElementCount,childNodes,children,clear(),"
-                + "cloneNode(),close(),COMMENT_NODE,compareDocumentPosition(),compatMode,contains(),contentType,"
-                + "cookie,createAttribute(),createAttributeNS(),createCDATASection(),createComment(),"
-                + "createDocumentFragment(),createElement(),createElementNS(),createEvent(),createExpression(),"
-                + "createNodeIterator(),createNSResolver(),createProcessingInstruction(),createRange(),"
-                + "createTextNode(),createTreeWalker(),currentScript,customElementRegistry,defaultView,designMode,"
-                + "dir,dispatchEvent(),doctype,DOCUMENT_FRAGMENT_NODE,DOCUMENT_NODE,DOCUMENT_POSITION_CONTAINED_BY,"
+                + "captureEvents(),caretPositionFromPoint(),caretRangeFromPoint(),CDATA_SECTION_NODE,characterSet,"
+                + "charset,childElementCount,childNodes,children,clear(),cloneNode(),close(),COMMENT_NODE,"
+                + "compareDocumentPosition(),compatMode,contains(),contentType,cookie,createAttribute(),"
+                + "createAttributeNS(),createCDATASection(),createComment(),createDocumentFragment(),"
+                + "createElement(),createElementNS(),createEvent(),createExpression(),createNodeIterator(),"
+                + "createNSResolver(),createProcessingInstruction(),createRange(),createTextNode(),"
+                + "createTreeWalker(),currentScript,customElementRegistry,defaultView,designMode,dir,"
+                + "dispatchEvent(),doctype,DOCUMENT_FRAGMENT_NODE,DOCUMENT_NODE,DOCUMENT_POSITION_CONTAINED_BY,"
                 + "DOCUMENT_POSITION_CONTAINS,DOCUMENT_POSITION_DISCONNECTED,DOCUMENT_POSITION_FOLLOWING,"
                 + "DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC,DOCUMENT_POSITION_PRECEDING,DOCUMENT_TYPE_NODE,"
                 + "documentElement,documentURI,domain,ELEMENT_NODE,elementFromPoint(),elementsFromPoint(),embeds,"
@@ -6212,14 +6198,14 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "writeln(),xmlEncoding,xmlStandalone,xmlVersion",
             EDGE = "activeElement,activeViewTransition,addEventListener(),adoptedStyleSheets,adoptNode(),alinkColor,"
                 + "all,anchors,append(),appendChild(),applets,ariaNotify(),ATTRIBUTE_NODE,baseURI,bgColor,body,"
-                + "browsingTopics(),captureEvents(),caretPositionFromPoint(),caretRangeFromPoint(),"
-                + "CDATA_SECTION_NODE,characterSet,charset,childElementCount,childNodes,children,clear(),"
-                + "cloneNode(),close(),COMMENT_NODE,compareDocumentPosition(),compatMode,contains(),contentType,"
-                + "cookie,createAttribute(),createAttributeNS(),createCDATASection(),createComment(),"
-                + "createDocumentFragment(),createElement(),createElementNS(),createEvent(),createExpression(),"
-                + "createNodeIterator(),createNSResolver(),createProcessingInstruction(),createRange(),"
-                + "createTextNode(),createTreeWalker(),currentScript,customElementRegistry,defaultView,designMode,"
-                + "dir,dispatchEvent(),doctype,DOCUMENT_FRAGMENT_NODE,DOCUMENT_NODE,DOCUMENT_POSITION_CONTAINED_BY,"
+                + "captureEvents(),caretPositionFromPoint(),caretRangeFromPoint(),CDATA_SECTION_NODE,characterSet,"
+                + "charset,childElementCount,childNodes,children,clear(),cloneNode(),close(),COMMENT_NODE,"
+                + "compareDocumentPosition(),compatMode,contains(),contentType,cookie,createAttribute(),"
+                + "createAttributeNS(),createCDATASection(),createComment(),createDocumentFragment(),"
+                + "createElement(),createElementNS(),createEvent(),createExpression(),createNodeIterator(),"
+                + "createNSResolver(),createProcessingInstruction(),createRange(),createTextNode(),"
+                + "createTreeWalker(),currentScript,customElementRegistry,defaultView,designMode,dir,"
+                + "dispatchEvent(),doctype,DOCUMENT_FRAGMENT_NODE,DOCUMENT_NODE,DOCUMENT_POSITION_CONTAINED_BY,"
                 + "DOCUMENT_POSITION_CONTAINS,DOCUMENT_POSITION_DISCONNECTED,DOCUMENT_POSITION_FOLLOWING,"
                 + "DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC,DOCUMENT_POSITION_PRECEDING,DOCUMENT_TYPE_NODE,"
                 + "documentElement,documentURI,domain,ELEMENT_NODE,elementFromPoint(),elementsFromPoint(),embeds,"
@@ -6497,14 +6483,14 @@ public class ElementPropertiesTest extends WebDriverTestCase {
     @Test
     @Alerts(CHROME = "activeElement,activeViewTransition,addEventListener(),adoptedStyleSheets,adoptNode(),alinkColor,"
                 + "all,anchors,append(),appendChild(),applets,ariaNotify(),ATTRIBUTE_NODE,baseURI,bgColor,body,"
-                + "browsingTopics(),captureEvents(),caretPositionFromPoint(),caretRangeFromPoint(),"
-                + "CDATA_SECTION_NODE,characterSet,charset,childElementCount,childNodes,children,clear(),"
-                + "cloneNode(),close(),COMMENT_NODE,compareDocumentPosition(),compatMode,contains(),contentType,"
-                + "cookie,createAttribute(),createAttributeNS(),createCDATASection(),createComment(),"
-                + "createDocumentFragment(),createElement(),createElementNS(),createEvent(),createExpression(),"
-                + "createNodeIterator(),createNSResolver(),createProcessingInstruction(),createRange(),"
-                + "createTextNode(),createTreeWalker(),currentScript,customElementRegistry,defaultView,designMode,"
-                + "dir,dispatchEvent(),doctype,DOCUMENT_FRAGMENT_NODE,DOCUMENT_NODE,DOCUMENT_POSITION_CONTAINED_BY,"
+                + "captureEvents(),caretPositionFromPoint(),caretRangeFromPoint(),CDATA_SECTION_NODE,characterSet,"
+                + "charset,childElementCount,childNodes,children,clear(),cloneNode(),close(),COMMENT_NODE,"
+                + "compareDocumentPosition(),compatMode,contains(),contentType,cookie,createAttribute(),"
+                + "createAttributeNS(),createCDATASection(),createComment(),createDocumentFragment(),"
+                + "createElement(),createElementNS(),createEvent(),createExpression(),createNodeIterator(),"
+                + "createNSResolver(),createProcessingInstruction(),createRange(),createTextNode(),"
+                + "createTreeWalker(),currentScript,customElementRegistry,defaultView,designMode,dir,"
+                + "dispatchEvent(),doctype,DOCUMENT_FRAGMENT_NODE,DOCUMENT_NODE,DOCUMENT_POSITION_CONTAINED_BY,"
                 + "DOCUMENT_POSITION_CONTAINS,DOCUMENT_POSITION_DISCONNECTED,DOCUMENT_POSITION_FOLLOWING,"
                 + "DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC,DOCUMENT_POSITION_PRECEDING,DOCUMENT_TYPE_NODE,"
                 + "documentElement,documentURI,domain,ELEMENT_NODE,elementFromPoint(),elementsFromPoint(),embeds,"
@@ -6548,14 +6534,14 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "writeln(),xmlEncoding,xmlStandalone,xmlVersion",
             EDGE = "activeElement,activeViewTransition,addEventListener(),adoptedStyleSheets,adoptNode(),alinkColor,"
                 + "all,anchors,append(),appendChild(),applets,ariaNotify(),ATTRIBUTE_NODE,baseURI,bgColor,body,"
-                + "browsingTopics(),captureEvents(),caretPositionFromPoint(),caretRangeFromPoint(),"
-                + "CDATA_SECTION_NODE,characterSet,charset,childElementCount,childNodes,children,clear(),"
-                + "cloneNode(),close(),COMMENT_NODE,compareDocumentPosition(),compatMode,contains(),contentType,"
-                + "cookie,createAttribute(),createAttributeNS(),createCDATASection(),createComment(),"
-                + "createDocumentFragment(),createElement(),createElementNS(),createEvent(),createExpression(),"
-                + "createNodeIterator(),createNSResolver(),createProcessingInstruction(),createRange(),"
-                + "createTextNode(),createTreeWalker(),currentScript,customElementRegistry,defaultView,designMode,"
-                + "dir,dispatchEvent(),doctype,DOCUMENT_FRAGMENT_NODE,DOCUMENT_NODE,DOCUMENT_POSITION_CONTAINED_BY,"
+                + "captureEvents(),caretPositionFromPoint(),caretRangeFromPoint(),CDATA_SECTION_NODE,characterSet,"
+                + "charset,childElementCount,childNodes,children,clear(),cloneNode(),close(),COMMENT_NODE,"
+                + "compareDocumentPosition(),compatMode,contains(),contentType,cookie,createAttribute(),"
+                + "createAttributeNS(),createCDATASection(),createComment(),createDocumentFragment(),"
+                + "createElement(),createElementNS(),createEvent(),createExpression(),createNodeIterator(),"
+                + "createNSResolver(),createProcessingInstruction(),createRange(),createTextNode(),"
+                + "createTreeWalker(),currentScript,customElementRegistry,defaultView,designMode,dir,"
+                + "dispatchEvent(),doctype,DOCUMENT_FRAGMENT_NODE,DOCUMENT_NODE,DOCUMENT_POSITION_CONTAINED_BY,"
                 + "DOCUMENT_POSITION_CONTAINS,DOCUMENT_POSITION_DISCONNECTED,DOCUMENT_POSITION_FOLLOWING,"
                 + "DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC,DOCUMENT_POSITION_PRECEDING,DOCUMENT_TYPE_NODE,"
                 + "documentElement,documentURI,domain,ELEMENT_NODE,elementFromPoint(),elementsFromPoint(),embeds,"
@@ -6867,9 +6853,9 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "ontoggle,ontransitioncancel,ontransitionend,ontransitionrun,ontransitionstart,onvolumechange,"
                 + "onwaiting,onwebkitanimationend,onwebkitanimationiteration,onwebkitanimationstart,"
                 + "onwebkittransitionend,onwheel,ownerSVGElement,style,tabIndex,viewportElement",
-            FF = "autofocus,blur(),dataset,focus(),nonce,onabort,onanimationcancel,onanimationend,"
-                + "onanimationiteration,onanimationstart,onauxclick,onbeforeinput,onbeforematch,onbeforetoggle,"
-                + "onblur,oncancel,oncanplay,oncanplaythrough,onchange,onclick,onclose,oncommand,"
+            FF = "attributeStyleMap,autofocus,blur(),dataset,focus(),nonce,onabort,onanimationcancel,"
+                + "onanimationend,onanimationiteration,onanimationstart,onauxclick,onbeforeinput,onbeforematch,"
+                + "onbeforetoggle,onblur,oncancel,oncanplay,oncanplaythrough,onchange,onclick,onclose,oncommand,"
                 + "oncontentvisibilityautostatechange,oncontextlost,oncontextmenu,oncontextrestored,oncopy,"
                 + "oncuechange,oncut,ondblclick,ondrag,ondragend,ondragenter,ondragexit,ondragleave,ondragover,"
                 + "ondragstart,ondrop,ondurationchange,onemptied,onended,onerror,onfocus,onformdata,"
@@ -6882,8 +6868,7 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "onselectionchange,onselectstart,onslotchange,onstalled,onsubmit,onsuspend,ontimeupdate,ontoggle,"
                 + "ontransitioncancel,ontransitionend,ontransitionrun,ontransitionstart,onvolumechange,onwaiting,"
                 + "onwebkitanimationend,onwebkitanimationiteration,onwebkitanimationstart,onwebkittransitionend,"
-                + "onwheel,ownerSVGElement,style,tabIndex,"
-                + "viewportElement",
+                + "onwheel,ownerSVGElement,style,tabIndex,viewportElement",
             FF_ESR = "autofocus,blur(),dataset,focus(),nonce,onabort,onanimationcancel,onanimationend,"
                 + "onanimationiteration,onanimationstart,onauxclick,onbeforeinput,onbeforematch,onbeforetoggle,"
                 + "onblur,oncancel,oncanplay,oncanplaythrough,onchange,onclick,onclose,oncommand,"
@@ -10496,9 +10481,9 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "styleMap,SUPPORTS_RULE,"
                 + "type",
             FF = "CHARSET_RULE,COUNTER_STYLE_RULE,cssRules,cssText,deleteRule(),FONT_FACE_RULE,"
-                + "FONT_FEATURE_VALUES_RULE,IMPORT_RULE,insertRule(),KEYFRAME_RULE,KEYFRAMES_RULE,"
-                + "MEDIA_RULE,NAMESPACE_RULE,PAGE_RULE,parentRule,parentStyleSheet,selectorText,"
-                + "style,STYLE_RULE,SUPPORTS_RULE,type",
+                + "FONT_FEATURE_VALUES_RULE,IMPORT_RULE,insertRule(),KEYFRAME_RULE,KEYFRAMES_RULE,MEDIA_RULE,"
+                + "NAMESPACE_RULE,PAGE_RULE,parentRule,parentStyleSheet,selectorText,style,STYLE_RULE,styleMap,"
+                + "SUPPORTS_RULE,type",
             FF_ESR = "CHARSET_RULE,COUNTER_STYLE_RULE,cssRules,cssText,deleteRule(),FONT_FACE_RULE,"
                 + "FONT_FEATURE_VALUES_RULE,IMPORT_RULE,insertRule(),KEYFRAME_RULE,KEYFRAMES_RULE,MEDIA_RULE,"
                 + "NAMESPACE_RULE,PAGE_RULE,parentRule,parentStyleSheet,selectorText,style,STYLE_RULE,SUPPORTS_RULE,"
@@ -10544,15 +10529,13 @@ public class ElementPropertiesTest extends WebDriverTestCase {
     @Alerts(CHROME = "abort(),addEventListener(),dispatchEvent(),DONE,getAllResponseHeaders(),getResponseHeader(),"
                 + "HEADERS_RECEIVED,LOADING,onabort,onerror,onload,onloadend,onloadstart,onprogress,"
                 + "onreadystatechange,ontimeout,open(),OPENED,overrideMimeType(),readyState,removeEventListener(),"
-                + "response,responseText,responseType,responseURL,responseXML,send(),setAttributionReporting(),"
-                + "setPrivateToken(),setRequestHeader(),status,statusText,timeout,UNSENT,upload,when(),"
-                + "withCredentials",
+                + "response,responseText,responseType,responseURL,responseXML,send(),setPrivateToken(),"
+                + "setRequestHeader(),status,statusText,timeout,UNSENT,upload,when(),withCredentials",
             EDGE = "abort(),addEventListener(),dispatchEvent(),DONE,getAllResponseHeaders(),getResponseHeader(),"
                 + "HEADERS_RECEIVED,LOADING,onabort,onerror,onload,onloadend,onloadstart,onprogress,"
                 + "onreadystatechange,ontimeout,open(),OPENED,overrideMimeType(),readyState,removeEventListener(),"
-                + "response,responseText,responseType,responseURL,responseXML,send(),setAttributionReporting(),"
-                + "setPrivateToken(),setRequestHeader(),status,statusText,timeout,UNSENT,upload,when(),"
-                + "withCredentials",
+                + "response,responseText,responseType,responseURL,responseXML,send(),setPrivateToken(),"
+                + "setRequestHeader(),status,statusText,timeout,UNSENT,upload,when(),withCredentials",
             FF = "abort(),addEventListener(),dispatchEvent(),DONE,getAllResponseHeaders(),getResponseHeader(),"
                 + "HEADERS_RECEIVED,LOADING,mozAnon,mozSystem,onabort,onerror,onload,onloadend,onloadstart,"
                 + "onprogress,onreadystatechange,ontimeout,open(),OPENED,overrideMimeType(),readyState,"
@@ -10594,9 +10577,9 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "formData(),headers,integrity,isHistoryNavigation,isReloadNavigation,json(),keepalive,method,mode,"
                 + "redirect,referrer,referrerPolicy,signal,targetAddressSpace,text(),textStream(),"
                 + "url",
-            FF = "arrayBuffer(),blob(),bodyUsed,bytes(),cache,clone(),credentials,destination,formData(),headers,"
-                + "integrity,json(),keepalive,method,mode,redirect,referrer,referrerPolicy,signal,text(),"
-                + "url",
+            FF = "arrayBuffer(),blob(),body,bodyUsed,bytes(),cache,clone(),credentials,destination,duplex,"
+                + "formData(),headers,integrity,json(),keepalive,method,mode,redirect,referrer,referrerPolicy,"
+                + "signal,text(),url",
             FF_ESR = "arrayBuffer(),blob(),bodyUsed,bytes(),cache,clone(),credentials,destination,formData(),headers,"
                 + "integrity,json(),keepalive,method,mode,redirect,referrer,referrerPolicy,signal,text(),"
                 + "url")

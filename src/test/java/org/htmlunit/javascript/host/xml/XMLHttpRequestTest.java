@@ -4543,7 +4543,7 @@ public class XMLHttpRequestTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(DEFAULT = {"function", "function"},
+    @Alerts(DEFAULT = {"undefined", "function"},
             FF = {"undefined", "undefined"},
             FF_ESR = {"undefined", "undefined"})
     public void chromeOnlyMethodsExist() throws Exception {
@@ -4587,9 +4587,7 @@ public class XMLHttpRequestTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(DEFAULT = "ok",
-            FF = "TypeError",
-            FF_ESR = "TypeError")
+    @Alerts("TypeError")
     public void setAttributionReportingNotOpened() throws Exception {
         callOnXhr("xhr.setAttributionReporting({eventSourceEligible: true, triggerEligible: false});", false);
     }
@@ -4598,9 +4596,7 @@ public class XMLHttpRequestTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(DEFAULT = "ok",
-            FF = "TypeError",
-            FF_ESR = "TypeError")
+    @Alerts("TypeError")
     public void setAttributionReportingOpened() throws Exception {
         callOnXhr("xhr.setAttributionReporting({eventSourceEligible: true, triggerEligible: false});", true);
     }

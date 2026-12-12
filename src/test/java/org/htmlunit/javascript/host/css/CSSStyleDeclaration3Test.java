@@ -41,9 +41,7 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(DEFAULT = {"red", "none", "repeat", "0% 0%", "scroll"},
-            CHROME = {"red", "initial", "initial", "initial", "initial"},
-            EDGE = {"red", "initial", "initial", "initial", "initial"})
+    @Alerts({"red", "none", "repeat", "0% 0%", "scroll"})
     public void backgroundColorRed() throws Exception {
         background("rEd");
     }
@@ -52,9 +50,7 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(DEFAULT = {"rgb(255, 204, 221)", "none", "repeat", "0% 0%", "scroll"},
-            CHROME = {"rgb(255, 204, 221)", "initial", "initial", "initial", "initial"},
-            EDGE = {"rgb(255, 204, 221)", "initial", "initial", "initial", "initial"})
+    @Alerts({"rgb(255, 204, 221)", "none", "repeat", "0% 0%", "scroll"})
     public void backgroundColorHex() throws Exception {
         background("#fFccdd");
     }
@@ -63,9 +59,7 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(DEFAULT = {"rgb(255, 204, 221)", "none", "repeat", "0% 0%", "scroll"},
-            CHROME = {"rgb(255, 204, 221)", "initial", "initial", "initial", "initial"},
-            EDGE = {"rgb(255, 204, 221)", "initial", "initial", "initial", "initial"})
+    @Alerts({"rgb(255, 204, 221)", "none", "repeat", "0% 0%", "scroll"})
     public void backgroundColorHexShort() throws Exception {
         background("#fCd");
     }
@@ -74,9 +68,7 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(DEFAULT = {"rgb(20, 40, 60)", "none", "repeat", "0% 0%", "scroll"},
-            CHROME = {"rgb(20, 40, 60)", "initial", "initial", "initial", "initial"},
-            EDGE = {"rgb(20, 40, 60)", "initial", "initial", "initial", "initial"})
+    @Alerts({"rgb(20, 40, 60)", "none", "repeat", "0% 0%", "scroll"})
     public void backgroundColorRgb() throws Exception {
         background("rGb(20, 40, 60)");
     }
@@ -85,7 +77,7 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(DEFAULT = {"initial", "url(\"myImage.png\")", "initial", "initial", "initial"},
+    @Alerts(DEFAULT = {"transparent", "url(\"myImage.png\")", "repeat", "0% 0%", "scroll"},
             FF = {"rgba(0, 0, 0, 0)", "url(\"myImage.png\")", "repeat", "0% 0%", "scroll"},
             FF_ESR = {"rgba(0, 0, 0, 0)", "url(\"myImage.png\")", "repeat", "0% 0%", "scroll"})
     public void backgroundImage() throws Exception {
@@ -96,7 +88,7 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(DEFAULT = {"initial", "initial", "repeat-x", "initial", "initial"},
+    @Alerts(DEFAULT = {"transparent", "none", "repeat-x", "0% 0%", "scroll"},
             FF = {"rgba(0, 0, 0, 0)", "none", "repeat-x", "0% 0%", "scroll"},
             FF_ESR = {"rgba(0, 0, 0, 0)", "none", "repeat-x", "0% 0%", "scroll"})
     public void backgroundRepeat() throws Exception {
@@ -107,7 +99,7 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(DEFAULT = {"initial", "initial", "initial", "20px 100%", "initial"},
+    @Alerts(DEFAULT = {"transparent", "none", "repeat", "20px 100%", "scroll"},
             FF = {"rgba(0, 0, 0, 0)", "none", "repeat", "20px 100%", "scroll"},
             FF_ESR = {"rgba(0, 0, 0, 0)", "none", "repeat", "20px 100%", "scroll"})
     public void backgroundPosition() throws Exception {
@@ -118,7 +110,7 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(DEFAULT = {"initial", "initial", "initial", "right bottom", "initial"},
+    @Alerts(DEFAULT = {"transparent", "none", "repeat", "right bottom", "scroll"},
             FF = {"rgba(0, 0, 0, 0)", "none", "repeat", "right bottom", "scroll"},
             FF_ESR = {"rgba(0, 0, 0, 0)", "none", "repeat", "right bottom", "scroll"})
     public void backgroundPosition2() throws Exception {
@@ -129,7 +121,7 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(DEFAULT = {"initial", "initial", "initial", "10em bottom", "initial"},
+    @Alerts(DEFAULT ={"transparent", "none", "repeat", "10em bottom", "scroll"},
             FF = {"rgba(0, 0, 0, 0)", "none", "repeat", "10em bottom", "scroll"},
             FF_ESR = {"rgba(0, 0, 0, 0)", "none", "repeat", "10em bottom", "scroll"})
     public void backgroundPosition3() throws Exception {
@@ -140,7 +132,7 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(DEFAULT = {"initial", "initial", "initial", "10em center", "initial"},
+    @Alerts(DEFAULT = {"transparent", "none", "repeat", "10em center", "scroll"},
             FF = {"rgba(0, 0, 0, 0)", "none", "repeat", "10em center", "scroll"},
             FF_ESR = {"rgba(0, 0, 0, 0)", "none", "repeat", "10em center", "scroll"})
     public void backgroundPosition4() throws Exception {
@@ -151,7 +143,7 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(DEFAULT = {"initial", "initial", "initial", "initial", "fixed"},
+    @Alerts(DEFAULT = {"transparent", "none", "repeat", "0% 0%", "fixed"},
             FF = {"rgba(0, 0, 0, 0)", "none", "repeat", "0% 0%", "fixed"},
             FF_ESR = {"rgba(0, 0, 0, 0)", "none", "repeat", "0% 0%", "fixed"})
     public void backgroundAttachment() throws Exception {
@@ -162,9 +154,7 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(DEFAULT = {"red", "url(\"myImage.png\")", "repeat", "0% 0%", "scroll"},
-            CHROME = {"red", "url(\"myImage.png\")", "initial", "initial", "initial"},
-            EDGE = {"red", "url(\"myImage.png\")", "initial", "initial", "initial"})
+    @Alerts({"red", "url(\"myImage.png\")", "repeat", "0% 0%", "scroll"})
     public void backgroundMixed() throws Exception {
         background("red url(\"myImage.png\")");
     }
@@ -173,9 +163,7 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(DEFAULT = {"rgb(255, 255, 255)", "none", "no-repeat", "20px 100px", "scroll"},
-            CHROME = {"rgb(255, 255, 255)", "initial", "no-repeat", "20px 100px", "initial"},
-            EDGE = {"rgb(255, 255, 255)", "initial", "no-repeat", "20px 100px", "initial"})
+    @Alerts({"rgb(255, 255, 255)", "none", "no-repeat", "20px 100px", "scroll"})
     public void backgroundMixed2() throws Exception {
         background("#fff no-repeat 20px 100px");
     }
@@ -214,9 +202,7 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(DEFAULT = {"red", "initial", "initial", "initial", "initial"},
-            FF = {"red", "none", "repeat", "0% 0%", "scroll"},
-            FF_ESR = {"red", "none", "repeat", "0% 0%", "scroll"})
+    @Alerts(DEFAULT = {"red", "none", "repeat", "0% 0%", "scroll"})
     @HtmlUnitNYI(CHROME = {"rEd", "initial", "initial", "initial", "initial"},
             EDGE = {"rEd", "initial", "initial", "initial", "initial"},
             FF = {"rEd", "none", "repeat", "0% 0%", "scroll"},
@@ -229,9 +215,7 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(DEFAULT = {"rgb(255, 204, 221)", "initial", "initial", "initial", "initial"},
-            FF = {"rgb(255, 204, 221)", "none", "repeat", "0% 0%", "scroll"},
-            FF_ESR = {"rgb(255, 204, 221)", "none", "repeat", "0% 0%", "scroll"})
+    @Alerts({"rgb(255, 204, 221)", "none", "repeat", "0% 0%", "scroll"})
     public void backgroundCssColorHex() throws Exception {
         backgroundCss("#fFccdd");
     }
@@ -240,9 +224,7 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(DEFAULT = {"rgb(255, 204, 221)", "initial", "initial", "initial", "initial"},
-            FF = {"rgb(255, 204, 221)", "none", "repeat", "0% 0%", "scroll"},
-            FF_ESR = {"rgb(255, 204, 221)", "none", "repeat", "0% 0%", "scroll"})
+    @Alerts({"rgb(255, 204, 221)", "none", "repeat", "0% 0%", "scroll"})
     public void backgroundCssColorHexShort() throws Exception {
         backgroundCss("#fCd");
     }
@@ -251,9 +233,7 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(DEFAULT = {"rgb(20, 40, 60)", "initial", "initial", "initial", "initial"},
-            FF = {"rgb(20, 40, 60)", "none", "repeat", "0% 0%", "scroll"},
-            FF_ESR = {"rgb(20, 40, 60)", "none", "repeat", "0% 0%", "scroll"})
+    @Alerts({"rgb(20, 40, 60)", "none", "repeat", "0% 0%", "scroll"})
     public void backgroundCssColorRgb() throws Exception {
         backgroundCss("rGb(20, 40, 60)");
     }
@@ -262,7 +242,7 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(DEFAULT = {"initial", "url(\"myImage.png\")", "initial", "initial", "initial"},
+    @Alerts(DEFAULT = {"transparent", "url(\"myImage.png\")", "repeat", "0% 0%", "scroll"},
             FF = {"rgba(0, 0, 0, 0)", "url(\"myImage.png\")", "repeat", "0% 0%", "scroll"},
             FF_ESR = {"rgba(0, 0, 0, 0)", "url(\"myImage.png\")", "repeat", "0% 0%", "scroll"})
     public void backgroundCssImage() throws Exception {
@@ -273,7 +253,7 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(DEFAULT = {"initial", "initial", "repeat-x", "initial", "initial"},
+    @Alerts(DEFAULT = {"transparent", "none", "repeat-x", "0% 0%", "scroll"},
             FF = {"rgba(0, 0, 0, 0)", "none", "repeat-x", "0% 0%", "scroll"},
             FF_ESR = {"rgba(0, 0, 0, 0)", "none", "repeat-x", "0% 0%", "scroll"})
     public void backgroundCssRepeat() throws Exception {
@@ -284,7 +264,7 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(DEFAULT = {"initial", "initial", "initial", "20px 100%", "initial"},
+    @Alerts(DEFAULT = {"transparent", "none", "repeat", "20px 100%", "scroll"},
             FF = {"rgba(0, 0, 0, 0)", "none", "repeat", "20px 100%", "scroll"},
             FF_ESR = {"rgba(0, 0, 0, 0)", "none", "repeat", "20px 100%", "scroll"})
     public void backgroundCssPosition() throws Exception {
@@ -295,7 +275,7 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(DEFAULT = {"initial", "initial", "initial", "right bottom", "initial"},
+    @Alerts(DEFAULT = {"transparent", "none", "repeat", "right bottom", "scroll"},
             FF = {"rgba(0, 0, 0, 0)", "none", "repeat", "right bottom", "scroll"},
             FF_ESR = {"rgba(0, 0, 0, 0)", "none", "repeat", "right bottom", "scroll"})
     public void backgroundCssPosition2() throws Exception {
@@ -306,7 +286,7 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(DEFAULT = {"initial", "initial", "initial", "left bottom", "initial"},
+    @Alerts(DEFAULT = {"transparent", "none", "repeat", "left bottom", "scroll"},
             FF = {"rgba(0, 0, 0, 0)", "none", "repeat", "left bottom", "scroll"},
             FF_ESR = {"rgba(0, 0, 0, 0)", "none", "repeat", "left bottom", "scroll"})
     public void backgroundCssPosition3() throws Exception {
@@ -317,7 +297,7 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(DEFAULT = {"initial", "initial", "initial", "center top", "initial"},
+    @Alerts(DEFAULT = {"transparent", "none", "repeat", "center top", "scroll"},
             FF = {"rgba(0, 0, 0, 0)", "none", "repeat", "center top", "scroll"},
             FF_ESR = {"rgba(0, 0, 0, 0)", "none", "repeat", "center top", "scroll"})
     public void backgroundCssPosition4() throws Exception {
@@ -328,7 +308,7 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(DEFAULT = {"initial", "initial", "initial", "initial", "fixed"},
+    @Alerts(DEFAULT = {"transparent", "none", "repeat", "0% 0%", "fixed"},
             FF = {"rgba(0, 0, 0, 0)", "none", "repeat", "0% 0%", "fixed"},
             FF_ESR = {"rgba(0, 0, 0, 0)", "none", "repeat", "0% 0%", "fixed"})
     public void backgroundCssAttachment() throws Exception {
@@ -339,9 +319,7 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(DEFAULT = {"red", "url(\"myImage.png\")", "initial", "initial", "initial"},
-            FF = {"red", "url(\"myImage.png\")", "repeat", "0% 0%", "scroll"},
-            FF_ESR = {"red", "url(\"myImage.png\")", "repeat", "0% 0%", "scroll"})
+    @Alerts({"red", "url(\"myImage.png\")", "repeat", "0% 0%", "scroll"})
     public void backgroundCssMixed() throws Exception {
         backgroundCss("red url(\"myImage.png\")");
     }
@@ -350,9 +328,7 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(DEFAULT = {"rgb(255, 255, 255)", "initial", "no-repeat", "20px 100px", "initial"},
-            FF = {"rgb(255, 255, 255)", "none", "no-repeat", "20px 100px", "scroll"},
-            FF_ESR = {"rgb(255, 255, 255)", "none", "no-repeat", "20px 100px", "scroll"})
+    @Alerts({"rgb(255, 255, 255)", "none", "no-repeat", "20px 100px", "scroll"})
     public void backgroundCssMixed2() throws Exception {
         backgroundCss("#fff no-repeat 20px 100px");
     }

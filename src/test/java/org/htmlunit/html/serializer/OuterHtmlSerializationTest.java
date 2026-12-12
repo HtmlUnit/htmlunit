@@ -1982,7 +1982,6 @@ public class OuterHtmlSerializationTest extends WebDriverTestCase {
      */
     @Test
     @Alerts(DEFAULT = "<div><?xml-stylesheet href=\"a&b\"?></div>",
-            FF = "<div><?xml-stylesheet href=\"a&b\"></div>",
             FF_ESR = "<div><?xml-stylesheet href=\"a&b\"></div>")
     public void nodeProcessingInstruction_outerHtml() throws Exception {
         htmlScript("var d = document.createElement('div');\n"

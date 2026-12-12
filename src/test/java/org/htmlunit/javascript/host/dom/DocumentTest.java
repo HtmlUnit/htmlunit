@@ -4475,7 +4475,6 @@ public class DocumentTest extends WebDriverTestCase {
      */
     @Test
     @Alerts(DEFAULT = "<?target data?>",
-            FF = "<?target data>",
             FF_ESR = "<?target data>")
     public void createProcessingInstructionInnerHtml() throws Exception {
         final String html = DOCTYPE_HTML
