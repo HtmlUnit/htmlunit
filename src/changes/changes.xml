@@ -8,6 +8,9 @@
 
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Firefox 162, Chrome/Edge 159, Security, Neko, XPath, CSS, Bugfixes">
+            <action type="remove" dev="rbri">
+                XMLHttpRequest: Chrome/Edge method setAttributionReporting() was removed with version 159.
+            </action>
             <action type="update" dev="rbri">
                 Firefox 162 supports Request.body and Request.duplex.
             </action>

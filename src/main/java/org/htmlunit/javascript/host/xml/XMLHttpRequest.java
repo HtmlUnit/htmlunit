@@ -1223,23 +1223,6 @@ public class XMLHttpRequest extends XMLHttpRequestEventTarget {
     }
 
     /**
-     * Sets the attribution reporting options of the request
-     * (<a href="https://developer.mozilla.org/en-US/docs/Web/API/XMLHttpRequest/setAttributionReporting">MDN</a>).
-     * <p>
-     * The attribution reporting itself is not supported, so this only validates the argument.
-     * </p>
-     *
-     * @param options the options ({@code eventSourceEligible} and {@code triggerEligible})
-     */
-    @JsxFunction({CHROME, EDGE})
-    public void setAttributionReporting(final Object options) {
-        if (!(options instanceof ScriptableObject)) {
-            throw JavaScriptEngine.typeError("Failed to execute 'setAttributionReporting' on 'XMLHttpRequest': "
-                    + "parameter 1 is not of type 'AttributionReportingRequestOptions'.");
-        }
-    }
-
-    /**
      * Sets the private state token options of the request
      * (<a href="https://developer.mozilla.org/en-US/docs/Web/API/XMLHttpRequest/setPrivateToken">MDN</a>).
      * <p>
