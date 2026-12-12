@@ -121,7 +121,7 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(DEFAULT ={"transparent", "none", "repeat", "10em bottom", "scroll"},
+    @Alerts(DEFAULT = {"transparent", "none", "repeat", "10em bottom", "scroll"},
             FF = {"rgba(0, 0, 0, 0)", "none", "repeat", "10em bottom", "scroll"},
             FF_ESR = {"rgba(0, 0, 0, 0)", "none", "repeat", "10em bottom", "scroll"})
     public void backgroundPosition3() throws Exception {
@@ -202,9 +202,9 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(DEFAULT = {"red", "none", "repeat", "0% 0%", "scroll"})
-    @HtmlUnitNYI(CHROME = {"rEd", "initial", "initial", "initial", "initial"},
-            EDGE = {"rEd", "initial", "initial", "initial", "initial"},
+    @Alerts({"red", "none", "repeat", "0% 0%", "scroll"})
+    @HtmlUnitNYI(CHROME = {"rEd", "none", "repeat", "0% 0%", "scroll"},
+            EDGE = {"rEd", "none", "repeat", "0% 0%", "scroll"},
             FF = {"rEd", "none", "repeat", "0% 0%", "scroll"},
             FF_ESR = {"rEd", "none", "repeat", "0% 0%", "scroll"})
     public void backgroundCssColorRed() throws Exception {

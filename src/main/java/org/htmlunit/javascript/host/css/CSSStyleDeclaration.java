@@ -14,7 +14,6 @@
  */
 package org.htmlunit.javascript.host.css;
 
-import static org.htmlunit.BrowserVersionFeatures.CSS_BACKGROUND_INITIAL;
 import static org.htmlunit.css.CssStyleSheet.ABSOLUTE;
 import static org.htmlunit.css.CssStyleSheet.AUTO;
 import static org.htmlunit.css.CssStyleSheet.FIXED;
@@ -1689,15 +1688,13 @@ public class CSSStyleDeclaration extends HtmlUnitScriptable {
      */
     @JsxSetter({CHROME, EDGE})
     public void setWidows(final String widows) {
-        if (getBrowserVersion().hasFeature(CSS_BACKGROUND_INITIAL)) {
-            try {
-                if (Integer.parseInt(widows) <= 0) {
-                    return;
-                }
-            }
-            catch (final NumberFormatException e) {
+        try {
+            if (Integer.parseInt(widows) <= 0) {
                 return;
             }
+        }
+        catch (final NumberFormatException e) {
+            return;
         }
         setStyleAttribute(Definition.WIDOWS.getAttributeName(), widows);
     }
@@ -1720,15 +1717,13 @@ public class CSSStyleDeclaration extends HtmlUnitScriptable {
      */
     @JsxSetter({CHROME, EDGE})
     public void setOrphans(final String orphans) {
-        if (getBrowserVersion().hasFeature(CSS_BACKGROUND_INITIAL)) {
-            try {
-                if (Integer.parseInt(orphans) <= 0) {
-                    return;
-                }
-            }
-            catch (final NumberFormatException e) {
+        try {
+            if (Integer.parseInt(orphans) <= 0) {
                 return;
             }
+        }
+        catch (final NumberFormatException e) {
+            return;
         }
         setStyleAttribute(Definition.ORPHANS.getAttributeName(), orphans);
     }

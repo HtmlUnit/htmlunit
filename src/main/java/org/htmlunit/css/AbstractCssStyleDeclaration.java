@@ -14,10 +14,8 @@
  */
 package org.htmlunit.css;
 
-import static org.htmlunit.BrowserVersionFeatures.CSS_BACKGROUND_INITIAL;
 import static org.htmlunit.BrowserVersionFeatures.CSS_BACKGROUND_RGBA;
 import static org.htmlunit.css.CssStyleSheet.FIXED;
-import static org.htmlunit.css.CssStyleSheet.INITIAL;
 import static org.htmlunit.css.CssStyleSheet.NONE;
 import static org.htmlunit.css.CssStyleSheet.REPEAT;
 import static org.htmlunit.css.CssStyleSheet.SCROLL;
@@ -278,9 +276,6 @@ public abstract class AbstractCssStyleDeclaration implements Serializable {
             if (StringUtils.isNotBlank(bg)) {
                 value = findAttachment(bg);
                 if (value == null) {
-                    if (hasFeature(CSS_BACKGROUND_INITIAL) && !isComputed()) {
-                        return INITIAL;
-                    }
                     return SCROLL; // default if shorthand is used
                 }
                 return value;
@@ -304,13 +299,7 @@ public abstract class AbstractCssStyleDeclaration implements Serializable {
             }
             value = findColor(bg);
             if (value == null) {
-                if (hasFeature(CSS_BACKGROUND_INITIAL)) {
-                    if (!isComputed()) {
-                        return INITIAL;
-                    }
-                    return "rgba(0, 0, 0, 0)";
-                }
-                if (hasFeature(CSS_BACKGROUND_RGBA)) {
+                if (isComputed() || hasFeature(CSS_BACKGROUND_RGBA)) {
                     return "rgba(0, 0, 0, 0)";
                 }
                 return "transparent"; // default if shorthand is used
@@ -333,9 +322,8 @@ public abstract class AbstractCssStyleDeclaration implements Serializable {
             final String bg = getStyleAttribute(Definition.BACKGROUND, false);
             if (StringUtils.isNotBlank(bg)) {
                 value = findImageUrl(bg);
-                final boolean backgroundInitial = hasFeature(CSS_BACKGROUND_INITIAL);
                 if (value == null) {
-                    return backgroundInitial && !isComputed() ? INITIAL : NONE;
+                    return NONE;
                 }
                 if (isComputed()) {
                     try {
@@ -374,11 +362,7 @@ public abstract class AbstractCssStyleDeclaration implements Serializable {
             }
             if (StringUtils.isNotBlank(bg)) {
                 value = findPosition(bg);
-                final boolean isInitial = hasFeature(CSS_BACKGROUND_INITIAL);
                 if (value == null) {
-                    if (isInitial) {
-                        return isComputed() ? "" : INITIAL;
-                    }
                     return "0% 0%";
                 }
                 if (isComputed()) {
@@ -434,9 +418,6 @@ public abstract class AbstractCssStyleDeclaration implements Serializable {
             if (StringUtils.isNotBlank(bg)) {
                 value = findRepeat(bg);
                 if (value == null) {
-                    if (hasFeature(CSS_BACKGROUND_INITIAL) && !isComputed()) {
-                        return INITIAL;
-                    }
                     return REPEAT; // default if shorthand is used
                 }
                 return value;

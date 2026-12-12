@@ -8,6 +8,11 @@
 
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Firefox 162, Chrome/Edge 159, Security, Neko, XPath, CSS, Bugfixes">
+            <action type="update" dev="rbri">
+                Chrome/Edge: the longhand properties not set by the 'background' shorthand are no longer
+                reported as 'initial' (style/rule), now the default values are returned like in Firefox
+                (background-color 'transparent').
+            </action>
             <action type="remove" dev="rbri">
                 XMLHttpRequest: Chrome/Edge method setAttributionReporting() was removed with version 159.
             </action>

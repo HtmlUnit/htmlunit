@@ -92,10 +92,6 @@ public enum BrowserVersionFeatures {
     @BrowserFeature({FF, FF_ESR})
     CSP_UPGRADE_INSECURE_REQUESTS_MATCHES_HTTPS,
 
-    /** Background image is 'initial'. */
-    @BrowserFeature({CHROME, EDGE})
-    CSS_BACKGROUND_INITIAL,
-
     /** Background image is 'rgba(0, 0, 0, 0)'. */
     @BrowserFeature({FF, FF_ESR})
     CSS_BACKGROUND_RGBA,
