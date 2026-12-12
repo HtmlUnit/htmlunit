@@ -364,7 +364,7 @@ public enum BrowserVersionFeatures {
     JS_IMAGE_WIDTH_HEIGHT_RETURNS_24x24_0x0,
 
     /** Indicates that the HTML serialization of a processing instruction ends with '&gt;' instead of '?&gt;'. */
-    @BrowserFeature({FF, FF_ESR})
+    @BrowserFeature(FF_ESR)
     JS_INNER_HTML_PROCESSING_INSTRUCTION_NO_QUESTION_MARK,
 
     /** Indicates that innerHTML returns an empty string for empty elements. */
