@@ -14,6 +14,8 @@
  */
 package org.htmlunit.javascript.host.html;
 
+import static org.htmlunit.javascript.configuration.SupportedBrowser.FF;
+
 import org.htmlunit.corejs.javascript.Function;
 import org.htmlunit.html.HtmlFrameSet;
 import org.htmlunit.javascript.configuration.JsxClass;
@@ -295,6 +297,42 @@ public class HTMLFrameSetElement extends HTMLElement {
     @JsxSetter
     public void setOnpageshow(final Object pageshow) {
         setEventHandler(Event.TYPE_PAGESHOW, pageshow);
+    }
+
+    /**
+     * Returns the {@code onpagereveal} event handler for this element.
+     * @return the {@code onpagereveal} event handler for this element
+     */
+    @JsxGetter(FF)
+    public Function getOnpagereveal() {
+        return getEventHandler(Event.TYPE_PAGEREVEAL);
+    }
+
+    /**
+     * Sets the {@code onpagereveal} event handler for this element.
+     * @param pagereveal the {@code onpagereveal} event handler for this element
+     */
+    @JsxSetter(FF)
+    public void setOnpagereveal(final Object pagereveal) {
+        setEventHandler(Event.TYPE_PAGEREVEAL, pagereveal);
+    }
+
+    /**
+     * Returns the {@code onpageswap} event handler for this element.
+     * @return the {@code onpageswap} event handler for this element
+     */
+    @JsxGetter(FF)
+    public Function getOnpageswap() {
+        return getEventHandler(Event.TYPE_PAGESWAP);
+    }
+
+    /**
+     * Sets the {@code onpageswap} event handler for this element.
+     * @param pageswap the {@code onpageswap} event handler for this element
+     */
+    @JsxSetter(FF)
+    public void setOnpageswap(final Object pageswap) {
+        setEventHandler(Event.TYPE_PAGESWAP, pageswap);
     }
 
     /**

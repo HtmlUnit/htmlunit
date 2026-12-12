@@ -8,6 +8,12 @@
 
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Firefox 162, Chrome/Edge 159, Security, Neko, XPath, CSS, Bugfixes">
+            <action type="add" dev="rbri">
+                FF: HTMLBodyElement and HTMLFrameSetElement onpagereveal and onpageswap event handlers.
+            </action>
+            <action type="add" dev="rbri">
+                Chrome/Edge/FF: HTMLStyleElement.blocking.
+            </action>
             <action type="update" dev="rbri">
                 Chrome/Edge: the longhand properties not set by the 'background' shorthand are no longer
                 reported as 'initial' (style/rule), now the default values are returned like in Firefox

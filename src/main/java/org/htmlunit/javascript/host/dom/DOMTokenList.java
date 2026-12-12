@@ -61,6 +61,11 @@ public class DOMTokenList extends HtmlUnitScriptable {
             "allow-top-navigation", "allow-top-navigation-by-user-activation",
             "allow-top-navigation-to-custom-protocols");
 
+    private static final String BLOCKING_ATTRIBUTE = "blocking";
+
+    // the supported tokens of the blocking attribute
+    private static final Set<String> BLOCKING_SUPPORTED_TOKENS = Set.of("render");
+
     private static final String WHITESPACE_CHARS = " \t\r\n\u000C";
 
     private String attributeName_;
@@ -360,18 +365,25 @@ public class DOMTokenList extends HtmlUnitScriptable {
 
     /**
      * Returns whether the token is one of the supported tokens of the underlying attribute.
-     * Only the {@code sandbox} attribute has supported tokens in HtmlUnit; for all other
-     * attributes a TypeError is thrown.
+     * Only the {@code sandbox} and the {@code blocking} attribute have supported tokens in HtmlUnit;
+     * for all other attributes a TypeError is thrown.
      *
      * @param token the token to check
      * @return true if the token is supported
      */
     @JsxFunction
     public boolean supports(final String token) {
-        if (!BaseFrameElement.SANDBOX_ATTRIBUTE.equals(attributeName_)) {
+        final Set<String> supportedTokens;
+        if (BaseFrameElement.SANDBOX_ATTRIBUTE.equals(attributeName_)) {
+            supportedTokens = SANDBOX_SUPPORTED_TOKENS;
+        }
+        else if (BLOCKING_ATTRIBUTE.equals(attributeName_)) {
+            supportedTokens = BLOCKING_SUPPORTED_TOKENS;
+        }
+        else {
             throw JavaScriptEngine.typeError("DOMTokenList has no supported tokens.");
         }
-        return SANDBOX_SUPPORTED_TOKENS.contains(org.htmlunit.util.StringUtils.toRootLowerCase(token));
+        return supportedTokens.contains(org.htmlunit.util.StringUtils.toRootLowerCase(token));
     }
 
     /**

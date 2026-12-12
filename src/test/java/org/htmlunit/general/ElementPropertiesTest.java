@@ -2965,13 +2965,8 @@ public class ElementPropertiesTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(DEFAULT = "disabled,media,sheet,type",
-            CHROME = "blocking,disabled,media,sheet,type",
-            EDGE = "blocking,disabled,media,sheet,type",
-            FF = "blocking,disabled,media,sheet,type")
-    @HtmlUnitNYI(
-            CHROME = "disabled,media,sheet,type",
-            EDGE = "disabled,media,sheet,type")
+    @Alerts(DEFAULT = "blocking,disabled,media,sheet,type",
+            FF_ESR = "disabled,media,sheet,type")
     public void style() throws Exception {
         test("style");
     }
@@ -10550,15 +10545,13 @@ public class ElementPropertiesTest extends WebDriverTestCase {
             CHROME = "abort(),addEventListener(),dispatchEvent(),DONE,getAllResponseHeaders(),getResponseHeader(),"
                 + "HEADERS_RECEIVED,LOADING,onabort,onerror,onload,onloadend,onloadstart,onprogress,"
                 + "onreadystatechange,ontimeout,open(),OPENED,overrideMimeType(),readyState,removeEventListener(),"
-                + "response,responseText,responseType,responseURL,responseXML,send(),setAttributionReporting(),"
-                + "setPrivateToken(),setRequestHeader(),status,statusText,timeout,UNSENT,upload,"
-                + "withCredentials",
+                + "response,responseText,responseType,responseURL,responseXML,send(),setPrivateToken(),"
+                + "setRequestHeader(),status,statusText,timeout,UNSENT,upload,withCredentials",
             EDGE = "abort(),addEventListener(),dispatchEvent(),DONE,getAllResponseHeaders(),getResponseHeader(),"
                 + "HEADERS_RECEIVED,LOADING,onabort,onerror,onload,onloadend,onloadstart,onprogress,"
                 + "onreadystatechange,ontimeout,open(),OPENED,overrideMimeType(),readyState,removeEventListener(),"
-                + "response,responseText,responseType,responseURL,responseXML,send(),setAttributionReporting(),"
-                + "setPrivateToken(),setRequestHeader(),status,statusText,timeout,UNSENT,upload,"
-                + "withCredentials")
+                + "response,responseText,responseType,responseURL,responseXML,send(),setPrivateToken(),"
+                + "setRequestHeader(),status,statusText,timeout,UNSENT,upload,withCredentials")
     public void xmlHttpRequest() throws Exception {
         testString("", "new XMLHttpRequest()");
     }

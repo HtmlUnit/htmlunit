@@ -14,13 +14,19 @@
  */
 package org.htmlunit.javascript.host.html;
 
+import static org.htmlunit.javascript.configuration.SupportedBrowser.CHROME;
+import static org.htmlunit.javascript.configuration.SupportedBrowser.EDGE;
+import static org.htmlunit.javascript.configuration.SupportedBrowser.FF;
+
 import org.htmlunit.css.CssStyleSheet;
 import org.htmlunit.html.HtmlStyle;
+import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxGetter;
 import org.htmlunit.javascript.configuration.JsxSetter;
 import org.htmlunit.javascript.host.css.CSSStyleSheet;
+import org.htmlunit.javascript.host.dom.DOMTokenList;
 
 /**
  * The JavaScript object {@code HTMLStyleElement}.
@@ -36,6 +42,7 @@ import org.htmlunit.javascript.host.css.CSSStyleSheet;
 public class HTMLStyleElement extends HTMLElement {
 
     private CSSStyleSheet sheet_;
+    private DOMTokenList blocking_;
 
     /**
      * JavaScript constructor.
@@ -127,5 +134,27 @@ public class HTMLStyleElement extends HTMLElement {
         if (modified) {
             getDomNodeOrDie().getPage().clearComputedStyles();
         }
+    }
+
+    /**
+     * Returns the {@code blocking} attribute.
+     * @return the {@code blocking} attribute
+     */
+    @JsxGetter({CHROME, EDGE, FF})
+    public DOMTokenList getBlocking() {
+        // [SameObject]
+        if (blocking_ == null) {
+            blocking_ = new DOMTokenList(this, "blocking");
+        }
+        return blocking_;
+    }
+
+    /**
+     * Sets the {@code blocking} attribute.
+     * @param blocking the new value
+     */
+    @JsxSetter({CHROME, EDGE, FF})
+    public void setBlocking(final Object blocking) {
+        getDomNodeOrDie().setAttribute("blocking", JavaScriptEngine.toString(blocking));
     }
 }

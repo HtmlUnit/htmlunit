@@ -316,6 +316,12 @@ public class Event extends HtmlUnitScriptable {
     /** The pagehide event type, triggered by {@code pagehide} event handlers. */
     public static final String TYPE_PAGEHIDE = "pagehide";
 
+    /** The pagereveal event type, triggered by {@code pagereveal} event handlers. */
+    public static final String TYPE_PAGEREVEAL = "pagereveal";
+
+    /** The pageswap event type, triggered by {@code pageswap} event handlers. */
+    public static final String TYPE_PAGESWAP = "pageswap";
+
     /** The webkitanimationiteration event type, triggered by {@code webkitanimationiteration} event handlers. */
     public static final String TYPE_WEBKITANIMATIONITERATION = "webkitanimationiteration";
 

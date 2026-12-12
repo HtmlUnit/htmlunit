@@ -12805,9 +12805,6 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
             EDGE = "blocking[GSCE],constructor(),disabled[GSCE],media[GSCE],sheet[GCE],type[GSCE]",
             FF = "blocking[GSCE],constructor(),disabled[GSCE],media[GSCE],sheet[GCE],type[GSCE]",
             FF_ESR = "constructor(),disabled[GSCE],media[GSCE],sheet[GCE],type[GSCE]")
-    @HtmlUnitNYI(
-            CHROME = "constructor(),disabled[GSCE],media[GSCE],sheet[GCE],type[GSCE]",
-            EDGE = "constructor(),disabled[GSCE],media[GSCE],sheet[GCE],type[GSCE]")
     public void style() throws Exception {
         test("style");
     }

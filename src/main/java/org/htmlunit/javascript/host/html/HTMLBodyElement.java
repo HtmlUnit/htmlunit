@@ -16,6 +16,7 @@ package org.htmlunit.javascript.host.html;
 
 import static org.htmlunit.javascript.configuration.SupportedBrowser.CHROME;
 import static org.htmlunit.javascript.configuration.SupportedBrowser.EDGE;
+import static org.htmlunit.javascript.configuration.SupportedBrowser.FF;
 
 import org.htmlunit.corejs.javascript.Function;
 import org.htmlunit.html.HtmlBody;
@@ -458,6 +459,42 @@ public class HTMLBodyElement extends HTMLElement {
     @JsxSetter
     public void setOnpageshow(final Object onpageshow) {
         setEventHandler(Event.TYPE_PAGESHOW, onpageshow);
+    }
+
+    /**
+     * Returns the {@code onpagereveal} event handler for this element.
+     * @return the {@code onpagereveal} event handler for this element
+     */
+    @JsxGetter(FF)
+    public Function getOnpagereveal() {
+        return getEventHandler(Event.TYPE_PAGEREVEAL);
+    }
+
+    /**
+     * Sets the {@code onpagereveal} event handler for this element.
+     * @param onpagereveal the {@code onpagereveal} event handler for this element
+     */
+    @JsxSetter(FF)
+    public void setOnpagereveal(final Object onpagereveal) {
+        setEventHandler(Event.TYPE_PAGEREVEAL, onpagereveal);
+    }
+
+    /**
+     * Returns the {@code onpageswap} event handler for this element.
+     * @return the {@code onpageswap} event handler for this element
+     */
+    @JsxGetter(FF)
+    public Function getOnpageswap() {
+        return getEventHandler(Event.TYPE_PAGESWAP);
+    }
+
+    /**
+     * Sets the {@code onpageswap} event handler for this element.
+     * @param onpageswap the {@code onpageswap} event handler for this element
+     */
+    @JsxSetter(FF)
+    public void setOnpageswap(final Object onpageswap) {
+        setEventHandler(Event.TYPE_PAGESWAP, onpageswap);
     }
 
     /**
