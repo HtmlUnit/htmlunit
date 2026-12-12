@@ -8,6 +8,9 @@
 
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Firefox 162, Chrome/Edge 159, Security, Neko, XPath, CSS, Bugfixes">
+            <action type="update" dev="rbri">
+                Firefox 162 supports Request.body and Request.duplex.
+            </action>
             <action type="fix" dev="rbri" issue="#1223">
                 Refresh (meta tag and response header): the url is no longer lower cased; only the 'url=' label
                 is case-insensitive. The url part is now parsed following the 'shared declarative refresh steps'
