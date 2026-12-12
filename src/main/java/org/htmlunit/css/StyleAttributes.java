@@ -2409,7 +2409,7 @@ public final class StyleAttributes implements Serializable {
         ORPHANS("orphans", "orphans", chromeAndEdge("2")),
 
         /** The style property {@code outline}. */
-        OUTLINE("outline", "outline", chromeAndEdge("rgb(0, 0, 0) none 3px"),
+        OUTLINE("outline", "outline", chromeAndEdge("3px none rgb(0, 0, 0)"),
                 ff("rgb(0, 0, 0) 3px")),
 
         /** The style property {@code outlineColor}. */
@@ -2696,11 +2696,11 @@ public final class StyleAttributes implements Serializable {
 
         /** The style property {@code positionVisibility}. */
         POSITION_VISIBILITY("positionVisibility", "position-visibility",
-                chromeAndEdge("anchor-visible"), ff("anchors-visible")),
+                chromeAndEdge("anchor-visible"), ffEsr("anchors-visible"), ffLatest("anchor-visible")),
 
         /** The style property {@code position-visibility}. */
         POSITION_VISIBILITY_("position-visibility", "position-visibility",
-                ff("anchors-visible")),
+                ffEsr("anchors-visible"), ffLatest("anchor-visible")),
 
         /** The style property {@code prefix}. */
         PREFIX("prefix", "prefix", chromeAndEdgeEmpty()),

@@ -629,9 +629,7 @@ public class ContentSecurityPolicyScriptTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(DEFAULT = {"violation script-src-elem inline", "about:blank", ""},
-            FF = {"about:blank", "", "violation script-src-elem inline"},
-            FF_ESR = {"about:blank", "", "violation script-src-elem inline"})
+    @Alerts({"violation script-src-elem inline", "about:blank", ""})
     public void javascriptUrl_iframeSrc_content() throws Exception {
         getMockWebConnection().setResponse(new URL(URL_FIRST, "test.js"),
                 "window.addEventListener('load', function() {\n"
