@@ -27,6 +27,7 @@ import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+import org.htmlunit.BrowserVersion;
 import org.htmlunit.BrowserVersionFeatures;
 import org.htmlunit.IncorrectnessListener;
 import org.htmlunit.Page;
@@ -1998,11 +1999,12 @@ public abstract class DomNode implements Cloneable, Serializable, Node {
             final WebClient webClient = getPage().getWebClient();
             final SelectorList selectorList = getSelectorList(selectors, webClient);
 
+            final BrowserVersion browserVersion = webClient.getBrowserVersion();
             final List<DomNode> elements = new ArrayList<>();
             if (selectorList != null) {
                 for (final DomElement child : getDomElementDescendants()) {
                     for (final Selector selector : selectorList) {
-                        if (CssStyleSheet.selects(webClient.getBrowserVersion(), child,
+                        if (CssStyleSheet.selects(browserVersion, child,
                                 selector, null, scope, true, true)) {
                             elements.add(child);
                             break;
@@ -2067,10 +2069,26 @@ public abstract class DomNode implements Cloneable, Serializable, Node {
      */
     @SuppressWarnings("unchecked")
     public <N extends DomNode> N querySelector(final String selectors, final DomNode scope) {
-        final DomNodeList<DomNode> list = querySelectorAll(selectors, scope);
-        if (!list.isEmpty()) {
-            return (N) list.get(0);
+        try {
+            final WebClient webClient = getPage().getWebClient();
+            final SelectorList selectorList = getSelectorList(selectors, webClient);
+
+            final BrowserVersion browserVersion = webClient.getBrowserVersion();
+            if (selectorList != null) {
+                for (final DomElement child : getDomElementDescendants()) {
+                    for (final Selector selector : selectorList) {
+                        if (CssStyleSheet.selects(browserVersion, child,
+                                selector, null, scope, true, true)) {
+                            return (N) child;
+                        }
+                    }
+                }
+            }
         }
+        catch (final IOException e) {
+            throw new CSSException("Error parsing CSS selectors from '" + selectors + "': " + e.getMessage(), e);
+        }
+
         return null;
     }
 
