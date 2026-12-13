@@ -2671,30 +2671,50 @@ public class HTMLFormElementTest extends WebDriverTestCase {
             FF = {"in listener", "page2 loaded"},
             FF_ESR = {"in listener", "page2 loaded"})
     public void dispatchEventSubmitTriggersHandlers() throws Exception {
-        // use an iframe to capture alerts among 2 pages
-        final String container = DOCTYPE_HTML
-            + "<html><body><iframe src='page1'></iframe></body></html>\n";
-        final String page1 = DOCTYPE_HTML
-            + "<html><body>\n"
-            + "<form action='page2' id='theForm'><span id='foo'/></form>\n"
+        dispatchEventSubmit(false);
+    }
+
+    /**
+     * A canceled submit event does not submit the form.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"in listener", "false"})
+    public void dispatchEventSubmitCanceled() throws Exception {
+        dispatchEventSubmit(true);
+    }
+
+    private void dispatchEventSubmit(final boolean cancel) throws Exception {
+        // log to the window name, this survives the navigation to the second page
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_WINDOW_NAME_FUNCTION
+            + "</script>\n"
+            + "</head>\n"
+            + "<body>\n"
+            + "<form action='" + URL_SECOND + "' id='theForm'><span id='foo'/></form>\n"
             + "<script>\n"
             + "function listener(e) {\n"
-            + "  alert('in listener');\n"
+            + "  log('in listener');\n"
+            + (cancel ? "  e.preventDefault();\n" : "")
             + "}\n"
             + "try {\n"
             + "  document.forms[0].addEventListener('submit', listener, true);\n"
             + "  var e = document.createEvent('HTMLEvents');\n"
-            + "  e.initEvent('submit', true, false);\n"
-            + "  document.getElementById('theForm').dispatchEvent(e);\n"
-            + "} catch(e) { alert('exception'); }\n"
+            + "  e.initEvent('submit', true, " + cancel + ");\n"
+            + "  var result = document.getElementById('theForm').dispatchEvent(e);\n"
+            + (cancel ? "  log(result);\n" : "")
+            + "} catch(e) { logEx(e); }\n"
             + "</script></body></html>";
 
         final String page2 = DOCTYPE_HTML
-            + "<html><body><script>alert('page2 loaded');</script></body></html>";
+            + "<html><body><script>window.top.name += 'page2 loaded\\u00a7';</script></body></html>";
+        getMockWebConnection().setResponse(URL_SECOND, page2);
 
-        getMockWebConnection().setResponse(new URL(URL_FIRST, "page1"), page1);
-        getMockWebConnection().setResponse(new URL(URL_FIRST, "page2"), page2);
-        loadPageWithAlerts2(container);
+        final WebDriver driver = loadPage2(html);
+        verifyWindowName2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
     }
 
     /**

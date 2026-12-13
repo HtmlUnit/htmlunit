@@ -566,7 +566,9 @@ public class HTMLFormElement extends HTMLElement implements Function {
     public boolean dispatchEvent(final Event event) {
         final boolean result = super.dispatchEvent(event);
 
-        if (Event.TYPE_SUBMIT.equals(event.getType())
+        // the submit is the default action of the event; nothing to do if canceled
+        if (result
+                && Event.TYPE_SUBMIT.equals(event.getType())
                 && getBrowserVersion().hasFeature(JS_FORM_DISPATCHEVENT_SUBMITS)) {
             submit();
         }
