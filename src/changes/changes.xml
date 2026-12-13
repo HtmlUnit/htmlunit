@@ -8,6 +8,12 @@
 
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Firefox 162, Chrome/Edge 159, Security, Neko, XPath, CSS, Bugfixes">
+            <action type="fix" dev="RhinoTeam">
+                core-js: make the NativeError built-in error prototypes ordinary objects.
+            </action>
+            <action type="fix" dev="RhinoTeam">
+                core-js: look up Symbol.match/replace/search/split only on objects.
+            </action>
             <action type="update" dev="rbri">
                 Performance: the download buffer is sized from the content length (no growing and copying),
                 in memory content is decoded to a string directly (without streams and growing buffers).
