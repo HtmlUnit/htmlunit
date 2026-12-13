@@ -1778,7 +1778,10 @@ public class Element extends Node {
             throw JavaScriptEngine.typeError("Illegal invocation");
         }
 
-        final String selectorString = (String) args[0];
+        if (args.length < 1) {
+            throw JavaScriptEngine.typeError("1 argument required, but only 0 present.");
+        }
+        final String selectorString = JavaScriptEngine.toString(args[0]);
         try {
             final DomNode domNode = thisElement.getDomNodeOrNull();
             return domNode != null && ((DomElement) domNode).matches(selectorString, domNode);
@@ -1843,7 +1846,10 @@ public class Element extends Node {
             throw JavaScriptEngine.typeError("Illegal invocation");
         }
 
-        final String selectorString = (String) args[0];
+        if (args.length < 1) {
+            throw JavaScriptEngine.typeError("1 argument required, but only 0 present.");
+        }
+        final String selectorString = JavaScriptEngine.toString(args[0]);
         try {
             final DomNode domNode = thisElement.getDomNodeOrNull();
             if (domNode == null) {

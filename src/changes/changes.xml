@@ -8,6 +8,15 @@
 
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Firefox 162, Chrome/Edge 159, Security, Neko, XPath, CSS, Bugfixes">
+            <action type="fix" dev="rbri">
+                CSSStyleRule.selectorText: the values of attribute selectors are no longer changed
+                (Chrome/Edge lower-cased them); the implicit universal selector is removed also
+                before attribute selectors and pseudo-classes ('[name="x"]' instead of '*[name="x"]').
+            </action>
+            <action type="fix" dev="rbri">
+                Element.matches()/closest(): the selector is converted to a string (no ClassCastException
+                for String.raw, String objects, numbers or null); a missing selector throws a TypeError.
+            </action>
             <action type="fix" dev="RhinoTeam">
                 core-js: make the NativeError built-in error prototypes ordinary objects.
             </action>

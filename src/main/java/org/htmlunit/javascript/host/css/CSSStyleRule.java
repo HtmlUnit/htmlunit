@@ -40,7 +40,7 @@ import org.htmlunit.util.StringUtils;
 @JsxClass
 public class CSSStyleRule extends CSSRule {
     private static final Pattern SELECTOR_PARTS_PATTERN = Pattern.compile("[.#]?[a-zA-Z]+");
-    private static final Pattern SELECTOR_REPLACE_PATTERN = Pattern.compile("\\*([.#])");
+    private static final Pattern SELECTOR_REPLACE_PATTERN = Pattern.compile("\\*([.#\\[:])");
 
     /**
      * Creates a new instance.
@@ -73,8 +73,41 @@ public class CSSStyleRule extends CSSRule {
      */
     @JsxGetter
     public String getSelectorText() {
-        String selectorText = ((CSSStyleRuleImpl) getRule()).getSelectorText();
-        final Matcher m = SELECTOR_PARTS_PATTERN.matcher(selectorText);
+        final String selectorText = ((CSSStyleRuleImpl) getRule()).getSelectorText();
+
+        // the values of attribute conditions are serialized as double quoted strings
+        // (with escaped double quotes and backslashes); they are not changed
+        final StringBuilder result = new StringBuilder(selectorText.length());
+        int start = 0;
+        int i = 0;
+        while (i < selectorText.length()) {
+            final char c = selectorText.charAt(i);
+            if (c == '"') {
+                result.append(fixSelectorPart(selectorText.substring(start, i)));
+                start = i;
+                i++;
+                while (i < selectorText.length() && selectorText.charAt(i) != '"') {
+                    if (selectorText.charAt(i) == '\\') {
+                        i++;
+                    }
+                    i++;
+                }
+                i++;
+                result.append(selectorText, start, Math.min(i, selectorText.length()));
+                start = i;
+            }
+            else {
+                i++;
+            }
+        }
+        if (start < selectorText.length()) {
+            result.append(fixSelectorPart(selectorText.substring(start)));
+        }
+        return result.toString();
+    }
+
+    private String fixSelectorPart(final String part) {
+        final Matcher m = SELECTOR_PARTS_PATTERN.matcher(part);
         final StringBuilder sb = new StringBuilder();
         while (m.find()) {
             String fixedName = m.group();
@@ -88,9 +121,8 @@ public class CSSStyleRule extends CSSRule {
         }
         m.appendTail(sb);
 
-        // ".foo" and not "*.foo"
-        selectorText = SELECTOR_REPLACE_PATTERN.matcher(sb.toString()).replaceAll("$1");
-        return selectorText;
+        // ".foo" and not "*.foo", "[name]" and not "*[name]", ":hover" and not "*:hover"
+        return SELECTOR_REPLACE_PATTERN.matcher(sb.toString()).replaceAll("$1");
     }
 
     /**

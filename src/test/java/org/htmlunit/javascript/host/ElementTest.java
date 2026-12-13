@@ -1467,6 +1467,144 @@ public class ElementTest extends WebDriverTestCase {
     }
 
     /**
+     * String.raw template as selector of matches().
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("true")
+    public void matchesStringRaw() throws Exception {
+        selectorArgument("log(e.matches(String.raw`.x`));");
+    }
+
+    /**
+     * A String object as selector of matches().
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("true")
+    public void matchesStringObject() throws Exception {
+        selectorArgument("log(e.matches(new String('.x')));");
+    }
+
+    /**
+     * The selector of matches() is converted to a string.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("true")
+    public void matchesObjectToString() throws Exception {
+        selectorArgument("log(e.matches({ toString: function() { return '.x'; } }));");
+    }
+
+    /**
+     * The selector null of matches() is the type selector 'null'.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("false")
+    public void matchesNull() throws Exception {
+        selectorArgument("log(e.matches(null));");
+    }
+
+    /**
+     * The selector undefined of matches() is the type selector 'undefined'.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("false")
+    public void matchesUndefined() throws Exception {
+        selectorArgument("log(e.matches(undefined));");
+    }
+
+    /**
+     * A number as selector of matches() is invalid.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("SyntaxError/DOMException")
+    public void matchesNumber() throws Exception {
+        selectorArgument("log(e.matches(1));");
+    }
+
+    /**
+     * The selector of matches() is required.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("TypeError")
+    public void matchesNoArgument() throws Exception {
+        selectorArgument("log(e.matches());");
+    }
+
+    /**
+     * String.raw template as selector of closest().
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("outer")
+    public void closestStringRaw() throws Exception {
+        selectorArgument("log(e.closest(String.raw`#outer`).id);");
+    }
+
+    /**
+     * The selector of closest() is converted to a string.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("outer")
+    public void closestObjectToString() throws Exception {
+        selectorArgument("log(e.closest({ toString: function() { return '#outer'; } }).id);");
+    }
+
+    /**
+     * The selector null of closest() is the type selector 'null'.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("null")
+    public void closestNull() throws Exception {
+        selectorArgument("log(e.closest(null));");
+    }
+
+    /**
+     * The selector of closest() is required.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("TypeError")
+    public void closestNoArgument() throws Exception {
+        selectorArgument("log(e.closest());");
+    }
+
+    private void selectorArgument(final String js) throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head></head>\n"
+            + "<body>\n"
+            + "  <div id='outer'><p id='p' class='x'></p></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var e = document.getElementById('p');\n"
+            + "  try {\n"
+            + "    " + js + "\n"
+            + "  } catch(ex) { logEx(ex); }\n"
+            + "</script>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
      * @throws Exception if the test fails
      */
     @Test
