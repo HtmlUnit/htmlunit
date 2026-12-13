@@ -9,8 +9,13 @@
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Firefox 162, Chrome/Edge 159, Security, Neko, XPath, CSS, Bugfixes">
             <action type="fix" dev="rbri">
+                cssparser: the value of an attribute selector is fully unescaped; selectors like
+                [name='a\'b"c'] or [name='a\"b'] now match. The serialized selector (e.g. selectorText)
+                escapes backslashes and double quotes.
+            </action>
+            <action type="fix" dev="rbri">
                 CSSStyleRule.selectorText: the values of attribute selectors are no longer changed
-                (Chrome/Edge lower-cased them); the implicit universal selector is removed also
+                (Chrome/Edge lower-cased them); the implicit universal selector is also removed
                 before attribute selectors and pseudo-classes ('[name="x"]' instead of '*[name="x"]').
             </action>
             <action type="fix" dev="rbri">
@@ -25,7 +30,7 @@
             </action>
             <action type="update" dev="rbri">
                 Performance: the download buffer is sized from the content length (no growing and copying),
-                in memory content is decoded to a string directly (without streams and growing buffers).
+                in-memory content is decoded to a string directly (without streams and growing buffers).
             </action>
             <action type="fix" dev="rbri">
                 Radio buttons without a name (or with an empty name) are not part of a group; checking such
@@ -69,13 +74,13 @@
                 Firefox 162 supports Request.body and Request.duplex.
             </action>
             <action type="fix" dev="rbri" issue="#1223">
-                Refresh (meta tag and response header): the url is no longer lower cased; only the 'url=' label
+                Refresh (meta tag and response header): the url is no longer lower-cased; only the 'url=' label
                 is case-insensitive. The url part is now parsed following the 'shared declarative refresh steps'
                 of the HTML spec (a quoted url ends at the closing quote, an incomplete label is part of the url).
             </action>
             <action type="fix" dev="rbri">
                 Sandboxed documents: a popup opened by the sandboxed document can be navigated by this document
-                (link, form, window.open(), location); the navigation restrictions were applying also to these popups.
+                (link, form, window.open(), location); the navigation restrictions were also applied to these popups.
             </action>
             <action type="fix" dev="rbri">
                 Sandboxed documents: 'allow-top-navigation-by-user-activation' is supported; a link clicked by the
@@ -94,8 +99,8 @@
                 (anchor.click(), area.click()).
             </action>
             <action type="fix" dev="Vidya m">
-                The navigation restrictions of a sandboxed document are applied to links, forms and
-                window.open() also: without 'allow-top-navigation' the top window is no longer navigated
+                The navigation restrictions of a sandboxed document are also applied to links, forms and
+                window.open(): without 'allow-top-navigation' the top window is no longer navigated
                 by a link or a form with target='_top' or by window.open(url, '_top'), and without
                 'allow-popups' a link or a form with target='_blank' no longer opens a window. So far
                 this was only checked for the location of a window.
@@ -144,7 +149,7 @@
             <action type="fix" dev="rbri">
                 Async scripts inserted by the parser (page content or document.write()) are executed after the
                 parsing is done (after the deferred scripts and the DOMContentLoaded event, before the load event);
-                before they were executed at the end of the next script.
+                before, they were executed at the end of the next script.
             </action>
             <action type="fix" dev="rbri">
                 Actions postponed by a script (e.g. loading the content of a frame) were executed in the middle
@@ -166,11 +171,11 @@
             <action type="fix" dev="rbri">
                 core-js: Array.prototype.copyWithin: copy present properties with value undefined.
             </action>
-            <action type="fix" dev="RhinoTeam">
+            <action type="add" dev="RhinoTeam">
                 core-js: ES2025 Iterator helpers and Iterator.concat implemented.
             </action>
             <action type="fix" dev="rbri">
-                core-js: Proxy - report ownKeys trap keys the way ordinary objects do.
+                core-js: Proxy: report the keys of the ownKeys trap the way ordinary objects do.
             </action>
             <action type="fix" dev="rbri">
                 core-js: Reflect.deleteProperty: don't delete inherited properties.
@@ -189,10 +194,6 @@
                 document.open() called with three arguments works like window.open().
             </action>
             <action type="fix" dev="rbri">
-                document.write(): async scripts written by document.write() are no longer executed before
-                the parser continues with the rest of the page.
-            </action>
-            <action type="fix" dev="rbri">
                 document.write(): an external script written by document.write() blocks the parser; content and
                 inline scripts written afterwards are processed after the external script was executed.
             </action>
@@ -200,19 +201,16 @@
                 document.write() calls from async and deferred external scripts are ignored (like the browsers do).
             </action>
             <action type="fix" dev="rbri">
-                document.write(): comments split over many write calls are handled correctly.
-            </action>
-            <action type="fix" dev="rbri">
                 document.open() returns the document also if called while the page is parsed.
             </action>
             <action type="fix" dev="rbri">
                 Content that can't be decoded (content-encoding gzip, deflate or br) is replaced by the
-                'Content Encoding Error' page in all cases; before this was only done for a broken gzip header,
-                broken compressed data, broken deflate or brotli content resulted in exceptions while reading
+                'Content Encoding Error' page in all cases; before, this was only done for a broken gzip header;
+                broken compressed data and broken deflate or brotli content resulted in exceptions while reading
                 the content (WebResponse.getContentAsString() returned null).
             </action>
             <action type="fix" dev="rbri">
-                A content that can't be decoded is handled as network error for subresources:
+                Content that can't be decoded is handled as a network error for subresources:
                 XMLHttpRequest fires the error event, reading the body of a fetch response rejects with a
                 TypeError, scripts are not executed and stylesheets, scripts and images fire the error event.
                 New method WebResponse.isContentEncodingError().
@@ -225,7 +223,7 @@
             </action>
             <action type="fix" dev="rbri">
                 The content-encoding header supports multiple codings (e.g. 'deflate, gzip'), the coding names
-                are case-insensitive (e.g. 'BR'); like the browsers, content with an unknown coding is used as it is.
+                are case-insensitive (e.g. 'BR'); like the browsers, content with an unknown coding is used as is.
                 Raw deflate content was not decoded if the content was stored in a file.
             </action>
             <action type="update" dev="rbri">
@@ -238,11 +236,11 @@
             </action>
             <action type="fix" dev="rbri">
                 HttpUtils.parseDate() throws a DateTimeException for dates in the asctime() format
-                (e.g. 'Sun Nov  6 08:49:37 1994') instead of parsing them; the space padded day is supported now.
+                (e.g. 'Sun Nov  6 08:49:37 1994') instead of parsing them; the space-padded day is supported now.
             </action>
             <action type="fix" dev="rbri">
-                HttpUtils.parseUrlQuery() (used e.g. by WebRequest.getParameters()) breaks not encoded non ASCII
-                chars (e.g. in a request body); an invalid escape sequence like '%%41' is decoded like the browsers
+                HttpUtils.parseUrlQuery() (used e.g. by WebRequest.getParameters()) no longer breaks non-ASCII chars
+                that are not encoded (e.g. in a request body); an invalid escape sequence like '%%41' is decoded like the browsers
                 do ('%A').
             </action>
             <action type="fix" dev="rbri">
@@ -324,7 +322,7 @@
                 Duplicates are reported as new error HTML1017.
             </action>
             <action type="fix" dev="rbri">
-                document.styleSheets contains the stylesheets of links with a media not matching
+                document.styleSheets contains the stylesheets of links with a non-matching media
                 (e.g. media='print') once the page is loaded.
             </action>
             <action type="add" dev="rbri">
@@ -422,7 +420,7 @@
             <action type="fix" dev="Vidya m">
                 Content-Security-Policy: a javascript: url used as src of a frame/iframe or opened with
                 window.open() is checked against script-src like the browsers do; so far the script was
-                executed even if the policy does not allow inline scripts.
+                executed even if the policy did not allow inline scripts.
             </action>
             <action type="update" dev="rbri">
                 cssparser: @font-face rules inside of @media rules are supported.
@@ -451,7 +449,7 @@
                 core-js: Promise.allSettled: fix the status of rejected entries.
             </action>
             <action type="fix" dev="rbri">
-                core-js: Reflect.defineProperty with a non-object attributes must throw.
+                core-js: Reflect.defineProperty with a non-object attributes argument throws.
             </action>
             <action type="update" dev="rbri">
                 core-js: Introduce ScriptRuntime.toPropertyKey() and use it at several places.
@@ -514,7 +512,7 @@
             </action>
             <action type="fix" dev="rbri" issue="#245">
                 XMLHttpRequest: the state changes and the events of an asynchronous request are no longer processed
-                while a script of the page is running; handlers assigned after send() are called now also if the
+                while a script of the page is running; handlers assigned after send() are now also called if the
                 response is already available, and the script does not see the state changing.
             </action>
             <action type="fix" dev="Vidya m">
@@ -525,7 +523,7 @@
             </action>
             <action type="update" dev="rbri">
                 Requests blocked by the CORS checks (fetch, XMLHttpRequest, navigator.sendBeacon(), images
-                with a crossorigin attribute) are logged as warning with the reason, using the new logger
+                with a crossorigin attribute) are logged as a warning with the reason, using the new logger
                 'org.htmlunit.security.cors'. The Content-Security-Policy violations are logged using the new logger
                 'org.htmlunit.security.csp' (before 'org.htmlunit.html.csp.ContentSecurityPolicy').
                 See the logging documentation for details.
@@ -543,7 +541,7 @@
             </action>
             <action type="fix" dev="rbri">
                 Proxy auto-config (PAC): timeRange(hour1, min1, hour2, min2) and
-                timeRange(hour1, min1, sec1, hour2, min2, sec2) were checking the date instead of the time,
+                timeRange(hour1, min1, sec1, hour2, min2, sec2) checked the date instead of the time,
                 dateRange(month1, year1, month2, year2) was not working at all. The range ends are no longer
                 influenced by the current minutes and seconds (e.g. timeRange(8, 17) is true from 8:00:00 to 17:59:59),
                 a month range includes the complete end month and date and time ranges may wrap around
