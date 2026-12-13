@@ -4116,4 +4116,114 @@ public class HTMLFormElementTest extends WebDriverTestCase {
 
         verifyAlerts(driver, getExpectedAlerts());
     }
+
+    /**
+     * The named property lookup of the form uses the id/name index of the page;
+     * make sure the index follows the changes.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"undefined", "true", "true", "undefined", "true", "true"})
+    public void namedPropertyIdChanged() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<form id='f'><input id='i1'><input id='i2'></form>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var f = document.getElementById('f');\n"
+            + "  var i1 = document.getElementById('i1');\n"
+            + "  log(f.foo);\n"
+            + "  i1.id = 'foo';\n"
+            + "  log(f.foo === i1);\n"
+            // past names map
+            + "  i1.removeAttribute('id');\n"
+            + "  log(f.foo === i1);\n"
+            + "  log(f.bar);\n"
+            + "  document.getElementById('i2').name = 'bar';\n"
+            + "  log(f.bar === document.getElementById('i2'));\n"
+            + "  log('bar' in f);\n"
+            + "</script>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Named property lookup for an element outside of the form (form attribute).
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true", "true", "true", "undefined", "false"})
+    public void namedPropertyFormAttribute() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<form id='f'></form>\n"
+            + "<input id='o' name='outside' form='f'>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var f = document.getElementById('f');\n"
+            + "  var o = document.getElementById('o');\n"
+            + "  log(f.outside === o);\n"
+            + "  log(f.o === o);\n"
+            + "  log('outside' in f);\n"
+            + "  o.setAttribute('form', 'unknown');\n"
+            + "  log(f.outside);\n"
+            + "  log('outside' in f);\n"
+            + "</script>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Named property lookup for an element added to the form later.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"undefined", "true", "undefined"})
+    public void namedPropertyElementAdded() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<form id='f'></form>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var f = document.getElementById('f');\n"
+            + "  log(f.added);\n"
+            + "  var i = document.createElement('input');\n"
+            + "  i.name = 'added';\n"
+            + "  f.appendChild(i);\n"
+            + "  log(f.added === i);\n"
+            + "  log(f.notThere);\n"
+            + "</script>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Named property lookup for a detached form.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true", "undefined"})
+    public void namedPropertyDetachedForm() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var f = document.createElement('form');\n"
+            + "  var i = document.createElement('input');\n"
+            + "  i.name = 'detached';\n"
+            + "  f.appendChild(i);\n"
+            + "  log(f.detached === i);\n"
+            + "  log(f.notThere);\n"
+            + "</script>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

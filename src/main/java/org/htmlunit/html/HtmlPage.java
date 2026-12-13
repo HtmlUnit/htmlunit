@@ -213,6 +213,12 @@ public class HtmlPage extends SgmlPage {
 
     private transient ComputedStylesCache computedStylesCache_;
 
+    /**
+     * The style and link elements of this page in document order; null if not yet determined
+     * or the dom structure has changed.
+     */
+    private transient List<HtmlElement> styleElements_;
+
     private static final HashSet<String> TABBABLE_TAGS =
             new HashSet<>(Arrays.asList(HtmlAnchor.TAG_NAME, HtmlArea.TAG_NAME,
                     HtmlButton.TAG_NAME, HtmlInput.TAG_NAME, HtmlObject.TAG_NAME,
@@ -2370,6 +2376,23 @@ public class HtmlPage extends SgmlPage {
     /**
      * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
      *
+     * Returns whether there is any element in this page with the given id or name;
+     * this is cheaper than {@link #getElementsByIdAndOrName(String)} because no list is created.
+     *
+     * @param idAndOrName the value to search for
+     * @return whether there is any element with this id or name
+     */
+    public boolean hasElementWithIdOrName(final String idAndOrName) {
+        if (idAndOrName == null) {
+            return false;
+        }
+        ensureMappedElementsBuilt();
+        return idMap_.containsKey(idAndOrName) || nameMap_.containsKey(idAndOrName);
+    }
+
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
      * @param node the node that has just been added to the document
      */
     void notifyNodeAdded(final DomNode node) {
@@ -2379,6 +2402,7 @@ public class HtmlPage extends SgmlPage {
             if (node instanceof BaseFrameElement element) {
                 frameElements_.add(element);
             }
+            resetStyleElementsIfNeeded(node);
 
             if (node.getFirstChild() != null) {
                 for (final Iterator<HtmlElement> iterator = node.new DescendantHtmlElementsIterator();
@@ -2387,6 +2411,7 @@ public class HtmlPage extends SgmlPage {
                     if (child instanceof BaseFrameElement element) {
                         frameElements_.add(element);
                     }
+                    resetStyleElementsIfNeeded(child);
                 }
             }
 
@@ -2509,10 +2534,12 @@ public class HtmlPage extends SgmlPage {
             if (node instanceof BaseFrameElement) {
                 frameElements_.remove(node);
             }
+            resetStyleElementsIfNeeded(node);
             for (final HtmlElement child : node.getHtmlElementDescendants()) {
                 if (child instanceof BaseFrameElement) {
                     frameElements_.remove(child);
                 }
+                resetStyleElementsIfNeeded(child);
             }
 
             if ("base".equals(node.getNodeName())) {
@@ -2758,6 +2785,7 @@ public class HtmlPage extends SgmlPage {
     public HtmlPage cloneNode(final boolean deep) {
         // we need the ScriptObject clone before cloning the kids.
         final HtmlPage result = (HtmlPage) super.cloneNode(false);
+        result.styleElements_ = null;
         if (getWebClient().isJavaScriptEnabled()) {
             final HtmlUnitScriptable jsObjClone = getScriptableObject().clone();
             jsObjClone.setDomNode(result);
@@ -3521,20 +3549,52 @@ public class HtmlPage extends SgmlPage {
     public List<CssStyleSheet> getStyleSheets() {
         final List<CssStyleSheet> styles = new ArrayList<>();
         if (getWebClient().getOptions().isCssEnabled()) {
-            for (final HtmlElement htmlElement : getHtmlElementDescendants()) {
+            for (final HtmlElement htmlElement : getStyleElements()) {
                 if (htmlElement instanceof HtmlStyle style) {
                     styles.add(style.getSheet());
                     continue;
                 }
 
-                if (htmlElement instanceof HtmlLink link) {
-                    if (link.isStyleSheetLink()) {
-                        styles.add(link.getSheet());
-                    }
+                // the rel attribute might have changed
+                if (htmlElement instanceof HtmlLink link && link.isStyleSheetLink()) {
+                    styles.add(link.getSheet());
                 }
             }
         }
         return styles;
+    }
+
+    /**
+     * The list of style elements has to be determined again if a style or link element
+     * was added or removed.
+     *
+     * @param node the added or removed node
+     */
+    private void resetStyleElementsIfNeeded(final DomNode node) {
+        if (node instanceof HtmlStyle || node instanceof HtmlLink) {
+            styleElements_ = null;
+        }
+    }
+
+    /**
+     * Returns the style and link elements of this page in document order. The list is cached
+     * because getStyleSheets() is called for every computed style; it is reset whenever a
+     * style or link element is added to or removed from this page.
+     *
+     * @return the style and link elements
+     */
+    private List<HtmlElement> getStyleElements() {
+        List<HtmlElement> styleElements = styleElements_;
+        if (styleElements == null) {
+            styleElements = new ArrayList<>();
+            for (final HtmlElement htmlElement : getHtmlElementDescendants()) {
+                if (htmlElement instanceof HtmlStyle || htmlElement instanceof HtmlLink) {
+                    styleElements.add(htmlElement);
+                }
+            }
+            styleElements_ = styleElements;
+        }
+        return styleElements;
     }
 
     /**
@@ -3602,7 +3662,7 @@ public class HtmlPage extends SgmlPage {
          */
         @Override
         public void nodeAdded(final DomChangeEvent event) {
-            nodeChanged(event.getChangedNode(), null);
+            nodeChanged(event.getChangedNode(), null, null);
         }
 
         /**
@@ -3610,7 +3670,8 @@ public class HtmlPage extends SgmlPage {
          */
         @Override
         public void nodeDeleted(final DomChangeEvent event) {
-            nodeChanged(event.getChangedNode(), null);
+            // the removed node has no parent anymore; the siblings and ancestors are affected also
+            nodeChanged(event.getChangedNode(), null, event.getParentNode());
         }
 
         /**
@@ -3618,7 +3679,7 @@ public class HtmlPage extends SgmlPage {
          */
         @Override
         public void attributeAdded(final HtmlAttributeChangeEvent event) {
-            nodeChanged(event.getHtmlElement(), event.getName());
+            nodeChanged(event.getHtmlElement(), event.getName(), null);
         }
 
         /**
@@ -3626,7 +3687,7 @@ public class HtmlPage extends SgmlPage {
          */
         @Override
         public void attributeRemoved(final HtmlAttributeChangeEvent event) {
-            nodeChanged(event.getHtmlElement(), event.getName());
+            nodeChanged(event.getHtmlElement(), event.getName(), null);
         }
 
         /**
@@ -3634,10 +3695,10 @@ public class HtmlPage extends SgmlPage {
          */
         @Override
         public void attributeReplaced(final HtmlAttributeChangeEvent event) {
-            nodeChanged(event.getHtmlElement(), event.getName());
+            nodeChanged(event.getHtmlElement(), event.getName(), null);
         }
 
-        private void nodeChanged(final DomNode changedNode, final String attribName) {
+        private void nodeChanged(final DomNode changedNode, final String attribName, final DomNode exParent) {
             // If a stylesheet was changed, all of our calculations could be off; clear the cache.
             if (changedNode instanceof HtmlStyle) {
                 clearComputedStyles();
@@ -3654,7 +3715,7 @@ public class HtmlPage extends SgmlPage {
             // null means that a node was added/removed; we always have to take care of this for the parents
             final boolean clearParents = attribName == null || ATTRIBUTES_AFFECTING_PARENT.contains(attribName);
             if (computedStylesCache_ != null) {
-                computedStylesCache_.nodeChanged(changedNode, clearParents);
+                computedStylesCache_.nodeChanged(changedNode, clearParents, exParent);
             }
         }
     }
@@ -3676,6 +3737,8 @@ public class HtmlPage extends SgmlPage {
      */
     @SuppressWarnings("PMD.AvoidSynchronizedAtMethodLevel")
     private static final class ComputedStylesCache implements Serializable {
+        private static final int SMALL_CACHE_SIZE = 64;
+
         private transient WeakHashMap<DomElement, Map<String, ComputedCssStyleDeclaration>>
                     computedStyles_ = new WeakHashMap<>();
 
@@ -3697,12 +3760,86 @@ public class HtmlPage extends SgmlPage {
 
         synchronized void put(final DomElement element,
                 final String normalizedPseudo, final ComputedCssStyleDeclaration style) {
+            // nodeChanged() relies on this
+            if (!element.isAttachedToPage()) {
+                return;
+            }
             final Map<String, ComputedCssStyleDeclaration>
                     elementMap = computedStyles_.computeIfAbsent(element, k -> new WeakHashMap<>());
             elementMap.put(normalizedPseudo, style);
         }
 
-        synchronized void nodeChanged(final DomNode changed, final boolean clearParents) {
+        synchronized void nodeChanged(final DomNode changed, final boolean clearParents, final DomNode exParent) {
+            if (computedStyles_.isEmpty()) {
+                return;
+            }
+
+            final DomNode parent = changed.getParentNode();
+            if (parent == null) {
+                // e.g. a removed node; the node itself and the descendants are no longer
+                // part of the page
+                computedStyles_.remove(changed);
+                for (final DomNode descendant : changed.getDescendants()) {
+                    computedStyles_.remove(descendant);
+                }
+
+                // the former siblings and ancestors are affected also
+                if (exParent != null && exParent.isAttachedToPage()) {
+                    for (DomNode sibling = exParent.getFirstChild(); sibling != null;
+                            sibling = sibling.getNextSibling()) {
+                        computedStyles_.remove(sibling);
+                    }
+                    if (clearParents) {
+                        for (DomNode ancestor = exParent; ancestor != null; ancestor = ancestor.getParentNode()) {
+                            computedStyles_.remove(ancestor);
+                        }
+                    }
+                }
+                return;
+            }
+
+            // only styles of elements attached to the page are cached (see put());
+            // changes in a detached tree (e.g. building a fragment) have no effect
+            if (!changed.isAttachedToPage()) {
+                return;
+            }
+
+            // for a small cache checking every entry is cheap
+            final int size = computedStyles_.size();
+            if (size <= SMALL_CACHE_SIZE) {
+                nodeChangedCheckAll(changed, clearParents);
+                return;
+            }
+
+            // for a big cache (e.g. after the visible text was calculated) walking the affected
+            // nodes is faster; but stop if this becomes more expensive than checking all entries
+            final List<DomNode> affected = new ArrayList<>();
+            for (DomNode sibling = parent.getFirstChild(); sibling != null; sibling = sibling.getNextSibling()) {
+                affected.add(sibling); // including the changed node itself
+                if (affected.size() > size) {
+                    nodeChangedCheckAll(changed, clearParents);
+                    return;
+                }
+            }
+            for (final DomNode descendant : changed.getDescendants()) {
+                affected.add(descendant);
+                if (affected.size() > size) {
+                    nodeChangedCheckAll(changed, clearParents);
+                    return;
+                }
+            }
+            if (clearParents) {
+                for (DomNode ancestor = parent; ancestor != null; ancestor = ancestor.getParentNode()) {
+                    affected.add(ancestor);
+                }
+            }
+
+            for (final DomNode node : affected) {
+                computedStyles_.remove(node);
+            }
+        }
+
+        private void nodeChangedCheckAll(final DomNode changed, final boolean clearParents) {
             final Iterator<Map.Entry<DomElement, Map<String, ComputedCssStyleDeclaration>>>
                     i = computedStyles_.entrySet().iterator();
             while (i.hasNext()) {
@@ -3715,34 +3852,6 @@ public class HtmlPage extends SgmlPage {
                     i.remove();
                 }
             }
-
-            // maybe this is a better solution but I have to think a bit more about this
-            //
-            //            if (computedStyles_.isEmpty()) {
-            //                return;
-            //            }
-            //
-            //            // remove all siblings
-            //            DomNode parent = changed.getParentNode();
-            //            if (parent != null) {
-            //                for (DomNode sibling : parent.getChildNodes()) {
-            //                    computedStyles_.remove(sibling.getScriptableObject());
-            //                }
-            //
-            //                if (clearParents) {
-            //                    // remove all parents
-            //                    while (parent != null) {
-            //                        computedStyles_.remove(parent.getScriptableObject());
-            //                        parent = parent.getParentNode();
-            //                    }
-            //                }
-            //            }
-            //
-            //            // remove changed itself and all descendants
-            //            computedStyles_.remove(changed.getScriptableObject());
-            //            for (DomNode descendant : changed.getDescendants()) {
-            //                computedStyles_.remove(descendant.getScriptableObject());
-            //            }
         }
 
         synchronized void clear() {

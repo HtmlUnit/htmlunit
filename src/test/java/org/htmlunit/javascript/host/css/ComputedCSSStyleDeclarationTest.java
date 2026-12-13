@@ -4362,4 +4362,136 @@ public class ComputedCSSStyleDeclarationTest extends WebDriverTestCase {
             + "</body></html>";
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * A style element added (and removed) after the computed style was used.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"rgb(0, 0, 0)", "rgb(255, 0, 0)", "rgb(0, 0, 0)"})
+    public void styleElementAddedAndRemoved() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head></head>\n"
+            + "<body>\n"
+            + "<div id='d'>d</div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var d = document.getElementById('d');\n"
+            + "  log(window.getComputedStyle(d).color);\n"
+            + "  var s = document.createElement('style');\n"
+            + "  s.textContent = '#d { color: red; }';\n"
+            + "  document.head.appendChild(s);\n"
+            + "  log(window.getComputedStyle(d).color);\n"
+            + "  s.parentNode.removeChild(s);\n"
+            + "  log(window.getComputedStyle(d).color);\n"
+            + "</script>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * A style element moved into the document from a detached tree.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"rgb(0, 0, 0)", "rgb(0, 0, 0)", "rgb(0, 128, 0)"})
+    public void styleElementFromDetachedTree() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head></head>\n"
+            + "<body>\n"
+            + "<div id='d'>d</div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var d = document.getElementById('d');\n"
+            + "  log(window.getComputedStyle(d).color);\n"
+            + "  var container = document.createElement('div');\n"
+            + "  container.innerHTML = '<style>#d { color: green; }</style>';\n"
+            + "  log(window.getComputedStyle(d).color);\n"
+            + "  document.body.appendChild(container);\n"
+            + "  log(window.getComputedStyle(d).color);\n"
+            + "</script>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The computed styles of many elements are cached; a change of a sibling
+     * has to update the styles depending on the sibling.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"rgb(0, 0, 0)", "rgb(255, 0, 0)", "rgb(255, 0, 0)", "rgb(0, 0, 255)", "rgb(0, 0, 0)"})
+    public void bigCacheSiblingChanged() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<style>\n"
+            + "  .x + div { color: red; }\n"
+            + "  .y div { color: blue; }\n"
+            + "</style>\n"
+            + "</head>\n"
+            + "<body>\n"
+            + "<div id='container'></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var container = document.getElementById('container');\n"
+            + "  for (var i = 0; i < 200; i++) {\n"
+            + "    var div = document.createElement('div');\n"
+            + "    div.id = 'd' + i;\n"
+            + "    div.appendChild(document.createElement('div'));\n"
+            + "    container.appendChild(div);\n"
+            + "  }\n"
+            // fill the cache
+            + "  var all = document.getElementsByTagName('div');\n"
+            + "  for (var i = 0; i < all.length; i++) {\n"
+            + "    window.getComputedStyle(all[i]).color;\n"
+            + "  }\n"
+            + "  var d42 = document.getElementById('d42');\n"
+            + "  var d43 = document.getElementById('d43');\n"
+            + "  log(window.getComputedStyle(d43).color);\n"
+            + "  d42.className = 'x';\n"
+            + "  log(window.getComputedStyle(d43).color);\n"
+            + "  log(window.getComputedStyle(d43.firstChild).color);\n"
+            + "  d43.className = 'y';\n"
+            + "  log(window.getComputedStyle(d43.firstChild).color);\n"
+            + "  d42.parentNode.removeChild(d42);\n"
+            + "  log(window.getComputedStyle(d43).color);\n"
+            + "</script>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Removing a node has to update the styles of the former siblings.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"rgb(255, 0, 0)", "rgb(0, 0, 0)"})
+    public void siblingRemoved() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<style>\n"
+            + "  .x + div { color: red; }\n"
+            + "</style>\n"
+            + "</head>\n"
+            + "<body>\n"
+            + "<div id='d1' class='x'></div><div id='d2'></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var d2 = document.getElementById('d2');\n"
+            + "  log(window.getComputedStyle(d2).color);\n"
+            + "  var d1 = document.getElementById('d1');\n"
+            + "  d1.parentNode.removeChild(d1);\n"
+            + "  log(window.getComputedStyle(d2).color);\n"
+            + "</script>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

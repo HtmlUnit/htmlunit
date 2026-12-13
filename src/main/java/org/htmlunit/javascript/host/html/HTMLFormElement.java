@@ -454,7 +454,7 @@ public class HTMLFormElement extends HTMLElement implements Function {
     List<HtmlElement> findElements(final String name) {
         final List<HtmlElement> elements = new ArrayList<>();
         final HtmlForm form = (HtmlForm) getDomNodeOrNull();
-        if (form == null) {
+        if (form == null || hasNoElementWithIdOrName(form, name)) {
             return elements;
         }
 
@@ -479,9 +479,26 @@ public class HTMLFormElement extends HTMLElement implements Function {
         return elements;
     }
 
+    /**
+     * The named properties of a form are looked up for every property access that is not
+     * an own property (this includes all the properties of the prototype); searching all
+     * the form elements (and the document because of the form attribute) every time is
+     * expensive. For a form attached to the page the id/name index of the page is used to
+     * check (cheap) if there is any element with this id or name at all.
+     *
+     * @param form the form
+     * @param name the id or name
+     * @return {@code true} if there is definitely no element with this id or name
+     */
+    private static boolean hasNoElementWithIdOrName(final HtmlForm form, final String name) {
+        return form.isAttachedToPage()
+                && form.getPage() instanceof HtmlPage page
+                && !page.hasElementWithIdOrName(name);
+    }
+
     private HtmlElement findFirstElement(final String name) {
         final HtmlForm form = (HtmlForm) getDomNodeOrNull();
-        if (form == null) {
+        if (form == null || hasNoElementWithIdOrName(form, name)) {
             return null;
         }
 

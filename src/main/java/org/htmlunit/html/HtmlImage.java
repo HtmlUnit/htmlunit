@@ -1133,6 +1133,18 @@ public class HtmlImage extends HtmlElement {
      * {@inheritDoc}
      */
     @Override
+    public String getNodeName() {
+        // getLocalName() is overridden
+        if (getPrefix() == null) {
+            return StringUtils.toRootLowerCase(getLocalName());
+        }
+        return super.getNodeName();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
     public ScriptResult fireEvent(final Event event) {
         if (event instanceof MouseEvent mouseEvent) {
             if (lastClickX_ >= 0) {

@@ -9,6 +9,15 @@
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Firefox 162, Chrome/Edge 159, Security, Neko, XPath, CSS, Bugfixes">
             <action type="fix" dev="rbri">
+                Computed styles: removing a node did not update the computed styles of the former siblings
+                and ancestors (e.g. for '.x + div').
+            </action>
+            <action type="update" dev="rbri">
+                Performance: the style sheet list of the page is cached, the form named property lookup
+                uses the id/name index of the page and the computed styles cache evicts only the affected
+                nodes.
+            </action>
+            <action type="fix" dev="rbri">
                 core-js: Object rest: exclude a computed null key.
             </action>
             <action type="fix" dev="rbri">

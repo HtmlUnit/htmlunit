@@ -452,7 +452,9 @@ public abstract class HtmlElement extends DomElement {
                 .append(getLocalName().toLowerCase(Locale.ROOT));
             return name.toString();
         }
-        return getLocalName().toLowerCase(Locale.ROOT);
+        // the lower case local name is already available; this avoids the (thread local based)
+        // xpath check in getLocalName() and the toLowerCase() call (called very often)
+        return getLowercaseName();
     }
 
     /**
