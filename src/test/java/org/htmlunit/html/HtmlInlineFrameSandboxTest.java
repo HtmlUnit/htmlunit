@@ -18,6 +18,7 @@ import java.net.URL;
 
 import org.htmlunit.WebDriverTestCase;
 import org.htmlunit.junit.annotation.Alerts;
+import org.htmlunit.junit.annotation.HtmlUnitNYI;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
@@ -212,11 +213,11 @@ public class HtmlInlineFrameSandboxTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts("about:srcdoc")
+    @Alerts({"about:srcdoc", "end"})
     public void sandboxForms() throws Exception {
-        loadPageVerify("<iframe id='f' sandbox='allow-scripts allow-same-origin'"
+        loadPageVerifyEnd("<iframe id='f' sandbox='allow-scripts allow-same-origin'"
                 + " srcdoc=\"<form action='src.html'></form><script>document.forms[0].submit();</script>\""
-                + " onload='log(this.contentWindow.location.href.replace(/.*\\//, \"\"))'></iframe>\n");
+                + " onload='log(this.contentWindow.location.href.replace(/.*\\//, \"\"))'></iframe>\n", "");
     }
 
     /**
@@ -354,11 +355,11 @@ public class HtmlInlineFrameSandboxTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"clicked", "still here"})
+    @Alerts({"clicked", "still here", "end"})
     public void sandboxTopNavigationAnchor() throws Exception {
-        loadPageVerify("<iframe sandbox='allow-scripts' srcdoc=\"<a id='a' href='navigated.html' target='_top'>a</a>"
+        loadPageVerifyEnd("<iframe sandbox='allow-scripts' srcdoc=\"<a id='a' href='navigated.html' target='_top'>a</a>"
                 + "<script>" + REPORT + "document.getElementById('a').click(); r('clicked');"
-                + "setTimeout(function() { r('still here'); }, 200);</script>\"></iframe>\n");
+                + "setTimeout(function() { r('still here'); }, 200);</script>\"></iframe>\n", "");
     }
 
     /**
@@ -380,13 +381,14 @@ public class HtmlInlineFrameSandboxTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(DEFAULT = {"submitted", "still here"},
-            FF_ESR = {})
+    @Alerts(DEFAULT = {"submitted", "still here", "end"},
+            FF_ESR = "end")
+    @HtmlUnitNYI(FF_ESR = {"submitted", "still here", "end"})
     public void sandboxTopNavigationForm() throws Exception {
-        loadPageVerify("<iframe sandbox='allow-scripts allow-forms'"
+        loadPageVerifyEnd("<iframe sandbox='allow-scripts allow-forms'"
                 + " srcdoc=\"<form id='f' action='navigated.html' target='_top'>"
                 + "</form><script>" + REPORT + "document.getElementById('f').submit(); r('submitted');"
-                + "setTimeout(function() { r('still here'); }, 200);</script>\"></iframe>\n");
+                + "setTimeout(function() { r('still here'); }, 200);</script>\"></iframe>\n", "");
     }
 
     /**
@@ -404,17 +406,21 @@ public class HtmlInlineFrameSandboxTest extends WebDriverTestCase {
 
     /**
      * Without allow-top-navigation window.open() of the frame can't navigate the top-level page.
+     * The timeout is started first; 'still here' is reported also if window.open() throws.
      *
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(DEFAULT = {"opened", "still here"},
-            FF = {},
-            FF_ESR = {})
+    @Alerts(DEFAULT = {"opened", "still here", "end"},
+            FF = {"InvalidAccessError", "still here", "end"},
+            FF_ESR = {"InvalidAccessError", "still here", "end"})
+    @HtmlUnitNYI(FF = {"opened", "still here", "end"},
+            FF_ESR = {"opened", "still here", "end"})
     public void sandboxTopNavigationWindowOpen() throws Exception {
-        loadPageVerify("<iframe sandbox='allow-scripts allow-popups' srcdoc=\"<script>" + REPORT
-                + "window.open('navigated.html', '_top'); r('opened');"
-                + "setTimeout(function() { r('still here'); }, 200);</script>\"></iframe>\n");
+        loadPageVerifyEnd("<iframe sandbox='allow-scripts allow-popups' srcdoc=\"<script>" + REPORT
+                + "setTimeout(function() { r('still here'); }, 200);"
+                + "t(function() { window.open('navigated.html', '_top'); return 'opened'; });"
+                + "</script>\"></iframe>\n", "");
     }
 
     /**
@@ -475,12 +481,12 @@ public class HtmlInlineFrameSandboxTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"clicked", "still here", "1"})
+    @Alerts({"clicked", "still here", "1", "end"})
     public void sandboxPopupsAnchor() throws Exception {
-        loadPageVerify("<iframe sandbox='allow-scripts' srcdoc=\"<a id='a' href='src.html' target='_blank'>a</a>"
+        loadPageVerifyEnd("<iframe sandbox='allow-scripts' srcdoc=\"<a id='a' href='src.html' target='_blank'>a</a>"
                 + "<script>" + REPORT + "document.getElementById('a').click(); r('clicked');"
                 + "setTimeout(function() { r('still here'); }, 200);</script>\"></iframe>\n",
-                "if (e.data == 'still here') { log(window.length); }\n");
+                "log(window.length);");
     }
 
     /**
@@ -507,7 +513,7 @@ public class HtmlInlineFrameSandboxTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"clicked", "still here"})
+    @Alerts({"clicked", "still here", "end"})
     public void sandboxParentNavigationAnchor() throws Exception {
         getMockWebConnection().setResponse(new URL(URL_FIRST, "middle.html"), DOCTYPE_HTML
                 + "<html><body>\n"
@@ -519,7 +525,7 @@ public class HtmlInlineFrameSandboxTest extends WebDriverTestCase {
         getMockWebConnection().setResponse(new URL(URL_FIRST, "navigated.html"), DOCTYPE_HTML
                 + "<html><body><script>top.postMessage('navigated', '*');</script></body></html>");
 
-        loadPageVerify("<iframe src='middle.html'></iframe>\n");
+        loadPageVerifyEnd("<iframe src='middle.html'></iframe>\n", "");
     }
 
     /**
@@ -528,13 +534,13 @@ public class HtmlInlineFrameSandboxTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"clicked", "still here", "/src.html"})
+    @Alerts({"clicked", "still here", "/src.html", "end"})
     public void sandboxSiblingNavigationAnchor() throws Exception {
-        loadPageVerify("<iframe name='sib' src='src.html'></iframe>\n"
+        loadPageVerifyEnd("<iframe name='sib' src='src.html'></iframe>\n"
                 + "<iframe sandbox='allow-scripts' srcdoc=\"<a id='a' href='navigated.html' target='sib'>a</a>"
                 + "<script>" + REPORT + "document.getElementById('a').click(); r('clicked');"
                 + "setTimeout(function() { r('still here'); }, 200);</script>\"></iframe>\n",
-                "if (e.data == 'still here') { log(frames.sib.location.pathname); }\n");
+                "log(frames.sib.location.pathname);");
     }
 
     /**
@@ -593,12 +599,12 @@ public class HtmlInlineFrameSandboxTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"clicked", "still here"})
+    @Alerts({"clicked", "still here", "end"})
     public void sandboxTopNavigationByUserActivationScriptClick() throws Exception {
-        loadPageVerify("<iframe sandbox='allow-scripts allow-top-navigation-by-user-activation'"
+        loadPageVerifyEnd("<iframe sandbox='allow-scripts allow-top-navigation-by-user-activation'"
                 + " srcdoc=\"<a id='a' href='navigated.html' target='_top'>a</a>"
                 + "<script>" + REPORT + "document.getElementById('a').click(); r('clicked');"
-                + "setTimeout(function() { r('still here'); }, 200);</script>\"></iframe>\n");
+                + "setTimeout(function() { r('still here'); }, 200);</script>\"></iframe>\n", "");
     }
 
     /**
@@ -629,6 +635,32 @@ public class HtmlInlineFrameSandboxTest extends WebDriverTestCase {
     }
 
     private void loadPageVerify(final String body, final String messageListener) throws Exception {
+        loadPageVerify(body, messageListener, null);
+    }
+
+    /**
+     * Like {@link #loadPageVerify(String)} but for the tests checking that something does NOT happen
+     * (no navigation, no message). Polling the title would stop at the first match and
+     * the test would pass before the forbidden thing had a chance to happen; therefore the page
+     * runs the given script and logs 'end' 500ms after the load event of the page (the load event
+     * waits for the frames). The 'end' has to be part of the expected alerts.
+     */
+    private void loadPageVerifyEnd(final String body, final String endScript) throws Exception {
+        loadPageVerify(body, "", endScript);
+    }
+
+    private void loadPageVerify(final String body, final String messageListener,
+            final String endScript) throws Exception {
+        final String end;
+        if (endScript == null) {
+            end = "";
+        }
+        else {
+            end = "  window.addEventListener('load', function() {\n"
+                + "    setTimeout(function() { " + endScript + " log('end'); }, 500);\n"
+                + "  });\n";
+        }
+
         final String html = DOCTYPE_HTML
             + "<html><head>\n"
             + "<script>\n"
@@ -637,6 +669,7 @@ public class HtmlInlineFrameSandboxTest extends WebDriverTestCase {
             + "    log(e.data);\n"
             + messageListener
             + "  });\n"
+            + end
             + "</script>\n"
             + "</head><body>\n"
             + body

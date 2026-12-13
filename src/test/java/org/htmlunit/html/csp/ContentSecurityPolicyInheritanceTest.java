@@ -304,14 +304,17 @@ public class ContentSecurityPolicyInheritanceTest extends WebDriverTestCase {
 
     /**
      * A data: url iframe; is the policy inherited?
+     * The 'loaded' is logged 200ms after the load of the frame; without it the empty
+     * result would match at once, before the message of the frame had a chance to arrive.
      *
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({})
+    @Alerts("loaded")
     public void dataUrl_inlineScript() throws Exception {
         loadPageVerify("script-src 'self'; frame-src data:",
                 "var frame = document.createElement('iframe');\n"
+                + "frame.onload = function() { setTimeout(function() { log('loaded'); }, 200); };\n"
                 + "frame.src = 'data:text/html,<script>parent.postMessage(\"data script\", \"*\");<\\/script>';\n"
                 + "document.body.appendChild(frame);\n");
     }
