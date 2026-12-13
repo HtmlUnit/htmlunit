@@ -15,6 +15,8 @@
 package org.htmlunit;
 
 import static java.nio.charset.StandardCharsets.ISO_8859_1;
+import static java.nio.charset.StandardCharsets.UTF_16BE;
+import static java.nio.charset.StandardCharsets.UTF_16LE;
 import static java.nio.charset.StandardCharsets.UTF_8;
 
 import java.io.ByteArrayOutputStream;
@@ -23,6 +25,7 @@ import java.io.OutputStream;
 import java.io.Writer;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -226,5 +229,64 @@ public class WebResponseTest extends WebServerTestCase {
     @AfterEach
     public void stopServer() throws Exception {
         stopWebServer();
+    }
+
+    /**
+     * The content of an in memory response is decoded directly from the bytes; the result
+     * has to be the same as the decoding of the stream (used for e.g. gzip encoded content).
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void getContentAsStringInMemorySameAsStream() throws Exception {
+        final byte[][] contents = {
+            {},
+            "plain ascii".getBytes(ISO_8859_1),
+            "\u00e4\u00f6\u00fc \u20ac \ud83d\ude00".getBytes(UTF_8),
+            // BOMs
+            {(byte) 0xEF, (byte) 0xBB, (byte) 0xBF, 'a', (byte) 0xC3, (byte) 0xA4},
+            {(byte) 0xFF, (byte) 0xFE, 'a', 0, 'b', 0},
+            {(byte) 0xFE, (byte) 0xFF, 0, 'a', 0, 'b'},
+            // only a BOM
+            {(byte) 0xEF, (byte) 0xBB, (byte) 0xBF},
+            {(byte) 0xFF, (byte) 0xFE},
+            // incomplete BOMs
+            {(byte) 0xEF, (byte) 0xBB},
+            {(byte) 0xFF},
+            // malformed UTF-8
+            {'a', (byte) 0xC3, 'b', (byte) 0xE2, (byte) 0x82, 'c', (byte) 0xF0, (byte) 0x9F, (byte) 0x98},
+            {(byte) 0xED, (byte) 0xA0, (byte) 0x80, (byte) 0xC0, (byte) 0xAF, (byte) 0xFF},
+            // odd number of bytes for UTF-16
+            {(byte) 0xFF, (byte) 0xFE, 'a', 0, 'b'},
+        };
+        final Charset[] charsets = {UTF_8, ISO_8859_1, Charset.forName("windows-1252"),
+            UTF_16LE, UTF_16BE,
+            Charset.forName("Shift_JIS")};
+
+        for (final byte[] content : contents) {
+            for (final Charset charset : charsets) {
+                final String inMemory = contentAsString(content, false, charset);
+                final String stream = contentAsString(content, true, charset);
+                assertEquals(Arrays.toString(content) + " " + charset, stream, inMemory);
+            }
+        }
+    }
+
+    private static String contentAsString(final byte[] content, final boolean gzip, final Charset charset)
+            throws IOException {
+        final List<NameValuePair> headers = new ArrayList<>();
+        byte[] body = content;
+        if (gzip) {
+            final ByteArrayOutputStream bos = new ByteArrayOutputStream();
+            try (GZIPOutputStream gzipOut = new GZIPOutputStream(bos)) {
+                gzipOut.write(content);
+            }
+            body = bos.toByteArray();
+            headers.add(new NameValuePair("Content-Encoding", "gzip"));
+        }
+
+        final WebResponseData data = new WebResponseData(body, 200, "OK", headers);
+        assertEquals(Boolean.valueOf(!gzip), Boolean.valueOf(data.getInMemoryContentOrNull() != null));
+        final WebResponse response = new WebResponse(data, URL_FIRST, HttpMethod.GET, 0);
+        return response.getContentAsString(charset);
     }
 }

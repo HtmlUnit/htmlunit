@@ -345,6 +345,22 @@ public class WebResponseData implements Serializable {
     }
 
     /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Returns the content bytes without copying if the content is kept in memory and
+     * not content encoded (gzip, deflate, brotli); the returned array must not be changed.
+     *
+     * @return the content bytes or {@code null} if not in memory or content encoded
+     */
+    public byte[] getInMemoryContentOrNull() {
+        if (downloadedContent_ instanceof DownloadedContent.InMemory inMemory
+                && getContentCodings().isEmpty()) {
+            return inMemory.getBytes();
+        }
+        return null;
+    }
+
+    /**
      * Returns length of the content data.
      * @return the length
      */

@@ -67,6 +67,17 @@ public interface DownloadedContent extends Serializable {
         public long length() {
             return bytes_.length;
         }
+
+        /**
+         * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+         *
+         * Returns the content without copying; the returned array must not be changed.
+         *
+         * @return the content
+         */
+        public byte[] getBytes() {
+            return bytes_;
+        }
     }
 
     /**

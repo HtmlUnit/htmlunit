@@ -293,6 +293,12 @@ public class WebResponse implements Serializable {
      */
     public String getContentAsString(final Charset encoding) {
         if (responseData_ != null) {
+            // fast path: decode the bytes directly (no streams, no growing buffers)
+            final byte[] bytes = responseData_.getInMemoryContentOrNull();
+            if (bytes != null) {
+                return decode(bytes, encoding);
+            }
+
             try (InputStream in = responseData_.getInputStreamWithBomIfApplicable(BOM_HEADERS)) {
                 if (in instanceof BOMInputStream bomIn) {
                     // there seems to be a bug in BOMInputStream
@@ -320,6 +326,28 @@ public class WebResponse implements Serializable {
             }
         }
         return null;
+    }
+
+    /**
+     * Decodes the bytes like {@link #getContentAsString(Charset)} does for the stream;
+     * a byte order mark (UTF-8, UTF-16LE, UTF-16BE) overwrites the given charset.
+     */
+    private static String decode(final byte[] bytes, final Charset encoding) {
+        final int length = bytes.length;
+        if (length >= 3 && (bytes[0] & 0xff) == 0xEF && (bytes[1] & 0xff) == 0xBB && (bytes[2] & 0xff) == 0xBF) {
+            return new String(bytes, 3, length - 3, UTF_8);
+        }
+        if (length >= 2) {
+            final int b0 = bytes[0] & 0xff;
+            final int b1 = bytes[1] & 0xff;
+            if (b0 == 0xFF && b1 == 0xFE) {
+                return new String(bytes, 2, length - 2, UTF_16LE);
+            }
+            if (b0 == 0xFE && b1 == 0xFF) {
+                return new String(bytes, 2, length - 2, UTF_16BE);
+            }
+        }
+        return new String(bytes, encoding);
     }
 
     /**

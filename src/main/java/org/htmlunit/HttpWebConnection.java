@@ -32,6 +32,7 @@ import java.nio.charset.Charset;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -141,6 +142,12 @@ import org.htmlunit.util.UrlUtils;
 public class HttpWebConnection implements WebConnection {
 
     private static final Log LOG = LogFactory.getLog(HttpWebConnection.class);
+
+    /** The size of the buffer used for reading the content. */
+    private static final int DOWNLOAD_BUFFER_SIZE = 8 * 1024;
+
+    /** The max size for the initial buffer (from the content length). */
+    private static final int MAX_INITIAL_DOWNLOAD_SIZE = 64 * 1024 * 1024;
 
     private static final String HACKED_COOKIE_POLICY = "mine";
 
@@ -780,8 +787,9 @@ public class HttpWebConnection implements WebConnection {
         }
 
         try (InputStream is = httpEntity.getContent()) {
+            // the content length is -1 if unknown or if the content gets decompressed
             return downloadContent(is, webClient_.getOptions().getMaxInMemory(),
-                        webClient_.getOptions().getTempFileDirectory());
+                        webClient_.getOptions().getTempFileDirectory(), httpEntity.getContentLength());
         }
     }
 
@@ -795,12 +803,35 @@ public class HttpWebConnection implements WebConnection {
      */
     public static DownloadedContent downloadContent(final InputStream is, final int maxInMemory,
             final File tempFileDirectory) throws IOException {
+        return downloadContent(is, maxInMemory, tempFileDirectory, -1);
+    }
+
+    /**
+     * Reads the content of the stream and saves it in memory or on the file system.
+     * @param is the stream to read
+     * @param maxInMemory the maximumBytes to store in memory, after which save to a local file
+     * @param tempFileDirectory the directory to be used or null for the system default
+     * @param expectedLength the expected length of the content (e.g. from the content-length header);
+     *        used as initial buffer size to avoid growing and copying the buffer; -1 if unknown
+     * @return a wrapper around the downloaded content
+     * @throws IOException in case of read issues
+     */
+    public static DownloadedContent downloadContent(final InputStream is, final int maxInMemory,
+            final File tempFileDirectory, final long expectedLength) throws IOException {
         if (is == null) {
             return new DownloadedContent.InMemory(null);
         }
 
-        try (ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
-            final byte[] buffer = new byte[1024];
+        // the content length is sent by the server; don't trust it too much
+        // if the content has exactly the expected length, the buffer is used without copying
+        int initialSize = 1024;
+        if (expectedLength > 0 && expectedLength <= MAX_INITIAL_DOWNLOAD_SIZE
+                && (maxInMemory <= 0 || expectedLength <= maxInMemory)) {
+            initialSize = (int) expectedLength;
+        }
+
+        try (DownloadBuffer bos = new DownloadBuffer(initialSize)) {
+            final byte[] buffer = new byte[DOWNLOAD_BUFFER_SIZE];
             int nbRead;
             try {
                 while ((nbRead = is.read(buffer)) != -1) {
@@ -832,6 +863,37 @@ public class HttpWebConnection implements WebConnection {
             }
 
             return new DownloadedContent.InMemory(bos.toByteArray());
+        }
+    }
+
+    /**
+     * A {@link ByteArrayOutputStream} without synchronization that returns the internal
+     * buffer (without copying) if the content fills the buffer completely.
+     */
+    private static final class DownloadBuffer extends ByteArrayOutputStream {
+
+        DownloadBuffer(final int size) {
+            super(size);
+        }
+
+        @Override
+        @SuppressWarnings("PMD.AvoidSynchronizedAtMethodLevel") // overridden to remove the synchronization
+        public void write(final byte[] b, final int off, final int len) {
+            final int newCount = count + len;
+            if (newCount > buf.length) {
+                buf = Arrays.copyOf(buf, Math.max(newCount, buf.length << 1));
+            }
+            System.arraycopy(b, off, buf, count, len);
+            count = newCount;
+        }
+
+        @Override
+        @SuppressWarnings("PMD.AvoidSynchronizedAtMethodLevel") // overridden to remove the synchronization
+        public byte[] toByteArray() {
+            if (count == buf.length) {
+                return buf;
+            }
+            return Arrays.copyOf(buf, count);
         }
     }
 

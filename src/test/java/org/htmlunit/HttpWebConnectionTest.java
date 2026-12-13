@@ -743,4 +743,78 @@ public class HttpWebConnectionTest extends WebServerTestCase {
             }
         }
     }
+
+    /**
+     * The expected length is used as initial buffer size; the content has to be
+     * read completely regardless of the expected length.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void downloadContentExpectedLength() throws Exception {
+        final byte[] content = new byte[100_000];
+        for (int i = 0; i < content.length; i++) {
+            content[i] = (byte) i;
+        }
+
+        // exact, too small, too big, unknown, zero
+        for (final long expected : new long[] {content.length, 10, content.length * 3L, -1, 0}) {
+            final DownloadedContent downloaded = HttpWebConnection.downloadContent(
+                    new ByteArrayInputStream(content), 500_000, null, expected);
+            assertTrue("expected " + expected, downloaded instanceof DownloadedContent.InMemory);
+            assertEquals((long) content.length, downloaded.length());
+            try (InputStream is = downloaded.getInputStream()) {
+                assertEquals(content, IOUtils.toByteArray(is));
+            }
+        }
+    }
+
+    /**
+     * An expected length bigger than the max in memory size is ignored; the content
+     * is stored on the file system as soon as the max in memory size is exceeded.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void downloadContentExpectedLengthBiggerThanMaxInMemory() throws Exception {
+        final byte[] content = "0123456789abcdefghij".getBytes(StandardCharsets.US_ASCII);
+
+        final DownloadedContent downloaded = HttpWebConnection.downloadContent(
+                new ByteArrayInputStream(content), 5, null, content.length);
+        try {
+            assertTrue(downloaded instanceof DownloadedContent.OnFile);
+            try (InputStream is = downloaded.getInputStream()) {
+                assertEquals(content, IOUtils.toByteArray(is));
+            }
+        }
+        finally {
+            downloaded.cleanUp();
+        }
+    }
+
+    /**
+     * A huge expected length (sent by the server) does not allocate a huge buffer.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void downloadContentHugeExpectedLength() throws Exception {
+        final byte[] content = "small".getBytes(StandardCharsets.US_ASCII);
+
+        final DownloadedContent downloaded = HttpWebConnection.downloadContent(
+                new ByteArrayInputStream(content), 0, null, Long.MAX_VALUE);
+        assertTrue(downloaded instanceof DownloadedContent.InMemory);
+        try (InputStream is = downloaded.getInputStream()) {
+            assertEquals(content, IOUtils.toByteArray(is));
+        }
+    }
+
+    /**
+     * Empty content.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void downloadContentEmpty() throws Exception {
+        final DownloadedContent downloaded = HttpWebConnection.downloadContent(
+                new ByteArrayInputStream(new byte[0]), 500_000, null, 0);
+        assertTrue(downloaded.isEmpty());
+        assertEquals(0L, downloaded.length());
+    }
 }
