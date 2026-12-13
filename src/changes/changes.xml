@@ -8,6 +8,13 @@
 
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Firefox 162, Chrome/Edge 159, Security, Neko, XPath, CSS, Bugfixes">
+            <action type="add" dev="rbri">
+                New option WebClientOptions.setContentSecurityPolicyEnabled(boolean) (default true); if disabled,
+                the Content-Security-Policy and Content-Security-Policy-Report-Only headers and meta elements are
+                ignored completely (nothing is blocked, the sandbox and frame-ancestors directives have no effect,
+                no violation is reported). Like bypassing the policy in the browser developer tools, this helps
+                testing applications that deliver a policy their pages do not (yet) comply with.
+            </action>
             <action type="fix" dev="rbri">
                 Urls with a special scheme (http, https, ws, wss, ftp, file): a backslash in the authority
                 or the path is a slash like in the browsers (URL Standard); e.g. 'a\b.html' is 'a/b.html' and

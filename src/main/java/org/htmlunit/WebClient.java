@@ -782,6 +782,7 @@ public class WebClient implements Serializable, AutoCloseable {
             throws MalformedURLException {
         final URL url = webResponse.getWebRequest().getUrl();
 
+        final boolean cspEnabled = window.getWebClient().getOptions().isContentSecurityPolicyEnabled();
         final List<Policy> policies = new ArrayList<>();
         final Set<String> xFrameOptions = new LinkedHashSet<>();
         for (final NameValuePair header : webResponse.getResponseHeaders()) {
@@ -790,7 +791,7 @@ public class WebClient implements Serializable, AutoCloseable {
                 continue;
             }
 
-            if (HttpHeader.CONTENT_SECURIRY_POLICY.equalsIgnoreCase(header.getName())) {
+            if (cspEnabled && HttpHeader.CONTENT_SECURIRY_POLICY.equalsIgnoreCase(header.getName())) {
                 policies.addAll(Policy.parseSerializedCSPList(value,
                         Policy.PolicyListErrorConsumer.ignored).getPolicies());
             }

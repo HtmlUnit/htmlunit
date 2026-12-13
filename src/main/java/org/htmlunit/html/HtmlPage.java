@@ -262,8 +262,12 @@ public class HtmlPage extends SgmlPage {
         if (webWindow instanceof FrameWindow frameWindow) {
             sandboxTokens_ = frameWindow.getSandboxTokens();
         }
-        contentSecurityPolicy_ = ContentSecurityPolicy.fromResponse(webResponse);
-        if (contentSecurityPolicy_ == null && webResponse != null) {
+        final boolean cspEnabled = webWindow == null
+                || webWindow.getWebClient().getOptions().isContentSecurityPolicyEnabled();
+        if (cspEnabled) {
+            contentSecurityPolicy_ = ContentSecurityPolicy.fromResponse(webResponse);
+        }
+        if (cspEnabled && contentSecurityPolicy_ == null && webResponse != null) {
             // the content written by document.open()/write()/close() and the result of a
             // javascript: url replace the current document; the policy is kept
             if (webResponse instanceof StringWebResponse stringWebResponse

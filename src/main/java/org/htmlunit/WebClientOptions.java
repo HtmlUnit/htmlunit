@@ -105,6 +105,7 @@ public class WebClientOptions implements Serializable {
 
     private boolean htmlFragmentSelfClosingTagsAllowed_;
 
+    private boolean contentSecurityPolicyEnabled_ = true;
     private boolean contentSecurityPolicyReportsEnabled_ = true;
 
     private boolean localFileAccessFromRemotePagesAllowed_;
@@ -1156,6 +1157,38 @@ public class WebClientOptions implements Serializable {
      */
     public boolean isFileProtocolForXMLHttpRequestsAllowed() {
         return fileProtocolForXMLHttpRequestsAllowed_;
+    }
+
+    /**
+     * Enables/disables the Content-Security-Policy support (default {@code true}).
+     * <p>
+     * If disabled, HtmlUnit ignores the Content-Security-Policy and
+     * Content-Security-Policy-Report-Only headers and the Content-Security-Policy meta elements
+     * completely; nothing is blocked (scripts, eval(), styles, images, connections, frames,
+     * form actions...), the sandbox and frame-ancestors directives have no effect, no violation is
+     * reported and the securitypolicyviolation event is not fired. Other security features
+     * (e.g. the sandbox attribute of iframes, X-Frame-Options, CORS) are not affected.
+     * </p>
+     * <p>
+     * This is like bypassing the policy in the browser developer tools; it is meant for tests of
+     * applications that deliver a policy their pages do not (yet) comply with. The setting
+     * is used for the pages loaded after the change.
+     * </p>
+     *
+     * @param enabled {@code false} to ignore all Content-Security-Policies
+     */
+    public void setContentSecurityPolicyEnabled(final boolean enabled) {
+        contentSecurityPolicyEnabled_ = enabled;
+    }
+
+    /**
+     * Returns whether the Content-Security-Policy support is enabled (default {@code true}).
+     *
+     * @return {@code true} if the policies are enforced (and reported)
+     * @see #setContentSecurityPolicyEnabled(boolean)
+     */
+    public boolean isContentSecurityPolicyEnabled() {
+        return contentSecurityPolicyEnabled_;
     }
 
     /**

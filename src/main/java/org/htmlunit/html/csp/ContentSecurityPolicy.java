@@ -216,7 +216,8 @@ public final class ContentSecurityPolicy implements Serializable {
      * @param serializedPolicy the policy
      */
     public static void addMetaPolicy(final HtmlPage page, final String serializedPolicy) {
-        if (StringUtils.isBlank(serializedPolicy)) {
+        if (StringUtils.isBlank(serializedPolicy)
+                || !page.getWebClient().getOptions().isContentSecurityPolicyEnabled()) {
             return;
         }
 
