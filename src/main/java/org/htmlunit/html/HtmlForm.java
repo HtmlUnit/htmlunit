@@ -580,6 +580,23 @@ public class HtmlForm extends HtmlElement {
             final String attributeName,
             final String attributeValue) {
 
+        // getElements() has to check the whole document (because of the form attribute);
+        // the name index of the page is much faster (e.g. for every radio button click)
+        if (NAME_ATTRIBUTE.equals(attributeName)
+                && !StringUtils.isEmptyOrNull(attributeValue)
+                && isAttachedToPage()
+                && getPage() instanceof HtmlPage page) {
+            final List<E> elements = new ArrayList<>();
+            for (final DomElement element : page.getElementsByName(attributeValue)) {
+                if (element instanceof HtmlElement htmlElement
+                        && htmlElement.getTagName().equals(elementName)
+                        && htmlElement.getEnclosingForm() == this) {
+                    elements.add((E) htmlElement);
+                }
+            }
+            return elements;
+        }
+
         return (List<E>) getElements(htmlElement ->
                                 htmlElement.getTagName().equals(elementName)
                                 && htmlElement.getAttribute(attributeName).equals(attributeValue));

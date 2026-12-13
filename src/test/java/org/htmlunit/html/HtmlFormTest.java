@@ -999,4 +999,54 @@ public class HtmlFormTest extends SimpleWebTestCase {
         final String url = getMockWebConnection().getLastWebRequest().getUrl().toExternalForm();
         assertTrue(url.endsWith(getExpectedAlerts()[0]));
     }
+
+    /**
+     * The lookup by name (e.g. {@link HtmlForm#getInputsByName(String)}) uses the name index
+     * of the page; check the order, the form attribute, nested forms and name changes.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void getInputsByNameUsesNameIndex() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<input type='radio' id='before' name='g' form='f'>\n"
+            + "<form id='f'>\n"
+            + "  <input type='radio' id='r1' name='g'>\n"
+            + "  <input type='text' id='t1' name='g'>\n"
+            + "  <select id='s1' name='g'></select>\n"
+            + "</form>\n"
+            + "<form id='other'><input type='radio' id='r2' name='g'></form>\n"
+            + "<input type='radio' id='after' name='g' form='f'>\n"
+            + "<input type='radio' id='noForm' name='g'>\n"
+            + "</body></html>";
+
+        final HtmlPage page = loadPage(html);
+        final HtmlForm form = page.getHtmlElementById("f");
+
+        assertEquals("[before, r1, t1, after]", ids(form.getInputsByName("g")));
+        assertEquals("[before, r1, after]", ids(form.getRadioButtonsByName("g")));
+        assertEquals("[s1]", ids(form.getSelectsByName("g")));
+        assertEquals("[]", ids(form.getInputsByName("G")));
+        assertEquals("[]", ids(form.getInputsByName("unknown")));
+
+        page.getHtmlElementById("r1").setAttribute("name", "renamed");
+        assertEquals("[before, t1, after]", ids(form.getInputsByName("g")));
+        assertEquals("[r1]", ids(form.getInputsByName("renamed")));
+
+        page.getHtmlElementById("after").removeAttribute("form");
+        assertEquals("[before, t1]", ids(form.getInputsByName("g")));
+
+        // detached form
+        form.remove();
+        assertEquals("[t1]", ids(form.getInputsByName("g")));
+    }
+
+    private static String ids(final List<? extends HtmlElement> elements) {
+        final List<String> ids = new ArrayList<>();
+        for (final HtmlElement element : elements) {
+            ids.add(element.getId());
+        }
+        return ids.toString();
+    }
 }

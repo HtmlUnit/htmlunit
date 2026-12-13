@@ -24,6 +24,7 @@ import org.htmlunit.ScriptResult;
 import org.htmlunit.SgmlPage;
 import org.htmlunit.javascript.host.event.Event;
 import org.htmlunit.javascript.host.event.KeyboardEvent;
+import org.htmlunit.util.StringUtils;
 
 /**
  * Wrapper for the HTML element "input".
@@ -153,6 +154,12 @@ public class HtmlRadioButtonInput extends HtmlInput implements LabelableElement 
      * Updates radio selection within form context or page scope.
      */
     private void updateRadioButtonSelection(final Page page) {
+        // a radio button without a name (or with an empty name) is not part of a group
+        if (StringUtils.isEmptyOrNull(getNameAttribute())) {
+            setCheckedInternal(true);
+            return;
+        }
+
         final HtmlForm form = getEnclosingForm();
         if (form != null) {
             form.setCheckedRadioButton(this);
@@ -167,7 +174,7 @@ public class HtmlRadioButtonInput extends HtmlInput implements LabelableElement 
      */
     private void setCheckedForPage(final HtmlPage htmlPage) {
         final String name = getNameAttribute();
-        for (final HtmlElement htmlElement : htmlPage.getHtmlElementDescendants()) {
+        for (final DomElement htmlElement : getElementsWithSameName(htmlPage, name)) {
             if (htmlElement instanceof HtmlRadioButtonInput radioInput) {
                 if (name.equals(radioInput.getNameAttribute())
                         && radioInput.getEnclosingForm() == null) {
@@ -300,7 +307,7 @@ public class HtmlRadioButtonInput extends HtmlInput implements LabelableElement 
             return false;
         }
 
-        for (final HtmlElement htmlElement : getPage().getHtmlElementDescendants()) {
+        for (final DomElement htmlElement : getElementsWithSameName(getPage(), name)) {
             if (htmlElement instanceof HtmlRadioButtonInput radioInput) {
                 if (name.equals(radioInput.getNameAttribute()) && radioInput.isChecked()) {
                     return false;
@@ -308,5 +315,21 @@ public class HtmlRadioButtonInput extends HtmlInput implements LabelableElement 
             }
         }
         return true;
+    }
+
+    /**
+     * Returns the candidates for the radio buttons with the given name; the name index of
+     * the page is used if possible (this is much faster than checking the whole document).
+     * The caller has still to check the name (and the type) of the returned elements.
+     *
+     * @param page the page
+     * @param name the name
+     * @return the candidates
+     */
+    private Iterable<? extends DomElement> getElementsWithSameName(final SgmlPage page, final String name) {
+        if (isAttachedToPage() && page instanceof HtmlPage htmlPage && !StringUtils.isEmptyOrNull(name)) {
+            return htmlPage.getElementsByName(name);
+        }
+        return page.getHtmlElementDescendants();
     }
 }

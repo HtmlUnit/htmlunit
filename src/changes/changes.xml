@@ -9,6 +9,15 @@
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Firefox 162, Chrome/Edge 159, Security, Neko, XPath, CSS, Bugfixes">
             <action type="fix" dev="rbri">
+                Radio buttons without a name (or with an empty name) are not part of a group; checking such
+                a radio button no longer unchecks the other radio buttons without a name.
+            </action>
+            <action type="update" dev="rbri">
+                Performance: the lookup of form elements by name (e.g. HtmlForm.getInputsByName(), radio
+                button groups, required radio buttons) uses the name index of the page instead of walking
+                the whole document.
+            </action>
+            <action type="fix" dev="rbri">
                 Computed styles: removing a node did not update the computed styles of the former siblings
                 and ancestors (e.g. for '.x + div').
             </action>

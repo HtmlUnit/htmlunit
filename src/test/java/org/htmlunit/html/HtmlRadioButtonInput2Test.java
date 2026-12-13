@@ -1389,4 +1389,271 @@ public class HtmlRadioButtonInput2Test extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * Radio buttons with the same name in a form are a group.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"r1+ r2- r3-", "r1- r2+ r3-"})
+    public void groupInForm() throws Exception {
+        final String body =
+            "<form><input type='radio' id='r1' name='g' checked><input type='radio' id='r2' name='g'>"
+            + "<input type='radio' id='r3' name='other'></form>";
+        final String script =
+            "  log(s());\n"
+            + "  document.getElementById('r2').click();\n"
+            + "  log(s());\n";
+        radioGroup(body, script);
+    }
+
+    /**
+     * Radio buttons with the same name in different forms are independent.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"r1+ r2+", "r1+ r2+"})
+    public void groupDifferentForms() throws Exception {
+        final String body =
+            "<form><input type='radio' id='r1' name='g' checked></form><form>"
+            + "<input type='radio' id='r2' name='g' checked></form>";
+        final String script =
+            "  log(s());\n"
+            + "  document.getElementById('r2').click();\n"
+            + "  log(s());\n";
+        radioGroup(body, script);
+    }
+
+    /**
+     * A radio button outside of the form joins the group of the form (form attribute).
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"r1+ r2-", "r1- r2+", "r1+ r2-"})
+    public void groupFormAttribute() throws Exception {
+        final String body =
+            "<form id='f'><input type='radio' id='r1' name='g' checked></form>"
+            + "<input type='radio' id='r2' name='g' form='f'>";
+        final String script =
+            "  log(s());\n"
+            + "  document.getElementById('r2').click();\n"
+            + "  log(s());\n"
+            + "  document.getElementById('r1').checked = true;\n"
+            + "  log(s());\n";
+        radioGroup(body, script);
+    }
+
+    /**
+     * Radio buttons outside of a form are a group; independent of radio buttons in a form.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"r1+ r2- r3+", "r1+ r2+ r3-"})
+    public void groupOutsideForm() throws Exception {
+        final String body =
+            "<form><input type='radio' id='r1' name='g' checked></form>"
+            + "<input type='radio' id='r2' name='g'><input type='radio' id='r3' name='g' checked>";
+        final String script =
+            "  log(s());\n"
+            + "  document.getElementById('r2').click();\n"
+            + "  log(s());\n";
+        radioGroup(body, script);
+    }
+
+    /**
+     * The name set by script is used for the group.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"r1+ r2+", "r1- r2+", "r1+ r2-"})
+    public void groupNameSetByScript() throws Exception {
+        final String body =
+            "<form><input type='radio' id='r1' checked><input type='radio' id='r2' checked></form>";
+        final String script =
+            "  log(s());\n"
+            + "  document.getElementById('r1').name = 'g';\n"
+            + "  document.getElementById('r2').name = 'g';\n"
+            + "  document.getElementById('r2').checked = true;\n"
+            + "  log(s());\n"
+            + "  document.getElementById('r1').checked = true;\n"
+            + "  log(s());\n";
+        radioGroup(body, script);
+    }
+
+    /**
+     * After a name change the radio button leaves the group.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"r1+ r2-", "r1+ r2+"})
+    public void groupNameChanged() throws Exception {
+        final String body =
+            "<form><input type='radio' id='r1' name='g' checked><input type='radio' id='r2' name='g'>"
+            + "</form>";
+        final String script =
+            "  log(s());\n"
+            + "  document.getElementById('r2').name = 'other';\n"
+            + "  document.getElementById('r2').click();\n"
+            + "  log(s());\n";
+        radioGroup(body, script);
+    }
+
+    /**
+     * The name of a group is case-sensitive.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("r1+ r2+")
+    public void groupNameCaseSensitive() throws Exception {
+        final String body =
+            "<form><input type='radio' id='r1' name='g' checked><input type='radio' id='r2' name='G'>"
+            + "</form>";
+        final String script =
+            "  document.getElementById('r2').click();\n"
+            + "  log(s());\n";
+        radioGroup(body, script);
+    }
+
+    /**
+     * A radio button moved to another form leaves the group.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"r1+ r2+ r3-", "r1+ r2- r3+"})
+    public void groupMovedToOtherForm() throws Exception {
+        final String body =
+            "<form id='f1'><input type='radio' id='r1' name='g' checked>"
+            + "<input type='radio' id='r2' name='g'></form><form id='f2'>"
+            + "<input type='radio' id='r3' name='g'></form>";
+        final String script =
+            "  var r2 = document.getElementById('r2');\n"
+            + "  document.getElementById('f2').insertBefore(r2, document.getElementById('r3'));\n"
+            + "  r2.click();\n"
+            + "  log(s());\n"
+            + "  document.getElementById('r3').click();\n"
+            + "  log(s());\n";
+        radioGroup(body, script);
+    }
+
+    /**
+     * A radio button added by script joins the group.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("r1- r2+")
+    public void groupAddedByScript() throws Exception {
+        final String body =
+            "<form id='f'><input type='radio' id='r1' name='g' checked></form>";
+        final String script =
+            "  var r = document.createElement('input');\n"
+            + "  r.type = 'radio';\n"
+            + "  r.id = 'r2';\n"
+            + "  r.name = 'g';\n"
+            + "  document.getElementById('f').appendChild(r);\n"
+            + "  r.checked = true;\n"
+            + "  log(s());\n";
+        radioGroup(body, script);
+    }
+
+    /**
+     * Radio buttons without a name are not a group.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("r1+ r2+")
+    public void groupNoName() throws Exception {
+        final String body =
+            "<form><input type='radio' id='r1' checked><input type='radio' id='r2'></form>";
+        final String script =
+            "  document.getElementById('r2').click();\n"
+            + "  log(s());\n";
+        radioGroup(body, script);
+    }
+
+    /**
+     * Radio buttons with an empty name are not a group.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("r1+ r2+")
+    public void groupEmptyName() throws Exception {
+        final String body =
+            "<form><input type='radio' id='r1' name='' checked><input type='radio' id='r2' name=''>"
+            + "</form>";
+        final String script =
+            "  document.getElementById('r2').click();\n"
+            + "  log(s());\n";
+        radioGroup(body, script);
+    }
+
+    /**
+     * A checkbox with the same name is not part of the group.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("c1+ r1+")
+    public void groupCheckboxSameName() throws Exception {
+        final String body =
+            "<form><input type='checkbox' id='c1' name='g' checked>"
+            + "<input type='radio' id='r1' name='g'></form>";
+        final String script =
+            "  document.getElementById('r1').click();\n"
+            + "  var c = document.getElementById('c1');\n"
+            + "  log('c1' + (c.checked ? '+' : '-') + ' ' + s());\n";
+        radioGroup(body, script);
+    }
+
+    /**
+     * A required radio button is valid if any radio button of the group is checked.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true", "false", "true", "true"})
+    public void groupRequiredValidity() throws Exception {
+        final String body =
+            "<form><input type='radio' id='r1' name='g' required><input type='radio' id='r2' name='g'>"
+            + "</form>";
+        final String script =
+            "  log(document.getElementById('r1').validity.valueMissing);\n"
+            + "  document.getElementById('r2').checked = true;\n"
+            + "  log(document.getElementById('r1').validity.valueMissing);\n"
+            + "  document.getElementById('r2').name = 'other';\n"
+            + "  log(document.getElementById('r1').validity.valueMissing);\n"
+            + "  log(document.getElementById('r1').checkValidity() === false);\n";
+        radioGroup(body, script);
+    }
+
+    private void radioGroup(final String body, final String script) throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + body + "\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function s() {\n"
+            + "    var r = [];\n"
+            + "    var all = document.querySelectorAll('input[type=radio]');\n"
+            + "    for (var i = 0; i < all.length; i++) {\n"
+            + "      r.push(all[i].id + (all[i].checked ? '+' : '-'));\n"
+            + "    }\n"
+            + "    return r.join(' ');\n"
+            + "  }\n"
+            + script
+            + "</script>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }
