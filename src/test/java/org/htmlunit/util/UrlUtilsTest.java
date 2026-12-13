@@ -370,6 +370,81 @@ public class UrlUtilsTest {
     }
 
     /**
+     * Test {@link UrlUtils#resolveUrl(String, String)}: for the special schemes a backslash
+     * is a slash in the authority and the path (URL Standard).
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void resolveUrlBackslash() throws Exception {
+        final String baseUrl = "http://a/b/c/d;p?q#f";
+        assertEquals("http://a/b/c/g/h",     UrlUtils.resolveUrl(baseUrl, "g\\h"));
+        assertEquals("http://a/g",           UrlUtils.resolveUrl(baseUrl, "\\g"));
+        assertEquals("http://g/h",           UrlUtils.resolveUrl(baseUrl, "\\\\g\\h"));
+        assertEquals("http://g/h",           UrlUtils.resolveUrl(baseUrl, "/\\g\\h"));
+        assertEquals("http://g/h",           UrlUtils.resolveUrl(baseUrl, "\\/g\\h"));
+        assertEquals("http://a/b/g",         UrlUtils.resolveUrl(baseUrl, "..\\g"));
+        assertEquals("http://a/b/c/g",       UrlUtils.resolveUrl(baseUrl, ".\\g"));
+        assertEquals("http://a/b/c/g/",      UrlUtils.resolveUrl(baseUrl, "g\\"));
+        assertEquals("http://a/b/c/a/b%5Cc", UrlUtils.resolveUrl(baseUrl, "a\\b%5Cc"));
+        assertEquals("http://x/y",           UrlUtils.resolveUrl(baseUrl, "http:\\\\x\\y"));
+        assertEquals("https://x/y",          UrlUtils.resolveUrl(baseUrl, "https:\\\\x\\y"));
+        assertEquals("ws://x/y",             UrlUtils.resolveUrl(baseUrl, "ws:\\\\x\\y"));
+        assertEquals("http://a/b/c/g/h",     UrlUtils.resolveUrl(baseUrl, " g\\h\t"));
+        assertEquals("http://a/b/c/g/h",     UrlUtils.resolveUrl(baseUrl, "g\\\nh"));
+    }
+
+    /**
+     * Test {@link UrlUtils#resolveUrl(String, String)}: the backslashes of the query and the
+     * fragment are not changed.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void resolveUrlBackslashQueryFragment() throws Exception {
+        final String baseUrl = "http://a/b/c/d;p?q#f";
+        assertEquals("http://a/b/c/g/h?x\\y",    UrlUtils.resolveUrl(baseUrl, "g\\h?x\\y"));
+        assertEquals("http://a/b/c/g/h#x\\y",    UrlUtils.resolveUrl(baseUrl, "g\\h#x\\y"));
+        assertEquals("http://a/b/c/g?x\\y#z\\w", UrlUtils.resolveUrl(baseUrl, "g?x\\y#z\\w"));
+        assertEquals("http://a/b/c/g#z\\w?x\\y", UrlUtils.resolveUrl(baseUrl, "g#z\\w?x\\y"));
+        assertEquals("http://a/b/c/d;p?x\\y",    UrlUtils.resolveUrl(baseUrl, "?x\\y"));
+        assertEquals("http://a/b/c/d;p?q#x\\y",  UrlUtils.resolveUrl(baseUrl, "#x\\y"));
+    }
+
+    /**
+     * Test {@link UrlUtils#resolveUrl(String, String)}: urls with a scheme that is not special
+     * keep the backslashes.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void resolveUrlBackslashNotSpecial() throws Exception {
+        assertEquals("javascript:a\\b",       UrlUtils.resolveUrl("http://a/b", "javascript:a\\b"));
+        assertEquals("data:text/plain,a\\b",  UrlUtils.resolveUrl("http://a/b", "data:text/plain,a\\b"));
+        assertEquals("mailto:a\\b@c",         UrlUtils.resolveUrl("http://a/b", "mailto:a\\b@c"));
+        assertEquals("foo://a/x\\y",          UrlUtils.resolveUrl("foo://a/b", "x\\y"));
+        assertEquals("about:blank\\x",        UrlUtils.resolveUrl("http://a/b", "about:blank\\x"));
+    }
+
+    /**
+     * Test {@link UrlUtils#toUrlUnsafe(String)}: for the special schemes a backslash is a slash
+     * in the authority and the path.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void toUrlUnsafeBackslash() throws Exception {
+        URL url = UrlUtils.toUrlUnsafe("http://host\\a\\b?c\\d#e\\f");
+        assertEquals("host", url.getHost());
+        assertEquals("/a/b", url.getPath());
+        assertEquals("c\\d", url.getQuery());
+        assertEquals("e\\f", url.getRef());
+
+        url = UrlUtils.toUrlUnsafe("https:\\\\host\\a");
+        assertEquals("host", url.getHost());
+        assertEquals("/a", url.getPath());
+
+        url = UrlUtils.toUrlUnsafe("javascript:'a\\\\b'");
+        assertEquals("javascript:'a\\\\b'", url.toExternalForm());
+    }
+
+    /**
      * Test {@link UrlUtils#resolveUrl(String, String)} with the normal examples taken from
      * <a href="http://www.faqs.org/rfcs/rfc1808.html">RFC1808</a> Section 5.1.
      * @throws Exception if the test fails

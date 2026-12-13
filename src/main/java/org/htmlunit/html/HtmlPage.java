@@ -1148,7 +1148,8 @@ public class HtmlPage extends SgmlPage {
         // to handle http: and http:/ in FF (Bug #474)
         String url = relativeUrl;
         boolean incorrectnessNotified = false;
-        while (url.startsWith("http:") && !url.startsWith("http://")) {
+        // (a backslash is a slash for the special schemes, e.g. 'http:\\host')
+        while (url.startsWith("http:") && !startsWithTwoSlashes(url, 5)) {
             if (!incorrectnessNotified) {
                 notifyIncorrectness("Incorrect URL \"" + url + "\" has been corrected");
                 incorrectnessNotified = true;
@@ -1157,6 +1158,12 @@ public class HtmlPage extends SgmlPage {
         }
 
         return WebClient.expandUrl(getBaseURL(), url);
+    }
+
+    private static boolean startsWithTwoSlashes(final String url, final int start) {
+        return url.length() > start + 1
+                && (url.charAt(start) == '/' || url.charAt(start) == '\\')
+                && (url.charAt(start + 1) == '/' || url.charAt(start + 1) == '\\');
     }
 
     /**

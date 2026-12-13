@@ -237,7 +237,11 @@ public final class UrlUtils {
         final String protocol = StringUtils.substringBefore(url, ":").toLowerCase(Locale.ROOT);
 
         if (protocol.isEmpty() || UrlUtils.isNormalUrlProtocol(protocol)) {
-            final URL response = new URL(url);
+            String spec = url;
+            if (!protocol.isEmpty() && isSpecialScheme(protocol)) {
+                spec = backslashesToSlashes(spec);
+            }
+            final URL response = new URL(spec);
             if (response.getProtocol().startsWith("http")
                     && StringUtils.isEmptyOrNull(response.getHost())) {
                 throw new MalformedURLException("Missing host name in url: " + url);
@@ -827,9 +831,80 @@ public final class UrlUtils {
         if (relativeUrl == null) {
             throw new IllegalArgumentException("Relative URL must not be null");
         }
-        final Url url = resolveUrl(parseUrl(baseUrl), relativeUrl);
+        final Url base = parseUrl(baseUrl);
 
+        String relative = relativeUrl;
+        if (relative.indexOf('\\') >= 0) {
+            relative = removeIgnoredCharacters(relative);
+            String scheme = getScheme(relative);
+            if (scheme == null) {
+                scheme = base.scheme_;
+            }
+            if (scheme != null && isSpecialScheme(scheme)) {
+                relative = backslashesToSlashes(relative);
+            }
+        }
+
+        final Url url = resolveUrl(base, relative);
         return url.toString();
+    }
+
+    /**
+     * Returns the scheme of the given url string (the part before the first colon if this is
+     * a valid scheme and there is no '/', backslash, '?' or '#' before the colon).
+     *
+     * @param spec the url string
+     * @return the scheme or {@code null}
+     */
+    private static String getScheme(final String spec) {
+        for (int i = 0; i < spec.length(); i++) {
+            final char c = spec.charAt(i);
+            if (c == ':') {
+                if (i == 0) {
+                    return null;
+                }
+                final String scheme = spec.substring(0, i);
+                return isValidScheme(scheme) ? scheme : null;
+            }
+            if (c == '/' || c == '\\' || c == '?' || c == '#') {
+                return null;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * For urls with a special scheme (http, https, ws, wss, ftp, file) the URL Standard treats
+     * a backslash like a slash in the scheme relative part, the authority and the path
+     * (e.g. 'http:&#92;&#92;host&#92;path' is 'http://host/path'); the query and the fragment are not changed.
+     *
+     * @param spec the url string
+     * @return the url string with the backslashes before the query/fragment replaced by slashes
+     * @see <a href="https://url.spec.whatwg.org/#concept-basic-url-parser">URL Standard - basic URL parser</a>
+     */
+    private static String backslashesToSlashes(final String spec) {
+        int end = spec.length();
+        final int queryIndex = spec.indexOf('?');
+        if (queryIndex >= 0) {
+            end = queryIndex;
+        }
+        final int fragmentIndex = spec.indexOf('#');
+        if (fragmentIndex >= 0 && fragmentIndex < end) {
+            end = fragmentIndex;
+        }
+
+        final int backslashIndex = spec.indexOf('\\');
+        if (backslashIndex < 0 || backslashIndex >= end) {
+            return spec;
+        }
+
+        final char[] chars = spec.toCharArray();
+        for (int i = backslashIndex; i < end; i++) {
+            if (chars[i] == '\\') {
+                chars[i] = '/';
+            }
+        }
+        return new String(chars);
     }
 
     /**
