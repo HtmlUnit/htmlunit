@@ -16,6 +16,7 @@ package org.htmlunit.libraries.htmx;
 
 import org.htmlunit.WebClient;
 import org.htmlunit.junit.annotation.Alerts;
+import org.htmlunit.junit.annotation.HtmlUnitNYI;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -32,6 +33,11 @@ public class HtmxTest1x9x10 extends HtmxTest {
     @Alerts(DEFAULT = "passes:678failures:2",
             FF = "passes:679failures:1",
             FF_ESR = "passes:679failures:1")
+    @HtmlUnitNYI(
+            CHROME = "passes:678failures:1",
+            EDGE = "passes:679failures:0",
+            FF = "passes:679failures:0",
+            FF_ESR = "passes:679failures:0")
     public void htmx() throws Exception {
         htmx("htmx-1.9.10", false);
     }
