@@ -33,10 +33,10 @@ public class HtmxTest2x0x0 extends HtmxTest {
     @Test
     @Alerts("passes:570failures:1")
     @HtmlUnitNYI(
-            CHROME = "passes:569failures:1",
-            EDGE = "passes:569failures:1",
-            FF = "passes:569failures:1",
-            FF_ESR = "passes:569failures:1")
+            CHROME = "passes:570failures:0",
+            EDGE = "passes:570failures:0",
+            FF = "passes:570failures:0",
+            FF_ESR = "passes:570failures:0")
     public void htmx() throws Exception {
         htmx("htmx-2.0.0", false);
     }

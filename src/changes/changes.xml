@@ -10,24 +10,19 @@
         <release version="5.10.0" date="xxxx xx, 2026" description="Firefox 162, Chrome/Edge 159, Security, Neko, XPath, CSS, Bugfixes">
             <action type="fix" dev="rbri">
                 XMLHttpRequest: an asynchronous request that is not done when its timeout has elapsed fires the
-                'timeout' event, like in the browsers; before, a failure for another reason (e.g. a connect timeout
-                or an unknown host) fired 'error' and a slow response that arrived in small parts fired 'load'.
+                'timeout' event.
             </action>
             <action type="fix" dev="rbri">
                 Postponed actions (e.g. the execution of a dynamically added external script, postMessage(),
-                MutationObserver callbacks) are processed when the outermost script has finished; before, a nested
-                script (e.g. an event listener called by dispatchEvent()) already processed them, so a dynamically
-                added script was executed (and its load event fired) in the middle of the running script.
+                MutationObserver callbacks) are processed when the outermost script has finished.
             </action>
             <action type="fix" dev="rbri">
                 reportValidity() of form and form controls: the 'invalid' event is cancelable; the first invalid
-                control (in tree order) whose 'invalid' event was not canceled gets the focus. Before,
-                HTMLFormElement.reportValidity() and HTMLInputElement.reportValidity() never moved the focus
-                and the other controls ignored a canceled 'invalid' event.
+                control (in tree order) whose 'invalid' event was not canceled gets the focus.
             </action>
             <action type="fix" dev="rbri">
                 cssparser: id and class selectors with an escaped double quote (e.g. built with CSS.escape())
-                are matching; the value was only partially unescaped.
+                are matching.
             </action>
             <action type="fix" dev="rbri">
                 neko: Whitespace, comments and processing instructions between </head> and <body> are added to the
@@ -47,12 +42,7 @@
             </action>
             <action type="add" dev="rbri">
                 EventTarget.addEventListener(): support for the options object (capture, once, passive, signal);
-                removeEventListener() supports the options object (capture). Before, every options object was
-                converted to useCapture=true (e.g. { once: true } registered a capture listener that was never
-                removed). A listener removed during a dispatch is no longer called. Like in the browsers,
-                wheel and mousewheel (Chrome/Edge also touchstart and touchmove) listeners of the window, the document,
-                the document element and the body are passive by default; aborting the signal removes the
-                listener with the same callback in Chrome/Edge and only the registration done with the signal in FF.
+                removeEventListener() supports the options object (capture).
             </action>
             <action type="fix" dev="rbri">
                 Script errors of a frame document loaded because a script inserted the frame or changed its src
