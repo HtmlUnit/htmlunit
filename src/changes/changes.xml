@@ -8,6 +8,12 @@
 
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Firefox 162, Chrome/Edge 159, Security, Neko, XPath, CSS, Bugfixes">
+            <action type="fix" dev="rbri">
+                HTMLElement.click() called by script no longer changes the focus (like in the browsers the clicked
+                element is not focused and the focused element is not blurred). In Chrome/Edge removing such a
+                button fired blur/focusout; htmx 2 failed with 'Cannot read property "htmx-internal-data" from null'
+                in an afterEach hook and skipped the remaining tests of the suite.
+            </action>
             <action type="add" dev="rbri">
                 EventTarget.addEventListener(): support for the options object (capture, once, passive, signal);
                 removeEventListener() supports the options object (capture). Before, every options object was

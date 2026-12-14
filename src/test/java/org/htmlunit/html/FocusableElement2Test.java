@@ -926,23 +926,6 @@ public class FocusableElement2Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"before", "active: body", "after", "active: body"})
-    @HtmlUnitNYI(CHROME = {"before", "active: body",
-                           "onfocus:focusId", "active: focusId", "onfocusin:focusId", "active: focusId",
-                           "onblur:focusId", "active: body", "onfocusout:focusId", "active: body",
-                           "after", "active: body"},
-            EDGE = {"before", "active: body",
-                    "onfocus:focusId", "active: focusId", "onfocusin:focusId", "active: focusId",
-                    "onblur:focusId", "active: body", "onfocusout:focusId", "active: body",
-                    "after", "active: body"},
-            FF = {"before", "active: body",
-                  "onfocus:focusId", "active: focusId", "onfocusin:focusId", "active: focusId",
-                  "onblur:focusId", "active: body", "onfocusout:focusId", "active: body",
-                  "after", "active: body"},
-            FF_ESR = {"before", "active: body",
-                      "onfocus:focusId", "active: focusId", "onfocusin:focusId", "active: focusId",
-                      "onblur:focusId", "active: body", "onfocusout:focusId", "active: body",
-                      "after", "active: body"})
-    // FIXME click for either divs or inputs seems broken... :(
     public void jsClickOnNotFocusableWithTabIndex() throws Exception {
         testWithCallClick("<div tabindex='0' id='focusId'>div</div>");
     }
@@ -954,6 +937,57 @@ public class FocusableElement2Test extends WebDriverTestCase {
     @Alerts({"before", "active: body", "after", "active: body"})
     public void jsClickOnFocusable() throws Exception {
         testWithCallClick("<input type='text' id='focusId'>");
+    }
+
+    /**
+     * Click() called by script does not change the focus; the focused element keeps it.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"i", "i"})
+    public void jsClickKeepsFocus() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head></head><body>\n"
+            + "<input id='i'><button id='b'>b</button>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  document.getElementById('i').focus();\n"
+            + "  log(document.activeElement.id);\n"
+            + "  document.getElementById('b').click();\n"
+            + "  log(document.activeElement.id);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * A button clicked by script is not focused; removing it does not fire blur/focusout
+     * (htmx tracks the clicked button with focusout listeners).
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"click", "BODY", "removed"})
+    public void jsClickThenRemoveNoBlur() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head></head><body>\n"
+            + "<div id='wa'><form id='f'></form>"
+            + "<button id='b' form='f' type='button'>b</button></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var b = document.getElementById('b');\n"
+            + "  b.addEventListener('click', function() { log('click'); });\n"
+            + "  ['focus', 'blur', 'focusin', 'focusout'].forEach(function(t) {\n"
+            + "    b.addEventListener(t, function() { log(t); });\n"
+            + "  });\n"
+            + "  b.click();\n"
+            + "  log(document.activeElement.nodeName);\n"
+            + "  document.getElementById('wa').innerHTML = '';\n"
+            + "  log('removed');\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
     }
 
     private void testWithCallClick(String snippet) throws Exception {

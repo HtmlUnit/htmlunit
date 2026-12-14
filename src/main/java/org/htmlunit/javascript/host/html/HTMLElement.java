@@ -673,7 +673,7 @@ public class HTMLElement extends Element {
     @JsxFunction
     public void click() throws IOException {
         // when triggered from js the visibility is ignored; the click event is not trusted
-        getDomNodeOrDie().click(false, false, false, true, true, true, false, false);
+        getDomNodeOrDie().click(false, false, false, true, false, true, false, false);
     }
 
     /**
