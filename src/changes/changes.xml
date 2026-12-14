@@ -9,8 +9,12 @@
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Firefox 162, Chrome/Edge 159, Security, Neko, XPath, CSS, Bugfixes">
             <action type="fix" dev="rbri">
+                cssparser: id and class selectors with an escaped double quote (e.g. built with CSS.escape())
+                are matching; the value was only partially unescaped.
+            </action>
+            <action type="fix" dev="rbri">
                 neko: Whitespace, comments and processing instructions between </head> and <body> are added to the
-                html element after the head (as in browsers).
+                html element after the head.
             </action>
             <action type="fix" dev="rbri">
                 Removing the focused element: the focus is reset before the nodes are removed when all children are
