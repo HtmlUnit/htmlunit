@@ -28,6 +28,7 @@ import org.apache.commons.logging.LogFactory;
 import org.htmlunit.FailingHttpStatusCodeException;
 import org.htmlunit.FrameContentHandler;
 import org.htmlunit.Page;
+import org.htmlunit.ScriptException;
 import org.htmlunit.SgmlPage;
 import org.htmlunit.WebClient;
 import org.htmlunit.WebRequest;
@@ -127,12 +128,21 @@ public abstract class BaseFrameElement extends HtmlElement {
      */
 
     public void loadInnerPage() throws FailingHttpStatusCodeException {
+        loadInnerPage(isScriptRunning());
+    }
+
+    /**
+     * Loads the content of the frame.
+     * @param triggeredByScript whether the load was triggered by a script (see
+     *        {@link #loadInnerPageIfPossible(String, boolean)})
+     */
+    private void loadInnerPage(final boolean triggeredByScript) throws FailingHttpStatusCodeException {
         String source = getSrcAttribute();
         if (source.isEmpty()) {
             source = UrlUtils.ABOUT_BLANK;
         }
 
-        loadInnerPageIfPossible(source);
+        loadInnerPageIfPossible(source, triggeredByScript);
 
         final Page enclosedPage = getEnclosedPage();
         if (enclosedPage != null && enclosedPage.isHtmlPage()) {
@@ -152,6 +162,11 @@ public abstract class BaseFrameElement extends HtmlElement {
                 htmlPage.setReadyState(READY_STATE_COMPLETE);
             }
         }
+    }
+
+    private boolean isScriptRunning() {
+        final AbstractJavaScriptEngine<?> jsEngine = getPage().getWebClient().getJavaScriptEngine();
+        return jsEngine != null && jsEngine.isScriptRunning();
     }
 
     /**
@@ -182,7 +197,17 @@ public abstract class BaseFrameElement extends HtmlElement {
         navigationId_++;
     }
 
-    private void loadInnerPageIfPossible(final String src) throws FailingHttpStatusCodeException {
+    /**
+     * Loads the given url into the frame.
+     *
+     * @param src the url
+     * @param triggeredByScript whether the load was triggered by a script (the frame was inserted or
+     *        the src was changed by a script); like in the browsers a script error of the frame document
+     *        is only reported in this case (JavaScriptErrorListener, onerror) but not thrown into the
+     *        script (or the postponed actions) of the page that triggered the load
+     */
+    private void loadInnerPageIfPossible(final String src, final boolean triggeredByScript)
+            throws FailingHttpStatusCodeException {
         setContentLoaded();
 
         String source = src;
@@ -286,8 +311,19 @@ public abstract class BaseFrameElement extends HtmlElement {
                 });
             }
 
+            enclosedWindow_.setLoadTriggeredByScript(triggeredByScript);
             try {
                 webClient.getPage(enclosedWindow_, webRequest);
+            }
+            catch (final ScriptException e) {
+                if (!triggeredByScript) {
+                    throw e;
+                }
+                // already reported by the JavaScriptEngine (listener, onerror)
+                if (LOG.isDebugEnabled()) {
+                    LOG.debug("Script error in " + getTagName() + " (url=[" + url + "]) not propagated to the "
+                            + "script that triggered the load", e);
+                }
             }
             catch (final IOException e) {
                 if (LOG.isErrorEnabled()) {
@@ -573,7 +609,7 @@ public abstract class BaseFrameElement extends HtmlElement {
         // first evaluated and only loading, when any, should be postponed.
         if (jsEngine == null || !jsEngine.isScriptRunning()
                 || src.startsWith(JavaScriptURLConnection.JAVASCRIPT_PREFIX)) {
-            loadInnerPageIfPossible(src);
+            loadInnerPageIfPossible(src, jsEngine != null && jsEngine.isScriptRunning());
         }
         else {
             final Page pageInFrame = getEnclosedPage();
@@ -582,7 +618,7 @@ public abstract class BaseFrameElement extends HtmlElement {
                 @Override
                 public void execute() throws Exception {
                     if (!src.isEmpty() && getSrcAttribute().equals(src)) {
-                        loadInnerPage();
+                        loadInnerPage(true);
                     }
                 }
 
@@ -611,7 +647,7 @@ public abstract class BaseFrameElement extends HtmlElement {
 
         final AbstractJavaScriptEngine<?> jsEngine = getPage().getWebClient().getJavaScriptEngine();
         if (jsEngine == null || !jsEngine.isScriptRunning()) {
-            loadInnerPage();
+            loadInnerPage(false);
         }
         else {
             final Page pageInFrame = getEnclosedPage();
@@ -620,7 +656,7 @@ public abstract class BaseFrameElement extends HtmlElement {
                 @Override
                 public void execute() throws Exception {
                     if (hasSrcdocAttribute()) {
-                        loadInnerPage();
+                        loadInnerPage(true);
                     }
                 }
 
@@ -725,7 +761,7 @@ public abstract class BaseFrameElement extends HtmlElement {
             // in fact this implementation is probably wrong: JavaScript URL should be
             // first evaluated and only loading, when any, should be postponed.
             if (jsEngine == null || !jsEngine.isScriptRunning()) {
-                loadInnerPageIfPossible(src);
+                loadInnerPageIfPossible(src, false);
             }
             else {
                 final Page pageInFrame = getEnclosedPage();
@@ -733,7 +769,7 @@ public abstract class BaseFrameElement extends HtmlElement {
                 final PostponedAction action = new PostponedAction(getPage(), "BaseFrame.removeAttribute") {
                     @Override
                     public void execute() throws Exception {
-                        loadInnerPage();
+                        loadInnerPage(true);
                     }
 
                     @Override

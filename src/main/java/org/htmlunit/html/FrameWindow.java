@@ -46,6 +46,7 @@ public class FrameWindow extends WebWindowImpl {
     private PageDenied pageDenied_;
     // the sandbox tokens for the documents loaded into this window; null if not sandboxed
     private Set<String> sandboxTokens_;
+    private boolean loadTriggeredByScript_;
 
     /**
      * Creates an instance for a given frame.
@@ -195,5 +196,27 @@ public class FrameWindow extends WebWindowImpl {
      */
     public PageDenied getPageDenied() {
         return pageDenied_;
+    }
+
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Returns whether the current document of this frame was loaded because a script inserted the frame
+     * or changed its src. Like in the browsers, the script errors of such a document (and of its frames)
+     * are only reported and not thrown into the script that triggered the load
+     * (see {@link org.htmlunit.WebClientOptions#setThrowExceptionOnScriptError(boolean)}).
+     *
+     * @return whether the load was triggered by a script
+     */
+    public boolean isLoadTriggeredByScript() {
+        return loadTriggeredByScript_;
+    }
+
+    /**
+     * Sets whether the load of the next document was triggered by a script.
+     * @param triggeredByScript the new state
+     */
+    void setLoadTriggeredByScript(final boolean triggeredByScript) {
+        loadTriggeredByScript_ = triggeredByScript;
     }
 }

@@ -9,6 +9,18 @@
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Firefox 162, Chrome/Edge 159, Security, Neko, XPath, CSS, Bugfixes">
             <action type="fix" dev="rbri">
+                Script errors of a frame document loaded because a script inserted the frame or changed its src
+                (or srcdoc) are reported (JavaScriptErrorListener, onerror) but - like in the browsers - no longer
+                thrown into the script that triggered the load, even if throwExceptionOnScriptError is enabled;
+                the frame document is parsed and loaded completely. Before, the exception aborted the script of the
+                parent page (e.g. YUI 2 with FF since the cross-origin access checks: the text resize monitor
+                creates a data: url frame accessing window.parent). Frames loaded with the page still throw.
+            </action>
+            <action type="update" dev="rbri">
+                ScriptException: a thrown DOMException is reported with its name and message
+                (e.g. 'SecurityError: ...' instead of '[object DOMException]').
+            </action>
+            <action type="fix" dev="rbri">
                 document.close(): if the document element was replaced by script after document.write(),
                 the body of the new document element was moved to the old (detached) one when the parser
                 finished the document (html2canvas was broken).

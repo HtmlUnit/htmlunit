@@ -29,6 +29,7 @@ import org.htmlunit.corejs.javascript.JavaScriptException;
 import org.htmlunit.corejs.javascript.RhinoException;
 import org.htmlunit.corejs.javascript.WrappedException;
 import org.htmlunit.html.HtmlPage;
+import org.htmlunit.javascript.host.dom.DOMException;
 
 /**
  * An exception that will be thrown if an error occurs during the processing of
@@ -66,7 +67,23 @@ public class ScriptException extends RuntimeException {
         if (throwable == null) {
             return "null";
         }
-        return throwable.getMessage();
+
+        final String message = throwable.getMessage();
+
+        // a thrown DOMException is reported with name and message
+        // (e.g. 'SecurityError: ...' instead of '[object DOMException]')
+        if (throwable instanceof JavaScriptException jsException
+                && jsException.getValue() instanceof DOMException domException) {
+            final String details = jsException.details();
+            if (message != null && details != null && message.startsWith(details)) {
+                final StringBuilder text = new StringBuilder(domException.getName());
+                if (domException.getMessage() instanceof String domMessage && !domMessage.isEmpty()) {
+                    text.append(": ").append(domMessage);
+                }
+                return text.append(message, details.length(), message.length()).toString();
+            }
+        }
+        return message;
     }
 
     /**

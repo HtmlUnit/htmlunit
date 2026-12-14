@@ -67,6 +67,7 @@ import org.htmlunit.corejs.javascript.WithScope;
 import org.htmlunit.corejs.javascript.typedarrays.NativeArrayBuffer;
 import org.htmlunit.corejs.javascript.typedarrays.NativeUint8Array;
 import org.htmlunit.html.DomNode;
+import org.htmlunit.html.FrameWindow;
 import org.htmlunit.html.HtmlElement;
 import org.htmlunit.html.HtmlForm;
 import org.htmlunit.html.HtmlPage;
@@ -1185,9 +1186,26 @@ public class JavaScriptEngine implements AbstractJavaScriptEngine<Script> {
 
         webClient.getJavaScriptErrorListener().scriptException(page, scriptException);
         // Throw a Java exception if the user wants us to.
-        if (webClient.getOptions().isThrowExceptionOnScriptError()) {
+        // Like in the browsers, the error of a frame document loaded because a script inserted the
+        // frame (or changed the src) stays in the frame; it is not thrown into the script (or the
+        // postponed actions) of the page that triggered the load.
+        if (webClient.getOptions().isThrowExceptionOnScriptError() && !isInFrameLoadedByScript(page)) {
             throw scriptException;
         }
+    }
+
+    private static boolean isInFrameLoadedByScript(final HtmlPage page) {
+        if (page == null) {
+            return false;
+        }
+        WebWindow window = page.getEnclosingWindow();
+        while (window instanceof FrameWindow frameWindow) {
+            if (frameWindow.isLoadTriggeredByScript()) {
+                return true;
+            }
+            window = frameWindow.getParentWindow();
+        }
+        return false;
     }
 
     /**

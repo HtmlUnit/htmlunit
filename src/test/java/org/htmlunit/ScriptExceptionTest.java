@@ -58,6 +58,41 @@ public final class ScriptExceptionTest extends SimpleWebTestCase {
     }
 
     /**
+     * A thrown DOMException is reported with its name and message.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void domExceptionMessage() throws Exception {
+        final String html = DOCTYPE_HTML + "<html><script>document.querySelector('[');</script></html>";
+        final ScriptException e = assertThrows(ScriptException.class, () -> loadPage(html));
+        assertTrue(e.getMessage(), e.getMessage().startsWith("SyntaxError: "));
+        assertTrue(e.getMessage(), e.getMessage().contains(URL_FIRST.toExternalForm()));
+    }
+
+    /**
+     * A DOMException without message is reported with its name.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void domExceptionMessageEmpty() throws Exception {
+        final String html = DOCTYPE_HTML + "<html><script>throw new DOMException('', 'NotFoundError');</script></html>";
+        final ScriptException e = assertThrows(ScriptException.class, () -> loadPage(html));
+        assertTrue(e.getMessage(), e.getMessage().startsWith("NotFoundError (script in " + URL_FIRST));
+    }
+
+    /**
+     * A DOMException created by script is reported with its name and message.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void domExceptionMessageByScript() throws Exception {
+        final String html = DOCTYPE_HTML
+                + "<html><script>throw new DOMException('my message', 'InvalidStateError');</script></html>";
+        final ScriptException e = assertThrows(ScriptException.class, () -> loadPage(html));
+        assertTrue(e.getMessage(), e.getMessage().startsWith("InvalidStateError: my message (script in " + URL_FIRST));
+    }
+
+    /**
      * Test the JavaScript stacktrace.
      * Note: this test will fail when the information (line, col, source name) provided to execute
      * scripts is improved. In this case this unit test should be adapted IF the provided information
