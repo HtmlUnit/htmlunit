@@ -16,6 +16,8 @@ package org.htmlunit.libraries.jquery;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -63,6 +65,23 @@ public abstract class JQueryTestBase extends WebDriverTestCase {
 
 
             return new WebResponse(RESPONSE_DATA, request, 0);
+        }
+    }
+
+    /**
+     * The CSP test ('support: Check CSP') of the jQuery test suite reads data/support/csp.log;
+     * csp-log.php writes 'error' into it if the browser sends a violation report and csp-clean.php
+     * empties it after reading. Without the file the request fails, the test never ends and runs into
+     * the timeout; a file left over from an aborted run contains 'error'. The file is not part of the
+     * repository, it is (re)created empty before the tests.
+     *
+     * @param resourceBase the resource base of the web server
+     * @throws IOException in case of error
+     */
+    protected static void resetCspLog(final String resourceBase) throws IOException {
+        final Path cspLog = Path.of(resourceBase, "jquery", "test", "data", "support", "csp.log");
+        if (Files.isDirectory(cspLog.getParent())) {
+            Files.writeString(cspLog, "", StandardCharsets.UTF_8);
         }
     }
 

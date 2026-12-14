@@ -5,3 +5,6 @@
 /.checkstyle
 /test.properties
 /.idea/
+
+# written by the jQuery CSP test (csp-log.php, csp-clean.php)
+src/test/resources/libraries/jQuery/*/jquery/test/data/support/csp.log
