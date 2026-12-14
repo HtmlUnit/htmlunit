@@ -14,6 +14,9 @@
  */
 package org.htmlunit.javascript.host.event;
 
+import static org.htmlunit.BrowserVersionFeatures.EVENT_LISTENER_SIGNAL_REMOVES_BY_CALLBACK;
+import static org.htmlunit.BrowserVersionFeatures.EVENT_TOUCH_LISTENER_PASSIVE_BY_DEFAULT;
+
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -21,18 +24,22 @@ import java.util.List;
 import org.apache.commons.lang3.StringUtils;
 import org.htmlunit.Page;
 import org.htmlunit.ScriptResult;
+import org.htmlunit.SgmlPage;
 import org.htmlunit.corejs.javascript.Function;
 import org.htmlunit.corejs.javascript.Scriptable;
+import org.htmlunit.corejs.javascript.ScriptableObject;
 import org.htmlunit.html.DomElement;
 import org.htmlunit.html.DomNode;
 import org.htmlunit.html.HtmlElement;
 import org.htmlunit.html.HtmlLabel;
+import org.htmlunit.html.HtmlPage;
 import org.htmlunit.javascript.HtmlUnitScriptable;
 import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxFunction;
 import org.htmlunit.javascript.host.Window;
+import org.htmlunit.javascript.host.abort.AbortSignal;
 import org.htmlunit.javascript.host.dom.Document;
 
 /**
@@ -62,12 +69,109 @@ public class EventTarget extends HtmlUnitScriptable {
      *
      * @param type the event type to listen for (e.g. {@code "click"})
      * @param listener the event listener
-     * @param useCapture if {@code true}, indicates that the listener should be added for the capture phase
+     * @param options the options; a boolean (useCapture) or an object with the (optional)
+     *        properties {@code capture}, {@code once}, {@code passive} and {@code signal}
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener">MDN Documentation</a>
+     * @see <a href="https://dom.spec.whatwg.org/#dom-eventtarget-addeventlistener">DOM Standard</a>
      */
     @JsxFunction
-    public void addEventListener(final String type, final Scriptable listener, final boolean useCapture) {
-        getEventListenersContainer().addEventListener(type, listener, useCapture);
+    public void addEventListener(final String type, final Scriptable listener, final Object options) {
+        boolean capture = false;
+        boolean once = false;
+        Boolean passive = null;
+        AbortSignal signal = null;
+
+        if (options instanceof Scriptable optionsObject && !JavaScriptEngine.isUndefined(options)) {
+            // the members of the dictionary are read in lexicographic order
+            capture = JavaScriptEngine.toBoolean(getOption(optionsObject, "capture"));
+            once = JavaScriptEngine.toBoolean(getOption(optionsObject, "once"));
+
+            final Object passiveValue = getOption(optionsObject, "passive");
+            if (!JavaScriptEngine.isUndefined(passiveValue)) {
+                passive = JavaScriptEngine.toBoolean(passiveValue);
+            }
+
+            final Object signalValue = getOption(optionsObject, "signal");
+            if (!JavaScriptEngine.isUndefined(signalValue)) {
+                if (!(signalValue instanceof AbortSignal abortSignal)) {
+                    throw JavaScriptEngine.typeError("Failed to execute 'addEventListener' on 'EventTarget': "
+                            + "Failed to read the 'signal' property from 'AddEventListenerOptions': "
+                            + "Failed to convert value to 'AbortSignal'.");
+                }
+                signal = abortSignal;
+            }
+        }
+        else {
+            capture = JavaScriptEngine.toBoolean(options);
+        }
+
+        // a listener registered with an aborted signal is not added
+        if (signal != null && signal.isAborted()) {
+            return;
+        }
+
+        if (passive == null) {
+            passive = isPassiveByDefault(type);
+        }
+
+        final EventListenersContainer container = getEventListenersContainer();
+        final EventListenersContainer.ListenerEntry entry =
+                container.addEventListener(type, listener, capture, once, passive.booleanValue());
+        if (entry != null && signal != null) {
+            if (getBrowserVersion().hasFeature(EVENT_LISTENER_SIGNAL_REMOVES_BY_CALLBACK)) {
+                final boolean useCapture = capture;
+                signal.addAbortAlgorithm(() -> container.removeEventListener(type, listener, useCapture));
+            }
+            else {
+                signal.addAbortAlgorithm(() -> container.removeEventListener(type, entry));
+            }
+        }
+    }
+
+    /**
+     * Returns the value of the given member of the options dictionary ({@code undefined} if missing).
+     */
+    private static Object getOption(final Scriptable options, final String name) {
+        final Object value = ScriptableObject.getProperty(options, name);
+        if (value == Scriptable.NOT_FOUND) {
+            return JavaScriptEngine.UNDEFINED;
+        }
+        return value;
+    }
+
+    /**
+     * The default passive value of the DOM Standard: {@code true} for wheel and mousewheel
+     * (and in Chrome/Edge touchstart and touchmove) listeners of the window, the document, the document
+     * element and the body.
+     */
+    private boolean isPassiveByDefault(final String type) {
+        final boolean touch = "touchstart".equals(type) || "touchmove".equals(type);
+        if (touch) {
+            if (!getBrowserVersion().hasFeature(EVENT_TOUCH_LISTENER_PASSIVE_BY_DEFAULT)) {
+                return false;
+            }
+        }
+        else if (!"wheel".equals(type) && !"mousewheel".equals(type)) {
+            return false;
+        }
+        if (this instanceof Window || this instanceof Document) {
+            return true;
+        }
+        final DomNode node = getDomNodeOrNull();
+        if (node == null) {
+            return false;
+        }
+        final Page page = node.getPage();
+        if (page instanceof SgmlPage sgmlPage) {
+            final DomElement documentElement = sgmlPage.getDocumentElement();
+            if (node == documentElement) {
+                return true;
+            }
+            if (page instanceof HtmlPage htmlPage && node == htmlPage.getBody()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -323,15 +427,23 @@ public class EventTarget extends HtmlUnitScriptable {
      *
      * @param type the event type (e.g. {@code "click"})
      * @param listener the listener to remove
-     * @param useCapture if {@code true}, the listener is removed from the capture phase
+     * @param options a boolean (useCapture) or an object with the (optional) property {@code capture}
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/removeEventListener">MDN Documentation</a>
      */
     @JsxFunction
-    public void removeEventListener(final String type, final Scriptable listener, final boolean useCapture) {
+    public void removeEventListener(final String type, final Scriptable listener, final Object options) {
+        final boolean capture;
+        if (options instanceof Scriptable optionsObject && !JavaScriptEngine.isUndefined(options)) {
+            capture = JavaScriptEngine.toBoolean(getOption(optionsObject, "capture"));
+        }
+        else {
+            capture = JavaScriptEngine.toBoolean(options);
+        }
+
         if (eventListenersContainer_ == null) {
             return;
         }
-        eventListenersContainer_.removeEventListener(type, listener, useCapture);
+        eventListenersContainer_.removeEventListener(type, listener, capture);
     }
 
     /**

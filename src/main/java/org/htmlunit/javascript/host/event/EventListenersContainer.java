@@ -60,19 +60,73 @@ public class EventListenersContainer implements Serializable {
     private final ConcurrentMap<String, TypeContainer> typeContainers_ = new ConcurrentHashMap<>();
     private final EventTarget jsNode_;
 
-    private record TypeContainer(List<Scriptable> capturingListeners_, List<Scriptable> bubblingListeners_,
-                                 List<Scriptable> atTargetListeners_, Function handler_) implements Serializable {
+    /**
+     * A registered listener (the 'event listener' struct of the DOM Standard); the identity of a
+     * listener is the combination of the callback and the capture flag.
+     */
+    static final class ListenerEntry implements Serializable {
+        private final Scriptable listener_;
+        private final boolean capture_;
+        private final boolean once_;
+        private final boolean passive_;
+        private volatile boolean removed_;
+
+        ListenerEntry(final Scriptable listener, final boolean capture, final boolean once, final boolean passive) {
+            listener_ = listener;
+            capture_ = capture;
+            once_ = once;
+            passive_ = passive;
+        }
+
+        boolean matches(final Scriptable listener, final boolean capture) {
+            return listener_ == listener && capture_ == capture;
+        }
+
+        /**
+         * Returns the listener (callback).
+         * @return the listener
+         */
+        Scriptable getListener() {
+            return listener_;
+        }
+
+        /**
+         * Returns the capture flag.
+         * @return the capture flag
+         */
+        boolean isCapture() {
+            return capture_;
+        }
+
+        /**
+         * Returns the once flag.
+         * @return the once flag
+         */
+        boolean isOnce() {
+            return once_;
+        }
+
+        /**
+         * Returns the passive flag.
+         * @return the passive flag
+         */
+        boolean isPassive() {
+            return passive_;
+        }
+    }
+
+    private record TypeContainer(List<ListenerEntry> capturingListeners_, List<ListenerEntry> bubblingListeners_,
+                                 List<ListenerEntry> atTargetListeners_, Function handler_) implements Serializable {
         static final TypeContainer EMPTY = new TypeContainer();
 
-        // This sentinel value could be some singleton instance but null
-        // isn't used for anything else so why not.
-        private static final Scriptable EVENT_HANDLER_PLACEHOLDER = null;
+        // the position of the event handler (on... property) in the list of listeners
+        private static final ListenerEntry EVENT_HANDLER_PLACEHOLDER = new ListenerEntry(null, false, false, false);
 
         TypeContainer() {
             this(Collections.emptyList(), Collections.emptyList(), Collections.emptyList(), null);
         }
 
-        List<Scriptable> getListeners(final int eventPhase) {
+        List<ListenerEntry> getListeners(final int eventPhase) {
             return switch (eventPhase) {
                 case Event.CAPTURING_PHASE -> capturingListeners_;
                 case Event.AT_TARGET -> atTargetListeners_;
@@ -93,79 +147,93 @@ public class EventListenersContainer implements Serializable {
                 }
 
                 // Insert the placeholder and set the handler
-                return withPropertyHandler(propertyHandler).addListener(EVENT_HANDLER_PLACEHOLDER, false);
+                return withPropertyHandler(propertyHandler).addListener(EVENT_HANDLER_PLACEHOLDER);
             }
             if (handler_ == null) {
                 return this;
             }
-            return removeListener(EVENT_HANDLER_PLACEHOLDER, false).withPropertyHandler(null);
+            return removeListener(EVENT_HANDLER_PLACEHOLDER).withPropertyHandler(null);
         }
 
         private TypeContainer withPropertyHandler(final Function propertyHandler) {
             return new TypeContainer(capturingListeners_, bubblingListeners_, atTargetListeners_, propertyHandler);
         }
 
-        TypeContainer addListener(final Scriptable listener, final boolean useCapture) {
-            List<Scriptable> capturingListeners = capturingListeners_;
-            List<Scriptable> bubblingListeners = bubblingListeners_;
-            final List<Scriptable> listeners = useCapture ? capturingListeners : bubblingListeners;
+        private static ListenerEntry find(final List<ListenerEntry> listeners,
+                final Scriptable listener, final boolean capture) {
+            for (final ListenerEntry entry : listeners) {
+                if (entry != EVENT_HANDLER_PLACEHOLDER && entry.matches(listener, capture)) {
+                    return entry;
+                }
+            }
+            return null;
+        }
 
-            if (listeners.contains(listener)) {
+        ListenerEntry find(final Scriptable listener, final boolean capture) {
+            return find(capture ? capturingListeners_ : bubblingListeners_, listener, capture);
+        }
+
+        TypeContainer addListener(final ListenerEntry entry) {
+            final boolean capture = entry.isCapture();
+            List<ListenerEntry> capturingListeners = capturingListeners_;
+            List<ListenerEntry> bubblingListeners = bubblingListeners_;
+            final List<ListenerEntry> listeners = capture ? capturingListeners : bubblingListeners;
+
+            if (entry != EVENT_HANDLER_PLACEHOLDER && find(listeners, entry.getListener(), capture) != null) {
                 return this;
             }
 
-            List<Scriptable> newListeners = new ArrayList<>(listeners.size() + 1);
+            List<ListenerEntry> newListeners = new ArrayList<>(listeners.size() + 1);
             newListeners.addAll(listeners);
-            newListeners.add(listener);
+            newListeners.add(entry);
             newListeners = Collections.unmodifiableList(newListeners);
 
-            if (useCapture) {
+            if (capture) {
                 capturingListeners = newListeners;
             }
             else {
                 bubblingListeners = newListeners;
             }
 
-            List<Scriptable> atTargetListeners = new ArrayList<>(atTargetListeners_.size() + 1);
+            List<ListenerEntry> atTargetListeners = new ArrayList<>(atTargetListeners_.size() + 1);
             atTargetListeners.addAll(atTargetListeners_);
-            atTargetListeners.add(listener);
+            atTargetListeners.add(entry);
             atTargetListeners = Collections.unmodifiableList(atTargetListeners);
 
             return new TypeContainer(capturingListeners, bubblingListeners, atTargetListeners, handler_);
         }
 
-        TypeContainer removeListener(final Scriptable listener, final boolean useCapture) {
-            List<Scriptable> capturingListeners = capturingListeners_;
-            List<Scriptable> bubblingListeners = bubblingListeners_;
-            final List<Scriptable> listeners = useCapture ? capturingListeners : bubblingListeners;
+        TypeContainer removeListener(final ListenerEntry entry) {
+            List<ListenerEntry> capturingListeners = capturingListeners_;
+            List<ListenerEntry> bubblingListeners = bubblingListeners_;
+            final List<ListenerEntry> listeners = entry.isCapture() ? capturingListeners : bubblingListeners;
 
-            final int idx = listeners.indexOf(listener);
+            final int idx = listeners.indexOf(entry);
             if (idx < 0) {
                 return this;
             }
+            // a dispatch in progress (iterating over the old list) skips removed listeners;
+            // the placeholder of the event handler is shared, a removed handler is null
+            if (entry != EVENT_HANDLER_PLACEHOLDER) {
+                entry.removed_ = true;
+            }
 
-            List<Scriptable> newListeners = new ArrayList<>(listeners);
+            List<ListenerEntry> newListeners = new ArrayList<>(listeners);
             newListeners.remove(idx);
             newListeners = Collections.unmodifiableList(newListeners);
 
-            if (useCapture) {
+            if (entry.isCapture()) {
                 capturingListeners = newListeners;
             }
             else {
                 bubblingListeners = newListeners;
             }
 
-            List<Scriptable> atTargetListeners = new ArrayList<>(atTargetListeners_);
-            atTargetListeners.remove(listener);
+            List<ListenerEntry> atTargetListeners = new ArrayList<>(atTargetListeners_);
+            atTargetListeners.remove(entry);
             atTargetListeners = Collections.unmodifiableList(atTargetListeners);
 
             return new TypeContainer(capturingListeners, bubblingListeners, atTargetListeners, handler_);
-        }
-
-        // Refactoring note: This method doesn't appear to be used
-        @Override
-        protected TypeContainer clone() {
-            return new TypeContainer(capturingListeners_, bubblingListeners_, atTargetListeners_, handler_);
         }
     }
 
@@ -179,7 +247,7 @@ public class EventListenersContainer implements Serializable {
     }
 
     /**
-     * Adds an event listener.
+     * Adds an event listener (for the bubbling phase or the capture phase).
      *
      * @param type the event type to listen for (e.g. {@code "load"})
      * @param listener the event listener
@@ -187,16 +255,32 @@ public class EventListenersContainer implements Serializable {
      * @return {@code true} if the listener was added; {@code false} if it was already registered
      */
     public boolean addEventListener(final String type, final Scriptable listener, final boolean useCapture) {
+        return addEventListener(type, listener, useCapture, false, false) != null;
+    }
+
+    /**
+     * Adds an event listener.
+     *
+     * @param type the event type to listen for (e.g. {@code "load"})
+     * @param listener the event listener
+     * @param useCapture if {@code true}, the listener is added for the capture phase
+     * @param once if {@code true}, the listener is removed before it is invoked the first time
+     * @param passive if {@code true}, preventDefault() has no effect while the listener runs
+     * @return the added listener or {@code null} if the listener was already registered
+     */
+    ListenerEntry addEventListener(final String type, final Scriptable listener, final boolean useCapture,
+            final boolean once, final boolean passive) {
         if (listener == null) {
-            return true;
+            return null;
         }
 
+        final ListenerEntry entry = new ListenerEntry(listener, useCapture, once, passive);
         final boolean[] added = {false};
         typeContainers_.compute(type.toLowerCase(Locale.ROOT), (k, container) -> {
             if (container == null) {
                 container = TypeContainer.EMPTY;
             }
-            final TypeContainer newContainer = container.addListener(listener, useCapture);
+            final TypeContainer newContainer = container.addListener(entry);
             added[0] = newContainer != container;
             return newContainer;
         });
@@ -205,9 +289,9 @@ public class EventListenersContainer implements Serializable {
             if (LOG.isDebugEnabled()) {
                 LOG.debug(type + " listener already registered, skipping it (" + listener + ")");
             }
-            return false;
+            return null;
         }
-        return true;
+        return entry;
     }
 
     private TypeContainer getTypeContainer(final String type) {
@@ -216,14 +300,21 @@ public class EventListenersContainer implements Serializable {
     }
 
     /**
-     * Returns the listeners for the given event type and capture mode.
+     * Returns the listeners for the given event type and capture mode
+     * ({@code null} entries mark the position of the event handler property).
      *
      * @param eventType the event type
      * @param useCapture whether to return capture-phase listeners
      * @return the list of listeners (empty list if none)
      */
     public List<Scriptable> getListeners(final String eventType, final boolean useCapture) {
-        return getTypeContainer(eventType).getListeners(useCapture ? Event.CAPTURING_PHASE : Event.BUBBLING_PHASE);
+        final List<ListenerEntry> entries = getTypeContainer(eventType)
+                .getListeners(useCapture ? Event.CAPTURING_PHASE : Event.BUBBLING_PHASE);
+        final List<Scriptable> listeners = new ArrayList<>(entries.size());
+        for (final ListenerEntry entry : entries) {
+            listeners.add(entry.getListener());
+        }
+        return listeners;
     }
 
     /**
@@ -239,7 +330,22 @@ public class EventListenersContainer implements Serializable {
         }
 
         typeContainers_.computeIfPresent(eventType.toLowerCase(Locale.ROOT),
-            (k, container) -> container.removeListener(listener, useCapture));
+            (k, container) -> {
+                final ListenerEntry entry = container.find(listener, useCapture);
+                return entry == null ? container : container.removeListener(entry);
+            });
+    }
+
+    /**
+     * Removes exactly this registered listener (e.g. the one registered with an AbortSignal
+     * that is aborted now); does nothing if it is already removed.
+     *
+     * @param eventType the event type
+     * @param entry the registered listener
+     */
+    void removeEventListener(final String eventType, final ListenerEntry entry) {
+        typeContainers_.computeIfPresent(eventType.toLowerCase(Locale.ROOT),
+            (k, container) -> container.removeListener(entry));
     }
 
     /**
@@ -275,7 +381,7 @@ public class EventListenersContainer implements Serializable {
         }
 
         final TypeContainer container = getTypeContainer(event.getType());
-        final List<Scriptable> listeners = container.getListeners(eventPhase);
+        final List<ListenerEntry> listeners = container.getListeners(eventPhase);
         if (!listeners.isEmpty()) {
             event.setCurrentTarget(jsNode_);
 
@@ -305,11 +411,21 @@ public class EventListenersContainer implements Serializable {
             }
 
             // no need for a copy, listeners are copy on write
-            for (Scriptable listener : listeners) {
+            for (final ListenerEntry entry : listeners) {
+                // removed while dispatching
+                if (entry.removed_) {
+                    continue;
+                }
+
+                Scriptable listener = entry.getListener();
                 boolean isPropertyHandler = false;
-                if (listener == TypeContainer.EVENT_HANDLER_PLACEHOLDER) {
+                if (entry == TypeContainer.EVENT_HANDLER_PLACEHOLDER) {
                     listener = container.handler_;
                     isPropertyHandler = true;
+                }
+                else if (entry.isOnce()) {
+                    // removed before it is invoked
+                    removeEventListener(event.getType(), entry);
                 }
                 Function function = null;
                 Scriptable thisObject = null;
@@ -332,8 +448,19 @@ public class EventListenersContainer implements Serializable {
                     final Object[] functionArgs = isOnErrorEventHandler
                             ? ((ErrorEvent) event).getOnErrorHandlerArgs()
                             : args;
-                    final ScriptResult result =
-                            page.executeJavaScriptFunction(function, thisObject, functionArgs, node);
+                    final ScriptResult result;
+                    if (entry.isPassive()) {
+                        event.setInPassiveListener(true);
+                        try {
+                            result = page.executeJavaScriptFunction(function, thisObject, functionArgs, node);
+                        }
+                        finally {
+                            event.setInPassiveListener(false);
+                        }
+                    }
+                    else {
+                        result = page.executeJavaScriptFunction(function, thisObject, functionArgs, node);
+                    }
                     // Return value is only honored for property handlers (Tested in Chrome/FF/IE11)
                     if (isPropertyHandler && !ScriptResult.isUndefined(result)) {
                         if (isOnErrorEventHandler) {

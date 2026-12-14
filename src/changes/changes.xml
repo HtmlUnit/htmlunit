@@ -8,6 +8,15 @@
 
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Firefox 162, Chrome/Edge 159, Security, Neko, XPath, CSS, Bugfixes">
+            <action type="add" dev="rbri">
+                EventTarget.addEventListener(): support for the options object (capture, once, passive, signal);
+                removeEventListener() supports the options object (capture). Before, every options object was
+                converted to useCapture=true (e.g. { once: true } registered a capture listener that was never
+                removed). A listener removed during a dispatch is no longer called. Like in the browsers,
+                wheel and mousewheel (Chrome/Edge also touchstart and touchmove) listeners of the window, the document,
+                the document element and the body are passive by default; aborting the signal removes the
+                listener with the same callback in Chrome/Edge and only the registration done with the signal in FF.
+            </action>
             <action type="fix" dev="rbri">
                 Script errors of a frame document loaded because a script inserted the frame or changed its src
                 (or srcdoc) are reported (JavaScriptErrorListener, onerror) but - like in the browsers - no longer

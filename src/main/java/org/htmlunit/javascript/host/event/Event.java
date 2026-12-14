@@ -477,6 +477,7 @@ public class Event extends HtmlUnitScriptable {
     private boolean stopPropagation_;
     private boolean stopImmediatePropagation_;
     private boolean preventDefault_;
+    private boolean inPassiveListener_;
 
     /**
      * The current event phase. This is a W3C standard attribute. One of {@link #NONE},
@@ -1002,9 +1003,20 @@ public class Event extends HtmlUnitScriptable {
      */
     @JsxFunction
     public void preventDefault() {
-        if (isCancelable()) {
+        // preventDefault() has no effect in a passive listener
+        if (isCancelable() && !inPassiveListener_) {
             preventDefault_ = true;
         }
+    }
+
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     * Marks that a passive listener is running (preventDefault() and returnValue = false have no effect).
+     *
+     * @param inPassiveListener the new state
+     */
+    public void setInPassiveListener(final boolean inPassiveListener) {
+        inPassiveListener_ = inPassiveListener;
     }
 
     /**
@@ -1062,7 +1074,7 @@ public class Event extends HtmlUnitScriptable {
      */
     @JsxSetter
     public void setReturnValue(final Object newValue) {
-        if (isCancelable()) {
+        if (isCancelable() && !inPassiveListener_) {
             final boolean bool = !JavaScriptEngine.toBoolean(newValue);
             if (bool) {
                 preventDefault_ = bool;

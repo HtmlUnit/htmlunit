@@ -127,9 +127,23 @@ public enum BrowserVersionFeatures {
     @BrowserFeature({FF, FF_ESR})
     EVENT_FOCUS_ON_LOAD,
 
+    /**
+     * Aborting the signal of an event listener removes the listener with the same callback and
+     * capture flag (also if it was removed and added again without the signal).
+     */
+    @BrowserFeature({CHROME, EDGE})
+    EVENT_LISTENER_SIGNAL_REMOVES_BY_CALLBACK,
+
     /** Scroll events are of type 'UIEvent'. */
     @BrowserFeature({FF, FF_ESR})
     EVENT_SCROLL_UIEVENT,
+
+    /**
+     * Touchstart and touchmove listeners of the window, the document, the document element
+     * and the body are passive by default (wheel and mousewheel listeners are always).
+     */
+    @BrowserFeature({CHROME, EDGE})
+    EVENT_TOUCH_LISTENER_PASSIVE_BY_DEFAULT,
 
     /** Form elements are able to refer to the for by using the form attribute. */
     @BrowserFeature({CHROME, EDGE})
