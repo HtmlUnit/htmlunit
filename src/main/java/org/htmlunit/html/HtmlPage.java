@@ -15,6 +15,7 @@
 package org.htmlunit.html;
 
 import static org.htmlunit.BrowserVersionFeatures.EVENT_FOCUS_ON_LOAD;
+import static org.htmlunit.BrowserVersionFeatures.HTMLELEMENT_REMOVE_ACTIVE_TRIGGERS_BLUR_EVENT;
 import static org.htmlunit.BrowserVersionFeatures.HTTP_HEADER_CH_UA;
 import static org.htmlunit.html.DomElement.isAttributeDefined;
 
@@ -3368,6 +3369,22 @@ public class HtmlPage extends SgmlPage {
         // If a page reload happened as a result of the focus change then obviously this
         // element will not have the focus because its page has gone away.
         return this == getEnclosingWindow().getEnclosedPage();
+    }
+
+    /**
+     * <p><span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span></p>
+     *
+     * Resets the focus because the focused element is removed from the document; this has to be
+     * called before the nodes are removed. Chrome/Edge fire blur and focusout (the element is still
+     * part of the document like in Blink), Firefox only resets the focus.
+     */
+    public void resetFocusOfRemovedElement() {
+        if (hasFeature(HTMLELEMENT_REMOVE_ACTIVE_TRIGGERS_BLUR_EVENT)) {
+            setFocusedElement(null);
+        }
+        else {
+            setElementWithFocus(null);
+        }
     }
 
     /**

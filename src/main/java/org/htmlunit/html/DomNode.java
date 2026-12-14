@@ -1140,6 +1140,22 @@ public abstract class DomNode implements Cloneable, Serializable, Node {
      * Removes all of this node's children.
      */
     public void removeAllChildren() {
+        final DomNode firstChild = getFirstChild();
+        if (firstChild == null) {
+            return;
+        }
+
+        // like in the browsers, the focus of an element of the removed subtree is reset
+        // (blur/focusout in Chrome/Edge) before the children are removed; the handlers
+        // see the complete tree (e.g. the form of a button)
+        if (getPage() instanceof HtmlPage htmlPage
+                && htmlPage.getWebClient().isJavaScriptEngineEnabled()) {
+            final DomElement focused = htmlPage.getFocusedElement();
+            if (focused != null && focused != this && isAncestorOf(focused)) {
+                htmlPage.resetFocusOfRemovedElement();
+            }
+        }
+
         while (getFirstChild() != null) {
             getFirstChild().remove();
         }

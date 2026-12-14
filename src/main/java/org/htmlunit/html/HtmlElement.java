@@ -14,7 +14,6 @@
  */
 package org.htmlunit.html;
 
-import static org.htmlunit.BrowserVersionFeatures.HTMLELEMENT_REMOVE_ACTIVE_TRIGGERS_BLUR_EVENT;
 import static org.htmlunit.BrowserVersionFeatures.KEYBOARD_EVENT_META_NO_KEYPRESS;
 import static org.htmlunit.css.CssStyleSheet.ABSOLUTE;
 import static org.htmlunit.css.CssStyleSheet.FIXED;
@@ -44,7 +43,6 @@ import org.htmlunit.javascript.host.event.Event;
 import org.htmlunit.javascript.host.event.EventTarget;
 import org.htmlunit.javascript.host.event.InputEvent;
 import org.htmlunit.javascript.host.event.KeyboardEvent;
-import org.htmlunit.javascript.host.html.HTMLDocument;
 import org.htmlunit.javascript.host.html.HTMLElement;
 import org.htmlunit.util.StringUtils;
 import org.w3c.dom.Attr;
@@ -1586,32 +1584,11 @@ public abstract class HtmlElement extends DomElement {
             return;
         }
 
-        final HtmlUnitScriptable document = page.getScriptableObject();
-
-        if (document instanceof HTMLDocument doc) {
-            final Object activeElement = doc.getActiveElement();
-
-            if (activeElement == getScriptableObject()) {
-                if (hasFeature(HTMLELEMENT_REMOVE_ACTIVE_TRIGGERS_BLUR_EVENT)) {
-                    ((HtmlPage) page).setFocusedElement(null);
-                }
-                else {
-                    ((HtmlPage) page).setElementWithFocus(null);
-                }
-            }
-            else {
-                for (final DomNode child : getChildNodes()) {
-                    if (activeElement == child.getScriptableObject()) {
-                        if (hasFeature(HTMLELEMENT_REMOVE_ACTIVE_TRIGGERS_BLUR_EVENT)) {
-                            ((HtmlPage) page).setFocusedElement(null);
-                        }
-                        else {
-                            ((HtmlPage) page).setElementWithFocus(null);
-                        }
-
-                        break;
-                    }
-                }
+        if (page instanceof HtmlPage htmlPage) {
+            // the focused element is this element or a descendant
+            final DomElement focused = htmlPage.getFocusedElement();
+            if (focused != null && (focused == this || isAncestorOf(focused))) {
+                htmlPage.resetFocusOfRemovedElement();
             }
         }
         super.detach();

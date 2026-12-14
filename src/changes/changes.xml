@@ -9,6 +9,12 @@
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Firefox 162, Chrome/Edge 159, Security, Neko, XPath, CSS, Bugfixes">
             <action type="fix" dev="rbri">
+                Removing the focused element: the focus is reset before the nodes are removed when all children are
+                removed (innerHTML, textContent, replaceChildren()); before, blur/focusout (Chrome/Edge) were fired
+                when the siblings in front were already removed (e.g. the form of a button with a form attribute).
+                The focus is also reset if the focused element is a deeper descendant of the removed element.
+            </action>
+            <action type="fix" dev="rbri">
                 HTMLElement.click() called by script no longer changes the focus (like in the browsers the clicked
                 element is not focused and the focused element is not blurred). In Chrome/Edge removing such a
                 button fired blur/focusout; htmx 2 failed with 'Cannot read property "htmx-internal-data" from null'

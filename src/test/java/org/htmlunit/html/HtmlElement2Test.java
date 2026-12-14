@@ -391,6 +391,99 @@ public class HtmlElement2Test extends WebDriverTestCase {
     }
 
     /**
+     * The focused element is a grandchild of the removed element.
+     *
+     * @throws Exception on test failure
+     */
+    @Test
+    @Alerts(DEFAULT = "[object HTMLInputElement] [object HTMLBodyElement]",
+            CHROME = "[object HTMLInputElement] onblur onfocusout [object HTMLBodyElement]",
+            EDGE = "[object HTMLInputElement] onblur onfocusout [object HTMLBodyElement]")
+    public void removeGrandparentOfActiveElement() throws Exception {
+        final String html = DOCTYPE_HTML
+                + "<html>\n"
+                + "<body>\n"
+                + "<div id='grandparent'><form name='form1'><div>\n"
+                + "  <input id='text1' onblur='document.title += \" onblur\"' "
+                                + "onfocusout='document.title += \" onfocusout\"'>\n"
+                + "</div></form></div>\n"
+                + "<script>\n"
+                + "  document.getElementById('text1').focus();\n"
+                + "  document.title += ' ' + document.activeElement;\n"
+                + "  var elem = document.getElementById('grandparent');\n"
+                + "  elem.parentNode.removeChild(elem);\n"
+                + "  document.title += ' ' + document.activeElement;\n"
+                + "</script>\n"
+                + "</body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        assertTitle(driver, getExpectedAlerts()[0]);
+    }
+
+    /**
+     * Setting innerHTML removes the focused element; the blur/focusout handlers (Chrome/Edge)
+     * are called before the children are removed (the form of the button is still there).
+     *
+     * @throws Exception on test failure
+     */
+    @Test
+    @Alerts(DEFAULT = "BUTTON BODY",
+            CHROME = "BUTTON blur:true:f focusout:true:f BODY",
+            EDGE = "BUTTON blur:true:f focusout:true:f BODY")
+    public void innerHtmlRemovesActiveElement() throws Exception {
+        final String html = DOCTYPE_HTML
+                + "<html>\n"
+                + "<body>\n"
+                + "<div id='wa'><form id='f'></form><button id='b' form='f' type='button'>b</button></div>\n"
+                + "<script>\n"
+                + "  var b = document.getElementById('b');\n"
+                + "  ['blur', 'focusout'].forEach(function(t) {\n"
+                + "    b.addEventListener(t, function(e) {\n"
+                + "      document.title += ' ' + t + ':' + document.contains(e.target) + ':' + (e.target.form ? e.target.form.id : null);\n"
+                + "    });\n"
+                + "  });\n"
+                + "  b.focus();\n"
+                + "  document.title = document.activeElement.nodeName;\n"
+                + "  document.getElementById('wa').innerHTML = '';\n"
+                + "  document.title += ' ' + document.activeElement.nodeName;\n"
+                + "</script>\n"
+                + "</body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        assertTitle(driver, getExpectedAlerts()[0]);
+    }
+
+    /**
+     * Setting textContent removes the focused element.
+     *
+     * @throws Exception on test failure
+     */
+    @Test
+    @Alerts(DEFAULT = "INPUT BODY",
+            CHROME = "INPUT blur:true BODY",
+            EDGE = "INPUT blur:true BODY")
+    public void textContentRemovesActiveElement() throws Exception {
+        final String html = DOCTYPE_HTML
+                + "<html>\n"
+                + "<body>\n"
+                + "<div id='wa'><span>x</span><div><input id='i'></div></div>\n"
+                + "<script>\n"
+                + "  var i = document.getElementById('i');\n"
+                + "  i.addEventListener('blur', function(e) {\n"
+                + "    document.title += ' blur:' + document.contains(e.target);\n"
+                + "  });\n"
+                + "  i.focus();\n"
+                + "  document.title = document.activeElement.nodeName;\n"
+                + "  document.getElementById('wa').textContent = '';\n"
+                + "  document.title += ' ' + document.activeElement.nodeName;\n"
+                + "</script>\n"
+                + "</body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        assertTitle(driver, getExpectedAlerts()[0]);
+    }
+
+    /**
      * Another nasty trick from one of these trackers.
      *
      * @throws Exception on test failure
