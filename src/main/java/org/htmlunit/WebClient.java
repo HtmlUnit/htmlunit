@@ -2063,6 +2063,10 @@ public class WebClient implements Serializable, AutoCloseable {
                 // the Referer header is determined again for the new url
                 wrs.setRefererHeader(webRequest.getReferrer());
                 wrs.setReferrerPolicy(webRequest.getReferrerPolicy());
+                wrs.setFetchDestination(webRequest.getFetchDestination());
+                wrs.setFetchModeOverride(webRequest.getFetchModeOverride());
+                wrs.setRequestingUrl(webRequest.getRequestingUrl());
+                wrs.setSiteForCookies(webRequest.getSiteForCookies());
                 wrs.setRedirectFilter(redirectFilter);
                 wrs.setRedirectUrlMapper(redirectUrlMapper);
 
