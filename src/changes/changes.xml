@@ -9,6 +9,11 @@
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Firefox 162, Chrome/Edge 159, Security, Neko, XPath, CSS, Bugfixes">
             <action type="fix" dev="rbri">
+                XMLHttpRequest: an asynchronous request that is not done when its timeout has elapsed fires the
+                'timeout' event, like in the browsers; before, a failure for another reason (e.g. a connect timeout
+                or an unknown host) fired 'error' and a slow response that arrived in small parts fired 'load'.
+            </action>
+            <action type="fix" dev="rbri">
                 Postponed actions (e.g. the execution of a dynamically added external script, postMessage(),
                 MutationObserver callbacks) are processed when the outermost script has finished; before, a nested
                 script (e.g. an event listener called by dispatchEvent()) already processed them, so a dynamically

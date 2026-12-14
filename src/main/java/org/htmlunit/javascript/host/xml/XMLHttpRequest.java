@@ -1018,6 +1018,7 @@ public class XMLHttpRequest extends XMLHttpRequestEventTarget {
         }
 
         final BrowserVersion browserVersion = getBrowserVersion();
+        final long sendStart = System.nanoTime();
         try {
             final CorsLoader loader = new CorsLoader("XMLHttpRequest", webWindow,
                     isWithCredentials() ? CorsLoader.CredentialsMode.INCLUDE : CorsLoader.CredentialsMode.SAME_ORIGIN,
@@ -1049,6 +1050,10 @@ public class XMLHttpRequest extends XMLHttpRequestEventTarget {
                 // like the browsers, a content that can't be decoded is a network error
                 throw new IOException("Decoding the content of '" + loadedResponse.getWebRequest().getUrl()
                         + "' failed (content encoding error).");
+            }
+            if (isTimeoutExceeded(sendStart)) {
+                // the browsers would have stopped waiting for the response
+                throw new SocketTimeoutException("The XMLHttpRequest timeout of " + timeout_ + "ms has elapsed.");
             }
             LOG.debug("Web response loaded successfully.");
 
@@ -1123,7 +1128,10 @@ public class XMLHttpRequest extends XMLHttpRequestEventTarget {
                 if (async_) {
                     setState(DONE);
                     fireJavascriptEvent(Event.TYPE_READY_STATE_CHANGE);
-                    if (e instanceof SocketTimeoutException) {
+                    // the browsers use a timer for the timeout; if the request was not done in time
+                    // it is a timeout, regardless of the reason the network part failed
+                    // (e.g. a connect timeout or an unknown host)
+                    if (e instanceof SocketTimeoutException || isTimeoutExceeded(sendStart)) {
                         fireJavascriptEvent(Event.TYPE_TIMEOUT);
                     }
                     else {
@@ -1151,6 +1159,16 @@ public class XMLHttpRequest extends XMLHttpRequestEventTarget {
                 }
             }
         }
+    }
+
+    /**
+     * Returns whether the {@code timeout} of this asynchronous request has elapsed.
+     *
+     * @param sendStart the start of the request ({@link System#nanoTime()})
+     * @return {@code true} if the timeout has elapsed
+     */
+    private boolean isTimeoutExceeded(final long sendStart) {
+        return async_ && timeout_ > 0 && (System.nanoTime() - sendStart) / 1_000_000L >= timeout_;
     }
 
     /**

@@ -863,6 +863,81 @@ public class XMLHttpRequest2Test extends WebDriverTestCase {
     }
 
     /**
+     * The timeout is a timer; a response that is slower than the timeout is a timeout
+     * even if every single read of the response is fast enough.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"timeout 4 0", "loadend 4 0"})
+    public void timeoutSlowResponse() throws Exception {
+        timeoutSlow("/slow");
+    }
+
+    /**
+     * A request that fails (here the connection is closed in the middle of the response)
+     * after the timeout has elapsed is a timeout, not an error.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"timeout 4 0", "loadend 4 0"})
+    public void timeoutSlowResponseFailingAfterTimeout() throws Exception {
+        timeoutSlow("/slow?truncate=true");
+    }
+
+    private void timeoutSlow(final String url) throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "function test() {\n"
+            + "  var xhr = new XMLHttpRequest();\n"
+            + "  xhr.open('GET', '" + url + "', true);\n"
+            + "  xhr.timeout = 150;\n"
+            + "  xhr.onload = function() { log('load ' + xhr.readyState + ' ' + xhr.status); };\n"
+            + "  xhr.onerror = function() { log('error ' + xhr.readyState + ' ' + xhr.status); };\n"
+            + "  xhr.ontimeout = function() { log('timeout ' + xhr.readyState + ' ' + xhr.status); };\n"
+            + "  xhr.onloadend = function() { log('loadend ' + xhr.readyState + ' ' + xhr.status); };\n"
+            + "  xhr.send();\n"
+            + "}\n"
+            + "</script></head><body onload='test()'></body></html>";
+
+        final Map<String, Class<? extends Servlet>> servlets = new HashMap<>();
+        servlets.put("/slow", SlowResponseServlet.class);
+
+        loadPage2(html, servlets);
+        verifyTitle2(DEFAULT_WAIT_TIME, getWebDriver(), getExpectedAlerts());
+    }
+
+    /**
+     * Writes the response in small chunks with pauses (and optionally
+     * closes the connection before the announced content length was sent).
+     */
+    public static class SlowResponseServlet extends HttpServlet {
+
+        @Override
+        protected void doGet(final HttpServletRequest req, final HttpServletResponse resp) throws IOException {
+            resp.setContentType(MimeType.TEXT_PLAIN);
+            final boolean truncate = req.getParameter("truncate") != null;
+            resp.setContentLength(truncate ? 100 : 10);
+            final OutputStream out = resp.getOutputStream();
+            try {
+                for (int i = 0; i < 10; i++) {
+                    out.write('x');
+                    out.flush();
+                    Thread.sleep(40);
+                }
+            }
+            catch (final InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            if (truncate) {
+                // the client gets less than the announced content
+                resp.getOutputStream().close();
+            }
+        }
+    }
+
+    /**
      * Answers with the value of the request header given by the parameter 'name'.
      */
     public static class HeaderEchoServlet extends HttpServlet {
