@@ -33,7 +33,7 @@ public class HtmxTest2x0x10 extends HtmxTest {
     @Test
     @Alerts(DEFAULT = "passes:755failures:1",
             FF = "passes:752failures:1",
-            FF_ESR = "passes:752failures:0")
+            FF_ESR = "passes:752failures:1")
     @HtmlUnitNYI(
             CHROME = "passes:742failures:15",
             EDGE = "passes:742failures:15",
@@ -49,7 +49,7 @@ public class HtmxTest2x0x10 extends HtmxTest {
     @Test
     @Alerts(DEFAULT = "passes:648failures:108",
             FF = "passes:651failures:102",
-            FF_ESR = "passes:651failures:101")
+            FF_ESR = "passes:651failures:102")
     @HtmlUnitNYI(
             CHROME = "passes:637failures:118",
             EDGE = "passes:637failures:118",

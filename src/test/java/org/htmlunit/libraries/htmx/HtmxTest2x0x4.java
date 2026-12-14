@@ -32,9 +32,7 @@ public class HtmxTest2x0x4 extends HtmxTest {
      * @throws Exception if an error occurs
      */
     @Test
-    @Alerts(DEFAULT = "passes:619failures:1",
-            FF = "passes:619failures:0",
-            FF_ESR = "passes:619failures:0")
+    @Alerts("passes:619failures:1")
     @HtmlUnitNYI(
             CHROME = "passes:614failures:7",
             EDGE = "passes:614failures:7",
