@@ -18,6 +18,7 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.htmlunit.http.Cookie;
 import org.htmlunit.junit.annotation.Alerts;
 import org.htmlunit.junit.annotation.HtmlUnitNYI;
 import org.htmlunit.util.MimeType;
@@ -663,6 +664,46 @@ public class WebClient6Test extends WebDriverTestCase {
         assertEquals(scriptTarget, last.getUrl());
         assertEquals(expectedAuthorization, last.getAdditionalHeader("Authorization"));
         assertEquals("bar", last.getAdditionalHeader("foo"));
+    }
+
+    /**
+     * A redirect does not change the initiator of a request: the SameSite=Lax cookies of the
+     * redirect target are not sent because the request was started by a document of another site,
+     * and Sec-Fetch-Site still describes that document.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    public void redirectKeepsTheInitiatorOfTheRequest() throws Exception {
+        Assumptions.assumeFalse(useRealBrowser(),
+                "a real browser offers no way to set the initiator of a request");
+
+        getWebDriver();
+        startWebServer(getMockWebConnection(), null);
+        final MockWebConnection conn = getMockWebConnection();
+
+        getWebClient().getCookieManager().addCookie(
+                new Cookie(URL_FIRST.getHost(), "sid", "secret", "/", null, false, false, "Lax"));
+
+        for (final int statusCode : REDIRECT_STATUS_CODES) {
+            final String id = nextId();
+            final URL start = new URL(URL_FIRST, "initiator_" + statusCode + "_" + id);
+            final URL target = new URL(URL_FIRST, "initiator_" + statusCode + "_" + id + ".html");
+
+            conn.setResponse(start, "", statusCode, "Redirect", MimeType.TEXT_HTML, location(target));
+            conn.setResponse(target, DOCTYPE_HTML + "<html><body>abc</body></html>");
+
+            // a request started by a document of URL_THIRD (another site than URL_FIRST)
+            final WebRequest request = new WebRequest(start, HttpMethod.POST);
+            request.setFetchDestination(WebRequest.FetchDestination.EMPTY);
+            request.setRequestingUrl(URL_THIRD);
+            request.setSiteForCookies(URL_THIRD);
+            getWebClient().getPage(request);
+
+            final WebRequest last = conn.getLastWebRequest();
+            assertEquals(target, last.getUrl());
+            assertNull(last.getAdditionalHeader(HttpHeader.COOKIE));
+            assertEquals("cross-site", last.getAdditionalHeader(HttpHeader.SEC_FETCH_SITE));
+        }
     }
 
     // Real browsers offer no way to add an "Authorization" header to a navigation,

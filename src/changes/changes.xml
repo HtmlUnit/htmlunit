@@ -8,6 +8,13 @@
 
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Firefox 162, Chrome/Edge 159, Security, Neko, XPath, CSS, Bugfixes">
+            <action type="fix" dev="Vidya m">
+                A 307/308 redirect keeps the initiator of the request (the requesting url, the 'site for cookies'
+                and the fetch destination/mode); so far these were dropped, so the request to the redirect target
+                was handled as a top-level navigation of the target site itself: the SameSite=Lax/Strict cookies
+                of a cross-site request were sent and Sec-Fetch-Site/Sec-Fetch-Dest described the wrong initiator.
+                The 301/302/303 redirects already did this.
+            </action>
             <action type="fix" dev="rbri">
                 XMLHttpRequest: an asynchronous request that is not done when its timeout has elapsed fires the
                 'timeout' event.
