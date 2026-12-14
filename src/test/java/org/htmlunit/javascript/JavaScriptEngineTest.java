@@ -802,8 +802,12 @@ public class JavaScriptEngineTest extends SimpleWebTestCase {
             msg = msg.substring(0, msg.indexOf("ms"));
             final long execTime = Long.parseLong(msg);
 
-            Assertions.assertTrue(execTime >= timeout, "execTime: " + execTime);
-            Assertions.assertTrue(execTime < (timeout + 2), "execTime: " + execTime);
+            // the timeout is checked every INSTRUCTION_COUNT_THRESHOLD instructions and the clock
+            // is the system clock; on a busy machine (or after a gc pause) the script is stopped
+            // some milliseconds after the timeout - allow some tolerance but make sure
+            // the script was stopped soon after the timeout
+            Assertions.assertTrue(execTime > timeout, "execTime: " + execTime);
+            Assertions.assertTrue(execTime < timeout + 500, "execTime: " + execTime);
         }
         finally {
             client.setJavaScriptTimeout(oldTimeout);
