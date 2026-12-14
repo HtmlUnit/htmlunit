@@ -746,7 +746,7 @@ public class HTMLInputElement extends HTMLElement {
      */
     @JsxFunction
     public boolean reportValidity() {
-        return ValidatableHTMLElement.doCheckValidity(getDomNodeOrDie());
+        return ValidatableHTMLElement.doReportValidity(getDomNodeOrDie());
     }
 
     /**

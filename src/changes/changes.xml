@@ -9,6 +9,12 @@
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Firefox 162, Chrome/Edge 159, Security, Neko, XPath, CSS, Bugfixes">
             <action type="fix" dev="rbri">
+                reportValidity() of form and form controls: the 'invalid' event is cancelable; the first invalid
+                control (in tree order) whose 'invalid' event was not canceled gets the focus. Before,
+                HTMLFormElement.reportValidity() and HTMLInputElement.reportValidity() never moved the focus
+                and the other controls ignored a canceled 'invalid' event.
+            </action>
+            <action type="fix" dev="rbri">
                 cssparser: id and class selectors with an escaped double quote (e.g. built with CSS.escape())
                 are matching; the value was only partially unescaped.
             </action>

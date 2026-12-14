@@ -45,31 +45,78 @@ public interface ValidatableHTMLElement {
      * @return {@code true} if valid or barred from validation, {@code false} otherwise
      */
     static boolean doCheckValidity(final HtmlElement elem) {
-        if (!(elem instanceof ValidatableHtmlElement valElem)) {
-            return true;
+        if (isInvalid(elem)) {
+            fireInvalidEvent(elem);
+            return false;
         }
-
-        if (!valElem.willValidate() || elem.isValid()) {
-            return true;
-        }
-
-        elem.fireEvent(Event.TYPE_INVALID);
-        return false;
+        return true;
     }
 
     /**
      * Interactively validates -- same static check and 'invalid' event as
      * {@link #doCheckValidity(HtmlElement)}, but additionally focuses the element if
-     * it's invalid.
+     * it's invalid and the 'invalid' event was not canceled.
      * @param elem the {@link HtmlElement} to work on
      * @return {@code true} if valid or barred from validation, {@code false} otherwise
      */
     static boolean doReportValidity(final HtmlElement elem) {
-        final boolean valid = doCheckValidity(elem);
-        if (!valid) {
-            elem.focus();
+        if (isInvalid(elem)) {
+            if (fireInvalidEvent(elem)) {
+                elem.focus();
+            }
+            return false;
         }
-        return valid;
+        return true;
+    }
+
+    /**
+     * Interactively validates all the given elements (the controls of a form in tree order):
+     * fires the 'invalid' event at every invalid element and focuses the first one whose
+     * 'invalid' event was not canceled.
+     * @param elements the {@link HtmlElement}s to work on
+     * @return {@code true} if all elements are valid or barred from validation, {@code false} otherwise
+     */
+    static boolean doReportValidity(final Iterable<HtmlElement> elements) {
+        boolean allValid = true;
+        HtmlElement toFocus = null;
+        for (final HtmlElement elem : elements) {
+            if (isInvalid(elem)) {
+                allValid = false;
+                if (fireInvalidEvent(elem) && toFocus == null) {
+                    toFocus = elem;
+                }
+            }
+        }
+        if (toFocus != null) {
+            toFocus.focus();
+        }
+        return allValid;
+    }
+
+    /**
+     * Returns whether the element is a candidate for constraint validation and does not
+     * satisfy its constraints.
+     * @param elem the {@link HtmlElement} to check
+     * @return {@code true} if invalid
+     */
+    static boolean isInvalid(final HtmlElement elem) {
+        return elem instanceof ValidatableHtmlElement valElem
+                && valElem.willValidate()
+                && !elem.isValid();
+    }
+
+    /**
+     * Fires the 'invalid' event (cancelable) at the element.
+     * @param elem the {@link HtmlElement} to work on
+     * @return {@code true} if the event was not canceled
+     */
+    static boolean fireInvalidEvent(final HtmlElement elem) {
+        if (!elem.getPage().getWebClient().isJavaScriptEnabled()) {
+            return true;
+        }
+        final Event event = new Event(elem, Event.TYPE_INVALID);
+        elem.fireEvent(event);
+        return !event.isDefaultPrevented();
     }
 
     /**

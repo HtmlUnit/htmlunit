@@ -3832,10 +3832,6 @@ public class HTMLFormElementTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("invalid1")
-    @HtmlUnitNYI(CHROME = "",
-            EDGE = "",
-            FF = "",
-            FF_ESR = "")
     public void formReportValidityFocusesFirstInvalidControl() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head>\n"
@@ -3851,6 +3847,96 @@ public class HTMLFormElementTest extends WebDriverTestCase {
             + "    <input id='valid1' value='ok'>\n"
             + "    <input id='invalid1' value='' required>\n"
             + "    <input id='invalid2' value='' required>\n"
+            + "  </form>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The form.reportValidity() fires 'invalid' at every invalid control and focuses
+     * the first one whose 'invalid' event was not canceled.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"invalid invalid1", "invalid invalid2", "false", "invalid2"})
+    public void formReportValidityCanceledInvalidEventSkipsFocus() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    document.getElementById('invalid1').addEventListener('invalid', function(e) {\n"
+            + "      log('invalid ' + e.target.id);\n"
+            + "      e.preventDefault();\n"
+            + "    });\n"
+            + "    document.getElementById('invalid2').addEventListener('invalid', function(e) {\n"
+            + "      log('invalid ' + e.target.id);\n"
+            + "    });\n"
+            + "    log(document.getElementById('f').reportValidity());\n"
+            + "    log(document.activeElement.id);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <form id='f'>\n"
+            + "    <input id='valid1' value='ok'>\n"
+            + "    <input id='invalid1' value='' required>\n"
+            + "    <input id='invalid2' value='' required>\n"
+            + "  </form>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The form.reportValidity() does not move the focus if all 'invalid' events are canceled.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"false", "BODY"})
+    public void formReportValidityAllInvalidEventsCanceled() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var f = document.getElementById('f');\n"
+            + "    f.addEventListener('invalid', function(e) { e.preventDefault(); }, true);\n"
+            + "    log(f.reportValidity());\n"
+            + "    log(document.activeElement.tagName);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <form id='f'>\n"
+            + "    <input id='invalid1' value='' required>\n"
+            + "    <textarea id='invalid2' required></textarea>\n"
+            + "  </form>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The form.reportValidity() on a valid form neither fires 'invalid' nor moves the focus.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"true", "BODY"})
+    public void formReportValidityValidForm() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var f = document.getElementById('f');\n"
+            + "    f.addEventListener('invalid', function(e) { log('invalid'); }, true);\n"
+            + "    log(f.reportValidity());\n"
+            + "    log(document.activeElement.tagName);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <form id='f'>\n"
+            + "    <input id='i1' value='ok' required>\n"
             + "  </form>\n"
             + "</body></html>";
 

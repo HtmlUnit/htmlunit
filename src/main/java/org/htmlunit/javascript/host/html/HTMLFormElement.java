@@ -600,12 +600,13 @@ public class HTMLFormElement extends HTMLElement implements Function {
     }
 
     /**
-     * Performs the same validity checking steps as the checkValidity() method.
-     * @return {@code true} if the element is valid
+     * Performs the same validity checking steps as the checkValidity() method; in addition
+     * the first invalid control (in tree order) whose 'invalid' event was not canceled gets the focus.
+     * @return {@code true} if every one of the form's validatable controls is valid
      */
     @JsxFunction
     public boolean reportValidity() {
-        return checkValidity();
+        return ValidatableHTMLElement.doReportValidity(((HtmlForm) getDomNodeOrDie()).getFormElements());
     }
 
     /**

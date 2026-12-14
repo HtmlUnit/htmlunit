@@ -3729,6 +3729,83 @@ public class HTMLInputElementTest extends WebDriverTestCase {
     }
 
     /**
+     * The input.reportValidity() focuses the invalid input.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"false", "i"})
+    public void inputReportValidityFocuses() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    log(document.getElementById('i').reportValidity());\n"
+            + "    log(document.activeElement.id);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <form>\n"
+            + "    <input id='i' type='text' value='' required>\n"
+            + "  </form>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The input.reportValidity() does not focus if the 'invalid' event was canceled.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"false", "BODY"})
+    public void inputReportValidityCanceledInvalidEvent() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var i = document.getElementById('i');\n"
+            + "    i.addEventListener('invalid', function(e) { e.preventDefault(); });\n"
+            + "    log(i.reportValidity());\n"
+            + "    log(document.activeElement.tagName);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <form>\n"
+            + "    <input id='i' type='text' value='' required>\n"
+            + "  </form>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The input.checkValidity() does not focus.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"false", "BODY"})
+    public void inputCheckValidityDoesNotFocus() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    log(document.getElementById('i').checkValidity());\n"
+            + "    log(document.activeElement.tagName);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <form>\n"
+            + "    <input id='i' type='text' value='' required>\n"
+            + "  </form>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
      * @throws Exception if an error occurs
      */
     @Test
