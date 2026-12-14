@@ -9,6 +9,12 @@
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Firefox 162, Chrome/Edge 159, Security, Neko, XPath, CSS, Bugfixes">
             <action type="fix" dev="rbri">
+                Postponed actions (e.g. the execution of a dynamically added external script, postMessage(),
+                MutationObserver callbacks) are processed when the outermost script has finished; before, a nested
+                script (e.g. an event listener called by dispatchEvent()) already processed them, so a dynamically
+                added script was executed (and its load event fired) in the middle of the running script.
+            </action>
+            <action type="fix" dev="rbri">
                 reportValidity() of form and form controls: the 'invalid' event is cancelable; the first invalid
                 control (in tree order) whose 'invalid' event was not canceled gets the focus. Before,
                 HTMLFormElement.reportValidity() and HTMLInputElement.reportValidity() never moved the focus

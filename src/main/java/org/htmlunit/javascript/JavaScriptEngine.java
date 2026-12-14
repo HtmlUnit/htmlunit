@@ -1029,7 +1029,9 @@ public class JavaScriptEngine implements AbstractJavaScriptEngine<Script> {
 
                 // doProcessPostponedActions is synchronized
                 // moved out of the sync block to avoid deadlocks
-                if (!Boolean.TRUE.equals(holdPostponedActions_.get())) {
+                // only the outermost script processes them; a nested call (e.g. an event
+                // listener called by dispatchEvent()) is still part of the running task
+                if (javaScriptAlreadyRunning == null && !Boolean.TRUE.equals(holdPostponedActions_.get())) {
                     doProcessPostponedActions();
                 }
 
@@ -1081,18 +1083,24 @@ public class JavaScriptEngine implements AbstractJavaScriptEngine<Script> {
             return;
         }
 
-        try {
-            webClient.loadDownloadedResponses();
-        }
-        catch (final RuntimeException e) {
-            throw e;
-        }
-        catch (final Exception e) {
-            throw new RuntimeException(e);
-        }
+        // actions added while processing (e.g. by a script executed by an action) are processed
+        // in the next round; the nested scripts don't process them (see HtmlUnitContextAction.run())
+        while (true) {
+            try {
+                webClient.loadDownloadedResponses();
+            }
+            catch (final RuntimeException e) {
+                throw e;
+            }
+            catch (final Exception e) {
+                throw new RuntimeException(e);
+            }
 
-        final List<PostponedAction> actions = postponedActions_.get();
-        if (actions != null && !actions.isEmpty()) {
+            final List<PostponedAction> actions = postponedActions_.get();
+            if (actions == null || actions.isEmpty()) {
+                return;
+            }
+
             postponedActions_.set(new ArrayList<>());
             try {
                 for (final PostponedAction action : actions) {

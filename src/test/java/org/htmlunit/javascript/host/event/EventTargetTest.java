@@ -16,7 +16,6 @@ package org.htmlunit.javascript.host.event;
 
 import org.htmlunit.WebDriverTestCase;
 import org.htmlunit.junit.annotation.Alerts;
-import org.htmlunit.junit.annotation.HtmlUnitNYI;
 import org.htmlunit.util.MimeType;
 import org.junit.jupiter.api.Test;
 
@@ -62,15 +61,6 @@ public class EventTargetTest extends WebDriverTestCase {
     @Test
     @Alerts({"before dispatchEvent()", "dispatchEvent() listener",
              "insertBefore start", "insertBefore done", "after dispatchEvent()", "external script"})
-    @HtmlUnitNYI(
-            CHROME = {"before dispatchEvent()", "dispatchEvent() listener",
-                      "insertBefore start", "insertBefore done", "external script", "after dispatchEvent()"},
-            EDGE = {"before dispatchEvent()", "dispatchEvent() listener",
-                    "insertBefore start", "insertBefore done", "external script", "after dispatchEvent()"},
-            FF = {"before dispatchEvent()", "dispatchEvent() listener",
-                  "insertBefore start", "insertBefore done", "external script", "after dispatchEvent()"},
-            FF_ESR = {"before dispatchEvent()", "dispatchEvent() listener",
-                      "insertBefore start", "insertBefore done", "external script", "after dispatchEvent()"})
     public void dispatchEventPostponed() throws Exception {
         getMockWebConnection().setDefaultResponse("log('external script');", MimeType.TEXT_JAVASCRIPT);
 
@@ -99,6 +89,47 @@ public class EventTargetTest extends WebDriverTestCase {
             + "  log('before dispatchEvent()');\n"
             + "  document.getElementById('myId').dispatchEvent(myEvent);\n"
             + "  log('after dispatchEvent()');\n"
+            + "}\n"
+            + "</script>\n"
+            + "</head>"
+            + "<body onload='test()'>\n"
+            + "  <div id='myId'></div>\n"
+            + "</body></html>";
+
+        loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, getWebDriver(), getExpectedAlerts());
+    }
+
+    /**
+     * A script added by a listener called from dispatchEvent() is executed after the running script;
+     * a load listener added after dispatchEvent() gets the load event.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"dispatched false", "external script", "load true"})
+    public void dispatchEventPostponedLoadListener() throws Exception {
+        getMockWebConnection().setDefaultResponse("window.executed = true; log('external script');",
+                MimeType.TEXT_JAVASCRIPT);
+
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "function test() {\n"
+            + "  window.executed = false;\n"
+            + "  var div = document.getElementById('myId');\n"
+            + "  div.addEventListener('TestEvent', function(evt) {\n"
+            + "    var newnode = document.createElement('script');\n"
+            + "    newnode.id = 'added';\n"
+            + "    newnode.setAttribute('src', 'script.js');\n"
+            + "    newnode.async = false;\n"
+            + "    div.appendChild(newnode);\n"
+            + "  });\n"
+            + "  div.dispatchEvent(new Event('TestEvent'));\n"
+            + "  log('dispatched ' + window.executed);\n"
+            + "  document.getElementById('added').addEventListener('load', function() {\n"
+            + "    log('load ' + window.executed);\n"
+            + "  });\n"
             + "}\n"
             + "</script>\n"
             + "</head>"
