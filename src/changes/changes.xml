@@ -9,6 +9,10 @@
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Firefox 162, Chrome/Edge 159, Security, Neko, XPath, CSS, Bugfixes">
             <action type="fix" dev="rbri">
+                neko: Whitespace, comments and processing instructions between </head> and <body> are added to the
+                html element after the head (as in browsers).
+            </action>
+            <action type="fix" dev="rbri">
                 Removing the focused element: the focus is reset before the nodes are removed when all children are
                 removed (innerHTML, textContent, replaceChildren()); before, blur/focusout (Chrome/Edge) were fired
                 when the siblings in front were already removed (e.g. the form of a button with a form attribute).

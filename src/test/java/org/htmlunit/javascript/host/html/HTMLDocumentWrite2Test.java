@@ -2129,10 +2129,6 @@ public class HTMLDocumentWrite2Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"true", "BODY", "d", "HEAD,#text,BODY", "c"})
-    @HtmlUnitNYI(CHROME = {"true", "BODY", "d", "HEAD,BODY", "c"},
-            EDGE = {"true", "BODY", "d", "HEAD,BODY", "c"},
-            FF = {"true", "BODY", "d", "HEAD,BODY", "c"},
-            FF_ESR = {"true", "BODY", "d", "HEAD,BODY", "c"})
     public void replaceDocumentElementBeforeClose() throws Exception {
         replaceDocumentElementBeforeClose("<!DOCTYPE html><html></html>");
     }
@@ -2144,10 +2140,6 @@ public class HTMLDocumentWrite2Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"true", "BODY", "d", "HEAD,#text,BODY", "c"})
-    @HtmlUnitNYI(CHROME = {"true", "BODY", "d", "HEAD,BODY", "c"},
-            EDGE = {"true", "BODY", "d", "HEAD,BODY", "c"},
-            FF = {"true", "BODY", "d", "HEAD,BODY", "c"},
-            FF_ESR = {"true", "BODY", "d", "HEAD,BODY", "c"})
     public void replaceDocumentElementBeforeCloseIncomplete() throws Exception {
         replaceDocumentElementBeforeClose("<html>");
     }
