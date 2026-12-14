@@ -8,6 +8,11 @@
 
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Firefox 162, Chrome/Edge 159, Security, Neko, XPath, CSS, Bugfixes">
+            <action type="fix" dev="rbri">
+                document.close(): if the document element was replaced by script after document.write(),
+                the body of the new document element was moved to the old (detached) one when the parser
+                finished the document (html2canvas was broken).
+            </action>
             <action type="add" dev="rbri">
                 New option WebClientOptions.setContentSecurityPolicyEnabled(boolean) (default true); if disabled,
                 the Content-Security-Policy and Content-Security-Policy-Report-Only headers and meta elements are

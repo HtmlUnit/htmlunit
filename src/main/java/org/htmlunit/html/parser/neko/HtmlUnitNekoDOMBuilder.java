@@ -386,7 +386,11 @@ final class HtmlUnitNekoDOMBuilder extends AbstractSAXParser
 
         // If we had an old synthetic body, and we just added a real body element, quietly
         // remove the old body and move its children to the real body element we just added.
-        if (oldBody != null) {
+        // Only if the old body is part of the tree we are building; the document element might
+        // have been replaced by script in the meantime (e.g. document.open(); document.write(...);
+        // document.replaceChild(newRoot, document.documentElement); document.close();)
+        // and the body of the new root has to stay there.
+        if (oldBody != null && oldBody.getParentNode() == newElement.getParentNode()) {
             oldBody.quietlyRemoveAndMoveChildrenTo(newElement);
         }
 

@@ -2120,4 +2120,117 @@ public class HTMLDocumentWrite2Test extends WebDriverTestCase {
         final WebDriver driver = loadPage2(html);
         verifyWindowName2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
     }
+
+    /**
+     * The document element is replaced (by an adopted clone) after write() and before close();
+     * the parser finishes the old (detached) tree, the body of the new document element
+     * has to stay (html2canvas does this).
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true", "BODY", "d", "HEAD,#text,BODY", "c"})
+    @HtmlUnitNYI(CHROME = {"true", "BODY", "d", "HEAD,BODY", "c"},
+            EDGE = {"true", "BODY", "d", "HEAD,BODY", "c"},
+            FF = {"true", "BODY", "d", "HEAD,BODY", "c"},
+            FF_ESR = {"true", "BODY", "d", "HEAD,BODY", "c"})
+    public void replaceDocumentElementBeforeClose() throws Exception {
+        replaceDocumentElementBeforeClose("<!DOCTYPE html><html></html>");
+    }
+
+    /**
+     * The document element is replaced after write() and before close(); the written html
+     * is incomplete.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true", "BODY", "d", "HEAD,#text,BODY", "c"})
+    @HtmlUnitNYI(CHROME = {"true", "BODY", "d", "HEAD,BODY", "c"},
+            EDGE = {"true", "BODY", "d", "HEAD,BODY", "c"},
+            FF = {"true", "BODY", "d", "HEAD,BODY", "c"},
+            FF_ESR = {"true", "BODY", "d", "HEAD,BODY", "c"})
+    public void replaceDocumentElementBeforeCloseIncomplete() throws Exception {
+        replaceDocumentElementBeforeClose("<html>");
+    }
+
+    /**
+     * The body is replaced after write() and before close().
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true", "x", "HEAD,BODY"})
+    public void replaceBodyBeforeClose() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "</script></head>\n"
+            + "<body>\n"
+            + "<iframe id='f'></iframe>\n"
+            + "<script>\n"
+            + "  var d = document.getElementById('f').contentWindow.document;\n"
+            + "  d.open();\n"
+            + "  d.write('<!DOCTYPE html><html><body></body></html>');\n"
+            + "  var body = d.createElement('body');\n"
+            + "  body.id = 'x';\n"
+            + "  d.documentElement.replaceChild(body, d.body);\n"
+            + "  d.close();\n"
+            + "  log(d.body === body);\n"
+            + "  log(d.body.id);\n"
+            + "  log([].map.call(d.documentElement.childNodes, function(n) { return n.nodeName; }).join());\n"
+            + "</script>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Open(), write() of an empty html element and close() create head and body.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"<html><head></head><body></body></html>", "BODY"})
+    public void openWriteEmptyHtmlClose() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "</script></head>\n"
+            + "<body>\n"
+            + "<iframe id='f'></iframe>\n"
+            + "<script>\n"
+            + "  var d = document.getElementById('f').contentWindow.document;\n"
+            + "  d.open();\n"
+            + "  d.write('<!DOCTYPE html><html></html>');\n"
+            + "  d.close();\n"
+            + "  log(d.documentElement.outerHTML);\n"
+            + "  log(d.body.nodeName);\n"
+            + "</script>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    private void replaceDocumentElementBeforeClose(final String written) throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html class='c'><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "</script></head>\n"
+            + "<body>\n"
+            + "<div id='d'>HelloWorld</div>\n"
+            + "<iframe id='f'></iframe>\n"
+            + "<script>\n"
+            + "  var d = document.getElementById('f').contentWindow.document;\n"
+            + "  d.open();\n"
+            + "  d.write('" + written + "');\n"
+            + "  var clone = d.adoptNode(document.documentElement.cloneNode(true));\n"
+            + "  d.replaceChild(clone, d.documentElement);\n"
+            + "  d.close();\n"
+            + "  log(d.documentElement === clone);\n"
+            + "  log(d.body.nodeName);\n"
+            + "  log(d.body.firstElementChild.id);\n"
+            + "  log([].map.call(clone.childNodes, function(n) { return n.nodeName; }).join());\n"
+            + "  log(d.documentElement.className);\n"
+            + "</script>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

@@ -729,6 +729,10 @@ public abstract class WebTestCase {
     }
 
     protected void compareImages(final String expected, final String current) throws IOException {
+        if (current == null || !current.startsWith("data:image/") || current.indexOf(',') < 0) {
+            assertEquals("Expected an image data url", expected, current);
+            return;
+        }
         final String currentBase64Image = current.split(",")[1];
         final byte[] currentImageBytes = Base64.getDecoder().decode(currentBase64Image);
 

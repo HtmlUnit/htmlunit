@@ -1344,6 +1344,11 @@ public abstract class WebDriverTestCase extends WebTestCase {
                     value = value.substring(0, value.length() - 1);
                 }
 
+                if (!value.startsWith("data:image/")) {
+                    // no image at all (e.g. an error or nothing written)
+                    throw new AssertionFailedError("Expected an image (data:image/png;base64,...) but was '"
+                            + value + "'");
+                }
                 compareImages(expectedAlerts[0], value);
                 return driver;
             }
