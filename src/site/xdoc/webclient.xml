@@ -336,22 +336,26 @@ public void homePage_proxy() throws Exception {
                 Starting with version 2.59.0, HtmlUnit supports the integration of polyfills. There is a dedicated option for every supported
                 polyfill (disabled by default), and when enabled, the polyfill is automatically loaded.
             </p>
-            <source><![CDATA[
+            <subsection name="Fetch API Polyfill" id="sec_polyfill_fetch">
+                <p>
+                    <strong>Note:</strong> since version 5.9.0 HtmlUnit has a native implementation of
+                    <code>fetch()</code> (including CORS, the request modes and subresource integrity), so this
+                    polyfill is no longer needed. If enabled, the
+                    <a href="https://github.com/github/fetch">window.fetch polyfill</a> replaces the native
+                    <code>fetch()</code>, <code>Headers</code>, <code>Request</code> and <code>Response</code>
+                    (based on <code>XMLHttpRequest</code>); this might still help if your application depends on
+                    the behavior of the polyfill.
+                </p>
+                <source><![CDATA[
 @Test
-public void fetchSupport() throws Exception {
+public void fetchPolyfill() throws Exception {
     try (final WebClient webClient = new WebClient(BrowserVersion.FIREFOX)) {
-         // enable fetch api polyfill
-         webClient.getOptions().setFetchPolyfillEnabled(true);
+        // replace the native fetch api by the polyfill
+        webClient.getOptions().setFetchPolyfillEnabled(true);
 
         final HtmlPage page = webClient.getPage("https://www.htmlunit.org/");
     }
 }]]></source>
-
-            <subsection name="Fetch API Polyfill" id="sec_polyfill_fetch">
-                <p>
-                    <a href="https://github.com/github/fetch">window.fetch polyfill</a>
-                </p>
-                <source><![CDATA[webClient.getOptions().setFetchPolyfillEnabled(true);]]></source>
             </subsection>
 
         </section>

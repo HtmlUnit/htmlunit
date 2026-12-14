@@ -23,15 +23,18 @@
                 but violates its own policy is detected in your unit tests, without a real browser.
             </p>
             <p>
-                Because your application runs in real browsers enforcing its policies, there is
-                intentionally no option to disable the CSP support of HtmlUnit; a test passing only
-                because the policy is ignored would hide a problem your users will see. If an
-                application breaks after upgrading HtmlUnit because of CSP, check first whether the
-                page also violates its policy in a real browser (the browser console shows the
-                violations); if HtmlUnit behaves differently from the browsers, please
-                <a href="https://github.com/HtmlUnit/htmlunit/issues">open an issue</a>.
-                Only the sending of the violation reports can be disabled
-                (see <a href="#sec_report_uri">report-uri</a>).
+                Because your application runs in real browsers enforcing its policies, the CSP support
+                is enabled by default; a test passing only because the policy is ignored would hide a
+                problem your users will see. If an application breaks after upgrading HtmlUnit because
+                of CSP, check first whether the page also violates its policy in a real browser (the
+                browser console shows the violations); if HtmlUnit behaves differently from the browsers,
+                please <a href="https://github.com/HtmlUnit/htmlunit/issues">open an issue</a>.
+            </p>
+            <p>
+                If you have to test an application that delivers a policy its pages do not (yet) comply
+                with, the CSP support can be disabled (see <a href="#sec_disable">Disabling CSP</a>).
+                If only the additional requests are disturbing, disable just the sending of the violation
+                reports (see <a href="#sec_report_uri">report-uri</a>).
             </p>
             <p>
                 The matching of urls and source expressions is done by
@@ -90,7 +93,9 @@
                     <td><code>script-src-elem</code></td>
                     <td>
                         inline and external <code>&lt;script&gt;</code> elements (parser inserted and
-                        created by JavaScript), <code>javascript:</code> urls
+                        created by JavaScript), <code>javascript:</code> urls (links, <code>location</code>
+                        changes - also of another window, checked against the policy of the page starting
+                        the navigation - , the <code>src</code> of frames and <code>window.open()</code>)
                     </td>
                 </tr>
                 <tr>
@@ -141,7 +146,8 @@
                     <td>
                         loading a page into a frame or iframe (<code>src</code> attribute, also if changed
                         later), including all redirect targets; fallback is <code>child-src</code>.
-                        <code>about:blank</code> and <code>javascript:</code> urls are not checked.
+                        <code>about:blank</code> and <code>javascript:</code> urls are not checked
+                        (<code>javascript:</code> urls are checked as scripts, see <code>script-src-elem</code>).
                         A blocked frame shows <code>about:blank</code>; like the error page of the browsers
                         its content is not accessible (<code>contentDocument</code> is <code>null</code>).
                     </td>
@@ -397,7 +403,7 @@
             <subsection name="Log" id="sec_log">
                 <p>
                     Violations are logged with level <code>WARN</code>
-                    (logger <code>org.htmlunit.html.ContentSecurityPolicy</code>; frame-ancestors violations:
+                    (logger <code>org.htmlunit.security.csp</code>; frame-ancestors violations:
                     <code>org.htmlunit.WebClient</code>), see <a href="logging.html">Logging</a>.
                 </p>
             </subsection>
@@ -485,6 +491,29 @@ webClient.setContentSecurityPolicyViolationListener((page, violation) -> {
             </subsection>
         </section>
 
+        <section name="Disabling CSP" id="sec_disable">
+            <p>
+                Like bypassing the policy in the browser developer tools, the Content-Security-Policy
+                support can be disabled completely (since 5.10.0):
+            </p>
+            <source><![CDATA[
+webClient.getOptions().setContentSecurityPolicyEnabled(false);]]></source>
+            <p>
+                If disabled, HtmlUnit ignores the <code>Content-Security-Policy</code> and
+                <code>Content-Security-Policy-Report-Only</code> headers and the
+                <code>Content-Security-Policy</code> meta elements; nothing is blocked, the
+                <code>sandbox</code> and <code>frame-ancestors</code> directives have no effect,
+                no violation is reported and the <code>securitypolicyviolation</code> event is not fired.
+                Other security features (e.g. the <code>sandbox</code> attribute of iframes,
+                <code>X-Frame-Options</code> and CORS) are not affected.
+                The setting is used for the pages loaded after the change.
+            </p>
+            <p>
+                Use this only as a workaround for pages violating their own policy; the
+                same pages will fail in the browsers of your users.
+            </p>
+        </section>
+
         <section name="Not supported (yet)" id="sec_not_supported">
             <p>
                 The following parts of CSP are not enforced by HtmlUnit; the directives are parsed
@@ -509,10 +538,6 @@ webClient.setContentSecurityPolicyViolationListener((page, violation) -> {
                 Known limitations:
             </p>
             <ul>
-                <li>
-                    <code>javascript:</code> urls used as <code>src</code> of a frame or with
-                    <code>window.open()</code> are not checked.
-                </li>
                 <li>
                     Workers do not have a policy of their own (from the worker response or inherited for
                     <code>data:</code>/<code>blob:</code> workers); <code>importScripts()</code> is not checked

@@ -21,7 +21,7 @@
 
             <subsection name="Initial One-Time Setup" id="initial_setup">
                 <p>
-                    If this is the first time you're performing a release, configure your SourceForge and Sonatype 
+                    If this is the first time you're performing a release, configure your SourceForge and Sonatype Central Portal
                     credentials in <code>~/.m2/settings.xml</code> (see <a href="https://maven.apache.org/guides/mini/guide-deployment-security-settings.html">Security and Deployment Settings</a>).
                 </p>
                 <source><![CDATA[<settings>
@@ -35,18 +35,10 @@
       -->
     </server>
     <server>
-      <id>sonatype-nexus-snapshots</id>
-      <username>your-jira-id</username>
-      <!-- optional element:
-        <password>your-jira-pwd</password>
-      -->
-    </server>
-    <server>
-      <id>ossrh</id>
-      <username>your-jira-id</username>
-      <!-- optional element:
-        <password>your-jira-pwd</password>
-      -->
+      <!-- Sonatype Central Portal user token (used for releases and snapshots) -->
+      <id>central</id>
+      <username>your-token-username</username>
+      <password>your-token-password</password>
     </server>
   </servers>
   ...
@@ -90,9 +82,11 @@
                     <li>Ensure all workspace changes are committed to Git.</li>
                     <li>Ensure HtmlUnit-related dependency tags exist in the repository.</li>
                     <li>
-                        Deploy the release to the Sonatype OSS Maven repository:
+                        Deploy the release to Maven Central (Sonatype Central Portal, <code>central-publishing-maven-plugin</code>,
+                        server id <code>central</code>):
                         <source><![CDATA[mvn deploy -Dmaven.test.skip=true]]></source>
-                        Then visit the <a href="https://s01.oss.sonatype.org/index.html#stagingRepositories" target="_blank">Sonatype OSS staging repository</a> to close and release the artifacts.
+                        Then visit the <a href="https://central.sonatype.com/publishing/deployments" target="_blank">deployments
+                        of the Central Portal</a>, check the validated deployment and publish it.
                     </li>
                     <li>
                         Draft the GitHub release:
