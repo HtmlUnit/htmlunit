@@ -17,6 +17,7 @@ package org.htmlunit.doc;
 import org.htmlunit.WebClient;
 import org.htmlunit.html.HtmlPage;
 import org.htmlunit.html.HtmlTextInput;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -30,6 +31,7 @@ public class InputTests {
      * @throws Exception if the test fails
      */
     @Test
+    @Disabled("server php support is down for the moment")
     public void value() throws Exception {
         try (WebClient webClient = new WebClient()) {
             final HtmlPage page = webClient.getPage("https://www.wetator.org/testform/");
