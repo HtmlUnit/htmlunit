@@ -15,7 +15,6 @@
 package org.htmlunit.libraries.htmx;
 
 import org.htmlunit.junit.annotation.Alerts;
-import org.htmlunit.junit.annotation.BuggyWebDriver;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -29,8 +28,7 @@ public class HtmxTest1x9x2 extends HtmxTest {
      * @throws Exception if an error occurs
      */
     @Test
-    @Alerts("passes:529failures:0")
-    @BuggyWebDriver(CHROME = "passes:529failures:1", EDGE = "passes:529failures:1")
+    @Alerts("passes:529failures:1")
     public void htmx() throws Exception {
         htmx("htmx-1.9.2", false);
     }
