@@ -17,6 +17,7 @@ package org.htmlunit;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 import org.htmlunit.http.Cookie;
 import org.htmlunit.junit.annotation.Alerts;
@@ -674,36 +675,149 @@ public class WebClient6Test extends WebDriverTestCase {
      */
     @Test
     public void redirectKeepsTheInitiatorOfTheRequest() throws Exception {
-        Assumptions.assumeFalse(useRealBrowser(),
-                "a real browser offers no way to set the initiator of a request");
-
-        getWebDriver();
-        startWebServer(getMockWebConnection(), null);
-        final MockWebConnection conn = getMockWebConnection();
+        final MockWebConnection conn = startInitiatorTest();
 
         getWebClient().getCookieManager().addCookie(
                 new Cookie(URL_FIRST.getHost(), "sid", "secret", "/", null, false, false, "Lax"));
 
         for (final int statusCode : REDIRECT_STATUS_CODES) {
-            final String id = nextId();
-            final URL start = new URL(URL_FIRST, "initiator_" + statusCode + "_" + id);
-            final URL target = new URL(URL_FIRST, "initiator_" + statusCode + "_" + id + ".html");
-
-            conn.setResponse(start, "", statusCode, "Redirect", MimeType.TEXT_HTML, location(target));
-            conn.setResponse(target, DOCTYPE_HTML + "<html><body>abc</body></html>");
-
             // a request started by a document of URL_THIRD (another site than URL_FIRST)
-            final WebRequest request = new WebRequest(start, HttpMethod.POST);
-            request.setFetchDestination(WebRequest.FetchDestination.EMPTY);
-            request.setRequestingUrl(URL_THIRD);
-            request.setSiteForCookies(URL_THIRD);
-            getWebClient().getPage(request);
+            final WebRequest last = redirectInitiator(conn, statusCode, HttpMethod.POST, request -> {
+                request.setFetchDestination(WebRequest.FetchDestination.EMPTY);
+                request.setFetchModeOverride(null);
+                request.setRequestingUrl(URL_THIRD);
+                request.setSiteForCookies(URL_THIRD);
+            });
 
-            final WebRequest last = conn.getLastWebRequest();
-            assertEquals(target, last.getUrl());
             assertNull(last.getAdditionalHeader(HttpHeader.COOKIE));
             assertEquals("cross-site", last.getAdditionalHeader(HttpHeader.SEC_FETCH_SITE));
+            assertEquals("empty", last.getAdditionalHeader(HttpHeader.SEC_FETCH_DEST));
+            assertEquals("cors", last.getAdditionalHeader(HttpHeader.SEC_FETCH_MODE));
         }
+    }
+
+    /**
+     * A redirect keeps the 'site for cookies': for a top-level GET navigation started by a document
+     * of another site, the SameSite=Lax cookies are sent but the SameSite=Strict cookies are not.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    public void redirectKeepsTheSiteForCookies() throws Exception {
+        final MockWebConnection conn = startInitiatorTest();
+
+        getWebClient().getCookieManager().addCookie(
+                new Cookie(URL_FIRST.getHost(), "lax", "1", "/", null, false, false, "Lax"));
+        getWebClient().getCookieManager().addCookie(
+                new Cookie(URL_FIRST.getHost(), "strict", "2", "/", null, false, false, "Strict"));
+
+        for (final int statusCode : REDIRECT_STATUS_CODES) {
+            final WebRequest last = redirectInitiator(conn, statusCode, HttpMethod.GET, request -> {
+                request.markAsNavigation(URL_THIRD, true);
+                request.setSiteForCookies(URL_THIRD);
+            });
+
+            assertEquals("lax=1", last.getAdditionalHeader(HttpHeader.COOKIE));
+        }
+    }
+
+    /**
+     * A redirect keeps the requesting url: Sec-Fetch-Site of the redirected request still describes
+     * the document that started the request.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    public void redirectKeepsTheRequestingUrl() throws Exception {
+        final MockWebConnection conn = startInitiatorTest();
+
+        for (final int statusCode : REDIRECT_STATUS_CODES) {
+            final WebRequest last = redirectInitiator(conn, statusCode, HttpMethod.GET,
+                request -> request.markAsNavigation(URL_THIRD, true));
+
+            assertEquals("cross-site", last.getAdditionalHeader(HttpHeader.SEC_FETCH_SITE));
+            assertEquals("navigate", last.getAdditionalHeader(HttpHeader.SEC_FETCH_MODE));
+            assertEquals("document", last.getAdditionalHeader(HttpHeader.SEC_FETCH_DEST));
+        }
+    }
+
+    /**
+     * A redirect keeps the fetch destination of the request (Sec-Fetch-Dest and the mode implied by it).
+     * @throws Exception if an error occurs
+     */
+    @Test
+    public void redirectKeepsTheFetchDestination() throws Exception {
+        final MockWebConnection conn = startInitiatorTest();
+
+        for (final int statusCode : REDIRECT_STATUS_CODES) {
+            final WebRequest last = redirectInitiator(conn, statusCode, HttpMethod.GET, request -> {
+                request.setFetchDestination(WebRequest.FetchDestination.IMAGE);
+                request.setFetchModeOverride(null);
+                request.setRequestingUrl(URL_FIRST);
+            });
+
+            assertEquals("image", last.getAdditionalHeader(HttpHeader.SEC_FETCH_DEST));
+            assertEquals("no-cors", last.getAdditionalHeader(HttpHeader.SEC_FETCH_MODE));
+            assertEquals("same-origin", last.getAdditionalHeader(HttpHeader.SEC_FETCH_SITE));
+        }
+    }
+
+    /**
+     * A redirect keeps the fetch mode override of the request (e.g. fetch() with mode 'no-cors').
+     * @throws Exception if an error occurs
+     */
+    @Test
+    public void redirectKeepsTheFetchModeOverride() throws Exception {
+        final MockWebConnection conn = startInitiatorTest();
+
+        for (final int statusCode : REDIRECT_STATUS_CODES) {
+            final WebRequest last = redirectInitiator(conn, statusCode, HttpMethod.GET, request -> {
+                request.setFetchDestination(WebRequest.FetchDestination.EMPTY);
+                request.setFetchModeOverride(WebRequest.FetchMode.NO_CORS);
+                request.setRequestingUrl(URL_FIRST);
+            });
+
+            assertEquals("empty", last.getAdditionalHeader(HttpHeader.SEC_FETCH_DEST));
+            assertEquals("no-cors", last.getAdditionalHeader(HttpHeader.SEC_FETCH_MODE));
+        }
+    }
+
+    // Real browsers offer no way to set the initiator of a request,
+    // therefore these tests are using the HtmlUnit api of the driver's WebClient;
+    // the responses are still delivered by the test server.
+    private MockWebConnection startInitiatorTest() throws Exception {
+        Assumptions.assumeFalse(useRealBrowser(),
+                "a real browser offers no way to set the initiator of a request");
+
+        getWebDriver();
+        startWebServer(getMockWebConnection(), null);
+        return getMockWebConnection();
+    }
+
+    /**
+     * Loads an url of URL_FIRST that redirects to another url of URL_FIRST.
+     * @param conn the connection
+     * @param statusCode the status code of the redirect
+     * @param method the method of the request
+     * @param configurer sets up the request
+     * @return the request sent to the redirect target
+     * @throws Exception if an error occurs
+     */
+    private WebRequest redirectInitiator(final MockWebConnection conn, final int statusCode,
+            final HttpMethod method, final Consumer<WebRequest> configurer) throws Exception {
+        final String id = nextId();
+        final URL start = new URL(URL_FIRST, "initiator_" + statusCode + "_" + id);
+        final URL target = new URL(URL_FIRST, "initiator_" + statusCode + "_" + id + ".html");
+
+        conn.setResponse(start, "", statusCode, "Redirect", MimeType.TEXT_HTML, location(target));
+        conn.setResponse(target, DOCTYPE_HTML + "<html><body>abc</body></html>");
+
+        final WebRequest request = new WebRequest(start, method);
+        configurer.accept(request);
+        // not getPage(), a navigation of a window always uses the mode 'navigate'
+        getWebClient().loadWebResponse(request);
+
+        final WebRequest last = conn.getLastWebRequest();
+        assertEquals(target, last.getUrl());
+        return last;
     }
 
     // Real browsers offer no way to add an "Authorization" header to a navigation,
