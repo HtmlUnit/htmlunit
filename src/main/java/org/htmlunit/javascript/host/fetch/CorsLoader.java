@@ -323,7 +323,7 @@ public final class CorsLoader {
             }
             corsTainting = corsTainting || foreignTarget;
 
-            request = createRedirectRequest(request, response.getStatusCode(), nextUrl, crossOriginRedirect);
+            request = request.createRedirectRequest(response.getStatusCode(), nextUrl);
             setOriginHeader(request, corsTainting && requestMode_ != RequestMode.NO_CORS, taintedOrigin, pageOrigin);
 
             if (corsTainting && requestMode_ != RequestMode.NO_CORS && isPreflight(request)) {
@@ -369,64 +369,6 @@ public final class CorsLoader {
             throw new RedirectException("Redirect to the unsupported scheme '" + protocol + "' is not allowed.");
         }
         return url;
-    }
-
-    /**
-     * Creates the request for the target of a redirect.
-     *
-     * @param request the request that was redirected
-     * @param status the status of the redirect response
-     * @param url the target of the redirect
-     * @param crossOriginRedirect whether the redirect leaves the origin of the request
-     * @return the new request
-     */
-    private static WebRequest createRedirectRequest(final WebRequest request, final int status,
-            final URL url, final boolean crossOriginRedirect) {
-        final HttpMethod method = request.getHttpMethod();
-        final boolean toGet = ((status == 301 || status == 302) && method == HttpMethod.POST)
-                || (status == 303 && method != HttpMethod.GET && method != HttpMethod.HEAD);
-
-        final WebRequest next = new WebRequest(url, toGet ? HttpMethod.GET : method);
-        next.setCharset(request.getCharset());
-        next.setDefaultResponseContentCharset(request.getDefaultResponseContentCharset());
-        next.setFetchDestination(request.getFetchDestination());
-        next.setFetchModeOverride(request.getFetchModeOverride());
-        next.setRequestingUrl(request.getRequestingUrl());
-        next.setSiteForCookies(request.getSiteForCookies());
-        next.setTimeout(request.getTimeout());
-        next.setCacheMode(request.getCacheMode());
-        if (request.hasHint(HttpHint.IncludeCharsetInContentTypeHeader)) {
-            next.addHint(HttpHint.IncludeCharsetInContentTypeHeader);
-        }
-
-        for (final Entry<String, String> header : request.getAdditionalHeaders().entrySet()) {
-            next.setAdditionalHeader(header.getKey(), header.getValue());
-        }
-
-        if (toGet) {
-            // the body is gone, and the headers that describe it
-            next.removeAdditionalHeader(HttpHeader.CONTENT_TYPE);
-            next.removeAdditionalHeader("Content-Length");
-            next.removeAdditionalHeader("Content-Encoding");
-            next.removeAdditionalHeader("Content-Language");
-            next.removeAdditionalHeader("Content-Location");
-        }
-        else if (request.getRequestBody() != null) {
-            next.setRequestBody(request.getRequestBody());
-            next.setEncodingType(request.getEncodingType());
-        }
-        else if (!request.getRequestParameters().isEmpty()) {
-            next.setRequestParameters(request.getRequestParameters());
-        }
-
-        if (crossOriginRedirect) {
-            // credentials are not forwarded to another origin
-            next.removeAdditionalHeader("Authorization");
-        }
-        else {
-            next.setCredentials(request.getCredentials());
-        }
-        return next;
     }
 
     /**

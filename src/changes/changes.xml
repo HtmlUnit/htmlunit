@@ -8,6 +8,16 @@
 
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Firefox 162, Chrome/Edge 159, Security, Neko, XPath, CSS, Bugfixes">
+            <action type="fix" dev="rbri">
+                Redirects: the request to the redirect target is created in one place for the WebClient and for
+                fetch()/XMLHttpRequest (WebRequest.createRedirectRequest()). It keeps the user activation (a navigation
+                started by a script got Sec-Fetch-User after a redirect), the default charset of the response
+                (e.g. a redirected script), the timeout, the cache mode, the hints and (for the same origin) the
+                credentials. Like the browsers, only a POST request is changed to GET by a 301/302 redirect (PUT, DELETE...
+                keep the method and the body), the headers describing the body are removed if the method is changed
+                to GET, 307/308 redirects keep the body of all methods and a redirected GET request uses the query of the
+                redirect target instead of its request parameters.
+            </action>
             <action type="fix" dev="Vidya m">
                 A 307/308 redirect keeps the initiator of the request (the requesting url, the 'site for cookies'
                 and the fetch destination/mode); so far these were dropped, so the request to the redirect target

@@ -15,6 +15,7 @@
 package org.htmlunit;
 
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -804,20 +805,335 @@ public class WebClient6Test extends WebDriverTestCase {
     private WebRequest redirectInitiator(final MockWebConnection conn, final int statusCode,
             final HttpMethod method, final Consumer<WebRequest> configurer) throws Exception {
         final String id = nextId();
-        final URL start = new URL(URL_FIRST, "initiator_" + statusCode + "_" + id);
         final URL target = new URL(URL_FIRST, "initiator_" + statusCode + "_" + id + ".html");
-
-        conn.setResponse(start, "", statusCode, "Redirect", MimeType.TEXT_HTML, location(target));
         conn.setResponse(target, DOCTYPE_HTML + "<html><body>abc</body></html>");
 
-        final WebRequest request = new WebRequest(start, method);
-        configurer.accept(request);
-        // not getPage(), a navigation of a window always uses the mode 'navigate'
-        getWebClient().loadWebResponse(request);
+        loadRedirected(conn, statusCode, method, target, configurer);
 
         final WebRequest last = conn.getLastWebRequest();
         assertEquals(target, last.getUrl());
         return last;
+    }
+
+    /**
+     * Loads an url of URL_FIRST that redirects to the given target (the response of the target
+     * has to be set up by the caller).
+     * @param conn the connection
+     * @param statusCode the status code of the redirect
+     * @param method the method of the request
+     * @param target the target of the redirect
+     * @param configurer sets up the request
+     * @return the response
+     * @throws Exception if an error occurs
+     */
+    private WebResponse loadRedirected(final MockWebConnection conn, final int statusCode,
+            final HttpMethod method, final URL target, final Consumer<WebRequest> configurer) throws Exception {
+        final URL start = new URL(URL_FIRST, "redirect_" + statusCode + "_" + nextId());
+        conn.setResponse(start, "", statusCode, "Redirect", MimeType.TEXT_HTML, location(target));
+
+        final WebRequest request = new WebRequest(start, method);
+        configurer.accept(request);
+        // not getPage(), a navigation of a window always uses the mode 'navigate'
+        return getWebClient().loadWebResponse(request);
+    }
+
+    /**
+     * A redirect keeps the user activation of a navigation: a navigation started by a script
+     * (without user activation) has no Sec-Fetch-User header, also after the redirect.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    public void redirectKeepsTheUserActivation() throws Exception {
+        final MockWebConnection conn = startInitiatorTest();
+
+        for (final int statusCode : REDIRECT_STATUS_CODES) {
+            final WebRequest last = redirectInitiator(conn, statusCode, HttpMethod.GET,
+                request -> request.markAsNavigation(URL_FIRST, false));
+
+            assertEquals("navigate", last.getAdditionalHeader(HttpHeader.SEC_FETCH_MODE));
+            assertNull(last.getAdditionalHeader(HttpHeader.SEC_FETCH_USER));
+        }
+    }
+
+    /**
+     * A redirect keeps the user activation of a navigation: a navigation started by the user
+     * has the Sec-Fetch-User header, also after the redirect.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    public void redirectKeepsTheUserActivationOfTheUser() throws Exception {
+        final MockWebConnection conn = startInitiatorTest();
+
+        for (final int statusCode : REDIRECT_STATUS_CODES) {
+            final WebRequest last = redirectInitiator(conn, statusCode, HttpMethod.GET,
+                request -> request.markAsNavigation(URL_FIRST, true));
+
+            assertEquals("?1", last.getAdditionalHeader(HttpHeader.SEC_FETCH_USER));
+        }
+    }
+
+    /**
+     * A redirect keeps the default charset of the response (e.g. the charset attribute of a script);
+     * the response of the redirect target without a charset is decoded with it.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    public void redirectKeepsTheDefaultResponseContentCharset() throws Exception {
+        final MockWebConnection conn = startInitiatorTest();
+
+        for (final int statusCode : REDIRECT_STATUS_CODES) {
+            final URL target = new URL(URL_FIRST, "charset_" + statusCode + "_" + nextId() + ".txt");
+            conn.setResponse(target, "\u00e4\u00f6\u00fc".getBytes(StandardCharsets.UTF_8), 200, "OK",
+                    MimeType.TEXT_PLAIN, new ArrayList<>());
+
+            final WebResponse response = loadRedirected(conn, statusCode, HttpMethod.GET, target,
+                request -> request.setDefaultResponseContentCharset(StandardCharsets.UTF_8));
+
+            assertEquals(target, response.getWebRequest().getUrl());
+            assertEquals("\u00e4\u00f6\u00fc", response.getContentAsString());
+        }
+    }
+
+    /**
+     * A redirect keeps the timeout of the request.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    public void redirectKeepsTheTimeout() throws Exception {
+        final MockWebConnection conn = startInitiatorTest();
+
+        for (final int statusCode : REDIRECT_STATUS_CODES) {
+            final URL target = new URL(URL_FIRST, "timeout_" + statusCode + "_" + nextId() + ".html");
+            conn.setResponse(target, DOCTYPE_HTML + "<html><body>abc</body></html>");
+
+            final WebResponse response = loadRedirected(conn, statusCode, HttpMethod.GET, target,
+                request -> request.setTimeout(4711));
+
+            assertEquals(target, response.getWebRequest().getUrl());
+            assertEquals(4711, response.getWebRequest().getTimeout());
+        }
+    }
+
+    /**
+     * A redirect keeps the cache mode of the request; with 'no-store' the response of the
+     * redirect target is not stored in the cache.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    public void redirectKeepsTheCacheMode() throws Exception {
+        final MockWebConnection conn = startInitiatorTest();
+
+        final List<NameValuePair> cacheHeaders = new ArrayList<>();
+        cacheHeaders.add(new NameValuePair(HttpHeader.CACHE_CONTROL, "max-age=3600"));
+
+        for (final int statusCode : REDIRECT_STATUS_CODES) {
+            final URL target = new URL(URL_FIRST, "cache_" + statusCode + "_" + nextId() + ".js");
+            conn.setResponse(target, "var i = 7;", 200, "OK", MimeType.TEXT_JAVASCRIPT, cacheHeaders);
+
+            getWebClient().getCache().clear();
+            final WebResponse response = loadRedirected(conn, statusCode, HttpMethod.GET, target,
+                request -> request.setCacheMode(WebRequest.CacheMode.NO_STORE));
+
+            assertEquals(target, response.getWebRequest().getUrl());
+            assertEquals(0, getWebClient().getCache().getSize());
+        }
+    }
+
+    /**
+     * A redirect keeps the hint to block the cookies.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    public void redirectKeepsTheBlockCookiesHint() throws Exception {
+        final MockWebConnection conn = startInitiatorTest();
+
+        getWebClient().getCookieManager().addCookie(
+                new Cookie(URL_FIRST.getHost(), "sid", "secret", "/", null, false, false, "Lax"));
+
+        for (final int statusCode : REDIRECT_STATUS_CODES) {
+            final WebRequest last = redirectInitiator(conn, statusCode, HttpMethod.GET,
+                request -> request.addHint(WebRequest.HttpHint.BlockCookies));
+
+            assertNull(last.getAdditionalHeader(HttpHeader.COOKIE));
+        }
+    }
+
+    /**
+     * A 307/308 redirect keeps the hint to include the charset in the Content-Type header of the body.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    public void redirectKeepsTheIncludeCharsetHint() throws Exception {
+        final MockWebConnection conn = startInitiatorTest();
+
+        for (final int statusCode : new int[] {307, 308}) {
+            final WebRequest last = redirectInitiator(conn, statusCode, HttpMethod.POST, request -> {
+                request.setCharset(StandardCharsets.UTF_8);
+                request.setRequestParameters(parameters("param1", "paramValue"));
+                request.addHint(WebRequest.HttpHint.IncludeCharsetInContentTypeHeader);
+            });
+
+            assertEquals(HttpMethod.POST, last.getHttpMethod());
+            assertEquals("application/x-www-form-urlencoded; charset=utf-8",
+                    last.getAdditionalHeader(HttpHeader.CONTENT_TYPE));
+        }
+    }
+
+    /**
+     * A redirect to the same origin keeps the credentials of the request.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    public void redirectKeepsTheCredentials() throws Exception {
+        final MockWebConnection conn = startInitiatorTest();
+
+        for (final int statusCode : REDIRECT_STATUS_CODES) {
+            assertEquals("Basic am9objpzZWNyZXQ=", redirectCredentials(conn, statusCode, URL_SECOND));
+        }
+    }
+
+    /**
+     * A redirect to another origin drops the credentials of the request.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    public void redirectDropsTheCredentialsForCrossOrigin() throws Exception {
+        final MockWebConnection conn = startInitiatorTest();
+
+        for (final int statusCode : REDIRECT_STATUS_CODES) {
+            assertNull(redirectCredentials(conn, statusCode, URL_THIRD));
+        }
+    }
+
+    private String redirectCredentials(final MockWebConnection conn, final int statusCode,
+            final URL targetBase) throws Exception {
+        final URL target = new URL(targetBase, "credentials_" + statusCode + "_" + nextId() + ".html");
+        final List<NameValuePair> headers = new ArrayList<>();
+        headers.add(new NameValuePair("WWW-Authenticate", "Basic realm=\"test\""));
+        conn.setResponse(target, "", 401, "Unauthorized", MimeType.TEXT_HTML, headers);
+
+        final boolean throwExceptionOnFailingStatusCode = getWebClient().getOptions()
+                .isThrowExceptionOnFailingStatusCode();
+        getWebClient().getOptions().setThrowExceptionOnFailingStatusCode(false);
+        try {
+            loadRedirected(conn, statusCode, HttpMethod.GET, target,
+                request -> request.setCredentials("john", "secret".toCharArray()));
+        }
+        finally {
+            getWebClient().getOptions().setThrowExceptionOnFailingStatusCode(throwExceptionOnFailingStatusCode);
+        }
+
+        final WebRequest last = conn.getLastWebRequest();
+        assertEquals(target, last.getUrl());
+        return last.getAdditionalHeader("Authorization");
+    }
+
+    /**
+     * The request parameters of a GET request are the query of its url; the redirect target is
+     * requested with its own query.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    public void redirectGetUsesTheQueryOfTheTarget() throws Exception {
+        final MockWebConnection conn = startInitiatorTest();
+
+        for (final int statusCode : REDIRECT_STATUS_CODES) {
+            final URL target = new URL(URL_FIRST, "query_" + statusCode + "_" + nextId() + ".html?q=2");
+            conn.setResponse(target, DOCTYPE_HTML + "<html><body>abc</body></html>");
+
+            loadRedirected(conn, statusCode, HttpMethod.GET, target,
+                request -> request.setRequestParameters(parameters("p", "1")));
+
+            assertEquals(target, conn.getLastWebRequest().getUrl());
+        }
+    }
+
+    /**
+     * Only a POST request is changed to GET by a 301/302 redirect; a PUT request keeps the method and
+     * the body (like 307/308).
+     * @throws Exception if an error occurs
+     */
+    @Test
+    public void redirectPutKeepsTheMethodAndTheBody() throws Exception {
+        final MockWebConnection conn = startInitiatorTest();
+
+        for (final int statusCode : new int[] {301, 302, 307, 308}) {
+            final WebRequest last = redirectInitiator(conn, statusCode, HttpMethod.PUT, request -> {
+                request.setAdditionalHeader(HttpHeader.CONTENT_TYPE, MimeType.TEXT_PLAIN);
+                request.setRequestBody("the body");
+            });
+
+            assertEquals(HttpMethod.PUT, last.getHttpMethod());
+            assertEquals("the body", last.getRequestBody());
+            assertEquals(MimeType.TEXT_PLAIN, last.getAdditionalHeader(HttpHeader.CONTENT_TYPE));
+        }
+    }
+
+    /**
+     * A 307/308 redirect keeps the body of a DELETE request.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    public void redirectDeleteKeepsTheBody() throws Exception {
+        final MockWebConnection conn = startInitiatorTest();
+
+        for (final int statusCode : new int[] {307, 308}) {
+            final WebRequest last = redirectInitiator(conn, statusCode, HttpMethod.DELETE, request -> {
+                request.setAdditionalHeader(HttpHeader.CONTENT_TYPE, MimeType.TEXT_PLAIN);
+                request.setRequestBody("the body");
+            });
+
+            assertEquals(HttpMethod.DELETE, last.getHttpMethod());
+            assertEquals("the body", last.getRequestBody());
+        }
+    }
+
+    /**
+     * A 303 redirect changes a PUT request to a GET request without the body and without the
+     * headers describing the body.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    public void redirect303PutIsGet() throws Exception {
+        final MockWebConnection conn = startInitiatorTest();
+
+        final WebRequest last = redirectInitiator(conn, 303, HttpMethod.PUT, request -> {
+            request.setAdditionalHeader(HttpHeader.CONTENT_TYPE, MimeType.TEXT_PLAIN);
+            request.setAdditionalHeader("Content-Language", "de");
+            request.setRequestBody("the body");
+        });
+
+        assertEquals(HttpMethod.GET, last.getHttpMethod());
+        assertNull(last.getRequestBody());
+        assertNull(last.getAdditionalHeader(HttpHeader.CONTENT_TYPE));
+        assertNull(last.getAdditionalHeader("Content-Language"));
+    }
+
+    /**
+     * A 301/302/303 redirect changes a POST request to a GET request without the body and without
+     * the headers describing the body.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    public void redirectPostIsGetWithoutBodyHeaders() throws Exception {
+        final MockWebConnection conn = startInitiatorTest();
+
+        for (final int statusCode : new int[] {301, 302, 303}) {
+            final WebRequest last = redirectInitiator(conn, statusCode, HttpMethod.POST, request -> {
+                request.setAdditionalHeader(HttpHeader.CONTENT_TYPE, MimeType.TEXT_PLAIN);
+                request.setRequestBody("the body");
+            });
+
+            assertEquals(HttpMethod.GET, last.getHttpMethod());
+            assertNull(last.getRequestBody());
+            assertNull(last.getAdditionalHeader(HttpHeader.CONTENT_TYPE));
+        }
+    }
+
+    private static List<NameValuePair> parameters(final String name, final String value) {
+        final List<NameValuePair> parameters = new ArrayList<>();
+        parameters.add(new NameValuePair(name, value));
+        return parameters;
     }
 
     // Real browsers offer no way to add an "Authorization" header to a navigation,

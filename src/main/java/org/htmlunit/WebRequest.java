@@ -1186,6 +1186,94 @@ public class WebRequest implements Serializable {
     }
 
     /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Creates the request for the target of a redirect of this request
+     * (see <a href="https://fetch.spec.whatwg.org/#http-redirect-fetch">Fetch Standard - HTTP-redirect fetch</a>).
+     * <p>The new request is the same request with another url; the initiator (destination, mode,
+     * requesting url, site for cookies, user activation), the referrer, the headers and the settings
+     * (charsets, timeout, cache mode, hints, credentials, redirect filter and url mapper) are taken over.
+     * Except:</p>
+     * <ul>
+     *   <li>a 301 or 302 redirect of a POST request and a 303 redirect of a request that is not GET or HEAD
+     *       is a GET request without the body and without the headers describing the body; all other redirects
+     *       keep the method and the body</li>
+     *   <li>the {@code Authorization} header and the credentials are not taken over for a redirect to
+     *       another origin</li>
+     * </ul>
+     *
+     * @param status the status code of the redirect response
+     * @param url the target of the redirect
+     * @return the new request
+     */
+    public WebRequest createRedirectRequest(final int status, final URL url) {
+        final HttpMethod method = getHttpMethod();
+        final boolean toGet = ((status == 301 || status == 302) && method == HttpMethod.POST)
+                || (status == 303 && method != HttpMethod.GET && method != HttpMethod.HEAD);
+        final boolean crossOriginRedirect = !UrlUtils.isSameOrigin(getUrl(), url);
+
+        // the constructor sets the defaults of a navigation; all of them are overwritten here
+        final WebRequest next = new WebRequest(url, toGet ? HttpMethod.GET : method);
+        next.setCharset(getCharset());
+        next.setDefaultResponseContentCharset(getDefaultResponseContentCharset());
+        next.setTimeout(getTimeout());
+        next.setCacheMode(getCacheMode());
+
+        next.setFetchDestination(getFetchDestination());
+        next.setFetchModeOverride(getFetchModeOverride());
+        next.setRequestingUrl(getRequestingUrl());
+        next.setSiteForCookies(getSiteForCookies());
+        next.setUserActivation(isUserActivation());
+
+        next.setRedirectFilter(getRedirectFilter());
+        next.setRedirectUrlMapper(getRedirectUrlMapper());
+
+        // DoNotFollowRedirects is a setting of the caller for this single request
+        if (hasHint(HttpHint.IncludeCharsetInContentTypeHeader)) {
+            next.addHint(HttpHint.IncludeCharsetInContentTypeHeader);
+        }
+        if (hasHint(HttpHint.BlockCookies)) {
+            next.addHint(HttpHint.BlockCookies);
+        }
+
+        for (final Map.Entry<String, String> header : getAdditionalHeaders().entrySet()) {
+            next.setAdditionalHeader(header.getKey(), header.getValue());
+        }
+        // the Referer header is determined again for the new url
+        next.setRefererHeader(getReferrer());
+        next.setReferrerPolicy(getReferrerPolicy());
+
+        if (toGet) {
+            // the body is gone, and the headers describing it
+            next.removeAdditionalHeader(HttpHeader.CONTENT_TYPE);
+            next.removeAdditionalHeader(HttpHeader.CONTENT_LENGTH);
+            next.removeAdditionalHeader("Content-Encoding");
+            next.removeAdditionalHeader("Content-Language");
+            next.removeAdditionalHeader("Content-Location");
+        }
+        else if (method != HttpMethod.GET && method != HttpMethod.HEAD) {
+            // the request parameters of a GET or HEAD request are the query of the url;
+            // the redirect target has a query of its own
+            next.setEncodingType(getEncodingType());
+            if (getRequestBody() != null) {
+                next.setRequestBody(getRequestBody());
+            }
+            else {
+                next.setRequestParameters(getRequestParameters());
+            }
+        }
+
+        if (crossOriginRedirect) {
+            // credentials are not forwarded to another origin
+            next.removeAdditionalHeader("Authorization");
+        }
+        else {
+            next.setCredentials(getCredentials());
+        }
+        return next;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override

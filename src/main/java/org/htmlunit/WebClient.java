@@ -2004,72 +2004,12 @@ public class WebClient implements Serializable, AutoCloseable {
                 return null;
             }
 
-            final boolean crossOriginRedirect = !UrlUtils.isSameOrigin(url, newUrl);
-
             if (status == HttpStatus.MOVED_PERMANENTLY_301
                     || status == HttpStatus.FOUND_302
-                    || status == HttpStatus.SEE_OTHER_303) {
-                final WebRequest wrs = new WebRequest(newUrl, HttpMethod.GET);
-                wrs.setCharset(webRequest.getCharset());
-
-                if (HttpMethod.HEAD == webRequest.getHttpMethod()) {
-                    wrs.setHttpMethod(HttpMethod.HEAD);
-                }
-                for (final Map.Entry<String, String> entry : webRequest.getAdditionalHeaders().entrySet()) {
-                    wrs.setAdditionalHeader(entry.getKey(), entry.getValue());
-                }
-                if (crossOriginRedirect) {
-                    // credentials are not forwarded to another origin
-                    wrs.removeAdditionalHeader("Authorization");
-                }
-                // the Referer header is determined again for the new url
-                wrs.setRefererHeader(webRequest.getReferrer());
-                wrs.setReferrerPolicy(webRequest.getReferrerPolicy());
-                wrs.setFetchDestination(webRequest.getFetchDestination());
-                wrs.setFetchModeOverride(webRequest.getFetchModeOverride());
-                wrs.setRequestingUrl(webRequest.getRequestingUrl());
-                wrs.setSiteForCookies(webRequest.getSiteForCookies());
-                wrs.setRedirectFilter(redirectFilter);
-                wrs.setRedirectUrlMapper(redirectUrlMapper);
-
-                return loadWebResponseFromWebConnection(wrs, allowedRedirects - 1);
-            }
-            else if (status == HttpStatus.TEMPORARY_REDIRECT_307
-                        || status == HttpStatus.PERMANENT_REDIRECT_308) {
-                // https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/307
-                // https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/308
-                // reuse method and body
-                final WebRequest wrs = new WebRequest(newUrl, webRequest.getHttpMethod());
-                wrs.setCharset(webRequest.getCharset());
-                if (webRequest.getRequestBody() != null) {
-                    if (HttpMethod.POST == webRequest.getHttpMethod()
-                            || HttpMethod.PUT == webRequest.getHttpMethod()
-                            || HttpMethod.PATCH == webRequest.getHttpMethod()) {
-                        wrs.setRequestBody(webRequest.getRequestBody());
-                        wrs.setEncodingType(webRequest.getEncodingType());
-                    }
-                }
-                else {
-                    wrs.setRequestParameters(parameters);
-                }
-
-                for (final Map.Entry<String, String> entry : webRequest.getAdditionalHeaders().entrySet()) {
-                    wrs.setAdditionalHeader(entry.getKey(), entry.getValue());
-                }
-                if (crossOriginRedirect) {
-                    // credentials are not forwarded to another origin
-                    wrs.removeAdditionalHeader("Authorization");
-                }
-                // the Referer header is determined again for the new url
-                wrs.setRefererHeader(webRequest.getReferrer());
-                wrs.setReferrerPolicy(webRequest.getReferrerPolicy());
-                wrs.setFetchDestination(webRequest.getFetchDestination());
-                wrs.setFetchModeOverride(webRequest.getFetchModeOverride());
-                wrs.setRequestingUrl(webRequest.getRequestingUrl());
-                wrs.setSiteForCookies(webRequest.getSiteForCookies());
-                wrs.setRedirectFilter(redirectFilter);
-                wrs.setRedirectUrlMapper(redirectUrlMapper);
-
+                    || status == HttpStatus.SEE_OTHER_303
+                    || status == HttpStatus.TEMPORARY_REDIRECT_307
+                    || status == HttpStatus.PERMANENT_REDIRECT_308) {
+                final WebRequest wrs = webRequest.createRedirectRequest(status, newUrl);
                 return loadWebResponseFromWebConnection(wrs, allowedRedirects - 1);
             }
         }
