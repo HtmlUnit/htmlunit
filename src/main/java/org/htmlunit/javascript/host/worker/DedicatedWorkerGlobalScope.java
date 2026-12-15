@@ -29,6 +29,7 @@ import java.util.Map;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.htmlunit.BrowserVersion;
+import org.htmlunit.DocumentOrigin;
 import org.htmlunit.WebClient;
 import org.htmlunit.WebRequest;
 import org.htmlunit.WebResponse;
@@ -191,8 +192,8 @@ public class DedicatedWorkerGlobalScope extends WorkerGlobalScope {
         setPrototypes(prototypes);
 
         owningWindow_ = owningWindow;
-        final URL currentURL = owningWindow.getWebWindow().getEnclosedPage().getUrl();
-        origin_ = currentURL.getProtocol() + "://" + currentURL.getHost() + ':' + currentURL.getPort();
+        // the origin of the worker is the origin of the document creating it
+        origin_ = DocumentOrigin.of(owningWindow.getWebWindow().getEnclosedPage()).serialize();
 
         name_ = name;
         defineProperty(scope, "name", null, GETTER_NAME, SETTER_NAME, ScriptableObject.READONLY);
@@ -278,7 +279,8 @@ public class DedicatedWorkerGlobalScope extends WorkerGlobalScope {
     @JsxFunction
     public void postMessage(final Object message) {
         final MessageEvent event = new MessageEvent();
-        event.initMessageEvent(Event.TYPE_MESSAGE, false, false, message, origin_, "",
+        // the origin of a message between a worker and its owner is the empty string
+        event.initMessageEvent(Event.TYPE_MESSAGE, false, false, message, "", "",
                                     owningWindow_, JavaScriptEngine.UNDEFINED);
         event.setParentScope(getTopLevelScope(getParentScope()));
         event.setPrototype(owningWindow_.getPrototype(event.getClass()));
@@ -305,7 +307,8 @@ public class DedicatedWorkerGlobalScope extends WorkerGlobalScope {
 
     void messagePosted(final Object message) {
         final MessageEvent event = new MessageEvent();
-        event.initMessageEvent(Event.TYPE_MESSAGE, false, false, message, origin_, "",
+        // the origin of a message between a worker and its owner is the empty string
+        event.initMessageEvent(Event.TYPE_MESSAGE, false, false, message, "", "",
                                     owningWindow_, JavaScriptEngine.UNDEFINED);
         event.setParentScope(getTopLevelScope(getParentScope()));
         event.setPrototype(owningWindow_.getPrototype(event.getClass()));

@@ -14,8 +14,6 @@
  */
 package org.htmlunit.javascript.host;
 
-import java.net.URL;
-
 import org.htmlunit.Page;
 import org.htmlunit.WebWindow;
 import org.htmlunit.corejs.javascript.Function;
@@ -68,6 +66,10 @@ public class MessagePort extends EventTarget {
     public MessagePort(final MessagePort port) {
         super();
         port_ = port;
+        if (port != null) {
+            // the ports are entangled; both can post messages to the other one
+            port.port_ = this;
+        }
     }
 
     /**
@@ -113,9 +115,8 @@ public class MessagePort extends EventTarget {
             final Page page = webWindow.getEnclosedPage();
 
             final MessageEvent event = new MessageEvent();
-            final URL currentURL = page.getUrl();
-            final String origin = currentURL.getProtocol() + "://" + currentURL.getHost() + ':' + currentURL.getPort();
-            event.initMessageEvent(Event.TYPE_MESSAGE, false, false, message, origin, "", w, transfer);
+            // the origin of a message of a message port is the empty string, the source is null
+            event.initMessageEvent(Event.TYPE_MESSAGE, false, false, message, "", "", null, transfer);
             event.setParentScope(getParentScope());
             event.setPrototype(getPrototype(event.getClass()));
 

@@ -82,4 +82,27 @@ public class MessageChannelTest extends WebDriverTestCase {
         assertEquals(getExpectedAlerts(), actual);
     }
 
+
+    /**
+     * The origin of a message of a message port is the empty string.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"hello", "origin: []", "source: null"})
+    public void messageEventOrigin() throws Exception {
+        final String html = DOCTYPE_HTML
+                + "<html><head><script>\n"
+                + LOG_TITLE_FUNCTION
+                + "  var channel = new MessageChannel();\n"
+                + "  channel.port2.onmessage = function(e) {\n"
+                + "    log(e.data);\n"
+                + "    log('origin: [' + e.origin + ']');\n"
+                + "    log('source: ' + e.source);\n"
+                + "  };\n"
+                + "  channel.port1.postMessage('hello');\n"
+                + "</script></head><body></body></html>";
+
+        loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, getWebDriver(), getExpectedAlerts());
+    }
 }

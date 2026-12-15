@@ -9,6 +9,13 @@
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Firefox 162, Chrome/Edge 159, Security, Neko, XPath, CSS, Bugfixes">
             <action type="fix" dev="rbri">
+                MessageChannel: port1.postMessage() was not delivered to port2 (only port2 knew the other port);
+                the message events of message ports and workers (both directions) have the empty string as origin
+                and the message events of message ports have no source, like in the browsers.
+                The origin of a worker (location.origin) is the origin of the owner document; for urls without
+                an explicit port it was 'scheme://host:-1'.
+            </action>
+            <action type="fix" dev="rbri">
                 Redirects: the Origin header of a request (e.g. of a form submission) is 'null' after a redirect to
                 another origin from an url that does not have the origin of the request (the tainted origin of the
                 fetch standard); a redirect that changes the method to GET removes the Origin header.
