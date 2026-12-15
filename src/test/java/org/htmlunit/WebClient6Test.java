@@ -1130,6 +1130,123 @@ public class WebClient6Test extends WebDriverTestCase {
         }
     }
 
+    /**
+     * A 307/308 redirect of a form submission to the same origin keeps the Origin header.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    public void redirectPostOriginSameOrigin() throws Exception {
+        for (final int statusCode : new int[] {307, 308}) {
+            assertEquals(origin(URL_FIRST), redirectPostOrigin(statusCode, URL_FIRST, URL_FIRST));
+        }
+    }
+
+    /**
+     * A 307/308 redirect of a form submission from the origin of the document to another origin
+     * keeps the Origin header.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts(DEFAULT = "null",
+            FF = "§§URL§§",
+            FF_ESR = "§§URL§§")
+    @HtmlUnitNYI(CHROME = "§§URL§§",
+            EDGE = "§§URL§§")
+    public void redirectPostOriginToCrossOrigin() throws Exception {
+        for (final int statusCode : new int[] {307, 308}) {
+            expandExpectedAlertsVariables(origin(URL_FIRST));
+            assertEquals(getExpectedAlerts()[0], redirectPostOrigin(statusCode, URL_FIRST, URL_THIRD));
+        }
+    }
+
+    /**
+     * A 307/308 redirect of a form submission to another origin from an url that is not of the
+     * origin of the document taints the origin; the Origin header is 'null'.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    public void redirectPostOriginFromCrossOrigin() throws Exception {
+        for (final int statusCode : new int[] {307, 308}) {
+            assertEquals("null", redirectPostOrigin(statusCode, URL_THIRD, URL_FIRST));
+        }
+    }
+
+    /**
+     * A chain of 307/308 redirects of a form submission leaving the origin of the document and
+     * coming back to it taints the origin; the Origin header is 'null'.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    public void redirectPostOriginBackToOrigin() throws Exception {
+        for (final int statusCode : new int[] {307, 308}) {
+            assertEquals("null", redirectPostOrigin(statusCode, URL_FIRST, URL_THIRD, URL_FIRST));
+        }
+    }
+
+    /**
+     * A 307/308 redirect of a form submission to another origin and on to a third origin
+     * taints the origin; the Origin header is 'null'.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    public void redirectPostOriginTaintedStaysNull() throws Exception {
+        for (final int statusCode : new int[] {307, 308}) {
+            assertEquals("null", redirectPostOrigin(statusCode, URL_THIRD, URL_FIRST, URL_THIRD));
+        }
+    }
+
+    /**
+     * A 301/302/303 redirect changes a form submission to a GET navigation without Origin header.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    public void redirectPostOriginRemovedForGet() throws Exception {
+        for (final int statusCode : new int[] {301, 302, 303}) {
+            assertNull(redirectPostOrigin(statusCode, URL_FIRST, URL_FIRST));
+        }
+    }
+
+    /**
+     * Submits a form of a page of URL_FIRST; the form action is the first url, every url
+     * redirects to the next one.
+     * @param statusCode the status code of the redirects
+     * @param bases the bases of the urls (form action, redirect targets)
+     * @return the Origin header of the request of the last redirect target
+     * @throws Exception if an error occurs
+     */
+    private String redirectPostOrigin(final int statusCode, final URL... bases) throws Exception {
+        final MockWebConnection conn = getMockWebConnection();
+        final String id = nextId();
+
+        final List<URL> urls = new ArrayList<>();
+        for (int i = 0; i < bases.length; i++) {
+            urls.add(new URL(bases[i], "origin_" + statusCode + "_" + id + "_" + i + ".html"));
+        }
+        for (int i = 0; i < urls.size() - 1; i++) {
+            conn.setResponse(urls.get(i), "", statusCode, "Redirect", MimeType.TEXT_HTML, location(urls.get(i + 1)));
+        }
+        final URL target = urls.get(urls.size() - 1);
+        conn.setResponse(target, DOCTYPE_HTML + "<html><head><title>target</title></head><body></body></html>");
+
+        final String html = DOCTYPE_HTML
+                + "<html><body><form action='" + urls.get(0) + "' method='POST'>\n"
+                + "  <input type='hidden' name='param1' value='paramValue'>\n"
+                + "  <input type='submit' id='postBtn' value='Submit'>\n"
+                + "</form></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("postBtn")).click();
+        sleepRealBrowser(400);
+
+        final WebRequest last = conn.getLastWebRequest();
+        assertEquals(target, last.getUrl());
+        return last.getAdditionalHeader(HttpHeader.ORIGIN);
+    }
+
+    private static String origin(final URL url) {
+        return url.getProtocol() + "://" + url.getHost() + ":" + url.getPort();
+    }
+
     private static List<NameValuePair> parameters(final String name, final String value) {
         final List<NameValuePair> parameters = new ArrayList<>();
         parameters.add(new NameValuePair(name, value));

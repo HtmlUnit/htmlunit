@@ -1200,6 +1200,9 @@ public class WebRequest implements Serializable {
      *       keep the method and the body</li>
      *   <li>the {@code Authorization} header and the credentials are not taken over for a redirect to
      *       another origin</li>
+     *   <li>the {@code Origin} header is removed if the method is changed to GET; it is {@code null}
+     *       after a redirect to another origin from an url that does not have the origin of the request
+     *       (the tainted origin of the fetch standard)</li>
      * </ul>
      *
      * @param status the status code of the redirect response
@@ -1270,7 +1273,41 @@ public class WebRequest implements Serializable {
         else {
             next.setCredentials(getCredentials());
         }
+
+        // the Origin header (e.g. of a form submission or a fetch() request)
+        final String origin = next.getAdditionalHeader(HttpHeader.ORIGIN);
+        if (origin != null) {
+            if (toGet) {
+                // a GET navigation has no Origin header
+                // (for a cors request the fetch implementation sets it again)
+                next.removeAdditionalHeader(HttpHeader.ORIGIN);
+            }
+            else if (crossOriginRedirect && !isSameOrigin(origin, getUrl())) {
+                // the tainted origin flag of the fetch standard: the request leaves an origin that is not the
+                // origin of the request; the origin is 'null' from now on
+                next.setAdditionalHeader(HttpHeader.ORIGIN, DocumentOrigin.NULL_ORIGIN);
+            }
+        }
         return next;
+    }
+
+    /**
+     * Returns whether the url has the given (serialized) origin; never for the 'null' origin.
+     *
+     * @param origin the serialized origin
+     * @param url the url
+     * @return whether the url has the given origin
+     */
+    private static boolean isSameOrigin(final String origin, final URL url) {
+        if (DocumentOrigin.NULL_ORIGIN.equals(origin)) {
+            return false;
+        }
+        try {
+            return UrlUtils.isSameOrigin(new URL(origin), url);
+        }
+        catch (final MalformedURLException e) {
+            return false;
+        }
     }
 
     /**
