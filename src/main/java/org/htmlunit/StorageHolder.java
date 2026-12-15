@@ -195,11 +195,8 @@ public class StorageHolder implements Serializable {
 
     private static String getOriginKey(final URL url) {
         // the storage is per origin (scheme, host and port)
-        int port = url.getPort();
-        if (port == -1) {
-            port = url.getDefaultPort();
-        }
-        return url.getProtocol() + "://" + url.getHost().toLowerCase(Locale.ROOT) + ":" + port;
+        return url.getProtocol() + "://" + url.getHost().toLowerCase(Locale.ROOT)
+                + ":" + UrlUtils.getEffectivePort(url);
     }
 
     private void readObject(final ObjectInputStream ois) throws ClassNotFoundException, IOException {

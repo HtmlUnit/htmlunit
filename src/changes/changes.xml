@@ -1514,6 +1514,7 @@
             </action>
         </release>
 
+
         <release version="5.7.0" date="November 02, 2026" description="Firefox 159, Firefox ESR 153, Chrome/Edge 156, Security, Serialization, Bugfixes">
             <action type="update" dev="Vidya m">
                 Sanitize download attribute file names in DownloadingAttachmentHandler.

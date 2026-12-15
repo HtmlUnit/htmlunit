@@ -375,10 +375,7 @@ public final class CookieParser {
     private static CookieOrigin buildCookieOrigin(final URL url) {
         final URL normalizedUrl = replaceForCookieIfNecessary(url);
 
-        int port = normalizedUrl.getPort();
-        if (port == -1) {
-            port = normalizedUrl.getDefaultPort();
-        }
+        final int port = UrlUtils.getEffectivePort(normalizedUrl);
 
         return new CookieOrigin(
                 normalizedUrl.getHost(),

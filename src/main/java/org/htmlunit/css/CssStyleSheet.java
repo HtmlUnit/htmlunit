@@ -330,7 +330,7 @@ public class CssStyleSheet implements Serializable {
             final DocumentOrigin origin = DocumentOrigin.of(page);
             final boolean[] crossOriginRedirect = {false};
             final Predicate<URL> trackingFilter = redirectUrl -> {
-                if (!isSameOriginStyleSheetUrl(origin, redirectUrl)) {
+                if (!origin.isSameOriginRequest(redirectUrl)) {
                     crossOriginRedirect[0] = true;
                 }
                 return true;
@@ -491,8 +491,8 @@ public class CssStyleSheet implements Serializable {
     private static boolean isCorsSameOrigin(final HtmlLink link, final WebResponse response,
             final DocumentOrigin origin, final URL requestUrl, final boolean crossOriginRedirect) {
         if (!crossOriginRedirect
-                && isSameOriginStyleSheetUrl(origin, requestUrl)
-                && isSameOriginStyleSheetUrl(origin, response.getWebRequest().getUrl())) {
+                && origin.isSameOriginRequest(requestUrl)
+                && origin.isSameOriginRequest(response.getWebRequest().getUrl())) {
             return true;
         }
 
@@ -504,22 +504,6 @@ public class CssStyleSheet implements Serializable {
         // cors mode: a response passing the CORS check is CORS-same-origin
         return CorsLoader.getCorsFailure(response, origin.serialize(),
                 "use-credentials".equalsIgnoreCase(link.getAttributeDirect("crossorigin"))) == null;
-    }
-
-    /**
-     * Returns whether the url of a stylesheet (or of a redirect target) has the same origin as the page.
-     * Data urls are always same-origin (the fetch of a data url is a basic response),
-     * blob urls have the origin of the url they were created for.
-     *
-     * @param origin the origin of the page
-     * @param url the url to check
-     * @return {@code true} if the url has the same origin as the page
-     */
-    private static boolean isSameOriginStyleSheetUrl(final DocumentOrigin origin, final URL url) {
-        if ("data".equalsIgnoreCase(url.getProtocol())) {
-            return true;
-        }
-        return origin.isSameOrigin(url);
     }
 
     /**

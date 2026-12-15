@@ -807,6 +807,6 @@ public class Location extends HtmlUnitScriptable {
      * @return the {@code origin} property
      */
     public String getOrigin() {
-        return getUrl().getProtocol() + "://" + getHost();
+        return UrlUtils.serializeOrigin(getUrl());
     }
 }

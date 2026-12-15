@@ -807,6 +807,34 @@ public class UrlUtilsTest {
      * @throws Exception if the test fails
      */
     @Test
+    public void getEffectivePort() throws Exception {
+        assertEquals(80, UrlUtils.getEffectivePort(new URL("http://example.com/path")));
+        assertEquals(80, UrlUtils.getEffectivePort(new URL("http://example.com:80/path")));
+        assertEquals(8080, UrlUtils.getEffectivePort(new URL("http://example.com:8080/path")));
+        assertEquals(443, UrlUtils.getEffectivePort(new URL("https://example.com/path")));
+        assertEquals(80, UrlUtils.getEffectivePort(new URL("https://example.com:80/path")));
+        assertEquals(-1, UrlUtils.getEffectivePort(new URL("file:///tmp/test.html")));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void serializeOrigin() throws Exception {
+        assertEquals("http://example.com", UrlUtils.serializeOrigin(new URL("http://example.com/path?q=1#ref")));
+        assertEquals("http://example.com", UrlUtils.serializeOrigin(new URL("http://example.com:80/path")));
+        assertEquals("http://example.com:8080", UrlUtils.serializeOrigin(new URL("http://example.com:8080/")));
+        assertEquals("https://example.com", UrlUtils.serializeOrigin(new URL("https://example.com:443/")));
+        assertEquals("https://example.com:80", UrlUtils.serializeOrigin(new URL("https://example.com:80/")));
+        assertEquals("http://example.com",
+                UrlUtils.serializeOrigin(new URL("http://user:pw@example.com/")));
+        assertEquals("file://", UrlUtils.serializeOrigin(new URL("file:///tmp/test.html")));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
     public void sameOriginDefaultHttpPort() throws Exception {
         final URL url1 = new URL("http://example.com/path1");
         final URL url2 = new URL("http://example.com:80/path2");

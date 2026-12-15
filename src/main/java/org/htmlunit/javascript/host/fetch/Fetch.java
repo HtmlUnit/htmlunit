@@ -226,7 +226,7 @@ public final class Fetch {
         // the Origin header is sent for requests to other origins in mode 'cors'
         // and for all methods but GET and HEAD
         // ('null' for opaque origins)
-        final boolean corsRequest = !isSameOrigin(origin, url) && "cors".equals(request.getMode());
+        final boolean corsRequest = !origin.isSameOriginRequest(url) && "cors".equals(request.getMode());
         if (corsRequest || method != HttpMethod.GET && method != HttpMethod.HEAD) {
             webRequest.setAdditionalHeader(HttpHeader.ORIGIN, origin.serialize());
         }
@@ -286,22 +286,6 @@ public final class Fetch {
 
         // 'same-origin' does not allow other origins
         return !Request.SAME_ORIGIN.equals(mode) || origin.isSameOrigin(url);
-    }
-
-    /**
-     * Returns whether the url has the origin of the page (data: urls and same origin blob: urls too).
-     *
-     * @param origin the origin of the page
-     * @param url the url
-     * @return whether the url has the origin of the page
-     */
-    static boolean isSameOrigin(final DocumentOrigin origin, final URL url) {
-        final String protocol = url.getProtocol();
-        if ("data".equals(protocol) || "blob".equals(protocol)) {
-            // only same origin blob urls are supported (see isSupportedUrl())
-            return true;
-        }
-        return origin.isSameOrigin(url);
     }
 
     /**
@@ -530,7 +514,7 @@ public final class Fetch {
             final URL url = webRequest.getUrl();
             loader.ensureConnectionAllowed(url, url);
 
-            final boolean sameOrigin = isSameOrigin(loader.getOrigin(), url);
+            final boolean sameOrigin = loader.getOrigin().isSameOriginRequest(url);
             if (!sameOrigin && requestMode == CorsLoader.RequestMode.NO_CORS
                     && redirectMode != CorsLoader.RedirectMode.FOLLOW) {
                 throw new CorsLoader.RedirectException(

@@ -1299,15 +1299,8 @@ public class WebRequest implements Serializable {
      * @return whether the url has the given origin
      */
     private static boolean isSameOrigin(final String origin, final URL url) {
-        if (DocumentOrigin.NULL_ORIGIN.equals(origin)) {
-            return false;
-        }
-        try {
-            return UrlUtils.isSameOrigin(new URL(origin), url);
-        }
-        catch (final MalformedURLException e) {
-            return false;
-        }
+        // the 'null' origin is never same origin
+        return origin.equalsIgnoreCase(UrlUtils.serializeOrigin(url));
     }
 
     /**

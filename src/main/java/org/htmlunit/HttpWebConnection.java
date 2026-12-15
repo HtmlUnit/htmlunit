@@ -977,24 +977,13 @@ public class HttpWebConnection implements WebConnection {
             // no initiator - e.g. a typed URL, bookmark, or other browser-chrome-initiated navigation
             return "none";
         }
-        if (isSameOrigin(requestingUrl, targetUrl)) {
+        if (UrlUtils.isSameOrigin(requestingUrl, targetUrl)) {
             return "same-origin";
         }
         if (HttpClientConverter.isSameSite(requestingUrl, targetUrl)) {
             return "same-site";
         }
         return "cross-site";
-    }
-
-    private static boolean isSameOrigin(final URL a, final URL b) {
-        return a.getProtocol().equals(b.getProtocol())
-                && a.getHost().equalsIgnoreCase(b.getHost())
-                && effectivePort(a) == effectivePort(b);
-    }
-
-    private static int effectivePort(final URL url) {
-        final int port = url.getPort();
-        return port == -1 ? url.getDefaultPort() : port;
     }
 
     private List<HttpRequestInterceptor> getHttpRequestInterceptors(final WebRequest webRequest) {

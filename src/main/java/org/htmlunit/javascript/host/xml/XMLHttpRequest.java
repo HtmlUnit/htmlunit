@@ -784,14 +784,8 @@ public class XMLHttpRequest extends XMLHttpRequestEventTarget {
                 return;
             }
 
-            if ("data".equals(fullUrl.getProtocol())) {
-                isSameOrigin_ = true;
-            }
-            else if ("blob".equals(fullUrl.getProtocol())) {
-                isSameOrigin_ = origin.isSameOrigin(fullUrl);
-            }
-            else {
-                isSameOrigin_ = origin.isSameOrigin(fullUrl);
+            isSameOrigin_ = origin.isSameOriginRequest(fullUrl);
+            if (!"data".equals(fullUrl.getProtocol()) && !"blob".equals(fullUrl.getProtocol())) {
                 final boolean alwaysAddOrigin = HttpMethod.GET != request.getHttpMethod()
                                                 && HttpMethod.HEAD != request.getHttpMethod();
                 if (alwaysAddOrigin || !isSameOrigin_) {

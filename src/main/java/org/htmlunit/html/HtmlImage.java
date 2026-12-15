@@ -752,7 +752,7 @@ public class HtmlImage extends HtmlElement {
                     final DocumentOrigin origin = DocumentOrigin.of(page);
                     final boolean[] crossOriginRedirect = {false};
                     final Predicate<URL> trackingFilter = redirectUrl -> {
-                        if (!isSameOriginImageUrl(origin, redirectUrl)) {
+                        if (!origin.isSameOriginRequest(redirectUrl)) {
                             crossOriginRedirect[0] = true;
                         }
                         return true;
@@ -864,8 +864,8 @@ public class HtmlImage extends HtmlElement {
         // the final url is the last redirect target and therefore already covered by the filter;
         // it is checked again as safety net (e.g. if the redirect filter was not called for a hop)
         return crossOriginRedirect
-                || !isSameOriginImageUrl(origin, requestUrl)
-                || !isSameOriginImageUrl(origin, imageWebResponse_.getWebRequest().getUrl());
+                || !origin.isSameOriginRequest(requestUrl)
+                || !origin.isSameOriginRequest(imageWebResponse_.getWebRequest().getUrl());
     }
 
     /**
@@ -893,22 +893,6 @@ public class HtmlImage extends HtmlElement {
         CorsLoader.logBlocked("image", responseUrl,
                 UrlUtils.sameFile(responseUrl, requestUrl) ? null : requestUrl, serializedOrigin, failure);
         return false;
-    }
-
-    /**
-     * Returns whether the url of an image (or of a redirect target) has the same origin as the page.
-     * Data urls are always same-origin (the fetch of a data url is a basic response),
-     * blob urls have the origin of the url they were created for.
-     *
-     * @param origin the origin of the page
-     * @param url the url to check
-     * @return {@code true} if the url has the same origin as the page
-     */
-    private static boolean isSameOriginImageUrl(final DocumentOrigin origin, final URL url) {
-        if ("data".equalsIgnoreCase(url.getProtocol())) {
-            return true;
-        }
-        return origin.isSameOrigin(url);
     }
 
     /**

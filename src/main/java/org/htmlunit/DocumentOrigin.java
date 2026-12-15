@@ -161,6 +161,23 @@ public final class DocumentOrigin {
     }
 
     /**
+     * Returns whether a request of a document of this origin for the given url is a same origin
+     * request (the response is a basic response, no CORS check, not tainted):
+     * {@code data:} urls always (the fetch of a data url is a basic response),
+     * {@code blob:} urls and all other urls if they have this origin
+     * (see {@link #isSameOrigin(URL)}).
+     *
+     * @param url the url of the request
+     * @return true if the request is a same origin request
+     */
+    public boolean isSameOriginRequest(final URL url) {
+        if ("data".equals(url.getProtocol())) {
+            return true;
+        }
+        return isSameOrigin(url);
+    }
+
+    /**
      * Serializes this origin (e.g. for the 'Origin' header or {@code window.origin});
      * opaque origins and the origins of file: urls are {@code null}.
      *
@@ -175,13 +192,7 @@ public final class DocumentOrigin {
         if (!"http".equals(protocol) && !"https".equals(protocol)) {
             return NULL_ORIGIN;
         }
-
-        final StringBuilder origin = new StringBuilder().append(protocol).append("://").append(url_.getHost());
-        final int port = url_.getPort();
-        if (port != -1 && port != url_.getDefaultPort()) {
-            origin.append(':').append(port);
-        }
-        return origin.toString();
+        return UrlUtils.serializeOrigin(url_);
     }
 
     @Override

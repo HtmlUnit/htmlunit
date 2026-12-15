@@ -632,7 +632,7 @@ public final class ContentSecurityPolicy implements Serializable {
             if (csp != null && csp.hasUpgradeInsecureRequests()) {
                 final URL pageUrl = current.getUrl();
                 if (pageUrl != null && pageUrl.getHost().equalsIgnoreCase(url.getHost())
-                        && effectivePort(pageUrl) == effectivePort(url)) {
+                        && UrlUtils.getEffectivePort(pageUrl) == UrlUtils.getEffectivePort(url)) {
                     return upgrade(url);
                 }
             }
@@ -724,11 +724,6 @@ public final class ContentSecurityPolicy implements Serializable {
             return false;
         }
         return !UrlUtils.isLocalhostOrLoopback(url.getHost());
-    }
-
-    private static int effectivePort(final URL url) {
-        final int port = url.getPort();
-        return port == -1 ? url.getDefaultPort() : port;
     }
 
     private static URL upgrade(final URL url) {
@@ -1338,13 +1333,7 @@ public final class ContentSecurityPolicy implements Serializable {
         if (UrlUtils.isSameOrigin(selfUrl(page), url)) {
             return withoutRef(url);
         }
-
-        final String protocol = url.getProtocol();
-        final int port = url.getPort();
-        if (port == -1 || port == url.getDefaultPort()) {
-            return protocol + "://" + host;
-        }
-        return protocol + "://" + host + ":" + port;
+        return UrlUtils.serializeOrigin(url);
     }
 
     /**

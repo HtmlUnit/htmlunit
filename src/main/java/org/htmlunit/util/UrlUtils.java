@@ -1481,9 +1481,7 @@ public final class UrlUtils {
         }
 
         // Compare the ports.
-        final int port1 = (u1.getPort() == -1) ? u1.getDefaultPort() : u1.getPort();
-        final int port2 = (u2.getPort() == -1) ? u2.getDefaultPort() : u2.getPort();
-        if (port1 != port2) {
+        if (getEffectivePort(u1) != getEffectivePort(u2)) {
             return false;
         }
 
@@ -1532,7 +1530,7 @@ public final class UrlUtils {
                 .append("://")
                 .append(url.getHost())
                 .append(':')
-                .append((url.getPort() == -1) ? url.getDefaultPort() : url.getPort());
+                .append(getEffectivePort(url));
 
         // Compare the files.
         String f = url.getFile();
@@ -1756,23 +1754,43 @@ public final class UrlUtils {
      * @return {@code true} if both URLs have the same host and effective port; {@code false} otherwise
      */
     public static boolean isSameOrigin(final URL originUrl, final URL newUrl) {
-        if (!originUrl.getProtocol().equals(newUrl.getProtocol())) {
-            return false;
-        }
+        return originUrl.getProtocol().equals(newUrl.getProtocol())
+                && originUrl.getHost().equalsIgnoreCase(newUrl.getHost())
+                && getEffectivePort(originUrl) == getEffectivePort(newUrl);
+    }
 
-        if (!originUrl.getHost().equalsIgnoreCase(newUrl.getHost())) {
-            return false;
-        }
+    /**
+     * Returns the port of the url; the default port of the protocol if the url has no explicit port.
+     *
+     * @param url the url
+     * @return the port, -1 if the url has no port and the protocol has no default port
+     */
+    public static int getEffectivePort(final URL url) {
+        final int port = url.getPort();
+        return port == -1 ? url.getDefaultPort() : port;
+    }
 
-        int originPort = originUrl.getPort();
-        if (originPort == -1) {
-            originPort = originUrl.getDefaultPort();
+    /**
+     * Serializes the origin (scheme, host and port) of the url, like the browsers:
+     * {@code scheme://host} and {@code :port} only if the url has a port other than
+     * the default port of the protocol.
+     * <p>This is the serialization of the tuple; the caller has to decide about opaque origins
+     * (e.g. {@code data:} urls or sandboxed documents have the origin {@code null}),
+     * see {@link org.htmlunit.DocumentOrigin#serialize()}.</p>
+     *
+     * @param url the url
+     * @return the serialized origin
+     */
+    public static String serializeOrigin(final URL url) {
+        final StringBuilder origin = new StringBuilder()
+                .append(url.getProtocol())
+                .append("://")
+                .append(url.getHost());
+        final int port = url.getPort();
+        if (port != -1 && port != url.getDefaultPort()) {
+            origin.append(':').append(port);
         }
-        int newPort = newUrl.getPort();
-        if (newPort == -1) {
-            newPort = newUrl.getDefaultPort();
-        }
-        return originPort == newPort;
+        return origin.toString();
     }
 
     /**

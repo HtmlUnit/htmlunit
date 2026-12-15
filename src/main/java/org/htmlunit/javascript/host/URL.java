@@ -113,13 +113,7 @@ public class URL extends HtmlUnitScriptable {
 
         String origin = "null";
         if (pageUrl != UrlUtils.URL_ABOUT_BLANK) {
-            final int port = pageUrl.getPort();
-            if (port < 0 || port == pageUrl.getDefaultPort()) {
-                origin = pageUrl.getProtocol() + "://" + pageUrl.getHost();
-            }
-            else {
-                origin = pageUrl.getProtocol() + "://" + pageUrl.getHost() + ':' + port;
-            }
+            origin = UrlUtils.serializeOrigin(pageUrl);
         }
 
         final String blobUrl = "blob:" + origin + "/" + UUID.randomUUID();
@@ -324,11 +318,7 @@ public class URL extends HtmlUnitScriptable {
             return null;
         }
 
-        if (url_.getPort() < 0 || url_.getPort() == url_.getDefaultPort()) {
-            return url_.getProtocol() + "://" + url_.getHost();
-        }
-
-        return url_.getProtocol() + "://" + url_.getHost() + ':' + url_.getPort();
+        return UrlUtils.serializeOrigin(url_);
     }
 
     /**

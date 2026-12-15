@@ -609,7 +609,7 @@ public class HTMLAnchorElement extends HTMLElement {
         }
 
         try {
-            return getUrl().getProtocol() + "://" + getHost();
+            return UrlUtils.serializeOrigin(getUrl());
         }
         catch (final Exception e) {
             return "";
