@@ -154,6 +154,7 @@ HtmlUnit is used as the underlying "browser" by different Open Source tools like
  * [Citrus](https://citrusframework.org/citrus/reference/5.2.1/html/index.html#selenium-browser)
  * [JWebUnit](https://jwebunit.github.io/jwebunit/)
  * [JSFUnit](http://www.jboss.org/jsfunit/)
+ * [OpenID conformance suite](https://gitlab.com/openid/conformance-suite)
  * ...
 
 HtmlUnit is used by many projects for automated web testing
