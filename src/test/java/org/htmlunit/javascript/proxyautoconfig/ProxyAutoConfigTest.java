@@ -78,56 +78,47 @@ public class ProxyAutoConfigTest extends SimpleWebTestCase {
     @Test
     public void weekdayRange() {
         final Object undefined = Undefined.instance;
+        final TimeZone gmt = TimeZone.getTimeZone("GMT");
+        final TimeZone pst = TimeZone.getTimeZone("PST");
 
         final TimeZone timeZone = TimeZone.getDefault();
         try {
-            TimeZone.setDefault(TimeZone.getTimeZone("GMT"));
+            TimeZone.setDefault(gmt);
+            assertWeekdayRange(gmt, undefined);
+            assertWeekdayRange(gmt, "GMT");
 
-            Calendar calendar = Calendar.getInstance(Locale.ROOT);
-            DateFormat dateFormat = new SimpleDateFormat("EEE", Locale.ROOT);
-            String today = dateFormat.format(calendar.getTime()).toUpperCase(Locale.ROOT);
-            calendar.add(Calendar.DAY_OF_MONTH, 1);
-            String tomorrow = dateFormat.format(calendar.getTime()).toUpperCase(Locale.ROOT);
-            calendar.add(Calendar.DAY_OF_MONTH, -2);
-            String yesterday = dateFormat.format(calendar.getTime()).toUpperCase(Locale.ROOT);
-
-            assertTrue(ProxyAutoConfig.weekdayRange(today, undefined, undefined));
-            assertTrue(ProxyAutoConfig.weekdayRange(today, tomorrow, undefined));
-            assertTrue(ProxyAutoConfig.weekdayRange(yesterday, today, undefined));
-            assertTrue(ProxyAutoConfig.weekdayRange(yesterday, tomorrow, undefined));
-            assertFalse(ProxyAutoConfig.weekdayRange(tomorrow, yesterday, undefined));
-
-            assertTrue(ProxyAutoConfig.weekdayRange(today, undefined, "GMT"));
-            assertTrue(ProxyAutoConfig.weekdayRange(today, tomorrow, "GMT"));
-            assertTrue(ProxyAutoConfig.weekdayRange(yesterday, today, "GMT"));
-            assertTrue(ProxyAutoConfig.weekdayRange(yesterday, tomorrow, "GMT"));
-            assertFalse(ProxyAutoConfig.weekdayRange(tomorrow, yesterday, "GMT"));
-
-            TimeZone.setDefault(TimeZone.getTimeZone("PST"));
-
-            calendar = Calendar.getInstance(Locale.ROOT);
-            dateFormat = new SimpleDateFormat("EEE", Locale.ROOT);
-            today = dateFormat.format(calendar.getTime()).toUpperCase(Locale.ROOT);
-            calendar.add(Calendar.DAY_OF_MONTH, 1);
-            tomorrow = dateFormat.format(calendar.getTime()).toUpperCase(Locale.ROOT);
-            calendar.add(Calendar.DAY_OF_MONTH, -2);
-            yesterday = dateFormat.format(calendar.getTime()).toUpperCase(Locale.ROOT);
-
-            assertTrue(ProxyAutoConfig.weekdayRange(today, undefined, undefined));
-            assertTrue(ProxyAutoConfig.weekdayRange(today, tomorrow, undefined));
-            assertTrue(ProxyAutoConfig.weekdayRange(yesterday, today, undefined));
-            assertTrue(ProxyAutoConfig.weekdayRange(yesterday, tomorrow, undefined));
-            assertFalse(ProxyAutoConfig.weekdayRange(tomorrow, yesterday, undefined));
-
-            assertTrue(ProxyAutoConfig.weekdayRange(today, undefined, "GMT"));
-            assertTrue(ProxyAutoConfig.weekdayRange(today, tomorrow, "GMT"));
-            assertTrue(ProxyAutoConfig.weekdayRange(yesterday, today, "GMT"));
-            assertTrue(ProxyAutoConfig.weekdayRange(yesterday, tomorrow, "GMT"));
-            assertFalse(ProxyAutoConfig.weekdayRange(tomorrow, yesterday, "GMT"));
+            // with "GMT" the week day in GMT is used, not the one of the local time zone;
+            // both differ between 00:00 and 08:00 GMT
+            TimeZone.setDefault(pst);
+            assertWeekdayRange(pst, undefined);
+            assertWeekdayRange(gmt, "GMT");
         }
         finally {
             TimeZone.setDefault(timeZone);
         }
+    }
+
+    /**
+     * Checks weekdayRange() with the week days (today, tomorrow, yesterday) of the given time zone.
+     * @param zone the time zone the week days are determined for
+     * @param gmt the third argument of weekdayRange() ("GMT" or undefined)
+     */
+    private void assertWeekdayRange(final TimeZone zone, final Object gmt) {
+        final Calendar calendar = Calendar.getInstance(zone, Locale.ROOT);
+        final DateFormat dateFormat = new SimpleDateFormat("EEE", Locale.ROOT);
+        dateFormat.setTimeZone(zone);
+
+        final String today = dateFormat.format(calendar.getTime()).toUpperCase(Locale.ROOT);
+        calendar.add(Calendar.DAY_OF_MONTH, 1);
+        final String tomorrow = dateFormat.format(calendar.getTime()).toUpperCase(Locale.ROOT);
+        calendar.add(Calendar.DAY_OF_MONTH, -2);
+        final String yesterday = dateFormat.format(calendar.getTime()).toUpperCase(Locale.ROOT);
+
+        assertTrue(ProxyAutoConfig.weekdayRange(today, Undefined.instance, gmt));
+        assertTrue(ProxyAutoConfig.weekdayRange(today, tomorrow, gmt));
+        assertTrue(ProxyAutoConfig.weekdayRange(yesterday, today, gmt));
+        assertTrue(ProxyAutoConfig.weekdayRange(yesterday, tomorrow, gmt));
+        assertFalse(ProxyAutoConfig.weekdayRange(tomorrow, yesterday, gmt));
     }
 
     /**
