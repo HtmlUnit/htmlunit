@@ -8,6 +8,9 @@
 
     <body>
         <release version="5.10.0" date="xxxx xx, 2026" description="Firefox 162, Chrome/Edge 159, corejs, Security, Neko, XPath, CSS, Bugfixes">
+            <action type="fix" dev="RhinoTeam">
+                core-js: Array - stop the indexOf/lastIndexOf/includes fast path at the first hole
+            </action>
             <action type="fix" dev="rbri">
                 core-js: Fix lastIndex handling in the RegExp replace fast path.
             </action>
