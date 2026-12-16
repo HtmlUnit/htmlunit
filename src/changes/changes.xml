@@ -7,7 +7,19 @@
     </properties>
 
     <body>
-        <release version="5.10.0" date="xxxx xx, 2026" description="Firefox 162, Chrome/Edge 159, Security, Neko, XPath, CSS, Bugfixes">
+        <release version="5.10.0" date="xxxx xx, 2026" description="Firefox 162, Chrome/Edge 159, corejs, Security, Neko, XPath, CSS, Bugfixes">
+            <action type="fix" dev="rbri">
+                core-js: Fix lastIndex handling in the RegExp replace fast path.
+            </action>
+            <action type="fix" dev="rbri">
+                core-js: Compile long regexp alternations without deep recursion.
+            </action>
+            <action type="fix" dev="rbri">
+                core-js: Array iterator advance before reading and read inherited elements.
+            </action>
+            <action type="update" dev="rbri">
+                core-js: Faster property assignment to plain objects.
+            </action>
             <action type="fix" dev="rbri">
                 MessageChannel: port1.postMessage() was not delivered to port2 (only port2 knew the other port);
                 the message events of message ports and workers (both directions) have the empty string as origin
