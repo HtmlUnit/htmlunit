@@ -7,7 +7,7 @@
     </properties>
 
     <body>
-        <release version="5.10.0" date="xxxx xx, 2026" description="Firefox 162, Chrome/Edge 159, corejs, Security, Neko, XPath, CSS, Bugfixes">
+        <release version="5.10.0" date="December 16, 2026" description="Firefox 162, Chrome/Edge 159, corejs, Security, Neko, XPath, CSS, Bugfixes">
             <action type="fix" dev="RhinoTeam">
                 core-js: Array - stop the indexOf/lastIndexOf/includes fast path at the first hole
             </action>
@@ -69,7 +69,7 @@
                 are matching.
             </action>
             <action type="fix" dev="rbri">
-                neko: Whitespace, comments and processing instructions between </head> and <body> are added to the
+                neko: Whitespace, comments and processing instructions between &lt;/head&gt; and &lt;body&gt; are added to the
                 html element after the head.
             </action>
             <action type="fix" dev="rbri">
@@ -867,9 +867,6 @@
                 csp: the sandbox directive of an enforced policy delivered by a header sandboxes the document
                 (like the sandbox attribute of an iframe); e.g. without 'allow-scripts' no script is executed
                 and without 'allow-same-origin' the document has an opaque origin.
-            </action>
-            <action type="update" dev="rbri">
-                htmlunit-csp: 5.9.0-SNAPSHOT.
             </action>
             <action type="fix" dev="rbri">
                 htmlunit-csp: The path part of a source expression is no longer compared for redirected requests
@@ -12675,9 +12672,6 @@
                 JavaScript: StyleSheet insertRule/addRule and deleteRule/removeRule
                 exception handling fixed. Now we reporting syntax errors back to
                 javascript.
-            </action>
-            <action type="update" dev="rbri">
-                CSS: cssparser updated to 0.9.7-SNAPSHOT.
             </action>
             <action type="update" dev="rbri">
                 Upgrade Apache commons-lang to 3.1.
