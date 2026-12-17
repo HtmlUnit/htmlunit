@@ -61,6 +61,27 @@ public class DefaultElementFactoryTest extends SimpleWebTestCase {
     }
 
     /**
+     * Checks that the factory attaches attributes in order and records their namespace prefixes.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void attributeOwnersAndNamespaces() throws Exception {
+        final HtmlPage page = loadPage(DOCTYPE_HTML + "<html><body></body></html>");
+        final AttributesImpl attributes = new AttributesImpl();
+        attributes.addAttribute(null, "id", "id", "CDATA", "first");
+        attributes.addAttribute("urn:example", "label", "data:label", "CDATA", "value");
+        attributes.addAttribute(null, "id", "id", "CDATA", "second");
+
+        final HtmlElement element = new DefaultElementFactory().createElement(page, "div", attributes);
+        assertEquals(2, element.getAttributes().getLength());
+        assertEquals("first", element.getAttribute("id"));
+        assertEquals("value", element.getAttributeNS("urn:example", "label"));
+        assertSame(element, element.getAttributeNode("id").getOwnerElement());
+        assertSame(element, element.getAttributeNode("data:label").getOwnerElement());
+        assertSame(element.getAttributeNode("data:label"), element.getAttributes().item(1));
+    }
+
+    /**
      * @param anchor the anchor which attributes should be checked
      */
     private static void verifyAttributes(final HtmlAnchor anchor) {
