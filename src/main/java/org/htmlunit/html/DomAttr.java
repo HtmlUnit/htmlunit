@@ -54,7 +54,7 @@ public class DomAttr extends DomNamespaceNode implements Attr {
 
     // still done for backward compatibility, see DomElement.ATTRIBUTE_VALUE_EMPTY
     @SuppressWarnings("deprecation")
-    private static String normalizeValue(final String value) {
+    static String normalizeValue(final String value) {
         if (value != null && value.isEmpty()) {
             return DomElement.ATTRIBUTE_VALUE_EMPTY;
         }
