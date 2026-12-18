@@ -49,6 +49,7 @@ import org.htmlunit.corejs.javascript.Callable;
 import org.htmlunit.corejs.javascript.Context;
 import org.htmlunit.corejs.javascript.Function;
 import org.htmlunit.corejs.javascript.NativeFunction;
+import org.htmlunit.corejs.javascript.RhinoException;
 import org.htmlunit.corejs.javascript.Scriptable;
 import org.htmlunit.corejs.javascript.ScriptableObject;
 import org.htmlunit.corejs.javascript.VarScope;
@@ -151,6 +152,7 @@ import org.w3c.dom.ProcessingInstruction;
  * @author Madis Pärn
  * @author Lai Quang Duong
  * @author Sven Strickroth
+ * @author Vidya m
  *
  * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Document">MDN Documentation</a>
  * @see <a href="http://www.w3.org/TR/2000/WD-DOM-Level-1-20000929/level-one-html.html#ID-7068919">W3C Dom Level 1</a>
@@ -1573,9 +1575,8 @@ public class Document extends Node {
      * <ol>
      * <li>If the newDomain.equalsIgnoreCase(currentDomain) the method returns with no error.</li>
      * <li>If the browser version is netscape, the newDomain is downshifted.</li>
-     * <li>The change will take place if and only if the suffixes of the
-     *       current domain and the new domain match AND there are at least
-     *       two domain qualifiers e.g. the following transformations are legal
+     * <li>The change will take place if and only if the new domain is a registrable domain
+     *       suffix of the current domain, e.g. the following transformations are legal
      *       d1.d2.d3.gargoylesoftware.com may be transformed to itself or:
      *          d2.d3.gargoylesoftware.com
      *             d3.gargoylesoftware.com
@@ -1584,13 +1585,14 @@ public class Document extends Node {
      *        transformation to:        com
      *        will fail
      * </li>
+     * <li>The new domain has to contain the registrable domain (eTLD+1) of the current domain;
+     *       www.bbc.co.uk is trimmable down to bbc.co.uk but not to the public suffix co.uk,
+     *       and the host of a document served from an ip address or from a single label host
+     *       (e.g. localhost) can only be set to itself.</li>
      * </ol>
-     * <p>
-     * TODO This code could be modified to understand country domain suffixes.
-     * The domain www.bbc.co.uk should be trimmable only down to bbc.co.uk
-     * trimming to co.uk should not be possible.
-     * </p>
      * @param newDomain the new domain to set
+     * @see <a href="https://html.spec.whatwg.org/multipage/browsers.html#relaxing-the-same-origin-restriction">
+     *     HTML Living Standard - Relaxing the same-origin restriction</a>
      */
     @JsxSetter
     public void setDomain(final String newDomain) {
@@ -1604,18 +1606,35 @@ public class Document extends Node {
         }
 
         if (domain.indexOf('.') == -1) {
-            throw JavaScriptEngine.reportRuntimeError("Illegal domain value, cannot set domain from: \""
-                    + currentDomain + "\" to: \"" + domain + "\" (new domain has to contain a dot).");
+            throw illegalDomain(currentDomain, domain, "the new domain has to contain a dot");
         }
 
-        if (currentDomain.indexOf('.') > -1
-                && !currentDomain.toLowerCase(Locale.ROOT).endsWith("." + domain)) {
-            throw JavaScriptEngine.reportRuntimeError("Illegal domain value, cannot set domain from: \""
-                    + currentDomain + "\" to: \"" + domain + "\"");
+        final String host = currentDomain.toLowerCase(Locale.ROOT);
+        if (!host.endsWith("." + domain)) {
+            throw illegalDomain(currentDomain, domain, "the new domain is no suffix of the host");
+        }
+
+        // the new domain has to be a registrable domain suffix of the host; relaxing the origin
+        // to a public suffix (e.g. 'co.uk') would make the documents of all its subdomains
+        // same origin-domain
+        final String registrableDomain = WebClient.getRegistrableDomain(host);
+        if (!domain.equals(registrableDomain) && !domain.endsWith("." + registrableDomain)) {
+            throw illegalDomain(currentDomain, domain,
+                    "the new domain does not contain the registrable domain '" + registrableDomain + "'");
         }
 
         domain_ = domain;
         domainSet_ = true;
+    }
+
+    /**
+     * Like the browsers, a document.domain value that is rejected throws a SecurityError.
+     */
+    private RhinoException illegalDomain(final String currentDomain, final String newDomain, final String reason) {
+        return JavaScriptEngine.asJavaScriptException(this,
+                "Illegal domain value, cannot set domain from: \"" + currentDomain
+                    + "\" to: \"" + newDomain + "\" (" + reason + ").",
+                org.htmlunit.javascript.host.dom.DOMException.SECURITY_ERR);
     }
 
     /**

@@ -35,6 +35,7 @@ import org.junit.jupiter.api.Test;
  * @author Ahmed Ashour
  * @author Marc Guillemot
  * @author Ronald Brill
+ * @author Vidya m
  */
 public class HTMLDocument2Test extends SimpleWebTestCase {
 
@@ -59,24 +60,63 @@ public class HTMLDocument2Test extends SimpleWebTestCase {
     }
 
     /**
+     * A single label host (e.g. localhost) has no registrable domain, the domain
+     * can only be set to itself.
+     *
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"localhost", "gargoylesoftware.com"})
     public void domainFromLocalhost() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><title>foo</title><script>\n"
             + "function doTest() {\n"
-            + "  alert(document.domain);\n"
             + "  document.domain = 'gargoylesoftware.com';\n"
-            + "  alert(document.domain);\n"
             + "}\n"
             + "</script></head>\n"
             + "<body onload='doTest()'>\n"
             + "</body></html>";
 
-        getMockWebConnection().setDefaultResponse(html);
-        loadPageWithAlerts(html, new URL("http://localhost"), null);
+        expectScriptException(html, new URL("http://localhost/"));
+    }
+
+    /**
+     * The domain cannot be set to a public suffix, e.g. www.bbc.co.uk can be trimmed
+     * down to bbc.co.uk but not to co.uk.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void domainPublicSuffix() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><title>foo</title><script>\n"
+            + "function doTest() {\n"
+            + "  document.domain = 'co.uk';\n"
+            + "}\n"
+            + "</script></head>\n"
+            + "<body onload='doTest()'>\n"
+            + "</body></html>";
+
+        expectScriptException(html, new URL("http://www.gargoylesoftware.co.uk/"));
+    }
+
+    /**
+     * A document served from an ip address has no registrable domain, the domain
+     * can only be set to itself.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void domainFromIpAddress() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><title>foo</title><script>\n"
+            + "function doTest() {\n"
+            + "  document.domain = '0.0.1';\n"
+            + "}\n"
+            + "</script></head>\n"
+            + "<body onload='doTest()'>\n"
+            + "</body></html>";
+
+        expectScriptException(html, new URL("http://127.0.0.1/"));
     }
 
     /**
@@ -301,4 +341,14 @@ public class HTMLDocument2Test extends SimpleWebTestCase {
         assertEquals(getExpectedAlerts(), actual);
     }
 
+    private void expectScriptException(final String html, final URL url) throws Exception {
+        getMockWebConnection().setDefaultResponse(html);
+        try {
+            loadPage(getWebClient(), html, null, url);
+        }
+        catch (final ScriptException ex) {
+            return;
+        }
+        Assertions.fail("ScriptException expected");
+    }
 }
