@@ -29,6 +29,7 @@ import org.openqa.selenium.WebDriver;
  * the cross-origin frames from 127.0.0.1.
  *
  * @author Ronald Brill
+ * @author Vidya m
  */
 public class CrossOriginAccessTest extends WebDriverTestCase {
 
@@ -388,6 +389,38 @@ public class CrossOriginAccessTest extends WebDriverTestCase {
             + "</body></html>";
 
         loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * A document cannot relax its origin to a domain that is not a registrable domain suffix
+     * of its host; the frame of the other origin stays inaccessible.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"SecurityError", "SecurityError"})
+    public void documentDomainNoRegistrableDomainSuffix() throws Exception {
+        getMockWebConnection().setResponse(new URL(URL_THIRD, "frame.html"), DOCTYPE_HTML
+                + "<html><head><script>\n"
+                + "  try { document.domain = '127.0.0.1'; } catch(e) { /* ignore */ }\n"
+                + "</script></head><body><p>frame</p></body></html>");
+
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function t(f) { try { log(f()); } catch(e) { log(e.name); } }\n"
+            + "  function test(frame) {\n"
+            + "    t(function() { document.domain = '127.0.0.1'; return 'relaxed'; });\n"
+            + "    t(function() { return frame.contentWindow.document.body.tagName; });\n"
+            + "  }\n"
+            + "</script>\n"
+            + "</head><body>\n"
+            + "<iframe src='" + new URL(URL_THIRD, "frame.html") + "' onload='test(this)'></iframe>\n"
+            + "</body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
     }
 
     private static String navigatedUrl() throws Exception {

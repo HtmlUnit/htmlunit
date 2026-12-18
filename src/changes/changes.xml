@@ -7,6 +7,15 @@
     </properties>
 
     <body>
+        <release version="5.11.0" date="xxxx xx, 2026" description="Security, Bugfixes">
+            <action type="fix" dev="Vidya m">
+                document.domain can only be relaxed to a registrable domain suffix of the host of the document
+                (the check of the HTML standard). So far the new domain was accepted without the public suffix
+                check and, for an ip address or a host without a dot, without the suffix check at all; two
+                documents could therefore become same origin-domain by setting document.domain to a public
+                suffix like 'co.uk' or, from a single label host like 'localhost', to an unrelated domain.
+            </action>
+        </release>
         <release version="5.10.0" date="December 16, 2026" description="Firefox 162, Chrome/Edge 159, corejs, Security, Neko, XPath, CSS, Bugfixes">
             <action type="fix" dev="RhinoTeam">
                 core-js: Array - stop the indexOf/lastIndexOf/includes fast path at the first hole
