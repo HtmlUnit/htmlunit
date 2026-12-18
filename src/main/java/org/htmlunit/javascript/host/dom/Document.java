@@ -1539,14 +1539,27 @@ public class Document extends Node {
     /**
      * Returns the domain name of the server that served the document, or {@code null} if the server
      * cannot be identified by a domain name.
+     * <p>A document without a browsing context (e.g. created by createHTMLDocument(), DOMParser
+     * or XMLHttpRequest) has the origin of the document that created it and therefore its domain.</p>
+     *
      * @return the domain name of the server that served the document
-     * @see <a href="http://www.w3.org/TR/2000/WD-DOM-Level-1-20000929/level-one-html.html#ID-2250147">
-     *     W3C documentation</a>
+     * @see <a href="https://html.spec.whatwg.org/multipage/browsers.html#dom-document-domain">
+     *     HTML Living Standard - document.domain</a>
      */
     @JsxGetter
     public String getDomain() {
+        final SgmlPage page = getPage();
+        final WebWindow webWindow = page.getEnclosingWindow();
+        if (webWindow == null || webWindow.getEnclosedPage() != page) {
+            // no browsing context; the domain is not cached because the creator can still change it
+            final Document creator = getWindow().getDocument();
+            if (creator != null && creator != this) {
+                return creator.getDomain();
+            }
+        }
+
         // a document with an opaque origin (sandboxed) has no domain
-        if (getPage() instanceof HtmlPage htmlPage && htmlPage.isOpaqueOrigin()) {
+        if (page instanceof HtmlPage htmlPage && htmlPage.isOpaqueOrigin()) {
             return "";
         }
         if (domain_ == null && getPage().getWebResponse() != null) {

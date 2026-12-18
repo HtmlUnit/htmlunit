@@ -9,6 +9,10 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="Security, Bugfixes">
             <action type="fix" dev="rbri">
+                document.domain: a document without a browsing context (e.g. created by createHTMLDocument() or
+                createDocument()) returns the domain of the document that created it.
+            </action>
+            <action type="fix" dev="rbri">
                 document.domain: the new value is parsed as host (international domain names are converted to the
                 ascii form). A document without a domain (top level about:blank, a sandboxed document with an opaque
                 origin) or without a browsing context (e.g. created by DOMParser or createHTMLDocument()) throws

@@ -3318,4 +3318,121 @@ public class HTMLDocumentTest extends WebDriverTestCase {
             + "</body></html>";
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * A document created by createHTMLDocument() has the origin of the document that created it.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("localhost")
+    public void domainCreateHTMLDocument() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var doc = document.implementation.createHTMLDocument('test');\n"
+            + "    log(doc.domain);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body></html>";
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * A document created by createDocument() has the origin of the document that created it.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("localhost")
+    public void domainCreateDocument() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var doc = document.implementation.createDocument(null, 'root', null);\n"
+            + "    log(doc.domain);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body></html>";
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * An xml document created by DOMParser has the origin of the document that created it.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("localhost")
+    public void domainDOMParserXmlDocument() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var doc = new DOMParser().parseFromString('<root/>', 'text/xml');\n"
+            + "    log(doc.domain);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body></html>";
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The responseXML of an XMLHttpRequest has the origin of the document that sent the request.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("localhost")
+    public void domainXMLHttpRequestResponseXML() throws Exception {
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "test.xml"), "<root/>", MimeType.TEXT_XML);
+
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var xhr = new XMLHttpRequest();\n"
+            + "    xhr.open('GET', 'test.xml', false);\n"
+            + "    xhr.send();\n"
+            + "    log(xhr.responseXML.domain);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body></html>";
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * A document created by createHTMLDocument() inside of a cross-origin frame
+     * has the origin of the frame, not the one of the parent.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("127.0.0.1 127.0.0.1")
+    public void domainCreateHTMLDocumentInCrossOriginFrame() throws Exception {
+        final URL frameUrl = new URL(URL_THIRD, "frame.html");
+        getMockWebConnection().setResponse(frameUrl, DOCTYPE_HTML
+                + "<html><head><script>\n"
+                + "  var doc = document.implementation.createHTMLDocument('test');\n"
+                + "  parent.postMessage(doc.domain + ' ' + document.domain, '*');\n"
+                + "</script></head><body></body></html>");
+
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  window.addEventListener('message', function(e) { log(e.data); });\n"
+            + "</script></head>\n"
+            + "<body>\n"
+            + "<iframe src='" + frameUrl + "'></iframe>\n"
+            + "</body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+    }
 }
