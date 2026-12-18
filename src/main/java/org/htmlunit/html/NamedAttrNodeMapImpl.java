@@ -14,6 +14,8 @@
  */
 package org.htmlunit.html;
 
+import java.io.IOException;
+import java.io.ObjectOutputStream;
 import java.io.Serializable;
 import java.util.Collection;
 import java.util.Map;
@@ -34,12 +36,13 @@ import org.w3c.dom.Node;
  * @author Ronald Brill
  */
 class NamedAttrNodeMapImpl implements Map<String, DomAttr>, NamedNodeMap, Serializable {
+    private static final long serialVersionUID = 428264837957339908L;
     private static final String[] EMPTY = new String[0];
 
     private OrderedFastHashMap<String, DomAttr> map_;
     private DomElement domNode_;
-    private SgmlPage page_;
-    private volatile String[] pairs_;
+    private transient SgmlPage page_;
+    private transient volatile String[] pairs_;
     private final boolean caseSensitive_;
 
     NamedAttrNodeMapImpl(final SgmlPage page, final String[] pairs) {
@@ -114,6 +117,12 @@ class NamedAttrNodeMapImpl implements Map<String, DomAttr>, NamedNodeMap, Serial
         }
         final DomAttr attr = map_.get(key);
         return attr == null ? DomElement.ATTRIBUTE_NOT_DEFINED : attr.getNodeValue();
+    }
+
+    private void writeObject(final ObjectOutputStream out) throws IOException {
+        // Older readers expect an ordered map containing the attached attribute nodes.
+        nodes();
+        out.defaultWriteObject();
     }
 
     private OrderedFastHashMap<String, DomAttr> nodes() {

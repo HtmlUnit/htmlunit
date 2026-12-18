@@ -31,6 +31,7 @@ import org.w3c.dom.TypeInfo;
  * @author Ronald Brill
  */
 public class DomAttr extends DomNamespaceNode implements Attr {
+    private static final long serialVersionUID = -7679505461209515480L;
 
     private String value_;
     private boolean specified_;

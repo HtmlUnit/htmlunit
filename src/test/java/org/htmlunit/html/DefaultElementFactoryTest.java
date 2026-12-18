@@ -153,4 +153,24 @@ public class DefaultElementFactoryTest extends SimpleWebTestCase {
         assertSame(div, div.getAttributeNode("title").getOwnerElement());
         assertFalse(paragraph.hasAttributes());
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void serializeBeforeAttributeNodeAccess() throws Exception {
+        getWebClient().getOptions().setJavaScriptEnabled(false);
+        final HtmlPage page = loadPage(DOCTYPE_HTML + "<div id='one' title='' data-label='before'></div>");
+
+        final HtmlPage copy = clone(page);
+        final HtmlElement element = copy.getHtmlElementById("one");
+        assertTrue(element.hasAttribute("title"));
+        assertEquals("", element.getAttribute("title"));
+        final DomAttr label = element.getAttributeNode("data-label");
+        assertSame(element, label.getOwnerElement());
+        assertEquals("before", label.getValue());
+        label.setValue("after");
+        assertEquals("after", element.getAttribute("data-label"));
+        assertEquals("before", page.getHtmlElementById("one").getAttribute("data-label"));
+    }
 }
