@@ -15,7 +15,18 @@
                 documents could therefore become same origin-domain by setting document.domain to a public
                 suffix like 'co.uk' or, from a single label host like 'localhost', to an unrelated domain.
             </action>
+            <action type="update" dev="rbri" due-to="alonhar">
+                neko: No 8 KB playback buffer is allocated for byte streams when ignore-specified-charset is enabled.
+            </action>
+            <action type="fix" dev="rbri">
+                core-js: Convert computed object literal keys with ToPropertyKey.
+            </action>
+            <action type="fix" dev="rbri">
+                core-js: FObject.assign/entries/values: use [[GetOwnProperty]] for proxies.
+            </action>
         </release>
+
+
         <release version="5.10.0" date="December 16, 2026" description="Firefox 162, Chrome/Edge 159, corejs, Security, Neko, XPath, CSS, Bugfixes">
             <action type="fix" dev="RhinoTeam">
                 core-js: Array - stop the indexOf/lastIndexOf/includes fast path at the first hole
