@@ -3268,6 +3268,19 @@ public class WebClient implements Serializable, AutoCloseable {
     }
 
     /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Returns the registrable domain (eTLD+1, based on the public suffix list) of the given host.
+     * An ip address, a single label host (e.g. localhost) and a public suffix are returned unchanged.
+     *
+     * @param host the host part of a url
+     * @return the registrable domain or the host itself if it doesn't have one
+     */
+    public static String getRegistrableDomain(final String host) {
+        return HttpClientConverter.registrableDomain(host);
+    }
+
+    /**
      * Parses the given cookie and adds this to our cookie store.
      * The cookie is treated as set by a non-HTTP API (e.g. document.cookie);
      * HttpOnly cookies are ignored and existing HttpOnly cookies are not replaced.

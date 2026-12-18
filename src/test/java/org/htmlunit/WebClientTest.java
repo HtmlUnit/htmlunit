@@ -2589,4 +2589,20 @@ public class WebClientTest extends SimpleWebTestCase {
             }
         }
     }
+
+    /**
+     * Test for {@link WebClient#getRegistrableDomain(String)}.
+     */
+    @Test
+    public void getRegistrableDomain() {
+        assertEquals("example.com", WebClient.getRegistrableDomain("www.example.com"));
+        assertEquals("example.co.uk", WebClient.getRegistrableDomain("a.b.example.co.uk"));
+        assertEquals("foo.github.io", WebClient.getRegistrableDomain("www.foo.github.io"));
+        assertEquals("example.com.", WebClient.getRegistrableDomain("www.example.com."));
+
+        assertEquals("co.uk", WebClient.getRegistrableDomain("co.uk"));
+        assertEquals("localhost", WebClient.getRegistrableDomain("localhost"));
+        assertEquals("127.0.0.1", WebClient.getRegistrableDomain("127.0.0.1"));
+        assertEquals("[::1]", WebClient.getRegistrableDomain("[::1]"));
+    }
 }

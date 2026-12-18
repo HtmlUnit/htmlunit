@@ -84,7 +84,6 @@ import org.htmlunit.html.impl.SimpleRange;
 import org.htmlunit.http.Cookie;
 import org.htmlunit.http.HttpUtils;
 import org.htmlunit.httpclient.HtmlUnitBrowserCompatCookieSpec;
-import org.htmlunit.httpclient.HttpClientConverter;
 import org.htmlunit.javascript.HtmlUnitScriptable;
 import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.javascript.configuration.JsxAnyReturnType;
@@ -1644,7 +1643,7 @@ public class Document extends Node {
         // the new domain has to be a registrable domain suffix of the host; relaxing the origin
         // to a public suffix (e.g. 'co.uk') would make the documents of all its subdomains
         // same origin-domain
-        final String registrableDomain = HttpClientConverter.registrableDomain(currentDomain);
+        final String registrableDomain = WebClient.getRegistrableDomain(currentDomain);
         if (!domain.equals(registrableDomain) && !domain.endsWith("." + registrableDomain)) {
             throw illegalDomain(currentDomain, domain,
                     "the new domain does not contain the registrable domain '" + registrableDomain + "'");
