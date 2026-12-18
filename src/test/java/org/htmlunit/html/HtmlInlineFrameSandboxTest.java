@@ -86,6 +86,22 @@ public class HtmlInlineFrameSandboxTest extends WebDriverTestCase {
     }
 
     /**
+     * A sandboxed frame (without allow-same-origin) cannot set document.domain,
+     * not even to its own (empty) domain.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"SecurityError", "SecurityError", "done"})
+    public void sandboxAllowScriptsSetDomain() throws Exception {
+        loadPageVerify("<iframe id='f' sandbox='allow-scripts' srcdoc=\"<script>" + REPORT
+                + "t(function() { document.domain = ''; return 'set'; });"
+                + "t(function() { document.domain = 'localhost'; return 'set'; });"
+                + "r('done');"
+                + "</script>\"></iframe>\n");
+    }
+
+    /**
      * CSP allow-scripts allow-same-origin: the frame has the origin of the parent.
      *
      * @throws Exception if the test fails

@@ -20,13 +20,11 @@ import java.util.List;
 
 import org.htmlunit.CollectingAlertHandler;
 import org.htmlunit.CookieManager;
-import org.htmlunit.ScriptException;
 import org.htmlunit.SimpleWebTestCase;
 import org.htmlunit.WebClient;
 import org.htmlunit.html.HtmlPage;
 import org.htmlunit.http.Cookie;
 import org.htmlunit.junit.annotation.Alerts;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -66,17 +64,9 @@ public class HTMLDocument2Test extends SimpleWebTestCase {
      * @throws Exception if the test fails
      */
     @Test
+    @Alerts({"localhost", "SecurityError"})
     public void domainFromLocalhost() throws Exception {
-        final String html = DOCTYPE_HTML
-            + "<html><head><title>foo</title><script>\n"
-            + "function doTest() {\n"
-            + "  document.domain = 'gargoylesoftware.com';\n"
-            + "}\n"
-            + "</script></head>\n"
-            + "<body onload='doTest()'>\n"
-            + "</body></html>";
-
-        expectScriptException(html, new URL("http://localhost/"));
+        setDomain("http://localhost/", "gargoylesoftware.com");
     }
 
     /**
@@ -86,17 +76,111 @@ public class HTMLDocument2Test extends SimpleWebTestCase {
      * @throws Exception if the test fails
      */
     @Test
+    @Alerts({"www.gargoylesoftware.co.uk", "SecurityError"})
     public void domainPublicSuffix() throws Exception {
-        final String html = DOCTYPE_HTML
-            + "<html><head><title>foo</title><script>\n"
-            + "function doTest() {\n"
-            + "  document.domain = 'co.uk';\n"
-            + "}\n"
-            + "</script></head>\n"
-            + "<body onload='doTest()'>\n"
-            + "</body></html>";
+        setDomain("http://www.gargoylesoftware.co.uk/", "co.uk");
+    }
 
-        expectScriptException(html, new URL("http://www.gargoylesoftware.co.uk/"));
+    /**
+     * The domain can be set to the registrable domain.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"www.gargoylesoftware.co.uk", "gargoylesoftware.co.uk"})
+    public void domainRegistrableDomain() throws Exception {
+        setDomain("http://www.gargoylesoftware.co.uk/", "gargoylesoftware.co.uk");
+    }
+
+    /**
+     * A private suffix of the public suffix list (e.g. github.io) is handled like
+     * a public suffix.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"www.gargoylesoftware.github.io", "SecurityError"})
+    public void domainPrivatePublicSuffix() throws Exception {
+        setDomain("http://www.gargoylesoftware.github.io/", "github.io");
+    }
+
+    /**
+     * The domain can be set to the registrable domain below a private suffix.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"www.gargoylesoftware.github.io", "gargoylesoftware.github.io"})
+    public void domainPrivatePublicSuffixRegistrableDomain() throws Exception {
+        setDomain("http://www.gargoylesoftware.github.io/", "gargoylesoftware.github.io");
+    }
+
+    /**
+     * A host with a trailing dot cannot be set to the public suffix with a trailing dot.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"www.gargoylesoftware.com.", "SecurityError"})
+    public void domainTrailingDotPublicSuffix() throws Exception {
+        setDomain("http://www.gargoylesoftware.com./", "com.");
+    }
+
+    /**
+     * A host with a trailing dot can be set to the registrable domain with a trailing dot.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"www.gargoylesoftware.com.", "gargoylesoftware.com."})
+    public void domainTrailingDotRegistrableDomain() throws Exception {
+        setDomain("http://www.gargoylesoftware.com./", "gargoylesoftware.com.");
+    }
+
+    /**
+     * The trailing dot is part of the host.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"www.gargoylesoftware.com", "SecurityError"})
+    public void domainTrailingDotNoSuffix() throws Exception {
+        setDomain("http://www.gargoylesoftware.com/", "gargoylesoftware.com.");
+    }
+
+    /**
+     * A host with an unknown top level domain cannot be set to the top level domain.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"app.gargoylesoftware.internal", "SecurityError"})
+    public void domainUnknownTopLevelDomain() throws Exception {
+        setDomain("http://app.gargoylesoftware.internal/", "internal");
+    }
+
+    /**
+     * A host with an unknown top level domain can be set to the domain below the
+     * top level domain.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"app.gargoylesoftware.internal", "gargoylesoftware.internal"})
+    public void domainUnknownTopLevelDomainRegistrableDomain() throws Exception {
+        setDomain("http://app.gargoylesoftware.internal/", "gargoylesoftware.internal");
+    }
+
+    /**
+     * The new domain is parsed as host; an international domain name is converted
+     * to the ascii form.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"www.xn--bcher-kva.de", "xn--bcher-kva.de"})
+    public void domainInternationalDomainName() throws Exception {
+        setDomain("http://www.xn--bcher-kva.de/", "B\\u00dcCHER.de");
     }
 
     /**
@@ -106,17 +190,46 @@ public class HTMLDocument2Test extends SimpleWebTestCase {
      * @throws Exception if the test fails
      */
     @Test
+    @Alerts({"127.0.0.1", "SecurityError"})
     public void domainFromIpAddress() throws Exception {
-        final String html = DOCTYPE_HTML
-            + "<html><head><title>foo</title><script>\n"
-            + "function doTest() {\n"
-            + "  document.domain = '0.0.1';\n"
-            + "}\n"
-            + "</script></head>\n"
-            + "<body onload='doTest()'>\n"
-            + "</body></html>";
+        setDomain("http://127.0.0.1/", "0.0.1");
+    }
 
-        expectScriptException(html, new URL("http://127.0.0.1/"));
+    /**
+     * The domain of a document served from an ip address can be set to itself.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"127.0.0.1", "127.0.0.1"})
+    public void domainFromIpAddressSetSelf() throws Exception {
+        setDomain("http://127.0.0.1/", "127.0.0.1");
+    }
+
+    /**
+     * The empty string is no valid domain.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"www.gargoylesoftware.com", "SecurityError"})
+    public void domainEmpty() throws Exception {
+        setDomain("http://www.gargoylesoftware.com/", "");
+    }
+
+    /**
+     * A top level about:blank document has an opaque origin and therefore no domain.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("SecurityError")
+    public void domainAboutBlank() throws Exception {
+        final HtmlPage page = getWebClient().getPage("about:blank");
+        final Object result = page.executeJavaScript(
+                "try { document.domain = 'gargoylesoftware.com'; 'set'; } catch(e) { e.name; }")
+                .getJavaScriptResult();
+        assertEquals(getExpectedAlerts()[0], result);
     }
 
     /**
@@ -210,26 +323,9 @@ public class HTMLDocument2Test extends SimpleWebTestCase {
      * @throws Exception if the test fails
      */
     @Test
+    @Alerts({"www.gargoylesoftware.com", "SecurityError"})
     public void domainTooShort() throws Exception {
-        final String html = DOCTYPE_HTML
-            + "<html><head><title>foo</title><script>\n"
-            + "function doTest() {\n"
-            + "  alert(document.domain);\n"
-            + "  document.domain = 'com';\n"
-            + "  alert(document.domain);\n"
-            + "}\n"
-            + "</script></head>\n"
-            + "<body onload='doTest()'>\n"
-            + "</body></html>";
-
-        final List<String> collectedAlerts = new ArrayList<>();
-        try {
-            loadPage(getWebClient(), html, collectedAlerts);
-        }
-        catch (final ScriptException ex) {
-            return;
-        }
-        Assertions.fail();
+        setDomain("http://www.gargoylesoftware.com/", "com");
     }
 
     /**
@@ -341,14 +437,20 @@ public class HTMLDocument2Test extends SimpleWebTestCase {
         assertEquals(getExpectedAlerts(), actual);
     }
 
-    private void expectScriptException(final String html, final URL url) throws Exception {
-        getMockWebConnection().setDefaultResponse(html);
-        try {
-            loadPage(getWebClient(), html, null, url);
-        }
-        catch (final ScriptException ex) {
-            return;
-        }
-        Assertions.fail("ScriptException expected");
+    private void setDomain(final String url, final String newDomain) throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><title>foo</title><script>\n"
+            + "function doTest() {\n"
+            + "  alert(document.domain);\n"
+            + "  try {\n"
+            + "    document.domain = '" + newDomain + "';\n"
+            + "    alert(document.domain);\n"
+            + "  } catch(e) { alert(e.name); }\n"
+            + "}\n"
+            + "</script></head>\n"
+            + "<body onload='doTest()'>\n"
+            + "</body></html>";
+
+        loadPageWithAlerts(html, new URL(url), null);
     }
 }

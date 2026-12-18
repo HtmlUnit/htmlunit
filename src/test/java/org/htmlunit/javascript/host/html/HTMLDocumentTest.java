@@ -3265,4 +3265,57 @@ public class HTMLDocumentTest extends WebDriverTestCase {
             + "</body></html>";
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * A document without a browsing context (created by createHTMLDocument()).
+     * The spec ignores the new value, but all browsers throw a SecurityError.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"SecurityError", "localhost"})
+    public void domainSetCreateHTMLDocument() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var doc = document.implementation.createHTMLDocument('test');\n"
+            + "    try {\n"
+            + "      doc.domain = 'localhost';\n"
+            + "      log('set');\n"
+            + "    } catch(e) { log(e.name); }\n"
+            + "    log(document.domain);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body></html>";
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * A document without a browsing context (created by DOMParser).
+     * The spec ignores the new value, but all browsers throw a SecurityError.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"SecurityError", "localhost", "localhost"})
+    public void domainSetDOMParserDocument() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var doc = new DOMParser().parseFromString('<html></html>', 'text/html');\n"
+            + "    try {\n"
+            + "      doc.domain = 'localhost';\n"
+            + "      log('set');\n"
+            + "    } catch(e) { log(e.name); }\n"
+            + "    log(doc.domain);\n"
+            + "    log(document.domain);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body></html>";
+        loadPageVerifyTitle2(html);
+    }
 }

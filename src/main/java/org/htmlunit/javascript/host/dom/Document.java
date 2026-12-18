@@ -24,6 +24,7 @@ import static org.htmlunit.javascript.configuration.SupportedBrowser.FF_ESR;
 import java.io.IOException;
 import java.io.Serializable;
 import java.lang.reflect.InvocationTargetException;
+import java.net.IDN;
 import java.net.URL;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -1566,59 +1567,71 @@ public class Document extends Node {
     }
 
     /**
-     * Sets the domain of this document.
+     * Sets the domain of this document (relaxing the same-origin restriction).
      *
-     * <p>Domains can only be set to suffixes of the existing domain
-     * with the except of setting the domain to itself.</p>
-     * <p>
-     * The domain will be set according to the following rules:
-     * </p>
-     * <ol>
-     * <li>If the newDomain.equalsIgnoreCase(currentDomain) the method returns with no error.</li>
-     * <li>If the browser version is netscape, the newDomain is downshifted.</li>
-     * <li>The change will take place if and only if the new domain is a registrable domain
-     *       suffix of the current domain, e.g. the following transformations are legal
-     *       d1.d2.d3.gargoylesoftware.com may be transformed to itself or:
-     *          d2.d3.gargoylesoftware.com
-     *             d3.gargoylesoftware.com
-     *                gargoylesoftware.com
-     * <br>
-     *        transformation to:        com
-     *        will fail
-     * </li>
-     * <li>The new domain has to contain the registrable domain (eTLD+1) of the current domain;
-     *       www.bbc.co.uk is trimmable down to bbc.co.uk but not to the public suffix co.uk,
-     *       and the host of a document served from an ip address or from a single label host
-     *       (e.g. localhost) can only be set to itself.</li>
-     * </ol>
+     * <p>The new value is parsed as host (lower case, international domain names are converted
+     * to their ascii form) and accepted if</p>
+     * <ul>
+     * <li>it is equal to the current domain; this is relevant for the cross-origin checks
+     *     because only documents that both have set their domain are same origin-domain, or</li>
+     * <li>it is a registrable domain suffix of the current domain: a suffix of the current domain
+     *     that contains the registrable domain (eTLD+1) of it, e.g. www.bbc.co.uk can be set to
+     *     bbc.co.uk but not to the public suffix co.uk. The domain of a document served from an
+     *     ip address or from a single label host (e.g. localhost) can only be set to itself.</li>
+     * </ul>
+     * <p>A rejected value, a document without a domain (e.g. about:blank or a sandboxed document
+     * with an opaque origin) and a document without a browsing context (e.g. created by DOMParser)
+     * throw a SecurityError.</p>
+     *
      * @param newDomain the new domain to set
      * @see <a href="https://html.spec.whatwg.org/multipage/browsers.html#relaxing-the-same-origin-restriction">
      *     HTML Living Standard - Relaxing the same-origin restriction</a>
      */
     @JsxSetter
     public void setDomain(final String newDomain) {
-        final String domain = newDomain.toLowerCase(Locale.ROOT);
-
+        final SgmlPage page = getPage();
+        final WebWindow window = page.getEnclosingWindow();
         final String currentDomain = getDomain();
-        if (currentDomain.equalsIgnoreCase(domain)) {
+        if (window == null || window.getEnclosedPage() != page) {
+            // the spec ignores the new value for a document without a browsing context,
+            // but all browsers throw a SecurityError
+            throw illegalDomain(currentDomain, newDomain, "the document has no browsing context");
+        }
+
+        if (StringUtils.isEmptyOrNull(currentDomain)) {
+            throw illegalDomain(currentDomain, newDomain, "the document has no domain");
+        }
+
+        final String domain;
+        try {
+            domain = IDN.toASCII(newDomain.toLowerCase(Locale.ROOT));
+        }
+        catch (final IllegalArgumentException e) {
+            throw illegalDomain(currentDomain, newDomain, "the new domain is no valid host");
+        }
+
+        if (currentDomain.equals(domain)) {
             // setting the domain to itself is relevant for the cross-origin checks
             domainSet_ = true;
             return;
         }
 
+        // a top level domain is never a registrable domain suffix; this check is required
+        // because the public suffix matcher has no default rule ('*'): for a host with an
+        // unknown top level domain (e.g. 'app.corp.internal') the top level domain itself
+        // is returned as registrable domain
         if (domain.indexOf('.') == -1) {
             throw illegalDomain(currentDomain, domain, "the new domain has to contain a dot");
         }
 
-        final String host = currentDomain.toLowerCase(Locale.ROOT);
-        if (!host.endsWith("." + domain)) {
+        if (!currentDomain.endsWith("." + domain)) {
             throw illegalDomain(currentDomain, domain, "the new domain is no suffix of the host");
         }
 
         // the new domain has to be a registrable domain suffix of the host; relaxing the origin
         // to a public suffix (e.g. 'co.uk') would make the documents of all its subdomains
         // same origin-domain
-        final String registrableDomain = HttpClientConverter.registrableDomain(host);
+        final String registrableDomain = HttpClientConverter.registrableDomain(currentDomain);
         if (!domain.equals(registrableDomain) && !domain.endsWith("." + registrableDomain)) {
             throw illegalDomain(currentDomain, domain,
                     "the new domain does not contain the registrable domain '" + registrableDomain + "'");
@@ -1630,6 +1643,11 @@ public class Document extends Node {
 
     /**
      * Like the browsers, a document.domain value that is rejected throws a SecurityError.
+     *
+     * @param currentDomain the current domain of the document
+     * @param newDomain the rejected new domain
+     * @param reason the reason for the message
+     * @return the exception to throw
      */
     private RhinoException illegalDomain(final String currentDomain, final String newDomain, final String reason) {
         return JavaScriptEngine.asJavaScriptException(this,

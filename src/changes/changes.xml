@@ -9,16 +9,20 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="Security, Bugfixes">
             <action type="fix" dev="rbri">
+                document.domain: the new value is parsed as host (international domain names are converted to the
+                ascii form). A document without a domain (top level about:blank, a sandboxed document with an opaque
+                origin) or without a browsing context (e.g. created by DOMParser or createHTMLDocument()) throws
+                a SecurityError instead of accepting the new value or failing with an internal error.
+            </action>
+            <action type="fix" dev="rbri">
                 A host with a trailing dot (e.g. 'www.example.com.') has the registrable domain of the host without
                 the dot (followed by the dot). So far all these hosts were same-site with each other and the document
                 of such a host was able to set document.domain to a public suffix like 'com.'.
             </action>
             <action type="fix" dev="Vidya m">
-                document.domain can only be relaxed to a registrable domain suffix of the host of the document
-                (the check of the HTML standard). So far the new domain was accepted without the public suffix
-                check and, for an ip address or a host without a dot, without the suffix check at all; two
-                documents could therefore become same origin-domain by setting document.domain to a public
-                suffix like 'co.uk' or, from a single label host like 'localhost', to an unrelated domain.
+                document.domain: only a registrable domain suffix of the host is accepted (not a public suffix
+                like 'co.uk'; ip addresses and single label hosts like 'localhost' can only be set to themselves).
+                A rejected value throws a SecurityError.
             </action>
             <action type="update" dev="rbri" due-to="alonhar">
                 neko: No 8 KB playback buffer is allocated for byte streams when ignore-specified-charset is enabled.
