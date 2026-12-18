@@ -104,6 +104,10 @@ public final class HttpClientConverter {
      * against a single cookie-supplied domain, not a registrable-domain computation
      * between two hosts, so there is nothing to share between the two.
      * </p>
+     * <p>
+     * A fully qualified host with a trailing dot (e.g. {@code www.example.com.}) has the
+     * registrable domain of the host without the dot, followed by the dot ({@code example.com.}).
+     * </p>
      * @param host the host part of a URL
      * @return the registrable domain, or the host itself if it doesn't have one (e.g.
      *         a bare public suffix, a single-label host like {@code localhost}, or an
@@ -111,9 +115,18 @@ public final class HttpClientConverter {
      *         own site, never run through the public suffix list at all)
      */
     public static String registrableDomain(final String host) {
-        if (InetAddressUtils.isIPv4Address(host) || InetAddressUtils.isIPv6Address(host)) {
+        if (InetAddressUtils.isIPv4Address(host) || InetAddressUtils.isIPv6Address(host)
+                || host.startsWith("[")) {
+            // URL.getHost() returns ipv6 addresses in brackets
             return host;
         }
+
+        // the matcher does not support the trailing dot of a fully qualified host
+        // (it returns an empty string); the dot is not part of the public suffix rules
+        if (host.length() > 1 && host.charAt(host.length() - 1) == '.') {
+            return registrableDomain(host.substring(0, host.length() - 1)) + ".";
+        }
+
         // getDomainRoot() returns null for a bare public suffix (e.g. 'com' or 'co.uk')
         final String domainRoot = PUBLIC_SUFFIX_MATCHER.getDomainRoot(host);
         return domainRoot == null ? host : IDN.toASCII(domainRoot);

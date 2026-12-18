@@ -15,8 +15,10 @@
 package org.htmlunit.httpclient;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.net.URL;
 
@@ -106,13 +108,35 @@ public class HttpClientConverterTest {
 
     @Test
     public void trailingDotFqdnHost() {
-        // DNS absolute-FQDN form; unclear whether getDomainRoot() strips this or
-        // treats the trailing empty label as breaking the match - verify and adjust
-        assertEquals("", HttpClientConverter.registrableDomain("example.com."));
+        // DNS absolute-FQDN form; the registrable domain keeps the trailing dot
+        assertEquals("example.com.", HttpClientConverter.registrableDomain("example.com."));
+        assertEquals("example.com.", HttpClientConverter.registrableDomain("www.example.com."));
+        assertEquals("example.co.uk.", HttpClientConverter.registrableDomain("a.b.example.co.uk."));
+        assertEquals("foo.github.io.", HttpClientConverter.registrableDomain("www.foo.github.io."));
         assertEquals("example.com", HttpClientConverter.registrableDomain("example.com"));
 
         assertNotEquals(HttpClientConverter.registrableDomain("example.com"),
                 HttpClientConverter.registrableDomain("example.com."));
+    }
+
+    @Test
+    public void trailingDotBarePublicSuffix() {
+        assertEquals("com.", HttpClientConverter.registrableDomain("com."));
+        assertEquals("co.uk.", HttpClientConverter.registrableDomain("co.uk."));
+        assertEquals("localhost.", HttpClientConverter.registrableDomain("localhost."));
+        assertEquals(".", HttpClientConverter.registrableDomain("."));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void isSameSiteTrailingDot() throws Exception {
+        assertTrue(HttpClientConverter.isSameSite(new URL("http://www.example.com./"),
+                new URL("http://example.com./")));
+        assertFalse(HttpClientConverter.isSameSite(new URL("http://a.com./"), new URL("http://b.org./")));
+        assertFalse(HttpClientConverter.isSameSite(new URL("http://foo.co.uk./"), new URL("http://bar.co.uk./")));
+        assertFalse(HttpClientConverter.isSameSite(new URL("http://example.com./"), new URL("http://example.com/")));
     }
 
     @Test
@@ -141,6 +165,8 @@ public class HttpClientConverterTest {
     @Test
     public void ipv6AddressIsNeverRunThroughPublicSuffixList() {
         assertEquals("::1", HttpClientConverter.registrableDomain("::1"));
+        assertEquals("[::1]", HttpClientConverter.registrableDomain("[::1]"));
+        assertEquals("[2001:db8::1]", HttpClientConverter.registrableDomain("[2001:db8::1]"));
     }
 
     /**

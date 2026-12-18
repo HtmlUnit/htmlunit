@@ -8,6 +8,11 @@
 
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="Security, Bugfixes">
+            <action type="fix" dev="rbri">
+                A host with a trailing dot (e.g. 'www.example.com.') has the registrable domain of the host without
+                the dot (followed by the dot). So far all these hosts were same-site with each other and the document
+                of such a host was able to set document.domain to a public suffix like 'com.'.
+            </action>
             <action type="fix" dev="Vidya m">
                 document.domain can only be relaxed to a registrable domain suffix of the host of the document
                 (the check of the HTML standard). So far the new domain was accepted without the public suffix
