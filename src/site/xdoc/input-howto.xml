@@ -34,6 +34,9 @@
                     type.</li>
             </ul>
             <p>
+                <img src="images/input/form-classes.svg" alt="Class tree of the form controls: HtmlElement with HtmlButton, HtmlForm, HtmlInput, HtmlSelect, HtmlTextArea and more; HtmlInput with one subclass per input type; HtmlSelectableTextInput as base of the text-like inputs; HtmlSearchInput extends HtmlTextInput" style="max-width: 100%;"/>
+            </p>
+            <p>
                 HtmlUnit creates a different concrete class per <code>type</code> attribute value, so
                 that each type can implement exactly the constraints and behavior real browsers give
                 it. The most commonly used ones:

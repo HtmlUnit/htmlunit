@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="580" viewBox="0 0 820 580" font-family="Helvetica, Arial, sans-serif">
+  <rect width="820" height="580" fill="#ffffff"/>
+  <rect x="20" y="20" width="170" height="26" rx="4" fill="#f1f3f5" stroke="#6c757d"/>
+  <text x="30" y="37" font-size="12" font-weight="bold" fill="#333">HtmlElement</text>
+  <line x1="32" y1="73" x2="50" y2="73" stroke="#444" stroke-width="1.2"/>
+  <rect x="50" y="60" width="190" height="26" rx="4" fill="#fff4e6" stroke="#d9822b"/>
+  <text x="60" y="77" font-size="12" fill="#8a4b0f">HtmlButton <tspan font-size="10" font-weight="normal" fill="#777">&lt;button&gt;</tspan></text>
+  <line x1="32" y1="105" x2="50" y2="105" stroke="#444" stroke-width="1.2"/>
+  <rect x="50" y="92" width="190" height="26" rx="4" fill="#fff4e6" stroke="#d9822b"/>
+  <text x="60" y="109" font-size="12" fill="#8a4b0f">HtmlDataList <tspan font-size="10" font-weight="normal" fill="#777">&lt;datalist&gt;</tspan></text>
+  <line x1="32" y1="137" x2="50" y2="137" stroke="#444" stroke-width="1.2"/>
+  <rect x="50" y="124" width="190" height="26" rx="4" fill="#fff4e6" stroke="#d9822b"/>
+  <text x="60" y="141" font-size="12" fill="#8a4b0f">HtmlFieldSet <tspan font-size="10" font-weight="normal" fill="#777">&lt;fieldset&gt;</tspan></text>
+  <line x1="32" y1="169" x2="50" y2="169" stroke="#444" stroke-width="1.2"/>
+  <rect x="50" y="156" width="190" height="26" rx="4" fill="#fff4e6" stroke="#d9822b"/>
+  <text x="60" y="173" font-size="12" fill="#8a4b0f">HtmlForm <tspan font-size="10" font-weight="normal" fill="#777">&lt;form&gt;</tspan></text>
+  <line x1="32" y1="201" x2="50" y2="201" stroke="#444" stroke-width="1.2"/>
+  <rect x="50" y="188" width="190" height="26" rx="4" fill="#fff4e6" stroke="#d9822b" stroke-width="2"/>
+  <text x="60" y="205" font-size="12" fill="#8a4b0f" font-weight="bold">HtmlInput <tspan font-size="10" font-weight="normal" fill="#777">&lt;input&gt;</tspan></text>
+  <line x1="32" y1="233" x2="50" y2="233" stroke="#444" stroke-width="1.2"/>
+  <rect x="50" y="220" width="190" height="26" rx="4" fill="#fff4e6" stroke="#d9822b"/>
+  <text x="60" y="237" font-size="12" fill="#8a4b0f">HtmlLabel <tspan font-size="10" font-weight="normal" fill="#777">&lt;label&gt;</tspan></text>
+  <line x1="32" y1="265" x2="50" y2="265" stroke="#444" stroke-width="1.2"/>
+  <rect x="50" y="252" width="190" height="26" rx="4" fill="#fff4e6" stroke="#d9822b"/>
+  <text x="60" y="269" font-size="12" fill="#8a4b0f">HtmlMeter <tspan font-size="10" font-weight="normal" fill="#777">&lt;meter&gt;</tspan></text>
+  <line x1="32" y1="297" x2="50" y2="297" stroke="#444" stroke-width="1.2"/>
+  <rect x="50" y="284" width="190" height="26" rx="4" fill="#fff4e6" stroke="#d9822b"/>
+  <text x="60" y="301" font-size="12" fill="#8a4b0f">HtmlOption <tspan font-size="10" font-weight="normal" fill="#777">&lt;option&gt;</tspan></text>
+  <line x1="32" y1="329" x2="50" y2="329" stroke="#444" stroke-width="1.2"/>
+  <rect x="50" y="316" width="190" height="26" rx="4" fill="#fff4e6" stroke="#d9822b"/>
+  <text x="60" y="333" font-size="12" fill="#8a4b0f">HtmlOptionGroup <tspan font-size="10" font-weight="normal" fill="#777">&lt;optgroup&gt;</tspan></text>
+  <line x1="32" y1="361" x2="50" y2="361" stroke="#444" stroke-width="1.2"/>
+  <rect x="50" y="348" width="190" height="26" rx="4" fill="#fff4e6" stroke="#d9822b"/>
+  <text x="60" y="365" font-size="12" fill="#8a4b0f">HtmlOutput <tspan font-size="10" font-weight="normal" fill="#777">&lt;output&gt;</tspan></text>
+  <line x1="32" y1="393" x2="50" y2="393" stroke="#444" stroke-width="1.2"/>
+  <rect x="50" y="380" width="190" height="26" rx="4" fill="#fff4e6" stroke="#d9822b"/>
+  <text x="60" y="397" font-size="12" fill="#8a4b0f">HtmlProgress <tspan font-size="10" font-weight="normal" fill="#777">&lt;progress&gt;</tspan></text>
+  <line x1="32" y1="425" x2="50" y2="425" stroke="#444" stroke-width="1.2"/>
+  <rect x="50" y="412" width="190" height="26" rx="4" fill="#fff4e6" stroke="#d9822b"/>
+  <text x="60" y="429" font-size="12" fill="#8a4b0f">HtmlSelect <tspan font-size="10" font-weight="normal" fill="#777">&lt;select&gt;</tspan></text>
+  <line x1="32" y1="457" x2="50" y2="457" stroke="#444" stroke-width="1.2"/>
+  <rect x="50" y="444" width="190" height="26" rx="4" fill="#fff4e6" stroke="#d9822b"/>
+  <text x="60" y="461" font-size="12" fill="#8a4b0f">HtmlTextArea <tspan font-size="10" font-weight="normal" fill="#777">&lt;textarea&gt;</tspan></text>
+  <line x1="32" y1="46" x2="32" y2="457" stroke="#444" stroke-width="1.2"/>
+  <line x1="240" y1="201" x2="262" y2="201" stroke="#444" stroke-width="1.2"/>
+  <line x1="262" y1="33" x2="300" y2="33" stroke="#444" stroke-width="1.2"/>
+  <rect x="300" y="20" width="230" height="26" rx="4" fill="#fff4e6" stroke="#d9822b"/>
+  <text x="310" y="37" font-size="12" fill="#8a4b0f">HtmlButtonInput <tspan font-size="10" font-weight="normal" fill="#777">button</tspan></text>
+  <line x1="262" y1="65" x2="300" y2="65" stroke="#444" stroke-width="1.2"/>
+  <rect x="300" y="52" width="230" height="26" rx="4" fill="#fff4e6" stroke="#d9822b"/>
+  <text x="310" y="69" font-size="12" fill="#8a4b0f">HtmlCheckBoxInput <tspan font-size="10" font-weight="normal" fill="#777">checkbox</tspan></text>
+  <line x1="262" y1="97" x2="300" y2="97" stroke="#444" stroke-width="1.2"/>
+  <rect x="300" y="84" width="230" height="26" rx="4" fill="#fff4e6" stroke="#d9822b"/>
+  <text x="310" y="101" font-size="12" fill="#8a4b0f">HtmlColorInput <tspan font-size="10" font-weight="normal" fill="#777">color</tspan></text>
+  <line x1="262" y1="129" x2="300" y2="129" stroke="#444" stroke-width="1.2"/>
+  <rect x="300" y="116" width="230" height="26" rx="4" fill="#fff4e6" stroke="#d9822b"/>
+  <text x="310" y="133" font-size="12" fill="#8a4b0f">HtmlDateTimeLocalInput <tspan font-size="10" font-weight="normal" fill="#777">datetime-local</tspan></text>
+  <line x1="262" y1="161" x2="300" y2="161" stroke="#444" stroke-width="1.2"/>
+  <rect x="300" y="148" width="230" height="26" rx="4" fill="#fff4e6" stroke="#d9822b"/>
+  <text x="310" y="165" font-size="12" fill="#8a4b0f">HtmlFileInput <tspan font-size="10" font-weight="normal" fill="#777">file</tspan></text>
+  <line x1="262" y1="193" x2="300" y2="193" stroke="#444" stroke-width="1.2"/>
+  <rect x="300" y="180" width="230" height="26" rx="4" fill="#fff4e6" stroke="#d9822b"/>
+  <text x="310" y="197" font-size="12" fill="#8a4b0f">HtmlHiddenInput <tspan font-size="10" font-weight="normal" fill="#777">hidden</tspan></text>
+  <line x1="262" y1="225" x2="300" y2="225" stroke="#444" stroke-width="1.2"/>
+  <rect x="300" y="212" width="230" height="26" rx="4" fill="#fff4e6" stroke="#d9822b"/>
+  <text x="310" y="229" font-size="12" fill="#8a4b0f">HtmlImageInput <tspan font-size="10" font-weight="normal" fill="#777">image</tspan></text>
+  <line x1="262" y1="257" x2="300" y2="257" stroke="#444" stroke-width="1.2"/>
+  <rect x="300" y="244" width="230" height="26" rx="4" fill="#fff4e6" stroke="#d9822b"/>
+  <text x="310" y="261" font-size="12" fill="#8a4b0f">HtmlMonthInput <tspan font-size="10" font-weight="normal" fill="#777">month</tspan></text>
+  <line x1="262" y1="289" x2="300" y2="289" stroke="#444" stroke-width="1.2"/>
+  <rect x="300" y="276" width="230" height="26" rx="4" fill="#fff4e6" stroke="#d9822b"/>
+  <text x="310" y="293" font-size="12" fill="#8a4b0f">HtmlRadioButtonInput <tspan font-size="10" font-weight="normal" fill="#777">radio</tspan></text>
+  <line x1="262" y1="321" x2="300" y2="321" stroke="#444" stroke-width="1.2"/>
+  <rect x="300" y="308" width="230" height="26" rx="4" fill="#fff4e6" stroke="#d9822b"/>
+  <text x="310" y="325" font-size="12" fill="#8a4b0f">HtmlRangeInput <tspan font-size="10" font-weight="normal" fill="#777">range</tspan></text>
+  <line x1="262" y1="353" x2="300" y2="353" stroke="#444" stroke-width="1.2"/>
+  <rect x="300" y="340" width="230" height="26" rx="4" fill="#fff4e6" stroke="#d9822b"/>
+  <text x="310" y="357" font-size="12" fill="#8a4b0f">HtmlResetInput <tspan font-size="10" font-weight="normal" fill="#777">reset</tspan></text>
+  <line x1="262" y1="385" x2="300" y2="385" stroke="#444" stroke-width="1.2"/>
+  <rect x="300" y="372" width="230" height="26" rx="4" fill="#fff4e6" stroke="#d9822b" stroke-width="2"/>
+  <text x="310" y="389" font-size="12" fill="#8a4b0f" font-weight="bold">HtmlSelectableTextInput</text>
+  <line x1="262" y1="417" x2="300" y2="417" stroke="#444" stroke-width="1.2"/>
+  <rect x="300" y="404" width="230" height="26" rx="4" fill="#fff4e6" stroke="#d9822b"/>
+  <text x="310" y="421" font-size="12" fill="#8a4b0f">HtmlSubmitInput <tspan font-size="10" font-weight="normal" fill="#777">submit</tspan></text>
+  <line x1="262" y1="449" x2="300" y2="449" stroke="#444" stroke-width="1.2"/>
+  <rect x="300" y="436" width="230" height="26" rx="4" fill="#fff4e6" stroke="#d9822b"/>
+  <text x="310" y="453" font-size="12" fill="#8a4b0f">HtmlWeekInput <tspan font-size="10" font-weight="normal" fill="#777">week</tspan></text>
+  <line x1="262" y1="33" x2="262" y2="449" stroke="#444" stroke-width="1.2"/>
+  <line x1="530" y1="385" x2="560" y2="385" stroke="#444" stroke-width="1.2"/>
+  <line x1="560" y1="289" x2="590" y2="289" stroke="#444" stroke-width="1.2"/>
+  <rect x="590" y="276" width="190" height="26" rx="4" fill="#fff4e6" stroke="#d9822b"/>
+  <text x="600" y="293" font-size="12" fill="#8a4b0f">HtmlDateInput <tspan font-size="10" font-weight="normal" fill="#777">date</tspan></text>
+  <line x1="560" y1="321" x2="590" y2="321" stroke="#444" stroke-width="1.2"/>
+  <rect x="590" y="308" width="190" height="26" rx="4" fill="#fff4e6" stroke="#d9822b"/>
+  <text x="600" y="325" font-size="12" fill="#8a4b0f">HtmlEmailInput <tspan font-size="10" font-weight="normal" fill="#777">email</tspan></text>
+  <line x1="560" y1="353" x2="590" y2="353" stroke="#444" stroke-width="1.2"/>
+  <rect x="590" y="340" width="190" height="26" rx="4" fill="#fff4e6" stroke="#d9822b"/>
+  <text x="600" y="357" font-size="12" fill="#8a4b0f">HtmlNumberInput <tspan font-size="10" font-weight="normal" fill="#777">number</tspan></text>
+  <line x1="560" y1="385" x2="590" y2="385" stroke="#444" stroke-width="1.2"/>
+  <rect x="590" y="372" width="190" height="26" rx="4" fill="#fff4e6" stroke="#d9822b"/>
+  <text x="600" y="389" font-size="12" fill="#8a4b0f">HtmlPasswordInput <tspan font-size="10" font-weight="normal" fill="#777">password</tspan></text>
+  <line x1="560" y1="417" x2="590" y2="417" stroke="#444" stroke-width="1.2"/>
+  <rect x="590" y="404" width="190" height="26" rx="4" fill="#fff4e6" stroke="#d9822b"/>
+  <text x="600" y="421" font-size="12" fill="#8a4b0f">HtmlTelInput <tspan font-size="10" font-weight="normal" fill="#777">tel</tspan></text>
+  <line x1="560" y1="449" x2="590" y2="449" stroke="#444" stroke-width="1.2"/>
+  <rect x="590" y="436" width="190" height="26" rx="4" fill="#fff4e6" stroke="#d9822b"/>
+  <text x="600" y="453" font-size="12" fill="#8a4b0f">HtmlTimeInput <tspan font-size="10" font-weight="normal" fill="#777">time</tspan></text>
+  <line x1="560" y1="481" x2="590" y2="481" stroke="#444" stroke-width="1.2"/>
+  <rect x="590" y="468" width="190" height="26" rx="4" fill="#fff4e6" stroke="#d9822b"/>
+  <text x="600" y="485" font-size="12" fill="#8a4b0f">HtmlUrlInput <tspan font-size="10" font-weight="normal" fill="#777">url</tspan></text>
+  <line x1="560" y1="513" x2="590" y2="513" stroke="#444" stroke-width="1.2"/>
+  <rect x="590" y="500" width="190" height="26" rx="4" fill="#fff4e6" stroke="#d9822b"/>
+  <text x="600" y="517" font-size="12" fill="#8a4b0f">HtmlTextInput <tspan font-size="10" font-weight="normal" fill="#777">text</tspan></text>
+  <line x1="560" y1="289" x2="560" y2="513" stroke="#444" stroke-width="1.2"/>
+  <path d="M610,526 L610,553 L630,553" fill="none" stroke="#444" stroke-width="1.2"/>
+  <rect x="630" y="540" width="170" height="26" rx="4" fill="#fff4e6" stroke="#d9822b"/>
+  <text x="640" y="557" font-size="12" fill="#8a4b0f">HtmlSearchInput <tspan font-size="10" font-weight="normal" fill="#777">search</tspan></text>
+  <text x="20" y="504" font-size="12" fill="#333">Grey text: the tag or the <tspan font-family="Courier New, monospace">type</tspan> attribute value. Bold: common base classes.</text>
+  <text x="20" y="524" font-size="12" fill="#333"><tspan font-family="Courier New, monospace">HtmlSelectableTextInput</tspan> adds the text selection methods (<tspan font-family="Courier New, monospace">setSelectionStart()</tspan>, ...).</text>
+  <rect x="20" y="544" width="18" height="14" rx="3" fill="#f1f3f5" stroke="#6c757d"/>
+  <text x="44" y="556" font-size="12" fill="#333">component</text>
+  <rect x="140" y="544" width="18" height="14" rx="3" fill="#fff4e6" stroke="#d9822b"/>
+  <text x="164" y="556" font-size="12" fill="#333">element class</text>
+</svg>

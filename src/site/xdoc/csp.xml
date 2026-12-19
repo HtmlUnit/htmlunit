@@ -371,6 +371,9 @@
                 Documents loaded from http(s) urls never inherit the policy; they only use the policies
                 delivered with their own response.
             </p>
+            <p>
+                <img src="images/csp/policy-inheritance.svg" alt="Policy inheritance: the srcdoc iframe, the about:blank iframe and the window opened by window.open() inherit a copy of the policy of the page; an iframe loaded from another https url inherits nothing and uses only its own headers" style="max-width: 100%;"/>
+            </p>
         </section>
 
         <section name="Blocked Actions" id="sec_blocked">

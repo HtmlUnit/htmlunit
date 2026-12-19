@@ -113,6 +113,9 @@ try (WebClient webClient = new WebClient()) {
                 The pages of your application use the API as usual; the virtual authenticator answers the
                 requests. After the registration, the new credential is available from the authenticator.
             </p>
+            <p>
+                <img src="images/webauthn/register-login.svg" alt="Sequence of registration and login: the test clicks, the page fetches a challenge from the server and calls navigator.credentials.create(); HtmlUnit checks the rp id and asks the virtual authenticator, which creates a key pair and stores the credential with sign count 1; for the login navigator.credentials.get() lets the authenticator sign the challenge and increase the sign count; the server verifies the signature" style="max-width: 100%;"/>
+            </p>
             <source><![CDATA[
 try (WebClient webClient = new WebClient()) {
     final VirtualAuthenticator authenticator = webClient.addVirtualAuthenticator(

@@ -97,6 +97,10 @@ try (final WebClient webClient = new WebClient()) {
                 executing JavaScript, managing cookies, following redirects, and maintaining
                 browser state across multiple requests.
             </p>
+
+            <p>
+                <img src="images/overview/programming-model.svg" alt="The WebClient with its components (BrowserVersion, options, CookieManager, Cache, JavaScript engine, WebConnection, handlers); getPage() loads a page into a top level window, each page holds its elements, and window.open() creates a second top level window" style="max-width: 100%;"/>
+            </p>
         
             <p>
                 Loading a page with <code>WebClient.getPage()</code> returns an object

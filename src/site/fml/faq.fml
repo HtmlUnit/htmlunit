@@ -124,6 +124,10 @@ int remainingJobs = webClient.waitForBackgroundJavaScriptStartingBefore(10_000, 
                     <code>waitForBackgroundJavaScript()</code> or wait for the expected result of the page
                     (see the next question).
                 </p>
+                <p>
+                    The <a href="javascript.html#waiting">JavaScript page</a> shows the differences between the
+                    wait methods in a timeline.
+                </p>
             </answer>
         </faq>
 

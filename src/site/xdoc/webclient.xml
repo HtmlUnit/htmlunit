@@ -29,6 +29,18 @@ try (final WebClient webClient = new WebClient()) {
 }]]></source>
         </section>
 
+        <section name="How a page is loaded" id="sec_page_loading">
+            <p>
+                Every <code>getPage()</code>, click on a link or form submit runs through the same path.
+                The parts with a dashed outline can be replaced by your own implementation, e.g. a
+                <code>MockWebConnection</code> for tests without a server or an <code>AttachmentHandler</code>
+                to collect downloads.
+            </p>
+            <p>
+                <img src="images/webclient/request-path.svg" alt="The path of a request: getPage() creates a WebRequest; local urls (about, data, blob, file) are answered by the WebClient, http(s) requests go to the Cache and, if not cached, to the WebConnection; redirects are followed; the WebResponse goes to the AttachmentHandler for attachments, otherwise the PageCreator creates an HtmlPage, XHtmlPage, XmlPage, TextPage or UnexpectedPage in the window" style="max-width: 100%;"/>
+            </p>
+        </section>
+
         <section name="Imitating a specific browser" id="sec_imitating_browser">
             <p>
                 Often you will want to simulate a specific browser. This is done by passing a

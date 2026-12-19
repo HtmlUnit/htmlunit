@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="888" viewBox="0 0 820 888" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444"/>
+    </marker>
+  </defs>
+  <rect width="820" height="888" fill="#ffffff"/>
+  <line x1="80" y1="52" x2="80" y2="844" stroke="#bbb" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="232" y1="52" x2="232" y2="844" stroke="#bbb" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="394" y1="52" x2="394" y2="844" stroke="#bbb" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="556" y1="52" x2="556" y2="844" stroke="#bbb" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="722" y1="52" x2="722" y2="844" stroke="#bbb" stroke-width="1" stroke-dasharray="3,3"/>
+  <rect x="8" y="16" width="144" height="36" rx="6" fill="#f7f7f7" stroke="#cfcfcf"/>
+  <text x="80" y="39" font-size="13" font-weight="bold" fill="#222" text-anchor="middle">Your test</text>
+  <rect x="160" y="16" width="144" height="36" rx="6" fill="#f1f3f5" stroke="#6c757d"/>
+  <text x="232" y="39" font-size="13" font-weight="bold" fill="#333" text-anchor="middle">Server</text>
+  <rect x="322" y="16" width="144" height="36" rx="6" fill="#ffffff" stroke="#9a9a9a"/>
+  <text x="394" y="39" font-size="13" font-weight="bold" fill="#333" text-anchor="middle">Page JavaScript</text>
+  <rect x="484" y="16" width="144" height="36" rx="6" fill="#eef5fc" stroke="#2f6fb0" stroke-width="2"/>
+  <text x="556" y="39" font-size="13" font-weight="bold" fill="#1f4f80" text-anchor="middle">HtmlUnit</text>
+  <rect x="650" y="16" width="144" height="36" rx="6" fill="#f1f3f5" stroke="#6c757d"/>
+  <text x="722" y="39" font-size="13" font-weight="bold" fill="#333" text-anchor="middle">VirtualAuthenticator</text>
+  <rect x="10" y="70" width="800" height="22" rx="4" fill="#f4f4f4"/>
+  <text x="20" y="86" font-size="13" font-weight="bold" fill="#333">Registration</text>
+  <line x1="80" y1="126" x2="392" y2="126" stroke="#444" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <circle cx="94" cy="114" r="10" fill="#2f6fb0"/>
+  <text x="94" y="118" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">1</text>
+  <text x="110" y="120" font-size="11" font-family="Courier New, monospace" fill="#222">click() on "Register"</text>
+  <line x1="394" y1="162" x2="234" y2="162" stroke="#444" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <circle cx="246" cy="150" r="10" fill="#2f6fb0"/>
+  <text x="246" y="154" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">2</text>
+  <text x="262" y="156" font-size="11"  fill="#222">fetch options + challenge</text>
+  <line x1="394" y1="198" x2="554" y2="198" stroke="#444" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <circle cx="408" cy="186" r="10" fill="#2f6fb0"/>
+  <text x="408" y="190" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">3</text>
+  <text x="424" y="192" font-size="11" font-family="Courier New, monospace" fill="#222">navigator.credentials.create()</text>
+  <rect x="471" y="214" width="170" height="36" rx="4" fill="#fffbe6" stroke="#c9b458"/>
+  <text x="479" y="228" font-size="11" fill="#333">checks the rp id against</text>
+  <text x="479" y="242" font-size="11" fill="#333">the origin of the page</text>
+  <line x1="556" y1="278" x2="720" y2="278" stroke="#444" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <circle cx="570" cy="266" r="10" fill="#2f6fb0"/>
+  <text x="570" y="270" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">4</text>
+  <text x="586" y="272" font-size="11" font-family="Courier New, monospace" fill="#222">makeCredential()</text>
+  <rect x="634" y="294" width="176" height="64" rx="4" fill="#fffbe6" stroke="#c9b458"/>
+  <text x="642" y="308" font-size="11" fill="#333">checks excludeCredentials,</text>
+  <text x="642" y="322" font-size="11" fill="#333">user consent and verification;</text>
+  <text x="642" y="336" font-size="11" fill="#333">new key pair, credential</text>
+  <text x="642" y="350" font-size="11" fill="#333">stored with sign count 1</text>
+  <line x1="722" y1="386" x2="558" y2="386" stroke="#444" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+  <text x="566" y="380" font-size="11"  fill="#222">attestation</text>
+  <line x1="556" y1="422" x2="396" y2="422" stroke="#444" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+  <text x="404" y="416" font-size="11"  fill="#222">resolves the promise</text>
+  <line x1="394" y1="458" x2="234" y2="458" stroke="#444" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <circle cx="246" cy="446" r="10" fill="#2f6fb0"/>
+  <text x="246" y="450" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">5</text>
+  <text x="262" y="452" font-size="11"  fill="#222">send the public key; server stores it</text>
+  <line x1="80" y1="494" x2="720" y2="494" stroke="#444" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <circle cx="94" cy="482" r="10" fill="#2f6fb0"/>
+  <text x="94" y="486" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">6</text>
+  <text x="110" y="488" font-size="11" font-family="Courier New, monospace" fill="#222">authenticator.getCredentials()</text>
+  <rect x="10" y="508" width="800" height="22" rx="4" fill="#f4f4f4"/>
+  <text x="20" y="524" font-size="13" font-weight="bold" fill="#333">Login</text>
+  <line x1="80" y1="564" x2="392" y2="564" stroke="#444" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <circle cx="94" cy="552" r="10" fill="#2f6fb0"/>
+  <text x="94" y="556" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">7</text>
+  <text x="110" y="558" font-size="11" font-family="Courier New, monospace" fill="#222">click() on "Login"</text>
+  <line x1="394" y1="600" x2="234" y2="600" stroke="#444" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <circle cx="246" cy="588" r="10" fill="#2f6fb0"/>
+  <text x="246" y="592" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">8</text>
+  <text x="262" y="594" font-size="11"  fill="#222">fetch challenge</text>
+  <line x1="394" y1="636" x2="554" y2="636" stroke="#444" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <circle cx="408" cy="624" r="10" fill="#2f6fb0"/>
+  <text x="408" y="628" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">9</text>
+  <text x="424" y="630" font-size="11" font-family="Courier New, monospace" fill="#222">navigator.credentials.get()</text>
+  <line x1="556" y1="672" x2="720" y2="672" stroke="#444" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <circle cx="570" cy="660" r="10" fill="#2f6fb0"/>
+  <text x="570" y="664" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">10</text>
+  <text x="586" y="666" font-size="11" font-family="Courier New, monospace" fill="#222">getAssertion()</text>
+  <rect x="634" y="688" width="176" height="36" rx="4" fill="#fffbe6" stroke="#c9b458"/>
+  <text x="642" y="702" font-size="11" fill="#333">signs the challenge,</text>
+  <text x="642" y="716" font-size="11" fill="#333">sign count + 1</text>
+  <line x1="722" y1="752" x2="558" y2="752" stroke="#444" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+  <text x="566" y="746" font-size="11"  fill="#222">assertion</text>
+  <line x1="556" y1="788" x2="396" y2="788" stroke="#444" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+  <text x="404" y="782" font-size="11"  fill="#222">resolves the promise</text>
+  <line x1="394" y1="824" x2="234" y2="824" stroke="#444" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <circle cx="246" cy="812" r="10" fill="#2f6fb0"/>
+  <text x="246" y="816" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">11</text>
+  <text x="262" y="818" font-size="11"  fill="#222">send the signature; server verifies it</text>
+  <line x1="20" y1="865" x2="56" y2="865" stroke="#444" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="64" y="870" font-size="12" fill="#333">call</text>
+  <line x1="110" y1="865" x2="146" y2="865" stroke="#444" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+  <text x="154" y="870" font-size="12" fill="#333">result</text>
+  <rect x="220" y="858" width="18" height="14" rx="3" fill="#fffbe6" stroke="#c9b458"/>
+  <text x="244" y="870" font-size="12" fill="#333">note</text>
+</svg>

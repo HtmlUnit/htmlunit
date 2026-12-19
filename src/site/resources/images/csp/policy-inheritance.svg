@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="470" viewBox="0 0 820 470" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444"/>
+    </marker>
+  </defs>
+  <rect width="820" height="470" fill="#ffffff"/>
+  <rect x="220" y="20" width="380" height="112" rx="10" fill="#eef5fc" stroke="#2f6fb0" stroke-width="2"/>
+  <text x="232" y="41" font-size="13" font-weight="bold" fill="#1f4f80">TopLevelWindow</text>
+  <rect x="234" y="48" width="352" height="72" rx="6" fill="#ffffff" stroke="#9a9a9a"/>
+  <text x="244" y="66" font-size="11" font-family="Courier New, monospace" fill="#555">https://app.example.com/</text>
+  <rect x="246" y="86" width="328" height="22" rx="4" fill="#f7f7f7" stroke="#cfcfcf"/>
+  <text x="254" y="101" font-size="11" font-family="Courier New, monospace" fill="#222">script-src 'self'</text>
+  <text x="586" y="40" font-size="10" fill="#555" text-anchor="end">policy from the response header</text>
+  <rect x="20" y="210" width="180" height="124" rx="10" fill="#eef5fc" stroke="#2f6fb0" stroke-width="2"/>
+  <text x="32" y="231" font-size="13" font-weight="bold" fill="#1f4f80">FrameWindow</text>
+  <text x="32" y="247" font-size="11" fill="#555">&lt;iframe srcdoc="..."&gt;</text>
+  <rect x="30" y="258" width="160" height="66" rx="6" fill="#ffffff" stroke="#9a9a9a"/>
+  <text x="40" y="276" font-size="11" font-family="Courier New, monospace" fill="#555">about:srcdoc</text>
+  <rect x="38" y="292" width="144" height="22" rx="4" fill="#f7f7f7" stroke="#cfcfcf"/>
+  <text x="46" y="307" font-size="11" font-family="Courier New, monospace" fill="#222">script-src 'self'</text>
+  <path d="M410,132 L410,160 L110,160 L110,208" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="110" y="360" font-size="12" text-anchor="middle" fill="#2e7d32">✓ inherits a copy</text>
+  <rect x="220" y="210" width="180" height="124" rx="10" fill="#eef5fc" stroke="#2f6fb0" stroke-width="2"/>
+  <text x="232" y="231" font-size="13" font-weight="bold" fill="#1f4f80">FrameWindow</text>
+  <text x="232" y="247" font-size="11" fill="#555">&lt;iframe src="about:blank"&gt;</text>
+  <rect x="230" y="258" width="160" height="66" rx="6" fill="#ffffff" stroke="#9a9a9a"/>
+  <text x="240" y="276" font-size="11" font-family="Courier New, monospace" fill="#555">about:blank</text>
+  <rect x="238" y="292" width="144" height="22" rx="4" fill="#f7f7f7" stroke="#cfcfcf"/>
+  <text x="246" y="307" font-size="11" font-family="Courier New, monospace" fill="#222">script-src 'self'</text>
+  <path d="M410,132 L410,160 L310,160 L310,208" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="310" y="360" font-size="12" text-anchor="middle" fill="#2e7d32">✓ inherits a copy</text>
+  <rect x="420" y="210" width="180" height="124" rx="10" fill="#eef5fc" stroke="#2f6fb0" stroke-width="2"/>
+  <text x="432" y="231" font-size="13" font-weight="bold" fill="#1f4f80">TopLevelWindow</text>
+  <text x="432" y="247" font-size="11" fill="#555">window.open("")</text>
+  <rect x="430" y="258" width="160" height="66" rx="6" fill="#ffffff" stroke="#9a9a9a"/>
+  <text x="440" y="276" font-size="11" font-family="Courier New, monospace" fill="#555">about:blank</text>
+  <rect x="438" y="292" width="144" height="22" rx="4" fill="#f7f7f7" stroke="#cfcfcf"/>
+  <text x="446" y="307" font-size="11" font-family="Courier New, monospace" fill="#222">script-src 'self'</text>
+  <path d="M410,132 L410,160 L510,160 L510,208" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="510" y="360" font-size="12" text-anchor="middle" fill="#2e7d32">✓ inherits a copy</text>
+  <rect x="620" y="210" width="180" height="124" rx="10" fill="#eef5fc" stroke="#2f6fb0" stroke-width="2"/>
+  <text x="632" y="231" font-size="13" font-weight="bold" fill="#1f4f80">FrameWindow</text>
+  <text x="632" y="247" font-size="11" fill="#555">&lt;iframe src="https://other.org/"&gt;</text>
+  <rect x="630" y="258" width="160" height="66" rx="6" fill="#ffffff" stroke="#9a9a9a"/>
+  <text x="640" y="276" font-size="11" font-family="Courier New, monospace" fill="#555">https://other.org/</text>
+  <rect x="638" y="292" width="144" height="22" rx="4" fill="#f4f4f4" stroke="#b0b0b0" stroke-dasharray="6,4"/>
+  <text x="646" y="307" font-size="11" fill="#888">only its own headers</text>
+  <path d="M560,132 L560,175 L710,175 L710,208" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+  <text x="710" y="360" font-size="12" text-anchor="middle" fill="#c62828">✗ inherits nothing</text>
+  <text x="20" y="392" font-size="12" fill="#333">• In the copies <tspan font-family="Courier New, monospace">'self'</tspan> still means https://app.example.com.</text>
+  <text x="20" y="410" font-size="12" fill="#333">• A policy added later (e.g. by a <tspan font-family="Courier New, monospace">&lt;meta&gt;</tspan> element) is not shared between the documents.</text>
+  <text x="20" y="428" font-size="12" fill="#333">• <tspan font-family="Courier New, monospace">frame.contentWindow.eval()</tspan> is checked against the policy of the frame.</text>
+  <rect x="20" y="450" width="18" height="14" rx="3" fill="#eef5fc" stroke="#2f6fb0" stroke-width="2"/>
+  <text x="44" y="462" font-size="12" fill="#333">window</text>
+  <rect x="120" y="450" width="18" height="14" rx="3" fill="#ffffff" stroke="#9a9a9a"/>
+  <text x="144" y="462" font-size="12" fill="#333">page</text>
+  <rect x="210" y="450" width="18" height="14" rx="3" fill="#f7f7f7" stroke="#cfcfcf"/>
+  <text x="234" y="462" font-size="12" fill="#333">policy (code)</text>
+</svg>

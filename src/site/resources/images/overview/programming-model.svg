@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="500" viewBox="0 0 820 500" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444"/>
+    </marker>
+  </defs>
+  <rect width="820" height="500" fill="#ffffff"/>
+
+  <!-- the WebClient -->
+  <rect x="20" y="20" width="270" height="430" rx="10" fill="#f1f3f5" stroke="#6c757d" stroke-width="2"/>
+  <text x="36" y="44" font-size="14" font-weight="bold" fill="#333">WebClient</text>
+  <text x="36" y="62" font-size="12" fill="#555">the browser: state shared by all windows</text>
+  <g font-size="12" fill="#333">
+    <rect x="40" y="78" width="230" height="36" rx="5" fill="#ffffff" stroke="#6c757d"/>
+    <text x="54" y="101">BrowserVersion</text>
+    <text x="256" y="101" font-size="10" fill="#666" text-anchor="end">Chrome, Edge, Firefox</text>
+    <rect x="40" y="124" width="230" height="36" rx="5" fill="#ffffff" stroke="#6c757d"/>
+    <text x="54" y="147">WebClientOptions</text>
+    <text x="256" y="147" font-size="10" fill="#666" text-anchor="end">JavaScript, CSS, ...</text>
+    <rect x="40" y="170" width="230" height="36" rx="5" fill="#ffffff" stroke="#6c757d"/>
+    <text x="54" y="193">CookieManager</text>
+    <rect x="40" y="216" width="230" height="36" rx="5" fill="#ffffff" stroke="#6c757d"/>
+    <text x="54" y="239">Cache</text>
+    <rect x="40" y="262" width="230" height="36" rx="5" fill="#ffffff" stroke="#6c757d"/>
+    <text x="54" y="285">JavaScript engine</text>
+    <rect x="40" y="308" width="230" height="36" rx="5" fill="#ffffff" stroke="#6c757d" stroke-dasharray="6,4"/>
+    <text x="54" y="331">WebConnection</text>
+    <text x="256" y="331" font-size="10" fill="#666" text-anchor="end">the network</text>
+    <rect x="40" y="354" width="230" height="36" rx="5" fill="#ffffff" stroke="#6c757d" stroke-dasharray="6,4"/>
+    <text x="54" y="377">handlers</text>
+    <text x="256" y="377" font-size="10" fill="#666" text-anchor="end">alert, downloads, ...</text>
+  </g>
+  <text x="40" y="414" font-size="11" fill="#555">dashed: can be replaced by</text>
+  <text x="40" y="430" font-size="11" fill="#555">your own implementation</text>
+
+  <!-- first window -->
+  <rect x="430" y="20" width="370" height="290" rx="10" fill="#eef5fc" stroke="#2f6fb0" stroke-width="2"/>
+  <text x="444" y="44" font-size="14" font-weight="bold" fill="#1f4f80">TopLevelWindow</text>
+  <text x="580" y="44" font-size="12" fill="#555">(the browser tab)</text>
+  <rect x="448" y="58" width="334" height="234" rx="6" fill="#ffffff" stroke="#9a9a9a"/>
+  <text x="462" y="80" font-size="13" font-weight="bold" fill="#333">HtmlPage</text>
+  <text x="462" y="98" font-size="12" font-family="Courier New, monospace" fill="#555">https://www.example.com/login</text>
+  <rect x="466" y="114" width="298" height="30" rx="4" fill="#fff4e6" stroke="#d9822b"/>
+  <text x="480" y="134" font-size="12" font-family="Courier New, monospace" fill="#333">&lt;form id="login"&gt;</text>
+  <rect x="486" y="152" width="278" height="30" rx="4" fill="#fff4e6" stroke="#d9822b"/>
+  <text x="500" y="172" font-size="12" font-family="Courier New, monospace" fill="#333">&lt;input name="user"&gt;</text>
+  <rect x="486" y="190" width="278" height="30" rx="4" fill="#fff4e6" stroke="#d9822b"/>
+  <text x="500" y="210" font-size="12" font-family="Courier New, monospace" fill="#333">&lt;button type="submit"&gt;</text>
+  <rect x="466" y="228" width="298" height="30" rx="4" fill="#fff4e6" stroke="#d9822b"/>
+  <text x="480" y="248" font-size="12" font-family="Courier New, monospace" fill="#333">&lt;a href="/help"&gt;</text>
+  <text x="462" y="280" font-size="11" fill="#555">getHtmlElementById(), querySelector(), getByXPath(), ...</text>
+
+  <!-- second window -->
+  <rect x="430" y="340" width="370" height="110" rx="10" fill="#eef5fc" stroke="#2f6fb0" stroke-width="2"/>
+  <text x="444" y="364" font-size="14" font-weight="bold" fill="#1f4f80">TopLevelWindow</text>
+  <text x="580" y="364" font-size="12" fill="#555">(opened by window.open())</text>
+  <rect x="448" y="378" width="334" height="56" rx="6" fill="#ffffff" stroke="#9a9a9a"/>
+  <text x="462" y="400" font-size="13" font-weight="bold" fill="#333">HtmlPage</text>
+  <text x="462" y="418" font-size="12" font-family="Courier New, monospace" fill="#555">https://www.example.com/help</text>
+
+  <!-- relations -->
+  <line x1="290" y1="98" x2="446" y2="98" stroke="#444" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="368" y="90" font-size="11" font-family="Courier New, monospace" fill="#222" text-anchor="middle">getPage()</text>
+  <line x1="290" y1="395" x2="428" y2="395" stroke="#444" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+  <text x="359" y="387" font-size="11" font-family="Courier New, monospace" fill="#222" text-anchor="middle">getTopLevelWindows()</text>
+
+  <!-- legend -->
+  <rect x="20" y="470" width="18" height="14" rx="3" fill="#f1f3f5" stroke="#6c757d"/>
+  <text x="44" y="482" font-size="12" fill="#333">component</text>
+  <rect x="140" y="470" width="18" height="14" rx="3" fill="#eef5fc" stroke="#2f6fb0" stroke-width="2"/>
+  <text x="164" y="482" font-size="12" fill="#333">window (WebWindow)</text>
+  <rect x="310" y="470" width="18" height="14" rx="3" fill="#ffffff" stroke="#9a9a9a"/>
+  <text x="334" y="482" font-size="12" fill="#333">page (HtmlPage)</text>
+  <rect x="460" y="470" width="18" height="14" rx="3" fill="#fff4e6" stroke="#d9822b"/>
+  <text x="484" y="482" font-size="12" fill="#333">element</text>
+</svg>
