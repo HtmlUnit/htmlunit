@@ -15,6 +15,8 @@
 package org.htmlunit.html;
 
 import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 import org.htmlunit.SimpleWebTestCase;
 import org.junit.jupiter.api.Test;
@@ -27,6 +29,7 @@ import org.xml.sax.helpers.AttributesImpl;
  * @author Marc Guillemot
  * @author Ahmed Ashour
  * @author Ronald Brill
+ * @author Alon Harel
  * @since 1.2
  */
 public class DefaultElementFactoryTest extends SimpleWebTestCase {
@@ -79,6 +82,46 @@ public class DefaultElementFactoryTest extends SimpleWebTestCase {
         assertSame(element, element.getAttributeNode("id").getOwnerElement());
         assertSame(element, element.getAttributeNode("data:label").getOwnerElement());
         assertSame(element.getAttributeNode("data:label"), element.getAttributes().item(1));
+    }
+
+    /**
+     * Checks that an element built from a plain map (not the one of the factory) attaches its attributes
+     * and records their namespace prefixes.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void attributeOwnersAndNamespacesFromPlainMap() throws Exception {
+        final HtmlPage page = loadPage(DOCTYPE_HTML + "<html><body></body></html>");
+        final Map<String, DomAttr> attributes = new LinkedHashMap<>();
+        attributes.put("id", new DomAttr(page, null, "id", "first", true));
+        attributes.put("data:label", new DomAttr(page, "urn:example", "data:label", "value", true));
+
+        final DomElement element = new DomElement("urn:test", "test", page, attributes);
+        assertEquals(2, element.getAttributes().getLength());
+        assertSame(element, element.getAttributeNode("id").getOwnerElement());
+        assertSame(element, element.getAttributeNode("data:label").getOwnerElement());
+        assertSame(element.getAttributeNode("data:label"), element.getAttributes().item(1));
+        assertEquals("value", element.getAttributeNS("urn:example", "label"));
+    }
+
+    /**
+     * Checks that an attribute dropped while the names are lowercased is not attached to the element.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void attributeDroppedByLowercasingHasNoOwner() throws Exception {
+        final HtmlPage page = loadPage(DOCTYPE_HTML + "<html><body></body></html>");
+        final DomAttr dropped = new DomAttr(page, null, "ID", "first", true);
+        final DomAttr kept = new DomAttr(page, null, "id", "second", true);
+        final Map<String, DomAttr> attributes = new LinkedHashMap<>();
+        attributes.put("ID", dropped);
+        attributes.put("id", kept);
+
+        final HtmlDivision element = new HtmlDivision(HtmlDivision.TAG_NAME, page, attributes);
+        assertEquals(1, element.getAttributes().getLength());
+        assertEquals("second", element.getAttribute("id"));
+        assertSame(element, kept.getOwnerElement());
+        assertNull(dropped.getOwnerElement());
     }
 
     /**

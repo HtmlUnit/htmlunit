@@ -46,7 +46,6 @@ import org.htmlunit.cssparser.parser.selector.Selector;
 import org.htmlunit.cssparser.parser.selector.SelectorList;
 import org.htmlunit.cssparser.parser.selector.SelectorSpecificity;
 import org.htmlunit.cyberneko.util.FastHashMap;
-import org.htmlunit.html.DefaultElementFactory.OrderedFastHashMapWithLowercaseKeys;
 import org.htmlunit.html.csp.ContentSecurityPolicy;
 import org.htmlunit.javascript.AbstractJavaScriptEngine;
 import org.htmlunit.javascript.JavaScriptEngine;
@@ -71,6 +70,7 @@ import org.xml.sax.SAXException;
  * @author Frank Danek
  * @author Sven Strickroth
  * @author Ronny Shapiro
+ * @author Alon Harel
  */
 public class DomElement extends DomNamespaceNode implements Element {
 
@@ -168,15 +168,20 @@ public class DomElement extends DomNamespaceNode implements Element {
         else {
             attributes_ = new NamedAttrNodeMapImpl(this, isAttributeCaseSensitive(), attributes);
 
-            // The factory map is reused as is. Its values() would copy all attributes into a temporary list.
-            if (attributes instanceof OrderedFastHashMapWithLowercaseKeys<?, ?>) {
-                for (int i = 0; i < attributes_.getLength(); i++) {
-                    attachAttribute((DomAttr) attributes_.item(i));
-                }
-            }
-            else {
-                for (final DomAttr attribute : attributes.values()) {
-                    attachAttribute(attribute);
+            // attributes_ holds the attributes that are really part of this element: the factory map
+            // itself or, if that had to be reworked, its copy. Looping over it avoids the temporary
+            // list of values() (done by OrderedFastHashMapWithLowercaseKeys) and attaches no attribute
+            // that was dropped on the way.
+            for (int i = 0; i < attributes_.getLength(); i++) {
+                final DomAttr attribute = (DomAttr) attributes_.item(i);
+                attribute.setParentNode(this);
+                final String namespace = attribute.getNamespaceURI();
+                final String prefix = attribute.getPrefix();
+                if (namespace != null && prefix != null) {
+                    if (namespaces_ == null) {
+                        namespaces_ = new FastHashMap<>(1, 0.5f);
+                    }
+                    namespaces_.put(namespace, prefix);
                 }
             }
 
@@ -184,18 +189,6 @@ public class DomElement extends DomNamespaceNode implements Element {
             if (styleAttr != null) {
                 checkStyleAttribute(styleAttr.getValue());
             }
-        }
-    }
-
-    private void attachAttribute(final DomAttr attribute) {
-        attribute.setParentNode(this);
-        final String namespace = attribute.getNamespaceURI();
-        final String prefix = attribute.getPrefix();
-        if (namespace != null && prefix != null) {
-            if (namespaces_ == null) {
-                namespaces_ = new FastHashMap<>(1, 0.5f);
-            }
-            namespaces_.put(namespace, prefix);
         }
     }
 

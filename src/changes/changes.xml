@@ -9,6 +9,12 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="Security, Bugfixes">
             <action type="update" dev="rbri">
+                DomElement: attach only the attributes that are really part of the element; no copy of the attribute list while creating DOM elements.
+            </action>
+            <action type="update" dev="Alon Harel">
+                Avoid copying the attribute list while creating DOM elements.
+            </action>
+            <action type="update" dev="rbri">
                 neko: System ids are opened through the new SystemIdResolver.toURL() instead of the deprecated URL constructor;
                 characters java.net.URI does not accept are percent-encoded.
             </action>
