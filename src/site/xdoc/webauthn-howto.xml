@@ -1,0 +1,237 @@
+<?xml version="1.0"?>
+<document xmlns="http://maven.apache.org/XDOC/2.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="https://maven.apache.org/XDOC/2.0 https://maven.apache.org/xsd/xdoc-2.0.xsd">
+
+    <properties>
+        <title>Web Authentication (Passkeys)</title>
+        <author>RBRi</author>
+    </properties>
+
+    <body>
+        <macro name="toc"/>
+
+        <section name="Overview" id="sec_overview">
+            <p>
+                The <a href="https://www.w3.org/TR/webauthn-3/">Web Authentication API</a> (WebAuthn) lets
+                a page register and use public key credentials, better known as passkeys or security keys.
+                The page calls <code>navigator.credentials.create()</code> to register a credential and
+                <code>navigator.credentials.get()</code> to log in; the browser passes both requests to an
+                authenticator (a security key, the fingerprint reader of the laptop, a phone).
+            </p>
+            <p>
+                HtmlUnit has no access to real authenticators. To test the login of your application,
+                you add <b>virtual authenticators</b> to the <code>WebClient</code>. They behave like the
+                virtual authenticators of the WebDriver specification (and of Chrome): they create real key
+                pairs, sign the requests and keep the credentials, so the server side of your application
+                can verify the responses like the ones of a real authenticator.
+            </p>
+            <p>
+                Without a virtual authenticator, <code>navigator.credentials.create()</code> and
+                <code>navigator.credentials.get()</code> with a <code>publicKey</code> option are rejected
+                with a <code>NotAllowedError</code>, like in a browser where the user cancels the request.
+            </p>
+        </section>
+
+        <section name="Adding an authenticator" id="sec_add">
+            <p>
+                An authenticator is added to the <code>WebClient</code> and is used for all pages of this
+                client. The options describe the kind of authenticator and the behavior of the simulated
+                user.
+            </p>
+            <source><![CDATA[
+try (WebClient webClient = new WebClient()) {
+    final VirtualAuthenticator authenticator = webClient.addVirtualAuthenticator(
+            new VirtualAuthenticatorOptions()
+                .setHasResidentKey(true)
+                .setHasUserVerification(true)
+                .setIsUserVerified(true));
+
+    // ... use the pages of your application
+
+    webClient.removeVirtualAuthenticator(authenticator);
+}]]></source>
+            <table>
+                <tr><th>Option</th><th>Default</th><th>Meaning</th></tr>
+                <tr>
+                    <td><code>setProtocol()</code></td>
+                    <td><code>CTAP2</code></td>
+                    <td>
+                        <code>CTAP2</code> supports the algorithms ES256 (-7), EdDSA (-8) and RS256 (-257);
+                        <code>U2F</code> (an old security key) only ES256.
+                    </td>
+                </tr>
+                <tr>
+                    <td><code>setTransport()</code></td>
+                    <td><code>USB</code></td>
+                    <td>
+                        <code>INTERNAL</code> is a platform authenticator (built into the device,
+                        <code>authenticatorAttachment</code> 'platform'); <code>USB</code>, <code>NFC</code> and
+                        <code>BLE</code> are roaming authenticators ('cross-platform').
+                    </td>
+                </tr>
+                <tr>
+                    <td><code>setHasResidentKey()</code></td>
+                    <td><code>false</code></td>
+                    <td>
+                        Whether the authenticator can store discoverable credentials (passkeys); required for
+                        a registration with <code>residentKey: 'required'</code> and for a login without
+                        <code>allowCredentials</code>.
+                    </td>
+                </tr>
+                <tr>
+                    <td><code>setHasUserVerification()</code></td>
+                    <td><code>false</code></td>
+                    <td>Whether the authenticator can verify the user (PIN, fingerprint).</td>
+                </tr>
+                <tr>
+                    <td><code>setIsUserVerified()</code></td>
+                    <td><code>false</code></td>
+                    <td>
+                        Whether the user verification succeeds; can be changed later with
+                        <code>authenticator.setUserVerified()</code>.
+                    </td>
+                </tr>
+                <tr>
+                    <td><code>setIsUserConsenting()</code></td>
+                    <td><code>true</code></td>
+                    <td>
+                        Whether the simulated user agrees to the request (touches the security key);
+                        <code>false</code> rejects the requests with a <code>NotAllowedError</code>.
+                    </td>
+                </tr>
+            </table>
+            <p>
+                If several authenticators are added, a request uses the first suitable one in the order they
+                were added (e.g. the first platform authenticator for
+                <code>authenticatorAttachment: 'platform'</code>).
+                <code>webClient.getVirtualAuthenticators()</code> returns all of them.
+            </p>
+        </section>
+
+        <section name="Registration and login" id="sec_register_login">
+            <p>
+                The pages of your application use the API as usual; the virtual authenticator answers the
+                requests. After the registration, the new credential is available from the authenticator.
+            </p>
+            <source><![CDATA[
+try (WebClient webClient = new WebClient()) {
+    final VirtualAuthenticator authenticator = webClient.addVirtualAuthenticator(
+            new VirtualAuthenticatorOptions()
+                .setHasResidentKey(true)
+                .setHasUserVerification(true)
+                .setIsUserVerified(true));
+
+    // the page calls navigator.credentials.create() and sends the result to the server
+    HtmlPage page = webClient.getPage("https://www.example.com/register");
+    page.getHtmlElementById("register").click();
+    webClient.waitForBackgroundJavaScript(1_000);
+
+    final List<Credential> credentials = authenticator.getCredentials();
+    assertEquals(1, credentials.size());
+    assertEquals("www.example.com", credentials.get(0).getRpId());
+
+    // the page calls navigator.credentials.get(); the same authenticator signs the challenge
+    page = webClient.getPage("https://www.example.com/login");
+    page.getHtmlElementById("login").click();
+    webClient.waitForBackgroundJavaScript(1_000);
+}]]></source>
+            <p>
+                The WebAuthn requests are asynchronous (they return a promise); wait for the background
+                JavaScript before you check the result like for any other asynchronous code.
+            </p>
+        </section>
+
+        <section name="Preparing credentials" id="sec_prepare">
+            <p>
+                To test the login without a registration, add a credential your test server knows. The
+                credential needs an id, the relying party id (the domain of the application), the private key
+                in PKCS #8 format and the start value of the signature counter; register the public key and
+                the id at your server for the test user.
+            </p>
+            <source><![CDATA[
+final KeyPairGenerator generator = KeyPairGenerator.getInstance("EC");
+generator.initialize(new ECGenParameterSpec("secp256r1"));
+final KeyPair keyPair = generator.generateKeyPair();
+
+final byte[] credentialId = new byte[16];
+new SecureRandom().nextBytes(credentialId);
+
+// store keyPair.getPublic() and the credential id for the test user at your server
+
+authenticator.addCredential(Credential.createNonResidentCredential(
+        credentialId, "www.example.com",
+        new PKCS8EncodedKeySpec(keyPair.getPrivate().getEncoded()), 0));]]></source>
+            <p>
+                A discoverable credential (passkey) also needs the user handle (the <code>user.id</code> of the
+                registration); create it with <code>Credential.createResidentCredential()</code> and add it to
+                an authenticator with resident key support. EC P-256, RSA and Ed25519 keys are supported.
+            </p>
+            <p>
+                <code>Credential.fromMap()</code> and <code>Credential.toMap()</code> use the format of the
+                WebDriver protocol, so credentials can be exchanged with tests running against real browsers.
+            </p>
+        </section>
+
+        <section name="Inspecting and removing credentials" id="sec_inspect">
+            <p>
+                <code>authenticator.getCredentials()</code> returns the stored credentials with their id,
+                relying party id, user handle and signature counter; the counter is incremented with every
+                login, so a test can check how often a credential was used.
+                <code>removeCredential()</code> and <code>removeAllCredentials()</code> delete credentials, e.g.
+                to test the handling of a lost security key; <code>webClient.removeVirtualAuthenticator()</code>
+                removes the authenticator including its credentials.
+            </p>
+        </section>
+
+        <section name="What the authenticator checks" id="sec_checks">
+            <p>
+                Like the browsers, HtmlUnit validates the requests before the authenticator is involved:
+            </p>
+            <ul>
+                <li>
+                    the relying party id has to be the domain of the page or a registrable suffix of it
+                    (otherwise <code>SecurityError</code>),
+                </li>
+                <li>
+                    a registration is rejected with an <code>InvalidStateError</code> if the authenticator
+                    already has one of the <code>excludeCredentials</code>,
+                </li>
+                <li>
+                    a login needs a credential for the relying party (and one of the
+                    <code>allowCredentials</code>, if given),
+                </li>
+                <li>
+                    a request can be aborted with an <code>AbortSignal</code>.
+                </li>
+            </ul>
+            <p>
+                The registration returns an attestation of the format 'none' (no attestation certificate),
+                like most passkey providers do by default.
+            </p>
+        </section>
+
+        <section name="Differences to the browsers" id="sec_differences">
+            <p>
+                A browser waits until the <code>timeout</code> of the request if no authenticator answers or
+                the user does not agree. HtmlUnit rejects these requests at once with a
+                <code>NotAllowedError</code>; your tests do not have to wait for the timeout.
+            </p>
+            <p>
+                HtmlUnit shows no dialogs; the options of the authenticator decide the behavior of the
+                simulated user.
+            </p>
+        </section>
+
+        <section name="Selenium WebDriver" id="sec_webdriver">
+            <p>
+                The virtual authenticators follow the <code>HasVirtualAuthenticator</code> interface of
+                Selenium WebDriver. The <code>HtmlUnitDriver</code> does not implement this interface yet;
+                until then, add the authenticator to the <code>WebClient</code> of the driver.
+            </p>
+            <source><![CDATA[
+final HtmlUnitDriver driver = new HtmlUnitDriver(BrowserVersion.CHROME, true);
+final VirtualAuthenticator authenticator = driver.getWebClient().addVirtualAuthenticator(
+        new VirtualAuthenticatorOptions().setHasResidentKey(true));]]></source>
+        </section>
+    </body>
+</document>

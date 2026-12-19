@@ -43,6 +43,7 @@
             <item name="Windows &amp; Frames" href="/window-frame.html"/>
             <item name="JavaScript Support" href="/javascript.html"/>
             <item name="Content Security Policy" href="/csp.html"/>
+            <item name="Web Authentication (Passkeys)" href="/webauthn-howto.html"/>
             <item name="Image Formats" href="/images-howto.html"/>
             <item name="Logging" href="/logging.html"/>
             <item name="Security" href="/security.html"/>
