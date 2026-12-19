@@ -2249,11 +2249,20 @@ public class SubtleCryptoTest extends WebDriverTestCase {
 
     /**
      * Key data that is no SubjectPublicKeyInfo of the algorithm or the curve.
+     * Firefox accepts a key of another curve.
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"DataError/DOMException", "DataError/DOMException",
-             "DataError/DOMException", "DataError/DOMException"})
+    @Alerts(DEFAULT = {"DataError/DOMException", "DataError/DOMException",
+                       "DataError/DOMException", "DataError/DOMException"},
+            FF = {"DataError/DOMException", "DataError/DOMException",
+                  "success", "DataError/DOMException"},
+            FF_ESR = {"DataError/DOMException", "DataError/DOMException",
+                      "success", "DataError/DOMException"})
+    @HtmlUnitNYI(FF = {"DataError/DOMException", "DataError/DOMException",
+                       "DataError/DOMException", "DataError/DOMException"},
+            FF_ESR = {"DataError/DOMException", "DataError/DOMException",
+                      "DataError/DOMException", "DataError/DOMException"})
     public void importKeySpkiDataError() throws Exception {
         final String js =
             "    var p256 = { name: 'ECDSA', namedCurve: 'P-256' };\n"
@@ -2274,10 +2283,15 @@ public class SubtleCryptoTest extends WebDriverTestCase {
 
     /**
      * The import parameters need the namedCurve (EC) or the hash (RSA).
+     * Firefox checks the key data first.
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"TypeError", "TypeError"})
+    @Alerts(DEFAULT = {"TypeError", "TypeError"},
+            FF = {"DataError/DOMException", "DataError/DOMException"},
+            FF_ESR = {"DataError/DOMException", "DataError/DOMException"})
+    @HtmlUnitNYI(FF = {"TypeError", "TypeError"},
+            FF_ESR = {"TypeError", "TypeError"})
     public void importKeySpkiMissingParams() throws Exception {
         final String js =
             "    var data = new Uint8Array([1, 2, 3]);\n"
@@ -2289,11 +2303,16 @@ public class SubtleCryptoTest extends WebDriverTestCase {
     }
 
     /**
-     * Only a public key can be exported as spki.
+     * Only a public key can be exported as spki; the format is not supported for secret keys.
+     * Firefox rejects a private key with a NotSupportedError.
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"InvalidAccessError/DOMException", "InvalidAccessError/DOMException"})
+    @Alerts(DEFAULT = {"InvalidAccessError/DOMException", "NotSupportedError/DOMException"},
+            FF = {"NotSupportedError/DOMException", "NotSupportedError/DOMException"},
+            FF_ESR = {"NotSupportedError/DOMException", "NotSupportedError/DOMException"})
+    @HtmlUnitNYI(FF = {"InvalidAccessError/DOMException", "NotSupportedError/DOMException"},
+            FF_ESR = {"InvalidAccessError/DOMException", "NotSupportedError/DOMException"})
     public void exportKeySpkiNoPublicKey() throws Exception {
         final String js =
             "    var ec = { name: 'ECDSA', namedCurve: 'P-256' };\n"

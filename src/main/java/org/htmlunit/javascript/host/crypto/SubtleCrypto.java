@@ -991,6 +991,10 @@ public class SubtleCrypto extends HtmlUnitScriptable {
             }
 
             if ("spki".equals(format)) {
+                // the algorithms of secret keys do not support the format
+                if (cryptoKey.getInternalKey() instanceof SecretKey) {
+                    throw new UnsupportedOperationException("exportKey spki " + cryptoKey.getAlgorithm());
+                }
                 // only a public key can be exported as SubjectPublicKeyInfo
                 if (!(cryptoKey.getInternalKey() instanceof PublicKey publicKey)) {
                     return setupRejectedPromise(() -> createDOMException(
