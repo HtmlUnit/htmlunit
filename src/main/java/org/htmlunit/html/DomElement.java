@@ -165,6 +165,13 @@ public class DomElement extends DomNamespaceNode implements Element {
         if (attributes == null) {
             attributes_ = new NamedAttrNodeMapImpl(this, isAttributeCaseSensitive());
         }
+        else if (attributes instanceof NamedAttrNodeMapImpl parsed && parsed.bind(this)) {
+            attributes_ = parsed;
+            final String style = parsed.getValueDirect("style");
+            if (style != ATTRIBUTE_NOT_DEFINED) {
+                checkStyleAttribute(style);
+            }
+        }
         else {
             attributes_ = new NamedAttrNodeMapImpl(this, isAttributeCaseSensitive(), attributes);
 
@@ -495,11 +502,7 @@ public class DomElement extends DomNamespaceNode implements Element {
      */
     @Override
     public String getAttribute(final String attributeName) {
-        final DomAttr attr = attributes_.get(attributeName);
-        if (attr != null) {
-            return attr.getNodeValue();
-        }
-        return ATTRIBUTE_NOT_DEFINED;
+        return attributes_.getValue(attributeName);
     }
 
     /**
@@ -509,11 +512,7 @@ public class DomElement extends DomNamespaceNode implements Element {
      * @return the value of the attribute or {@link #ATTRIBUTE_NOT_DEFINED}
      */
     public String getAttributeDirect(final String attributeName) {
-        final DomAttr attr = attributes_.getDirect(attributeName);
-        if (attr != null) {
-            return attr.getNodeValue();
-        }
-        return ATTRIBUTE_NOT_DEFINED;
+        return attributes_.getValueDirect(attributeName);
     }
 
     /**
