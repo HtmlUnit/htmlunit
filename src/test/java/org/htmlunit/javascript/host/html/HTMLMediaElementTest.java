@@ -16,6 +16,7 @@ package org.htmlunit.javascript.host.html;
 
 import org.htmlunit.WebDriverTestCase;
 import org.htmlunit.junit.annotation.Alerts;
+import org.htmlunit.junit.annotation.HtmlUnitNYI;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -49,5 +50,34 @@ public class HTMLMediaElementTest extends WebDriverTestCase {
                 + "</body></html>";
 
         loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("NotAllowedError/DOMException")
+    @HtmlUnitNYI(CHROME = "NotFoundError/DOMException",
+            EDGE = "NotFoundError/DOMException",
+            FF = "NotFoundError/DOMException",
+            FF_ESR = "NotFoundError/DOMException")
+    public void playRejected() throws Exception {
+        final String html = DOCTYPE_HTML
+                + "<html><head>\n"
+                + "<script>\n"
+                + LOG_TITLE_FUNCTION
+                + "  function test() {\n"
+                + "    var video = document.createElement('video');\n"
+                + "    video.play()\n"
+                + "         .then(function() { log('played'); })\n"
+                + "         .catch(function(e) { logEx(e); });\n"
+                + "  }\n"
+                + "</script>\n"
+                + "</head>\n"
+                + "<body onload='test()'>\n"
+                + "</body></html>";
+
+        loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, getWebDriver(), getExpectedAlerts());
     }
 }

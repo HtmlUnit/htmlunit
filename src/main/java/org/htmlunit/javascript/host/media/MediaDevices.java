@@ -49,6 +49,6 @@ public class MediaDevices extends EventTarget {
     @JsxFunction
     public NativePromise getUserMedia() {
         return setupRejectedPromise(() ->
-                new DOMException("HtmlUnit does not support media streaming.", DOMException.NOT_FOUND_ERR));
+                createDOMException("HtmlUnit does not support media streaming.", DOMException.NOT_FOUND_ERR));
     }
 }

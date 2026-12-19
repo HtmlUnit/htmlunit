@@ -133,7 +133,7 @@ public class HTMLMediaElement extends HTMLElement {
     @JsxFunction
     public NativePromise play() {
         return setupRejectedPromise(() ->
-                    new DOMException("HtmlUnit does not support media play().", DOMException.NOT_FOUND_ERR));
+                    createDOMException("HtmlUnit does not support media play().", DOMException.NOT_FOUND_ERR));
     }
 
     /**

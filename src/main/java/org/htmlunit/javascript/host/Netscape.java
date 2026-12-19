@@ -14,6 +14,7 @@
  */
 package org.htmlunit.javascript.host;
 
+import org.htmlunit.corejs.javascript.ScriptableObject;
 import org.htmlunit.corejs.javascript.VarScope;
 import org.htmlunit.javascript.HtmlUnitScriptable;
 import org.htmlunit.javascript.JavaScriptEngine;
@@ -29,6 +30,7 @@ public class Netscape extends HtmlUnitScriptable {
     Netscape(final VarScope scope) {
         super();
         setParentScope(scope);
+        setPrototype(ScriptableObject.getObjectPrototype(scope));
 
         // simply put "new Object()" for property "security"
         put("security", this, JavaScriptEngine.newObject(scope));

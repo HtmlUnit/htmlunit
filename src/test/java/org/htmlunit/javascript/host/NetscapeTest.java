@@ -76,4 +76,25 @@ public class NetscapeTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = "TypeError",
+            FF = {"true", "function"},
+            FF_ESR = {"true", "function"})
+    public void netscapePrototype() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "try {\n"
+            + "  log(Object.getPrototypeOf(window.netscape) === Object.prototype);\n"
+            + "  log(typeof window.netscape.hasOwnProperty);\n"
+            + "} catch(e) { logEx(e); }\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

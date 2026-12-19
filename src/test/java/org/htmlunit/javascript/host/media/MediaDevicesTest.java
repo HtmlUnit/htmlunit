@@ -54,10 +54,10 @@ public class MediaDevicesTest extends WebDriverTestCase {
      */
     @Test
     @Alerts({"[object MediaDevices]", "TypeError"})
-    @HtmlUnitNYI(CHROME = {"[object MediaDevices]", "undefined/DOMException"},
-            EDGE = {"[object MediaDevices]", "undefined/DOMException"},
-            FF = {"[object MediaDevices]", "undefined/DOMException"},
-            FF_ESR = {"[object MediaDevices]", "undefined/DOMException"})
+    @HtmlUnitNYI(CHROME = {"[object MediaDevices]", "NotFoundError/DOMException"},
+            EDGE = {"[object MediaDevices]", "NotFoundError/DOMException"},
+            FF = {"[object MediaDevices]", "NotFoundError/DOMException"},
+            FF_ESR = {"[object MediaDevices]", "NotFoundError/DOMException"})
     public void getUserMedia() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head>\n"

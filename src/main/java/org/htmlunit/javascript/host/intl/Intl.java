@@ -66,7 +66,10 @@ public class Intl extends HtmlUnitScriptable {
     public static void init(final TopLevel scope, final ScriptableObject globalThis,
             final BrowserVersion browserVersion) {
         final Intl intl = new Intl();
+        // without an explicit class name, getClassName() returns the one of the prototype ('Object')
+        intl.setClassName("Intl");
         intl.setParentScope(scope);
+        intl.setPrototype(ScriptableObject.getObjectPrototype(scope));
         intl.defineProperty(SymbolKey.TO_STRING_TAG, "Intl", ScriptableObject.DONTENUM | ScriptableObject.READONLY);
         intl.defineProperties(scope, browserVersion);
 

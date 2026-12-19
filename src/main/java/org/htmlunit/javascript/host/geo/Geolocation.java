@@ -98,9 +98,11 @@ public class Geolocation extends HtmlUnitScriptable {
 
         final GeolocationCoordinates coordinates = new GeolocationCoordinates(
                 geolocation.getLatitude(), geolocation.getLongitude(), geolocation.getAccuracy());
+        coordinates.setParentScope(getParentScope());
         coordinates.setPrototype(getPrototype(coordinates.getClass()));
 
         final GeolocationPosition position = new GeolocationPosition(coordinates);
+        position.setParentScope(getParentScope());
         position.setPrototype(getPrototype(position.getClass()));
 
         final JavaScriptEngine jsEngine = (JavaScriptEngine) ww.getWebClient().getJavaScriptEngine();

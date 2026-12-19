@@ -21,11 +21,18 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
 import java.lang.reflect.Executable;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Supplier;
 
 import org.apache.commons.lang3.StringUtils;
 import org.htmlunit.corejs.javascript.Scriptable;
+import org.htmlunit.javascript.HtmlUnitScriptable;
 import org.htmlunit.javascript.configuration.JsxAnyReturnType;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxClasses;
@@ -36,7 +43,10 @@ import org.htmlunit.javascript.configuration.JsxGetter;
 import org.htmlunit.javascript.configuration.JsxSetter;
 
 import com.tngtech.archunit.base.DescribedPredicate;
+import com.tngtech.archunit.core.domain.JavaCall;
 import com.tngtech.archunit.core.domain.JavaClass;
+import com.tngtech.archunit.core.domain.JavaCodeUnit;
+import com.tngtech.archunit.core.domain.JavaConstructorCall;
 import com.tngtech.archunit.core.domain.JavaMethod;
 import com.tngtech.archunit.core.domain.JavaModifier;
 import com.tngtech.archunit.core.domain.Source;
@@ -719,4 +729,121 @@ public class ArchitectureTest {
         .that(HTMLUNIT_CLASSES)
         .should().callMethod(Class.class, "newInstance")
         .because("use getDeclaredConstructor().newInstance()");
+
+    /**
+     * Code units that create host objects which are not initialized there; the object
+     * is either initialized by the caller or never handed to JavaScript.
+     */
+    private static final Set<String> HOST_OBJECT_INIT_EXCEPTIONS = Set.of(
+            // factories, the caller (DataTransferItemList) initializes the item
+            "org.htmlunit.javascript.host.draganddrop.DataTransferItem.buildStringItem",
+            "org.htmlunit.javascript.host.draganddrop.DataTransferItem.buildFileItem",
+
+            // the files are initialized by FileList.setParentScope()
+            "org.htmlunit.javascript.host.file.FileList.<init>",
+
+            // the URL is only used internally
+            "org.htmlunit.javascript.host.URLSearchParams.jsConstructor",
+
+            // matrices used internally for the calculations
+            "org.htmlunit.javascript.host.dom.DOMMatrixReadOnly.translateSelfInternal",
+            "org.htmlunit.javascript.host.dom.DOMMatrixReadOnly.scaleSelfInternal",
+            "org.htmlunit.javascript.host.dom.DOMMatrixReadOnly.skewXSelfInternal",
+            "org.htmlunit.javascript.host.dom.DOMMatrixReadOnly.skewYSelfInternal",
+            "org.htmlunit.javascript.host.dom.DOMMatrixReadOnly.createRotation",
+            "org.htmlunit.javascript.host.dom.DOMMatrixReadOnly.fromMatrixInit",
+            "org.htmlunit.javascript.host.dom.DOMMatrixReadOnly.fromTypedArray",
+            "org.htmlunit.javascript.host.dom.DOMMatrixTransformListParser.parse",
+            "org.htmlunit.javascript.host.dom.DOMMatrixTransformListParser.apply");
+
+    private static final String SET_PROTOTYPE = "setPrototype";
+    private static final String SET_PARENT_SCOPE = "setParentScope";
+
+    /**
+     * Host objects created by HtmlUnit have to get a parent scope and a prototype; otherwise JavaScript
+     * can't use them (no methods, no properties, e.g. {@code name} is undefined).
+     * The rule checks that every code unit creating a host object calls
+     * {@code setPrototype()} and {@code setParentScope()}, directly, in a called method or
+     * in the constructor of the created object.
+     * This does not prove that the calls are made for the same object, but finds the forgotten cases.
+     */
+    @ArchTest
+    public static final ArchRule hostObjectsAreInitialized = classes()
+        .that(HTMLUNIT_CLASSES)
+        .should(new ArchCondition<JavaClass>("initialize the created host objects (parent scope and prototype)") {
+            private final Map<JavaCodeUnit, Set<String>> initCalls_ = new HashMap<>();
+
+            @Override
+            public void check(final JavaClass javaClass, final ConditionEvents events) {
+                for (final JavaCodeUnit codeUnit : javaClass.getCodeUnits()) {
+                    if (HOST_OBJECT_INIT_EXCEPTIONS.contains(javaClass.getName() + "." + codeUnit.getName())) {
+                        continue;
+                    }
+
+                    for (final JavaConstructorCall call : codeUnit.getConstructorCallsFromSelf()) {
+                        final JavaClass created = call.getTargetOwner();
+                        if (!created.isAssignableTo(HtmlUnitScriptable.class)) {
+                            continue;
+                        }
+                        // super(...) and this(...)
+                        if (codeUnit.isConstructor() && javaClass.isAssignableTo(created.getName())) {
+                            continue;
+                        }
+                        // rhino initializes the object returned by a static jsConstructor
+                        if (codeUnit.isAnnotatedWith(JsxConstructor.class)
+                                && codeUnit.getModifiers().contains(JavaModifier.STATIC)
+                                && created.equals(javaClass)) {
+                            continue;
+                        }
+
+                        final Set<String> calls = new HashSet<>(initCalls(codeUnit, 0));
+                        call.getTarget().resolveMember().ifPresent(ctor -> calls.addAll(initCalls(ctor, 0)));
+
+                        final List<String> missing = new ArrayList<>();
+                        if (!calls.contains(SET_PROTOTYPE)) {
+                            missing.add(SET_PROTOTYPE + "()");
+                        }
+                        if (!calls.contains(SET_PARENT_SCOPE)) {
+                            missing.add(SET_PARENT_SCOPE + "()");
+                        }
+                        if (!missing.isEmpty()) {
+                            final String message = String.format("%s creates %s but does not call %s",
+                                    call.getDescription(), created.getSimpleName(), String.join(" and ", missing));
+                            events.add(SimpleConditionEvent.violated(call, message));
+                        }
+                    }
+                }
+            }
+
+            /**
+             * Collects the initialization methods called by the code unit,
+             * including the ones called by other HtmlUnit methods.
+             */
+            private Set<String> initCalls(final JavaCodeUnit codeUnit, final int depth) {
+                Set<String> result = initCalls_.get(codeUnit);
+                if (result != null) {
+                    return result;
+                }
+
+                result = new HashSet<>();
+                // stores the (incomplete) result first to stop recursions
+                initCalls_.put(codeUnit, result);
+                if (depth > 10) {
+                    return result;
+                }
+
+                for (final JavaCall<?> call : codeUnit.getCallsFromSelf()) {
+                    final String name = call.getName();
+                    if (SET_PROTOTYPE.equals(name) || SET_PARENT_SCOPE.equals(name)) {
+                        result.add(name);
+                    }
+                    else if (call.getTargetOwner().getPackageName().startsWith("org.htmlunit")) {
+                        final Set<String> calls = result;
+                        call.getTarget().resolveMember()
+                            .ifPresent(target -> calls.addAll(initCalls(target, depth + 1)));
+                    }
+                }
+                return result;
+            }
+        });
 }

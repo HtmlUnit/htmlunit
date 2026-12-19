@@ -443,4 +443,25 @@ public class IntlTest extends WebDriverTestCase {
     public void getCanonicalLocalesEmptyArray() throws Exception {
         loadPageVerifyTitle2(localesArgumentHtml("Intl.getCanonicalLocales([])"));
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true", "function"})
+    public void prototype() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  try {\n"
+            + "    log(Object.getPrototypeOf(Intl) === Object.prototype);\n"
+            + "    log(typeof Intl.hasOwnProperty);\n"
+            + "  } catch(e) { logEx(e); }\n"
+            + "</script>\n"
+            + "</head><body>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

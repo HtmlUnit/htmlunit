@@ -8,6 +8,16 @@
 
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="Security, Bugfixes">
+            <action type="fix" dev="rbri">
+                The DOMException of the rejected promise of HTMLMediaElement.play() and
+                MediaDevices.getUserMedia() is now a correctly initialized object (name was undefined).
+            </action>
+            <action type="fix" dev="rbri">
+                Intl and netscape now have Object.prototype as prototype.
+            </action>
+            <action type="fix" dev="rbri">
+                GeolocationPosition and GeolocationCoordinates now have a parent scope.
+            </action>
             <action type="add" dev="rbri">
                 New method WebClient.waitForBackgroundJavaScriptStartingBefore(long, long, JavaScriptJobFilter) to wait only
                 for some of the background jobs; with the new JavaScriptJobFilter.NOT_PERIODIC endless intervals (setInterval())
