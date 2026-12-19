@@ -373,4 +373,64 @@ public class FunctionsTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * The function declared in the block is a local variable of the function (undefined until
+     * the block is executed); see https://github.com/HtmlUnit/htmlunit/issues/354.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"f=undefined", "after=function f() {}", "outer=function() {}"})
+    public void blockFunctionShadowsOuterVar() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head></head>\n"
+            + "<body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function e() {\n"
+            + "    log('f=' + f);\n"
+            + "    if (!f) {\n"
+            + "      function f() {}\n"
+            + "    }\n"
+            + "    log('after=' + f);\n"
+            + "  }\n"
+            + "  var f = function() {};\n"
+            + "  e();\n"
+            + "  log('outer=' + f);\n"
+            + "</script>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The function declared in the block is a local variable of the function even if the block
+     * is not executed; see https://github.com/HtmlUnit/htmlunit/issues/354.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"f=undefined", "after=undefined", "outer=function() {}"})
+    public void blockFunctionShadowsOuterVarBlockNotExecuted() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head></head>\n"
+            + "<body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function e() {\n"
+            + "    log('f=' + f);\n"
+            + "    if (f) {\n"
+            + "      function f() {}\n"
+            + "    }\n"
+            + "    log('after=' + f);\n"
+            + "  }\n"
+            + "  var f = function() {};\n"
+            + "  e();\n"
+            + "  log('outer=' + f);\n"
+            + "</script>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }
