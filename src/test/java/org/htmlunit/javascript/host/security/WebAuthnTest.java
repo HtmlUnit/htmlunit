@@ -20,6 +20,7 @@ import java.util.Map;
 
 import org.htmlunit.WebDriverTestCase;
 import org.htmlunit.junit.annotation.Alerts;
+import org.htmlunit.junit.annotation.HtmlUnitNYI;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
@@ -194,16 +195,24 @@ public class WebAuthnTest extends WebDriverTestCase {
     }
 
     /**
+     * A real browser waits until the timeout if the user does not consent; the request is
+     * aborted after 500ms. HtmlUnit rejects the request at once.
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts("NotAllowedError/DOMException")
+    @Alerts("AbortError/DOMException")
+    @HtmlUnitNYI(CHROME = "NotAllowedError/DOMException",
+            EDGE = "NotAllowedError/DOMException",
+            FF = "NotAllowedError/DOMException",
+            FF_ESR = "NotAllowedError/DOMException")
     public void createUserNotConsenting() throws Exception {
         addVirtualAuthenticator(new VirtualAuthenticatorOptions()
                 .setIsUserConsenting(false));
         final String js =
-            "    navigator.credentials.create({ publicKey: creationOptions() })\n"
-            + "      .then(function(c) { log('created'); }).catch(logEx);\n";
+            "    var controller = new AbortController();\n"
+            + "    navigator.credentials.create({ publicKey: creationOptions(), signal: controller.signal })\n"
+            + "      .then(function(c) { log('created'); }).catch(logEx);\n"
+            + "    setTimeout(function() { controller.abort(); }, 500);\n";
         test(js);
     }
 
@@ -330,8 +339,11 @@ public class WebAuthnTest extends WebDriverTestCase {
     @Test
     @Alerts({"true", "BQYHCA"})
     public void getDiscoverable() throws Exception {
+        // Chrome needs user verification for a discoverable credential
         addVirtualAuthenticator(new VirtualAuthenticatorOptions()
-                .setHasResidentKey(true));
+                .setHasResidentKey(true)
+                .setHasUserVerification(true)
+                .setIsUserVerified(true));
         final String js =
             "    var options = creationOptions();\n"
             + "    options.authenticatorSelection = { residentKey: 'required' };\n"
