@@ -89,6 +89,12 @@ public class CredentialsContainer extends HtmlUnitScriptable {
                     + "credential types are currently supported.", DOMException.NOT_SUPPORTED_ERR);
         }
 
+        // Firefox does not support password credentials but rejects a publicKey request
+        // that has a password member
+        if (publicKey && !passwordSupported && isDefined(dictionary, PASSWORD)) {
+            return rejectWithDOMException("An unknown error occurred.", DOMException.UNKNOWN_ERR);
+        }
+
         if (publicKey) {
             return publicKeyRequest(dictionary, "create", "PublicKeyCredentialCreationOptions");
         }
