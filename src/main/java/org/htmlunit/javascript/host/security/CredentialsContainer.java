@@ -221,7 +221,8 @@ public class CredentialsContainer extends HtmlUnitScriptable {
 
     private NativePromise rejectIfAborted(final Scriptable dictionary) {
         if (ScriptableObject.getProperty(dictionary, "signal") instanceof AbortSignal signal && signal.isAborted()) {
-            return setupRejectedPromise(signal::getReason);
+            // no method reference, javac adds an Objects.requireNonNull() check for the receiver
+            return setupRejectedPromise(() -> signal.getReason());
         }
         return null;
     }

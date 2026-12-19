@@ -26,7 +26,7 @@ import org.htmlunit.javascript.configuration.JsxGetter;
 
 /**
  * JavaScript host object for {@code AuthenticatorAttestationResponse} (Web Authentication);
- * the response of {@code navigator.credentials.create()}.
+ * the response of navigator.credentials.create().
  *
  * @author Ronald Brill
  *

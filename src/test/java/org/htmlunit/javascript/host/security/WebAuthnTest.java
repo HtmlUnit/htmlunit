@@ -31,7 +31,8 @@ import org.openqa.selenium.virtualauthenticator.VirtualAuthenticatorOptions;
 
 /**
  * Tests for the Web Authentication API using the virtual authenticator of the WebDriver.
- * The Firefox driver does not support virtual authenticators; the tests are skipped for Firefox.
+ * The Firefox driver does not support virtual authenticators; the tests are skipped for the real
+ * Firefox (HtmlUnit runs them for all browser versions).
  *
  * @author Ronald Brill
  */
@@ -432,10 +433,10 @@ public class WebAuthnTest extends WebDriverTestCase {
      * @param options the options
      */
     private void addVirtualAuthenticator(final VirtualAuthenticatorOptions options) {
-        Assumptions.assumeFalse(getBrowserVersion().isFirefox(),
+        final WebDriver driver = getWebDriver();
+        Assumptions.assumeFalse(getBrowserVersion().isFirefox() && !(driver instanceof HtmlUnitDriver),
                 "The Firefox driver does not support virtual authenticators");
 
-        final WebDriver driver = getWebDriver();
         if (driver instanceof HasVirtualAuthenticator hasVirtualAuthenticator) {
             final VirtualAuthenticator authenticator = hasVirtualAuthenticator.addVirtualAuthenticator(options);
             cleanup_.add(() -> hasVirtualAuthenticator.removeVirtualAuthenticator(authenticator));
