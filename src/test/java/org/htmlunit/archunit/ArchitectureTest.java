@@ -39,6 +39,7 @@ import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaMethod;
 import com.tngtech.archunit.core.domain.JavaModifier;
+import com.tngtech.archunit.core.domain.Source;
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
@@ -46,6 +47,7 @@ import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
+import com.tngtech.archunit.library.GeneralCodingRules;
 
 /**
  * Architecture tests.
@@ -668,4 +670,53 @@ public class ArchitectureTest {
             .and().resideOutsideOfPackage("org.htmlunit.jetty..")
 
         .should().callMethod(Objects.class, "requireNonNull", Object.class); // Objects.requireNonNull(Object) is forbidden, always add a message
+
+    /**
+     * The classes of HtmlUnit itself. The dependencies in the 'org.htmlunit' package (core-js, neko,
+     * cssparser, xpath, csp, websocket client) are imported from their jars; the websocket client
+     * shares the package 'org.htmlunit.websocket' with HtmlUnit, so a package filter is not enough.
+     */
+    private static final DescribedPredicate<JavaClass> HTMLUNIT_CLASSES = DescribedPredicate.describe(
+            "are HtmlUnit classes",
+            javaClass -> {
+                final Source source = javaClass.getSource().orElse(null);
+                return source != null && !"jar".equals(source.getUri().getScheme());
+            });
+
+    /**
+     * A library does not log through java.util.logging.
+     */
+    @ArchTest
+    public static final ArchRule noJavaUtilLogging = noClasses()
+        .that(HTMLUNIT_CLASSES)
+        .should(GeneralCodingRules.USE_JAVA_UTIL_LOGGING);
+
+    /**
+     * A library does not end the JVM.
+     */
+    @ArchTest
+    public static final ArchRule noSystemExit = noClasses()
+        .that(HTMLUNIT_CLASSES)
+        .should().callMethod(System.class, "exit", int.class)
+        .orShould().callMethod(Runtime.class, "exit", int.class)
+        .orShould().callMethod(Runtime.class, "halt", int.class);
+
+    /**
+     * Public static fields are constants.
+     */
+    @ArchTest
+    public static final ArchRule publicStaticFieldsAreFinal = fields()
+        .that().areStatic()
+            .and().arePublic()
+            .and().areDeclaredInClassesThat(HTMLUNIT_CLASSES)
+        .should().beFinal();
+
+    /**
+     * Class.newInstance() is deprecated since Java 9 and passes checked exceptions of the constructor through.
+     */
+    @ArchTest
+    public static final ArchRule noClassNewInstance = noClasses()
+        .that(HTMLUNIT_CLASSES)
+        .should().callMethod(Class.class, "newInstance")
+        .because("use getDeclaredConstructor().newInstance()");
 }
