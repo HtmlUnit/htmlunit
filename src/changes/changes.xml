@@ -8,6 +8,10 @@
 
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="Security, Bugfixes">
+            <action type="fix" dev="rbri" issue="#446">
+                Media queries: lengths given with calc(), min(), max() and clamp() are evaluated
+                (e.g. '(max-width: calc(544px - 0.02px))' on github.com).
+            </action>
             <action type="fix" dev="rbri">
                 The DOMException of the rejected promise of HTMLMediaElement.play() and
                 MediaDevices.getUserMedia() is now a correctly initialized object (name was undefined).

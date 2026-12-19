@@ -1630,6 +1630,17 @@ public class CssStyleSheet implements Serializable {
                 case POINT:
                     dpi = webWindow.getScreen().getDeviceXDPI();
                     return (dpi / 72f) * cssValue.getDoubleValue();
+                case FUNCTION_CALC:
+                case FUNCTION_MIN:
+                case FUNCTION_MAX:
+                case FUNCTION_CLAMP:
+                    // hard coded default for the moment 16px = 100%
+                    final Double value = CssMathFunctionEvaluator.evaluate(cssValue.getCssText(),
+                            webWindow.getWebClient(), () -> 16);
+                    if (value != null) {
+                        return value;
+                    }
+                    break;
                 default:
                     break;
             }

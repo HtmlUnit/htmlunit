@@ -219,6 +219,21 @@ public class MediaQueryListTest extends WebDriverTestCase {
         loadPageVerifyTextArea2(html);
     }
 
+    /**
+     * The media query from github.com, see https://github.com/HtmlUnit/htmlunit/issues/446.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"(max-width: calc(10000px - 0.02px))", "true"})
+    public void matchMediaCalc() throws Exception {
+        final String css = "";
+        final String js = "    var mql = window.matchMedia('(max-width: calc(10000px - 0.02px))');\n"
+            + "    log(mql.media);\n"
+            + "    log(mql.matches);\n";
+        test(css, js);
+    }
+
     private void test(final String css, final String js) throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head>\n"

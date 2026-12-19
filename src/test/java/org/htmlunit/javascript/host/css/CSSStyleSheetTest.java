@@ -1139,6 +1139,69 @@ public class CSSStyleSheetTest extends WebDriverTestCase {
      */
     @Test
     @Alerts({"block", "1"})
+    public void mediaRule_max_width_calc() throws Exception {
+        mediaRule("screen and (max-width: calc(123px - 0.02px))");
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"none", "1"})
+    public void mediaRule_max_width_calc_match() throws Exception {
+        mediaRule("screen and (max-width: calc(10000px - 0.02px))");
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"block", "1"})
+    public void mediaRule_min_width_calc() throws Exception {
+        mediaRule("screen and (min-width: calc(10000px - 1px))");
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"none", "1"})
+    public void mediaRule_min_width_calc_match() throws Exception {
+        mediaRule("screen and (min-width: calc(123px + 1px))");
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"none", "1"})
+    public void mediaRule_max_width_min_match() throws Exception {
+        mediaRule("screen and (max-width: min(10000px, 20000px))");
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"block", "1"})
+    public void mediaRule_min_width_max() throws Exception {
+        mediaRule("screen and (min-width: max(123px, 10000px))");
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"none", "1"})
+    public void mediaRule_min_width_clamp_match() throws Exception {
+        mediaRule("screen and (min-width: clamp(100px, 123px, 200px))");
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"block", "1"})
     public void mediaRule_min_width_without_value() throws Exception {
         mediaRule("screen and (min-width)");
         mediaRule("screen and (min-width:)");
