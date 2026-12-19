@@ -18,6 +18,7 @@ import java.math.BigInteger;
 import java.nio.ByteBuffer;
 import java.security.GeneralSecurityException;
 import java.security.Key;
+import java.security.KeyFactory;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.MessageDigest;
@@ -26,12 +27,17 @@ import java.security.PrivateKey;
 import java.security.PublicKey;
 import java.security.Signature;
 import java.security.SignatureException;
+import java.security.interfaces.ECPublicKey;
+import java.security.interfaces.RSAPublicKey;
 import java.security.spec.AlgorithmParameterSpec;
 import java.security.spec.ECGenParameterSpec;
+import java.security.spec.InvalidKeySpecException;
 import java.security.spec.MGF1ParameterSpec;
 import java.security.spec.PSSParameterSpec;
 import java.security.spec.RSAKeyGenParameterSpec;
+import java.security.spec.X509EncodedKeySpec;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
@@ -127,6 +133,14 @@ public class SubtleCrypto extends HtmlUnitScriptable {
      * @see <a href="https://w3c.github.io/webcrypto/#dfn-KeyFormat">KeyFormat</a>
      */
     private static final Set<String> KEY_FORMATS = Set.of("raw", "spki", "pkcs8", "jwk");
+
+    /** The usages a public key of the algorithm supports. */
+    private static final Map<String, Set<String>> PUBLIC_KEY_USAGES = Map.of(
+            "RSASSA-PKCS1-v1_5", Set.of("verify"),
+            "RSA-PSS", Set.of("verify"),
+            "RSA-OAEP", Set.of("encrypt", "wrapKey"),
+            "ECDSA", Set.of("verify"),
+            "ECDH", Set.of());
 
     /**
      * The valid authentication tag lengths for AES-GCM, in bits.
@@ -797,10 +811,15 @@ public class SubtleCrypto extends HtmlUnitScriptable {
             final String algorithm = resolveAlgorithmName(keyImportParams);
             ensureAlgorithmIsSupported("importKey", algorithm);
 
-            if (!"raw".equals(format)) {
+            if ("raw".equals(format)) {
+                key = importRawKey(algorithm, keyData, keyImportParams, isExtractable, requestedUsages);
+            }
+            else if ("spki".equals(format)) {
+                key = importSpkiKey(algorithm, keyData, keyImportParams, isExtractable, requestedUsages);
+            }
+            else {
                 return notImplemented();
             }
-            key = importRawKey(algorithm, keyData, keyImportParams, isExtractable, requestedUsages);
         }
         catch (final EcmaError e) {
             return setupRejectedPromise(() -> JavaScriptEngine.toErrorObject(e, getParentScope()));
@@ -866,6 +885,88 @@ public class SubtleCrypto extends HtmlUnitScriptable {
     }
 
     /**
+     * Imports a public key in the SubjectPublicKeyInfo format (DER encoded).
+     *
+     * @param algorithm the normalized algorithm name
+     * @param keyData the DER encoded SubjectPublicKeyInfo
+     * @param keyImportParams the import parameters (RsaHashedImportParams or EcKeyImportParams)
+     * @param isExtractable whether the key can be exported
+     * @param requestedUsages the requested usages
+     * @return the public key
+     */
+    private CryptoKey importSpkiKey(final String algorithm, final Scriptable keyData,
+            final Object keyImportParams, final boolean isExtractable, final List<String> requestedUsages) {
+        final Scriptable params = toAlgorithmParams(keyImportParams, algorithm);
+
+        final KeyAlgorithm keyAlgorithm;
+        final PublicKey publicKey;
+        if (RsaHashedKeyAlgorithm.isSupported(algorithm)) {
+            final String hash = resolveAlgorithmName(getRequiredMember(params, "hash"));
+            ensurePublicKeyUsages(algorithm, requestedUsages);
+
+            final RSAPublicKey rsaKey = (RSAPublicKey) decodePublicKey("RSA", keyData);
+            keyAlgorithm = new RsaHashedKeyAlgorithm(algorithm, rsaKey.getModulus().bitLength(),
+                    toUnsignedBytes(rsaKey.getPublicExponent()), hash);
+            publicKey = rsaKey;
+        }
+        else if (EcKeyAlgorithm.isSupported(algorithm)) {
+            final EcKeyAlgorithm ecAlgorithm = EcKeyAlgorithm.from(params);
+            ensurePublicKeyUsages(algorithm, requestedUsages);
+
+            final ECPublicKey ecKey = (ECPublicKey) decodePublicKey("EC", keyData);
+            if (!ecAlgorithm.isCurveOf(ecKey.getParams())) {
+                throw new DataException("The key is not a " + ecAlgorithm.getNamedCurve() + " key");
+            }
+            keyAlgorithm = ecAlgorithm;
+            publicKey = ecKey;
+        }
+        else {
+            throw new UnsupportedOperationException("importKey spki " + algorithm);
+        }
+
+        return CryptoKey.create(getParentScope(), publicKey, isExtractable, keyAlgorithm,
+                resolveKeyUsages(algorithm, requestedUsages));
+    }
+
+    /**
+     * A public key supports only the usages of the public operations of the algorithm.
+     *
+     * @param algorithm the normalized algorithm name
+     * @param requestedUsages the requested usages
+     */
+    private static void ensurePublicKeyUsages(final String algorithm, final List<String> requestedUsages) {
+        final Set<String> allowed = PUBLIC_KEY_USAGES.get(algorithm);
+        for (final String usage : requestedUsages) {
+            if (!allowed.contains(usage)) {
+                throw new IllegalArgumentException("An invalid or illegal string was specified");
+            }
+        }
+    }
+
+    private static PublicKey decodePublicKey(final String javaAlgorithm, final Scriptable keyData) {
+        final ByteBuffer byteBuffer = asByteBuffer(keyData);
+        final byte[] bytes = new byte[byteBuffer.remaining()];
+        byteBuffer.get(bytes);
+        try {
+            return KeyFactory.getInstance(javaAlgorithm).generatePublic(new X509EncodedKeySpec(bytes));
+        }
+        catch (final InvalidKeySpecException e) {
+            throw new DataException("The key data is not a valid " + javaAlgorithm + " SubjectPublicKeyInfo");
+        }
+        catch (final NoSuchAlgorithmException e) {
+            throw new UnsupportedOperationException("importKey spki " + javaAlgorithm);
+        }
+    }
+
+    private static byte[] toUnsignedBytes(final BigInteger value) {
+        final byte[] bytes = value.toByteArray();
+        if (bytes.length > 1 && bytes[0] == 0) {
+            return Arrays.copyOfRange(bytes, 1, bytes.length);
+        }
+        return bytes;
+    }
+
+    /**
      * Exports a key in the specified format.
      * @see <a href="https://w3c.github.io/webcrypto/#SubtleCrypto-method-exportKey">SubtleCrypto.exportKey()</a>
      * @param format the data format ("raw", "pkcs8", "spki", "jwk")
@@ -889,14 +990,25 @@ public class SubtleCrypto extends HtmlUnitScriptable {
                         DOMException.INVALID_ACCESS_ERR));
             }
 
-            if (!"raw".equals(format)) {
+            if ("spki".equals(format)) {
+                // only a public key can be exported as SubjectPublicKeyInfo
+                if (!(cryptoKey.getInternalKey() instanceof PublicKey publicKey)) {
+                    return setupRejectedPromise(() -> createDOMException(
+                            "A parameter or an operation is not supported by the underlying object",
+                            DOMException.INVALID_ACCESS_ERR));
+                }
+                result = publicKey.getEncoded();
+            }
+            else if ("raw".equals(format)) {
+                if (!(cryptoKey.getInternalKey() instanceof SecretKey secretKey)) {
+                    throw new IllegalArgumentException(
+                            "Data provided to an operation does not meet requirements");
+                }
+                result = secretKey.getEncoded();
+            }
+            else {
                 return notImplemented();
             }
-            if (!(cryptoKey.getInternalKey() instanceof SecretKey secretKey)) {
-                throw new IllegalArgumentException(
-                        "Data provided to an operation does not meet requirements");
-            }
-            result = secretKey.getEncoded();
         }
         catch (final IllegalArgumentException e) {
             return setupRejectedPromise(() -> createDOMException(e.getMessage(), DOMException.SYNTAX_ERR));

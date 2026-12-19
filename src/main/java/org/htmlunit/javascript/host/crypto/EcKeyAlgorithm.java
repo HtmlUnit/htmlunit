@@ -14,6 +14,10 @@
  */
 package org.htmlunit.javascript.host.crypto;
 
+import java.security.AlgorithmParameters;
+import java.security.GeneralSecurityException;
+import java.security.spec.ECGenParameterSpec;
+import java.security.spec.ECParameterSpec;
 import java.util.Map;
 import java.util.Set;
 
@@ -87,6 +91,28 @@ final class EcKeyAlgorithm implements KeyAlgorithm {
      */
     String getJavaCurveName() {
         return CURVE_TO_JCA.get(namedCurve_);
+    }
+
+    /**
+     * Returns whether the given parameters of an EC key are the ones of the named curve
+     * of this algorithm.
+     *
+     * @param keyParams the parameters of the key
+     * @return true if the key belongs to the named curve
+     */
+    boolean isCurveOf(final ECParameterSpec keyParams) {
+        try {
+            final AlgorithmParameters parameters = AlgorithmParameters.getInstance("EC");
+            parameters.init(new ECGenParameterSpec(getJavaCurveName()));
+            final ECParameterSpec curve = parameters.getParameterSpec(ECParameterSpec.class);
+            return curve.getCurve().equals(keyParams.getCurve())
+                    && curve.getGenerator().equals(keyParams.getGenerator())
+                    && curve.getOrder().equals(keyParams.getOrder())
+                    && curve.getCofactor() == keyParams.getCofactor();
+        }
+        catch (final GeneralSecurityException e) {
+            return false;
+        }
     }
 
     /**

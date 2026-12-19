@@ -2113,4 +2113,239 @@ public class SubtleCryptoTest extends WebDriverTestCase {
         loadPage2(html);
         verifyTitle2(DEFAULT_WAIT_TIME, getWebDriver(), getExpectedAlerts());
     }
+
+    /**
+     * Exports the public key of an ECDSA key pair as spki and imports it again;
+     * the imported key verifies a signature of the private key.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"91", "public", "ECDSA", "P-256", "verify", "true", "true"})
+    public void importKeySpkiEcdsa() throws Exception {
+        final String js =
+            "    var algorithm = { name: 'ECDSA', namedCurve: 'P-256' };\n"
+            + "    var sign = { name: 'ECDSA', hash: 'SHA-256' };\n"
+            + "    var data = new Uint8Array([1, 2, 3]);\n"
+            + "    subtle.generateKey(algorithm, true, ['sign', 'verify']).then(function(pair) {\n"
+            + "      return subtle.exportKey('spki', pair.publicKey).then(function(spki) {\n"
+            + "        log(spki.byteLength);\n"
+            + "        return subtle.importKey('spki', spki, algorithm, true, ['verify']);\n"
+            + "      }).then(function(key) {\n"
+            + "        log(key.type);\n"
+            + "        log(key.algorithm.name);\n"
+            + "        log(key.algorithm.namedCurve);\n"
+            + "        log(key.usages);\n"
+            + "        log(key.extractable);\n"
+            + "        return subtle.sign(sign, pair.privateKey, data).then(function(signature) {\n"
+            + "          return subtle.verify(sign, key, signature, data);\n"
+            + "        });\n"
+            + "      });\n"
+            + "    }).then(function(result) { log(result); }).catch(logEx);\n";
+        spkiTest(js);
+    }
+
+    /**
+     * Exports the public key of an RSASSA-PKCS1-v1_5 key pair as spki and imports it again.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"294", "public", "RSASSA-PKCS1-v1_5", "2048", "1,0,1", "SHA-256", "verify", "true"})
+    public void importKeySpkiRsa() throws Exception {
+        final String js =
+            "    var algorithm = { name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048,\n"
+            + "                      publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' };\n"
+            + "    var data = new Uint8Array([1, 2, 3]);\n"
+            + "    subtle.generateKey(algorithm, true, ['sign', 'verify']).then(function(pair) {\n"
+            + "      return subtle.exportKey('spki', pair.publicKey).then(function(spki) {\n"
+            + "        log(spki.byteLength);\n"
+            + "        return subtle.importKey('spki', spki,\n"
+            + "            { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, true, ['verify']);\n"
+            + "      }).then(function(key) {\n"
+            + "        log(key.type);\n"
+            + "        log(key.algorithm.name);\n"
+            + "        log(key.algorithm.modulusLength);\n"
+            + "        log(Array.from(key.algorithm.publicExponent));\n"
+            + "        log(key.algorithm.hash.name);\n"
+            + "        log(key.usages);\n"
+            + "        return subtle.sign('RSASSA-PKCS1-v1_5', pair.privateKey, data).then(function(signature) {\n"
+            + "          return subtle.verify('RSASSA-PKCS1-v1_5', key, signature, data);\n"
+            + "        });\n"
+            + "      });\n"
+            + "    }).then(function(result) { log(result); }).catch(logEx);\n";
+        spkiTest(js);
+    }
+
+    /**
+     * An RSA-OAEP public key imported from spki encrypts data for the private key.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"encrypt,wrapKey", "1,2,3"})
+    public void importKeySpkiRsaOaep() throws Exception {
+        final String js =
+            "    var algorithm = { name: 'RSA-OAEP', modulusLength: 2048,\n"
+            + "                      publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' };\n"
+            + "    subtle.generateKey(algorithm, true, ['encrypt', 'decrypt']).then(function(pair) {\n"
+            + "      return subtle.exportKey('spki', pair.publicKey).then(function(spki) {\n"
+            + "        return subtle.importKey('spki', spki,\n"
+            + "            { name: 'RSA-OAEP', hash: 'SHA-256' }, true, ['wrapKey', 'encrypt']);\n"
+            + "      }).then(function(key) {\n"
+            + "        log(key.usages);\n"
+            + "        return subtle.encrypt({ name: 'RSA-OAEP' }, key, new Uint8Array([1, 2, 3]));\n"
+            + "      }).then(function(encrypted) {\n"
+            + "        return subtle.decrypt({ name: 'RSA-OAEP' }, pair.privateKey, encrypted);\n"
+            + "      });\n"
+            + "    }).then(function(result) { log(Array.from(new Uint8Array(result))); }).catch(logEx);\n";
+        spkiTest(js);
+    }
+
+    /**
+     * An ECDH public key from spki has no usages.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"public", "ECDH", "", "SyntaxError/DOMException"})
+    public void importKeySpkiEcdh() throws Exception {
+        final String js =
+            "    var algorithm = { name: 'ECDH', namedCurve: 'P-256' };\n"
+            + "    subtle.generateKey(algorithm, true, ['deriveBits']).then(function(pair) {\n"
+            + "      return subtle.exportKey('spki', pair.publicKey);\n"
+            + "    }).then(function(spki) {\n"
+            + "      return subtle.importKey('spki', spki, algorithm, true, []).then(function(key) {\n"
+            + "        log(key.type);\n"
+            + "        log(key.algorithm.name);\n"
+            + "        log(key.usages);\n"
+            + "        return subtle.importKey('spki', spki, algorithm, true, ['deriveBits']);\n"
+            + "      });\n"
+            + "    }).then(function() { log('imported'); }).catch(logEx);\n";
+        spkiTest(js);
+    }
+
+    /**
+     * A public key supports only the usages of the public operations.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"SyntaxError/DOMException", "SyntaxError/DOMException", "SyntaxError/DOMException"})
+    public void importKeySpkiInvalidUsage() throws Exception {
+        final String js =
+            "    var ec = { name: 'ECDSA', namedCurve: 'P-256' };\n"
+            + "    var rsa = { name: 'RSA-PSS', modulusLength: 2048,\n"
+            + "                publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' };\n"
+            + "    var pss = { name: 'RSA-PSS', hash: 'SHA-256' };\n"
+            + "    Promise.all([subtle.generateKey(ec, true, ['sign']), subtle.generateKey(rsa, true, ['sign'])])\n"
+            + "      .then(function(pairs) {\n"
+            + "        return Promise.all([subtle.exportKey('spki', pairs[0].publicKey),\n"
+            + "                            subtle.exportKey('spki', pairs[1].publicKey)]);\n"
+            + "      }).then(function(spkis) {\n"
+            + "        run([\n"
+            + "          function() { return subtle.importKey('spki', spkis[0], ec, true, ['sign']); },\n"
+            + "          function() { return subtle.importKey('spki', spkis[0], ec, true, ['verify', 'encrypt']); },\n"
+            + "          function() { return subtle.importKey('spki', spkis[1], pss, true, ['sign']); }\n"
+            + "        ]);\n"
+            + "      }).catch(logEx);\n";
+        spkiTest(js);
+    }
+
+    /**
+     * Key data that is no SubjectPublicKeyInfo of the algorithm or the curve.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"DataError/DOMException", "DataError/DOMException",
+             "DataError/DOMException", "DataError/DOMException"})
+    public void importKeySpkiDataError() throws Exception {
+        final String js =
+            "    var p256 = { name: 'ECDSA', namedCurve: 'P-256' };\n"
+            + "    var p384 = { name: 'ECDSA', namedCurve: 'P-384' };\n"
+            + "    var rsa = { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' };\n"
+            + "    subtle.generateKey(p256, true, ['sign']).then(function(pair) {\n"
+            + "      return subtle.exportKey('spki', pair.publicKey);\n"
+            + "    }).then(function(spki) {\n"
+            + "      run([\n"
+            + "        function() { return subtle.importKey('spki', new Uint8Array([1, 2, 3]), p256, true, []); },\n"
+            + "        function() { return subtle.importKey('spki', new Uint8Array([1, 2, 3]), rsa, true, []); },\n"
+            + "        function() { return subtle.importKey('spki', spki, p384, true, ['verify']); },\n"
+            + "        function() { return subtle.importKey('spki', spki, rsa, true, ['verify']); }\n"
+            + "      ]);\n"
+            + "    }).catch(logEx);\n";
+        spkiTest(js);
+    }
+
+    /**
+     * The import parameters need the namedCurve (EC) or the hash (RSA).
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"TypeError", "TypeError"})
+    public void importKeySpkiMissingParams() throws Exception {
+        final String js =
+            "    var data = new Uint8Array([1, 2, 3]);\n"
+            + "    run([\n"
+            + "      function() { return subtle.importKey('spki', data, { name: 'ECDSA' }, true, ['verify']); },\n"
+            + "      function() { return subtle.importKey('spki', data, { name: 'RSA-PSS' }, true, ['verify']); }\n"
+            + "    ]);\n";
+        spkiTest(js);
+    }
+
+    /**
+     * Only a public key can be exported as spki.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"InvalidAccessError/DOMException", "InvalidAccessError/DOMException"})
+    public void exportKeySpkiNoPublicKey() throws Exception {
+        final String js =
+            "    var ec = { name: 'ECDSA', namedCurve: 'P-256' };\n"
+            + "    Promise.all([subtle.generateKey(ec, true, ['sign']),\n"
+            + "                 subtle.generateKey({ name: 'AES-GCM', length: 128 }, true, ['encrypt'])])\n"
+            + "      .then(function(keys) {\n"
+            + "        run([\n"
+            + "          function() { return subtle.exportKey('spki', keys[0].privateKey); },\n"
+            + "          function() { return subtle.exportKey('spki', keys[1]); }\n"
+            + "        ]);\n"
+            + "      }).catch(logEx);\n";
+        spkiTest(js);
+    }
+
+    /**
+     * A public key imported as not extractable.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"false", "InvalidAccessError/DOMException"})
+    public void importKeySpkiNotExtractable() throws Exception {
+        final String js =
+            "    var ec = { name: 'ECDSA', namedCurve: 'P-256' };\n"
+            + "    subtle.generateKey(ec, true, ['sign']).then(function(pair) {\n"
+            + "      return subtle.exportKey('spki', pair.publicKey);\n"
+            + "    }).then(function(spki) {\n"
+            + "      return subtle.importKey('spki', spki, ec, false, ['verify']);\n"
+            + "    }).then(function(key) {\n"
+            + "      log(key.extractable);\n"
+            + "      return subtle.exportKey('spki', key);\n"
+            + "    }).then(function() { log('exported'); }).catch(logEx);\n";
+        spkiTest(js);
+    }
+
+    private void spkiTest(final String js) throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function run(calls) {\n"
+            + "    var chain = Promise.resolve();\n"
+            + "    calls.forEach(function(call) {\n"
+            + "      chain = chain.then(call).then(function() { log('success'); }, logEx);\n"
+            + "    });\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    var subtle = window.crypto.subtle;\n"
+            + js
+            + "  }\n"
+            + "</script></head><body onload='test()'>\n"
+            + "</body></html>";
+
+        loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, getWebDriver(), getExpectedAlerts());
+    }
 }
