@@ -385,8 +385,7 @@ public final class ScriptElementSupport {
         final EventTarget eventTarget = element.getScriptableObject();
         final Event event = new Event(element, type);
 
-        event.setParentScope(eventTarget.getParentScope());
-        event.setPrototype(eventTarget.getPrototype(event.getClass()));
+        eventTarget.initHostObject(event);
 
         eventTarget.executeEventLocally(event);
     }

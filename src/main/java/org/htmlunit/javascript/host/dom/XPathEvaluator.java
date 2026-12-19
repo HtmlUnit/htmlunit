@@ -97,8 +97,7 @@ public class XPathEvaluator extends HtmlUnitScriptable {
             }
             else {
                 xPathResult = new XPathResult();
-                xPathResult.setParentScope(getParentScope());
-                xPathResult.setPrototype(getPrototype(xPathResult.getClass()));
+                initHostObject(xPathResult);
             }
 
             xPathResult.init(contextNode.getDomNodeOrDie().getByXPath(expression, prefixResolver), type);
@@ -144,8 +143,7 @@ public class XPathEvaluator extends HtmlUnitScriptable {
             final Window window = (Window) getGlobalThis(scope);
             final DomNode doc = window.getDocument().getDocumentElement().getDomNodeOrDie();
             final XPathExpression xPathExpression  = new XPathExpression(xpath, prefixResolver, doc);
-            xPathExpression.setParentScope(evaluator.getParentScope());
-            xPathExpression.setPrototype(evaluator.getPrototype(xPathExpression.getClass()));
+            evaluator.initHostObject(xPathExpression);
 
             return xPathExpression;
         }

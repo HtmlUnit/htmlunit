@@ -117,8 +117,7 @@ public class MessagePort extends EventTarget {
             final MessageEvent event = new MessageEvent();
             // the origin of a message of a message port is the empty string, the source is null
             event.initMessageEvent(Event.TYPE_MESSAGE, false, false, message, "", "", null, transfer);
-            event.setParentScope(getParentScope());
-            event.setPrototype(getPrototype(event.getClass()));
+            initHostObject(event);
 
             final AbstractJavaScriptEngine<?> jsEngine = webWindow.getWebClient().getJavaScriptEngine();
             final PostponedAction action = new PostponedAction(page, "MessagePort.postMessage") {

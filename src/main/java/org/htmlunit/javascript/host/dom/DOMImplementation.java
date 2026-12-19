@@ -206,9 +206,7 @@ public class DOMImplementation extends HtmlUnitScriptable {
             namespace = JavaScriptEngine.toString(namespaceURI);
         }
 
-        final XMLDocument document = new XMLDocument(getWindow().getWebWindow());
-        document.setParentScope(getParentScope());
-        document.setPrototype(getPrototype(document.getClass()));
+        final XMLDocument document = initHostObject(new XMLDocument(getWindow().getWebWindow()));
 
         final XmlPage page = (XmlPage) document.getDomNodeOrDie();
         if (doctype != null) {

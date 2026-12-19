@@ -332,10 +332,7 @@ public class URL extends HtmlUnitScriptable {
             return null;
         }
 
-        final URLSearchParams searchParams = new URLSearchParams(this);
-        searchParams.setParentScope(getParentScope());
-        searchParams.setPrototype(getPrototype(searchParams.getClass()));
-        return searchParams;
+        return initHostObject(new URLSearchParams(this));
     }
 
     /**

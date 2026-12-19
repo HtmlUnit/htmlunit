@@ -370,6 +370,22 @@ public class HtmlUnitScriptable extends ScriptableObject implements Cloneable {
     }
 
     /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     * Initializes a host object created by HtmlUnit: the object gets the parent scope of this object
+     * and the prototype of its class. Without this, JavaScript can't use the object
+     * (no methods, no properties).
+     *
+     * @param <T> the type of the host object
+     * @param hostObject the new host object
+     * @return the given host object
+     */
+    public <T extends HtmlUnitScriptable> T initHostObject(final T hostObject) {
+        hostObject.setParentScope(getParentScope());
+        hostObject.setPrototype(getPrototype(hostObject.getClass()));
+        return hostObject;
+    }
+
+    /**
      * Gets the prototype object for the given host class.
      * @param javaScriptClass the host class
      * @return the prototype

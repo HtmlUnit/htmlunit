@@ -173,8 +173,7 @@ public class XMLDocument extends Document {
             return super.makeScriptableFor(domNode);
         }
 
-        scriptable.setPrototype(getPrototype(scriptable.getClass()));
-        scriptable.setParentScope(getParentScope());
+        initHostObject(scriptable);
         scriptable.setDomNode(domNode);
         return scriptable;
     }

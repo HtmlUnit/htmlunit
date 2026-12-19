@@ -135,9 +135,7 @@ public class MutationRecord extends HtmlUnitScriptable {
     @JsxGetter
     public NodeList getAddedNodes() {
         if (addedNodes_ == null && target_ instanceof HTMLElement element) {
-            final NodeList addedNodes = new NodeList(element.getDomNodeOrDie(), new ArrayList<>());
-            addedNodes.setParentScope(getParentScope());
-            addedNodes.setPrototype(getPrototype(addedNodes.getClass()));
+            final NodeList addedNodes = initHostObject(new NodeList(element.getDomNodeOrDie(), new ArrayList<>()));
 
             addedNodes_ = addedNodes;
         }
@@ -159,9 +157,7 @@ public class MutationRecord extends HtmlUnitScriptable {
     @JsxGetter
     public NodeList getRemovedNodes() {
         if (removedNodes_ == null && target_ instanceof HTMLElement element) {
-            final NodeList removedNodes = new NodeList(element.getDomNodeOrDie(), new ArrayList<>());
-            removedNodes.setParentScope(getParentScope());
-            removedNodes.setPrototype(getPrototype(removedNodes.getClass()));
+            final NodeList removedNodes = initHostObject(new NodeList(element.getDomNodeOrDie(), new ArrayList<>()));
 
             removedNodes_ = removedNodes;
         }

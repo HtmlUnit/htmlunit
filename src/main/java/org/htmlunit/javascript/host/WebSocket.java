@@ -771,9 +771,7 @@ public class WebSocket extends EventTarget implements AutoCloseable {
         }
 
         engine.getContextFactory().call(cx -> {
-            final Event openEvent = new Event(Event.TYPE_OPEN);
-            openEvent.setParentScope(getParentScope());
-            openEvent.setPrototype(getPrototype(openEvent.getClass()));
+            final Event openEvent = initHostObject(new Event(Event.TYPE_OPEN));
             openEvent.setSrcElement(this);
             openEvent.setTarget(this);
             executeEventLocally(openEvent);
@@ -827,9 +825,7 @@ public class WebSocket extends EventTarget implements AutoCloseable {
 
         engine.getContextFactory().call(cx -> {
             if (failed) {
-                final Event errorEvent = new Event(Event.TYPE_ERROR);
-                errorEvent.setParentScope(getParentScope());
-                errorEvent.setPrototype(getPrototype(errorEvent.getClass()));
+                final Event errorEvent = initHostObject(new Event(Event.TYPE_ERROR));
                 errorEvent.setSrcElement(this);
                 errorEvent.setTarget(this);
                 executeEventLocally(errorEvent);
@@ -839,9 +835,7 @@ public class WebSocket extends EventTarget implements AutoCloseable {
                 return null;
             }
 
-            final CloseEvent closeEvent = new CloseEvent();
-            closeEvent.setParentScope(getParentScope());
-            closeEvent.setPrototype(getPrototype(closeEvent.getClass()));
+            final CloseEvent closeEvent = initHostObject(new CloseEvent());
             closeEvent.setCode(failed ? CLOSE_ABNORMAL : statusCode);
             closeEvent.setReason(failed || reason == null ? "" : reason);
             closeEvent.setWasClean(wasClean(failed, statusCode));

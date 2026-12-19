@@ -647,10 +647,7 @@ public class HTMLInputElement extends HTMLElement {
     public FileList getFiles() {
         final HtmlInput htmlInput = getDomNodeOrDie();
         if (htmlInput instanceof HtmlFileInput input) {
-            final FileList list = new FileList(input.getFiles());
-            list.setParentScope(getParentScope());
-            list.setPrototype(getPrototype(list.getClass()));
-            return list;
+            return initHostObject(new FileList(input.getFiles()));
         }
         return null;
     }
@@ -810,9 +807,7 @@ public class HTMLInputElement extends HTMLElement {
      */
     @JsxGetter
     public ValidityState getValidity() {
-        final ValidityState validityState = new ValidityState();
-        validityState.setPrototype(getPrototype(validityState.getClass()));
-        validityState.setParentScope(getParentScope());
+        final ValidityState validityState = initHostObject(new ValidityState());
         validityState.setDomNode(getDomNodeOrDie());
         return validityState;
     }

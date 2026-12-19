@@ -136,9 +136,7 @@ public class HTMLCanvasElement extends HTMLElement {
     public HtmlUnitScriptable getContext(final String contextId) {
         if ("2d".equals(contextId)) {
             if (context2d_ == null) {
-                final CanvasRenderingContext2D context = new CanvasRenderingContext2D(this);
-                context.setParentScope(getParentScope());
-                context.setPrototype(getPrototype(context.getClass()));
+                final CanvasRenderingContext2D context = initHostObject(new CanvasRenderingContext2D(this));
                 context2d_ = context;
             }
             return context2d_;

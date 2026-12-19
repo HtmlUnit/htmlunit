@@ -102,9 +102,7 @@ public class XSLTProcessor extends HtmlUnitScriptable {
      */
     @JsxFunction
     public XMLDocument transformToDocument(final Node source) {
-        final XMLDocument doc = new XMLDocument();
-        doc.setPrototype(getPrototype(doc.getClass()));
-        doc.setParentScope(getParentScope());
+        final XMLDocument doc = initHostObject(new XMLDocument());
 
         final Object transformResult = transform(source);
         final org.w3c.dom.Node node;
@@ -265,9 +263,7 @@ public class XSLTProcessor extends HtmlUnitScriptable {
         final SgmlPage page = (SgmlPage) ((Document) output).getDomNodeOrDie();
 
         final DomDocumentFragment fragment = page.createDocumentFragment();
-        final DocumentFragment rv = new DocumentFragment();
-        rv.setPrototype(getPrototype(rv.getClass()));
-        rv.setParentScope(getParentScope());
+        final DocumentFragment rv = initHostObject(new DocumentFragment());
         rv.setDomNode(fragment);
 
         final Object result = transform(source);

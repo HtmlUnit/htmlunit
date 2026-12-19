@@ -54,10 +54,7 @@ public class BaseAudioContext extends EventTarget {
      */
     @JsxFunction
     public AudioBufferSourceNode createBufferSource() {
-        final AudioBufferSourceNode node = new AudioBufferSourceNode();
-        node.setParentScope(getParentScope());
-        node.setPrototype(getPrototype(node.getClass()));
-        return node;
+        return initHostObject(new AudioBufferSourceNode());
     }
 
     /**
@@ -68,10 +65,7 @@ public class BaseAudioContext extends EventTarget {
      */
     @JsxFunction
     public AudioBuffer createBuffer() {
-        final AudioBuffer node = new AudioBuffer();
-        node.setParentScope(getParentScope());
-        node.setPrototype(getPrototype(node.getClass()));
-        return node;
+        return initHostObject(new AudioBuffer());
     }
 
     /**
@@ -80,9 +74,7 @@ public class BaseAudioContext extends EventTarget {
      */
     @JsxFunction
     public GainNode createGain() {
-        final GainNode node = new GainNode();
-        node.setParentScope(getParentScope());
-        node.setPrototype(getPrototype(node.getClass()));
+        final GainNode node = initHostObject(new GainNode());
         node.jsConstructor(this);
         return node;
     }

@@ -1322,9 +1322,7 @@ public class XMLHttpRequest extends XMLHttpRequestEventTarget {
             return upload_;
         }
 
-        final XMLHttpRequestUpload upload = new XMLHttpRequestUpload();
-        upload.setParentScope(getParentScope());
-        upload.setPrototype(getPrototype(upload.getClass()));
+        final XMLHttpRequestUpload upload = initHostObject(new XMLHttpRequestUpload());
 
         upload_ = upload;
         return upload_;

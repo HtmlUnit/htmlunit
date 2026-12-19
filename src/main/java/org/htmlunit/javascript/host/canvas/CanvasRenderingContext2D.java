@@ -346,10 +346,7 @@ public class CanvasRenderingContext2D extends HtmlUnitScriptable {
         if (args.length > 1) {
             final int width = Math.abs((int) JavaScriptEngine.toInteger(args, 0));
             final int height = Math.abs((int) JavaScriptEngine.toInteger(args, 1));
-            final ImageData imageData = new ImageData(null, 0, 0, width, height);
-            imageData.setParentScope(canvas.getParentScope());
-            imageData.setPrototype(canvas.getPrototype(imageData.getClass()));
-            return imageData;
+            return canvas.initHostObject(new ImageData(null, 0, 0, width, height));
         }
 
         throw JavaScriptEngine.reportRuntimeError(
@@ -368,10 +365,7 @@ public class CanvasRenderingContext2D extends HtmlUnitScriptable {
     @JsxFunction
     public CanvasGradient createLinearGradient(final double x0, final double y0, final double x1,
             final Object y1) {
-        final CanvasGradient canvasGradient = new CanvasGradient();
-        canvasGradient.setParentScope(getParentScope());
-        canvasGradient.setPrototype(getPrototype(canvasGradient.getClass()));
-        return canvasGradient;
+        return initHostObject(new CanvasGradient());
     }
 
     /**
@@ -444,10 +438,7 @@ public class CanvasRenderingContext2D extends HtmlUnitScriptable {
             return null;
         }
 
-        final CanvasPattern canvasPattern = new CanvasPattern(pattern, originClean);
-        canvasPattern.setParentScope(getParentScope());
-        canvasPattern.setPrototype(getPrototype(canvasPattern.getClass()));
-        return canvasPattern;
+        return initHostObject(new CanvasPattern(pattern, originClean));
     }
 
     /**
@@ -500,10 +491,7 @@ public class CanvasRenderingContext2D extends HtmlUnitScriptable {
     @JsxFunction
     public CanvasGradient createRadialGradient(final double x0, final double y0,
                             final double r0, final double x1, final double y1, final double r1) {
-        final CanvasGradient canvasGradient = new CanvasGradient();
-        canvasGradient.setParentScope(getParentScope());
-        canvasGradient.setPrototype(getPrototype(canvasGradient.getClass()));
-        return canvasGradient;
+        return initHostObject(new CanvasGradient());
     }
 
     /**
@@ -738,10 +726,7 @@ public class CanvasRenderingContext2D extends HtmlUnitScriptable {
                     DOMException.SECURITY_ERR);
         }
 
-        final ImageData imageData = new ImageData(getRenderingBackend(), sx, sy, sw, sh);
-        imageData.setParentScope(getParentScope());
-        imageData.setPrototype(getPrototype(imageData.getClass()));
-        return imageData;
+        return initHostObject(new ImageData(getRenderingBackend(), sx, sy, sw, sh));
     }
 
     /**
@@ -871,10 +856,7 @@ public class CanvasRenderingContext2D extends HtmlUnitScriptable {
         // TODO take font into account
         final int width = textValue.length() * getBrowserVersion().getPixelsPerChar();
 
-        final TextMetrics metrics = new TextMetrics(width);
-        metrics.setParentScope(getParentScope());
-        metrics.setPrototype(getPrototype(metrics.getClass()));
-        return metrics;
+        return initHostObject(new TextMetrics(width));
     }
 
     /**

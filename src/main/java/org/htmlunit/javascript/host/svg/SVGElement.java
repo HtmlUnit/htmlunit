@@ -57,10 +57,7 @@ public class SVGElement extends Element {
      * @return the bounding box
      */
     protected SVGRect getBBox() {
-        final SVGRect rect = new SVGRect();
-        rect.setParentScope(getParentScope());
-        rect.setPrototype(getPrototype(rect.getClass()));
-        return rect;
+        return initHostObject(new SVGRect());
     }
 
     /**

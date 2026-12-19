@@ -170,9 +170,7 @@ public class HTMLButtonElement extends HTMLElement {
      */
     @JsxGetter
     public ValidityState getValidity() {
-        final ValidityState validityState = new ValidityState();
-        validityState.setPrototype(getPrototype(validityState.getClass()));
-        validityState.setParentScope(getParentScope());
+        final ValidityState validityState = initHostObject(new ValidityState());
         validityState.setDomNode(getDomNodeOrDie());
         return validityState;
     }

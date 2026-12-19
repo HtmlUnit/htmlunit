@@ -176,9 +176,7 @@ public class Screen extends EventTarget {
      */
     @JsxGetter
     public ScreenOrientation getOrientation() {
-        final ScreenOrientation screenOrientation = new ScreenOrientation();
-        screenOrientation.setPrototype(getPrototype(screenOrientation.getClass()));
-        screenOrientation.setParentScope(getParentScope());
+        final ScreenOrientation screenOrientation = initHostObject(new ScreenOrientation());
 
         return screenOrientation;
     }

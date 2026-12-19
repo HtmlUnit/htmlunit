@@ -963,10 +963,7 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
      */
     @JsxGetter
     public External getExternal() {
-        final External external = new External();
-        external.setParentScope(getParentScope());
-        external.setPrototype(getPrototype(external.getClass()));
-        return external;
+        return initHostObject(new External());
     }
 
     /**
@@ -2016,8 +2013,7 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
     public Selection getSelectionImpl() {
         if (selection_ == null) {
             selection_ = new Selection();
-            selection_.setParentScope(getParentScope());
-            selection_.setPrototype(getPrototype(selection_.getClass()));
+            initHostObject(selection_);
         }
         return selection_;
     }
@@ -2322,9 +2318,7 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
     @JsxGetter
     public Scriptable getPerformance() {
         if (performance_ == null) {
-            final Performance performance = new Performance();
-            performance.setParentScope(getParentScope());
-            performance.setPrototype(getPrototype(performance.getClass()));
+            final Performance performance = initHostObject(new Performance());
             performance_ = performance;
         }
         return performance_;
@@ -2359,10 +2353,7 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
      */
     @JsxGetter({CHROME, EDGE})
     public StyleMedia getStyleMedia() {
-        final StyleMedia styleMedia = new StyleMedia();
-        styleMedia.setParentScope(getParentScope());
-        styleMedia.setPrototype(getPrototype(styleMedia.getClass()));
-        return styleMedia;
+        return initHostObject(new StyleMedia());
     }
 
     /**
@@ -2373,10 +2364,7 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
      */
     @JsxFunction
     public MediaQueryList matchMedia(final String mediaQueryString) {
-        final MediaQueryList mediaQueryList = new MediaQueryList(mediaQueryString);
-        mediaQueryList.setParentScope(getParentScope());
-        mediaQueryList.setPrototype(getPrototype(mediaQueryList.getClass()));
-        return mediaQueryList;
+        return initHostObject(new MediaQueryList(mediaQueryString));
     }
 
     /**
@@ -2403,10 +2391,7 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
      */
     @JsxGetter({CHROME, EDGE})
     public SpeechSynthesis getSpeechSynthesis() {
-        final SpeechSynthesis speechSynthesis = new SpeechSynthesis();
-        speechSynthesis.setParentScope(getParentScope());
-        speechSynthesis.setPrototype(getPrototype(speechSynthesis.getClass()));
-        return speechSynthesis;
+        return initHostObject(new SpeechSynthesis());
     }
 
     /**

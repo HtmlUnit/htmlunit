@@ -49,9 +49,7 @@ public class HTMLTemplateElement extends HTMLElement {
     @JsxGetter
     public DocumentFragment getContent() {
         if (content_ == null) {
-            final DocumentFragment result = new DocumentFragment();
-            result.setPrototype(getPrototype(result.getClass()));
-            result.setParentScope(getParentScope());
+            final DocumentFragment result = initHostObject(new DocumentFragment());
             result.setDomNode(((HtmlTemplate) getDomNodeOrDie()).getContent());
             content_ = result;
         }

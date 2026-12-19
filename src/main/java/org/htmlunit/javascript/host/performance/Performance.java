@@ -50,10 +50,7 @@ public class Performance extends EventTarget {
      */
     @JsxGetter
     public PerformanceNavigation getNavigation() {
-        final PerformanceNavigation navigation = new PerformanceNavigation();
-        navigation.setParentScope(getParentScope());
-        navigation.setPrototype(getPrototype(navigation.getClass()));
-        return navigation;
+        return initHostObject(new PerformanceNavigation());
     }
 
     /**
@@ -64,9 +61,7 @@ public class Performance extends EventTarget {
     @JsxGetter
     public PerformanceTiming getTiming() {
         if (timing_ == null) {
-            final PerformanceTiming timing = new PerformanceTiming();
-            timing.setParentScope(getParentScope());
-            timing.setPrototype(getPrototype(timing.getClass()));
+            final PerformanceTiming timing = initHostObject(new PerformanceTiming());
             timing_ = timing;
         }
 

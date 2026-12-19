@@ -57,9 +57,7 @@ public class DataTransfer extends HtmlUnitScriptable {
     @JsxGetter
     public DataTransferItemList getItems() {
         if (items_ == null) {
-            final DataTransferItemList list = new DataTransferItemList();
-            list.setParentScope(getParentScope());
-            list.setPrototype(getPrototype(list.getClass()));
+            final DataTransferItemList list = initHostObject(new DataTransferItemList());
             items_ = list;
         }
         return items_;

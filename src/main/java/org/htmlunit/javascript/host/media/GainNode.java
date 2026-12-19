@@ -40,9 +40,7 @@ public class GainNode extends AudioNode {
     public void jsConstructor(final Object baCtx) {
         super.jsConstructor(baCtx);
 
-        final AudioParam node = new AudioParam();
-        node.setParentScope(getParentScope());
-        node.setPrototype(getPrototype(node.getClass()));
+        final AudioParam node = initHostObject(new AudioParam());
         node.jsConstructor();
         gain_ = node;
     }

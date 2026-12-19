@@ -50,8 +50,7 @@ public class MessageChannel extends HtmlUnitScriptable {
     public MessagePort getPort1() {
         if (port1_ == null) {
             port1_ = new MessagePort();
-            port1_.setParentScope(getParentScope());
-            port1_.setPrototype(getPrototype(port1_.getClass()));
+            initHostObject(port1_);
         }
         return port1_;
     }
@@ -65,8 +64,7 @@ public class MessageChannel extends HtmlUnitScriptable {
     public MessagePort getPort2() {
         if (port2_ == null) {
             port2_ = new MessagePort(getPort1());
-            port2_.setParentScope(getParentScope());
-            port2_.setPrototype(getPrototype(port2_.getClass()));
+            initHostObject(port2_);
         }
         return port2_;
     }

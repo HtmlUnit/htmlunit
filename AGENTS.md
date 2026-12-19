@@ -118,6 +118,11 @@ public void messageEventOrigin() throws Exception {
 - Browser differences that are not a whole member go into `BrowserVersionFeatures`
   (`@BrowserFeature({CHROME, EDGE})`), checked with `browserVersion.hasFeature(...)`.
   Keep the constants in lexicographic order and document each one.
+- A host object created in Java needs a parent scope and a prototype, otherwise
+  JavaScript can't use it. Use `initHostObject()`:
+  `return initHostObject(new DOMRect(x, y, width, height));` (or `owner.initHostObject(...)`
+  outside a host class). `ArchitectureTest.hostObjectsAreInitialized` fails for created
+  host objects without this setup.
 - Adding or removing a JS member changes the generated expectations in
   `org.htmlunit.general` (e.g. `ElementOwnPropertiesTest`). Update them.
 

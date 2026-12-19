@@ -335,10 +335,7 @@ public class Navigator extends HtmlUnitScriptable {
      */
     @JsxGetter
     public Geolocation getGeolocation() {
-        final Geolocation geolocation = new Geolocation();
-        geolocation.setParentScope(getParentScope());
-        geolocation.setPrototype(getPrototype(geolocation.getClass()));
-        return geolocation;
+        return initHostObject(new Geolocation());
     }
 
     /**
@@ -351,8 +348,7 @@ public class Navigator extends HtmlUnitScriptable {
     public CredentialsContainer getCredentials() {
         if (credentials_ == null) {
             credentials_ = new CredentialsContainer();
-            credentials_.setPrototype(getPrototype(credentials_.getClass()));
-            credentials_.setParentScope(getParentScope());
+            initHostObject(credentials_);
         }
         return credentials_;
     }
@@ -432,10 +428,7 @@ public class Navigator extends HtmlUnitScriptable {
      */
     @JsxGetter({CHROME, EDGE})
     public NetworkInformation getConnection() {
-        final NetworkInformation networkInformation = new NetworkInformation();
-        networkInformation.setPrototype(getPrototype(networkInformation.getClass()));
-        networkInformation.setParentScope(getParentScope());
-        return networkInformation;
+        return initHostObject(new NetworkInformation());
     }
 
     /**
@@ -447,8 +440,7 @@ public class Navigator extends HtmlUnitScriptable {
     public MediaDevices getMediaDevices() {
         if (mediaDevices_ == null) {
             mediaDevices_ = new MediaDevices();
-            mediaDevices_.setPrototype(getPrototype(mediaDevices_.getClass()));
-            mediaDevices_.setParentScope(getParentScope());
+            initHostObject(mediaDevices_);
         }
         return mediaDevices_;
     }

@@ -77,9 +77,6 @@ public class SVGSVGElement extends SVGGraphicsElement {
      */
     @JsxFunction
     public SVGRect createSVGRect() {
-        final SVGRect rect = new SVGRect();
-        rect.setPrototype(getPrototype(rect.getClass()));
-        rect.setParentScope(getParentScope());
-        return rect;
+        return initHostObject(new SVGRect());
     }
 }

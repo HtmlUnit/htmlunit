@@ -173,9 +173,6 @@ public class WorkerNavigator extends HtmlUnitScriptable {
      */
     @JsxGetter({CHROME, EDGE})
     public NetworkInformation getConnection() {
-        final NetworkInformation networkInformation = new NetworkInformation();
-        networkInformation.setPrototype(getPrototype(networkInformation.getClass()));
-        networkInformation.setParentScope(getParentScope());
-        return networkInformation;
+        return initHostObject(new NetworkInformation());
     }
 }

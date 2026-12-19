@@ -450,9 +450,7 @@ public class Range extends AbstractRange {
      */
     @JsxFunction
     public DOMRectList getClientRects() {
-        final DOMRectList rectList = new DOMRectList();
-        rectList.setParentScope(getParentScope());
-        rectList.setPrototype(getPrototype(rectList.getClass()));
+        final DOMRectList rectList = initHostObject(new DOMRectList());
 
         try {
             // simple impl for now
@@ -460,8 +458,7 @@ public class Range extends AbstractRange {
                 final HtmlUnitScriptable scriptable = node.getScriptableObject();
                 if (scriptable instanceof HTMLElement element) {
                     final DOMRect rect = element.getBoundingClientRect();
-                    rect.setParentScope(getParentScope());
-                    rect.setPrototype(getPrototype(rect.getClass()));
+                    initHostObject(rect);
                     rectList.add(rect);
                 }
                 else if (node instanceof DomText domText) {
@@ -486,9 +483,7 @@ public class Range extends AbstractRange {
      */
     @JsxFunction
     public DOMRect getBoundingClientRect() {
-        final DOMRect rect = new DOMRect(Integer.MAX_VALUE, Integer.MAX_VALUE, 0, 0);
-        rect.setParentScope(getParentScope());
-        rect.setPrototype(getPrototype(rect.getClass()));
+        final DOMRect rect = initHostObject(new DOMRect(Integer.MAX_VALUE, Integer.MAX_VALUE, 0, 0));
 
         try {
             // simple impl for now
@@ -572,9 +567,6 @@ public class Range extends AbstractRange {
                 ? browserVersion.getTextWidth(visibleText.substring(startChar, endChar), fontSize)
                 : 0;
 
-        final DOMRect rect = new DOMRect(rectLeft, parentRect.getY(), rectWidth, fontHeight);
-        rect.setParentScope(getParentScope());
-        rect.setPrototype(getPrototype(rect.getClass()));
-        return rect;
+        return initHostObject(new DOMRect(rectLeft, parentRect.getY(), rectWidth, fontHeight));
     }
 }

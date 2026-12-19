@@ -114,8 +114,7 @@ public class XPathExpression extends HtmlUnitScriptable {
             }
             else {
                 xPathResult = new XPathResult();
-                xPathResult.setParentScope(expression.getParentScope());
-                xPathResult.setPrototype(expression.getPrototype(xPathResult.getClass()));
+                expression.initHostObject(xPathResult);
             }
 
             xPathResult.init(XPathHelper.getByXPath(contextNode, expression.xpath_, expression.prefixResolver_), type);

@@ -187,9 +187,7 @@ public class DataTransferItemList extends HtmlUnitScriptable {
      */
     public FileList getFiles() {
         if (fileList_ == null) {
-            final FileList list = new FileList(new java.io.File[0]);
-            list.setParentScope(getParentScope());
-            list.setPrototype(getPrototype(list.getClass()));
+            final FileList list = initHostObject(new FileList(new java.io.File[0]));
             fileList_ = list;
 
             if (items_ != null) {

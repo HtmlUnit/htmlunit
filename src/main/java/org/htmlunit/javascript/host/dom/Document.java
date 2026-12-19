@@ -465,9 +465,7 @@ public class Document extends Node {
     @JsxFunction
     public HtmlUnitScriptable createDocumentFragment() {
         final DomDocumentFragment fragment = getDomNodeOrDie().getPage().createDocumentFragment();
-        final DocumentFragment node = new DocumentFragment();
-        node.setParentScope(getParentScope());
-        node.setPrototype(getPrototype(node.getClass()));
+        final DocumentFragment node = initHostObject(new DocumentFragment());
         node.setDomNode(fragment);
         return getScriptableFor(fragment);
     }
@@ -532,8 +530,7 @@ public class Document extends Node {
     public DOMImplementation getImplementation() {
         if (implementation_ == null) {
             implementation_ = new DOMImplementation();
-            implementation_.setParentScope(getParentScope());
-            implementation_.setPrototype(getPrototype(implementation_.getClass()));
+            initHostObject(implementation_);
         }
         return implementation_;
     }
@@ -549,8 +546,7 @@ public class Document extends Node {
     public NativeXPathNSResolver createNSResolver(final Node nodeResolver) {
         final NativeXPathNSResolver resolver = new NativeXPathNSResolver();
         resolver.setElement(nodeResolver);
-        resolver.setParentScope(getParentScope());
-        resolver.setPrototype(getPrototype(resolver.getClass()));
+        initHostObject(resolver);
         return resolver;
     }
 
@@ -600,8 +596,7 @@ public class Document extends Node {
                 || JavaScriptEngine.isUndefined(result)
                 || result instanceof ScriptableObject) {
             xPathResult = new XPathResult();
-            xPathResult.setParentScope(getParentScope());
-            xPathResult.setPrototype(getPrototype(xPathResult.getClass()));
+            initHostObject(xPathResult);
         }
         else {
             throw JavaScriptEngine.typeError("Argument 5 of Document.evaluate has to be an XPathResult or null.");
@@ -1447,10 +1442,7 @@ public class Document extends Node {
                 ? org.w3c.dom.traversal.NodeFilter.SHOW_ALL
                 : JavaScriptEngine.toInt32(whatToShow);
         final org.w3c.dom.traversal.NodeFilter filterWrapper = createFilterWrapper(filter, false);
-        final NodeIterator iterator = new NodeIterator(root, whatToShowI, filterWrapper);
-        iterator.setParentScope(getParentScope());
-        iterator.setPrototype(getPrototype(iterator.getClass()));
-        return iterator;
+        return initHostObject(new NodeIterator(root, whatToShowI, filterWrapper));
     }
 
     private static org.w3c.dom.traversal.NodeFilter createFilterWrapper(final Scriptable filter,
@@ -3777,9 +3769,7 @@ public class Document extends Node {
     @JsxGetter
     public ScriptableObject getFonts() {
         if (fonts_ == null) {
-            final FontFaceSet fonts = new FontFaceSet();
-            fonts.setParentScope(getParentScope());
-            fonts.setPrototype(getPrototype(fonts.getClass()));
+            final FontFaceSet fonts = initHostObject(new FontFaceSet());
             fonts_ = fonts;
         }
         return fonts_;

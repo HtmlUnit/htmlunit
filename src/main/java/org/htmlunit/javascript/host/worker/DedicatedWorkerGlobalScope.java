@@ -436,12 +436,10 @@ public class DedicatedWorkerGlobalScope extends WorkerGlobalScope {
             workerUrl_ = fullUrl;
         }
         workerLocation_ = new WorkerLocation(fullUrl, origin_);
-        workerLocation_.setParentScope(getParentScope());
-        workerLocation_.setPrototype(getPrototype(workerLocation_.getClass()));
+        initHostObject(workerLocation_);
 
         workerNavigator_ = new WorkerNavigator(webClient.getBrowserVersion());
-        workerNavigator_.setParentScope(getParentScope());
-        workerNavigator_.setPrototype(getPrototype(workerNavigator_.getClass()));
+        initHostObject(workerNavigator_);
 
         final WebRequest webRequest = new WebRequest(fullUrl);
         final WebResponse response = webClient.loadWebResponse(webRequest);
