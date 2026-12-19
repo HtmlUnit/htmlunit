@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="420" viewBox="0 0 820 420" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444"/>
+    </marker>
+  </defs>
+  <rect width="820" height="420" fill="#ffffff"/>
+
+  <!-- top level window -->
+  <rect x="20" y="60" width="360" height="300" rx="10" fill="#eef5fc" stroke="#2f6fb0" stroke-width="2"/>
+  <text x="34" y="82" font-size="14" font-weight="bold" fill="#1f4f80">TopLevelWindow</text>
+  <rect x="40" y="96" width="320" height="248" rx="6" fill="#ffffff" stroke="#9a9a9a"/>
+  <text x="54" y="118" font-size="13" font-weight="bold" fill="#333">HtmlPage</text>
+  <text x="54" y="136" font-size="12" font-family="Courier New, monospace" fill="#555">https://www.example.com/checkout</text>
+  <rect x="60" y="156" width="280" height="30" rx="4" fill="#fff4e6" stroke="#d9822b"/>
+  <text x="74" y="176" font-size="12" font-family="Courier New, monospace" fill="#333">&lt;h1&gt;Checkout&lt;/h1&gt;</text>
+  <rect x="60" y="204" width="280" height="64" rx="4" fill="#fff4e6" stroke="#d9822b"/>
+  <text x="74" y="226" font-size="12" font-family="Courier New, monospace" fill="#333">&lt;iframe id="payment"&gt;</text>
+  <text x="74" y="246" font-size="12" fill="#8a4b0f">HtmlInlineFrame</text>
+
+  <!-- frame window -->
+  <rect x="480" y="60" width="320" height="300" rx="10" fill="#eef5fc" stroke="#2f6fb0" stroke-width="2"/>
+  <text x="494" y="82" font-size="14" font-weight="bold" fill="#1f4f80">FrameWindow "payment"</text>
+  <rect x="500" y="96" width="280" height="248" rx="6" fill="#ffffff" stroke="#9a9a9a"/>
+  <text x="514" y="118" font-size="13" font-weight="bold" fill="#333">HtmlPage</text>
+  <text x="514" y="136" font-size="12" font-family="Courier New, monospace" fill="#555">https://pay.example.org/form</text>
+  <rect x="520" y="156" width="240" height="30" rx="4" fill="#fff4e6" stroke="#d9822b"/>
+  <text x="534" y="176" font-size="12" font-family="Courier New, monospace" fill="#333">&lt;input id="card"&gt;</text>
+  <rect x="520" y="204" width="240" height="30" rx="4" fill="#fff4e6" stroke="#d9822b"/>
+  <text x="534" y="224" font-size="12" font-family="Courier New, monospace" fill="#333">&lt;button id="pay"&gt;</text>
+
+  <!-- page -> frame window -->
+  <line x1="360" y1="108" x2="478" y2="108" stroke="#444" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="420" y="100" font-size="11" font-family="Courier New, monospace" fill="#222" text-anchor="middle">getFrameByName()</text>
+
+  <!-- element <-> frame window -->
+  <line x1="340" y1="222" x2="478" y2="222" stroke="#444" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="410" y="215" font-size="11" font-family="Courier New, monospace" fill="#222" text-anchor="middle">getEnclosedWindow()</text>
+  <line x1="480" y1="252" x2="342" y2="252" stroke="#444" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="410" y="268" font-size="11" font-family="Courier New, monospace" fill="#222" text-anchor="middle">getFrameElement()</text>
+
+  <!-- element -> enclosed page -->
+  <path d="M200,268 L200,312 L498,312" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="300" y="302" font-size="11" font-family="Courier New, monospace" fill="#222">getEnclosedPage()</text>
+
+  <!-- frame window -> parent -->
+  <path d="M640,60 C640,22 200,22 200,58" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+  <text x="420" y="24" font-size="11" font-family="Courier New, monospace" fill="#222" text-anchor="middle">getParentWindow() / getTopWindow()</text>
+
+  <!-- legend -->
+  <rect x="20" y="384" width="18" height="14" rx="3" fill="#eef5fc" stroke="#2f6fb0" stroke-width="2"/>
+  <text x="44" y="396" font-size="12" fill="#333">window (WebWindow)</text>
+  <rect x="190" y="384" width="18" height="14" rx="3" fill="#ffffff" stroke="#9a9a9a"/>
+  <text x="214" y="396" font-size="12" fill="#333">page (HtmlPage)</text>
+  <rect x="340" y="384" width="18" height="14" rx="3" fill="#fff4e6" stroke="#d9822b"/>
+  <text x="364" y="396" font-size="12" fill="#333">element</text>
+</svg>

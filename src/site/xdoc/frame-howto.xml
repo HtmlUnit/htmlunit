@@ -12,49 +12,202 @@
 
         <macro name="toc"/>
 
-        <section name="Example I" id="example_1">
+        <section name="How frames work in HtmlUnit" id="overview">
             <p>
-                Accessing the page enclosed inside a <code>&lt;frame&gt;</code> or <code>&lt;iframe&gt;</code> element
-                can be done by calling <code>HtmlPage.getFrames()</code>.
+                Every <code>&lt;frame&gt;</code> and <code>&lt;iframe&gt;</code> has its own window
+                (a <code>FrameWindow</code>) with its own page. The elements of a frame are <b>not</b> part of the
+                page that contains the frame; to work with them, get the page of the frame first and use it like
+                any other <code>HtmlPage</code>.
             </p>
             <p>
-                Suppose you have the following HTML page:
+                There is no need to "switch" into a frame (like <code>driver.switchTo().frame()</code> in WebDriver);
+                all pages can be used at the same time, and clicks, typing and form submits work directly on
+                the page of the frame.
             </p>
-<source><![CDATA[<html>
+            <p>
+                <img src="images/frames/frames-structure.svg" alt="A page with an iframe: the top level window with its page and the iframe element, the frame window with its own page, and the methods connecting them" style="max-width: 100%;"/>
+            </p>
+            <p>
+                The page of a frame can be found in several ways:
+            </p>
+            <source><![CDATA[
+// by the name of the frame
+final HtmlPage framePage = (HtmlPage) page.getFrameByName("content").getEnclosedPage();
+
+// by position (the frames in document order)
+final HtmlPage firstFramePage = (HtmlPage) page.getFrames().get(0).getEnclosedPage();
+
+// by the frame element (found by id, css selector, xpath, ...)
+final HtmlInlineFrame iframe = page.getHtmlElementById("payment");
+final HtmlPage iframePage = (HtmlPage) iframe.getEnclosedPage();]]></source>
+            <p>
+                The cast to <code>HtmlPage</code> works for frames showing HTML; a frame can also contain
+                other kinds of pages (e.g. a <code>TextPage</code> or an <code>XmlPage</code>).
+            </p>
+        </section>
+
+        <section name="A form inside of an iframe" id="iframe_form">
+            <p>
+                Many sites embed parts of the page with an iframe - a payment form, a login dialog, a captcha
+                or a chat widget. Suppose the checkout page of a shop looks like this:
+            </p>
+            <source><![CDATA[
+<html>
   <body>
-    <iframe src="two.html"></iframe>
+    <h1>Checkout</h1>
+    <iframe id="payment" title="Payment" src="https://pay.example.org/form"></iframe>
   </body>
 </html>]]></source>
             <p>
-                You can use the following code to retrieve the content of <code>two.html</code>:
+                To fill in and submit the form of the iframe:
             </p>
-<source><![CDATA[final List<FrameWindow> window = page.getFrames();
-final HtmlPage pageTwo = (HtmlPage) window.get(0).getEnclosedPage();]]></source>
+            <source><![CDATA[
+final HtmlPage page = webClient.getPage("https://www.example.com/checkout");
+
+// the iframe element; page.querySelector("iframe[title='Payment']") works as well
+final HtmlInlineFrame paymentFrame = page.getHtmlElementById("payment");
+final HtmlPage paymentPage = (HtmlPage) paymentFrame.getEnclosedPage();
+
+paymentPage.<HtmlInput>getHtmlElementById("card").type("4111111111111111");
+final HtmlPage resultPage = paymentPage.<HtmlButton>getHtmlElementById("pay").click();
+
+// the result is loaded into the iframe
+assertEquals("Paid", resultPage.getTitleText());]]></source>
+            <p>
+                The iframe is from another site (origin) than the page. The same origin policy only restricts
+                the JavaScript of the pages; your test code can access the content of all frames.
+            </p>
+            <p>
+                <b>Note:</b> after the submit the iframe shows a new page; the variable <code>paymentPage</code>
+                still refers to the old one. Use the page returned by <code>click()</code> or get the current
+                page from the frame again (<code>paymentFrame.getEnclosedPage()</code>).
+            </p>
         </section>
 
-        <section name="Example II" id="example_2">
+        <section name="A classic frameset" id="frameset">
             <p>
-                The following example navigates API documentation frames to access a specific class page:
+                Older applications often use a frameset with a menu and a content frame:
             </p>
-<source><![CDATA[final WebClient client = new WebClient();
-final HtmlPage mainPage = client.getPage("https://www.htmlunit.org/apidocs/index.html");]]></source>
+            <source><![CDATA[
+<html>
+  <frameset cols="20%,80%">
+    <frame name="menu" src="menu.html">
+    <frame name="content" src="welcome.html">
+  </frameset>
+</html>]]></source>
+            <p>
+                The links of the menu load their target into the content frame
+                (<code>&lt;a href="orders.html" target="content"&gt;Orders&lt;/a&gt;</code>):
+            </p>
+            <source><![CDATA[
+final HtmlPage page = webClient.getPage("https://www.example.com/index.html");
 
-            <p>
-                To access the page in the first frame (upper left) and click the sixth link:
-            </p>
-<source><![CDATA[final HtmlPage packageListPage = (HtmlPage) mainPage.getFrames().get(0).getEnclosedPage();
-packageListPage.getAnchors().get(5).click();]]></source>
+final HtmlPage menuPage = (HtmlPage) page.getFrameByName("menu").getEnclosedPage();
+menuPage.getAnchorByText("Orders").click();
 
+// get the new page of the content frame
+final HtmlPage contentPage = (HtmlPage) page.getFrameByName("content").getEnclosedPage();
+assertEquals("Orders", contentPage.getTitleText());
+final HtmlTable orders = contentPage.getHtmlElementById("orders");]]></source>
             <p>
-                To access the page in the frame named <code>packageFrame</code> (lower left) and click the second link:
+                <img src="images/frames/frames-navigation.svg" alt="A frameset with a menu and a content frame: the link of the menu loads a new page into the content frame, click() returns the menu page and the new page has to be taken from the frame" style="max-width: 100%;"/>
             </p>
-<source><![CDATA[final HtmlPage packagePage = (HtmlPage) mainPage.getFrameByName("packageFrame").getEnclosedPage();
-packagePage.getAnchors().get(1).click();]]></source>
+            <p>
+                <b>Note:</b> <code>click()</code> returns the page of the window the link is in (the menu);
+                the new page is loaded into the target frame. Always get the page from the target frame after
+                the click.
+            </p>
+        </section>
 
+        <section name="Nested frames" id="nested_frames">
             <p>
-                To access the page in the frame named <code>classFrame</code> (right main pane):
+                <code>getFrameByName()</code> and <code>getFrames()</code> only return the frames of the page
+                itself, not the frames inside of these frames. Go down step by step:
             </p>
-                <source><![CDATA[final HtmlPage classPage = (HtmlPage) mainPage.getFrameByName("classFrame").getEnclosedPage();]]></source>
+            <source><![CDATA[
+final HtmlPage outerPage = (HtmlPage) page.getFrameByName("outer").getEnclosedPage();
+final HtmlPage innerPage = (HtmlPage) outerPage.getFrameByName("inner").getEnclosedPage();]]></source>
+            <p>
+                or find the frame by its name in all windows of the <code>WebClient</code>:
+            </p>
+            <source><![CDATA[
+final HtmlPage innerPage = (HtmlPage) webClient.getWebWindowByName("inner").getEnclosedPage();]]></source>
+            <p>
+                <img src="images/frames/frames-nested.svg" alt="Nested frames: getFrameByName() finds only the direct frames of a page, getWebWindowByName() of the WebClient finds windows at any depth" style="max-width: 100%;"/>
+            </p>
+        </section>
+
+        <section name="Frames created or loaded later" id="later_frames">
+            <p>
+                If the page creates an iframe with JavaScript (e.g. after a timeout or a click), the frame
+                is only there after the script has run. Wait for the background JavaScript first:
+            </p>
+            <source><![CDATA[
+final HtmlPage page = webClient.getPage("https://www.example.com/support");
+webClient.waitForBackgroundJavaScript(2_000);
+
+final HtmlPage chatPage = (HtmlPage) page.getFrameByName("chat").getEnclosedPage();]]></source>
+            <p>
+                <code>getFrameByName()</code> throws an <code>ElementNotFoundException</code> if the frame
+                does not exist (yet).
+            </p>
+        </section>
+
+        <section name="From a frame back to the parent" id="parent">
+            <p>
+                The window of a frame page knows its parent and the top level window:
+            </p>
+            <source><![CDATA[
+final WebWindow frameWindow = framePage.getEnclosingWindow();
+
+// the page containing the frame
+final HtmlPage parentPage = (HtmlPage) frameWindow.getParentWindow().getEnclosedPage();
+
+// the page of the top level window (the browser tab)
+final HtmlPage topPage = (HtmlPage) frameWindow.getTopWindow().getEnclosedPage();
+
+// the <frame> or <iframe> element of the frame
+final BaseFrameElement frameElement = ((FrameWindow) frameWindow).getFrameElement();]]></source>
+        </section>
+
+        <section name="Coming from Selenium WebDriver" id="webdriver">
+            <p>
+                The frame commands of WebDriver and their counterparts in HtmlUnit:
+            </p>
+            <table>
+                <tr><th>WebDriver</th><th>HtmlUnit</th></tr>
+                <tr>
+                    <td><code>driver.switchTo().frame("name")</code></td>
+                    <td><code>page.getFrameByName("name").getEnclosedPage()</code></td>
+                </tr>
+                <tr>
+                    <td><code>driver.switchTo().frame(0)</code></td>
+                    <td><code>page.getFrames().get(0).getEnclosedPage()</code></td>
+                </tr>
+                <tr>
+                    <td><code>driver.switchTo().frame(iframeElement)</code></td>
+                    <td><code>iframeElement.getEnclosedPage()</code> (an <code>HtmlInlineFrame</code> or
+                        <code>HtmlFrame</code>)</td>
+                </tr>
+                <tr>
+                    <td><code>driver.switchTo().parentFrame()</code></td>
+                    <td><code>framePage.getEnclosingWindow().getParentWindow().getEnclosedPage()</code></td>
+                </tr>
+                <tr>
+                    <td><code>driver.switchTo().defaultContent()</code></td>
+                    <td><code>framePage.getEnclosingWindow().getTopWindow().getEnclosedPage()</code></td>
+                </tr>
+            </table>
+            <p>
+                If you prefer the WebDriver API, use the
+                <a href="https://github.com/SeleniumHQ/htmlunit-driver">HtmlUnitDriver</a>; it supports
+                <code>switchTo().frame()</code> on top of HtmlUnit.
+            </p>
+            <p>
+                HtmlUnit also has a current window (<code>webClient.getCurrentWindow()</code>); it changes
+                automatically when you work with a frame. You don't have to set it to use the content
+                of a frame.
+            </p>
         </section>
     </body>
 </document>

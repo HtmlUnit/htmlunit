@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="300" viewBox="0 0 820 300" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444"/>
+    </marker>
+  </defs>
+  <rect width="820" height="300" fill="#ffffff"/>
+
+  <rect x="20" y="20" width="400" height="260" rx="10" fill="#eef5fc" stroke="#2f6fb0" stroke-width="2"/>
+  <text x="34" y="42" font-size="14" font-weight="bold" fill="#1f4f80">TopLevelWindow</text>
+  <text x="34" y="62" font-size="12" fill="#555">HtmlPage nested.html (page)</text>
+
+  <rect x="44" y="80" width="352" height="180" rx="8" fill="#eef5fc" stroke="#2f6fb0" stroke-width="2"/>
+  <text x="58" y="100" font-size="13" font-weight="bold" fill="#1f4f80">FrameWindow "outer"</text>
+  <text x="58" y="118" font-size="12" fill="#555">HtmlPage outer.html (outerPage)</text>
+
+  <rect x="68" y="140" width="304" height="100" rx="8" fill="#eef5fc" stroke="#2f6fb0" stroke-width="2"/>
+  <text x="82" y="160" font-size="13" font-weight="bold" fill="#1f4f80">FrameWindow "inner"</text>
+  <rect x="82" y="172" width="276" height="54" rx="6" fill="#ffffff" stroke="#9a9a9a"/>
+  <text x="96" y="194" font-size="13" font-weight="bold" fill="#333">HtmlPage inner.html</text>
+
+  <!-- lookups -->
+  <text x="470" y="64" font-size="12" font-family="Courier New, monospace" fill="#222">page.getFrameByName("outer")</text>
+  <text x="790" y="64" font-size="14" font-weight="bold" fill="#2e7d32" text-anchor="end">✓</text>
+  <path d="M466,60 L398,96" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <text x="470" y="118" font-size="12" font-family="Courier New, monospace" fill="#222">page.getFrameByName("inner")</text>
+  <text x="790" y="118" font-size="14" font-weight="bold" fill="#c62828" text-anchor="end">✗</text>
+  <text x="470" y="136" font-size="11" fill="#c62828">ElementNotFoundException: only direct frames</text>
+
+  <text x="470" y="186" font-size="12" font-family="Courier New, monospace" fill="#222">outerPage.getFrameByName("inner")</text>
+  <text x="790" y="186" font-size="14" font-weight="bold" fill="#2e7d32" text-anchor="end">✓</text>
+  <path d="M466,182 L374,168" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <text x="470" y="236" font-size="12" font-family="Courier New, monospace" fill="#222">webClient.getWebWindowByName("inner")</text>
+  <text x="790" y="236" font-size="14" font-weight="bold" fill="#2e7d32" text-anchor="end">✓</text>
+  <text x="470" y="254" font-size="11" fill="#555">finds windows at any depth</text>
+  <path d="M466,232 L374,222" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrow)"/>
+</svg>
