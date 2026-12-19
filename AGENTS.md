@@ -143,6 +143,74 @@ fails on violations. See also `src/site/xdoc/codingConventions.xml`.
   reason: `@SuppressWarnings("PMD.RuleName") // reason`.
 - Keep public API compatible. Deprecate before removing (see the coding conventions).
 
+## Documentation diagrams
+
+The site pages (`src/site/xdoc`) use hand-written SVG diagrams. All diagrams share one
+look; follow these rules for new or changed diagrams.
+
+Files and embedding:
+
+- Store the file as `src/site/resources/images/<topic>/<name>.svg` (e.g. `images/frames/`).
+- Embed it in its own paragraph with an `alt` text that describes the content (not just
+  the title) and a flexible width:
+  `<p><img src="images/<topic>/<name>.svg" alt="..." style="max-width: 100%;"/></p>`
+- Plain SVG only: no scripts, no external fonts or images, no CSS classes.
+
+Canvas and text:
+
+- `width="820"` with a matching `viewBox`; the first element is a white background
+  `<rect width="820" height="..." fill="#ffffff"/>`. Keep a margin of about 20px.
+- Font `font-family="Helvetica, Arial, sans-serif"` on the root element; text 11–14px.
+- Code (class names in code context, method calls, urls, policies) uses
+  `font-family="Courier New, monospace"`, 11–12px.
+- Normal text `#333`, secondary text `#555`, small hints `#666`/`#777`.
+
+Roles and colors (use the role, not a new color):
+
+| Role | Fill | Stroke | Text | Shape |
+|------|------|--------|------|-------|
+| Window (`WebWindow`, `TopLevelWindow`, `FrameWindow`) | `#eef5fc` | `#2f6fb0`, width 2 | label `#1f4f80` bold 13–14px | rx 8–10 |
+| Page (`HtmlPage`, other pages) | `#ffffff` | `#9a9a9a` | title `#333` bold 13px, url `#555` monospace | rx 6 |
+| Element / element class | `#fff4e6` | `#d9822b` (width 2 for base classes) | `#8a4b0f` | rx 4 |
+| Component / class / actor (`WebClient`, `Cache`, server, ...) | `#f1f3f5` | `#6c757d` | `#333`, name bold | rx 5–10 |
+| Replaceable by your own implementation | like component | dashed `6,4` | | |
+| Your code / code snippet / policy value | `#f7f7f7` | `#cfcfcf` | `#222` monospace | rx 4–8 |
+| Note | `#fffbe6` | `#c9b458` | `#333` 11px | rx 4 |
+| Old, stale or missing item | `#f4f4f4` | `#b0b0b0`, dashed `6,4` | `#888` | |
+| Section band (e.g. "Login") | `#f4f4f4` | none | `#333` bold 13px | rx 4 |
+
+Status colors: ok / works `✓` `#2e7d32`, error / does not work `✗` `#c62828`, warning
+text `#a33`. Highlighted time spans (timelines): fill `#cfe0f2`, stroke `#2f6fb0`.
+
+Arrows and markers:
+
+- Lines `#444`, `stroke-width="1.5"` (tree lines 1.2), with one shared marker:
+  `<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7"
+  orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#444"/></marker>`.
+- Solid arrows for calls and the main flow; dashed arrows (`5,4`) for results, upward
+  relations (e.g. `getParentWindow()`) and secondary paths. Label arrows with the method
+  name in monospace 10–11px.
+- Numbered steps: `<circle r="10" fill="#2f6fb0"/>` with a white bold 11px number.
+- Sequence diagrams: lane headers at the top, dashed grey lifelines (`#bbb`, `3,3`).
+
+Legend: add a legend row at the bottom (18×14 swatches with a 12px label) for every role
+used in the diagram, unless the diagram is self-explaining (e.g. a timeline).
+
+Content:
+
+- Show facts that are true for the code: check class names, method names, return values
+  and the order of steps against the source or a test; use measured values for timings.
+- Use the same names as the text of the page and short, realistic sample urls
+  (`https://www.example.com/...`).
+- Keep the diagram focused on what the section explains; leave out details that need a
+  long explanation.
+
+Checks before committing:
+
+- Render the file (`rsvg-convert -o /tmp/x.png x.svg`) and look at the result: no text
+  outside its box, no overlapping lines or labels, nothing cut off at the edges.
+- Parse the SVG and the changed page as XML (e.g. with Python `xml.dom.minidom`).
+
 ## Change log
 
 Every user-visible change (fix, new feature, API change, dependency update) gets an entry
