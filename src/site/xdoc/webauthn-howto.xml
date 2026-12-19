@@ -224,12 +224,35 @@ authenticator.addCredential(Credential.createNonResidentCredential(
 
         <section name="Selenium WebDriver" id="sec_webdriver">
             <p>
-                The virtual authenticators follow the <code>HasVirtualAuthenticator</code> interface of
-                Selenium WebDriver. The <code>HtmlUnitDriver</code> does not implement this interface yet;
-                until then, add the authenticator to the <code>WebClient</code> of the driver.
+                Starting with version 4.56.0, the <code>HtmlUnitDriver</code> implements the
+                <code>HasVirtualAuthenticator</code> interface of Selenium WebDriver. A WebAuthn test written
+                for the Chrome driver runs unchanged with the <code>HtmlUnitDriver</code>.
             </p>
             <source><![CDATA[
 final HtmlUnitDriver driver = new HtmlUnitDriver(BrowserVersion.CHROME, true);
+
+// org.openqa.selenium.virtualauthenticator.VirtualAuthenticator(Options)
+final VirtualAuthenticator authenticator = driver.addVirtualAuthenticator(
+        new VirtualAuthenticatorOptions()
+            .setHasResidentKey(true)
+            .setHasUserVerification(true)
+            .setIsUserVerified(true));
+
+driver.get("https://www.example.com/register");
+// ...
+final List<Credential> credentials = authenticator.getCredentials();
+
+driver.removeVirtualAuthenticator(authenticator);]]></source>
+            <p>
+                The authenticators are added to the <code>WebClient</code> of the driver;
+                <code>((HtmlUnitVirtualAuthenticator) authenticator).getHtmlUnitAuthenticator()</code>
+                returns the HtmlUnit authenticator described above.
+            </p>
+            <p>
+                With older versions of the <code>HtmlUnitDriver</code>, add the authenticator to the
+                <code>WebClient</code> of the driver using the HtmlUnit classes:
+            </p>
+            <source><![CDATA[
 final VirtualAuthenticator authenticator = driver.getWebClient().addVirtualAuthenticator(
         new VirtualAuthenticatorOptions().setHasResidentKey(true));]]></source>
         </section>

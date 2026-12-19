@@ -96,6 +96,7 @@ module org.htmlunit {
     exports org.htmlunit.util;
     exports org.htmlunit.util.brotli;
     exports org.htmlunit.util.geometry;
+    exports org.htmlunit.webauthn;
     exports org.htmlunit.websocket;
     exports org.htmlunit.webstart;
     exports org.htmlunit.xml;

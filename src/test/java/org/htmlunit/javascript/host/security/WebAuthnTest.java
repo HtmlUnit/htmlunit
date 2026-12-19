@@ -16,7 +16,6 @@ package org.htmlunit.javascript.host.security;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 import org.htmlunit.WebDriverTestCase;
 import org.htmlunit.junit.annotation.Alerts;
@@ -466,41 +465,9 @@ public class WebAuthnTest extends WebDriverTestCase {
         Assumptions.assumeFalse(getBrowserVersion().isFirefox() && !(driver instanceof HtmlUnitDriver),
                 "The Firefox driver does not support virtual authenticators");
 
-        if (driver instanceof HasVirtualAuthenticator hasVirtualAuthenticator) {
-            final VirtualAuthenticator authenticator = hasVirtualAuthenticator.addVirtualAuthenticator(options);
-            cleanup_.add(() -> hasVirtualAuthenticator.removeVirtualAuthenticator(authenticator));
-            return;
-        }
-
-        // HtmlUnitDriver versions without HasVirtualAuthenticator
-        final org.htmlunit.WebClient webClient = ((HtmlUnitDriver) driver).getWebClient();
-        final org.htmlunit.webauthn.VirtualAuthenticator authenticator =
-                webClient.addVirtualAuthenticator(toHtmlUnit(options));
-        cleanup_.add(() -> webClient.removeVirtualAuthenticator(authenticator));
-    }
-
-    private static org.htmlunit.webauthn.VirtualAuthenticatorOptions toHtmlUnit(
-            final VirtualAuthenticatorOptions options) {
-        final Map<String, Object> map = options.toMap();
-        final org.htmlunit.webauthn.VirtualAuthenticatorOptions result =
-                new org.htmlunit.webauthn.VirtualAuthenticatorOptions();
-        for (final org.htmlunit.webauthn.VirtualAuthenticatorOptions.Protocol protocol
-                : org.htmlunit.webauthn.VirtualAuthenticatorOptions.Protocol.values()) {
-            if (protocol.getId().equals(map.get("protocol"))) {
-                result.setProtocol(protocol);
-            }
-        }
-        for (final org.htmlunit.webauthn.VirtualAuthenticatorOptions.Transport transport
-                : org.htmlunit.webauthn.VirtualAuthenticatorOptions.Transport.values()) {
-            if (transport.getId().equals(map.get("transport"))) {
-                result.setTransport(transport);
-            }
-        }
-        return result
-                .setHasResidentKey(Boolean.TRUE.equals(map.get("hasResidentKey")))
-                .setHasUserVerification(Boolean.TRUE.equals(map.get("hasUserVerification")))
-                .setIsUserConsenting(Boolean.TRUE.equals(map.get("isUserConsenting")))
-                .setIsUserVerified(Boolean.TRUE.equals(map.get("isUserVerified")));
+        final HasVirtualAuthenticator hasVirtualAuthenticator = (HasVirtualAuthenticator) driver;
+        final VirtualAuthenticator authenticator = hasVirtualAuthenticator.addVirtualAuthenticator(options);
+        cleanup_.add(() -> hasVirtualAuthenticator.removeVirtualAuthenticator(authenticator));
     }
 
     /**
