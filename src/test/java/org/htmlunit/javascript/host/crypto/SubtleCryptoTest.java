@@ -2760,6 +2760,144 @@ public class SubtleCryptoTest extends WebDriverTestCase {
         keyFormatTest(js);
     }
 
+    /**
+     * Exports the public key of an ECDSA key pair as raw (uncompressed point) and imports it again;
+     * the imported key verifies a signature of the private key.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"65", "4", "public", "ECDSA", "P-256", "verify", "true"})
+    public void importKeyRawEcdsa() throws Exception {
+        final String js =
+            "    var algorithm = { name: 'ECDSA', namedCurve: 'P-256' };\n"
+            + "    var sign = { name: 'ECDSA', hash: 'SHA-256' };\n"
+            + "    var data = new Uint8Array([1, 2, 3]);\n"
+            + "    subtle.generateKey(algorithm, true, ['sign', 'verify']).then(function(pair) {\n"
+            + "      return subtle.exportKey('raw', pair.publicKey).then(function(raw) {\n"
+            + "        log(raw.byteLength);\n"
+            + "        log(new Uint8Array(raw)[0]);\n"
+            + "        return subtle.importKey('raw', raw, algorithm, true, ['verify']);\n"
+            + "      }).then(function(key) {\n"
+            + "        log(key.type);\n"
+            + "        log(key.algorithm.name);\n"
+            + "        log(key.algorithm.namedCurve);\n"
+            + "        log(key.usages);\n"
+            + "        return subtle.sign(sign, pair.privateKey, data).then(function(signature) {\n"
+            + "          return subtle.verify(sign, key, signature, data);\n"
+            + "        });\n"
+            + "      });\n"
+            + "    }).then(function(result) { log(result); }).catch(logEx);\n";
+        keyFormatTest(js);
+    }
+
+    /**
+     * Imports a compressed point (0x02 or 0x03 || x); the export is the uncompressed point.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"33", "true"})
+    public void importKeyRawEcdsaCompressed() throws Exception {
+        final String js =
+            "    var algorithm = { name: 'ECDSA', namedCurve: 'P-256' };\n"
+            + "    var uncompressed;\n"
+            + "    subtle.generateKey(algorithm, true, ['sign', 'verify']).then(function(pair) {\n"
+            + "      return subtle.exportKey('raw', pair.publicKey);\n"
+            + "    }).then(function(raw) {\n"
+            + "      uncompressed = new Uint8Array(raw);\n"
+            + "      var compressed = new Uint8Array(33);\n"
+            + "      compressed[0] = 2 + (uncompressed[64] & 1);\n"
+            + "      compressed.set(uncompressed.subarray(1, 33), 1);\n"
+            + "      log(compressed.length);\n"
+            + "      return subtle.importKey('raw', compressed, algorithm, true, ['verify']);\n"
+            + "    }).then(function(key) {\n"
+            + "      return subtle.exportKey('raw', key);\n"
+            + "    }).then(function(raw) {\n"
+            + "      var exported = new Uint8Array(raw);\n"
+            + "      log(exported.every(function(v, i) { return v == uncompressed[i]; }));\n"
+            + "    }).catch(logEx);\n";
+        keyFormatTest(js);
+    }
+
+    /**
+     * An ECDH public key from raw has no usages.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"97", "public", "ECDH", "P-384", "", "SyntaxError/DOMException"})
+    public void importKeyRawEcdh() throws Exception {
+        final String js =
+            "    var algorithm = { name: 'ECDH', namedCurve: 'P-384' };\n"
+            + "    subtle.generateKey(algorithm, true, ['deriveBits']).then(function(pair) {\n"
+            + "      return subtle.exportKey('raw', pair.publicKey);\n"
+            + "    }).then(function(raw) {\n"
+            + "      log(raw.byteLength);\n"
+            + "      return subtle.importKey('raw', raw, algorithm, true, []).then(function(key) {\n"
+            + "        log(key.type);\n"
+            + "        log(key.algorithm.name);\n"
+            + "        log(key.algorithm.namedCurve);\n"
+            + "        log(key.usages);\n"
+            + "        return subtle.importKey('raw', raw, algorithm, true, ['deriveBits']);\n"
+            + "      });\n"
+            + "    }).then(function() { log('imported'); }).catch(logEx);\n";
+        keyFormatTest(js);
+    }
+
+    /**
+     * Raw EC key data of the wrong length, of another curve or not on the curve;
+     * a public key supports only the public usages. Firefox rejects the private usage with a DataError.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"DataError/DOMException", "DataError/DOMException", "DataError/DOMException",
+                       "SyntaxError/DOMException"},
+            FF = {"DataError/DOMException", "DataError/DOMException", "DataError/DOMException",
+                  "DataError/DOMException"},
+            FF_ESR = {"DataError/DOMException", "DataError/DOMException", "DataError/DOMException",
+                      "DataError/DOMException"})
+    @HtmlUnitNYI(FF = {"DataError/DOMException", "DataError/DOMException", "DataError/DOMException",
+                       "SyntaxError/DOMException"},
+            FF_ESR = {"DataError/DOMException", "DataError/DOMException", "DataError/DOMException",
+                      "SyntaxError/DOMException"})
+    public void importKeyRawEcError() throws Exception {
+        final String js =
+            "    var p256 = { name: 'ECDSA', namedCurve: 'P-256' };\n"
+            + "    var p384 = { name: 'ECDSA', namedCurve: 'P-384' };\n"
+            + "    subtle.generateKey(p256, true, ['sign']).then(function(pair) {\n"
+            + "      return subtle.exportKey('raw', pair.publicKey);\n"
+            + "    }).then(function(raw) {\n"
+            + "      var notOnCurve = new Uint8Array(raw);\n"
+            + "      notOnCurve[64] ^= 1;\n"
+            + "      run([\n"
+            + "        function() { return subtle.importKey('raw', new Uint8Array(64), p256, true, ['verify']); },\n"
+            + "        function() { return subtle.importKey('raw', raw, p384, true, ['verify']); },\n"
+            + "        function() { return subtle.importKey('raw', notOnCurve, p256, true, ['verify']); },\n"
+            + "        function() { return subtle.importKey('raw', raw, p256, true, ['sign']); }\n"
+            + "      ]);\n"
+            + "    }).catch(logEx);\n";
+        keyFormatTest(js);
+    }
+
+    /**
+     * Only the public key of an EC key pair can be exported as raw.
+     * Firefox rejects the private key with a NotSupportedError.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = "InvalidAccessError/DOMException",
+            FF = "NotSupportedError/DOMException",
+            FF_ESR = "NotSupportedError/DOMException")
+    @HtmlUnitNYI(FF = "InvalidAccessError/DOMException",
+            FF_ESR = "InvalidAccessError/DOMException")
+    public void exportKeyRawEcPrivateKey() throws Exception {
+        final String js =
+            "    subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign']).then(function(pair) {\n"
+            + "      run([\n"
+            + "        function() { return subtle.exportKey('raw', pair.privateKey); }\n"
+            + "      ]);\n"
+            + "    }).catch(logEx);\n";
+        keyFormatTest(js);
+    }
+
     private void keyFormatTest(final String js) throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"

@@ -33,6 +33,7 @@ import java.security.interfaces.ECPublicKey;
 import java.security.interfaces.RSAPrivateCrtKey;
 import java.security.interfaces.RSAPublicKey;
 import java.security.spec.AlgorithmParameterSpec;
+import java.security.spec.ECFieldFp;
 import java.security.spec.ECGenParameterSpec;
 import java.security.spec.ECParameterSpec;
 import java.security.spec.ECPoint;
@@ -832,7 +833,10 @@ public class SubtleCrypto extends HtmlUnitScriptable {
             final String algorithm = resolveAlgorithmName(keyImportParams);
             ensureAlgorithmIsSupported("importKey", algorithm);
 
-            if ("raw".equals(format)) {
+            if ("raw".equals(format) && EcKeyAlgorithm.isSupported(algorithm)) {
+                key = importRawEcKey(algorithm, keyData, keyImportParams, isExtractable, requestedUsages);
+            }
+            else if ("raw".equals(format)) {
                 key = importRawKey(algorithm, keyData, keyImportParams, isExtractable, requestedUsages);
             }
             else if ("spki".equals(format)) {
@@ -906,6 +910,83 @@ public class SubtleCrypto extends HtmlUnitScriptable {
             throw new IllegalArgumentException("An invalid or illegal string was specified");
         }
         return CryptoKey.create(getParentScope(), internalKey, isExtractable, keyAlgorithm, usages);
+    }
+
+    /**
+     * Imports an EC public key in the raw format: the elliptic curve point,
+     * uncompressed (0x04 || x || y) or compressed (0x02 or 0x03 || x).
+     *
+     * @param algorithm the normalized algorithm name (ECDSA or ECDH)
+     * @param keyData the point
+     * @param keyImportParams the import parameters (EcKeyImportParams)
+     * @param isExtractable whether the key can be exported
+     * @param requestedUsages the requested usages
+     * @return the public key
+     */
+    private CryptoKey importRawEcKey(final String algorithm, final Scriptable keyData,
+            final Object keyImportParams, final boolean isExtractable, final List<String> requestedUsages) {
+        final EcKeyAlgorithm ecAlgorithm = EcKeyAlgorithm.from(toAlgorithmParams(keyImportParams, algorithm));
+        ensureKeyUsages(PUBLIC_KEY_USAGES, algorithm, requestedUsages);
+
+        final ByteBuffer byteBuffer = asByteBuffer(keyData);
+        final byte[] rawBytes = new byte[byteBuffer.remaining()];
+        byteBuffer.get(rawBytes);
+
+        final ECParameterSpec curve = ecAlgorithm.getParameterSpec();
+        final ECPoint point = decodePoint(curve, ecAlgorithm.getCoordinateLength(), rawBytes);
+        if (point == null || !EcKeyAlgorithm.isOnCurve(curve, point)) {
+            throw new DataException("The key data is no point on the curve " + ecAlgorithm.getNamedCurve());
+        }
+
+        try {
+            final PublicKey publicKey = KeyFactory.getInstance("EC").generatePublic(new ECPublicKeySpec(point, curve));
+            return CryptoKey.create(getParentScope(), publicKey, isExtractable, ecAlgorithm,
+                    resolveKeyUsages(algorithm, requestedUsages));
+        }
+        catch (final InvalidKeySpecException e) {
+            throw new DataException("The key data is not a valid EC key");
+        }
+        catch (final NoSuchAlgorithmException e) {
+            throw new UnsupportedOperationException("importKey raw " + algorithm);
+        }
+    }
+
+    /**
+     * Decodes an elliptic curve point (SEC 1, 2.3.4).
+     *
+     * @param curve the curve
+     * @param length the length of a coordinate in bytes
+     * @param bytes the encoded point
+     * @return the point or {@code null} if the encoding is invalid
+     */
+    private static ECPoint decodePoint(final ECParameterSpec curve, final int length, final byte[] bytes) {
+        if (bytes.length == 1 + 2 * length && bytes[0] == 4) {
+            return new ECPoint(new BigInteger(1, Arrays.copyOfRange(bytes, 1, 1 + length)),
+                    new BigInteger(1, Arrays.copyOfRange(bytes, 1 + length, bytes.length)));
+        }
+
+        if (bytes.length == 1 + length && (bytes[0] == 2 || bytes[0] == 3)) {
+            final BigInteger p = ((ECFieldFp) curve.getCurve().getField()).getP();
+            final BigInteger x = new BigInteger(1, Arrays.copyOfRange(bytes, 1, bytes.length));
+            if (x.compareTo(p) >= 0) {
+                return null;
+            }
+
+            // y^2 = x^3 + ax + b; the square root is a^((p + 1) / 4) because p = 3 mod 4 for the NIST curves
+            final BigInteger ySquare = x.pow(3).add(curve.getCurve().getA().multiply(x))
+                    .add(curve.getCurve().getB()).mod(p);
+            BigInteger y = ySquare.modPow(p.add(BigInteger.ONE).shiftRight(2), p);
+            if (!y.multiply(y).mod(p).equals(ySquare)) {
+                return null;
+            }
+            // the prefix 3 marks an odd y
+            if (y.testBit(0) != (bytes[0] == 3)) {
+                y = p.subtract(y);
+            }
+            return new ECPoint(x, y);
+        }
+
+        return null;
     }
 
     /**
@@ -1321,6 +1402,18 @@ public class SubtleCrypto extends HtmlUnitScriptable {
                             "A parameter or an operation is not supported by the underlying object",
                             DOMException.INVALID_ACCESS_ERR));
                 }
+            }
+            else if (cryptoKey.getKeyAlgorithm() instanceof EcKeyAlgorithm ecAlgorithm) {
+                // the raw format of EC keys is the uncompressed point of the public key
+                if (!(internalKey instanceof ECPublicKey ecKey)) {
+                    return setupRejectedPromise(() -> createDOMException(
+                            "A parameter or an operation is not supported by the underlying object",
+                            DOMException.INVALID_ACCESS_ERR));
+                }
+                final int length = ecAlgorithm.getCoordinateLength();
+                result = concat(new byte[] {4},
+                        JsonWebKey.toFixedLength(ecKey.getW().getAffineX(), length),
+                        JsonWebKey.toFixedLength(ecKey.getW().getAffineY(), length));
             }
             else {
                 if (!(internalKey instanceof SecretKey secretKey)) {

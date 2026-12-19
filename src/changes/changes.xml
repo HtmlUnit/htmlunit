@@ -9,6 +9,10 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="Security, Bugfixes">
             <action type="add" dev="rbri">
+                SubtleCrypto: importKey() and exportKey() support the raw format for the public keys of ECDSA and
+                ECDH (the elliptic curve point; compressed points can be imported).
+            </action>
+            <action type="add" dev="rbri">
                 SubtleCrypto: importKey() and exportKey() support the pkcs8 format (private keys of RSASSA-PKCS1-v1_5,
                 RSA-PSS, RSA-OAEP, ECDSA and ECDH) and the jwk format (JSON Web Key) for all supported algorithms.
             </action>
