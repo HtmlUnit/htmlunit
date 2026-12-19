@@ -162,6 +162,23 @@ public class WebAuthnTest extends WebDriverTestCase {
     }
 
     /**
+     * The signature counter of the registration.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("1")
+    public void createSignCount() throws Exception {
+        addVirtualAuthenticator(new VirtualAuthenticatorOptions());
+        final String js =
+            "    navigator.credentials.create({ publicKey: creationOptions() })\n"
+            + "      .then(function(c) {\n"
+            + "        var data = new Uint8Array(c.response.getAuthenticatorData());\n"
+            + "        log(new DataView(data.buffer).getUint32(33));\n"
+            + "      }).catch(logEx);\n";
+        test(js);
+    }
+
+    /**
      * @throws Exception if the test fails
      */
     @Test

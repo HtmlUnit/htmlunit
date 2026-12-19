@@ -266,10 +266,11 @@ public final class VirtualAuthenticator implements Serializable {
         final byte[] credentialId = new byte[CREDENTIAL_ID_LENGTH];
         RANDOM.nextBytes(credentialId);
 
+        // like the virtual authenticator of Chrome, the registration already counts as first use
         final PKCS8EncodedKeySpec privateKey = new PKCS8EncodedKeySpec(keyPair.getPrivate().getEncoded());
         final Credential credential = residentKey
-                ? Credential.createResidentCredential(credentialId, rpId, privateKey, userHandle, 0)
-                : Credential.createNonResidentCredential(credentialId, rpId, privateKey, 0);
+                ? Credential.createResidentCredential(credentialId, rpId, privateKey, userHandle, 1)
+                : Credential.createNonResidentCredential(credentialId, rpId, privateKey, 1);
         credentials_.add(credential);
 
         // attested credential data: aaguid | credential id length | credential id | public key
@@ -281,7 +282,8 @@ public final class VirtualAuthenticator implements Serializable {
         attestedCredentialData.writeBytes(credentialAlgorithm.toCoseKey(keyPair.getPublic()));
 
         final int flags = FLAG_UP | (userVerified ? FLAG_UV : 0) | FLAG_AT;
-        final byte[] authenticatorData = authenticatorData(rpId, flags, 0, attestedCredentialData.toByteArray());
+        final byte[] authenticatorData = authenticatorData(rpId, flags, credential.getSignCount(),
+                attestedCredentialData.toByteArray());
 
         final Map<String, Object> attestationObject = Map.of(
                 "fmt", "none",

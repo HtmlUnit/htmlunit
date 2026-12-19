@@ -128,11 +128,12 @@ public class WebAuthnVirtualAuthenticatorTest extends SimpleWebTestCase {
     }
 
     /**
-     * The flags are user present (1) and attested credential data (64).
+     * The flags are user present (1) and attested credential data (64);
+     * the signature counter starts with 1 like in Chrome.
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"true", "65", "0", "true"})
+    @Alerts({"true", "65", "1", "true"})
     public void createAuthenticatorData() throws Exception {
         getWebClientWithMockWebConnection()
                 .addVirtualAuthenticator(new VirtualAuthenticatorOptions());
@@ -669,7 +670,7 @@ public class WebAuthnVirtualAuthenticatorTest extends SimpleWebTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"1", "1", "2"})
+    @Alerts({"1", "2", "3"})
     public void getAuthenticatorData() throws Exception {
         getWebClientWithMockWebConnection()
                 .addVirtualAuthenticator(new VirtualAuthenticatorOptions());

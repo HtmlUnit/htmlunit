@@ -84,7 +84,7 @@ public class VirtualAuthenticatorTest {
         assertArrayEquals(VirtualAuthenticator.sha256(RP_ID.getBytes(StandardCharsets.UTF_8)),
                 Arrays.copyOfRange(authenticatorData, 0, 32));
         assertEquals(0x41, authenticatorData[32]);
-        assertArrayEquals(new byte[4], Arrays.copyOfRange(authenticatorData, 33, 37));
+        assertArrayEquals(new byte[] {0, 0, 0, 1}, Arrays.copyOfRange(authenticatorData, 33, 37));
         assertArrayEquals(new byte[16], Arrays.copyOfRange(authenticatorData, 37, 53));
         assertEquals(attestation.credentialId().length,
                 (authenticatorData[53] & 0xFF) << 8 | authenticatorData[54] & 0xFF);
@@ -107,7 +107,7 @@ public class VirtualAuthenticatorTest {
         final VirtualAuthenticator.Assertion assertion = authenticator.getAssertion(assertionHash, RP_ID,
                 attestation.credentialId(), "preferred");
         assertEquals(0x01, assertion.authenticatorData()[32]);
-        assertArrayEquals(new byte[] {0, 0, 0, 1}, Arrays.copyOfRange(assertion.authenticatorData(), 33, 37));
+        assertArrayEquals(new byte[] {0, 0, 0, 2}, Arrays.copyOfRange(assertion.authenticatorData(), 33, 37));
         assertNull(assertion.userHandle());
 
         final PublicKey publicKey = KeyFactory.getInstance(keyAlgorithm)
@@ -118,7 +118,7 @@ public class VirtualAuthenticatorTest {
         signature.update(assertionHash);
         assertTrue(signature.verify(assertion.signature()));
 
-        assertEquals(1, authenticator.getCredentials().get(0).getSignCount());
+        assertEquals(2, authenticator.getCredentials().get(0).getSignCount());
     }
 
     /**
