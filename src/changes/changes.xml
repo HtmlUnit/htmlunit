@@ -9,6 +9,11 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="Security, Bugfixes">
             <action type="add" dev="rbri">
+                New method WebClient.waitForBackgroundJavaScriptStartingBefore(long, long, JavaScriptJobFilter) to wait only
+                for some of the background jobs; with the new JavaScriptJobFilter.NOT_PERIODIC endless intervals (setInterval())
+                no longer keep the wait waiting until the timeout.
+            </action>
+            <action type="add" dev="rbri">
                 SubtleCrypto: importKey() and exportKey() support the raw format for the public keys of ECDSA and
                 ECDH (the elliptic curve point; compressed points can be imported).
             </action>
@@ -76,7 +81,7 @@
                 core-js: Convert computed object literal keys with ToPropertyKey.
             </action>
             <action type="fix" dev="rbri">
-                core-js: FObject.assign/entries/values: use [[GetOwnProperty]] for proxies.
+                core-js: Object.assign/entries/values: use [[GetOwnProperty]] for proxies.
             </action>
         </release>
 

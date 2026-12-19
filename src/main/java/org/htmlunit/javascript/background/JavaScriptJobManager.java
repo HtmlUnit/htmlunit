@@ -33,6 +33,11 @@ public interface JavaScriptJobManager extends Serializable {
     interface JavaScriptJobFilter {
 
         /**
+         * Passes all jobs except the periodic ones ({@code setInterval()}).
+         */
+        JavaScriptJobFilter NOT_PERIODIC = job -> !job.isPeriodic();
+
+        /**
          * Check if the job passes the filter.
          * @param job the job to check
          * @return true if the job passes the filter

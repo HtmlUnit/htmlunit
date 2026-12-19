@@ -31,8 +31,9 @@ import org.junit.jupiter.api.Test;
 import org.junitpioneer.jupiter.RetryingTest;
 
 /**
- * Tests for {@link WebClient#waitForBackgroundJavaScriptStartingBefore(long)} and
- * {@link WebClient#waitForBackgroundJavaScript(long)}.
+ * Tests for {@link WebClient#waitForBackgroundJavaScriptStartingBefore(long)},
+ * {@link WebClient#waitForBackgroundJavaScriptStartingBefore(long, long, JavaScriptJobManager.JavaScriptJobFilter)}
+ * and {@link WebClient#waitForBackgroundJavaScript(long)}.
  *
  * @author Marc Guillemot
  * @author Ronald Brill
@@ -792,5 +793,130 @@ public class WebClientWaitForBackgroundJobsTest extends SimpleWebTestCase {
                 throw new RuntimeException(e);
             }
         }
+    }
+
+    private static final String ENDLESS_INTERVAL_HTML = DOCTYPE_HTML
+        + "<html>\n"
+        + "<head>\n"
+        + "  <title>test</title>\n"
+        + "  <script>\n"
+        + LOG_TITLE_FUNCTION
+        + "    function test() {\n"
+        + "      setInterval(function() { window.ticks = (window.ticks || 0) + 1; }, 50);\n"
+        + "      setTimeout(function() { log('work'); }, 300);\n"
+        + "    }\n"
+        + "  </script>\n"
+        + "</head>\n"
+        + "<body onload='test()'>\n"
+        + "</body>\n"
+        + "</html>";
+
+    /**
+     * An endless interval keeps waitForBackgroundJavaScript() waiting for the whole timeout;
+     * the interval is reported as pending job.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void endlessIntervalWaitsForTheTimeout() throws Exception {
+        final HtmlPage page = loadPage(ENDLESS_INTERVAL_HTML);
+
+        final long start = System.currentTimeMillis();
+        assertEquals(1, page.getWebClient().waitForBackgroundJavaScript(1_000));
+        assertTrue("returned too early", System.currentTimeMillis() - start >= 900);
+        assertEquals("testwork§", page.getTitleText());
+    }
+
+    /**
+     * With the filter {@link JavaScriptJobManager.JavaScriptJobFilter#NOT_PERIODIC} an endless interval
+     * is ignored; the wait returns as soon as the other jobs are done.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void endlessIntervalIgnored() throws Exception {
+        final HtmlPage page = loadPage(ENDLESS_INTERVAL_HTML);
+
+        startTimedTest();
+        assertEquals(0, page.getWebClient().waitForBackgroundJavaScriptStartingBefore(10_000, 10_000,
+                JavaScriptJobManager.JavaScriptJobFilter.NOT_PERIODIC));
+        assertMaxTestRunTime(2_000);
+        assertEquals("testwork§", page.getTitleText());
+
+        // the interval is still active
+        assertEquals(1, page.getEnclosingWindow().getJobManager().getJobCount());
+    }
+
+    /**
+     * Without a filter, a job started by an interval and the interval itself are waited for;
+     * the interval stops itself after some runs (polling).
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void pollingIntervalWaitedFor() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html>\n"
+            + "<head>\n"
+            + "  <title>test</title>\n"
+            + "  <script>\n"
+            + LOG_TITLE_FUNCTION
+            + "    function test() {\n"
+            + "      var runs = 0;\n"
+            + "      var id = setInterval(function() {\n"
+            + "        runs++;\n"
+            + "        if (runs == 3) {\n"
+            + "          clearInterval(id);\n"
+            + "          log('done');\n"
+            + "        }\n"
+            + "      }, 100);\n"
+            + "    }\n"
+            + "  </script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        final HtmlPage page = loadPage(html);
+
+        startTimedTest();
+        assertEquals(0, page.getWebClient().waitForBackgroundJavaScript(10_000));
+        assertMaxTestRunTime(2_000);
+        assertEquals("testdone§", page.getTitleText());
+    }
+
+    /**
+     * With the filter {@link JavaScriptJobManager.JavaScriptJobFilter#NOT_PERIODIC} a polling interval
+     * is not waited for; the wait returns before the polling is done.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void pollingIntervalNotWaitedForWithFilter() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html>\n"
+            + "<head>\n"
+            + "  <title>test</title>\n"
+            + "  <script>\n"
+            + LOG_TITLE_FUNCTION
+            + "    function test() {\n"
+            + "      var runs = 0;\n"
+            + "      var id = setInterval(function() {\n"
+            + "        runs++;\n"
+            + "        if (runs == 3) {\n"
+            + "          clearInterval(id);\n"
+            + "          log('done');\n"
+            + "        }\n"
+            + "      }, 300);\n"
+            + "    }\n"
+            + "  </script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        final HtmlPage page = loadPage(html);
+
+        startTimedTest();
+        assertEquals(0, page.getWebClient().waitForBackgroundJavaScriptStartingBefore(10_000, 10_000,
+                JavaScriptJobManager.JavaScriptJobFilter.NOT_PERIODIC));
+        assertMaxTestRunTime(200);
+        assertEquals("test", page.getTitleText());
     }
 }

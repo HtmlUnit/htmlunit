@@ -2928,6 +2928,43 @@ public class WebClient implements Serializable, AutoCloseable {
      * @see #waitForBackgroundJavaScriptStartingBefore(long)
      */
     public int waitForBackgroundJavaScriptStartingBefore(final long delayMillis, final long timeoutMillis) {
+        return waitForBackgroundJavaScriptStartingBefore(delayMillis, timeoutMillis, null);
+    }
+
+    /**
+     * <p>Like {@link #waitForBackgroundJavaScriptStartingBefore(long, long)} but only the background
+     * JavaScript tasks passing the filter are waited for and counted.</p>
+     *
+     * <p><strong>Use Case:</strong> Many pages run endless <code>window.setInterval()</code> tasks
+     * (clocks, carousels, analytics, keep alive requests). As long as such an interval is active,
+     * the other wait methods always wait for the whole timeout (or delay) and report the interval as
+     * a pending job. With {@link JavaScriptJobManager.JavaScriptJobFilter#NOT_PERIODIC} the intervals
+     * are ignored; the method returns as soon as all other tasks (<code>setTimeout()</code>,
+     * asynchronous XMLHttpRequests, ...) are done.</p>
+     *
+     * <p><strong>Note:</strong> Don't ignore the intervals if the page uses an interval to wait for
+     * something (polling) and clears it afterwards; the method may return before the polling is done.
+     * Use {@link #waitForBackgroundJavaScript(long)} for such pages.</p>
+     *
+     * <p><strong>Example Usage:</strong></p>
+     * <pre><code>
+     * // wait max 10 seconds for all tasks except the intervals
+     * int remainingJobs = webClient.waitForBackgroundJavaScriptStartingBefore(10_000, 10_000,
+     *                         JavaScriptJobManager.JavaScriptJobFilter.NOT_PERIODIC);
+     * </code></pre>
+     *
+     * @param delayMillis the delay which determines the background tasks to wait for (in milliseconds);
+     *                   must be non-negative
+     * @param timeoutMillis the maximum amount of time to wait (in milliseconds); if negative or
+     *                     less than <code>delayMillis</code>, the timeout is ignored and the method
+     *                     waits indefinitely for qualifying tasks to complete
+     * @param filter the filter for the tasks to wait for and to count; <code>null</code> for all tasks
+     * @return the number of background JavaScript jobs passing the filter still executing or waiting
+     *         to be executed when this method returns
+     * @see #waitForBackgroundJavaScriptStartingBefore(long, long)
+     */
+    public int waitForBackgroundJavaScriptStartingBefore(final long delayMillis, final long timeoutMillis,
+            final JavaScriptJobManager.JavaScriptJobFilter filter) {
         int count = 0;
         long now = System.currentTimeMillis();
         final long endTime = now + delayMillis;
@@ -2955,7 +2992,7 @@ public class WebClient implements Serializable, AutoCloseable {
             now = System.currentTimeMillis();
             final long newDelay = endTime - now;
             final long newTimeout = (endTimeout == -1) ? -1 : endTimeout - now;
-            count += jobManager.waitForJobsStartingBefore(newDelay, newTimeout);
+            count += jobManager.waitForJobsStartingBefore(newDelay, newTimeout, filter);
         }
         // the job managers have changed while waiting (e.g. a window was opened);
         // wait again for the remaining time, if any
@@ -2964,8 +3001,8 @@ public class WebClient implements Serializable, AutoCloseable {
         final long newTimeout = (endTimeout == -1) ? -1 : endTimeout - now;
         if (newDelay > 0 && (endTimeout == -1 || newTimeout > 0)
                 && !Thread.currentThread().isInterrupted()
-                && count != getAggregateJobCount()) {
-            return waitForBackgroundJavaScriptStartingBefore(newDelay, newTimeout);
+                && count != getAggregateJobCount(filter)) {
+            return waitForBackgroundJavaScriptStartingBefore(newDelay, newTimeout, filter);
         }
         return count;
     }
@@ -2975,6 +3012,15 @@ public class WebClient implements Serializable, AutoCloseable {
      * @return the aggregate background JavaScript job count across all windows
      */
     private int getAggregateJobCount() {
+        return getAggregateJobCount(null);
+    }
+
+    /**
+     * Returns the aggregate background JavaScript job count across all windows.
+     * @param filter the filter for the jobs to count; <code>null</code> for all jobs
+     * @return the aggregate background JavaScript job count across all windows
+     */
+    private int getAggregateJobCount(final JavaScriptJobManager.JavaScriptJobFilter filter) {
         int count = 0;
         for (Iterator<WeakReference<JavaScriptJobManager>> i = jobManagers_.iterator(); i.hasNext();) {
             final JavaScriptJobManager jobManager;
@@ -2992,7 +3038,7 @@ public class WebClient implements Serializable, AutoCloseable {
                 count = 0;
                 continue;
             }
-            final int jobCount = jobManager.getJobCount();
+            final int jobCount = filter == null ? jobManager.getJobCount() : jobManager.getJobCount(filter);
             count += jobCount;
         }
         return count;

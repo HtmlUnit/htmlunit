@@ -98,6 +98,35 @@ e.g.
             </answer>
         </faq>
 
+        <faq id="WaitAlwaysTimesOut">
+            <question>
+                waitForBackgroundJavaScript() always waits for the whole timeout and returns a pending job. Why?
+            </question>
+            <answer>
+                <p>
+                    The page most likely runs an endless <code>window.setInterval()</code> (a clock, a carousel,
+                    analytics, a keep alive request). An interval is a background JavaScript job like any other;
+                    as long as it is active, <code>waitForBackgroundJavaScript()</code> waits for the whole timeout
+                    and reports the interval as pending job (the same is true for
+                    <code>waitForBackgroundJavaScriptStartingBefore()</code>, every new run of the interval starts
+                    within the delay).
+                </p>
+                <p>
+                    If you know that the intervals of the page never end, ignore them; the method returns as soon
+                    as all other jobs (timeouts, asynchronous requests, ...) are done:
+            <source><![CDATA[
+int remainingJobs = webClient.waitForBackgroundJavaScriptStartingBefore(10_000, 10_000,
+                            JavaScriptJobManager.JavaScriptJobFilter.NOT_PERIODIC);]]></source>
+                </p>
+                <p>
+                    Don't do this if the page uses an interval to wait for something (polling) and clears the
+                    interval afterwards - the method may return before the polling is done. For such pages use
+                    <code>waitForBackgroundJavaScript()</code> or wait for the expected result of the page
+                    (see the next question).
+                </p>
+            </answer>
+        </faq>
+
         <faq id="AJAXDoesNotWork">
             <question>
                 Nothing happens when using HtmlUnit with AJAX, although page works correctly in browsers. What's wrong?
