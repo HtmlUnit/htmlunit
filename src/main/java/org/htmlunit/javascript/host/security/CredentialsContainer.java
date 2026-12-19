@@ -14,6 +14,8 @@
  */
 package org.htmlunit.javascript.host.security;
 
+import static org.htmlunit.BrowserVersionFeatures.JS_CREDENTIALS_CONTAINER_PASSWORD;
+
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.htmlunit.corejs.javascript.NativePromise;
@@ -238,7 +240,7 @@ public class CredentialsContainer extends HtmlUnitScriptable {
      * @return whether password and federated credentials are supported
      */
     private boolean isPasswordSupported() {
-        return !getBrowserVersion().isFirefox();
+        return getBrowserVersion().hasFeature(JS_CREDENTIALS_CONTAINER_PASSWORD);
     }
 
     private static boolean isDefined(final Scriptable dictionary, final String name) {

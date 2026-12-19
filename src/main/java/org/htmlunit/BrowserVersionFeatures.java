@@ -305,6 +305,10 @@ public enum BrowserVersionFeatures {
     @BrowserFeature({FF, FF_ESR})
     JS_CLIENTWIDTH_RADIO_CHECKBOX_14,
 
+    /** navigator.credentials supports password and federated credentials. */
+    @BrowserFeature({CHROME, EDGE})
+    JS_CREDENTIALS_CONTAINER_PASSWORD,
+
     /** item is enumerated before length property of CSSRuleList. */
     @BrowserFeature({FF, FF_ESR})
     JS_CSSRULELIST_ENUM_ITEM_LENGTH,
@@ -493,6 +497,10 @@ public enum BrowserVersionFeatures {
     /** Whether to add to the storage even preserved words. */
     @BrowserFeature({FF, FF_ESR})
     JS_STORAGE_PRESERVED_INCLUDED,
+
+    /** SubtleCrypto.exportKey() adds the alg member to EC keys in jwk format. */
+    @BrowserFeature({FF, FF_ESR})
+    JS_SUBTLE_CRYPTO_JWK_EC_ALG,
 
     /**
      * File urls of URL objects have no host: the host 'localhost' is removed, setting the protocol to

@@ -14,6 +14,8 @@
  */
 package org.htmlunit.javascript.host.crypto;
 
+import static org.htmlunit.BrowserVersionFeatures.JS_SUBTLE_CRYPTO_JWK_EC_ALG;
+
 import java.io.ByteArrayOutputStream;
 import java.math.BigInteger;
 import java.nio.ByteBuffer;
@@ -1475,9 +1477,9 @@ public class SubtleCrypto extends HtmlUnitScriptable {
             throw new UnsupportedOperationException("exportKey jwk " + keyAlgorithm.getName());
         }
 
-        // Chrome does not add the alg member to EC keys, Firefox does
         final String alg = jwkAlg(keyAlgorithm);
-        if (alg != null && (!(keyAlgorithm instanceof EcKeyAlgorithm) || getBrowserVersion().isFirefox())) {
+        if (alg != null && (!(keyAlgorithm instanceof EcKeyAlgorithm)
+                || getBrowserVersion().hasFeature(JS_SUBTLE_CRYPTO_JWK_EC_ALG))) {
             ScriptableObject.putProperty(jwk, "alg", alg);
         }
         JsonWebKey.finish(getParentScope(), jwk, cryptoKey.getUsagesInternal(), cryptoKey.getExtractable());
