@@ -14,6 +14,7 @@
  */
 package org.htmlunit.javascript.host.crypto;
 
+import java.io.ByteArrayOutputStream;
 import java.math.BigInteger;
 import java.nio.ByteBuffer;
 import java.security.GeneralSecurityException;
@@ -27,14 +28,23 @@ import java.security.PrivateKey;
 import java.security.PublicKey;
 import java.security.Signature;
 import java.security.SignatureException;
+import java.security.interfaces.ECPrivateKey;
 import java.security.interfaces.ECPublicKey;
+import java.security.interfaces.RSAPrivateCrtKey;
 import java.security.interfaces.RSAPublicKey;
 import java.security.spec.AlgorithmParameterSpec;
 import java.security.spec.ECGenParameterSpec;
+import java.security.spec.ECParameterSpec;
+import java.security.spec.ECPoint;
+import java.security.spec.ECPrivateKeySpec;
+import java.security.spec.ECPublicKeySpec;
 import java.security.spec.InvalidKeySpecException;
 import java.security.spec.MGF1ParameterSpec;
+import java.security.spec.PKCS8EncodedKeySpec;
 import java.security.spec.PSSParameterSpec;
 import java.security.spec.RSAKeyGenParameterSpec;
+import java.security.spec.RSAPrivateCrtKeySpec;
+import java.security.spec.RSAPublicKeySpec;
 import java.security.spec.X509EncodedKeySpec;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -134,6 +144,14 @@ public class SubtleCrypto extends HtmlUnitScriptable {
      */
     private static final Set<String> KEY_FORMATS = Set.of("raw", "spki", "pkcs8", "jwk");
 
+    /** The usages a private key of the algorithm supports. */
+    private static final Map<String, Set<String>> PRIVATE_KEY_USAGES = Map.of(
+            "RSASSA-PKCS1-v1_5", Set.of("sign"),
+            "RSA-PSS", Set.of("sign"),
+            "RSA-OAEP", Set.of("decrypt", "unwrapKey"),
+            "ECDSA", Set.of("sign"),
+            "ECDH", Set.of("deriveKey", "deriveBits"));
+
     /** The usages a public key of the algorithm supports. */
     private static final Map<String, Set<String>> PUBLIC_KEY_USAGES = Map.of(
             "RSASSA-PKCS1-v1_5", Set.of("verify"),
@@ -155,7 +173,10 @@ public class SubtleCrypto extends HtmlUnitScriptable {
         }
     }
 
-    private static class DataException extends RuntimeException {
+    /**
+     * The key data is invalid (DataError).
+     */
+    static class DataException extends RuntimeException {
         DataException(final String message) {
             super(message);
         }
@@ -817,8 +838,11 @@ public class SubtleCrypto extends HtmlUnitScriptable {
             else if ("spki".equals(format)) {
                 key = importSpkiKey(algorithm, keyData, keyImportParams, isExtractable, requestedUsages);
             }
+            else if ("pkcs8".equals(format)) {
+                key = importPkcs8Key(algorithm, keyData, keyImportParams, isExtractable, requestedUsages);
+            }
             else {
-                return notImplemented();
+                key = importJwkKey(algorithm, keyData, keyImportParams, isExtractable, requestedUsages);
             }
         }
         catch (final EcmaError e) {
@@ -902,7 +926,7 @@ public class SubtleCrypto extends HtmlUnitScriptable {
         final PublicKey publicKey;
         if (RsaHashedKeyAlgorithm.isSupported(algorithm)) {
             final String hash = resolveAlgorithmName(getRequiredMember(params, "hash"));
-            ensurePublicKeyUsages(algorithm, requestedUsages);
+            ensureKeyUsages(PUBLIC_KEY_USAGES, algorithm, requestedUsages);
 
             final RSAPublicKey rsaKey = (RSAPublicKey) decodePublicKey("RSA", keyData);
             keyAlgorithm = new RsaHashedKeyAlgorithm(algorithm, rsaKey.getModulus().bitLength(),
@@ -911,7 +935,7 @@ public class SubtleCrypto extends HtmlUnitScriptable {
         }
         else if (EcKeyAlgorithm.isSupported(algorithm)) {
             final EcKeyAlgorithm ecAlgorithm = EcKeyAlgorithm.from(params);
-            ensurePublicKeyUsages(algorithm, requestedUsages);
+            ensureKeyUsages(PUBLIC_KEY_USAGES, algorithm, requestedUsages);
 
             final ECPublicKey ecKey = (ECPublicKey) decodePublicKey("EC", keyData);
             if (!ecAlgorithm.isCurveOf(ecKey.getParams())) {
@@ -929,17 +953,300 @@ public class SubtleCrypto extends HtmlUnitScriptable {
     }
 
     /**
-     * A public key supports only the usages of the public operations of the algorithm.
+     * A public (private) key supports only the usages of the public (private) operations of the algorithm.
      *
+     * @param keyUsages the usages of the key type ({@link #PUBLIC_KEY_USAGES} or {@link #PRIVATE_KEY_USAGES})
      * @param algorithm the normalized algorithm name
      * @param requestedUsages the requested usages
      */
-    private static void ensurePublicKeyUsages(final String algorithm, final List<String> requestedUsages) {
-        final Set<String> allowed = PUBLIC_KEY_USAGES.get(algorithm);
+    private static void ensureKeyUsages(final Map<String, Set<String>> keyUsages, final String algorithm,
+            final List<String> requestedUsages) {
+        final Set<String> allowed = keyUsages.get(algorithm);
         for (final String usage : requestedUsages) {
             if (!allowed.contains(usage)) {
                 throw new IllegalArgumentException("An invalid or illegal string was specified");
             }
+        }
+    }
+
+    /**
+     * Imports a private key in the PKCS #8 format (DER encoded PrivateKeyInfo).
+     *
+     * @param algorithm the normalized algorithm name
+     * @param keyData the DER encoded PrivateKeyInfo
+     * @param keyImportParams the import parameters (RsaHashedImportParams or EcKeyImportParams)
+     * @param isExtractable whether the key can be exported
+     * @param requestedUsages the requested usages
+     * @return the private key
+     */
+    private CryptoKey importPkcs8Key(final String algorithm, final Scriptable keyData,
+            final Object keyImportParams, final boolean isExtractable, final List<String> requestedUsages) {
+        final Scriptable params = toAlgorithmParams(keyImportParams, algorithm);
+
+        final KeyAlgorithm keyAlgorithm;
+        final PrivateKey privateKey;
+        if (RsaHashedKeyAlgorithm.isSupported(algorithm)) {
+            final String hash = resolveAlgorithmName(getRequiredMember(params, "hash"));
+            ensureKeyUsages(PRIVATE_KEY_USAGES, algorithm, requestedUsages);
+
+            if (!(decodePrivateKey("RSA", keyData) instanceof RSAPrivateCrtKey rsaKey)) {
+                throw new DataException("The key data is not a valid RSA PrivateKeyInfo");
+            }
+            keyAlgorithm = new RsaHashedKeyAlgorithm(algorithm, rsaKey.getModulus().bitLength(),
+                    toUnsignedBytes(rsaKey.getPublicExponent()), hash);
+            privateKey = rsaKey;
+        }
+        else if (EcKeyAlgorithm.isSupported(algorithm)) {
+            final EcKeyAlgorithm ecAlgorithm = EcKeyAlgorithm.from(params);
+            ensureKeyUsages(PRIVATE_KEY_USAGES, algorithm, requestedUsages);
+
+            final ECPrivateKey ecKey = (ECPrivateKey) decodePrivateKey("EC", keyData);
+            if (!ecAlgorithm.isCurveOf(ecKey.getParams())) {
+                throw new DataException("The key is not a " + ecAlgorithm.getNamedCurve() + " key");
+            }
+            keyAlgorithm = ecAlgorithm;
+            privateKey = ecKey;
+        }
+        else {
+            throw new UnsupportedOperationException("importKey pkcs8 " + algorithm);
+        }
+
+        return createPrivateKey(privateKey, isExtractable, keyAlgorithm, algorithm, requestedUsages);
+    }
+
+    private CryptoKey createPrivateKey(final PrivateKey privateKey, final boolean isExtractable,
+            final KeyAlgorithm keyAlgorithm, final String algorithm, final List<String> requestedUsages) {
+        final List<String> usages = resolveKeyUsages(algorithm, requestedUsages);
+        // private keys need a usage; this is checked after the key data
+        if (usages.isEmpty()) {
+            throw new IllegalArgumentException("An invalid or illegal string was specified");
+        }
+        return CryptoKey.create(getParentScope(), privateKey, isExtractable, keyAlgorithm, usages);
+    }
+
+    /**
+     * Imports a key in the JSON Web Key format.
+     *
+     * @param algorithm the normalized algorithm name
+     * @param keyData the JsonWebKey dictionary
+     * @param keyImportParams the import parameters
+     * @param isExtractable whether the key can be exported
+     * @param requestedUsages the requested usages
+     * @return the key
+     */
+    private CryptoKey importJwkKey(final String algorithm, final Object keyData,
+            final Object keyImportParams, final boolean isExtractable, final List<String> requestedUsages) {
+        if ("HMAC".equals(algorithm) || AesKeyAlgorithm.isSupported(algorithm)) {
+            return importJwkSecretKey(algorithm, keyData, keyImportParams, isExtractable, requestedUsages);
+        }
+        if (RsaHashedKeyAlgorithm.isSupported(algorithm)) {
+            return importJwkRsaKey(algorithm, keyData, keyImportParams, isExtractable, requestedUsages);
+        }
+        if (EcKeyAlgorithm.isSupported(algorithm)) {
+            return importJwkEcKey(algorithm, keyData, keyImportParams, isExtractable, requestedUsages);
+        }
+        throw new UnsupportedOperationException("importKey jwk " + algorithm);
+    }
+
+    private CryptoKey importJwkSecretKey(final String algorithm, final Object keyData,
+            final Object keyImportParams, final boolean isExtractable, final List<String> requestedUsages) {
+        final boolean hmac = "HMAC".equals(algorithm);
+        if (hmac && !(keyImportParams instanceof Scriptable)) {
+            throw JavaScriptEngine.typeError("HmacImportParams: hash: Missing or not an AlgorithmIdentifier");
+        }
+        final List<String> usages = resolveKeyUsages(algorithm, requestedUsages);
+
+        final Scriptable jwk = JsonWebKey.from(keyData);
+        JsonWebKey.checkCommon(jwk, "oct", hmac ? "sig" : "enc", usages, isExtractable);
+        final byte[] keyBytes = JsonWebKey.getBytes(jwk, "k");
+        final int bitLength = keyBytes.length * 8;
+
+        final KeyAlgorithm keyAlgorithm;
+        final SecretKey internalKey;
+        final String expectedAlg;
+        if (hmac) {
+            if (bitLength == 0) {
+                throw new DataException("The key data must not be empty");
+            }
+            final HmacKeyAlgorithm params = HmacKeyAlgorithm.from((Scriptable) keyImportParams, bitLength);
+            final int length = params.getLength();
+            if (length > bitLength || length <= bitLength - 8) {
+                throw new DataException("The length " + length + " does not match the key data");
+            }
+            keyAlgorithm = params;
+            internalKey = new SecretKeySpec(keyBytes, params.getJavaName());
+            expectedAlg = jwkAlg(keyAlgorithm);
+        }
+        else {
+            if (!AesKeyAlgorithm.SUPPORTED_LENGTHS.contains(bitLength)) {
+                throw new DataException("The AES key data must be 128, 192 or 256 bits long");
+            }
+            keyAlgorithm = new AesKeyAlgorithm(algorithm, bitLength);
+            internalKey = new SecretKeySpec(keyBytes, "AES");
+            expectedAlg = jwkAlg(keyAlgorithm);
+        }
+        checkJwkAlg(jwk, expectedAlg);
+
+        // secret keys need a usage; this is checked after the key data
+        if (usages.isEmpty()) {
+            throw new IllegalArgumentException("An invalid or illegal string was specified");
+        }
+        return CryptoKey.create(getParentScope(), internalKey, isExtractable, keyAlgorithm, usages);
+    }
+
+    private CryptoKey importJwkRsaKey(final String algorithm, final Object keyData,
+            final Object keyImportParams, final boolean isExtractable, final List<String> requestedUsages) {
+        final Scriptable params = toAlgorithmParams(keyImportParams, algorithm);
+        final String hash = resolveAlgorithmName(getRequiredMember(params, "hash"));
+
+        final Scriptable jwk = JsonWebKey.from(keyData);
+        final boolean isPrivate = JsonWebKey.getString(jwk, "d") != null;
+        // like Chrome, the JWK members are checked before the usages
+        JsonWebKey.checkCommon(jwk, "RSA", "RSA-OAEP".equals(algorithm) ? "enc" : "sig",
+                requestedUsages, isExtractable);
+        ensureKeyUsages(isPrivate ? PRIVATE_KEY_USAGES : PUBLIC_KEY_USAGES, algorithm, requestedUsages);
+
+        final BigInteger modulus = JsonWebKey.getUnsigned(jwk, "n");
+        final BigInteger publicExponent = JsonWebKey.getUnsigned(jwk, "e");
+        final RsaHashedKeyAlgorithm keyAlgorithm = new RsaHashedKeyAlgorithm(algorithm, modulus.bitLength(),
+                toUnsignedBytes(publicExponent), hash);
+        checkJwkAlg(jwk, jwkAlg(keyAlgorithm));
+
+        try {
+            final KeyFactory keyFactory = KeyFactory.getInstance("RSA");
+            if (!isPrivate) {
+                final PublicKey publicKey = keyFactory.generatePublic(new RSAPublicKeySpec(modulus, publicExponent));
+                return CryptoKey.create(getParentScope(), publicKey, isExtractable, keyAlgorithm,
+                        resolveKeyUsages(algorithm, requestedUsages));
+            }
+
+            final BigInteger primeP = JsonWebKey.getUnsigned(jwk, "p");
+            final BigInteger primeQ = JsonWebKey.getUnsigned(jwk, "q");
+            if (!primeP.multiply(primeQ).equals(modulus)) {
+                throw new DataException("The JWK members 'p' and 'q' do not match the modulus");
+            }
+            final PrivateKey privateKey = keyFactory.generatePrivate(new RSAPrivateCrtKeySpec(modulus,
+                    publicExponent, JsonWebKey.getUnsigned(jwk, "d"), primeP, primeQ,
+                    JsonWebKey.getUnsigned(jwk, "dp"), JsonWebKey.getUnsigned(jwk, "dq"),
+                    JsonWebKey.getUnsigned(jwk, "qi")));
+            return createPrivateKey(privateKey, isExtractable, keyAlgorithm, algorithm, requestedUsages);
+        }
+        catch (final InvalidKeySpecException e) {
+            throw new DataException("The JWK is not a valid RSA key");
+        }
+        catch (final NoSuchAlgorithmException e) {
+            throw new UnsupportedOperationException("importKey jwk " + algorithm);
+        }
+    }
+
+    private CryptoKey importJwkEcKey(final String algorithm, final Object keyData,
+            final Object keyImportParams, final boolean isExtractable, final List<String> requestedUsages) {
+        final EcKeyAlgorithm ecAlgorithm = EcKeyAlgorithm.from(toAlgorithmParams(keyImportParams, algorithm));
+
+        final Scriptable jwk = JsonWebKey.from(keyData);
+        final boolean isPrivate = JsonWebKey.getString(jwk, "d") != null;
+        // like Chrome, the JWK members are checked before the usages
+        JsonWebKey.checkCommon(jwk, "EC", "ECDH".equals(algorithm) ? "enc" : "sig", requestedUsages,
+                isExtractable);
+        ensureKeyUsages(isPrivate ? PRIVATE_KEY_USAGES : PUBLIC_KEY_USAGES, algorithm, requestedUsages);
+
+        if (!ecAlgorithm.getNamedCurve().equals(JsonWebKey.getString(jwk, "crv"))) {
+            throw new DataException("The JWK member 'crv' has to be '" + ecAlgorithm.getNamedCurve() + "'");
+        }
+        // ECDH does not check the alg member
+        if ("ECDSA".equals(algorithm)) {
+            checkJwkAlg(jwk, jwkAlg(ecAlgorithm));
+        }
+
+        final ECParameterSpec curve = ecAlgorithm.getParameterSpec();
+        final int length = ecAlgorithm.getCoordinateLength();
+        final ECPoint point = new ECPoint(getJwkCoordinate(jwk, "x", length), getJwkCoordinate(jwk, "y", length));
+        if (!EcKeyAlgorithm.isOnCurve(curve, point)) {
+            throw new DataException("The JWK point is not on the curve " + ecAlgorithm.getNamedCurve());
+        }
+
+        try {
+            final KeyFactory keyFactory = KeyFactory.getInstance("EC");
+            if (!isPrivate) {
+                final PublicKey publicKey = keyFactory.generatePublic(new ECPublicKeySpec(point, curve));
+                return CryptoKey.create(getParentScope(), publicKey, isExtractable, ecAlgorithm,
+                        resolveKeyUsages(algorithm, requestedUsages));
+            }
+
+            final BigInteger privateValue = getJwkCoordinate(jwk, "d", length);
+            if (privateValue.signum() == 0 || privateValue.compareTo(curve.getOrder()) >= 0
+                    || !point.equals(EcKeyAlgorithm.publicPoint(curve, privateValue))) {
+                throw new DataException("The JWK member 'd' does not match the public key");
+            }
+            final PrivateKey privateKey = keyFactory.generatePrivate(new ECPrivateKeySpec(privateValue, curve));
+            return createPrivateKey(privateKey, isExtractable, ecAlgorithm, algorithm, requestedUsages);
+        }
+        catch (final InvalidKeySpecException e) {
+            throw new DataException("The JWK is not a valid EC key");
+        }
+        catch (final NoSuchAlgorithmException e) {
+            throw new UnsupportedOperationException("importKey jwk " + algorithm);
+        }
+    }
+
+    private static BigInteger getJwkCoordinate(final Scriptable jwk, final String name, final int length) {
+        final byte[] bytes = JsonWebKey.getBytes(jwk, name);
+        if (bytes.length != length) {
+            throw new DataException("The JWK member '" + name + "' has to be " + length + " bytes long");
+        }
+        return new BigInteger(1, bytes);
+    }
+
+    private static void checkJwkAlg(final Scriptable jwk, final String expected) {
+        final String alg = JsonWebKey.getString(jwk, "alg");
+        if (alg != null && !alg.equals(expected)) {
+            throw new DataException("The JWK member 'alg' has to be '" + expected + "'");
+        }
+    }
+
+    /**
+     * Returns the JWK 'alg' value of the key algorithm.
+     *
+     * @param keyAlgorithm the key algorithm
+     * @return the alg value or {@code null} if the algorithm has none (ECDH)
+     */
+    private static String jwkAlg(final KeyAlgorithm keyAlgorithm) {
+        if (keyAlgorithm instanceof HmacKeyAlgorithm hmac) {
+            return "HS" + hmac.getHash().substring(4);
+        }
+        if (keyAlgorithm instanceof AesKeyAlgorithm aes) {
+            return "A" + aes.getLength() + aes.getName().substring(4);
+        }
+        if (keyAlgorithm instanceof RsaHashedKeyAlgorithm rsa) {
+            final String bits = rsa.getHash().substring(4);
+            return switch (rsa.getName()) {
+                case "RSASSA-PKCS1-v1_5" -> "RS" + bits;
+                case "RSA-PSS" -> "PS" + bits;
+                default -> "1".equals(bits) ? "RSA-OAEP" : "RSA-OAEP-" + bits;
+            };
+        }
+        if (keyAlgorithm instanceof EcKeyAlgorithm ec && "ECDSA".equals(ec.getName())) {
+            return switch (ec.getNamedCurve()) {
+                case "P-256" -> "ES256";
+                case "P-384" -> "ES384";
+                default -> "ES512";
+            };
+        }
+        return null;
+    }
+
+    private static PrivateKey decodePrivateKey(final String javaAlgorithm, final Scriptable keyData) {
+        final ByteBuffer byteBuffer = asByteBuffer(keyData);
+        final byte[] bytes = new byte[byteBuffer.remaining()];
+        byteBuffer.get(bytes);
+        try {
+            return KeyFactory.getInstance(javaAlgorithm).generatePrivate(new PKCS8EncodedKeySpec(bytes));
+        }
+        catch (final InvalidKeySpecException e) {
+            throw new DataException("The key data is not a valid " + javaAlgorithm + " PrivateKeyInfo");
+        }
+        catch (final NoSuchAlgorithmException e) {
+            throw new UnsupportedOperationException("importKey pkcs8 " + javaAlgorithm);
         }
     }
 
@@ -958,7 +1265,7 @@ public class SubtleCrypto extends HtmlUnitScriptable {
         }
     }
 
-    private static byte[] toUnsignedBytes(final BigInteger value) {
+    static byte[] toUnsignedBytes(final BigInteger value) {
         final byte[] bytes = value.toByteArray();
         if (bytes.length > 1 && bytes[0] == 0) {
             return Arrays.copyOfRange(bytes, 1, bytes.length);
@@ -990,28 +1297,37 @@ public class SubtleCrypto extends HtmlUnitScriptable {
                         DOMException.INVALID_ACCESS_ERR));
             }
 
-            if ("spki".equals(format)) {
-                // the algorithms of secret keys do not support the format
-                if (cryptoKey.getInternalKey() instanceof SecretKey) {
-                    throw new UnsupportedOperationException("exportKey spki " + cryptoKey.getAlgorithm());
+            final Key internalKey = cryptoKey.getInternalKey();
+            if ("jwk".equals(format)) {
+                final Scriptable jwk = exportJwk(cryptoKey);
+                return setupPromise(() -> jwk);
+            }
+            else if ("spki".equals(format) || "pkcs8".equals(format)) {
+                // the algorithms of secret keys do not support the formats
+                if (internalKey instanceof SecretKey) {
+                    throw new UnsupportedOperationException("exportKey " + format + " " + cryptoKey.getAlgorithm());
                 }
-                // only a public key can be exported as SubjectPublicKeyInfo
-                if (!(cryptoKey.getInternalKey() instanceof PublicKey publicKey)) {
+                // spki is the format of public keys, pkcs8 the one of private keys
+                if ("spki".equals(format) && internalKey instanceof PublicKey publicKey) {
+                    result = publicKey.getEncoded();
+                }
+                else if ("pkcs8".equals(format) && internalKey instanceof PrivateKey privateKey) {
+                    result = privateKey instanceof ECPrivateKey ecKey
+                            ? ecPkcs8((EcKeyAlgorithm) cryptoKey.getKeyAlgorithm(), ecKey)
+                            : privateKey.getEncoded();
+                }
+                else {
                     return setupRejectedPromise(() -> createDOMException(
                             "A parameter or an operation is not supported by the underlying object",
                             DOMException.INVALID_ACCESS_ERR));
                 }
-                result = publicKey.getEncoded();
             }
-            else if ("raw".equals(format)) {
-                if (!(cryptoKey.getInternalKey() instanceof SecretKey secretKey)) {
+            else {
+                if (!(internalKey instanceof SecretKey secretKey)) {
                     throw new IllegalArgumentException(
                             "Data provided to an operation does not meet requirements");
                 }
                 result = secretKey.getEncoded();
-            }
-            else {
-                return notImplemented();
             }
         }
         catch (final IllegalArgumentException e) {
@@ -1022,6 +1338,128 @@ public class SubtleCrypto extends HtmlUnitScriptable {
                     DOMException.NOT_SUPPORTED_ERR));
         }
         return setupPromise(() -> createArrayBuffer(result));
+    }
+
+    private Scriptable exportJwk(final CryptoKey cryptoKey) {
+        final Key internalKey = cryptoKey.getInternalKey();
+        final KeyAlgorithm keyAlgorithm = cryptoKey.getKeyAlgorithm();
+
+        final Scriptable jwk;
+        if (internalKey instanceof SecretKey secretKey) {
+            jwk = JsonWebKey.create(getParentScope(), "oct");
+            JsonWebKey.putBytes(jwk, "k", secretKey.getEncoded());
+        }
+        else if (internalKey instanceof RSAPublicKey rsaKey) {
+            jwk = JsonWebKey.create(getParentScope(), "RSA");
+            JsonWebKey.putUnsigned(jwk, "n", rsaKey.getModulus());
+            JsonWebKey.putUnsigned(jwk, "e", rsaKey.getPublicExponent());
+        }
+        else if (internalKey instanceof RSAPrivateCrtKey rsaKey) {
+            jwk = JsonWebKey.create(getParentScope(), "RSA");
+            JsonWebKey.putUnsigned(jwk, "n", rsaKey.getModulus());
+            JsonWebKey.putUnsigned(jwk, "e", rsaKey.getPublicExponent());
+            JsonWebKey.putUnsigned(jwk, "d", rsaKey.getPrivateExponent());
+            JsonWebKey.putUnsigned(jwk, "p", rsaKey.getPrimeP());
+            JsonWebKey.putUnsigned(jwk, "q", rsaKey.getPrimeQ());
+            JsonWebKey.putUnsigned(jwk, "dp", rsaKey.getPrimeExponentP());
+            JsonWebKey.putUnsigned(jwk, "dq", rsaKey.getPrimeExponentQ());
+            JsonWebKey.putUnsigned(jwk, "qi", rsaKey.getCrtCoefficient());
+        }
+        else if (internalKey instanceof ECPublicKey ecKey) {
+            final EcKeyAlgorithm ecAlgorithm = (EcKeyAlgorithm) keyAlgorithm;
+            jwk = JsonWebKey.create(getParentScope(), "EC");
+            ScriptableObject.putProperty(jwk, "crv", ecAlgorithm.getNamedCurve());
+            putEcPoint(jwk, ecAlgorithm, ecKey.getW());
+        }
+        else if (internalKey instanceof ECPrivateKey ecKey) {
+            final EcKeyAlgorithm ecAlgorithm = (EcKeyAlgorithm) keyAlgorithm;
+            jwk = JsonWebKey.create(getParentScope(), "EC");
+            ScriptableObject.putProperty(jwk, "crv", ecAlgorithm.getNamedCurve());
+            putEcPoint(jwk, ecAlgorithm, EcKeyAlgorithm.publicPoint(ecKey.getParams(), ecKey.getS()));
+            JsonWebKey.putUnsigned(jwk, "d", ecKey.getS(), ecAlgorithm.getCoordinateLength());
+        }
+        else {
+            throw new UnsupportedOperationException("exportKey jwk " + keyAlgorithm.getName());
+        }
+
+        // Chrome does not add the alg member to EC keys, Firefox does
+        final String alg = jwkAlg(keyAlgorithm);
+        if (alg != null && (!(keyAlgorithm instanceof EcKeyAlgorithm) || getBrowserVersion().isFirefox())) {
+            ScriptableObject.putProperty(jwk, "alg", alg);
+        }
+        JsonWebKey.finish(getParentScope(), jwk, cryptoKey.getUsagesInternal(), cryptoKey.getExtractable());
+        return jwk;
+    }
+
+    private static void putEcPoint(final Scriptable jwk, final EcKeyAlgorithm ecAlgorithm, final ECPoint point) {
+        final int length = ecAlgorithm.getCoordinateLength();
+        JsonWebKey.putUnsigned(jwk, "x", point.getAffineX(), length);
+        JsonWebKey.putUnsigned(jwk, "y", point.getAffineY(), length);
+    }
+
+    /**
+     * Encodes an EC private key as PKCS #8 PrivateKeyInfo like the browsers do: the curve is part of
+     * the algorithm identifier and the ECPrivateKey contains the public key (the encoding of the JDK
+     * has no public key).
+     *
+     * @param ecAlgorithm the key algorithm
+     * @param ecKey the private key
+     * @return the DER encoded PrivateKeyInfo
+     */
+    private static byte[] ecPkcs8(final EcKeyAlgorithm ecAlgorithm, final ECPrivateKey ecKey) {
+        final int length = ecAlgorithm.getCoordinateLength();
+        final ECPoint point = EcKeyAlgorithm.publicPoint(ecKey.getParams(), ecKey.getS());
+
+        final ByteArrayOutputStream publicKey = new ByteArrayOutputStream();
+        publicKey.write(0); // unused bits of the bit string
+        publicKey.write(4); // uncompressed point
+        publicKey.writeBytes(JsonWebKey.toFixedLength(point.getAffineX(), length));
+        publicKey.writeBytes(JsonWebKey.toFixedLength(point.getAffineY(), length));
+
+        final byte[] ecPrivateKey = der(0x30, concat(
+                der(0x02, new byte[] {1}),
+                der(0x04, JsonWebKey.toFixedLength(ecKey.getS(), length)),
+                der(0xA1, der(0x03, publicKey.toByteArray()))));
+
+        final byte[] curveOid = switch (ecAlgorithm.getNamedCurve()) {
+            case "P-256" -> new byte[] {0x2A, (byte) 0x86, 0x48, (byte) 0xCE, 0x3D, 0x03, 0x01, 0x07};
+            case "P-384" -> new byte[] {0x2B, (byte) 0x81, 0x04, 0x00, 0x22};
+            default -> new byte[] {0x2B, (byte) 0x81, 0x04, 0x00, 0x23};
+        };
+        final byte[] ecPublicKeyOid = {0x2A, (byte) 0x86, 0x48, (byte) 0xCE, 0x3D, 0x02, 0x01};
+
+        return der(0x30, concat(
+                der(0x02, new byte[] {0}),
+                der(0x30, concat(der(0x06, ecPublicKeyOid), der(0x06, curveOid))),
+                der(0x04, ecPrivateKey)));
+    }
+
+    private static byte[] der(final int tag, final byte[] content) {
+        final ByteArrayOutputStream out = new ByteArrayOutputStream();
+        out.write(tag);
+        final int length = content.length;
+        if (length < 0x80) {
+            out.write(length);
+        }
+        else if (length < 0x100) {
+            out.write(0x81);
+            out.write(length);
+        }
+        else {
+            out.write(0x82);
+            out.write(length >> 8);
+            out.write(length & 0xFF);
+        }
+        out.writeBytes(content);
+        return out.toByteArray();
+    }
+
+    private static byte[] concat(final byte[]... parts) {
+        final ByteArrayOutputStream out = new ByteArrayOutputStream();
+        for (final byte[] part : parts) {
+            out.writeBytes(part);
+        }
+        return out.toByteArray();
     }
 
     /**

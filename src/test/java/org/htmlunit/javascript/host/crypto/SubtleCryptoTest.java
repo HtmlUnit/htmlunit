@@ -2141,7 +2141,7 @@ public class SubtleCryptoTest extends WebDriverTestCase {
             + "        });\n"
             + "      });\n"
             + "    }).then(function(result) { log(result); }).catch(logEx);\n";
-        spkiTest(js);
+        keyFormatTest(js);
     }
 
     /**
@@ -2172,7 +2172,7 @@ public class SubtleCryptoTest extends WebDriverTestCase {
             + "        });\n"
             + "      });\n"
             + "    }).then(function(result) { log(result); }).catch(logEx);\n";
-        spkiTest(js);
+        keyFormatTest(js);
     }
 
     /**
@@ -2196,7 +2196,7 @@ public class SubtleCryptoTest extends WebDriverTestCase {
             + "        return subtle.decrypt({ name: 'RSA-OAEP' }, pair.privateKey, encrypted);\n"
             + "      });\n"
             + "    }).then(function(result) { log(Array.from(new Uint8Array(result))); }).catch(logEx);\n";
-        spkiTest(js);
+        keyFormatTest(js);
     }
 
     /**
@@ -2218,7 +2218,7 @@ public class SubtleCryptoTest extends WebDriverTestCase {
             + "        return subtle.importKey('spki', spki, algorithm, true, ['deriveBits']);\n"
             + "      });\n"
             + "    }).then(function() { log('imported'); }).catch(logEx);\n";
-        spkiTest(js);
+        keyFormatTest(js);
     }
 
     /**
@@ -2244,7 +2244,7 @@ public class SubtleCryptoTest extends WebDriverTestCase {
             + "          function() { return subtle.importKey('spki', spkis[1], pss, true, ['sign']); }\n"
             + "        ]);\n"
             + "      }).catch(logEx);\n";
-        spkiTest(js);
+        keyFormatTest(js);
     }
 
     /**
@@ -2278,7 +2278,7 @@ public class SubtleCryptoTest extends WebDriverTestCase {
             + "        function() { return subtle.importKey('spki', spki, rsa, true, ['verify']); }\n"
             + "      ]);\n"
             + "    }).catch(logEx);\n";
-        spkiTest(js);
+        keyFormatTest(js);
     }
 
     /**
@@ -2299,7 +2299,7 @@ public class SubtleCryptoTest extends WebDriverTestCase {
             + "      function() { return subtle.importKey('spki', data, { name: 'ECDSA' }, true, ['verify']); },\n"
             + "      function() { return subtle.importKey('spki', data, { name: 'RSA-PSS' }, true, ['verify']); }\n"
             + "    ]);\n";
-        spkiTest(js);
+        keyFormatTest(js);
     }
 
     /**
@@ -2324,7 +2324,7 @@ public class SubtleCryptoTest extends WebDriverTestCase {
             + "          function() { return subtle.exportKey('spki', keys[1]); }\n"
             + "        ]);\n"
             + "      }).catch(logEx);\n";
-        spkiTest(js);
+        keyFormatTest(js);
     }
 
     /**
@@ -2344,10 +2344,423 @@ public class SubtleCryptoTest extends WebDriverTestCase {
             + "      log(key.extractable);\n"
             + "      return subtle.exportKey('spki', key);\n"
             + "    }).then(function() { log('exported'); }).catch(logEx);\n";
-        spkiTest(js);
+        keyFormatTest(js);
     }
 
-    private void spkiTest(final String js) throws Exception {
+    /**
+     * Exports the private key of an ECDSA key pair as pkcs8 and imports it again;
+     * the imported key signs for the public key.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"138", "private", "ECDSA", "P-256", "sign", "true"})
+    public void importKeyPkcs8Ecdsa() throws Exception {
+        final String js =
+            "    var algorithm = { name: 'ECDSA', namedCurve: 'P-256' };\n"
+            + "    var sign = { name: 'ECDSA', hash: 'SHA-256' };\n"
+            + "    var data = new Uint8Array([1, 2, 3]);\n"
+            + "    subtle.generateKey(algorithm, true, ['sign', 'verify']).then(function(pair) {\n"
+            + "      return subtle.exportKey('pkcs8', pair.privateKey).then(function(pkcs8) {\n"
+            + "        log(pkcs8.byteLength);\n"
+            + "        return subtle.importKey('pkcs8', pkcs8, algorithm, true, ['sign']);\n"
+            + "      }).then(function(key) {\n"
+            + "        log(key.type);\n"
+            + "        log(key.algorithm.name);\n"
+            + "        log(key.algorithm.namedCurve);\n"
+            + "        log(key.usages);\n"
+            + "        return subtle.sign(sign, key, data).then(function(signature) {\n"
+            + "          return subtle.verify(sign, pair.publicKey, signature, data);\n"
+            + "        });\n"
+            + "      });\n"
+            + "    }).then(function(result) { log(result); }).catch(logEx);\n";
+        keyFormatTest(js);
+    }
+
+    /**
+     * Exports the private key of an RSASSA-PKCS1-v1_5 key pair as pkcs8 and imports it again.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"private", "2048", "1,0,1", "SHA-256", "sign", "true"})
+    public void importKeyPkcs8Rsa() throws Exception {
+        final String js =
+            "    var algorithm = { name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048,\n"
+            + "                      publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' };\n"
+            + "    var data = new Uint8Array([1, 2, 3]);\n"
+            + "    subtle.generateKey(algorithm, true, ['sign', 'verify']).then(function(pair) {\n"
+            + "      return subtle.exportKey('pkcs8', pair.privateKey).then(function(pkcs8) {\n"
+            + "        return subtle.importKey('pkcs8', pkcs8,\n"
+            + "            { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, true, ['sign']);\n"
+            + "      }).then(function(key) {\n"
+            + "        log(key.type);\n"
+            + "        log(key.algorithm.modulusLength);\n"
+            + "        log(Array.from(key.algorithm.publicExponent));\n"
+            + "        log(key.algorithm.hash.name);\n"
+            + "        log(key.usages);\n"
+            + "        return subtle.sign('RSASSA-PKCS1-v1_5', key, data).then(function(signature) {\n"
+            + "          return subtle.verify('RSASSA-PKCS1-v1_5', pair.publicKey, signature, data);\n"
+            + "        });\n"
+            + "      });\n"
+            + "    }).then(function(result) { log(result); }).catch(logEx);\n";
+        keyFormatTest(js);
+    }
+
+    /**
+     * A private key supports only the usages of the private operations and needs a usage.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"SyntaxError/DOMException", "SyntaxError/DOMException", "SyntaxError/DOMException"})
+    public void importKeyPkcs8InvalidUsage() throws Exception {
+        final String js =
+            "    var ec = { name: 'ECDSA', namedCurve: 'P-256' };\n"
+            + "    var ecdh = { name: 'ECDH', namedCurve: 'P-256' };\n"
+            + "    subtle.generateKey(ec, true, ['sign']).then(function(pair) {\n"
+            + "      return subtle.exportKey('pkcs8', pair.privateKey);\n"
+            + "    }).then(function(pkcs8) {\n"
+            + "      run([\n"
+            + "        function() { return subtle.importKey('pkcs8', pkcs8, ec, true, ['verify']); },\n"
+            + "        function() { return subtle.importKey('pkcs8', pkcs8, ecdh, true, ['sign']); },\n"
+            + "        function() { return subtle.importKey('pkcs8', pkcs8, ec, true, []); }\n"
+            + "      ]);\n"
+            + "    }).catch(logEx);\n";
+        keyFormatTest(js);
+    }
+
+    /**
+     * Key data that is no PrivateKeyInfo of the algorithm.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"DataError/DOMException", "DataError/DOMException"})
+    public void importKeyPkcs8DataError() throws Exception {
+        final String js =
+            "    var ec = { name: 'ECDSA', namedCurve: 'P-256' };\n"
+            + "    var rsa = { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' };\n"
+            + "    subtle.generateKey(ec, true, ['sign']).then(function(pair) {\n"
+            + "      return subtle.exportKey('pkcs8', pair.privateKey);\n"
+            + "    }).then(function(pkcs8) {\n"
+            + "      run([\n"
+            + "        function() { return subtle.importKey('pkcs8', new Uint8Array(3), ec, true, ['sign']); },\n"
+            + "        function() { return subtle.importKey('pkcs8', pkcs8, rsa, true, ['sign']); }\n"
+            + "      ]);\n"
+            + "    }).catch(logEx);\n";
+        keyFormatTest(js);
+    }
+
+    /**
+     * Only a private key can be exported as pkcs8; the format is not supported for secret keys.
+     * Firefox rejects a public key with a NotSupportedError.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"InvalidAccessError/DOMException", "NotSupportedError/DOMException"},
+            FF = {"NotSupportedError/DOMException", "NotSupportedError/DOMException"},
+            FF_ESR = {"NotSupportedError/DOMException", "NotSupportedError/DOMException"})
+    @HtmlUnitNYI(FF = {"InvalidAccessError/DOMException", "NotSupportedError/DOMException"},
+            FF_ESR = {"InvalidAccessError/DOMException", "NotSupportedError/DOMException"})
+    public void exportKeyPkcs8NoPrivateKey() throws Exception {
+        final String js =
+            "    var ec = { name: 'ECDSA', namedCurve: 'P-256' };\n"
+            + "    Promise.all([subtle.generateKey(ec, true, ['sign']),\n"
+            + "                 subtle.generateKey({ name: 'AES-GCM', length: 128 }, true, ['encrypt'])])\n"
+            + "      .then(function(keys) {\n"
+            + "        run([\n"
+            + "          function() { return subtle.exportKey('pkcs8', keys[0].publicKey); },\n"
+            + "          function() { return subtle.exportKey('pkcs8', keys[1]); }\n"
+            + "        ]);\n"
+            + "      }).catch(logEx);\n";
+        keyFormatTest(js);
+    }
+
+    /**
+     * An HMAC key as JSON Web Key.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"alg,ext,k,key_ops,kty", "oct", "HS256", "86", "sign,verify", "true"})
+    public void exportKeyJwkHmac() throws Exception {
+        final String js =
+            "    subtle.generateKey({ name: 'HMAC', hash: 'SHA-256' }, true, ['sign', 'verify'])\n"
+            + "      .then(function(key) { return subtle.exportKey('jwk', key); })\n"
+            + "      .then(function(jwk) {\n"
+            + "        log(Object.keys(jwk).sort());\n"
+            + "        log(jwk.kty);\n"
+            + "        log(jwk.alg);\n"
+            + "        log(jwk.k.length);\n"
+            + "        log(jwk.key_ops);\n"
+            + "        log(jwk.ext);\n"
+            + "      }).catch(logEx);\n";
+        keyFormatTest(js);
+    }
+
+    /**
+     * An AES key as JSON Web Key.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"alg,ext,k,key_ops,kty", "oct", "A128GCM", "22", "A256KW"})
+    public void exportKeyJwkAes() throws Exception {
+        final String js =
+            "    Promise.all([subtle.generateKey({ name: 'AES-GCM', length: 128 }, true, ['encrypt']),\n"
+            + "                 subtle.generateKey({ name: 'AES-KW', length: 256 }, true, ['wrapKey'])])\n"
+            + "      .then(function(keys) {\n"
+            + "        return Promise.all([subtle.exportKey('jwk', keys[0]), subtle.exportKey('jwk', keys[1])]);\n"
+            + "      })\n"
+            + "      .then(function(jwks) {\n"
+            + "        log(Object.keys(jwks[0]).sort());\n"
+            + "        log(jwks[0].kty);\n"
+            + "        log(jwks[0].alg);\n"
+            + "        log(jwks[0].k.length);\n"
+            + "        log(jwks[1].alg);\n"
+            + "      }).catch(logEx);\n";
+        keyFormatTest(js);
+    }
+
+    /**
+     * The keys of an ECDSA key pair as JSON Web Keys; Chrome does not add the alg member.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"crv,ext,key_ops,kty,x,y", "EC", "P-256", "undefined", "43", "verify",
+                       "crv,d,ext,key_ops,kty,x,y", "43", "sign", "true", "true"},
+            FF = {"alg,crv,ext,key_ops,kty,x,y", "EC", "P-256", "ES256", "43", "verify",
+                  "alg,crv,d,ext,key_ops,kty,x,y", "43", "sign", "true", "true"},
+            FF_ESR = {"alg,crv,ext,key_ops,kty,x,y", "EC", "P-256", "ES256", "43", "verify",
+                      "alg,crv,d,ext,key_ops,kty,x,y", "43", "sign", "true", "true"})
+    public void exportKeyJwkEcdsa() throws Exception {
+        final String js =
+            "    subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify'])\n"
+            + "      .then(function(pair) {\n"
+            + "        return Promise.all([subtle.exportKey('jwk', pair.publicKey),\n"
+            + "                            subtle.exportKey('jwk', pair.privateKey)]);\n"
+            + "      })\n"
+            + "      .then(function(jwks) {\n"
+            + "        log(Object.keys(jwks[0]).sort());\n"
+            + "        log(jwks[0].kty);\n"
+            + "        log(jwks[0].crv);\n"
+            + "        log(jwks[0].alg);\n"
+            + "        log(jwks[0].x.length);\n"
+            + "        log(jwks[0].key_ops);\n"
+            + "        log(Object.keys(jwks[1]).sort());\n"
+            + "        log(jwks[1].d.length);\n"
+            + "        log(jwks[1].key_ops);\n"
+            + "        log(jwks[0].x == jwks[1].x);\n"
+            + "        log(jwks[0].y == jwks[1].y);\n"
+            + "      }).catch(logEx);\n";
+        keyFormatTest(js);
+    }
+
+    /**
+     * An ECDH key as JSON Web Key has no alg member.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"crv,ext,key_ops,kty,x,y", "P-384", "64"})
+    public void exportKeyJwkEcdh() throws Exception {
+        final String js =
+            "    subtle.generateKey({ name: 'ECDH', namedCurve: 'P-384' }, true, ['deriveBits'])\n"
+            + "      .then(function(pair) { return subtle.exportKey('jwk', pair.publicKey); })\n"
+            + "      .then(function(jwk) {\n"
+            + "        log(Object.keys(jwk).sort());\n"
+            + "        log(jwk.crv);\n"
+            + "        log(jwk.x.length);\n"
+            + "      }).catch(logEx);\n";
+        keyFormatTest(js);
+    }
+
+    /**
+     * The keys of an RSA-OAEP key pair as JSON Web Keys.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"alg,e,ext,key_ops,kty,n", "RSA", "RSA-OAEP-256", "AQAB", "342", "encrypt",
+             "alg,d,dp,dq,e,ext,key_ops,kty,n,p,q,qi", "decrypt"})
+    public void exportKeyJwkRsa() throws Exception {
+        final String js =
+            "    var algorithm = { name: 'RSA-OAEP', modulusLength: 2048,\n"
+            + "                      publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' };\n"
+            + "    subtle.generateKey(algorithm, true, ['encrypt', 'decrypt'])\n"
+            + "      .then(function(pair) {\n"
+            + "        return Promise.all([subtle.exportKey('jwk', pair.publicKey),\n"
+            + "                            subtle.exportKey('jwk', pair.privateKey)]);\n"
+            + "      })\n"
+            + "      .then(function(jwks) {\n"
+            + "        log(Object.keys(jwks[0]).sort());\n"
+            + "        log(jwks[0].kty);\n"
+            + "        log(jwks[0].alg);\n"
+            + "        log(jwks[0].e);\n"
+            + "        log(jwks[0].n.length);\n"
+            + "        log(jwks[0].key_ops);\n"
+            + "        log(Object.keys(jwks[1]).sort());\n"
+            + "        log(jwks[1].key_ops);\n"
+            + "      }).catch(logEx);\n";
+        keyFormatTest(js);
+    }
+
+    /**
+     * The JSON Web Keys of an ECDSA key pair imported again; the imported keys sign and verify.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"public", "private", "true"})
+    public void importKeyJwkEcdsa() throws Exception {
+        final String js =
+            "    var algorithm = { name: 'ECDSA', namedCurve: 'P-256' };\n"
+            + "    var sign = { name: 'ECDSA', hash: 'SHA-256' };\n"
+            + "    var data = new Uint8Array([1, 2, 3]);\n"
+            + "    subtle.generateKey(algorithm, true, ['sign', 'verify']).then(function(pair) {\n"
+            + "      return Promise.all([subtle.exportKey('jwk', pair.publicKey),\n"
+            + "                          subtle.exportKey('jwk', pair.privateKey)]);\n"
+            + "    }).then(function(jwks) {\n"
+            + "      return Promise.all([subtle.importKey('jwk', jwks[0], algorithm, true, ['verify']),\n"
+            + "                          subtle.importKey('jwk', jwks[1], algorithm, true, ['sign'])]);\n"
+            + "    }).then(function(keys) {\n"
+            + "      log(keys[0].type);\n"
+            + "      log(keys[1].type);\n"
+            + "      return subtle.sign(sign, keys[1], data).then(function(signature) {\n"
+            + "        return subtle.verify(sign, keys[0], signature, data);\n"
+            + "      });\n"
+            + "    }).then(function(result) { log(result); }).catch(logEx);\n";
+        keyFormatTest(js);
+    }
+
+    /**
+     * The JSON Web Keys of an RSA-PSS key pair imported again; the imported keys sign and verify.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"2048", "SHA-384", "true"})
+    public void importKeyJwkRsa() throws Exception {
+        final String js =
+            "    var algorithm = { name: 'RSA-PSS', modulusLength: 2048,\n"
+            + "                      publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-384' };\n"
+            + "    var pss = { name: 'RSA-PSS', hash: 'SHA-384' };\n"
+            + "    var sign = { name: 'RSA-PSS', saltLength: 32 };\n"
+            + "    var data = new Uint8Array([1, 2, 3]);\n"
+            + "    subtle.generateKey(algorithm, true, ['sign', 'verify']).then(function(pair) {\n"
+            + "      return Promise.all([subtle.exportKey('jwk', pair.publicKey),\n"
+            + "                          subtle.exportKey('jwk', pair.privateKey)]);\n"
+            + "    }).then(function(jwks) {\n"
+            + "      return Promise.all([subtle.importKey('jwk', jwks[0], pss, true, ['verify']),\n"
+            + "                          subtle.importKey('jwk', jwks[1], pss, true, ['sign'])]);\n"
+            + "    }).then(function(keys) {\n"
+            + "      log(keys[0].algorithm.modulusLength);\n"
+            + "      log(keys[1].algorithm.hash.name);\n"
+            + "      return subtle.sign(sign, keys[1], data).then(function(signature) {\n"
+            + "        return subtle.verify(sign, keys[0], signature, data);\n"
+            + "      });\n"
+            + "    }).then(function(result) { log(result); }).catch(logEx);\n";
+        keyFormatTest(js);
+    }
+
+    /**
+     * An HMAC key imported from a JSON Web Key signs like the original key.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"secret", "256", "true"})
+    public void importKeyJwkHmac() throws Exception {
+        final String js =
+            "    var algorithm = { name: 'HMAC', hash: 'SHA-256' };\n"
+            + "    var data = new Uint8Array([1, 2, 3]);\n"
+            + "    var jwk = { kty: 'oct', k: 'AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8', alg: 'HS256' };\n"
+            + "    Promise.all([subtle.importKey('jwk', jwk, algorithm, true, ['sign']),\n"
+            + "                 subtle.importKey('raw', new Uint8Array(32).map(function(v, i) { return i; }),\n"
+            + "                     algorithm, true, ['sign'])])\n"
+            + "      .then(function(keys) {\n"
+            + "        log(keys[0].type);\n"
+            + "        log(keys[0].algorithm.length);\n"
+            + "        return Promise.all([subtle.sign('HMAC', keys[0], data), subtle.sign('HMAC', keys[1], data)]);\n"
+            + "      }).then(function(signatures) {\n"
+            + "        var a = new Uint8Array(signatures[0]);\n"
+            + "        var b = new Uint8Array(signatures[1]);\n"
+            + "        log(a.every(function(v, i) { return v == b[i]; }));\n"
+            + "      }).catch(logEx);\n";
+        keyFormatTest(js);
+    }
+
+    /**
+     * JSON Web Keys that do not fit the algorithm, the usages or the extractable flag.
+     * Firefox does not check the kty of an HMAC key.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"DataError/DOMException", "DataError/DOMException", "DataError/DOMException",
+                       "DataError/DOMException", "DataError/DOMException", "DataError/DOMException"},
+            FF = {"success", "DataError/DOMException", "DataError/DOMException",
+                  "DataError/DOMException", "DataError/DOMException", "DataError/DOMException"},
+            FF_ESR = {"success", "DataError/DOMException", "DataError/DOMException",
+                      "DataError/DOMException", "DataError/DOMException", "DataError/DOMException"})
+    @HtmlUnitNYI(FF = {"DataError/DOMException", "DataError/DOMException", "DataError/DOMException",
+                       "DataError/DOMException", "DataError/DOMException", "DataError/DOMException"},
+            FF_ESR = {"DataError/DOMException", "DataError/DOMException", "DataError/DOMException",
+                      "DataError/DOMException", "DataError/DOMException", "DataError/DOMException"})
+    public void importKeyJwkDataError() throws Exception {
+        final String js =
+            "    var hmac = { name: 'HMAC', hash: 'SHA-256' };\n"
+            + "    var k = 'AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8';\n"
+            + "    function importJwk(jwk) {\n"
+            + "      return function() { return subtle.importKey('jwk', jwk, hmac, true, ['sign']); };\n"
+            + "    }\n"
+            + "    run([\n"
+            + "      importJwk({ kty: 'RSA', k: k }),\n"
+            + "      importJwk({ kty: 'oct', k: k, alg: 'HS384' }),\n"
+            + "      importJwk({ kty: 'oct', k: k, ext: false }),\n"
+            + "      importJwk({ kty: 'oct', k: k, key_ops: ['verify'] }),\n"
+            + "      importJwk({ kty: 'oct', k: k, use: 'enc' }),\n"
+            + "      importJwk({ kty: 'oct' })\n"
+            + "    ]);\n";
+        keyFormatTest(js);
+    }
+
+    /**
+     * EC JSON Web Keys of another curve, with a point not on the curve or with key_ops
+     * not containing the usages; Chrome checks the key_ops before the usages.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"DataError/DOMException", "DataError/DOMException", "DataError/DOMException"},
+            FF = {"DataError/DOMException", "DataError/DOMException", "SyntaxError/DOMException"},
+            FF_ESR = {"DataError/DOMException", "DataError/DOMException", "SyntaxError/DOMException"})
+    @HtmlUnitNYI(FF = {"DataError/DOMException", "DataError/DOMException", "DataError/DOMException"},
+            FF_ESR = {"DataError/DOMException", "DataError/DOMException", "DataError/DOMException"})
+    public void importKeyJwkEcError() throws Exception {
+        final String js =
+            "    var algorithm = { name: 'ECDSA', namedCurve: 'P-256' };\n"
+            + "    subtle.generateKey(algorithm, true, ['sign']).then(function(pair) {\n"
+            + "      return subtle.exportKey('jwk', pair.publicKey);\n"
+            + "    }).then(function(jwk) {\n"
+            + "      var otherCurve = Object.assign({}, jwk, { crv: 'P-384' });\n"
+            + "      var otherPoint = Object.assign({}, jwk, { x: jwk.y });\n"
+            + "      run([\n"
+            + "        function() { return subtle.importKey('jwk', otherCurve, algorithm, true, ['verify']); },\n"
+            + "        function() { return subtle.importKey('jwk', otherPoint, algorithm, true, ['verify']); },\n"
+            + "        function() { return subtle.importKey('jwk', jwk, algorithm, true, ['sign']); }\n"
+            + "      ]);\n"
+            + "    }).catch(logEx);\n";
+        keyFormatTest(js);
+    }
+
+    /**
+     * The key data of the jwk format has to be a dictionary; Firefox accepts a typed array.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = "TypeError",
+            FF = "success",
+            FF_ESR = "success")
+    @HtmlUnitNYI(FF = "TypeError",
+            FF_ESR = "TypeError")
+    public void importKeyJwkNoDictionary() throws Exception {
+        final String js =
+            "    run([\n"
+            + "      function() { return subtle.importKey('jwk', new Uint8Array(16), 'AES-GCM', true, ['encrypt']); }\n"
+            + "    ]);\n";
+        keyFormatTest(js);
+    }
+
+    private void keyFormatTest(final String js) throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"
             + LOG_TITLE_FUNCTION
