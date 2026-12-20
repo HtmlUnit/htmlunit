@@ -205,6 +205,7 @@ public class CSSStyleSheet extends StyleSheet {
             initCssRules();
             getCssStyleSheet().getWrappedSheet().insertRule(rule, fixIndex(position));
             refreshCssRules();
+            clearComputedStyles();
             return position;
         }
         catch (final DOMException e) {
@@ -215,6 +216,7 @@ public class CSSStyleSheet extends StyleSheet {
                 try {
                     getCssStyleSheet().getWrappedSheet().insertRule(newRule, fixIndex(position));
                     refreshCssRules();
+                    clearComputedStyles();
                     return position;
                 }
                 catch (final DOMException ex) {
@@ -281,6 +283,7 @@ public class CSSStyleSheet extends StyleSheet {
             initCssRules();
             getCssStyleSheet().getWrappedSheet().deleteRule(fixIndex(position));
             refreshCssRules();
+            clearComputedStyles();
         }
         catch (final DOMException e) {
             throw JavaScriptEngine.asJavaScriptException(getWindow(), e.getMessage(), e.code, e);
@@ -303,6 +306,7 @@ public class CSSStyleSheet extends StyleSheet {
             getCssStyleSheet().getWrappedSheet().insertRule(completeRule,
                     getCssStyleSheet().getWrappedSheet().getCssRules().getLength());
             refreshCssRules();
+            clearComputedStyles();
         }
         catch (final DOMException e) {
             // in case of error try with an empty rule
@@ -311,6 +315,7 @@ public class CSSStyleSheet extends StyleSheet {
                 getCssStyleSheet().getWrappedSheet().insertRule(completeRule,
                         getCssStyleSheet().getWrappedSheet().getCssRules().getLength());
                 refreshCssRules();
+                clearComputedStyles();
             }
             catch (final DOMException ex) {
                 // keep the original problem
@@ -333,6 +338,7 @@ public class CSSStyleSheet extends StyleSheet {
             initCssRules();
             getCssStyleSheet().getWrappedSheet().deleteRule(fixIndex(position));
             refreshCssRules();
+            clearComputedStyles();
         }
         catch (final DOMException e) {
             throw JavaScriptEngine.throwAsScriptRuntimeEx(e);

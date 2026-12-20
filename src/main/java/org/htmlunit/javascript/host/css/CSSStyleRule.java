@@ -132,6 +132,7 @@ public class CSSStyleRule extends CSSRule {
     @JsxSetter
     public void setSelectorText(final String selectorText) {
         ((CSSStyleRuleImpl) getRule()).setSelectorText(selectorText);
+        clearParentComputedStyles();
     }
 
     /**

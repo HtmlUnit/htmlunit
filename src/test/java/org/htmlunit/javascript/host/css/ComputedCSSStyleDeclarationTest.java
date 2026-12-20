@@ -4525,4 +4525,285 @@ public class ComputedCSSStyleDeclarationTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * The pseudo element argument of getComputedStyle() is case insensitive.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"\"x\"", "\"x\"", "none"})
+    public void pseudoBeforeUpperCaseArgument() throws Exception {
+        final String js = "    var d = document.getElementById('d');\n"
+            + "    log(getComputedStyle(d, '::BEFORE').content);\n"
+            + "    log(getComputedStyle(d, ':Before').content);\n"
+            + "    log(getComputedStyle(d, '::AFTER').content);\n";
+        computedStyle("#d::before { content: 'x'; }", "<div id='d'>d</div>", js);
+    }
+
+    /**
+     * For ::before 'content: normal' computes to 'none'.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("none")
+    public void pseudoBeforeContentNormal() throws Exception {
+        final String js = "    log(getComputedStyle(document.getElementById('d'), '::before').content);\n";
+        computedStyle("#d::before { content: normal; }", "<div id='d'>d</div>", js);
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("none")
+    public void pseudoBeforeContentNone() throws Exception {
+        final String js = "    log(getComputedStyle(document.getElementById('d'), '::before').content);\n";
+        computedStyle("#d::before { content: none; }", "<div id='d'>d</div>", js);
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("\"\"")
+    public void pseudoBeforeContentEmptyString() throws Exception {
+        final String js = "    log(getComputedStyle(document.getElementById('d'), '::before').content);\n";
+        computedStyle("#d::before { content: ''; }", "<div id='d'>d</div>", js);
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("\"y\"")
+    public void pseudoAfterContent() throws Exception {
+        final String js = "    log(getComputedStyle(document.getElementById('d'), '::after').content);\n";
+        computedStyle("#d::after { content: 'y'; }", "<div id='d'>d</div>", js);
+    }
+
+    /**
+     * Only ::before and ::after compute 'content: normal' to 'none'.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("normal")
+    public void pseudoMarkerContent() throws Exception {
+        final String js = "    log(getComputedStyle(document.getElementById('li'), '::marker').content);\n";
+        computedStyle("", "<ul><li id='li'>item</li></ul>", js);
+    }
+
+    /**
+     * Only ::before and ::after compute 'content: normal' to 'none'.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("normal")
+    public void pseudoFirstLineContent() throws Exception {
+        final String js = "    log(getComputedStyle(document.getElementById('d'), '::first-line').content);\n";
+        computedStyle("", "<div id='d'>d</div>", js);
+    }
+
+    /**
+     * The computed style is updated after insertRule().
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"rgb(0, 0, 0)", "rgb(255, 0, 0)"})
+    public void computedStyleAfterInsertRule() throws Exception {
+        final String js = "    var d = document.getElementById('d');\n"
+            + "    log(getComputedStyle(d).color);\n"
+            + "    document.styleSheets[0].insertRule('#d { color: red; }', 1);\n"
+            + "    log(getComputedStyle(d).color);\n";
+        computedStyle("#x { color: black; }", "<div id='d'>d</div>", js);
+    }
+
+    /**
+     * The computed style is updated after deleteRule().
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"rgb(255, 0, 0)", "rgb(0, 0, 0)"})
+    public void computedStyleAfterDeleteRule() throws Exception {
+        final String js = "    var d = document.getElementById('d');\n"
+            + "    log(getComputedStyle(d).color);\n"
+            + "    document.styleSheets[0].deleteRule(0);\n"
+            + "    log(getComputedStyle(d).color);\n";
+        computedStyle("#d { color: red; }", "<div id='d'>d</div>", js);
+    }
+
+    /**
+     * The computed style is updated after addRule().
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"rgb(0, 0, 0)", "rgb(255, 0, 0)"})
+    public void computedStyleAfterAddRule() throws Exception {
+        final String js = "    var d = document.getElementById('d');\n"
+            + "    log(getComputedStyle(d).color);\n"
+            + "    document.styleSheets[0].addRule('#d', 'color: red');\n"
+            + "    log(getComputedStyle(d).color);\n";
+        computedStyle("#x { color: black; }", "<div id='d'>d</div>", js);
+    }
+
+    /**
+     * The computed style is updated after removeRule().
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"rgb(255, 0, 0)", "rgb(0, 0, 0)"})
+    public void computedStyleAfterRemoveRule() throws Exception {
+        final String js = "    var d = document.getElementById('d');\n"
+            + "    log(getComputedStyle(d).color);\n"
+            + "    document.styleSheets[0].removeRule(0);\n"
+            + "    log(getComputedStyle(d).color);\n";
+        computedStyle("#d { color: red; }", "<div id='d'>d</div>", js);
+    }
+
+    /**
+     * The computed style is updated after changing the style of a rule.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"rgb(255, 0, 0)", "rgb(0, 128, 0)"})
+    public void computedStyleAfterRuleStyleChange() throws Exception {
+        final String js = "    var d = document.getElementById('d');\n"
+            + "    log(getComputedStyle(d).color);\n"
+            + "    document.styleSheets[0].cssRules[0].style.color = 'green';\n"
+            + "    log(getComputedStyle(d).color);\n";
+        computedStyle("#d { color: red; }", "<div id='d'>d</div>", js);
+    }
+
+    /**
+     * The computed style is updated after setProperty() on the style of a rule.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"rgb(255, 0, 0)", "rgb(0, 128, 0)"})
+    public void computedStyleAfterRuleStyleSetProperty() throws Exception {
+        final String js = "    var d = document.getElementById('d');\n"
+            + "    log(getComputedStyle(d).color);\n"
+            + "    document.styleSheets[0].cssRules[0].style.setProperty('color', 'green');\n"
+            + "    log(getComputedStyle(d).color);\n";
+        computedStyle("#d { color: red; }", "<div id='d'>d</div>", js);
+    }
+
+    /**
+     * The computed style is updated after removeProperty() on the style of a rule.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"rgb(255, 0, 0)", "rgb(0, 0, 0)"})
+    public void computedStyleAfterRuleStyleRemoveProperty() throws Exception {
+        final String js = "    var d = document.getElementById('d');\n"
+            + "    log(getComputedStyle(d).color);\n"
+            + "    document.styleSheets[0].cssRules[0].style.removeProperty('color');\n"
+            + "    log(getComputedStyle(d).color);\n";
+        computedStyle("#d { color: red; }", "<div id='d'>d</div>", js);
+    }
+
+    /**
+     * The computed style is updated after setting the cssText of the style of a rule.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"rgb(255, 0, 0)", "rgb(0, 0, 255)"})
+    public void computedStyleAfterRuleStyleCssText() throws Exception {
+        final String js = "    var d = document.getElementById('d');\n"
+            + "    log(getComputedStyle(d).color);\n"
+            + "    document.styleSheets[0].cssRules[0].style.cssText = 'color: blue';\n"
+            + "    log(getComputedStyle(d).color);\n";
+        computedStyle("#d { color: red; }", "<div id='d'>d</div>", js);
+    }
+
+    /**
+     * The computed style is updated after changing the selectorText of a rule.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"rgb(0, 0, 0)", "rgb(255, 0, 0)"})
+    public void computedStyleAfterSelectorText() throws Exception {
+        final String js = "    var d = document.getElementById('d');\n"
+            + "    log(getComputedStyle(d).color);\n"
+            + "    document.styleSheets[0].cssRules[0].selectorText = '#d';\n"
+            + "    log(getComputedStyle(d).color);\n";
+        computedStyle("#x { color: red; }", "<div id='d'>d</div>", js);
+    }
+
+    /**
+     * The computed style is updated after insertRule() of a @media rule.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"rgb(0, 0, 0)", "rgb(255, 0, 0)"})
+    public void computedStyleAfterMediaRuleInsertRule() throws Exception {
+        final String js = "    var d = document.getElementById('d');\n"
+            + "    log(getComputedStyle(d).color);\n"
+            + "    document.styleSheets[0].cssRules[0].insertRule('#d { color: red; }', 1);\n"
+            + "    log(getComputedStyle(d).color);\n";
+        computedStyle("@media screen { #x { color: black; } }", "<div id='d'>d</div>", js);
+    }
+
+    /**
+     * The computed style is updated after deleteRule() of a @media rule.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"rgb(255, 0, 0)", "rgb(0, 0, 0)"})
+    public void computedStyleAfterMediaRuleDeleteRule() throws Exception {
+        final String js = "    var d = document.getElementById('d');\n"
+            + "    log(getComputedStyle(d).color);\n"
+            + "    document.styleSheets[0].cssRules[0].deleteRule(0);\n"
+            + "    log(getComputedStyle(d).color);\n";
+        computedStyle("@media screen { #d { color: red; } }", "<div id='d'>d</div>", js);
+    }
+
+    /**
+     * The computed style is updated after insertRule() also for ::before.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"none", "\"z\""})
+    public void pseudoBeforeAfterInsertRule() throws Exception {
+        final String js = "    var d = document.getElementById('d');\n"
+            + "    log(getComputedStyle(d, '::before').content);\n"
+            + "    document.styleSheets[0].insertRule('#d::before { content: \"z\"; }', 1);\n"
+            + "    log(getComputedStyle(d, '::before').content);\n";
+        computedStyle("#x { color: black; }", "<div id='d'>d</div>", js);
+    }
+
+    private void computedStyle(final String css, final String body, final String js) throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<style>" + css + "</style>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    try {\n"
+            + js
+            + "    } catch(e) { logEx(e); }\n"
+            + "  }\n"
+            + "</script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>\n"
+            + body + "\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

@@ -9,6 +9,11 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading docu, WebAuthn, Bugfixes">
             <action type="fix" dev="rbri">
+                getComputedStyle() now returns updated values after changes to the CSSOM (insertRule(), deleteRule(),
+                addRule(), removeRule(), changes to the style or the selectorText of a rule, insertRule()/deleteRule()
+                of grouping rules like @media).
+            </action>
+            <action type="fix" dev="rbri">
                 getComputedStyle for the pseudo elements ::before and ::after 'content: normal' now computes to 'none'.
             </action>
             <action type="fix" dev="rbri">

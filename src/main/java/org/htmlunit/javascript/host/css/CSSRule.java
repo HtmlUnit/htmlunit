@@ -274,6 +274,15 @@ public class CSSRule extends HtmlUnitScriptable {
     }
 
     /**
+     * Clears the computed styles of the page after a change of this rule.
+     */
+    void clearParentComputedStyles() {
+        if (stylesheet_ != null) {
+            stylesheet_.clearComputedStyles();
+        }
+    }
+
+    /**
      * If this rule is contained inside another rule (e.g. a style rule inside a @media block),
      * this is the containing rule. If this rule is not nested inside any other rules, this returns {@code null}.
      * @return the parent rule

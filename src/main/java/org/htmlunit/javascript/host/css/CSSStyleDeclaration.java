@@ -205,6 +205,7 @@ public class CSSStyleDeclaration extends HtmlUnitScriptable {
     protected void setStyleAttribute(final String name, final String newValue, final String important) {
         final String value = newValue == null || "null".equals(newValue) ? "" : newValue;
         styleDeclaration_.setStyleAttribute(name, value, important);
+        clearComputedStylesOfRule();
     }
 
     /**
@@ -215,7 +216,19 @@ public class CSSStyleDeclaration extends HtmlUnitScriptable {
         if (styleDeclaration_ == null) {
             return null;
         }
-        return styleDeclaration_.removeStyleAttribute(name);
+        final String removed = styleDeclaration_.removeStyleAttribute(name);
+        clearComputedStylesOfRule();
+        return removed;
+    }
+
+    /**
+     * The declaration of a rule was changed; the computed styles of the page are outdated.
+     * (The style of an element changes the style attribute, this clears the computed styles.)
+     */
+    private void clearComputedStylesOfRule() {
+        if (parentStyleSheet_ != null) {
+            parentStyleSheet_.clearComputedStyles();
+        }
     }
 
     /**
@@ -727,6 +740,7 @@ public class CSSStyleDeclaration extends HtmlUnitScriptable {
             // parsing errors handled this way
             styleDeclaration_.setCssText("");
         }
+        clearComputedStylesOfRule();
     }
 
     /**

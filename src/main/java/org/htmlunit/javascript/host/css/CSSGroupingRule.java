@@ -101,6 +101,7 @@ public class CSSGroupingRule extends CSSRule {
             initCssRules();
             getGroupingRule().insertRule(rule, fixIndex(positionInt));
             refreshCssRules();
+            clearParentComputedStyles();
             return positionInt;
         }
         catch (final DOMException e) {
@@ -111,6 +112,7 @@ public class CSSGroupingRule extends CSSRule {
                 try {
                     getGroupingRule().insertRule(newRule, fixIndex(positionInt));
                     refreshCssRules();
+                    clearParentComputedStyles();
                     return positionInt;
                 }
                 catch (final DOMException ex) {
@@ -137,6 +139,7 @@ public class CSSGroupingRule extends CSSRule {
             initCssRules();
             getGroupingRule().deleteRule(fixIndex(position));
             refreshCssRules();
+            clearParentComputedStyles();
         }
         catch (final DOMException e) {
             throw JavaScriptEngine.asJavaScriptException(getWindow(), e.getMessage(), e.code, e);

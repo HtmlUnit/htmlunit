@@ -19,6 +19,8 @@ import java.net.URL;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
+import org.htmlunit.Page;
+import org.htmlunit.SgmlPage;
 import org.htmlunit.css.CssMediaList;
 import org.htmlunit.css.CssStyleSheet;
 import org.htmlunit.cssparser.dom.MediaListImpl;
@@ -188,8 +190,26 @@ public class StyleSheet extends HtmlUnitScriptable {
         }
 
         sheet.setEnabled(!disabled);
+        clearComputedStyles();
+    }
+
+    /**
+     * Clears the computed styles of the page this stylesheet belongs to; has to be called
+     * after every change of the stylesheet (e.g. a new rule or a changed declaration),
+     * otherwise the cached computed styles are outdated.
+     */
+    void clearComputedStyles() {
+        final Page page;
         if (ownerNode_ != null) {
-            ownerNode_.getDomNodeOrDie().getPage().clearComputedStyles();
+            page = ownerNode_.getDomNodeOrDie().getPage();
+        }
+        else {
+            // e.g. imported stylesheets
+            page = getWindow().getWebWindow().getEnclosedPage();
+        }
+
+        if (page instanceof SgmlPage sgmlPage) {
+            sgmlPage.clearComputedStyles();
         }
     }
 
