@@ -17,8 +17,6 @@ package org.htmlunit.javascript.host.css;
 import static org.htmlunit.css.CssStyleSheet.ABSOLUTE;
 import static org.htmlunit.css.CssStyleSheet.AUTO;
 import static org.htmlunit.css.CssStyleSheet.FIXED;
-import static org.htmlunit.css.CssStyleSheet.INHERIT;
-import static org.htmlunit.css.CssStyleSheet.INITIAL;
 import static org.htmlunit.css.CssStyleSheet.RELATIVE;
 import static org.htmlunit.css.CssStyleSheet.STATIC;
 import static org.htmlunit.javascript.configuration.SupportedBrowser.CHROME;
@@ -108,8 +106,7 @@ public class CSSStyleDeclaration extends HtmlUnitScriptable {
 
     private static final String[] THIN_MED_THICK = {"thin", "medium", "thick"};
     private static final String[] ALIGN_KEYWORDS =
-        {"baseline", "sub", "super", "text-top", "text-bottom", "middle", "top", "bottom",
-         "inherit", "initial", "revert", "unset"};
+        {"baseline", "sub", "super", "text-top", "text-bottom", "middle", "top", "bottom"};
     private static final String[] FONT_SIZES =
         {"xx-small", "x-small", "small", "medium", "large", "x-large", "xx-large", "xxx-large",
          "smaller", "larger"};
@@ -1347,6 +1344,11 @@ public class CSSStyleDeclaration extends HtmlUnitScriptable {
             }
 
             valueString = valueString.trim();
+            final String keyword = AbstractCssStyleDeclaration.getCssWideKeyword(valueString);
+            if (keyword != null) {
+                setStyleAttribute(Definition.OPACITY.getAttributeName(), keyword);
+                return;
+            }
             try {
                 doubleValue = Double.parseDouble(valueString);
             }
@@ -1762,7 +1764,7 @@ public class CSSStyleDeclaration extends HtmlUnitScriptable {
     public void setPosition(final String position) {
         if (position.isEmpty() || STATIC.equalsIgnoreCase(position) || ABSOLUTE.equalsIgnoreCase(position)
                 || FIXED.equalsIgnoreCase(position) || RELATIVE.equalsIgnoreCase(position)
-                || INITIAL.equalsIgnoreCase(position) || INHERIT.equalsIgnoreCase(position)) {
+                || AbstractCssStyleDeclaration.getCssWideKeyword(position) != null) {
             setStyleAttribute(Definition.POSITION.getAttributeName(), position.toLowerCase(Locale.ROOT));
         }
     }
@@ -1822,6 +1824,11 @@ public class CSSStyleDeclaration extends HtmlUnitScriptable {
             if (number.doubleValue() % 1 == 0) {
                 setStyleAttribute(Definition.Z_INDEX_.getAttributeName(), Integer.toString(number.intValue()));
             }
+            return;
+        }
+        final String keyword = AbstractCssStyleDeclaration.getCssWideKeyword(zIndex.toString());
+        if (keyword != null) {
+            setStyleAttribute(Definition.Z_INDEX_.getAttributeName(), keyword);
             return;
         }
         try {
@@ -1983,10 +1990,14 @@ public class CSSStyleDeclaration extends HtmlUnitScriptable {
             return;
         }
 
-        if ((auto && AUTO.equals(valueString))
-                || INITIAL.equals(valueString)
-                || INHERIT.equals(valueString)) {
+        if (auto && AUTO.equals(valueString)) {
             setStyleAttribute(name, valueString, important);
+            return;
+        }
+
+        final String keyword = AbstractCssStyleDeclaration.getCssWideKeyword(valueString);
+        if (keyword != null) {
+            setStyleAttribute(name, keyword, important);
             return;
         }
 

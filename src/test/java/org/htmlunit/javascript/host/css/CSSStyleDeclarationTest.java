@@ -3919,4 +3919,93 @@ public class CSSStyleDeclarationTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * The setter of the {@code margin-left} property accepts all CSS-wide keywords (case insensitive).
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"inherit", "initial", "unset", "revert", "revert-layer", "inherit", "unset"})
+    public void cssWideKeywordsMarginLeft() throws Exception {
+        cssWideKeywords("marginLeft");
+    }
+
+    /**
+     * The setter of the {@code width} property accepts all CSS-wide keywords (case insensitive).
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"inherit", "initial", "unset", "revert", "revert-layer", "inherit", "unset"})
+    public void cssWideKeywordsWidth() throws Exception {
+        cssWideKeywords("width");
+    }
+
+    /**
+     * The setter of the {@code font-size} property accepts all CSS-wide keywords (case insensitive).
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"inherit", "initial", "unset", "revert", "revert-layer", "inherit", "unset"})
+    public void cssWideKeywordsFontSize() throws Exception {
+        cssWideKeywords("fontSize");
+    }
+
+    /**
+     * The setter of the {@code position} property accepts all CSS-wide keywords (case insensitive).
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"inherit", "initial", "unset", "revert", "revert-layer", "inherit", "unset"})
+    public void cssWideKeywordsPosition() throws Exception {
+        cssWideKeywords("position");
+    }
+
+    /**
+     * The setter of the {@code opacity} property accepts all CSS-wide keywords (case insensitive).
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"inherit", "initial", "unset", "revert", "revert-layer", "inherit", "unset"})
+    public void cssWideKeywordsOpacity() throws Exception {
+        cssWideKeywords("opacity");
+    }
+
+    /**
+     * The setter of the {@code z-index} property accepts all CSS-wide keywords (case insensitive).
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"inherit", "initial", "unset", "revert", "revert-layer", "inherit", "unset"})
+    public void cssWideKeywordsZIndex() throws Exception {
+        cssWideKeywords("zIndex");
+    }
+
+    private void cssWideKeywords(final String property) throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var style = document.getElementById('d').style;\n"
+            + "    var keywords = ['inherit', 'initial', 'unset', 'revert', 'revert-layer', 'INHERIT', ' Unset '];\n"
+            + "    for (var i = 0; i < keywords.length; i++) {\n"
+            + "      style." + property + " = '';\n"
+            + "      style." + property + " = keywords[i];\n"
+            + "      log(style." + property + ");\n"
+            + "    }\n"
+            + "  }\n"
+            + "</script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>\n"
+            + "  <div id='d'>d</div>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

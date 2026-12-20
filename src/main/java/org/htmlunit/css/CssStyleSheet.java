@@ -136,6 +136,12 @@ public class CssStyleSheet implements Serializable {
     public static final String INHERIT = "inherit";
     /** "initial". */
     public static final String INITIAL = "initial";
+    /** "unset". */
+    public static final String UNSET = "unset";
+    /** "revert". */
+    public static final String REVERT = "revert";
+    /** "revert-layer". */
+    public static final String REVERT_LAYER = "revert-layer";
     /** "relative". */
     public static final String RELATIVE = "relative";
     /** "fixed". */

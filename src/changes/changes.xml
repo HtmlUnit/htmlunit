@@ -9,6 +9,15 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading docu, WebAuthn, Bugfixes">
             <action type="fix" dev="rbri">
+                The CSS-wide keywords (inherit, initial, unset, revert, revert-layer) are now resolved
+                by getComputedStyle() instead of being returned as is.
+            </action>
+            <action type="fix" dev="rbri">
+                CSSStyleDeclaration: the setters of length properties (e.g. width, margin, padding, font-size),
+                position, opacity and zIndex now accept all CSS-wide keywords (case insensitive);
+                opacity and zIndex now also return them.
+            </action>
+            <action type="fix" dev="rbri">
                 getComputedStyle() now returns updated values after changes to the CSSOM (insertRule(), deleteRule(),
                 addRule(), removeRule(), changes to the style or the selectorText of a rule, insertRule()/deleteRule()
                 of grouping rules like @media).

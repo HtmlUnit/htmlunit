@@ -27,13 +27,18 @@ import static org.htmlunit.css.CssStyleSheet.AUTO;
 import static org.htmlunit.css.CssStyleSheet.BLOCK;
 import static org.htmlunit.css.CssStyleSheet.FIXED;
 import static org.htmlunit.css.CssStyleSheet.INHERIT;
+import static org.htmlunit.css.CssStyleSheet.INITIAL;
 import static org.htmlunit.css.CssStyleSheet.INLINE;
 import static org.htmlunit.css.CssStyleSheet.NONE;
 import static org.htmlunit.css.CssStyleSheet.RELATIVE;
+import static org.htmlunit.css.CssStyleSheet.REVERT;
+import static org.htmlunit.css.CssStyleSheet.REVERT_LAYER;
 import static org.htmlunit.css.CssStyleSheet.SCROLL;
 import static org.htmlunit.css.CssStyleSheet.STATIC;
+import static org.htmlunit.css.CssStyleSheet.UNSET;
 
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
@@ -195,6 +200,70 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
         Definition.WIDOWS,
         Definition.WORD_SPACING);
 
+    /** The attribute names of the 'inheritable' definitions. */
+    private static final Set<String> INHERITED_PROPERTY_NAMES = new HashSet<>();
+
+    /**
+     * The initial values (computed form) of the properties where the default computed value
+     * of the definition is not the initial value; an empty string means 'same as unspecified'.
+     */
+    private static final Map<String, String> INITIAL_VALUES = Map.ofEntries(
+        Map.entry("background-color", "rgba(0, 0, 0, 0)"),
+        Map.entry("border-collapse", "separate"),
+        Map.entry("border-spacing", "0px 0px"),
+        Map.entry("bottom", AUTO),
+        Map.entry("box-sizing", "content-box"),
+        Map.entry("caption-side", "top"),
+        Map.entry("color", "rgb(0, 0, 0)"),
+        Map.entry("cursor", AUTO),
+        Map.entry("direction", "ltr"),
+        Map.entry("display", INLINE),
+        Map.entry("empty-cells", "show"),
+        Map.entry("float", NONE),
+        Map.entry("font-size", "16px"),
+        Map.entry("font-style", "normal"),
+        Map.entry("font-variant", "normal"),
+        Map.entry("font-weight", "400"),
+        Map.entry("height", ""),
+        Map.entry("left", AUTO),
+        Map.entry("letter-spacing", "normal"),
+        Map.entry("line-height", "normal"),
+        Map.entry("list-style-image", NONE),
+        Map.entry("list-style-position", "outside"),
+        Map.entry("list-style-type", "disc"),
+        Map.entry("margin-bottom", "0px"),
+        Map.entry("margin-left", "0px"),
+        Map.entry("margin-right", "0px"),
+        Map.entry("margin-top", "0px"),
+        Map.entry("max-height", NONE),
+        Map.entry("max-width", NONE),
+        Map.entry("opacity", "1"),
+        Map.entry("orphans", "2"),
+        Map.entry("overflow", "visible"),
+        Map.entry("padding-bottom", "0px"),
+        Map.entry("padding-left", "0px"),
+        Map.entry("padding-right", "0px"),
+        Map.entry("padding-top", "0px"),
+        Map.entry("position", STATIC),
+        Map.entry("quotes", AUTO),
+        Map.entry("right", AUTO),
+        Map.entry("text-align", "start"),
+        Map.entry("text-indent", "0px"),
+        Map.entry("text-transform", NONE),
+        Map.entry("top", AUTO),
+        Map.entry("visibility", "visible"),
+        Map.entry("white-space", "normal"),
+        Map.entry("widows", "2"),
+        Map.entry("width", ""),
+        Map.entry("word-spacing", "0px"),
+        Map.entry("z-index", AUTO));
+
+    static {
+        for (final Definition definition : INHERITABLE_DEFINITIONS) {
+            INHERITED_PROPERTY_NAMES.add(definition.getAttributeName());
+        }
+    }
+
     /** Default font sizes for heading elements, used when no explicit font-size is set. */
     private static final Map<Class<? extends HtmlElement>, String> HEADING_DEFAULT_FONT_SIZES = Map.of(
         HtmlHeading1.class, "32px",
@@ -303,6 +372,9 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      * map so that results are deterministic and thus easily testable.
      */
     private final SortedMap<String, StyleElement> localModifications_ = new TreeMap<>();
+
+    /** The default (user agent) style elements; required to support 'revert'. */
+    private final Map<String, StyleElement> uaDefaults_ = new HashMap<>();
 
     /** The wrapped CSSStyleDeclaration. */
     private final ElementCssStyleDeclaration elementStyleDeclaration_;
@@ -545,9 +617,29 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      */
     @Override
     public StyleElement getStyleElement(final String name) {
-        final StyleElement existent = elementStyleDeclaration_.getStyleElement(name);
+        final StyleElement element = getCascadedStyleElement(name);
+        if (element == null || getCssWideKeyword(element.getValue()) == null) {
+            return element;
+        }
+        return resolveCssWideKeyword(name, element);
+    }
 
+    /**
+     * Returns the cascaded style element (inline style, style sheets and defaults) for the given name;
+     * CSS-wide keywords are not resolved.
+     * @param name the name of the style attribute
+     * @return the cascaded style element or {@code null}
+     */
+    private StyleElement getCascadedStyleElement(final String name) {
+        final StyleElement existent = elementStyleDeclaration_.getStyleElement(name);
         final StyleElement localStyleMod = localModifications_.get(name);
+
+        // the style attribute is like an own layer above the style sheets;
+        // 'revert-layer' there rolls back to the value from the style sheets
+        if (existent != null && REVERT_LAYER.equals(getCssWideKeyword(existent.getValue()))) {
+            return localStyleMod;
+        }
+
         if (localStyleMod == null) {
             return existent;
         }
@@ -571,6 +663,128 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
             }
         }
         return existent;
+    }
+
+    /**
+     * Resolves the CSS-wide keywords ({@code inherit}, {@code initial}, {@code unset},
+     * {@code revert} and {@code revert-layer}).
+     * Walks up the tree in a loop (no recursion) as long as the value is inherited.
+     *
+     * @param name the name of the style attribute
+     * @param element the cascaded style element of this declaration having a CSS-wide keyword as value
+     * @return the resolved style element or {@code null} if the value is the same as an unspecified one
+     */
+    private StyleElement resolveCssWideKeyword(final String name, final StyleElement element) {
+        if (!getDomElement().isAttachedToPage()) {
+            return element;
+        }
+
+        final boolean inherited = INHERITED_PROPERTY_NAMES.contains(name);
+        ComputedCssStyleDeclaration decl = this;
+        StyleElement current = element;
+        while (true) {
+            if (current == null) {
+                // an ancestor without a value for this property
+                if (inherited) {
+                    // inherit further from the parent
+                    decl = decl.getParentComputedStyle();
+                    if (decl == null) {
+                        return null;
+                    }
+                    current = decl.getCascadedStyleElement(name);
+                    continue;
+                }
+                return withValue(element, decl.getUnspecifiedValue(name));
+            }
+
+            final String keyword = getCssWideKeyword(current.getValue());
+            if (keyword == null) {
+                return decl == this ? current : withValue(element, current.getValue());
+            }
+
+            if (INITIAL.equals(keyword) || (UNSET.equals(keyword) && !inherited)) {
+                return withValue(element, getInitialValue(name));
+            }
+
+            if (REVERT.equals(keyword) || REVERT_LAYER.equals(keyword)) {
+                // there are no user style sheets; revert to the user agent style
+                final StyleElement uaDefault = decl.uaDefaults_.get(name);
+                if (uaDefault != null) {
+                    return withValue(element, uaDefault.getValue());
+                }
+                if (!inherited) {
+                    if (Definition.DISPLAY.getAttributeName().equals(name)) {
+                        // the user agent display; presentational hints (hidden attribute) are reverted also
+                        return withValue(element, decl.getDefaultDisplay(false));
+                    }
+                    // the default value of the element itself
+                    return decl == this ? null : withValue(element, decl.getUnspecifiedValue(name));
+                }
+            }
+
+            // inherit (and unset/revert for inherited properties)
+            final ComputedCssStyleDeclaration parent = decl.getParentComputedStyle();
+            if (parent == null) {
+                // the root element inherits the initial value
+                return withValue(element, getInitialValue(name));
+            }
+            decl = parent;
+            current = decl.getCascadedStyleElement(name);
+        }
+    }
+
+    /**
+     * Returns the value of a non-inherited property of this element if there is no cascaded value.
+     * @param name the name of the style attribute
+     * @return the value or {@code null}
+     */
+    private String getUnspecifiedValue(final String name) {
+        final StyleElement uaDefault = uaDefaults_.get(name);
+        if (uaDefault != null) {
+            return uaDefault.getValue();
+        }
+        if (Definition.DISPLAY.getAttributeName().equals(name)) {
+            // the default display depends on the element
+            return getDisplay();
+        }
+        return null;
+    }
+
+    /**
+     * Returns the initial value of the given property (computed form).
+     * @param name the name of the style attribute
+     * @return the initial value or {@code null} if this is the same as an unspecified value
+     */
+    private String getInitialValue(final String name) {
+        if (INITIAL_VALUES.containsKey(name)) {
+            final String value = INITIAL_VALUES.get(name);
+            return value.isEmpty() ? null : value;
+        }
+
+        final BrowserVersion browserVersion = getBrowserVersion();
+        final Definition definition = StyleAttributes.getDefinition(StringUtils.cssCamelize(name), browserVersion);
+        if (definition != null) {
+            final String value = definition.getDefaultComputedValue(browserVersion);
+            if (!StringUtils.isEmptyOrNull(value)) {
+                return value;
+            }
+        }
+        return null;
+    }
+
+    private ComputedCssStyleDeclaration getParentComputedStyle() {
+        final DomElement domElem = getDomElement();
+        if (domElem.getParentNode() instanceof DomElement parent) {
+            return domElem.getPage().getEnclosingWindow().getComputedStyle(parent, null);
+        }
+        return null;
+    }
+
+    private static StyleElement withValue(final StyleElement element, final String value) {
+        if (value == null) {
+            return null;
+        }
+        return new StyleElement(element.getName(), value, element.getPriority(), element.getSpecificity());
     }
 
     /**
@@ -812,28 +1026,36 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
             return "";
         }
 
-        final HtmlElement htmlElem = (domElem instanceof HtmlElement e) ? e : null;
-
         // don't use defaultIfEmpty for performance
         // (no need to calculate the default if not empty)
         final String value = getStyleAttribute(Definition.DISPLAY.getAttributeName());
         if (StringUtils.isEmptyOrNull(value)) {
-            if (htmlElem == null) {
-                return "";
-            }
-            // the hidden attribute is like a default style 'display: none';
-            // an explicit display style wins
-            if (htmlElem.isHidden()) {
-                return DisplayStyle.NONE.value();
-            }
-            // like the default style 'dialog:not([open]) { display: none; }'
-            if (htmlElem instanceof HtmlDialog dialog) {
-                return dialog.isOpen() ? DisplayStyle.BLOCK.value() : DisplayStyle.NONE.value();
-            }
-            return htmlElem.getDefaultStyleDisplay().value();
+            return getDefaultDisplay(true);
         }
 
         return value;
+    }
+
+    /**
+     * Returns the default display of the element.
+     * @param includeHidden whether to respect the hidden attribute; the hidden attribute
+     *        is a presentational hint (author level), 'revert' ignores it
+     * @return the default display
+     */
+    private String getDefaultDisplay(final boolean includeHidden) {
+        if (!(getDomElement() instanceof HtmlElement htmlElem)) {
+            return "";
+        }
+        // the hidden attribute is like a default style 'display: none';
+        // an explicit display style wins
+        if (includeHidden && htmlElem.isHidden()) {
+            return DisplayStyle.NONE.value();
+        }
+        // like the default style 'dialog:not([open]) { display: none; }'
+        if (htmlElem instanceof HtmlDialog dialog) {
+            return dialog.isOpen() ? DisplayStyle.BLOCK.value() : DisplayStyle.NONE.value();
+        }
+        return htmlElem.getDefaultStyleDisplay().value();
     }
 
     /**
@@ -2630,6 +2852,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
     public void setDefaultLocalStyleAttribute(final String name, final String newValue) {
         final StyleElement element = new StyleElement(name, newValue, "", SelectorSpecificity.DEFAULT_STYLE_ATTRIBUTE);
         localModifications_.put(name, element);
+        uaDefaults_.put(name, element);
     }
 
     /**

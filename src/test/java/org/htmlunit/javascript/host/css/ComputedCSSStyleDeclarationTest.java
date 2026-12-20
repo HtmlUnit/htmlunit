@@ -4787,6 +4787,388 @@ public class ComputedCSSStyleDeclarationTest extends WebDriverTestCase {
         computedStyle("#x { color: black; }", "<div id='d'>d</div>", js);
     }
 
+    /**
+     * The CSS-wide keyword 'initial' of inherited properties.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"rgb(0, 0, 0)", "16px", "400", "start", "visible"})
+    public void cssWideKeywordInitialInherited() throws Exception {
+        final String js = "    var c = document.getElementById('c');\n"
+            + "    var cs = getComputedStyle(c);\n"
+            + "    log(cs.getPropertyValue('color'));\n"
+            + "    log(cs.getPropertyValue('font-size'));\n"
+            + "    log(cs.getPropertyValue('font-weight'));\n"
+            + "    log(cs.getPropertyValue('text-align'));\n"
+            + "    log(cs.getPropertyValue('visibility'));\n";
+        final String css = "";
+        final String body = "<div style='color: rgb(255, 0, 0); font-size: 20px; margin-left: 10px; padding-l"
+            + "eft: 5px; background-color: rgb(0, 0, 255); position: relative; display: inline-"
+            + "block'><div id='c' style='color: initial; font-size: initial; font-weight: initi"
+            + "al; text-align: initial; visibility: initial'>c</div></div>";
+        computedStyle(css, body, js);
+    }
+
+    /**
+     * The CSS-wide keyword 'initial' of not inherited properties.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"inline", "0px", "rgba(0, 0, 0, 0)", "static"})
+    public void cssWideKeywordInitialNotInherited() throws Exception {
+        final String js = "    var c = document.getElementById('c');\n"
+            + "    var cs = getComputedStyle(c);\n"
+            + "    log(cs.getPropertyValue('display'));\n"
+            + "    log(cs.getPropertyValue('margin-left'));\n"
+            + "    log(cs.getPropertyValue('background-color'));\n"
+            + "    log(cs.getPropertyValue('position'));\n";
+        final String css = "";
+        final String body = "<div style='color: rgb(255, 0, 0); font-size: 20px; margin-left: 10px; padding-l"
+            + "eft: 5px; background-color: rgb(0, 0, 255); position: relative; display: inline-"
+            + "block'><div id='c' style='display: initial; margin-left: initial; background-col"
+            + "or: initial; position: initial'>c</div></div>";
+        computedStyle(css, body, js);
+    }
+
+    /**
+     * The CSS-wide keyword 'inherit' of inherited properties.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"rgb(255, 0, 0)", "20px"})
+    public void cssWideKeywordInheritInherited() throws Exception {
+        final String js = "    var c = document.getElementById('c');\n"
+            + "    var cs = getComputedStyle(c);\n"
+            + "    log(cs.getPropertyValue('color'));\n"
+            + "    log(cs.getPropertyValue('font-size'));\n";
+        final String css = "";
+        final String body = "<div style='color: rgb(255, 0, 0); font-size: 20px; margin-left: 10px; padding-l"
+            + "eft: 5px; background-color: rgb(0, 0, 255); position: relative; display: inline-"
+            + "block'><div id='c' style='color: inherit; font-size: inherit'>c</div></div>";
+        computedStyle(css, body, js);
+    }
+
+    /**
+     * The CSS-wide keyword 'inherit' of not inherited properties.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"inline-block", "10px", "5px", "rgb(0, 0, 255)", "relative"})
+    public void cssWideKeywordInheritNotInherited() throws Exception {
+        final String js = "    var c = document.getElementById('c');\n"
+            + "    var cs = getComputedStyle(c);\n"
+            + "    log(cs.getPropertyValue('display'));\n"
+            + "    log(cs.getPropertyValue('margin-left'));\n"
+            + "    log(cs.getPropertyValue('padding-left'));\n"
+            + "    log(cs.getPropertyValue('background-color'));\n"
+            + "    log(cs.getPropertyValue('position'));\n";
+        final String css = "";
+        final String body = "<div style='color: rgb(255, 0, 0); font-size: 20px; margin-left: 10px; padding-l"
+            + "eft: 5px; background-color: rgb(0, 0, 255); position: relative; display: inline-"
+            + "block'><div id='c' style='display: inherit; margin-left: inherit; padding-left: "
+            + "inherit; background-color: inherit; position: inherit'>c</div></div>";
+        computedStyle(css, body, js);
+    }
+
+    /**
+     * The CSS-wide keyword 'unset' inherits inherited properties, all others are 'initial'.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"rgb(255, 0, 0)", "20px", "inline", "0px", "rgba(0, 0, 0, 0)"})
+    public void cssWideKeywordUnset() throws Exception {
+        final String js = "    var c = document.getElementById('c');\n"
+            + "    var cs = getComputedStyle(c);\n"
+            + "    log(cs.getPropertyValue('color'));\n"
+            + "    log(cs.getPropertyValue('font-size'));\n"
+            + "    log(cs.getPropertyValue('display'));\n"
+            + "    log(cs.getPropertyValue('margin-left'));\n"
+            + "    log(cs.getPropertyValue('background-color'));\n";
+        final String css = "";
+        final String body = "<div style='color: rgb(255, 0, 0); font-size: 20px; margin-left: 10px; padding-l"
+            + "eft: 5px; background-color: rgb(0, 0, 255); position: relative; display: inline-"
+            + "block'><div id='c' style='color: unset; font-size: unset; display: unset; margin"
+            + "-left: unset; background-color: unset'>c</div></div>";
+        computedStyle(css, body, js);
+    }
+
+    /**
+     * The CSS-wide keyword 'revert' uses the user agent style.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"rgb(255, 0, 0)", "block", "0px"})
+    public void cssWideKeywordRevert() throws Exception {
+        final String js = "    var c = document.getElementById('c');\n"
+            + "    var cs = getComputedStyle(c);\n"
+            + "    log(cs.getPropertyValue('color'));\n"
+            + "    log(cs.getPropertyValue('display'));\n"
+            + "    log(cs.getPropertyValue('margin-left'));\n";
+        final String css = "#c { color: green; display: inline; margin-left: 4px; }";
+        final String body = "<div style='color: rgb(255, 0, 0); font-size: 20px; margin-left: 10px; padding-l"
+            + "eft: 5px; background-color: rgb(0, 0, 255); position: relative; display: inline-"
+            + "block'><div id='c' style='color: revert; display: revert; margin-left: revert'>c"
+            + "</div></div>";
+        computedStyle(css, body, js);
+    }
+
+    /**
+     * The style attribute is like an own layer; 'revert-layer' there rolls back to the style sheet value.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"rgb(0, 128, 0)", "inline", "4px"})
+    public void cssWideKeywordRevertLayer() throws Exception {
+        final String js = "    var c = document.getElementById('c');\n"
+            + "    var cs = getComputedStyle(c);\n"
+            + "    log(cs.getPropertyValue('color'));\n"
+            + "    log(cs.getPropertyValue('display'));\n"
+            + "    log(cs.getPropertyValue('margin-left'));\n";
+        final String css = "#c { color: green; display: inline; margin-left: 4px; }";
+        final String body = "<div style='color: rgb(255, 0, 0); font-size: 20px; margin-left: 10px; padding-l"
+            + "eft: 5px; background-color: rgb(0, 0, 255); position: relative; display: inline-"
+            + "block'><div id='c' style='color: revert-layer; display: revert-layer; margin-lef"
+            + "t: revert-layer'>c</div></div>";
+        computedStyle(css, body, js);
+    }
+
+    /**
+     * Without layers 'revert-layer' in a style sheet is like 'revert'.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"rgb(255, 0, 0)", "block", "0px"})
+    public void cssWideKeywordRevertLayerStyleSheet() throws Exception {
+        final String js = "    var c = document.getElementById('c');\n"
+            + "    var cs = getComputedStyle(c);\n"
+            + "    log(cs.getPropertyValue('color'));\n"
+            + "    log(cs.getPropertyValue('display'));\n"
+            + "    log(cs.getPropertyValue('margin-left'));\n";
+        final String css = "#c { color: green; display: inline; margin-left: 4px; }"
+            + " #c { color: revert-layer; display: revert-layer; margin-left: revert-layer; }";
+        final String body = "<div style='color: rgb(255, 0, 0); margin-left: 10px; display: inline-block'>"
+            + "<div id='c'>c</div></div>";
+        computedStyle(css, body, js);
+    }
+
+    /**
+     * 'revert-layer' in the style attribute without a style sheet value keeps the hidden attribute.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("none")
+    public void cssWideKeywordRevertLayerHidden() throws Exception {
+        final String js = "    var c = document.getElementById('c');\n"
+            + "    log(getComputedStyle(c).display);\n";
+        computedStyle("", "<div id='c' hidden style='display: revert-layer'>c</div>", js);
+    }
+
+    /**
+     * 'revert' restores the default margin of the body.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("8px")
+    public void cssWideKeywordRevertBodyMargin() throws Exception {
+        final String js = "    log(getComputedStyle(document.body).marginLeft);\n";
+        computedStyle("body { margin-left: 20px; } body { margin-left: revert; }", "", js);
+    }
+
+    /**
+     * 'initial' ignores the default margin of the body.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("0px")
+    public void cssWideKeywordInitialBodyMargin() throws Exception {
+        final String js = "    log(getComputedStyle(document.body).marginLeft);\n";
+        computedStyle("body { margin-left: initial; }", "", js);
+    }
+
+    /**
+     * 'inherit' of a not inherited property over more than one level.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("10px")
+    public void cssWideKeywordInheritChain() throws Exception {
+        final String js = "    var c = document.getElementById('c');\n"
+            + "    var cs = getComputedStyle(c);\n"
+            + "    log(cs.getPropertyValue('margin-left'));\n";
+        final String css = "";
+        final String body = "<div style='margin-left: 10px'><div style='margin-left: inherit'><div id='c' sty"
+            + "le='margin-left: inherit'>c</div></div></div>";
+        computedStyle(css, body, js);
+    }
+
+    /**
+     * 'inherit' of a not inherited property not set at the parent.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("0px")
+    public void cssWideKeywordInheritFromUnspecified() throws Exception {
+        final String js = "    var c = document.getElementById('c');\n"
+            + "    var cs = getComputedStyle(c);\n"
+            + "    log(cs.getPropertyValue('margin-left'));\n";
+        final String css = "";
+        final String body = "<div style='margin-left: 10px'><div><div id='c' style='margin-left: inherit'>c</"
+            + "div></div></div>";
+        computedStyle(css, body, js);
+    }
+
+    /**
+     * 'inherit' of the display uses the default display of the parent.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("block")
+    public void cssWideKeywordInheritDefaultDisplay() throws Exception {
+        final String js = "    var c = document.getElementById('c');\n"
+            + "    var cs = getComputedStyle(c);\n"
+            + "    log(cs.getPropertyValue('display'));\n";
+        computedStyle("", "<div><span id='c' style='display: inherit'>c</span></div>", js);
+    }
+
+    /**
+     * The root element inherits the initial value.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("rgb(0, 0, 0)")
+    public void cssWideKeywordInheritRoot() throws Exception {
+        final String js = "    var c = document.getElementById('c');\n"
+            + "    var cs = getComputedStyle(c);\n"
+            + "    log(cs.getPropertyValue('color'));\n";
+        computedStyle("html { color: inherit; } body { color: inherit; }", "<p id='c'>c</p>", js);
+    }
+
+    /**
+     * CSS-wide keywords are case insensitive.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"rgb(255, 0, 0)", "0px"})
+    public void cssWideKeywordUpperCase() throws Exception {
+        final String js = "    var c = document.getElementById('c');\n"
+            + "    var cs = getComputedStyle(c);\n"
+            + "    log(cs.getPropertyValue('color'));\n"
+            + "    c.style.marginLeft = 'INITIAL';\n"
+            + "    log(getComputedStyle(c).marginLeft);\n";
+        final String css = "#p { color: rgb(255, 0, 0); } #c { color: INHERIT; margin-left: Initial; }";
+        final String body = "<div id='p'><p id='c' style='margin-left: 3px'>c</p></div>";
+        computedStyle(css, body, js);
+    }
+
+    /**
+     * An important CSS-wide keyword wins over the inline style.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("rgb(0, 0, 0)")
+    public void cssWideKeywordImportant() throws Exception {
+        final String js = "    var c = document.getElementById('c');\n"
+            + "    var cs = getComputedStyle(c);\n"
+            + "    log(cs.getPropertyValue('color'));\n";
+        final String css = "#c { color: initial !important; }";
+        final String body = "<div style='color: rgb(255, 0, 0)'><p id='c' style='color: rgb(0, 128, 0)'>c</p>"
+            + "</div>";
+        computedStyle(css, body, js);
+    }
+
+    /**
+     * 'revert' of the display also reverts the hidden attribute (presentational hint).
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("block")
+    public void cssWideKeywordRevertHidden() throws Exception {
+        final String js = "    var c = document.getElementById('c');\n"
+            + "    var cs = getComputedStyle(c);\n"
+            + "    log(cs.getPropertyValue('display'));\n";
+        computedStyle("", "<div id='c' hidden style='display: revert'>c</div>", js);
+    }
+
+    /**
+     * 'revert' of the display keeps the user agent style of a closed dialog.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("none")
+    public void cssWideKeywordRevertClosedDialog() throws Exception {
+        final String js = "    var c = document.getElementById('c');\n"
+            + "    var cs = getComputedStyle(c);\n"
+            + "    log(cs.getPropertyValue('display'));\n";
+        computedStyle("#c { display: block; }", "<dialog id='c' style='display: revert'>c</dialog>", js);
+    }
+
+    /**
+     * 'initial' of the display overrides the default style of hidden elements.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("inline")
+    public void cssWideKeywordInitialHidden() throws Exception {
+        final String js = "    var c = document.getElementById('c');\n"
+            + "    var cs = getComputedStyle(c);\n"
+            + "    log(cs.getPropertyValue('display'));\n";
+        computedStyle("", "<div id='c' hidden style='display: initial'>c</div>", js);
+    }
+
+    /**
+     * The style of the element still returns the specified CSS-wide keyword.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"inherit", "rgb(255, 0, 0)"})
+    public void cssWideKeywordSpecifiedValue() throws Exception {
+        final String js = "    var c = document.getElementById('c');\n"
+            + "    log(c.style.color);\n"
+            + "    log(getComputedStyle(c).color);\n";
+        computedStyle("", "<div style='color: rgb(255, 0, 0)'><p id='c' style='color: inherit'>c</p></div>", js);
+    }
+
+    /**
+     * 'inherit' in a deep tree (e.g. the common 'box-sizing: inherit' pattern).
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("border-box")
+    public void cssWideKeywordInheritDeepTree() throws Exception {
+        final String js = "    var e = document.getElementById('root');\n"
+            + "    for (var i = 0; i < 200; i++) {\n"
+            + "      var d = document.createElement('div');\n"
+            + "      e.appendChild(d);\n"
+            + "      e = d;\n"
+            + "    }\n"
+            + "    log(getComputedStyle(e).boxSizing);\n";
+        final String css = "html { box-sizing: border-box; } *, *::before, *::after { box-sizing: inherit; }";
+        final String body = "<div id='root'></div>";
+        computedStyle(css, body, js);
+    }
+
     private void computedStyle(final String css, final String body, final String js) throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head>\n"

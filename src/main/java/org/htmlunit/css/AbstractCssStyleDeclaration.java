@@ -16,9 +16,14 @@ package org.htmlunit.css;
 
 import static org.htmlunit.BrowserVersionFeatures.CSS_BACKGROUND_RGBA;
 import static org.htmlunit.css.CssStyleSheet.FIXED;
+import static org.htmlunit.css.CssStyleSheet.INHERIT;
+import static org.htmlunit.css.CssStyleSheet.INITIAL;
 import static org.htmlunit.css.CssStyleSheet.NONE;
 import static org.htmlunit.css.CssStyleSheet.REPEAT;
+import static org.htmlunit.css.CssStyleSheet.REVERT;
+import static org.htmlunit.css.CssStyleSheet.REVERT_LAYER;
 import static org.htmlunit.css.CssStyleSheet.SCROLL;
+import static org.htmlunit.css.CssStyleSheet.UNSET;
 
 import java.io.Serializable;
 import java.net.URL;
@@ -56,6 +61,9 @@ public abstract class AbstractCssStyleDeclaration implements Serializable {
 
     // the lookbehind and the possessive quantifiers avoid the (quadratic) backtracking
     // for long sequences of digits; a match never starts inside of a number
+    /** The CSS-wide keywords. */
+    private static final String[] CSS_WIDE_KEYWORDS = {INHERIT, INITIAL, UNSET, REVERT, REVERT_LAYER};
+
     private static final Pattern POSITION_PATTERN =
             Pattern.compile("(?<!\\d)(\\d++\\s*+(%|px|cm|mm|in|pt|pc|em|ex))\\s*+"
                     + "(\\d++\\s*+(%|px|cm|mm|in|pt|pc|em|ex)|top|bottom|center)");
@@ -845,6 +853,11 @@ public abstract class AbstractCssStyleDeclaration implements Serializable {
             return "";
         }
 
+        final String keyword = getCssWideKeyword(opacity);
+        if (keyword != null) {
+            return keyword;
+        }
+
         final String trimmedOpacity = opacity.trim();
         try {
             final double value = Double.parseDouble(trimmedOpacity);
@@ -1028,6 +1041,10 @@ public abstract class AbstractCssStyleDeclaration implements Serializable {
      */
     public String getZIndex() {
         final String value = getStyleAttribute(Definition.Z_INDEX_, true);
+        final String keyword = getCssWideKeyword(value);
+        if (keyword != null) {
+            return keyword;
+        }
         try {
             Integer.parseInt(value);
             return value;
@@ -1035,6 +1052,25 @@ public abstract class AbstractCssStyleDeclaration implements Serializable {
         catch (final NumberFormatException e) {
             return "";
         }
+    }
+
+    /**
+     * Returns the CSS-wide keyword ({@code inherit}, {@code initial}, {@code unset}, {@code revert}
+     * or {@code revert-layer}) in lower case if the value is one of them (case insensitive).
+     * @param value the value to check
+     * @return the keyword or {@code null}
+     */
+    public static String getCssWideKeyword(final String value) {
+        if (value == null) {
+            return null;
+        }
+        final String trimmed = value.trim();
+        for (final String keyword : CSS_WIDE_KEYWORDS) {
+            if (keyword.equalsIgnoreCase(trimmed)) {
+                return keyword;
+            }
+        }
+        return null;
     }
 
     /**
