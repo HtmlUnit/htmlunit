@@ -15,6 +15,16 @@
                 core-js: Treat negative zero and NaN sort comparator results as equal.
             </action>
             <action type="fix" dev="rbri">
+                core-js: FF: arrays and typed arrays are sorted like in Firefox (the merge sort of SpiderMonkey);
+                the comparator is called in the same order as in Firefox and an element is only moved if the
+                comparator returns a value greater than 0. Comparators returning booleans keep the order of
+                equal elements, also if they return -0 or NaN for some elements.
+            </action>
+            <action type="fix" dev="rbri">
+                core-js: typed arrays with a comparator are sorted with a merge sort like in the browsers (the one
+                of V8 for Chrome and Edge); comparators returning booleans sort typed arrays now.
+            </action>
+            <action type="fix" dev="rbri">
                 FF: the focus events after loading a page are fired at the document and then at the window
                 (before, the event was fired through the body; window listeners and body onfocus were not
                 called). The window of an iframe is no longer focused after loading.
