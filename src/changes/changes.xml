@@ -7,7 +7,12 @@
     </properties>
 
     <body>
-        <release version="5.11.0" date="xxxx xx, 2026" description="Security, Bugfixes">
+        <release version="5.11.0" date="xxxx xx, 2026" description="Threading/JS docu, Security, Bugfixes">
+            <action type="add" dev="rbri">
+                Documentation: new page 'Threads and Script Execution' describing the threads of a WebClient,
+                the script lock shared by all windows, the differences to real browsers and what this means
+                for user code (waiting, DOM access, handlers, parallel use).
+            </action>
             <action type="fix" dev="rbri" issue="#915">
                 Deadlock between the JavaScript executor and another thread when scripts of a page
                 and of its frames (or other windows) run code in each other's pages. All pages of a
