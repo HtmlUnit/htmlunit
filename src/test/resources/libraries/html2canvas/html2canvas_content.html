@@ -1,0 +1,44 @@
+<!doctype html>
+<html>
+<head>
+    <script src="./html2canvas.js"></script>
+</head>
+<body>
+
+<div id="printId" style="width: 400px">
+  <div>A div with some text.</div>
+  <div style="border: 1px solid black; padding: 4px">A div with a border.</div>
+
+  <ul>
+    <li>first item</li>
+    <li>second item</li>
+    <li>third item</li>
+  </ul>
+
+  <ol>
+    <li>first item</li>
+    <li>second item</li>
+    <li>third item</li>
+  </ol>
+
+  <table border="1">
+    <tr><th>Name</th><th>Count</th></tr>
+    <tr><td>Apples</td><td>3</td></tr>
+    <tr><td>Pears</td><td>7</td></tr>
+  </table>
+</div>
+
+<button id="printButtonId" type="button" onclick="printOut()">Print</button>
+
+<textarea id='myLog' cols='80' rows='42'></textarea>
+
+<script>
+  function printOut() {
+    html2canvas(document.querySelector('#printId'), {}).then(function (canvas) {
+        document.getElementById('myLog').value = canvas.toDataURL();
+    })
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html>
+<head>
+    <script src="./html2canvas.js"></script>
+</head>
+<body>
+
+<div id="printId" style="width: 400px">
+  <form>
+    <div>
+      <label for="name">Name</label>
+      <input type="text" id="name" value="HtmlUnit">
+    </div>
+    <div>
+      <label for="secret">Password</label>
+      <input type="password" id="secret" value="secret">
+    </div>
+    <div>
+      <input type="radio" id="radio1" name="choice" value="1" checked>
+      <label for="radio1">first</label>
+      <input type="radio" id="radio2" name="choice" value="2">
+      <label for="radio2">second</label>
+    </div>
+    <div>
+      <input type="checkbox" id="check1" checked>
+      <label for="check1">checked</label>
+      <input type="checkbox" id="check2">
+      <label for="check2">unchecked</label>
+    </div>
+    <div>
+      <select id="select">
+        <option value="1">one</option>
+        <option value="2" selected>two</option>
+        <option value="3">three</option>
+      </select>
+    </div>
+    <div>
+      <input type="submit" value="Send">
+    </div>
+  </form>
+</div>
+
+<button id="printButtonId" type="button" onclick="printOut()">Print</button>
+
+<textarea id='myLog' cols='80' rows='42'></textarea>
+
+<script>
+  function printOut() {
+    html2canvas(document.querySelector('#printId'), {}).then(function (canvas) {
+        document.getElementById('myLog').value = canvas.toDataURL();
+    })
+  }
+</script>
+
+</body>
+</html>

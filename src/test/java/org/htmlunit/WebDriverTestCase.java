@@ -20,6 +20,7 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.charset.Charset;
@@ -27,6 +28,7 @@ import java.nio.file.Files;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Base64;
 import java.util.Collections;
 import java.util.Enumeration;
 import java.util.HashMap;
@@ -1790,6 +1792,32 @@ public abstract class WebDriverTestCase extends WebTestCase {
                 }
                 Thread.sleep(10);
             }
+        }
+    }
+
+    protected void readExpectedAlertFromPng(final String testName) throws IOException {
+        if (!useRealBrowser()) {
+            final String resourceName = testName + "/nyi_" + getBrowserVersion().getNickname() + ".png";
+            try (InputStream is = getClass().getResourceAsStream(resourceName)) {
+                if (is != null) {
+                    final byte[] bytes = IOUtils.toByteArray(is);
+                    final String alert = "data:image/png;base64," + Base64.getEncoder().encodeToString(bytes);
+                    setExpectedAlerts(alert);
+
+                    return;
+                }
+            }
+        }
+
+        final String resourceName = testName + "/expected_" + getBrowserVersion().getNickname() + ".png";
+        try (InputStream is = getClass().getResourceAsStream(resourceName)) {
+            if (is == null) {
+                throw new IllegalArgumentException("Resource named '" + resourceName + "' not found");
+            }
+
+            final byte[] bytes = IOUtils.toByteArray(is);
+            final String alert = "data:image/png;base64," + Base64.getEncoder().encodeToString(bytes);
+            setExpectedAlerts(alert);
         }
     }
 
