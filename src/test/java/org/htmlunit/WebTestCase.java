@@ -164,6 +164,9 @@ public abstract class WebTestCase {
     /** The default time used to wait for the expected alerts. */
     protected static final Duration DEFAULT_WAIT_TIME = Duration.ofSeconds(1);
 
+    /** The maximum sleep (millis) between two checks when waiting for an expected value. */
+    private static final long MAX_WAIT_FOR_SLEEP = 42;
+
     /** Constant for the URL which is used in the tests. */
     public static final URL URL_FIRST;
 
@@ -555,7 +558,7 @@ public abstract class WebTestCase {
 
     /**
      * Asserts that the value returned by the given supplier is equal to the expected value.
-     * The supplier is called repeatedly (every 50ms) until it returns the expected value
+     * The supplier is called repeatedly (with short, increasing pauses) until it returns the expected value
      * or the given time has passed. Use this instead of fixed waits in tests
      * that depend on background processing (e.g. timeouts or asynchronous requests).
      *
@@ -571,7 +574,7 @@ public abstract class WebTestCase {
 
     /**
      * Asserts that the value returned by the given supplier is equal to the expected value.
-     * The supplier is called repeatedly (every 50ms) until it returns the expected value
+     * The supplier is called repeatedly (with short, increasing pauses) until it returns the expected value
      * or the given time has passed. Use this instead of fixed waits in tests
      * that depend on background processing (e.g. timeouts or asynchronous requests).
      *
@@ -588,7 +591,7 @@ public abstract class WebTestCase {
 
     /**
      * Asserts that the value returned by the given supplier is equal to the expected value.
-     * The supplier is called repeatedly (every 50ms) until it returns the expected value
+     * The supplier is called repeatedly (with short, increasing pauses) until it returns the expected value
      * or the given time has passed. Use this instead of fixed waits in tests
      * that depend on background processing (e.g. timeouts or asynchronous requests).
      *
@@ -604,7 +607,7 @@ public abstract class WebTestCase {
 
     /**
      * Asserts that the value returned by the given supplier is equal to the expected value.
-     * The supplier is called repeatedly (every 50ms) until it returns the expected value
+     * The supplier is called repeatedly (with short, increasing pauses) until it returns the expected value
      * or the given time has passed. Use this instead of fixed waits in tests
      * that depend on background processing (e.g. timeouts or asynchronous requests).
      *
@@ -621,7 +624,7 @@ public abstract class WebTestCase {
 
     /**
      * Asserts that the list returned by the given supplier contains the expected strings.
-     * The supplier is called repeatedly (every 50ms) until the list contains the expected
+     * The supplier is called repeatedly (with short, increasing pauses) until the list contains the expected
      * strings or the given time has passed. Use this instead of fixed waits in tests
      * that depend on background processing (e.g. alerts collected from timeouts).
      *
@@ -637,7 +640,7 @@ public abstract class WebTestCase {
 
     /**
      * Asserts that the list returned by the given supplier contains the expected strings.
-     * The supplier is called repeatedly (every 50ms) until the list contains the expected
+     * The supplier is called repeatedly (with short, increasing pauses) until the list contains the expected
      * strings or the given time has passed. Use this instead of fixed waits in tests
      * that depend on background processing (e.g. alerts collected from timeouts).
      *
@@ -655,7 +658,7 @@ public abstract class WebTestCase {
     }
 
     /**
-     * Calls the supplier (every 50ms) until it returns the expected value
+     * Calls the supplier (with short, increasing pauses) until it returns the expected value
      * or the given time has passed. The supplier is called at least once
      * and once more after the last wait.
      *
@@ -671,8 +674,12 @@ public abstract class WebTestCase {
         final long maxWait = System.currentTimeMillis() + maxWaitTime.toMillis();
 
         T actual = func.get();
+        // start with short sleeps; most of the time (at least for HtmlUnit) the
+        // expected value is there after a few milliseconds
+        long sleep = 1;
         while (!Objects.equals(expected, actual) && System.currentTimeMillis() < maxWait) {
-            Thread.sleep(42);
+            Thread.sleep(sleep);
+            sleep = Math.min(sleep * 2, MAX_WAIT_FOR_SLEEP);
             actual = func.get();
         }
         return actual;

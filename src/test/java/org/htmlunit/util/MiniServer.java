@@ -30,7 +30,8 @@ import java.nio.CharBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
 import java.util.Set;
-import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -53,7 +54,8 @@ public class MiniServer extends Thread implements Closeable {
 
     private final int port_;
     private volatile boolean shutdown_ = false;
-    private final AtomicBoolean started_ = new AtomicBoolean(false);
+    /** Released when the listener is ready (or failed to start). */
+    private final CountDownLatch started_ = new CountDownLatch(1);
     private final MockWebConnection mockWebConnection_;
     private volatile ServerSocket serverSocket_;
     private String lastRequest_;
@@ -118,7 +120,7 @@ public class MiniServer extends Thread implements Closeable {
                 }
             }
 
-            started_.set(true);
+            started_.countDown();
             LOG.info("Starting listening on port " + port_);
             while (!shutdown_) {
                 try (Socket s = serverSocket_.accept()) {
@@ -197,6 +199,8 @@ public class MiniServer extends Thread implements Closeable {
             LOG.error(e);
         }
         finally {
+            // don't block start() if the listener failed
+            started_.countDown();
             LOG.info("Finished listening on port " + port_);
         }
     }
@@ -263,15 +267,12 @@ public class MiniServer extends Thread implements Closeable {
 
         // wait until the listener on the port has been started to be sure
         // that the main thread doesn't perform the first request before the listener is ready
-        for (int i = 0; i < 10; i++) {
-            if (!started_.get()) {
-                try {
-                    Thread.sleep(100);
-                }
-                catch (final InterruptedException e) {
-                    throw new RuntimeException(e);
-                }
-            }
+        // (no fixed sleep, this is used by many tests)
+        try {
+            started_.await(1, TimeUnit.SECONDS);
+        }
+        catch (final InterruptedException e) {
+            throw new RuntimeException(e);
         }
     }
 }
