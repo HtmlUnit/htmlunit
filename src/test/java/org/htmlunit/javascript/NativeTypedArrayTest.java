@@ -404,6 +404,17 @@ public class NativeTypedArrayTest extends WebDriverTestCase {
         sortComparatorResult("Array.from(new Float64Array([1, 3, 2, 3, 1]).sort(function(x, y) { return -(x - y); }))");
     }
 
+    /**
+     * Firefox sorts with a comparator returning bool (only a result greater than 0 moves an element).
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("0,1,2,3,4,5,6,7,8,9")
+    public void sortInt32BoolComparator() throws Exception {
+        sortComparatorResult("Array.from(new Int32Array([5, 1, 4, 2, 3, 9, 7, 8, 6, 0])"
+                + ".sort(function(x, y) { return x > y; }))");
+    }
+
     private void sortComparatorResult(final String js) throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"

@@ -40,9 +40,7 @@ public class NativeArrayTest extends WebDriverTestCase {
             EDGE = {"5<>1", "2<>5", "2<>1", "1<>2", "1<>1", "9<>2", "9<>5"})
     @HtmlUnitNYI(
             CHROME = {"5<>1", "2<>5", "2<>5", "2<>1", "1<>2", "1<>1", "9<>2", "9<>5"},
-            EDGE = {"5<>1", "2<>5", "2<>5", "2<>1", "1<>2", "1<>1", "9<>2", "9<>5"},
-            FF = {"5<>1", "2<>5", "2<>5", "2<>1", "1<>2", "1<>1", "9<>2", "9<>5"},
-            FF_ESR = {"5<>1", "2<>5", "2<>5", "2<>1", "1<>2", "1<>1", "9<>2", "9<>5"})
+            EDGE = {"5<>1", "2<>5", "2<>5", "2<>1", "1<>2", "1<>1", "9<>2", "9<>5"})
     public void sortSteps() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"
@@ -168,8 +166,6 @@ public class NativeArrayTest extends WebDriverTestCase {
     @Alerts(DEFAULT = "1,5,2,1,9",
             FF = "9,1,2,5,1",
             FF_ESR = "9,1,2,5,1")
-    @HtmlUnitNYI(FF = "1,5,2,1,9",
-            FF_ESR = "1,5,2,1,9")
     public void sortInvalidComperator() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"
@@ -2276,8 +2272,6 @@ public class NativeArrayTest extends WebDriverTestCase {
     @Alerts(DEFAULT = "1a,2b,1c,2d,1e",
             FF = "1a,1c,1e,2b,2d",
             FF_ESR = "1a,1c,1e,2b,2d")
-    @HtmlUnitNYI(FF = "1e,1c,1a,2d,2b",
-            FF_ESR = "1e,1c,1a,2d,2b")
     public void sortBoolComparatorKeepsTies() throws Exception {
         sortComparatorResult("[{k:1,n:'a'},{k:2,n:'b'},{k:1,n:'c'},{k:2,n:'d'},{k:1,n:'e'}].sort(function(x, "
                 + "y) { return x.k > y.k; }).map(function(o) { return o.k + o.n; })");
@@ -2292,8 +2286,6 @@ public class NativeArrayTest extends WebDriverTestCase {
     @Alerts(DEFAULT = "1a,2b,1c,2d,1e",
             FF = "1a,1c,1e,2b,2d",
             FF_ESR = "1a,1c,1e,2b,2d")
-    @HtmlUnitNYI(FF = "1a,2b,1c,2d,1e",
-            FF_ESR = "1a,2b,1c,2d,1e")
     public void sortBoolComparatorNegativeZero() throws Exception {
         sortComparatorResult("[{k:1,n:'a'},{k:2,n:'b'},{k:1,n:'c'},{k:2,n:'d'},{k:1,n:'e'}].sort(function(x, "
                 + "y) { return x.k > y.k ? true : -0; }).map(function(o) { return o.k + o.n; })");
@@ -2308,8 +2300,6 @@ public class NativeArrayTest extends WebDriverTestCase {
     @Alerts(DEFAULT = "1a,2b,1c,2d,1e",
             FF = "1a,1c,1e,2b,2d",
             FF_ESR = "1a,1c,1e,2b,2d")
-    @HtmlUnitNYI(FF = "1a,2b,1c,2d,1e",
-            FF_ESR = "1a,2b,1c,2d,1e")
     public void sortBoolComparatorNaN() throws Exception {
         sortComparatorResult("[{k:1,n:'a'},{k:2,n:'b'},{k:1,n:'c'},{k:2,n:'d'},{k:1,n:'e'}].sort(function(x, "
                 + "y) { return x.k > y.k || NaN; }).map(function(o) { return o.k + o.n; })");
@@ -2324,12 +2314,23 @@ public class NativeArrayTest extends WebDriverTestCase {
     @Alerts(DEFAULT = "1a,2b,1c,2d,1e",
             FF = "1a,1c,1e,2b,2d",
             FF_ESR = "1a,1c,1e,2b,2d")
-    @HtmlUnitNYI(FF = "1a,2b,1c,2d,1e",
-            FF_ESR = "1a,2b,1c,2d,1e")
     public void toSortedBoolComparatorNegativeZero() throws Exception {
         sortComparatorResult("[{k:1,n:'a'},{k:2,n:'b'},{k:1,n:'c'},{k:2,n:'d'},{k:1,n:'e'}]"
                 + ".toSorted(function(x, y) { return x.k > y.k ? true : -0; })"
                 + ".map(function(o) { return o.k + o.n; })");
+    }
+
+    /**
+     * Firefox sorts with a comparator returning bool (only a result greater than 0 moves an element);
+     * more elements than the insertion sort of Firefox handles at once.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = "5,1,4,2,3,9,7,8,6,0,11,10",
+            FF = "0,1,2,3,4,5,6,7,8,9,10,11",
+            FF_ESR = "0,1,2,3,4,5,6,7,8,9,10,11")
+    public void sortBoolComparatorMany() throws Exception {
+        sortComparatorResult("[5, 1, 4, 2, 3, 9, 7, 8, 6, 0, 11, 10].sort(function(x, y) { return x > y; })");
     }
 
     private void sortComparatorResult(final String js) throws Exception {
