@@ -8,6 +8,12 @@
 
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="Security, Bugfixes">
+            <action type="fix" dev="rbri" issue="#915">
+                Deadlock between the JavaScript executor and another thread when scripts of a page
+                and of its frames (or other windows) run code in each other's pages. All pages of a
+                WebClient now share one script lock (SgmlPage.getScriptLock()); synchronizing on a
+                page does no longer block the scripts of this page.
+            </action>
             <action type="fix" dev="rbri" issue="#446">
                 Media queries: lengths given with calc(), min(), max() and clamp() are evaluated
                 (e.g. '(max-width: calc(544px - 0.02px))' on github.com).

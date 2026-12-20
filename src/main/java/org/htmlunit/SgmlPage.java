@@ -141,12 +141,16 @@ public abstract class SgmlPage extends DomNode implements Page, Document {
      * Returns the lock held while the scripts of this page are running (including the event handlers
      * and the timers). Everything a script can observe and that is changed outside of a script
      * (e.g. from the thread of the event loop) has to be done while holding this lock.
+     * All pages of a {@link WebClient} share one lock (see {@link WebClient#getScriptLock()}).
      *
      * @return the lock
      */
     public Object getScriptLock() {
-        // the page itself, user code may synchronize on the page
-        return this;
+        final WebClient webClient = getWebClient();
+        if (webClient == null) {
+            return this;
+        }
+        return webClient.getScriptLock();
     }
 
     /**

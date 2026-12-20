@@ -220,6 +220,8 @@ public class WebClient implements Serializable, AutoCloseable {
     private transient ExecutorService executor_;
     /** Guards the lazy creation and the shutdown of the {@link #executor_}. */
     private final SerializableLock executorLock_ = new SerializableLock();
+    /** The lock held while scripts are running, see {@link #getScriptLock()}. */
+    private final SerializableLock scriptLock_ = new SerializableLock();
 
     private AlertHandler alertHandler_;
     private ContentSecurityPolicyViolationListener contentSecurityPolicyViolationListener_;
@@ -1002,6 +1004,21 @@ public class WebClient implements Serializable, AutoCloseable {
      */
     public CredentialsProvider getCredentialsProvider() {
         return credentialsProvider_;
+    }
+
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Returns the lock held while scripts are running (including the event handlers and the timers).
+     * There is one lock for all pages of this client: the scripts of a page can run code in
+     * the pages of other windows (frames, opener, opened windows); with one lock per page two
+     * threads could lock the pages in a different order and block each other.
+     *
+     * @return the lock
+     * @see SgmlPage#getScriptLock()
+     */
+    public Object getScriptLock() {
+        return scriptLock_;
     }
 
     /**

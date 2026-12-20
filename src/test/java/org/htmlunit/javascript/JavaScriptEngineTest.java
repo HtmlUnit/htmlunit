@@ -26,6 +26,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.zip.GZIPOutputStream;
 
 import org.htmlunit.BrowserVersion;
@@ -1361,5 +1362,61 @@ public class JavaScriptEngineTest extends SimpleWebTestCase {
 
         page.executeJavaScript("document.forms[0].submit();");
         assertEquals("second", ((HtmlPage) webClient.getCurrentWindow().getEnclosedPage()).getTitleText());
+    }
+
+    /**
+     * A script of the page inserts scripts into the iframe while a timer of the iframe
+     * inserts scripts into the page; both threads lock the pages in a different order.
+     * See https://github.com/HtmlUnit/htmlunit/issues/915.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void noDeadlockScriptsInFrameAndParent() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<iframe src='" + URL_SECOND + "'></iframe>\n"
+            + "</body></html>";
+        final String frame = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + "  setInterval(function() {\n"
+            + "    var s = parent.document.createElement('script');\n"
+            + "    s.text = 'window.y = (window.y || 0) + 1;';\n"
+            + "    parent.document.body.appendChild(s);\n"
+            + "  }, 0);\n"
+            + "</script>\n"
+            + "</body></html>";
+
+        getMockWebConnection().setResponse(URL_SECOND, frame);
+        final HtmlPage page = loadPageWithAlerts(html);
+
+        final int rounds = 2_000;
+        final Thread thread = new Thread(() -> {
+            for (int i = 0; i < rounds; i++) {
+                page.executeJavaScript("var d = frames[0].document;\n"
+                        + "var s = d.createElement('script');\n"
+                        + "s.text = 'window.x = (window.x || 0) + 1;';\n"
+                        + "d.body.appendChild(s);");
+            }
+        }, "noDeadlockScriptsInFrameAndParent");
+        thread.setDaemon(true);
+        thread.start();
+
+        // without deadlock this takes about a second
+        thread.join(30_000);
+        if (thread.isAlive()) {
+            final StringBuilder msg = new StringBuilder("Not finished, blocked threads:");
+            for (final Map.Entry<Thread, StackTraceElement[]> entry : Thread.getAllStackTraces().entrySet()) {
+                if (entry.getKey().getState() == Thread.State.BLOCKED) {
+                    msg.append('\n').append(entry.getKey().getName());
+                    for (final StackTraceElement element : entry.getValue()) {
+                        msg.append("\n    ").append(element);
+                    }
+                }
+            }
+            fail(msg.toString());
+        }
+        assertEquals(rounds, ((Number) page.executeJavaScript("frames[0].x").getJavaScriptResult()).intValue());
     }
 }
