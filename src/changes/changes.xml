@@ -8,6 +8,12 @@
 
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading docu, WebAuthn, Bugfixes">
+            <action type="fix" dev="rbri">
+                getComputedStyle for the pseudo elements ::before and ::after 'content: normal' now computes to 'none'.
+            </action>
+            <action type="fix" dev="rbri">
+                CSS pseudo element names in selectors (e.g. ::BEFORE, ::First-Line) are now matched case insensitive.
+            </action>
             <action type="fix" dev="RhinoTeam">
                 core-js: ArrayBuffer slice: recheck both buffers after running user code.
             </action>

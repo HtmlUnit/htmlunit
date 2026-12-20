@@ -485,10 +485,6 @@ public class CSSStyleRuleTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("\"x\"")
-    @HtmlUnitNYI(CHROME = "normal",
-            EDGE = "normal",
-            FF = "normal",
-            FF_ESR = "normal")
     public void pseudoElementBeforeUpperCaseContent() throws Exception {
         final String css = "#p::BEFORE { content: 'x'; }";
         final String js = "    var p = document.getElementById('p');\n"
@@ -501,10 +497,6 @@ public class CSSStyleRuleTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("\"x\"")
-    @HtmlUnitNYI(CHROME = "normal",
-            EDGE = "normal",
-            FF = "normal",
-            FF_ESR = "normal")
     public void pseudoElementBeforeSingleColonUpperCaseContent() throws Exception {
         final String css = "#p:BEFORE { content: 'x'; }";
         final String js = "    var p = document.getElementById('p');\n"
@@ -517,10 +509,6 @@ public class CSSStyleRuleTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("\"x\"")
-    @HtmlUnitNYI(CHROME = "normal",
-            EDGE = "normal",
-            FF = "normal",
-            FF_ESR = "normal")
     public void pseudoElementAfterUpperCaseContent() throws Exception {
         final String css = "#p::AFTER { content: 'x'; }";
         final String js = "    var p = document.getElementById('p');\n"
@@ -533,10 +521,6 @@ public class CSSStyleRuleTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("\"x\"")
-    @HtmlUnitNYI(CHROME = "normal",
-            EDGE = "normal",
-            FF = "normal",
-            FF_ESR = "normal")
     public void pseudoElementAfterSingleColonUpperCaseContent() throws Exception {
         final String css = "#p:AFTER { content: 'x'; }";
         final String js = "    var p = document.getElementById('p');\n"
@@ -549,10 +533,6 @@ public class CSSStyleRuleTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("rgb(255, 0, 0)")
-    @HtmlUnitNYI(CHROME = "rgb(0, 0, 0)",
-            EDGE = "rgb(0, 0, 0)",
-            FF = "rgb(0, 0, 0)",
-            FF_ESR = "rgb(0, 0, 0)")
     public void pseudoElementFirstLineUpperCaseColor() throws Exception {
         final String css = "#p::FIRST-LINE { color: red; }";
         final String js = "    var p = document.getElementById('p');\n"
@@ -565,10 +545,6 @@ public class CSSStyleRuleTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("rgb(255, 0, 0)")
-    @HtmlUnitNYI(CHROME = "rgb(0, 0, 0)",
-            EDGE = "rgb(0, 0, 0)",
-            FF = "rgb(0, 0, 0)",
-            FF_ESR = "rgb(0, 0, 0)")
     public void pseudoElementFirstLetterUpperCaseColor() throws Exception {
         final String css = "#p::FIRST-LETTER { color: red; }";
         final String js = "    var p = document.getElementById('p');\n"

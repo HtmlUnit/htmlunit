@@ -460,6 +460,15 @@ public abstract class WebWindowImpl implements WebWindow {
                 }
             }
 
+            if (":before".equalsIgnoreCase(normalizedPseudo) || ":after".equalsIgnoreCase(normalizedPseudo)) {
+                // for ::before and ::after 'content: normal' computes to 'none'
+                // (only real elements report 'normal'); e.g. html2canvas relies on this
+                final String content = computedsStyleDeclaration.getStyleAttribute("content");
+                if (content.isEmpty() || "normal".equalsIgnoreCase(content)) {
+                    computedsStyleDeclaration.setDefaultLocalStyleAttribute("content", "none");
+                }
+            }
+
             ((HtmlPage) element.getPage()).putStyleIntoCache(element, normalizedPseudo, computedsStyleDeclaration);
         }
 

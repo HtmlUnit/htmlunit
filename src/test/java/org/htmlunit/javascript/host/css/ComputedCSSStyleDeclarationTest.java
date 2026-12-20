@@ -3161,6 +3161,37 @@ public class ComputedCSSStyleDeclarationTest extends WebDriverTestCase {
     }
 
     /**
+     * For ::before and ::after 'content: normal' computes to 'none';
+     * only real elements report 'normal'.
+     * html2canvas relies on this to skip pseudo elements without content.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"normal", "none", "none", "none", "none", "normal"})
+    public void pseudoBeforeAfterWithoutContent() throws Exception {
+        final String html = DOCTYPE_HTML
+                + "<html><head>\n"
+                + "<script>\n"
+                + LOG_TITLE_FUNCTION
+                + "  function test() {\n"
+                + "    var node = document.getElementById('myDiv');\n"
+                + "    log(window.getComputedStyle(node).content);\n"
+                + "    log(window.getComputedStyle(node, ':before').content);\n"
+                + "    log(window.getComputedStyle(node, '::before').content);\n"
+                + "    log(window.getComputedStyle(node, ':after').content);\n"
+                + "    log(window.getComputedStyle(node, '::after').content);\n"
+                + "    log(window.getComputedStyle(node, null).content);\n"
+                + "  }\n"
+                + "</script>\n"
+                + "</head>\n"
+                + "<body onload='test()'>\n"
+                + "  <div id='myDiv'>Test</div>\n"
+                + "</body></html>";
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
      * @throws Exception if an error occurs
      */
     @Test

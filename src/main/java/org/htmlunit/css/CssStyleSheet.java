@@ -620,7 +620,7 @@ public class CssStyleSheet implements Serializable {
             case PSEUDO_ELEMENT_SELECTOR:
                 if (pseudoElement != null && pseudoElement.length() != 0 && pseudoElement.charAt(0) == ':') {
                     final String pseudoName = ((PseudoElementSelector) selector).getLocalName();
-                    return pseudoName.equals(pseudoElement.substring(1));
+                    return pseudoName.equalsIgnoreCase(pseudoElement.substring(1));
                 }
                 return false;
 
