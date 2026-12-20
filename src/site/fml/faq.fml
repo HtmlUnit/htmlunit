@@ -150,13 +150,15 @@ int remainingJobs = webClient.waitForBackgroundJavaScriptStartingBefore(10_000, 
             if (condition_to_happen_after_js_execution) {
                 break;
             }
-            synchronized (page) {
-                page.wait(500);
-            }
+            Thread.sleep(500);
         }
             ]]></source>
                         </li>
                     </ol>
+                </p>
+                <p>
+                    See <a href="threads-howto.html">Threads and Script Execution</a> for how the background
+                    scripts and your thread work together.
                 </p>
             </answer>
         </faq>

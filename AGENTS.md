@@ -126,6 +126,43 @@ public void messageEventOrigin() throws Exception {
 - Adding or removing a JS member changes the generated expectations in
   `org.htmlunit.general` (e.g. `ElementOwnPropertiesTest`). Update them.
 
+## Threads and the script lock
+
+The user-facing description is `src/site/xdoc/threads-howto.xml`; keep it in sync when
+changing any of this.
+
+- Two threads run JavaScript for a `WebClient`: the caller's thread (`getPage()`, `click()`,
+  `executeJavaScript()`, ...) and the JS executor (`DefaultJavaScriptExecutor`, one thread
+  per `WebClient`), which runs the jobs of all windows one after the other.
+- All scripts run while holding the script lock, **one lock per `WebClient`**
+  (`WebClient.getScriptLock()`, also returned by `SgmlPage.getScriptLock()` for every page).
+  Scripts of one page can run code in other pages (frames, parent, opener); with one lock
+  per page two threads could take them in a different order (#915). Don't introduce
+  locks per page or per window again.
+- Run JavaScript only through the `JavaScriptEngine` (`execute()`, `callFunction()`, ...);
+  it takes the lock. Never `synchronized (page)`; always `page.getScriptLock()`.
+- Background work that runs script code is a job of the window
+  (`webWindow.getJobManager().addJob(job, page)`, jobs created with
+  `BackgroundJavaScriptFactory`). Work that has to run right after the current script
+  (e.g. `postMessage()`) is a `PostponedAction` (`jsEngine.addPostponedAction()`).
+  Don't start threads for script work.
+- Code running in another thread (network, WebSocket) must not change state that scripts
+  can observe without holding the script lock. Do the slow part (the request) without the
+  lock and only the state changes and events with it; see `XMLHttpRequest.doSend()`.
+- Never wait while holding the lock: not for jobs (`waitForJobs...()`), not for the
+  network, not for another thread. The JS executor needs the lock to finish its job, so
+  such a wait runs into its timeout or deadlocks. `WebWindowImpl.waitForRunningJob()`
+  checks `Thread.holdsLock(page.getScriptLock())` for this reason.
+- The lock is a Java monitor and therefore reentrant; a script calling Java calling a
+  script in the same thread is fine.
+- Handlers (`AlertHandler`, `ConfirmHandler`, `WebConsole`, ...) are called in the thread
+  of the script, often the JS executor while it holds the lock.
+- Testing concurrency: the test module can't use `java.lang.management` (module system).
+  Run the concurrent part in a daemon thread, `join()` it with a timeout and fail with the
+  stack traces of the blocked threads (`Thread.getAllStackTraces()`); see
+  `JavaScriptEngineTest.noDeadlockScriptsInFrameAndParent`. Check that the test fails
+  without the fix.
+
 ## Code style
 
 Checkstyle, PMD, `CodeStyleTest` and `ArchitectureTest` enforce most of these; the CI

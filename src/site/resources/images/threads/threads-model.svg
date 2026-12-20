@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="500" viewBox="0 0 820 500" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444"/>
+    </marker>
+  </defs>
+  <rect width="820" height="500" fill="#ffffff"/>
+  <rect x="20" y="30" width="230" height="160" rx="8" fill="#f7f7f7" stroke="#cfcfcf"/>
+  <text x="34" y="54" font-size="13" font-weight="bold" fill="#333">Your thread</text>
+  <text x="34" y="72" font-size="11" fill="#555">e.g. the thread of the test</text>
+  <text x="34" y="96" font-size="11" font-family="Courier New, monospace" fill="#222">webClient.getPage(...)</text>
+  <text x="34" y="112" font-size="11" font-family="Courier New, monospace" fill="#222">element.click()</text>
+  <text x="34" y="128" font-size="11" font-family="Courier New, monospace" fill="#222">element.type(...)</text>
+  <text x="34" y="144" font-size="11" font-family="Courier New, monospace" fill="#222">page.executeJavaScript(...)</text>
+  <text x="34" y="160" font-size="11" font-family="Courier New, monospace" fill="#222">...</text>
+  <rect x="20" y="230" width="230" height="166" rx="8" fill="#f1f3f5" stroke="#6c757d"/>
+  <text x="34" y="254" font-size="13" font-weight="bold" fill="#333">JS executor thread</text>
+  <text x="34" y="272" font-size="11" fill="#555">one per WebClient; runs the jobs</text>
+  <text x="34" y="288" font-size="11" fill="#555">of all windows, one after the other</text>
+  <text x="34" y="312" font-size="11" font-family="Courier New, monospace" fill="#222">setTimeout() / setInterval()</text>
+  <text x="34" y="328" font-size="11" font-family="Courier New, monospace" fill="#222">async XMLHttpRequest, fetch()</text>
+  <text x="34" y="344" font-size="11" font-family="Courier New, monospace" fill="#222">AbortSignal.timeout()</text>
+  <text x="34" y="360" font-size="11" font-family="Courier New, monospace" fill="#222">Worker messages</text>
+  <text x="34" y="376" font-size="11" font-family="Courier New, monospace" fill="#222">WebSocket events</text>
+  <rect x="310" y="180" width="120" height="96" rx="8" fill="#f1f3f5" stroke="#6c757d" stroke-width="2"/>
+  <path d="M361,210 v-6 a9,9 0 0 1 18,0 v6" fill="none" stroke="#444" stroke-width="2.5"/>
+  <rect x="357" y="208" width="26" height="18" rx="3" fill="#444"/>
+  <text x="370" y="236" font-size="13" font-weight="bold" fill="#333" text-anchor="middle">script lock</text>
+  <text x="370" y="252" font-size="10" font-family="Courier New, monospace" fill="#555" text-anchor="middle">getScriptLock()</text>
+  <text x="370" y="266" font-size="10" fill="#555" text-anchor="middle">one per WebClient</text>
+  <path d="M250,110 L280,110 L280,205 L308,205" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M250,330 L280,330 L280,250 L308,250" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="365" y="306" font-size="11" fill="#333" text-anchor="middle">only one thread</text>
+  <text x="365" y="321" font-size="11" fill="#333" text-anchor="middle">at a time runs</text>
+  <text x="365" y="336" font-size="11" fill="#333" text-anchor="middle">JavaScript</text>
+  <rect x="470" y="20" width="330" height="420" rx="10" fill="#f1f3f5" stroke="#6c757d" stroke-width="2"/>
+  <text x="484" y="44" font-size="14" font-weight="bold" fill="#333">WebClient</text>
+  <text x="484" y="62" font-size="11" fill="#555">all windows and pages share the lock</text>
+  <rect x="486" y="78" width="298" height="190" rx="8" fill="#eef5fc" stroke="#2f6fb0" stroke-width="2"/>
+  <text x="496" y="96" font-size="12" font-weight="bold" fill="#1f4f80">TopLevelWindow</text>
+  <rect x="498" y="104" width="274" height="152" rx="6" fill="#ffffff" stroke="#9a9a9a"/>
+  <text x="506" y="120" font-size="11" fill="#333" font-weight="bold">HtmlPage</text>
+  <text x="568" y="120" font-size="10" font-family="Courier New, monospace" fill="#555">https://example.com/</text>
+  <rect x="510" y="132" width="250" height="112" rx="8" fill="#eef5fc" stroke="#2f6fb0" stroke-width="2"/>
+  <text x="520" y="150" font-size="12" font-weight="bold" fill="#1f4f80">FrameWindow (iframe)</text>
+  <rect x="522" y="158" width="226" height="30" rx="6" fill="#ffffff" stroke="#9a9a9a"/>
+  <text x="530" y="174" font-size="11" fill="#333" font-weight="bold">HtmlPage</text>
+  <text x="592" y="174" font-size="10" font-family="Courier New, monospace" fill="#555">/frame.html</text>
+  <text x="522" y="210" font-size="10" fill="#555">scripts of the page and of the frame</text>
+  <text x="522" y="224" font-size="10" fill="#555">can call each other directly</text>
+  <rect x="486" y="284" width="298" height="70" rx="8" fill="#eef5fc" stroke="#2f6fb0" stroke-width="2"/>
+  <text x="496" y="302" font-size="12" font-weight="bold" fill="#1f4f80">TopLevelWindow (window.open())</text>
+  <rect x="498" y="310" width="274" height="30" rx="6" fill="#ffffff" stroke="#9a9a9a"/>
+  <text x="506" y="326" font-size="11" fill="#333" font-weight="bold">HtmlPage</text>
+  <text x="568" y="326" font-size="10" font-family="Courier New, monospace" fill="#555">https://example.com/popup</text>
+  <rect x="486" y="368" width="298" height="58" rx="8" fill="#eef5fc" stroke="#2f6fb0" stroke-width="2"/>
+  <text x="496" y="386" font-size="12" font-weight="bold" fill="#1f4f80">TopLevelWindow (another site)</text>
+  <rect x="498" y="392" width="274" height="26" rx="6" fill="#ffffff" stroke="#9a9a9a"/>
+  <text x="506" y="408" font-size="11" fill="#333" font-weight="bold">HtmlPage</text>
+  <text x="568" y="408" font-size="10" font-family="Courier New, monospace" fill="#555">https://other.org/</text>
+  <line x1="430" y1="228" x2="468" y2="228" stroke="#444" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="20" y="466" width="18" height="14" rx="3" fill="#f7f7f7" stroke="#cfcfcf" stroke-width="1"/>
+  <text x="44" y="478" font-size="12" fill="#333">your code</text>
+  <rect x="133" y="466" width="18" height="14" rx="3" fill="#f1f3f5" stroke="#6c757d" stroke-width="1"/>
+  <text x="157" y="478" font-size="12" fill="#333">component / thread</text>
+  <rect x="309" y="466" width="18" height="14" rx="3" fill="#eef5fc" stroke="#2f6fb0" stroke-width="2"/>
+  <text x="333" y="478" font-size="12" fill="#333">window</text>
+  <rect x="401" y="466" width="18" height="14" rx="3" fill="#ffffff" stroke="#9a9a9a" stroke-width="1"/>
+  <text x="425" y="478" font-size="12" fill="#333">page</text>
+</svg>

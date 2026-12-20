@@ -1,0 +1,294 @@
+<?xml version="1.0"?>
+<document xmlns="http://maven.apache.org/XDOC/2.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="https://maven.apache.org/XDOC/2.0 https://maven.apache.org/xsd/xdoc-2.0.xsd">
+
+    <properties>
+        <title>Threads and Script Execution</title>
+        <author>RBRi</author>
+    </properties>
+
+    <body>
+
+        <macro name="toc"/>
+
+        <section name="Overview" id="overview">
+            <p>
+                JavaScript in a page runs in two places: in your own thread (e.g. the thread of your test)
+                when you load a page, click or type, and in the background, when a timer fires or the response
+                of an asynchronous request arrives. HtmlUnit makes sure that only one of these scripts runs at
+                a time, like a browser does. This page explains how that works, where HtmlUnit differs from the
+                browsers, and what this means for your code.
+            </p>
+            <p>
+                In short:
+            </p>
+            <ul>
+                <li>Each <code>WebClient</code> has one <b>script lock</b>; every script of every window and page
+                    of this client runs while holding it.</li>
+                <li>A call like <code>click()</code> waits until the script that is currently running in the
+                    background is finished.</li>
+                <li>Never wait for background JavaScript while you hold the script lock yourself.</li>
+                <li>Handlers (alert, confirm, ...) may be called from the background thread.</li>
+                <li>Use one <code>WebClient</code> per thread if you want to run things in parallel.</li>
+            </ul>
+        </section>
+
+        <section name="The threads of a WebClient" id="threads">
+            <p>
+                Two threads run JavaScript for a <code>WebClient</code>:
+            </p>
+            <ul>
+                <li>
+                    <b>Your thread.</b> Everything you call on the HtmlUnit API runs in your thread, including
+                    the JavaScript it starts: the scripts of a page loaded with <code>getPage()</code>, the event
+                    handlers of <code>click()</code> or <code>type()</code>, and
+                    <code>page.executeJavaScript()</code>.
+                </li>
+                <li>
+                    <b>The JS executor thread</b> (named "JS executor for ..."). Each <code>WebClient</code> has
+                    one of these threads; it is started together with the first window. It takes the
+                    jobs of all windows (timers of <code>setTimeout()</code> and <code>setInterval()</code>,
+                    asynchronous <code>XMLHttpRequest</code>s, <code>fetch()</code>, messages of workers,
+                    WebSocket events, ...) and runs them one after the other.
+                </li>
+            </ul>
+            <p>
+                Both threads need the script lock of the <code>WebClient</code> to run JavaScript, so only one
+                of them runs a script at any time, in whichever window or page the script belongs to.
+            </p>
+            <p>
+                <img src="images/threads/threads-model.svg" alt="Your thread (getPage, click, type, executeJavaScript) and the JS executor thread (timers, async XMLHttpRequest, fetch, AbortSignal.timeout, worker messages, WebSocket events) both need the script lock of the WebClient before they run JavaScript in any of its windows: the top level window with its iframe, a window opened by window.open() and a window of another site" style="max-width: 100%;"/>
+            </p>
+            <p>
+                Some details:
+            </p>
+            <ul>
+                <li>
+                    <code>postMessage()</code> and <code>MessageChannel</code> messages are not jobs of the
+                    JS executor; they are delivered right after the current script is finished, in the thread
+                    that ran this script.
+                </li>
+                <li>
+                    For an asynchronous <code>XMLHttpRequest</code>, the network part runs in the JS executor
+                    thread without the script lock: scripts started from your thread can run meanwhile. But the
+                    JS executor is busy until the response has arrived, so the other background jobs (e.g. a
+                    timer that is due) wait for it.
+                </li>
+                <li>
+                    Workers have no thread of their own; their code runs as jobs of the JS executor.
+                </li>
+                <li>
+                    The script lock is reentrant: a script that calls into Java, which runs another script
+                    (e.g. an alert handler that calls <code>page.executeJavaScript()</code>), does not block
+                    itself.
+                </li>
+                <li>
+                    Different <code>WebClient</code>s are independent: each one has its own JS executor and
+                    its own script lock.
+                </li>
+            </ul>
+        </section>
+
+        <section name="Comparison with real browsers" id="browsers">
+            <p>
+                Browsers use the same basic rule: a script always runs to its end before the next one starts.
+                The HTML standard puts all windows that can access each other directly (a page, its same-origin
+                frames, the windows it opened) into one <i>agent</i> with one <i>event loop</i>; the event loop
+                runs one task (a script, an event handler, a timer) after the other. Windows that cannot reach
+                each other get their own event loops and run in parallel, often in separate processes; they can
+                only talk to each other asynchronously, with <code>postMessage()</code>.
+            </p>
+            <p>
+                HtmlUnit does not track which windows can reach each other; it treats all windows of a
+                <code>WebClient</code> as one group.
+            </p>
+            <p>
+                <img src="images/threads/browser-vs-htmlunit.svg" alt="Left: a real browser with one event loop for a page, its same-origin iframe and the popup it opened, separate event loops for another tab and for a cross-site iframe (which talks to the page only with postMessage), and a worker thread. Right: HtmlUnit, where your thread and the JS executor share one script lock for all windows of the WebClient, including other sites, cross-site iframes and workers" style="max-width: 100%;"/>
+            </p>
+            <table>
+                <tr>
+                    <th></th>
+                    <th>Real browser</th>
+                    <th>HtmlUnit</th>
+                </tr>
+                <tr>
+                    <td>Scripts that never run in parallel</td>
+                    <td>those of windows that can reach each other (one event loop)</td>
+                    <td>all scripts of a <code>WebClient</code> (one script lock)</td>
+                </tr>
+                <tr>
+                    <td>Unrelated tabs, other sites, cross-site iframes</td>
+                    <td>run in parallel</td>
+                    <td>run one after the other</td>
+                </tr>
+                <tr>
+                    <td>Workers</td>
+                    <td>own thread, run in parallel to the page</td>
+                    <td>jobs of the JS executor, never in parallel to the page</td>
+                </tr>
+                <tr>
+                    <td>A click or key press while a script runs</td>
+                    <td>queued as a new task, handled after the script</td>
+                    <td>the calling thread waits for the lock, then handles it (same order)</td>
+                </tr>
+                <tr>
+                    <td>Who triggers the scripts</td>
+                    <td>the event loop only</td>
+                    <td>the event loop (JS executor) and your thread</td>
+                </tr>
+                <tr>
+                    <td>A script that never ends</td>
+                    <td>the browser offers to stop it</td>
+                    <td>runs forever, unless a JavaScript timeout is set (see below)</td>
+                </tr>
+            </table>
+            <p>
+                For a page the difference is not visible: scripts that can see each other's state never run in
+                parallel, in the browser and in HtmlUnit. The only effect is timing: in HtmlUnit a long running
+                script of one window also delays the scripts of all other windows of the same
+                <code>WebClient</code>.
+            </p>
+            <p>
+                Up to version 5.10, HtmlUnit used one lock per page. Scripts of one page that run code in another
+                page (e.g. a timer of an iframe that inserts a script into its parent) then needed two locks,
+                and two threads could take them in a different order and wait for each other forever
+                (<a href="https://github.com/HtmlUnit/htmlunit/issues/915">issue 915</a>). One lock per
+                <code>WebClient</code> makes this impossible. As there is only one JS executor thread per
+                <code>WebClient</code> anyway, no scripts lost the ability to run in parallel.
+            </p>
+        </section>
+
+        <section name="What this means for your code" id="implications">
+
+            <subsection name="Calls can wait for background scripts" id="calls_wait">
+                <p>
+                    <code>click()</code> holds the script lock for the whole click (mouse events, focus, the click
+                    event and its default action); all other calls take it for the JavaScript they run. If a
+                    background script is running at that moment, your call waits until it is finished:
+                </p>
+                <p>
+                    <img src="images/threads/lock-timeline.svg" alt="Two timelines. First: a timer starts at 0.1 s and runs for one second; click() is called at 0.2 s, waits for the lock until the timer is finished at 1.1 s, then runs the onclick handler and returns. Second: your thread calls waitForBackgroundJavaScript(2000) inside synchronized (page.getScriptLock()); a timer due at 0.1 s waits for the lock, the wait runs into its 2 s timeout with one job left, and the timer runs only afterwards" style="max-width: 100%;"/>
+                </p>
+                <p>
+                    A real browser shows the same delay. But in a page with a script that runs for a very long
+                    time or never ends, your call never returns. Limit the time a single script may run:
+                </p>
+                <source><![CDATA[
+// a script running longer than 10 seconds is stopped
+webClient.setJavaScriptTimeout(10_000);
+]]></source>
+                <p>
+                    The default is 0 (no limit). A stopped script is reported to the
+                    <code>JavaScriptErrorListener</code> (<code>timeoutError()</code>); if
+                    <code>getOptions().isThrowExceptionOnScriptError()</code> is set, the call that ran the script
+                    also throws an exception.
+                </p>
+            </subsection>
+
+            <subsection name="Do not wait for background JavaScript while holding the lock" id="no_wait_in_lock">
+                <p>
+                    The wait methods (<code>waitForBackgroundJavaScript()</code>,
+                    <code>waitForBackgroundJavaScriptStartingBefore()</code>) wait for the JS executor. If your
+                    thread holds the script lock, the JS executor cannot run any job, and the wait always runs
+                    into its timeout (second timeline above). The same is true for <code>Thread.sleep()</code>
+                    or any other kind of waiting inside the lock: the page does not change meanwhile.
+                </p>
+                <source><![CDATA[
+// wrong: the timers cannot run while the lock is held
+synchronized (page.getScriptLock()) {
+    webClient.waitForBackgroundJavaScript(2_000);
+    check(page);
+}
+
+// right: wait first, take the lock only to read a consistent state
+webClient.waitForBackgroundJavaScript(2_000);
+synchronized (page.getScriptLock()) {
+    check(page);
+}
+]]></source>
+            </subsection>
+
+            <subsection name="Reading and changing the DOM while scripts run" id="dom_access">
+                <p>
+                    The DOM is not thread-safe. Reading it from your thread while a timer changes it may give you
+                    a mix of old and new values (e.g. a list with some items already replaced). Usually you
+                    avoid this by waiting until the background scripts are done (see the
+                    <a href="javascript.html#waiting">wait methods</a>). If the page keeps changing (e.g. a
+                    clock or a polling script), hold the script lock while you read or change several
+                    things that belong together; no script runs during this time:
+                </p>
+                <source><![CDATA[
+synchronized (page.getScriptLock()) {
+    final String status = page.getElementById("status").getTextContent();
+    final String count = page.getElementById("count").getTextContent();
+    // status and count are from the same moment
+}
+]]></source>
+                <p>
+                    Keep these blocks short, and do not call anything inside that waits (see above).
+                    <code>page.getScriptLock()</code> returns the same lock for all pages of the
+                    <code>WebClient</code>; you can also use <code>webClient.getScriptLock()</code>.
+                </p>
+                <p>
+                    <b>Note:</b> up to version 5.10, the lock was the page itself. Code that used
+                    <code>synchronized (page)</code> to keep the scripts out has to use
+                    <code>synchronized (page.getScriptLock())</code> now.
+                </p>
+            </subsection>
+
+            <subsection name="Handlers run in the thread of the script" id="handlers">
+                <p>
+                    Handlers like the <code>AlertHandler</code>, <code>ConfirmHandler</code>,
+                    <code>PromptHandler</code> or <code>WebConsole</code> logger are called by the script that
+                    triggers them, in the thread that runs this script. For a script of a timer or an asynchronous
+                    request this is the JS executor thread, and the handler is called while this thread holds the
+                    script lock. Therefore:
+                </p>
+                <ul>
+                    <li>
+                        Make the data a handler collects safe to read from your thread. The
+                        <code>CollectingAlertHandler</code> uses an <code>ArrayList</code> by default; read it
+                        after one of the wait methods, or give it a synchronized list:
+                        <source><![CDATA[
+final List<String> alerts = Collections.synchronizedList(new ArrayList<>());
+webClient.setAlertHandler(new CollectingAlertHandler(alerts));
+]]></source>
+                    </li>
+                    <li>
+                        Keep handlers short and never let them wait for your thread: while the handler waits,
+                        no other script of the <code>WebClient</code> runs, and calls like <code>click()</code>
+                        in your thread wait for the handler.
+                    </li>
+                    <li>
+                        If your code uses locks of its own, always take the script lock first. Otherwise this
+                        can happen: your thread holds your lock and calls <code>click()</code> (waits for the
+                        script lock), while an alert handler called by a timer holds the script lock and waits
+                        for your lock.
+                        <source><![CDATA[
+// your thread: script lock first, then your own lock
+synchronized (page.getScriptLock()) {
+    synchronized (myLock) {
+        ...
+    }
+}
+]]></source>
+                    </li>
+                </ul>
+            </subsection>
+
+            <subsection name="Running things in parallel" id="parallel">
+                <p>
+                    A <code>WebClient</code> and its pages are not meant to be used by several of your threads
+                    at the same time. Scripts are serialized by the script lock, but other state (the current
+                    window, the cookies of a running request, the options) is not protected.
+                </p>
+                <p>
+                    To run several tests or crawls in parallel, give each thread its own <code>WebClient</code>.
+                    Each one has its own JS executor and its own script lock, so their scripts really run in
+                    parallel. Several windows of one <code>WebClient</code> do not.
+                </p>
+            </subsection>
+        </section>
+
+    </body>
+</document>

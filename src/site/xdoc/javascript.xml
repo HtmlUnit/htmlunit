@@ -118,6 +118,8 @@ webClient.getOptions().setJavaScriptEnabled(true);]]></source>
                 </li>
             </ul>
             <p>
+                The background jobs run in a thread of their own; see
+                <a href="threads-howto.html">Threads and Script Execution</a> for what this means for your code.
                 All methods return the number of jobs that are still pending. See also the FAQ
                 <a href="faq.html#WaitAlwaysTimesOut">waitForBackgroundJavaScript() always waits for the
                 whole timeout</a>.
