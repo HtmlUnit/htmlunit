@@ -682,11 +682,13 @@ public class HtmlPage extends SgmlPage {
             executeEventHandlersIfNeeded(Event.TYPE_READY_STATE_CHANGE);
         }
 
-        // frame initialization has a different order
-        boolean isFrameWindow = enclosingWindow instanceof FrameWindow;
+        // frame initialization has a different order:
+        // the parent fires the load event of the frames of a frameset (see below), but an iframe
+        // loads independently of its parent and fires its load event like a top level window
+        boolean isFramesetFrame = enclosingWindow instanceof FrameWindow;
         boolean isFirstPageInFrameWindow = false;
-        if (isFrameWindow) {
-            isFrameWindow = ((FrameWindow) enclosingWindow).getFrameElement() instanceof HtmlFrame;
+        if (isFramesetFrame) {
+            isFramesetFrame = ((FrameWindow) enclosingWindow).getFrameElement() instanceof HtmlFrame;
 
             final History hist = enclosingWindow.getHistory();
             if (hist.getLength() > 0 && UrlUtils.URL_ABOUT_BLANK == hist.getUrl(0)) {
@@ -697,7 +699,7 @@ public class HtmlPage extends SgmlPage {
             }
         }
 
-        if (isFrameWindow && !isFirstPageInFrameWindow) {
+        if (isFramesetFrame && !isFirstPageInFrameWindow) {
             executeEventHandlersIfNeeded(Event.TYPE_LOAD);
         }
 
@@ -710,16 +712,15 @@ public class HtmlPage extends SgmlPage {
             }
         }
 
-        if (!isFrameWindow) {
+        if (!isFramesetFrame) {
             executeEventHandlersIfNeeded(Event.TYPE_LOAD);
 
-            if (!isAboutBlank && enclosingWindow.getWebClient().isJavaScriptEnabled()
+            // Firefox focuses the document of a top level window after loading;
+            // the window of an iframe is not focused
+            if (!isAboutBlank && enclosingWindow instanceof TopLevelWindow
+                    && enclosingWindow.getWebClient().isJavaScriptEnabled()
                     && hasFeature(EVENT_FOCUS_ON_LOAD)) {
-                final HtmlElement body = getBody();
-                if (body != null) {
-                    final Event event = new Event((Window) enclosingWindow.getScriptableObject(), Event.TYPE_FOCUS);
-                    body.fireEvent(event);
-                }
+                fireFocusOnLoad();
             }
         }
 
@@ -1765,6 +1766,21 @@ public class HtmlPage extends SgmlPage {
      */
     private HtmlTitle getTitleElement() {
         return (HtmlTitle) getFirstChildElementRecursive(getDocumentElement(), HtmlTitle.class);
+    }
+
+    /**
+     * Fires the focus events of Firefox after loading a page into a top level window:
+     * first at the document (seen only by the listeners of the document, focus does not bubble),
+     * then at the window (window listeners and the onfocus handler of the body).
+     */
+    private void fireFocusOnLoad() {
+        final JavaScriptEngine engine = (JavaScriptEngine) getWebClient().getJavaScriptEngine();
+
+        final EventTarget document = getScriptableObject();
+        engine.callSecured(cx -> document.fireEvent(new Event(document, Event.TYPE_FOCUS)), this);
+
+        final Window window = getEnclosingWindow().getScriptableObject();
+        engine.callSecured(cx -> window.fireEvent(new Event(window, Event.TYPE_FOCUS)), this);
     }
 
     /**

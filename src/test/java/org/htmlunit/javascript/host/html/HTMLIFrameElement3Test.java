@@ -1434,4 +1434,40 @@ public class HTMLIFrameElement3Test extends WebDriverTestCase {
             assertEquals("Injected from parent frame", framePage.getBody().asNormalizedText());
         }
     }
+
+    /**
+     * Loading a page into an iframe does not focus the window of the iframe.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"iframe load", "iframe element load", "load"})
+    public void focusOnLoadNotForIframe() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "</script>\n"
+            + "</head>\n"
+            + "<body onload='log(\"load\")'>\n"
+            + "  <iframe src='frame.html' onload='log(\"iframe element load\")'></iframe>\n"
+            + "</body></html>";
+
+        final String frame = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + "  window.addEventListener('focus', function(e) { parent.log('iframe window focus ' + e.target); });\n"
+            + "  document.addEventListener('focus', function(e) {\n"
+            + "    parent.log('iframe document focus ' + e.target);\n"
+            + "  }, true);\n"
+            + "</script>\n"
+            + "</head>\n"
+            + "<body onload='parent.log(\"iframe load\")' onfocus='parent.log(\"iframe body onfocus\")'>\n"
+            + "</body></html>";
+
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "frame.html"), frame);
+
+        loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, getWebDriver(), getExpectedAlerts());
+    }
 }

@@ -7,7 +7,12 @@
     </properties>
 
     <body>
-        <release version="5.11.0" date="xxxx xx, 2026" description="Threading/JS docu, Security, Bugfixes">
+        <release version="5.11.0" date="xxxx xx, 2026" description="Security, Bugfixes">
+            <action type="fix" dev="rbri">
+                FF: the focus events after loading a page are fired at the document and then at the window
+                (before, the event was fired through the body; window listeners and body onfocus were not
+                called). The window of an iframe is no longer focused after loading.
+            </action>
             <action type="add" dev="rbri">
                 Documentation: new page 'Threads and Script Execution' describing the threads of a WebClient,
                 the script lock shared by all windows, the differences to real browsers and what this means

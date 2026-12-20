@@ -2593,4 +2593,33 @@ public class Window3Test extends WebDriverTestCase {
         final String text = driver.getTitle().trim().replaceAll(";", "\n").trim();
         assertEquals(String.join("\n", getExpectedAlerts()), text);
     }
+
+    /**
+     * Firefox fires a focus event at the window after the load event; the event targets
+     * the window and is not seen by listeners of the document.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = "load",
+            FF = {"load", "document focus [object HTMLDocument]", "window focus [object Window]", "body onfocus"},
+            FF_ESR = {"load", "document focus [object HTMLDocument]", "window focus [object Window]", "body onfocus"})
+    @HtmlUnitNYI(FF = {"load", "document focus [object Window]"},
+            FF_ESR = {"load", "document focus [object Window]"})
+    public void focusOnLoad() throws Exception {
+        // not really stable with real browsers, see org.htmlunit.javascript.host.WindowTest.focusOnLoad()
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  window.addEventListener('focus', function(e) { log('window focus ' + e.target); });\n"
+            + "  document.addEventListener('focus', function(e) { log('document focus ' + e.target); }, true);\n"
+            + "</script>\n"
+            + "</head>\n"
+            + "<body onload='log(\"load\")' onfocus='log(\"body onfocus\")'>\n"
+            + "</body></html>";
+
+        loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, getWebDriver(), getExpectedAlerts());
+    }
 }

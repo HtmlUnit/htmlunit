@@ -948,8 +948,10 @@ public class EventTest extends WebDriverTestCase {
     @Test
     @Alerts("activeElement BODY")
     // http://code.google.com/p/selenium/issues/detail?id=4665
-    @HtmlUnitNYI(FF = {"activeElement BODY", "focus undefined", "handler: activeElement BODY"},
-            FF_ESR = {"activeElement BODY", "focus undefined", "handler: activeElement BODY"})
+    // Firefox fires the focus event of the document asynchronously after the load event;
+    // the test reads the log before, HtmlUnit fires the event directly after the load event
+    @HtmlUnitNYI(FF = {"activeElement BODY", "focus #document", "handler: activeElement BODY"},
+            FF_ESR = {"activeElement BODY", "focus #document", "handler: activeElement BODY"})
     public void document_focus() throws Exception {
         final String html = DOCTYPE_HTML
                 + "<html>\n"
@@ -986,8 +988,6 @@ public class EventTest extends WebDriverTestCase {
     @Alerts(DEFAULT = {"focus INPUT", "focus INPUT"},
             FF = {"focus #document", "focus INPUT", "focus INPUT"},
             FF_ESR = {"focus #document", "focus INPUT", "focus INPUT"})
-    @HtmlUnitNYI(FF = {"focus undefined", "focus INPUT", "focus INPUT"},
-            FF_ESR = {"focus undefined", "focus INPUT", "focus INPUT"})
     public void document_input_focus() throws Exception {
         document_input("focus");
     }

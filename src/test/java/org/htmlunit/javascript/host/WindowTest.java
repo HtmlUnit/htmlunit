@@ -1640,4 +1640,30 @@ public class WindowTest extends SimpleWebTestCase {
 
         assertEquals(getExpectedAlerts()[0], page.getTitleText());
     }
+
+    /**
+     * Firefox fires a focus event at the document and the window after loading a page into a
+     * window that has the focus. Measured with real browsers; this is no WebDriver test because the
+     * real browsers also fire focus events when the browser window gets activated by the operating
+     * system (e.g. Edge sometimes shows these events twice, sometimes not at all).
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = "load",
+            FF = {"load", "document focus [object HTMLDocument]", "window focus [object Window]", "body onfocus"},
+            FF_ESR = {"load", "document focus [object HTMLDocument]", "window focus [object Window]", "body onfocus"})
+    public void focusOnLoad() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + "  window.addEventListener('focus', function(e) { alert('window focus ' + e.target); });\n"
+            + "  document.addEventListener('focus', function(e) { alert('document focus ' + e.target); }, true);\n"
+            + "</script>\n"
+            + "</head>\n"
+            + "<body onload='alert(\"load\")' onfocus='alert(\"body onfocus\")'>\n"
+            + "</body></html>";
+
+        loadPageWithAlerts(html);
+    }
 }

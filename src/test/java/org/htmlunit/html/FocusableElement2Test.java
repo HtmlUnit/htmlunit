@@ -50,9 +50,6 @@ public class FocusableElement2Test extends WebDriverTestCase {
                        "onfocus:[object Window]", "active: body"},
             CHROME = {"body", "active: body", "onload", "active: body"},
             EDGE = {"body", "active: body", "onload", "active: body"})
-    @HtmlUnitNYI(FF = {"body", "active: body", "onload", "active: body"},
-            FF_ESR = {"body", "active: body", "onload", "active: body"})
-    // TODO FF & FF68 fail due to wrong body vs. window event handling
     public void bodyLoad() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html>\n"
@@ -83,9 +80,6 @@ public class FocusableElement2Test extends WebDriverTestCase {
                        "before", "active: focusId", "after", "active: focusId"},
             CHROME = {"before", "active: focusId", "after", "active: focusId"},
             EDGE = {"before", "active: focusId", "after", "active: focusId"})
-    @HtmlUnitNYI(FF = {"before", "active: focusId", "after", "active: focusId"},
-            FF_ESR = {"before", "active: focusId", "after", "active: focusId"})
-    // TODO FF & FF68 fail due to wrong body vs. window event handling
     public void body() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html>\n"
@@ -118,9 +112,6 @@ public class FocusableElement2Test extends WebDriverTestCase {
                        "before", "active: body", "after", "active: body"},
             CHROME = {"before", "active: body", "after", "active: body"},
             EDGE = {"before", "active: body", "after", "active: body"})
-    @HtmlUnitNYI(FF = {"before", "active: body", "after", "active: body"},
-            FF_ESR = {"before", "active: body", "after", "active: body"})
-    // TODO FF & FF68 fail due to wrong body vs. window event handling
     public void bodySwitchFromBodyToNotFocusable() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html>\n"
@@ -167,19 +158,6 @@ public class FocusableElement2Test extends WebDriverTestCase {
                     "onblurF:focusId", "active: body", "onfocusoutF:focusId",
                     "active: body", "onfocusout:focusId", "active: body",
                     "after", "active: body"})
-    @HtmlUnitNYI(FF = {"before", "active: body",
-                       "onfocusF:focusId", "active: focusId", "onfocusinF:focusId",
-                       "active: focusId", "onfocusin:focusId", "active: focusId",
-                       "onblurF:focusId", "active: body", "onfocusoutF:focusId",
-                       "active: body", "onfocusout:focusId", "active: body",
-                       "after", "active: body"},
-            FF_ESR = {"before", "active: body",
-                      "onfocusF:focusId", "active: focusId", "onfocusinF:focusId",
-                      "active: focusId", "onfocusin:focusId", "active: focusId",
-                      "onblurF:focusId", "active: body", "onfocusoutF:focusId",
-                      "active: body", "onfocusout:focusId", "active: body",
-                      "after", "active: body"})
-    // TODO FF & FF68 fail due to wrong body vs. window event handling
     public void bodySwitchFromBodyToFocusable() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html>\n"
@@ -211,9 +189,6 @@ public class FocusableElement2Test extends WebDriverTestCase {
                        "before", "active: body", "onfocusin:focusId1", "active: focusId1", "after", "active: focusId1"},
             CHROME = {"before", "active: body", "onfocusin:focusId1", "active: focusId1", "after", "active: focusId1"},
             EDGE = {"before", "active: body", "onfocusin:focusId1", "active: focusId1", "after", "active: focusId1"})
-    @HtmlUnitNYI(FF = {"before", "active: body", "onfocusin:focusId1", "active: focusId1", "after", "active: focusId1"},
-            FF_ESR = {"before", "active: body", "onfocusin:focusId1", "active: focusId1", "after", "active: focusId1"})
-    // TODO FF & FF68 fail due to wrong body vs. window event handling
     public void bodySwitchFromFocusableToNotFocusable() throws Exception {
         testBodySwitchWithCallFocusAndBlur("<input type='text' id='focusId1'>\n"
             + "<div id='focusId2'>div</div>");
@@ -235,15 +210,6 @@ public class FocusableElement2Test extends WebDriverTestCase {
                     "onfocusin:focusId1", "active: focusId1",
                     "onfocusout:focusId1", "active: body", "onfocusin:focusId2", "active: focusId2",
                     "after", "active: focusId2"})
-    @HtmlUnitNYI(FF = {"before", "active: body",
-                       "onfocusin:focusId1", "active: focusId1",
-                       "onfocusout:focusId1", "active: body", "onfocusin:focusId2", "active: focusId2",
-                       "after", "active: focusId2"},
-            FF_ESR = {"before", "active: body",
-                      "onfocusin:focusId1", "active: focusId1",
-                      "onfocusout:focusId1", "active: body", "onfocusin:focusId2", "active: focusId2",
-                      "after", "active: focusId2"})
-    // TODO FF & FF68 fail due to wrong body vs. window event handling
     public void bodySwitchFromFocusableToFocusable() throws Exception {
         testBodySwitchWithCallFocusAndBlur("<input type='text' id='focusId1'>\n"
             + "<input type='text' id='focusId2'>");
