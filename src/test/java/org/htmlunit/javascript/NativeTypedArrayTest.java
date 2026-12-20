@@ -405,7 +405,8 @@ public class NativeTypedArrayTest extends WebDriverTestCase {
     }
 
     /**
-     * Firefox sorts with a comparator returning bool (only a result greater than 0 moves an element).
+     * All browsers sort typed arrays with a merge sort (only a result greater than 0 moves an element);
+     * therefore a comparator returning bool works.
      * @throws Exception if the test fails
      */
     @Test
@@ -413,6 +414,25 @@ public class NativeTypedArrayTest extends WebDriverTestCase {
     public void sortInt32BoolComparator() throws Exception {
         sortComparatorResult("Array.from(new Int32Array([5, 1, 4, 2, 3, 9, 7, 8, 6, 0])"
                 + ".sort(function(x, y) { return x > y; }))");
+    }
+
+    /**
+     * The sequence of comparator calls of the merge sort for typed arrays.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = "1<>5 5<>2 1<>2 5<>1 2<>1 1<>1 5<>9",
+            CHROME = "1<>5 1<>9 2<>1 2<>9 1<>1 5<>1 5<>2 5<>9",
+            EDGE = "1<>5 1<>9 2<>1 2<>9 1<>1 5<>1 5<>2 5<>9")
+    public void sortStepsInt32() throws Exception {
+        sortComparatorResult("(function() {\n"
+                + "  var steps = [];\n"
+                + "  new Int32Array([1, 5, 2, 1, 9]).sort(function(x, y) {\n"
+                + "    steps.push(x + '<>' + y);\n"
+                + "    return x - y;\n"
+                + "  });\n"
+                + "  return steps.join(' ');\n"
+                + "})()");
     }
 
     private void sortComparatorResult(final String js) throws Exception {
