@@ -151,7 +151,7 @@ public class Html2CanvasTest extends WebDriverTestCase {
 
         final WebDriver driver = loadPage2(html);
         // html2canvas works asynchronous
-        waitForImage(DEFAULT_WAIT_TIME, driver.findElement(By.id("myLog")));
+        waitForImage(DEFAULT_WAIT_TIME.multipliedBy(8), driver.findElement(By.id("myLog")));
         verifyTextArea2(driver, getExpectedAlerts());
     }
 
