@@ -8,6 +8,12 @@
 
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading docu, WebAuthn, Bugfixes">
+            <action type="update" dev="rbri">
+                ComputedCssStyleDeclaration: getTopWithInheritance(), getBottomWithInheritance(),
+                getLeftWithInheritance(), getRightWithInheritance() and getPositionWithInheritance() are deprecated;
+                the CSS-wide keywords are resolved by the computed style now, use getTop(), getBottom(), getLeft(),
+                getRight() and getPosition() instead.
+            </action>
             <action type="fix" dev="rbri">
                 The CSS-wide keywords (inherit, initial, unset, revert, revert-layer) are now resolved
                 by getComputedStyle() instead of being returned as is.

@@ -1376,9 +1376,9 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
 
         int top = 0;
         if (cachedTop == Integer.MIN_VALUE) {
-            final String position = getPositionWithInheritance();
+            final String position = getPosition();
             if (ABSOLUTE.equals(position) || FIXED.equals(position)) {
-                top = getTopForAbsolutePositionWithInheritance();
+                top = getTopForAbsolutePosition();
             }
             else if (getDomElement() instanceof HtmlTableCell) {
                 top = 0;
@@ -1398,13 +1398,13 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
                             int prevTop = 0;
                             final Integer eCachedTop = style.getCachedTop();
                             if (eCachedTop == Integer.MIN_VALUE) {
-                                final String prevPosition = style.getPositionWithInheritance();
+                                final String prevPosition = style.getPosition();
                                 if (ABSOLUTE.equals(prevPosition) || FIXED.equals(prevPosition)) {
-                                    prevTop += style.getTopForAbsolutePositionWithInheritance();
+                                    prevTop += style.getTopForAbsolutePosition();
                                 }
                                 else {
                                     if (RELATIVE.equals(prevPosition)) {
-                                        final String t = style.getTopWithInheritance();
+                                        final String t = style.getTop();
                                         prevTop += CssPixelValueConverter.pixelValue(t);
                                     }
                                 }
@@ -1423,7 +1423,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
                 }
                 // If the position is relative, we also need to add the specified "top" displacement.
                 if (RELATIVE.equals(position)) {
-                    final String t = getTopWithInheritance();
+                    final String t = getTop();
                     top += CssPixelValueConverter.pixelValue(t);
                 }
             }
@@ -1460,7 +1460,10 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
     /**
      * Returns the CSS {@code top} attribute, replacing inherited values with the actual parent values.
      * @return the CSS {@code top} attribute, replacing inherited values with the actual parent values
+     * @deprecated as of version 5.11.0; use {@link #getTop()} instead,
+     *             the CSS-wide keywords (e.g. {@code inherit}) are resolved by the computed style
      */
+    @Deprecated
     public String getTopWithInheritance() {
         String top = getTop();
         if (INHERIT.equals(top)) {
@@ -1480,7 +1483,10 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
     /**
      * Returns the CSS {@code bottom} attribute, replacing inherited values with the actual parent values.
      * @return the CSS {@code bottom} attribute, replacing inherited values with the actual parent values
+     * @deprecated as of version 5.11.0; use {@link #getBottom()} instead,
+     *             the CSS-wide keywords (e.g. {@code inherit}) are resolved by the computed style
      */
+    @Deprecated
     public String getBottomWithInheritance() {
         String bottom = getBottom();
         if (INHERIT.equals(bottom)) {
@@ -1577,9 +1583,9 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      * @return the computed left (X coordinate), relative to the node's parent's left edge
      */
     public int getLeft(final boolean includeMargin, final boolean includeBorder, final boolean includePadding) {
-        final String p = getPositionWithInheritance();
-        final String l = getLeftWithInheritance();
-        final String r = getRightWithInheritance();
+        final String p = getPosition();
+        final String l = getLeft();
+        final String r = getRight();
 
         int left;
         if ((ABSOLUTE.equals(p) || FIXED.equals(p)) && !AUTO.equals(l)) {
@@ -1629,7 +1635,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
             else {
                 final ComputedCssStyleDeclaration style =
                         parent.getPage().getEnclosingWindow().getComputedStyle((DomElement) parent, null);
-                left = CssPixelValueConverter.pixelValue(style.getLeftWithInheritance());
+                left = CssPixelValueConverter.pixelValue(style.getLeft());
             }
         }
         else if (STATIC.equals(p)) {
@@ -1698,7 +1704,10 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
     /**
      * Returns the CSS {@code position} attribute, replacing inherited values with the actual parent values.
      * @return the CSS {@code position} attribute, replacing inherited values with the actual parent values
+     * @deprecated as of version 5.11.0; use {@link #getPosition()} instead,
+     *             the CSS-wide keywords (e.g. {@code inherit}) are resolved by the computed style
      */
+    @Deprecated
     public String getPositionWithInheritance() {
         String p = getStyleAttribute(Definition.POSITION, true);
         if (INHERIT.equals(p)) {
@@ -1718,7 +1727,10 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
     /**
      * Returns the CSS {@code left} attribute, replacing inherited values with the actual parent values.
      * @return the CSS {@code left} attribute, replacing inherited values with the actual parent values
+     * @deprecated as of version 5.11.0; use {@link #getLeft()} instead,
+     *             the CSS-wide keywords (e.g. {@code inherit}) are resolved by the computed style
      */
+    @Deprecated
     public String getLeftWithInheritance() {
         String left = getLeft();
         if (INHERIT.equals(left)) {
@@ -1738,7 +1750,10 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
     /**
      * Returns the CSS {@code right} attribute, replacing inherited values with the actual parent values.
      * @return the CSS {@code right} attribute, replacing inherited values with the actual parent values
+     * @deprecated as of version 5.11.0; use {@link #getRight()} instead,
+     *             the CSS-wide keywords (e.g. {@code inherit}) are resolved by the computed style
      */
+    @Deprecated
     public String getRightWithInheritance() {
         String right = getRight();
         if (INHERIT.equals(right)) {
@@ -1755,15 +1770,15 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
         return right;
     }
 
-    private int getTopForAbsolutePositionWithInheritance() {
-        final String t = getTopWithInheritance();
+    private int getTopForAbsolutePosition() {
+        final String t = getTop();
 
         if (!AUTO.equals(t)) {
             // No need to calculate displacement caused by sibling nodes.
             return CssPixelValueConverter.pixelValue(t);
         }
 
-        final String b = getBottomWithInheritance();
+        final String b = getBottom();
         if (!AUTO.equals(b)) {
             // Estimate the vertical displacement caused by *all* siblings.
             // This is very rough, and doesn't even take position or display types into account.
@@ -2471,7 +2486,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
                 if (child.mayBeDisplayed() && child instanceof HtmlElement e) {
                     final ComputedCssStyleDeclaration style =
                             e.getPage().getEnclosingWindow().getComputedStyle(e, null);
-                    final String position = style.getPositionWithInheritance();
+                    final String position = style.getPosition();
                     if (STATIC.equals(position) || RELATIVE.equals(position)) {
                         lastFlowing = style;
                     }

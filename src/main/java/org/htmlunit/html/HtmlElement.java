@@ -1705,7 +1705,7 @@ public abstract class HtmlElement extends DomElement {
 
         final WebWindow webWindow = getPage().getEnclosingWindow();
         final ComputedCssStyleDeclaration style = webWindow.getComputedStyle(this, null);
-        final String position = style.getPositionWithInheritance();
+        final String position = style.getPosition();
 
         if (returnNullIfFixed && FIXED.equals(position)) {
             return null;
@@ -1726,7 +1726,7 @@ public abstract class HtmlElement extends DomElement {
             if (parentNode instanceof HtmlElement element) {
                 final ComputedCssStyleDeclaration parentStyle =
                         webWindow.getComputedStyle(element, null);
-                final String parentPosition = parentStyle.getPositionWithInheritance();
+                final String parentPosition = parentStyle.getPosition();
                 if (!STATIC.equals(parentPosition)) {
                     return element;
                 }
@@ -1757,7 +1757,7 @@ public abstract class HtmlElement extends DomElement {
         top += style.getTop(true, false, false);
 
         // If this node is absolutely positioned, we're done.
-        final String position = style.getPositionWithInheritance();
+        final String position = style.getPosition();
         if (ABSOLUTE.equals(position) || FIXED.equals(position)) {
             return top;
         }
@@ -1807,7 +1807,7 @@ public abstract class HtmlElement extends DomElement {
         left += style.getLeft(true, false, false);
 
         // If this node is absolutely positioned, we're done.
-        final String position = style.getPositionWithInheritance();
+        final String position = style.getPosition();
         if (ABSOLUTE.equals(position) || FIXED.equals(position)) {
             return left;
         }
