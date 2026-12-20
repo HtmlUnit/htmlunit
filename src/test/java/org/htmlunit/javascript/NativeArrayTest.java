@@ -2204,4 +2204,146 @@ public class NativeArrayTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * Comparator results -0 and NaN mean "equal".
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("a,b,c,d,e")
+    public void sortComparatorNegativeZero() throws Exception {
+        sortComparatorResult("['a','b','c','d','e'].sort(function() { return -0; })");
+    }
+
+    /**
+     * Comparator results -0 and NaN mean "equal".
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("a,b,c,d,e")
+    public void sortComparatorNaN() throws Exception {
+        sortComparatorResult("['a','b','c','d','e'].sort(function() { return NaN; })");
+    }
+
+    /**
+     * Comparator results -0 and NaN mean "equal".
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("a,b,c,d,e")
+    public void toSortedComparatorNegativeZero() throws Exception {
+        sortComparatorResult("['a','b','c','d','e'].toSorted(function() { return -0; })");
+    }
+
+    /**
+     * Comparator results -0 and NaN mean "equal".
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("a,b,c,d,e")
+    public void toSortedComparatorNaN() throws Exception {
+        sortComparatorResult("['a','b','c','d','e'].toSorted(function() { return NaN; })");
+    }
+
+    /**
+     * Sorting descending by negation returns -0 for equal keys; equal elements keep their order.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("2b,2d,1a,1c,1e")
+    public void sortComparatorNegativeZeroKeepsTies() throws Exception {
+        sortComparatorResult("[{k:1,n:'a'},{k:2,n:'b'},{k:1,n:'c'},{k:2,n:'d'},{k:1,n:'e'}].sort(function(x, "
+                + "y) { return -(x.k - y.k); }).map(function(o) { return o.k + o.n; })");
+    }
+
+    /**
+     * Comparing missing keys returns NaN; the elements keep their order.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("a,b,c,d,e")
+    public void sortComparatorNaNMissingKey() throws Exception {
+        sortComparatorResult("[{n:'a'},{n:'b'},{n:'c'},{n:'d'},{n:'e'}].sort(function(x, y) { return x.v - "
+                + "y.v; }).map(function(o) { return o.n; })");
+    }
+
+    /**
+     * Firefox sorts with a comparator returning bool (only a result greater than 0 moves an element);
+     * equal elements keep their order.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = "1a,2b,1c,2d,1e",
+            FF = "1a,1c,1e,2b,2d",
+            FF_ESR = "1a,1c,1e,2b,2d")
+    @HtmlUnitNYI(FF = "1e,1c,1a,2d,2b",
+            FF_ESR = "1e,1c,1a,2d,2b")
+    public void sortBoolComparatorKeepsTies() throws Exception {
+        sortComparatorResult("[{k:1,n:'a'},{k:2,n:'b'},{k:1,n:'c'},{k:2,n:'d'},{k:1,n:'e'}].sort(function(x, "
+                + "y) { return x.k > y.k; }).map(function(o) { return o.k + o.n; })");
+    }
+
+    /**
+     * Firefox sorts with a comparator returning bool (only a result greater than 0 moves an element);
+     * -0 means "equal".
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = "1a,2b,1c,2d,1e",
+            FF = "1a,1c,1e,2b,2d",
+            FF_ESR = "1a,1c,1e,2b,2d")
+    @HtmlUnitNYI(FF = "1a,2b,1c,2d,1e",
+            FF_ESR = "1a,2b,1c,2d,1e")
+    public void sortBoolComparatorNegativeZero() throws Exception {
+        sortComparatorResult("[{k:1,n:'a'},{k:2,n:'b'},{k:1,n:'c'},{k:2,n:'d'},{k:1,n:'e'}].sort(function(x, "
+                + "y) { return x.k > y.k ? true : -0; }).map(function(o) { return o.k + o.n; })");
+    }
+
+    /**
+     * Firefox sorts with a comparator returning bool (only a result greater than 0 moves an element);
+     * NaN means "equal".
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = "1a,2b,1c,2d,1e",
+            FF = "1a,1c,1e,2b,2d",
+            FF_ESR = "1a,1c,1e,2b,2d")
+    @HtmlUnitNYI(FF = "1a,2b,1c,2d,1e",
+            FF_ESR = "1a,2b,1c,2d,1e")
+    public void sortBoolComparatorNaN() throws Exception {
+        sortComparatorResult("[{k:1,n:'a'},{k:2,n:'b'},{k:1,n:'c'},{k:2,n:'d'},{k:1,n:'e'}].sort(function(x, "
+                + "y) { return x.k > y.k || NaN; }).map(function(o) { return o.k + o.n; })");
+    }
+
+    /**
+     * Firefox sorts with a comparator returning bool (only a result greater than 0 moves an element);
+     * -0 means "equal".
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = "1a,2b,1c,2d,1e",
+            FF = "1a,1c,1e,2b,2d",
+            FF_ESR = "1a,1c,1e,2b,2d")
+    @HtmlUnitNYI(FF = "1a,2b,1c,2d,1e",
+            FF_ESR = "1a,2b,1c,2d,1e")
+    public void toSortedBoolComparatorNegativeZero() throws Exception {
+        sortComparatorResult("[{k:1,n:'a'},{k:2,n:'b'},{k:1,n:'c'},{k:2,n:'d'},{k:1,n:'e'}]"
+                + ".toSorted(function(x, y) { return x.k > y.k ? true : -0; })"
+                + ".map(function(o) { return o.k + o.n; })");
+    }
+
+    private void sortComparatorResult(final String js) throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "function doTest() {\n"
+            + "  try {\n"
+            + "    log(String(" + js + "));\n"
+            + "  } catch(e) { logEx(e); }\n"
+            + "}\n"
+            + "</script></head><body onload='doTest()'>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

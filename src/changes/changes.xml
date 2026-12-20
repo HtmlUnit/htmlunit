@@ -8,6 +8,12 @@
 
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="Security, Bugfixes">
+            <action type="fix" dev="RhinoTeam">
+                core-js: ArrayBuffer slice: recheck both buffers after running user code.
+            </action>
+            <action type="fix" dev="RhinoTeam">
+                core-js: Treat negative zero and NaN sort comparator results as equal.
+            </action>
             <action type="fix" dev="rbri">
                 FF: the focus events after loading a page are fired at the document and then at the window
                 (before, the event was fired through the body; window listeners and body onfocus were not

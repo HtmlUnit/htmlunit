@@ -342,4 +342,80 @@ public class NativeTypedArrayTest extends WebDriverTestCase {
             + "</script>\n"
             + "</body></html>";
     }
+
+    /**
+     * Comparator results -0 and NaN mean "equal".
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("3,1,2,5,4")
+    public void sortFloat64ComparatorNegativeZero() throws Exception {
+        sortComparatorResult("Array.from(new Float64Array([3, 1, 2, 5, 4]).sort(function() { return -0; }))");
+    }
+
+    /**
+     * Comparator results -0 and NaN mean "equal".
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("3,1,2,5,4")
+    public void sortInt32ComparatorNaN() throws Exception {
+        sortComparatorResult("Array.from(new Int32Array([3, 1, 2, 5, 4]).sort(function() { return NaN; }))");
+    }
+
+    /**
+     * Comparator results -0 and NaN mean "equal".
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("3,1,2,5,4")
+    public void toSortedFloat64ComparatorNegativeZero() throws Exception {
+        sortComparatorResult("Array.from(new Float64Array([3, 1, 2, 5, 4]).toSorted(function() { return -0; }))");
+    }
+
+    /**
+     * Comparator results -0 and NaN mean "equal".
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("3,1,2,5,4")
+    public void toSortedInt32ComparatorNaN() throws Exception {
+        sortComparatorResult("Array.from(new Int32Array([3, 1, 2, 5, 4]).toSorted(function() { return NaN; }))");
+    }
+
+    /**
+     * The comparator result -0 means "equal"; +0 and -0 elements keep their order.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("0,-0,0,-0")
+    public void sortFloat64ComparatorNegativeZeroKeepsZeros() throws Exception {
+        sortComparatorResult("Array.from(new Float64Array([0, -0, 0, -0]).sort(function() { return -0; "
+                + "})).map(function(x) { return Object.is(x, -0) ? '-0' : '0'; })");
+    }
+
+    /**
+     * Sorting descending by negation returns -0 for equal values.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("3,3,2,1,1")
+    public void sortFloat64ComparatorNegativeZeroTies() throws Exception {
+        sortComparatorResult("Array.from(new Float64Array([1, 3, 2, 3, 1]).sort(function(x, y) { return -(x - y); }))");
+    }
+
+    private void sortComparatorResult(final String js) throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "function doTest() {\n"
+            + "  try {\n"
+            + "    log(String(" + js + "));\n"
+            + "  } catch(e) { logEx(e); }\n"
+            + "}\n"
+            + "</script></head><body onload='doTest()'>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }
