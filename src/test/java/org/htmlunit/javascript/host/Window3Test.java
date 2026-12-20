@@ -2604,8 +2604,6 @@ public class Window3Test extends WebDriverTestCase {
     @Alerts(DEFAULT = "load",
             FF = {"load", "document focus [object HTMLDocument]", "window focus [object Window]", "body onfocus"},
             FF_ESR = {"load", "document focus [object HTMLDocument]", "window focus [object Window]", "body onfocus"})
-    @HtmlUnitNYI(FF = {"load", "document focus [object Window]"},
-            FF_ESR = {"load", "document focus [object Window]"})
     public void focusOnLoad() throws Exception {
         // not really stable with real browsers, see org.htmlunit.javascript.host.WindowTest.focusOnLoad()
         final String html = DOCTYPE_HTML
