@@ -17,6 +17,7 @@ package org.htmlunit.html;
 import java.util.Map;
 
 import org.htmlunit.SgmlPage;
+import org.htmlunit.css.ComputedCssStyleDeclaration;
 
 /**
  * Wrapper for the HTML element "h2".
@@ -54,5 +55,13 @@ public class HtmlHeading2 extends HtmlElement {
      */
     public final String getAlignAttribute() {
         return getAttributeDirect("align");
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void setDefaults(final ComputedCssStyleDeclaration style) {
+        style.setDefaultLocalStyleAttribute("font-size", "1.5em");
     }
 }

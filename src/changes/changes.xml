@@ -8,6 +8,12 @@
 
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading docu, WebAuthn, Bugfixes">
+            <action type="fix" dev="rbri">
+                getComputedStyle(): the font size is computed like real browsers; relative values (em, %, rem,
+                smaller, larger) are resolved against the font size of the parent, the size keywords are supported,
+                the default font size of the headings (h1 - h6) is inherited by the children and relative to the parent;
+                fractional values are reported like the browsers (e.g. 18.72px).
+            </action>
             <action type="update" dev="rbri">
                 ComputedCssStyleDeclaration: getTopWithInheritance(), getBottomWithInheritance(),
                 getLeftWithInheritance(), getRightWithInheritance() and getPositionWithInheritance() are deprecated;

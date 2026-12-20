@@ -1120,10 +1120,6 @@ public class ComputedCSSStyleDeclarationTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("9.6px")
-    @HtmlUnitNYI(CHROME = "10px",
-            EDGE =  "10px",
-            FF = "10px",
-            FF_ESR = "10px")
     public void fontSizeEM() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><body>\n"
@@ -5167,6 +5163,205 @@ public class ComputedCSSStyleDeclarationTest extends WebDriverTestCase {
         final String css = "html { box-sizing: border-box; } *, *::before, *::after { box-sizing: inherit; }";
         final String body = "<div id='root'></div>";
         computedStyle(css, body, js);
+    }
+
+    /**
+     * The default font sizes of the headings.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"32px", "24px", "18.72px", "16px", "13.28px", "10.72px"})
+    public void fontSizeHeadings() throws Exception {
+        final String js = "    log(getComputedStyle(document.getElementById('h1')).fontSize);\n"
+            + "    log(getComputedStyle(document.getElementById('h2')).fontSize);\n"
+            + "    log(getComputedStyle(document.getElementById('h3')).fontSize);\n"
+            + "    log(getComputedStyle(document.getElementById('h4')).fontSize);\n"
+            + "    log(getComputedStyle(document.getElementById('h5')).fontSize);\n"
+            + "    log(getComputedStyle(document.getElementById('h6')).fontSize);\n";
+        final String css = "";
+        final String body = "<h1 id='h1'>1</h1><h2 id='h2'>2</h2><h3 id='h3'>3</h3><h4 id='h4'>4</h4><h5 id='"
+            + "h5'>5</h5><h6 id='h6'>6</h6>";
+        computedStyle(css, body, js);
+    }
+
+    /**
+     * The children of a heading inherit the font size of the heading.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("32px")
+    public void fontSizeHeadingChild() throws Exception {
+        final String js = "    log(getComputedStyle(document.getElementById('s')).fontSize);\n";
+        computedStyle("", "<h1>h<span id='s'>s</span></h1>", js);
+    }
+
+    /**
+     * 'inherit' of the font size inside a heading.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("32px")
+    public void fontSizeHeadingChildInherit() throws Exception {
+        final String js = "    log(getComputedStyle(document.getElementById('s')).fontSize);\n";
+        computedStyle("", "<h1>h<span id='s' style='font-size: inherit'>s</span></h1>", js);
+    }
+
+    /**
+     * The default font size of a heading is relative to the parent (2em).
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("40px")
+    public void fontSizeHeadingRelativeToParent() throws Exception {
+        final String js = "    log(getComputedStyle(document.getElementById('h')).fontSize);\n";
+        computedStyle("", "<div style='font-size: 20px'><h1 id='h'>h</h1></div>", js);
+    }
+
+    /**
+     * A style sheet overrides the default font size of a heading.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("12px")
+    public void fontSizeHeadingStyleSheet() throws Exception {
+        final String js = "    log(getComputedStyle(document.getElementById('h')).fontSize);\n";
+        computedStyle("h1 { font-size: 12px; }", "<h1 id='h'>h</h1>", js);
+    }
+
+    /**
+     * 'revert' restores the default font size of a heading.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("32px")
+    public void fontSizeHeadingRevert() throws Exception {
+        final String js = "    log(getComputedStyle(document.getElementById('h')).fontSize);\n";
+        computedStyle("h1 { font-size: 12px; }", "<h1 id='h' style='font-size: revert'>h</h1>", js);
+    }
+
+    /**
+     * 'em' is relative to the font size of the parent.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("30px")
+    public void fontSizeEmRelativeToParent() throws Exception {
+        final String js = "    log(getComputedStyle(document.getElementById('d')).fontSize);\n";
+        computedStyle("", "<div style='font-size: 20px'><div id='d' style='font-size: 1.5em'>d</div></div>", js);
+    }
+
+    /**
+     * Nested 'em' values.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("45px")
+    public void fontSizeEmChain() throws Exception {
+        final String js = "    log(getComputedStyle(document.getElementById('d')).fontSize);\n";
+        final String css = "";
+        final String body = "<div style='font-size: 20px'><div style='font-size: 1.5em'><div id='d' style='fo"
+            + "nt-size: 1.5em'>d</div></div></div>";
+        computedStyle(css, body, js);
+    }
+
+    /**
+     * Percentages are relative to the font size of the parent.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("10px")
+    public void fontSizePercentRelativeToParent() throws Exception {
+        final String js = "    log(getComputedStyle(document.getElementById('d')).fontSize);\n";
+        computedStyle("", "<div style='font-size: 20px'><div id='d' style='font-size: 50%'>d</div></div>", js);
+    }
+
+    /**
+     * The relative size keyword 'smaller'.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("16.6667px")
+    public void fontSizeSmaller() throws Exception {
+        final String js = "    log(getComputedStyle(document.getElementById('d')).fontSize);\n";
+        computedStyle("", "<div style='font-size: 20px'><div id='d' style='font-size: smaller'>d</div></div>", js);
+    }
+
+    /**
+     * The relative size keyword 'larger'.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("24px")
+    public void fontSizeLarger() throws Exception {
+        final String js = "    log(getComputedStyle(document.getElementById('d')).fontSize);\n";
+        computedStyle("", "<div style='font-size: 20px'><div id='d' style='font-size: larger'>d</div></div>", js);
+    }
+
+    /**
+     * The absolute size keywords.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"9px", "10px", "13px", "16px", "18px", "24px", "32px", "48px"})
+    public void fontSizeKeywords() throws Exception {
+        final String js = "    var d = document.getElementById('d');\n"
+            + "    var keywords = ['xx-small', 'x-small', 'small', 'medium',\n"
+            + "                    'large', 'x-large', 'xx-large', 'xxx-large'];\n"
+            + "    for (var i = 0; i < keywords.length; i++) {\n"
+            + "      d.style.fontSize = keywords[i];\n"
+            + "      log(getComputedStyle(d).fontSize);\n"
+            + "    }\n";
+        computedStyle("", "<div style='font-size: 20px'><div id='d'>d</div></div>", js);
+    }
+
+    /**
+     * 'rem' is relative to the font size of the root element.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("30px")
+    public void fontSizeRem() throws Exception {
+        final String js = "    log(getComputedStyle(document.getElementById('d')).fontSize);\n";
+        final String css = "html { font-size: 20px; }";
+        final String body = "<div style='font-size: 10px'><div id='d' style='font-size: 1.5rem'>d</div></div>";
+        computedStyle(css, body, js);
+    }
+
+    /**
+     * 'rem' at the root element is relative to the initial font size.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("32px")
+    public void fontSizeRemRoot() throws Exception {
+        final String js = "    log(getComputedStyle(document.getElementById('d')).fontSize);\n";
+        computedStyle("html { font-size: 2rem; }", "<div id='d'>d</div>", js);
+    }
+
+    /**
+     * 'initial' of the font size is 'medium'.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("16px")
+    public void fontSizeInitial() throws Exception {
+        final String js = "    log(getComputedStyle(document.getElementById('d')).fontSize);\n";
+        computedStyle("", "<div style='font-size: 20px'><div id='d' style='font-size: initial'>d</div></div>", js);
     }
 
     private void computedStyle(final String css, final String body, final String js) throws Exception {

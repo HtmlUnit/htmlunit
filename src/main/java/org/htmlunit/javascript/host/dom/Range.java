@@ -22,7 +22,6 @@ import org.htmlunit.SgmlPage;
 import org.htmlunit.WebClient;
 import org.htmlunit.WebWindow;
 import org.htmlunit.css.ComputedCssStyleDeclaration;
-import org.htmlunit.css.StyleAttributes.Definition;
 import org.htmlunit.html.DomDocumentFragment;
 import org.htmlunit.html.DomElement;
 import org.htmlunit.html.DomNode;
@@ -528,7 +527,7 @@ public class Range extends AbstractRange {
         final ComputedCssStyleDeclaration style = webWindow.getComputedStyle((DomElement) parent, null);
         final BrowserVersion browserVersion = page.getWebClient().getBrowserVersion();
 
-        final String fontSize = style.getStyleAttribute(Definition.FONT_SIZE, true);
+        final String fontSize = style.getFontSize();
         final int fontHeight = browserVersion.getFontHeight(fontSize);
 
         // Estimate the x offset of the text node's start within the parent.

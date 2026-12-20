@@ -37,13 +37,19 @@ import static org.htmlunit.css.CssStyleSheet.SCROLL;
 import static org.htmlunit.css.CssStyleSheet.STATIC;
 import static org.htmlunit.css.CssStyleSheet.UNSET;
 
+import java.math.BigDecimal;
+import java.math.MathContext;
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.htmlunit.BrowserVersion;
 import org.htmlunit.BrowserVersionFeatures;
@@ -264,14 +270,35 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
         }
     }
 
-    /** Default font sizes for heading elements, used when no explicit font-size is set. */
-    private static final Map<Class<? extends HtmlElement>, String> HEADING_DEFAULT_FONT_SIZES = Map.of(
-        HtmlHeading1.class, "32px",
-        HtmlHeading2.class, "24px",
-        HtmlHeading3.class, "19px",
-        HtmlHeading4.class, "16px",
-        HtmlHeading5.class, "13px",
-        HtmlHeading6.class, "11px");
+    /** The heading elements. */
+    private static final Set<Class<? extends HtmlElement>> HEADING_CLASSES = Set.of(
+        HtmlHeading1.class,
+        HtmlHeading2.class,
+        HtmlHeading3.class,
+        HtmlHeading4.class,
+        HtmlHeading5.class,
+        HtmlHeading6.class);
+
+    /** The font size of the keyword 'medium' (the initial font size). */
+    private static final double MEDIUM_FONT_SIZE = 16;
+
+    /** The font sizes (pixels) of the absolute size keywords. */
+    private static final Map<String, Double> FONT_SIZE_KEYWORDS = Map.of(
+        "xx-small", 9d,
+        "x-small", 10d,
+        "small", 13d,
+        "medium", MEDIUM_FONT_SIZE,
+        "large", 18d,
+        "x-large", 24d,
+        "xx-large", 32d,
+        "xxx-large", 48d);
+
+    /** The factor of the relative size keywords 'larger' and 'smaller'. */
+    private static final double FONT_SIZE_SCALE = 1.2;
+
+    private static final Pattern FONT_SIZE_PIXELS = Pattern.compile("(\\d+\\.?\\d*|\\.\\d+)px");
+    private static final Pattern FONT_SIZE_RELATIVE =
+            Pattern.compile("(\\d+\\.?\\d*|\\.\\d+)(rem|em|ex|ch|%)");
 
     private static final Set<Class<? extends HtmlElement>> ZERO_HEIGHT_ELEMENT_CLASSES = Set.of(
             HtmlAbbreviated.class,
@@ -1083,7 +1110,149 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      */
     @Override
     public String getFontSize() {
-        return getStyleAttribute(Definition.FONT_SIZE, true);
+        if (!getDomElement().isAttachedToPage()) {
+            return EMPTY_FINAL;
+        }
+        return toPixelString(getFontSizeInPixels());
+    }
+
+    /**
+     * Returns the computed font size in pixels. Relative values (e.g. {@code em}, {@code %},
+     * {@code smaller}) are resolved against the computed font size of the parent element
+     * (walking up the tree in a loop up to the first absolute value, no recursion).
+     *
+     * @return the font size in pixels
+     */
+    public double getFontSizeInPixels() {
+        // not cached, the computed style is live
+        // collect the relative values up to the first element with an absolute (or already known) size
+        final List<ComputedCssStyleDeclaration> relativeDecls = new ArrayList<>();
+        final List<String> relativeValues = new ArrayList<>();
+        double size = MEDIUM_FONT_SIZE;
+        ComputedCssStyleDeclaration decl = this;
+        while (decl != null) {
+            final String specified = decl.getSpecifiedFontSize();
+            if (specified != null) {
+                final double absolute = absoluteFontSize(specified);
+                if (!Double.isNaN(absolute)) {
+                    size = absolute;
+                    break;
+                }
+                relativeDecls.add(decl);
+                relativeValues.add(specified);
+            }
+            decl = decl.getParentComputedStyle();
+        }
+
+        for (int i = relativeValues.size() - 1; i >= 0; i--) {
+            size = relativeDecls.get(i).applyRelativeFontSize(relativeValues.get(i), size);
+        }
+        return size;
+    }
+
+    /**
+     * Returns the specified font size of this element (inline style, style sheets or the default style);
+     * {@code null} if the font size is inherited.
+     * @return the specified font size or {@code null}
+     */
+    private String getSpecifiedFontSize() {
+        final StyleElement element = getCascadedStyleElement(Definition.FONT_SIZE.getAttributeName());
+        if (element == null || element.getValue() == null) {
+            return null;
+        }
+
+        final String value = StringUtils.toRootLowerCase(element.getValue().trim());
+        if (value.isEmpty()) {
+            return null;
+        }
+
+        final String keyword = getCssWideKeyword(value);
+        if (keyword == null) {
+            return value;
+        }
+        if (INITIAL.equals(keyword)) {
+            return "medium";
+        }
+        if (REVERT.equals(keyword) || REVERT_LAYER.equals(keyword)) {
+            final StyleElement uaDefault = uaDefaults_.get(Definition.FONT_SIZE.getAttributeName());
+            return uaDefault == null ? null : uaDefault.getValue();
+        }
+        // inherit and unset (font-size is inherited)
+        return null;
+    }
+
+    /**
+     * Returns the size in pixels for absolute font size values.
+     * @param value the (lower case) font size value
+     * @return the size in pixels or {@code NaN} if the value is relative to the parent font size
+     */
+    private static double absoluteFontSize(final String value) {
+        final Double keywordSize = FONT_SIZE_KEYWORDS.get(value);
+        if (keywordSize != null) {
+            return keywordSize;
+        }
+        if ("smaller".equals(value) || "larger".equals(value)
+                || FONT_SIZE_RELATIVE.matcher(value).matches()) {
+            return Double.NaN;
+        }
+        final Matcher matcher = FONT_SIZE_PIXELS.matcher(value);
+        if (matcher.matches()) {
+            return Double.parseDouble(matcher.group(1));
+        }
+        // other units, viewport units and math functions
+        return CssPixelValueConverter.pixelValue(value);
+    }
+
+    /**
+     * Applies the relative font size of this element to the font size of the parent.
+     * @param value the (lower case) relative font size value
+     * @param parentSize the font size of the parent in pixels
+     * @return the font size in pixels
+     */
+    private double applyRelativeFontSize(final String value, final double parentSize) {
+        if ("smaller".equals(value)) {
+            return parentSize / FONT_SIZE_SCALE;
+        }
+        if ("larger".equals(value)) {
+            return parentSize * FONT_SIZE_SCALE;
+        }
+
+        final Matcher matcher = FONT_SIZE_RELATIVE.matcher(value);
+        if (!matcher.matches()) {
+            return parentSize;
+        }
+        final double number = Double.parseDouble(matcher.group(1));
+        switch (matcher.group(2)) {
+            case "%":
+                return parentSize * number / 100;
+            case "ex":
+            case "ch":
+                // approximation, half of the font size
+                return parentSize * number / 2;
+            case "rem":
+                return getRootFontSize() * number;
+            default:
+                return parentSize * number;
+        }
+    }
+
+    private double getRootFontSize() {
+        final DomElement root = getDomElement().getPage().getDocumentElement();
+        if (root == null || root == getDomElement()) {
+            // rem at the root element refers to the initial value
+            return MEDIUM_FONT_SIZE;
+        }
+        return getDomElement().getPage().getEnclosingWindow().getComputedStyle(root, null).getFontSizeInPixels();
+    }
+
+    /**
+     * Formats the pixel value like the browsers (at most 6 significant digits).
+     * @param pixels the pixel value
+     * @return the formatted value
+     */
+    private static String toPixelString(final double pixels) {
+        final BigDecimal decimal = new BigDecimal(pixels).round(new MathContext(6)).stripTrailingZeros();
+        return decimal.toPlainString() + "px";
     }
 
     /**
@@ -1661,7 +1830,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
                         String fontSize = null;
                         if (prev.getParentNode() instanceof DomElement parent) {
                             fontSize = parent.getPage().getEnclosingWindow().getComputedStyle(parent, null)
-                                    .getStyleAttribute(Definition.FONT_SIZE, true);
+                                    .getFontSize();
                         }
                         left += Math.round(getDomElement().getPage().getWebClient().getBrowserVersion()
                                 .getTextWidth(content.trim(), fontSize));
@@ -2243,7 +2412,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
                 if (parent instanceof HtmlElement) {
                     final ComputedCssStyleDeclaration style = webWindow.getComputedStyle((DomElement) parent, null);
                     inlineWidth += Math.round(browserVersion.getTextWidth(getLayoutText(child),
-                                        style.getStyleAttribute(Definition.FONT_SIZE, true)));
+                                        style.getFontSize()));
                 }
                 else {
                     inlineWidth += getLayoutText(child).length() * browserVersion.getPixelsPerChar();
@@ -2354,17 +2523,8 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
             }
         }
         else {
-            final String headingDefault = HEADING_DEFAULT_FONT_SIZES.get(element.getClass());
-            final boolean isHeading = headingDefault != null;
-
-            final String fontSize;
-            if (isHeading) {
-                final String value = getStyleAttribute(Definition.FONT_SIZE, false);
-                fontSize = value.isEmpty() ? headingDefault : getStyleAttribute(Definition.FONT_SIZE, true);
-            }
-            else {
-                fontSize = getStyleAttribute(Definition.FONT_SIZE, true);
-            }
+            final boolean isHeading = HEADING_CLASSES.contains(element.getClass());
+            final String fontSize = getFontSize();
 
             defaultHeight = webWindow.getWebClient().getBrowserVersion().getFontHeight(fontSize);
 
