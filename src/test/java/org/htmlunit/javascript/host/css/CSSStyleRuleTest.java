@@ -643,6 +643,86 @@ public class CSSStyleRuleTest extends WebDriverTestCase {
         test(css, js);
     }
 
+    /**
+     * A var() inside rgba() may stand for several arguments (e.g. Bootstrap 5).
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"2", "rgba(var(--c), var(--o, 1))"})
+    public void varInsideRgba() throws Exception {
+        final String css = ":root { --c: 13, 110, 253; } p { color: rgba(var(--c), var(--o, 1)); }";
+        final String js = "    var rules = document.styleSheets[0].cssRules;\n"
+            + "    log(rules.length);\n"
+            + "    log(rules[1].style.color);\n";
+        test(css, js);
+    }
+
+    /**
+     * A var() for the color arguments of rgba() and an explicit alpha.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"2", "rgba(var(--c), .65)"})
+    @HtmlUnitNYI(CHROME = {"2", "rgba(var(--c), 0.65)"},
+            EDGE = {"2", "rgba(var(--c), 0.65)"},
+            FF = {"2", "rgba(var(--c), 0.65)"},
+            FF_ESR = {"2", "rgba(var(--c), 0.65)"})
+    public void varInsideRgbaAlpha() throws Exception {
+        final String css = ":root { --c: 13, 110, 253; } p { color: rgba(var(--c), .65); }";
+        final String js = "    var rules = document.styleSheets[0].cssRules;\n"
+            + "    log(rules.length);\n"
+            + "    log(rules[1].style.color);\n";
+        test(css, js);
+    }
+
+    /**
+     * A var() for all arguments of hsl().
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"2", "hsl(var(--h))"})
+    public void varInsideHsl() throws Exception {
+        final String css = ":root { --h: 120, 100%, 25%; } p { color: hsl(var(--h)); }";
+        final String js = "    var rules = document.styleSheets[0].cssRules;\n"
+            + "    log(rules.length);\n"
+            + "    log(rules[1].style.color);\n";
+        test(css, js);
+    }
+
+    /**
+     * A dashed ident in the fallback of a var() (e.g. Angular Material).
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"2", "var(--x, 0px 1px 2px 0px --mat-sys-shadow)"})
+    public void varFallbackDashedIdent() throws Exception {
+        final String css = ":root { --mat-sys-shadow: black; }"
+            + " p { box-shadow: var(--x, 0px 1px 2px 0px --mat-sys-shadow); }";
+        final String js = "    var rules = document.styleSheets[0].cssRules;\n"
+            + "    log(rules.length);\n"
+            + "    log(rules[1].style.boxShadow);\n";
+        test(css, js);
+    }
+
+    /**
+     * A dashed ident as value of a custom property.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "--foo"})
+    public void customPropertyDashedIdent() throws Exception {
+        final String css = "p { --x: --foo; }";
+        final String js = "    var rules = document.styleSheets[0].cssRules;\n"
+            + "    log(rules.length);\n"
+            + "    log(rules[0].style.getPropertyValue('--x'));\n";
+        test(css, js);
+    }
+
     private void test(final String css, final String js) throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head>\n"
