@@ -125,6 +125,26 @@ public void messageEventOrigin() throws Exception {
   host objects without this setup.
 - Adding or removing a JS member changes the generated expectations in
   `org.htmlunit.general` (e.g. `ElementOwnPropertiesTest`). Update them.
+- A new `@JsxClass` class needs entries in the tests of `org.htmlunit.general`:
+  - `HostClassNameTest`, `HostTypeOfTest`, `DedicatedWorkerGlobalScopeClassNameTest` and
+    `DedicatedWorkerGlobalScopeTypeOfTest`: one test per class (`HostTestsTest` checks
+    the first two).
+  - `ElementPropertiesTest`, `ElementOwnPropertiesTest` and `ElementOwnPropertySymbolsTest`:
+    one test per class with the same name in all three files. Use an instance
+    (`testString("", "navigator.credentials")`); if there is no instance without async
+    code or user interaction, use the prototype
+    (`testString("", "PublicKeyCredential.prototype")`).
+  - `HostClassScopeTest`, `HostConstantsTest`, `HostConstructorTest` and the huge tests
+    (`huge/CtorPrototypeTest`, `huge/HostParentOf*Test`) run all configured classes with a
+    default expectation; add a `_ClassName` method (sorted case insensitive) only where
+    the browsers differ from the default. For `HostParentOf*Test` (the file is chosen by
+    the first letter of the parent, e.g. `HostParentOfDTest` for D and E) this is always
+    the class with itself (`"true/false"`), the direct parent (`"true/true"`) and every
+    other ancestor (`"true/false"`); for `CtorPrototypeTest` every class with a parent
+    class (`"false"`). `HostParentOf.data()` takes at most 101 parents per file; split
+    the file if a letter range gets more classes.
+  - Don't run the whole package (`org.htmlunit.general.*Test`) - the huge tests take
+    hours; run single classes or methods.
 
 ## Threads and the script lock
 
