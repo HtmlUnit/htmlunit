@@ -185,6 +185,11 @@ public class HostParentOfCTest extends HostParentOf {
         test("Credential", "PasswordCredential");
     }
 
+    @Alerts("true/true")
+    void _Credential_PublicKeyCredential() throws Exception {
+        test("Credential", "PublicKeyCredential");
+    }
+
     @Alerts("true/false")
     void _CredentialsContainer_CredentialsContainer() throws Exception {
         test("CredentialsContainer", "CredentialsContainer");

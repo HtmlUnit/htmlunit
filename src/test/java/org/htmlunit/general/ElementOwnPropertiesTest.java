@@ -18412,6 +18412,17 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
     }
 
     /**
+     * Test {@link org.htmlunit.javascript.host.security.CredentialsContainer}.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("constructor(),create(),get(),preventSilentAccess(),store()")
+    public void credentialsContainer() throws Exception {
+        testString("", "navigator.credentials");
+    }
+
+    /**
      * Test {@link XPathEvaluator}.
      *
      * @throws Exception if the test fails

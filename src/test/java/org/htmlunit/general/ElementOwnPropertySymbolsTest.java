@@ -3344,6 +3344,17 @@ public class ElementOwnPropertySymbolsTest extends WebDriverTestCase {
     }
 
     /**
+     * Test {@link org.htmlunit.javascript.host.security.CredentialsContainer}.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("Symbol(Symbol.toStringTag) [C] [CredentialsContainer]")
+    public void credentialsContainer() throws Exception {
+        testString("", "navigator.credentials");
+    }
+
+    /**
      * Test {@link XPathEvaluator}.
      *
      * @throws Exception if the test fails

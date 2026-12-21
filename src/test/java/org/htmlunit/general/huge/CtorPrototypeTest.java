@@ -181,6 +181,16 @@ public class CtorPrototypeTest extends WebDriverTestCase {
     }
 
     @Alerts("false")
+    void _AuthenticatorAssertionResponse() throws Exception {
+        test("AuthenticatorAssertionResponse");
+    }
+
+    @Alerts("false")
+    void _AuthenticatorAttestationResponse() throws Exception {
+        test("AuthenticatorAttestationResponse");
+    }
+
+    @Alerts("false")
     void _BaseAudioContext() throws Exception {
         test("BaseAudioContext");
     }
@@ -1292,6 +1302,11 @@ public class CtorPrototypeTest extends WebDriverTestCase {
     @Alerts("false")
     void _PromiseRejectionEvent() throws Exception {
         test("PromiseRejectionEvent");
+    }
+
+    @Alerts("false")
+    void _PublicKeyCredential() throws Exception {
+        test("PublicKeyCredential");
     }
 
     @Alerts("false")

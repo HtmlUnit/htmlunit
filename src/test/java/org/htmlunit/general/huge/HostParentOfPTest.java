@@ -276,6 +276,11 @@ public class HostParentOfPTest extends HostParentOf {
     }
 
     @Alerts("true/false")
+    void _PublicKeyCredential_PublicKeyCredential() throws Exception {
+        test("PublicKeyCredential", "PublicKeyCredential");
+    }
+
+    @Alerts("true/false")
     void _PushManager_PushManager() throws Exception {
         test("PushManager", "PushManager");
     }

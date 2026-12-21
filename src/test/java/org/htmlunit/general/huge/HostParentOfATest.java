@@ -294,4 +294,29 @@ public class HostParentOfATest extends HostParentOf {
     void _AudioScheduledSourceNode_OscillatorNode() throws Exception {
         test("AudioScheduledSourceNode", "OscillatorNode");
     }
+
+    @Alerts("true/false")
+    void _AuthenticatorAssertionResponse_AuthenticatorAssertionResponse() throws Exception {
+        test("AuthenticatorAssertionResponse", "AuthenticatorAssertionResponse");
+    }
+
+    @Alerts("true/false")
+    void _AuthenticatorAttestationResponse_AuthenticatorAttestationResponse() throws Exception {
+        test("AuthenticatorAttestationResponse", "AuthenticatorAttestationResponse");
+    }
+
+    @Alerts("true/true")
+    void _AuthenticatorResponse_AuthenticatorAssertionResponse() throws Exception {
+        test("AuthenticatorResponse", "AuthenticatorAssertionResponse");
+    }
+
+    @Alerts("true/true")
+    void _AuthenticatorResponse_AuthenticatorAttestationResponse() throws Exception {
+        test("AuthenticatorResponse", "AuthenticatorAttestationResponse");
+    }
+
+    @Alerts("true/false")
+    void _AuthenticatorResponse_AuthenticatorResponse() throws Exception {
+        test("AuthenticatorResponse", "AuthenticatorResponse");
+    }
 }
