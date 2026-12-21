@@ -8,6 +8,12 @@
 
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
+            <action type="fix" dev="rbri">
+                cssparser: a var() inside of a color function may stand for more than one argument.
+            </action>
+            <action type="fix" dev="rbri">
+                cssparser: dashed idents ('--name') are supported as values, e.g. in the fallback of a var().
+            </action>
             <action type="fix" dev="RhinoTeam">
                 core-js: Return Invalid Date instead of crashing on out-of-range values.
             </action>
