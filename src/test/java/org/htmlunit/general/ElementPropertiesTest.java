@@ -9940,6 +9940,51 @@ public class ElementPropertiesTest extends WebDriverTestCase {
     }
 
     /**
+     * Test {@link org.htmlunit.javascript.host.security.AuthenticatorResponse}.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("clientDataJSON")
+    public void authenticatorResponse() throws Exception {
+        testString("", "AuthenticatorResponse.prototype");
+    }
+
+    /**
+     * Test {@link org.htmlunit.javascript.host.security.AuthenticatorAttestationResponse}.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("attestationObject,clientDataJSON,getAuthenticatorData(),getPublicKey(),"
+                + "getPublicKeyAlgorithm(),getTransports()")
+    public void authenticatorAttestationResponse() throws Exception {
+        testString("", "AuthenticatorAttestationResponse.prototype");
+    }
+
+    /**
+     * Test {@link org.htmlunit.javascript.host.security.AuthenticatorAssertionResponse}.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("authenticatorData,clientDataJSON,signature,userHandle")
+    public void authenticatorAssertionResponse() throws Exception {
+        testString("", "AuthenticatorAssertionResponse.prototype");
+    }
+
+    /**
+     * Test {@link org.htmlunit.javascript.host.security.PublicKeyCredential}.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("authenticatorAttachment,getClientExtensionResults(),id,rawId,response,toJSON(),type")
+    public void publicKeyCredential() throws Exception {
+        testString("", "PublicKeyCredential.prototype");
+    }
+
+    /**
      * Test {@link XPathResult}.
      *
      * @throws Exception if the test fails

@@ -3355,6 +3355,50 @@ public class ElementOwnPropertySymbolsTest extends WebDriverTestCase {
     }
 
     /**
+     * Test {@link org.htmlunit.javascript.host.security.AuthenticatorResponse}.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("Symbol(Symbol.toStringTag) [C] [AuthenticatorResponse]")
+    public void authenticatorResponse() throws Exception {
+        testString("", "AuthenticatorResponse.prototype");
+    }
+
+    /**
+     * Test {@link org.htmlunit.javascript.host.security.AuthenticatorAttestationResponse}.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("Symbol(Symbol.toStringTag) [C] [AuthenticatorAttestationResponse]")
+    public void authenticatorAttestationResponse() throws Exception {
+        testString("", "AuthenticatorAttestationResponse.prototype");
+    }
+
+    /**
+     * Test {@link org.htmlunit.javascript.host.security.AuthenticatorAssertionResponse}.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("Symbol(Symbol.toStringTag) [C] [AuthenticatorAssertionResponse]")
+    public void authenticatorAssertionResponse() throws Exception {
+        testString("", "AuthenticatorAssertionResponse.prototype");
+    }
+
+    /**
+     * Test {@link org.htmlunit.javascript.host.security.PublicKeyCredential}.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("Symbol(Symbol.toStringTag) [C] [PublicKeyCredential]")
+    public void publicKeyCredential() throws Exception {
+        testString("", "PublicKeyCredential.prototype");
+    }
+
+    /**
      * Test {@link XPathEvaluator}.
      *
      * @throws Exception if the test fails

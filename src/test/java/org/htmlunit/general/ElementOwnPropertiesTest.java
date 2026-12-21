@@ -18423,6 +18423,51 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
     }
 
     /**
+     * Test {@link org.htmlunit.javascript.host.security.AuthenticatorResponse}.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("clientDataJSON[GCE],constructor()")
+    public void authenticatorResponse() throws Exception {
+        testString("", "AuthenticatorResponse.prototype");
+    }
+
+    /**
+     * Test {@link org.htmlunit.javascript.host.security.AuthenticatorAttestationResponse}.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("attestationObject[GCE],constructor(),getAuthenticatorData(),getPublicKey(),"
+                + "getPublicKeyAlgorithm(),getTransports()")
+    public void authenticatorAttestationResponse() throws Exception {
+        testString("", "AuthenticatorAttestationResponse.prototype");
+    }
+
+    /**
+     * Test {@link org.htmlunit.javascript.host.security.AuthenticatorAssertionResponse}.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("authenticatorData[GCE],constructor(),signature[GCE],userHandle[GCE]")
+    public void authenticatorAssertionResponse() throws Exception {
+        testString("", "AuthenticatorAssertionResponse.prototype");
+    }
+
+    /**
+     * Test {@link org.htmlunit.javascript.host.security.PublicKeyCredential}.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("authenticatorAttachment[GCE],constructor(),getClientExtensionResults(),rawId[GCE],response[GCE],toJSON()")
+    public void publicKeyCredential() throws Exception {
+        testString("", "PublicKeyCredential.prototype");
+    }
+
+    /**
      * Test {@link XPathEvaluator}.
      *
      * @throws Exception if the test fails
