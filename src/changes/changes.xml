@@ -8,6 +8,27 @@
 
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
+            <action type="fix" dev="RhinoTeam">
+                core-js: Return Invalid Date instead of crashing on out-of-range values.
+            </action>
+            <action type="fix" dev="RhinoTeam">
+                core-js: Separate super-assignment this check from value/key errors.
+            </action>
+            <action type="fix" dev="RhinoTeam">
+                core-js: Preserve TypeError for writes to null and undefined.
+            </action>
+            <action type="fix" dev="RhinoTeam">
+                core-js: Array: return -1 from indexOf/lastIndexOf for length 0 before reading fromIndex.
+            </action>
+            <action type="fix" dev="RhinoTeam">
+                core-js: Read holes from the prototype in Array.prototype.join.
+            </action>
+            <action type="fix" dev="rbri">
+                core-js: Check enumerability per key in EnumerableOwnProperties and CopyDataProperties.
+            </action>
+            <action type="fix" dev="RhinoTeam">
+                core-js: Seal symbol interface for performance.
+            </action>
             <action type="fix" dev="rbri">
                 getComputedStyle(): the font size is computed like real browsers; relative values (em, %, rem,
                 smaller, larger) are resolved against the font size of the parent, the size keywords are supported,
