@@ -566,6 +566,13 @@ public enum BrowserVersionFeatures {
     JS_WINDOW_SELECTION_NULL_IF_INVISIBLE,
 
     /**
+     * The worker script url has another origin; the worker is not started and the error event
+     * is fired (instead of a SecurityError thrown by the constructor).
+     */
+    @BrowserFeature({FF, FF_ESR})
+    JS_WORKER_CROSS_ORIGIN_FIRES_ERROR,
+
+    /**
      * Calling importScripts() of a local file (file url) from a worker of a page that was not loaded from a file
      * throws a SecurityError (instead of a NetworkError).
      */

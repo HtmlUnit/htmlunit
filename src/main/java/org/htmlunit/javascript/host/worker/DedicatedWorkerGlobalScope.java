@@ -90,7 +90,7 @@ public class DedicatedWorkerGlobalScope extends WorkerGlobalScope {
 
     private Map<Class<? extends Scriptable>, Scriptable> prototypes_ = new HashMap<>();
     private final Window owningWindow_;
-    private final String origin_;
+    private String origin_;
     private String name_;
     private final Worker worker_;
     private WorkerLocation workerLocation_;
@@ -162,10 +162,10 @@ public class DedicatedWorkerGlobalScope extends WorkerGlobalScope {
         prototypes.put(config.getHostClass(), prototype);
         prototypesPerJSName.put(config.getClassName(), prototype);
 
+        // configureGlobalThis() adds the function as constructor
         final FunctionObject functionObject =
                 new FunctionObject(DedicatedWorkerGlobalScope.class.getSimpleName(),
                         config.getJsConstructor().getValue(), scope);
-        functionObject.addAsConstructor(scope, prototype, ScriptableObject.DONTENUM);
 
         JavaScriptEngine.configureGlobalThis(scope, this, config, functionObject, jsConfig,
                 browserVersion, prototypes, prototypesPerJSName);
@@ -241,6 +241,17 @@ public class DedicatedWorkerGlobalScope extends WorkerGlobalScope {
     @JsxGetter
     public WorkerLocation getLocation() {
         return workerLocation_;
+    }
+
+    /**
+     * Returns the serialized origin of the worker (the origin of the creating document,
+     * {@code null} for a worker created from a data: url).
+     *
+     * @return the origin
+     */
+    @JsxGetter
+    public String getOrigin() {
+        return origin_;
     }
 
     /**
@@ -431,18 +442,38 @@ public class DedicatedWorkerGlobalScope extends WorkerGlobalScope {
                     + "' failed to load.", DOMException.NETWORK_ERR);
         }
 
-        if (workerUrl_ == null) {
-            // the url of the worker script (and not of the imported scripts)
+        // the worker script itself (and not a script imported with importScripts())
+        final boolean workerScript = workerUrl_ == null;
+        if (workerScript) {
             workerUrl_ = fullUrl;
+            if ("data".equals(fullUrl.getProtocol())) {
+                // a worker created from a data: url has a new opaque origin
+                origin_ = DocumentOrigin.NULL_ORIGIN;
+            }
         }
-        workerLocation_ = new WorkerLocation(fullUrl, origin_);
-        initHostObject(workerLocation_);
-
-        workerNavigator_ = new WorkerNavigator(webClient.getBrowserVersion());
-        initHostObject(workerNavigator_);
 
         final WebRequest webRequest = new WebRequest(fullUrl);
         final WebResponse response = webClient.loadWebResponse(webRequest);
+
+        if (workerScript) {
+            // the worker script is fetched in mode 'same-origin'; a redirect to another
+            // origin is a network error, the error event is fired and the script is not executed
+            final URL responseUrl = response.getWebRequest().getUrl();
+            if (!DocumentOrigin.of(page).isSameOriginRequest(responseUrl)) {
+                webClient.getIncorrectnessListener().notify(
+                        "Worker script redirected to another origin: " + responseUrl, this);
+                worker_.fireErrorEvent(webClient, owningWindow_, page, "worker script redirected to another origin");
+                return;
+            }
+
+            // location and base url are the url of the response (after a redirect)
+            workerUrl_ = responseUrl;
+            workerLocation_ = new WorkerLocation(responseUrl, origin_);
+            initHostObject(workerLocation_);
+
+            workerNavigator_ = new WorkerNavigator(webClient.getBrowserVersion());
+            initHostObject(workerNavigator_);
+        }
         if (checkMimeType && !MimeType.isJavascriptMimeType(response.getContentType())) {
             throw JavaScriptEngine.reportRuntimeError(
                     "NetworkError: importScripts response is not a javascript response");

@@ -8,9 +8,19 @@
 
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
+            <action type="fix" dev="rbri">
+                Worker: like the browsers, a redirect of the worker script to another origin is a network
+                error; the error event is fired and the script is not executed.
+            </action>
+            <action type="fix" dev="rbri">
+                Worker: self.origin is available inside of a worker; a worker created from a data: url has an
+                opaque origin ('null' for self.origin and location.origin); the location of the worker is the
+                url after a redirect and is no longer changed by importScripts().
+            </action>
             <action type="fix" dev="rbri" due-to="Vidya m">
                 Like the browsers, a document can only start a worker from its own origin; new Worker() with
-                the url of another origin throws a SecurityError. data: and blob: urls still work as before.
+                the url of another origin throws a SecurityError (Firefox: the error event is fired).
+                data: and blob: urls still work as before.
             </action>
             <action type="fix" dev="rbri">
                 cssparser: a var() inside of a color function may stand for more than one argument.

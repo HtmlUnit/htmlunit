@@ -14,6 +14,7 @@
  */
 package org.htmlunit.javascript.host.worker;
 
+import static org.htmlunit.BrowserVersionFeatures.JS_WORKER_CROSS_ORIGIN_FIRES_ERROR;
 import static org.htmlunit.BrowserVersionFeatures.JS_WORKER_LOCAL_FILE_FIRES_ERROR;
 import static org.htmlunit.BrowserVersionFeatures.JS_WORKER_LOCAL_FILE_FORBIDDEN;
 
@@ -91,30 +92,40 @@ public class Worker extends EventTarget {
             }
         }
 
+        final HtmlPage page = (HtmlPage) owningWindow.getDocument().getPage();
+        // upgrade-insecure-requests of the Content-Security-Policy
+        final URL resolvedUrl = page.getFullyQualifiedUrl(url);
+        final URL fullUrl = ContentSecurityPolicy.upgradeInsecureRequest(page, resolvedUrl);
+
+        // the script of a dedicated worker is fetched in mode 'same-origin', so a document can only
+        // start a worker from its own origin (a data: url has a new opaque origin and is allowed,
+        // the origin of a blob: url is the origin of the url inside); redirects are checked
+        // when the script is loaded
+        final boolean crossOrigin = !localFileBlocked && !origin.isSameOriginRequest(fullUrl);
+        if (crossOrigin && !browserVersion.hasFeature(JS_WORKER_CROSS_ORIGIN_FIRES_ERROR)) {
+            throw JavaScriptEngine.asJavaScriptException(owningWindow,
+                    "Failed to construct 'Worker': Script at '" + fullUrl
+                    + "' cannot be accessed from origin '" + origin.serialize() + "'.",
+                    DOMException.SECURITY_ERR);
+        }
+
         String name = null;
         if (options != null && options.has("name", options)) {
             name = JavaScriptEngine.toString(options.get("name", options));
         }
         workerScope_ = new DedicatedWorkerGlobalScope(owningWindow, cx, webClient, name, this);
 
-        final HtmlPage page = (HtmlPage) owningWindow.getDocument().getPage();
-        // upgrade-insecure-requests of the Content-Security-Policy
-        final URL resolvedUrl = page.getFullyQualifiedUrl(url);
-        final URL fullUrl = ContentSecurityPolicy.upgradeInsecureRequest(page, resolvedUrl);
         if (localFileBlocked) {
             // Firefox: the worker is not started and the error event is fired (async)
             fireErrorEvent(webClient, owningWindow, page, "worker from a local file blocked");
             return;
         }
 
-        // the script of a dedicated worker is fetched in mode 'same-origin', so a document can only
-        // start a worker from its own origin (a data: url has a new opaque origin and is allowed,
-        // the origin of a blob: url is the origin of the url inside)
-        if (!origin.isSameOriginRequest(fullUrl)) {
-            throw JavaScriptEngine.asJavaScriptException(owningWindow,
-                    "Failed to construct 'Worker': Script at '" + fullUrl
-                    + "' cannot be accessed from origin '" + origin.serialize() + "'.",
-                    DOMException.SECURITY_ERR);
+        if (crossOrigin) {
+            // Firefox: the fetch of the script fails, the error event is fired (async)
+            webClient.getIncorrectnessListener().notify("Worker script from another origin: " + fullUrl, this);
+            fireErrorEvent(webClient, owningWindow, page, "worker script from another origin");
+            return;
         }
 
         if (!ContentSecurityPolicy.allowsWorker(page, fullUrl)) {
@@ -126,7 +137,15 @@ public class Worker extends EventTarget {
         workerScope_.loadAndExecute(webClient, fullUrl == resolvedUrl ? url : fullUrl.toExternalForm(), null, false);
     }
 
-    private void fireErrorEvent(final WebClient webClient, final Window owningWindow, final HtmlPage page,
+    /**
+     * Fires the error event at this worker (async).
+     *
+     * @param webClient the web client
+     * @param owningWindow the window owning this worker
+     * @param page the page
+     * @param description the description of the job
+     */
+    void fireErrorEvent(final WebClient webClient, final Window owningWindow, final HtmlPage page,
             final String description) {
         final ContextAction<Object> action = c -> {
             dispatchEvent(new Event(this, Event.TYPE_ERROR));

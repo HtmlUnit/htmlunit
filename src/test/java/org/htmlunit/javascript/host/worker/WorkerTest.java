@@ -18,9 +18,11 @@ import java.net.URL;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
+import java.util.List;
 
 import org.htmlunit.WebDriverTestCase;
 import org.htmlunit.junit.annotation.Alerts;
+import org.htmlunit.junit.annotation.HtmlUnitNYI;
 import org.htmlunit.util.MimeType;
 import org.htmlunit.util.NameValuePair;
 import org.junit.jupiter.api.Test;
@@ -72,7 +74,9 @@ public class WorkerTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts("SecurityError/DOMException")
+    @Alerts(DEFAULT = "SecurityError/DOMException",
+            FF = "error",
+            FF_ESR = "error")
     public void workerFromOtherOrigin() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><body>\n"
@@ -92,6 +96,258 @@ public class WorkerTest extends WebDriverTestCase {
 
         getMockWebConnection().setResponse(new URL(URL_THIRD, "worker.js"), workerJs, MimeType.TEXT_JAVASCRIPT);
         getMockWebConnection().setResponse(new URL(URL_FIRST, "secret.txt"), "the-secret", MimeType.TEXT_PLAIN);
+
+        loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, getWebDriver(), getExpectedAlerts());
+    }
+
+    /**
+     * A page must not be able to start a worker from another port (another origin).
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = "SecurityError/DOMException",
+            FF = "error",
+            FF_ESR = "error")
+    public void workerFromOtherPort() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "try {\n"
+            + "  var myWorker = new Worker('http://localhost:" + (PORT + 1) + "/worker.js');\n"
+            + "  myWorker.onmessage = function(e) { log('Received:' + e.data); };\n"
+            + "  myWorker.onerror = function(e) { log('error'); };\n"
+            + "} catch(e) { logEx(e); }\n"
+            + "</script></body></html>\n";
+
+        loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, getWebDriver(), getExpectedAlerts());
+    }
+
+    /**
+     * The worker script is fetched in mode same-origin; a redirect to another origin is a network error.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("error")
+    public void workerRedirectToOtherOrigin() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "try {\n"
+            + "  var myWorker = new Worker('redirect.js');\n"
+            + "  myWorker.onmessage = function(e) { log('Received:' + e.data); };\n"
+            + "  myWorker.onerror = function(e) { log('error'); };\n"
+            + "} catch(e) { logEx(e); }\n"
+            + "</script></body></html>\n";
+
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "redirect.js"), "", 302, "Found", null,
+                List.of(new NameValuePair("Location", URL_THIRD + "worker.js")));
+        getMockWebConnection().setResponse(new URL(URL_THIRD, "worker.js"),
+                "postMessage('from other origin');", MimeType.TEXT_JAVASCRIPT);
+
+        loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, getWebDriver(), getExpectedAlerts());
+    }
+
+    /**
+     * A redirect to the same origin is fine; the location of the worker is the url after the redirect.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("Received:/second/worker.js")
+    public void workerRedirectSameOrigin() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "try {\n"
+            + "  var myWorker = new Worker('redirect.js');\n"
+            + "  myWorker.onmessage = function(e) { log('Received:' + e.data); };\n"
+            + "  myWorker.onerror = function(e) { log('error'); };\n"
+            + "} catch(e) { logEx(e); }\n"
+            + "</script></body></html>\n";
+
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "redirect.js"), "", 302, "Found", null,
+                List.of(new NameValuePair("Location", URL_SECOND + "worker.js")));
+        getMockWebConnection().setResponse(new URL(URL_SECOND, "worker.js"),
+                "postMessage(location.pathname);", MimeType.TEXT_JAVASCRIPT);
+
+        loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, getWebDriver(), getExpectedAlerts());
+    }
+
+    /**
+     * The origin of a worker is the origin of the document.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true", "true"})
+    public void workerOrigin() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "try {\n"
+            + "  var myWorker = new Worker('worker.js');\n"
+            + "  myWorker.onmessage = function(e) {\n"
+            + "    log(e.data[0] === window.origin);\n"
+            + "    log(e.data[1] === window.origin);\n"
+            + "  };\n"
+            + "} catch(e) { logEx(e); }\n"
+            + "</script></body></html>\n";
+
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "worker.js"),
+                "postMessage([self.origin, location.origin]);", MimeType.TEXT_JAVASCRIPT);
+
+        loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, getWebDriver(), getExpectedAlerts());
+    }
+
+    /**
+     * A worker created from a data: url has a new opaque origin.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("Received:null null")
+    public void workerFromDataUrlOrigin() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "try {\n"
+            + "  var myWorker = new Worker('data:text/javascript,"
+            + "postMessage(self.origin + \\' \\' + location.origin)');\n"
+            + "  myWorker.onmessage = function(e) { log('Received:' + e.data); };\n"
+            + "  myWorker.onerror = function(e) { log('error'); };\n"
+            + "} catch(e) { logEx(e); }\n"
+            + "</script></body></html>\n";
+
+        loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, getWebDriver(), getExpectedAlerts());
+    }
+
+    /**
+     * The origin of a worker created from a blob: url is the origin of the document.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("true")
+    public void workerFromBlobUrlOrigin() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "try {\n"
+            + "  var blob = new Blob(['postMessage(self.origin)'], { type: 'text/javascript' });\n"
+            + "  var myWorker = new Worker(URL.createObjectURL(blob));\n"
+            + "  myWorker.onmessage = function(e) { log(e.data === window.origin); };\n"
+            + "} catch(e) { logEx(e); }\n"
+            + "</script></body></html>\n";
+
+        loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, getWebDriver(), getExpectedAlerts());
+    }
+
+    /**
+     * A sandboxed iframe (without allow-same-origin) has an opaque origin and can not start a worker
+     * from the origin of the url.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = "SecurityError",
+            FF = {"created", "error"},
+            FF_ESR = {"created", "error"})
+    public void workerFromSandboxedIframe() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "window.onmessage = function(e) { log(e.data); };\n"
+            + "</script>\n"
+            + "<iframe sandbox='allow-scripts' src='frame.html'></iframe>\n"
+            + "</body></html>\n";
+
+        final String frame = DOCTYPE_HTML
+            + "<html><body><script>\n"
+            + "try {\n"
+            + "  var myWorker = new Worker('" + URL_FIRST + "worker.js');\n"
+            + "  myWorker.onerror = function(e) { parent.postMessage('error', '*'); };\n"
+            + "  parent.postMessage('created', '*');\n"
+            + "} catch(e) { parent.postMessage(e.name, '*'); }\n"
+            + "</script></body></html>\n";
+
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "frame.html"), frame);
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "worker.js"),
+                "postMessage('started');", MimeType.TEXT_JAVASCRIPT);
+
+        loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, getWebDriver(), getExpectedAlerts());
+    }
+
+    /**
+     * The location of the worker is not changed by importScripts().
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("Received:true")
+    public void workerLocationAfterImportScripts() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "try {\n"
+            + "  var myWorker = new Worker('worker.js');\n"
+            + "  myWorker.onmessage = function(e) { log('Received:' + e.data); };\n"
+            + "  myWorker.onerror = function(e) { log('error'); };\n"
+            + "} catch(e) { logEx(e); }\n"
+            + "</script></body></html>\n";
+
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "worker.js"),
+                "var before = location.href;\n"
+                + "importScripts('lib.js');\n"
+                + "postMessage(before === location.href);\n", MimeType.TEXT_JAVASCRIPT);
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "lib.js"),
+                "var lib = 1;", MimeType.TEXT_JAVASCRIPT);
+
+        loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, getWebDriver(), getExpectedAlerts());
+    }
+
+    /**
+     * The scripts loaded by importScripts() are not restricted to the origin of the worker.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("Received:lib loaded")
+    public void importScriptsFromOtherOrigin() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "try {\n"
+            + "  var myWorker = new Worker('worker.js');\n"
+            + "  myWorker.onmessage = function(e) { log('Received:' + e.data); };\n"
+            + "  myWorker.onerror = function(e) { log('error'); };\n"
+            + "} catch(e) { logEx(e); }\n"
+            + "</script></body></html>\n";
+
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "worker.js"),
+                "importScripts('" + URL_THIRD + "lib.js');\n"
+                + "postMessage(libValue);\n", MimeType.TEXT_JAVASCRIPT);
+        getMockWebConnection().setResponse(new URL(URL_THIRD, "lib.js"),
+                "var libValue = 'lib loaded';", MimeType.TEXT_JAVASCRIPT);
 
         loadPage2(html);
         verifyTitle2(DEFAULT_WAIT_TIME, getWebDriver(), getExpectedAlerts());
@@ -591,6 +847,9 @@ public class WorkerTest extends WebDriverTestCase {
             + "try {\n"
             + "  var myWorker = new Worker('worker.js');\n"
             + "  myWorker.onmessage = function(e) { log(e.data); };\n"
+            // a script that can not be parsed fires an error event; this makes the result
+            // visible (an empty title can not be waited for)
+            + "  myWorker.onerror = function(e) { log('error'); };\n"
             + "} catch(e) { logEx(e); }\n"
             + "</script></body></html>\n";
 
@@ -679,13 +938,15 @@ public class WorkerTest extends WebDriverTestCase {
     /**
      * UTF-16LE BOM, no charset in the header.
      * The HTML spec decodes classic worker scripts as UTF-8 only, with no UTF-16 sniffing,
-     * so a spec-following browser should fail to parse the script and post nothing.
+     * so a spec-following browser should fail to parse the script (error event).
      * Unverified, so run it in the real browsers and adjust.
      */
     @Test
     @Alerts(DEFAULT = "5",
-            FF = {},
-            FF_ESR = {})
+            FF = "error",
+            FF_ESR = "error")
+    @HtmlUnitNYI(FF = "5",
+            FF_ESR = "5")
     public void utf16BomNoCharset() throws Exception {
         testJsBytes(BOM + PROBE_JS, StandardCharsets.UTF_16LE, "text/javascript");
     }
