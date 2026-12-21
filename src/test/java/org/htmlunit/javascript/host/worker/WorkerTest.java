@@ -66,6 +66,38 @@ public class WorkerTest extends WebDriverTestCase {
     }
 
     /**
+     * A page must not be able to start a worker from another origin; the worker script would
+     * run with the origin of the page.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("SecurityError/DOMException")
+    public void workerFromOtherOrigin() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script async>\n"
+            + LOG_TITLE_FUNCTION
+            + "try {\n"
+            + "  var myWorker = new Worker('" + URL_THIRD + "worker.js');\n"
+            + "  myWorker.onmessage = function(e) { log('Received:' + e.data); };\n"
+            + "  myWorker.onerror = function(e) { log('error'); };\n"
+            + "} catch(e) { logEx(e); }\n"
+            + "</script></body></html>\n";
+
+        final String workerJs = "fetch('" + URL_FIRST + "secret.txt')\n"
+            + "  .then(r => r.text())\n"
+            + "  .then(t => postMessage(t))\n"
+            + "  .catch(e => postMessage('failed'));\n";
+
+        getMockWebConnection().setResponse(new URL(URL_THIRD, "worker.js"), workerJs, MimeType.TEXT_JAVASCRIPT);
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "secret.txt"), "the-secret", MimeType.TEXT_PLAIN);
+
+        loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, getWebDriver(), getExpectedAlerts());
+    }
+
+    /**
      * The worker is created inside a function; HtmlUnit was using the scope of the function call
      * as parent scope of the worker and the messages were never delivered.
      *

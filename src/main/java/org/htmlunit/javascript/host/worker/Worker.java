@@ -77,6 +77,7 @@ public class Worker extends EventTarget {
         // Chrome does not allow workers from local files at all (every file has its own origin)
         final BrowserVersion browserVersion = webClient.getBrowserVersion();
         final HtmlPage ownerPage = (HtmlPage) owningWindow.getDocument().getPage();
+        final DocumentOrigin origin = DocumentOrigin.of(ownerPage);
         final URL workerUrl = ownerPage.getFullyQualifiedUrl(url);
         final boolean localFileBlocked = !ownerPage.isLocalResourceAccessAllowed(workerUrl)
                 || "file".equals(workerUrl.getProtocol()) && browserVersion.hasFeature(JS_WORKER_LOCAL_FILE_FORBIDDEN);
@@ -85,7 +86,7 @@ public class Worker extends EventTarget {
             if (!browserVersion.hasFeature(JS_WORKER_LOCAL_FILE_FIRES_ERROR)) {
                 throw JavaScriptEngine.asJavaScriptException(owningWindow,
                         "Failed to construct 'Worker': Script at '" + workerUrl
-                        + "' cannot be accessed from origin '" + DocumentOrigin.of(ownerPage).serialize() + "'.",
+                        + "' cannot be accessed from origin '" + origin.serialize() + "'.",
                         DOMException.SECURITY_ERR);
             }
         }
@@ -105,6 +106,17 @@ public class Worker extends EventTarget {
             fireErrorEvent(webClient, owningWindow, page, "worker from a local file blocked");
             return;
         }
+
+        // the script of a dedicated worker is fetched in mode 'same-origin', so a document can only
+        // start a worker from its own origin (a data: url has a new opaque origin and is allowed,
+        // the origin of a blob: url is the origin of the url inside)
+        if (!origin.isSameOriginRequest(fullUrl)) {
+            throw JavaScriptEngine.asJavaScriptException(owningWindow,
+                    "Failed to construct 'Worker': Script at '" + fullUrl
+                    + "' cannot be accessed from origin '" + origin.serialize() + "'.",
+                    DOMException.SECURITY_ERR);
+        }
+
         if (!ContentSecurityPolicy.allowsWorker(page, fullUrl)) {
             // like the browsers, the worker is not started and the error event is fired (async)
             fireErrorEvent(webClient, owningWindow, page, "worker blocked by the Content-Security-Policy");
