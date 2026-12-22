@@ -18,8 +18,8 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
 import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
 import java.time.temporal.ChronoField;
-import java.time.temporal.TemporalAccessor;
 import java.util.Locale;
 import java.util.Map;
 
@@ -37,6 +37,18 @@ import org.htmlunit.util.StringUtils;
  */
 public class HtmlTimeInput extends HtmlSelectableTextInput implements LabelableElement {
 
+    /** A valid time string of the HTML spec, for example 14:30 or 14:30:15.123. */
+    private static final DateTimeFormatter TIME_FORMATTER_ =
+            new DateTimeFormatterBuilder()
+                    .appendPattern("HH:mm")
+                    .optionalStart()
+                    .appendPattern(":ss")
+                    .optionalStart()
+                    .appendFraction(ChronoField.NANO_OF_SECOND, 1, 3, true)
+                    .toFormatter(Locale.US)
+                    .withResolverStyle(ResolverStyle.STRICT);
+
+    /** The text typed by the user, for example 0230PM. */
     private static final DateTimeFormatter INPUT_FORMATTER_ =
             new DateTimeFormatterBuilder()
                     .parseCaseInsensitive()
@@ -71,20 +83,34 @@ public class HtmlTimeInput extends HtmlSelectableTextInput implements LabelableE
      */
     @Override
     public String getValue() {
-        String raw = getRawValue();
+        final String raw = getRawValue();
         if (StringUtils.isBlank(raw)) {
             return "";
         }
 
-        raw = raw.trim();
-        try {
-            final TemporalAccessor time = INPUT_FORMATTER_.parse(raw);
-            return OUTPUT_FORMATTER_.format(time);
+        if (parse(raw, TIME_FORMATTER_) != null) {
+            return raw;
         }
-        catch (final DateTimeParseException ignored) {
-            // ignore
+
+        final LocalTime typedTime = parse(raw.trim(), INPUT_FORMATTER_);
+        if (typedTime != null) {
+            return OUTPUT_FORMATTER_.format(typedTime);
         }
         return "";
+    }
+
+    private static LocalTime parse(final String time, final DateTimeFormatter formatter) {
+        try {
+            return LocalTime.parse(time, formatter);
+        }
+        catch (final DateTimeParseException ignored) {
+            return null;
+        }
+    }
+
+    private static LocalTime parse(final String time) {
+        final LocalTime localTime = parse(time, TIME_FORMATTER_);
+        return localTime == null ? parse(time, INPUT_FORMATTER_) : localTime;
     }
 
     /**
@@ -92,49 +118,35 @@ public class HtmlTimeInput extends HtmlSelectableTextInput implements LabelableE
      */
     @Override
     public boolean isValid() {
-        return super.isValid() && isMaxValid() && isMinValid();
+        return super.isValid() && isInRange();
     }
 
     /**
-     * Returns if the input element has a valid min value. Refer to the
-     * <a href="https://www.w3.org/TR/html5/sec-forms.html">HTML 5</a>
+     * Returns if the value is in the range defined by the min and max attributes. A time is periodic;
+     * if max is before min, the range spans midnight (for example 21:00 to 06:00). Refer to the
+     * <a href="https://html.spec.whatwg.org/multipage/input.html#has-a-reversed-range">HTML</a>
      * documentation for details.
      *
-     * @return if the input element has a valid min value
+     * @return if the value is in the range
      */
-    private boolean isMinValid() {
-        if (!getMin().isEmpty()) {
-            try {
-                final LocalTime timeValue = LocalTime.parse(getRawValue(), INPUT_FORMATTER_);
-                final LocalTime minTime = LocalTime.parse(getMin(), INPUT_FORMATTER_);
-                return minTime.equals(timeValue) || minTime.isBefore(timeValue);
-            }
-            catch (final DateTimeParseException ignored) {
-                // ignore
-            }
+    private boolean isInRange() {
+        final LocalTime min = parse(getMin());
+        final LocalTime max = parse(getMax());
+        if (min == null && max == null) {
+            return true;
         }
-        return true;
-    }
 
-    /**
-     * Returns if the input element has a valid max value. Refer to the
-     * <a href="https://www.w3.org/TR/html5/sec-forms.html">HTML 5</a>
-     * documentation for details.
-     *
-     * @return if the input element has a valid max value
-     */
-    private boolean isMaxValid() {
-        if (!getMax().isEmpty()) {
-            try {
-                final LocalTime timeValue = LocalTime.parse(getRawValue(), INPUT_FORMATTER_);
-                final LocalTime maxTime = LocalTime.parse(getMax(), INPUT_FORMATTER_);
-                return maxTime.equals(timeValue) || maxTime.isAfter(timeValue);
-            }
-            catch (final DateTimeParseException ignored) {
-                // ignore
-            }
+        final LocalTime time = parse(getRawValue());
+        if (time == null) {
+            return true;
         }
-        return true;
+
+        final boolean minValid = min == null || !time.isBefore(min);
+        final boolean maxValid = max == null || !time.isAfter(max);
+        if (min != null && max != null && max.isBefore(min)) {
+            return minValid || maxValid;
+        }
+        return minValid && maxValid;
     }
 
     @Override
