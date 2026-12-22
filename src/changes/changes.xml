@@ -9,6 +9,15 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                core-js: Pass String objects unchanged to Symbol.replace and Symbol.split (#2681).
+            </action>
+            <action type="fix" dev="RhinoTeam">
+                core-js: Throw TypeError when Reflect.construct argumentsList is not an object.
+            </action>
+            <action type="fix" dev="rbri">
+                core-js: Hashtable keep iterating after the last entry is deleted and new ones are added.
+            </action>
+            <action type="fix" dev="rbri">
                 Worker: like the browsers, a redirect of the worker script to another origin is a network
                 error; the error event is fired and the script is not executed.
             </action>
