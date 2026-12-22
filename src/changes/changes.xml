@@ -8,6 +8,11 @@
 
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
+            <action type="fix" dev="rbri" due-to="Felipe Rocha">
+                HtmlTimeInput: the value uses the 24-hour clock and may contain seconds; '14:30' was returned
+                as an empty string and '12:15' as '00:15'. The min and max attributes support the same
+                values and a range that spans midnight.
+            </action>
             <action type="fix" dev="rbri">
                 core-js: Pass String objects unchanged to Symbol.replace and Symbol.split (#2681).
             </action>

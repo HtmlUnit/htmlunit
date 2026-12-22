@@ -363,6 +363,86 @@ public class HtmlTimeInputTest extends WebDriverTestCase {
      * @throws Exception if an error occurs
      */
     @Test
+    @Alerts({"12:15", "13:00", "23:59"})
+    public void valueNoonAndAfternoon() throws Exception {
+        value("12:15", "13:00", "23:59");
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"09:30:20", "14:30:00", "14:30:15.5", "14:30:15.123"})
+    public void valueWithSeconds() throws Exception {
+        value("09:30:20", "14:30:00", "14:30:15.5", "14:30:15.123");
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"", "", "", "", ""})
+    public void valueInvalid() throws Exception {
+        value("24:00", "14:60", "14:30:60", "14:30:15.1234", " 14:30 ");
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"false", "true", "true", "true", "false"})
+    public void rangeAfternoon() throws Exception {
+        range("min='09:00' max='18:00'", "08:59", "12:30", "14:30", "18:00", "18:01");
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"true", "true", "true", "false", "false"})
+    public void rangeSpansMidnight() throws Exception {
+        range("min='21:00' max='06:00'", "21:00", "00:15", "06:00", "06:01", "14:30");
+    }
+
+    private void value(final String... values) throws Exception {
+        final StringBuilder inputs = new StringBuilder();
+        for (final String value : values) {
+            inputs.append("  <input type='time' value='").append(value).append("'>\n");
+        }
+        logInputs(inputs.toString(), "value");
+    }
+
+    private void range(final String attributes, final String... values) throws Exception {
+        final StringBuilder inputs = new StringBuilder();
+        for (final String value : values) {
+            inputs.append("  <input type='time' ").append(attributes)
+                    .append(" value='").append(value).append("'>\n");
+        }
+        logInputs(inputs.toString(), "checkValidity()");
+    }
+
+    private void logInputs(final String inputs, final String property) throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    for (const input of document.getElementsByTagName('input')) {\n"
+            + "      log(input." + property + ");\n"
+            + "    }\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + inputs
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
     @Alerts({"true", "false", "true", "false", "true"})
     public void willValidate() throws Exception {
         final String html = DOCTYPE_HTML
