@@ -404,6 +404,174 @@ public class HtmlTimeInputTest extends WebDriverTestCase {
         range("min='21:00' max='06:00'", "21:00", "00:15", "06:00", "06:01", "14:30");
     }
 
+    /**
+     * A value before min.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("true,false,false,false")
+    public void validityRangeUnderflow() throws Exception {
+        validity("min='09:00'", "08:59");
+    }
+
+    /**
+     * A value after max.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("false,true,false,false")
+    public void validityRangeOverflow() throws Exception {
+        validity("max='18:00'", "18:01");
+    }
+
+    /**
+     * A value in the range.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("false,false,false,true")
+    public void validityInRange() throws Exception {
+        validity("min='09:00' max='18:00'", "14:30");
+    }
+
+    /**
+     * A reversed range (spans midnight); a value outside is suffering from an underflow and an overflow.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"true,true,false,false", "false,false,false,true"})
+    public void validityReversedRange() throws Exception {
+        validity("min='21:00' max='06:00'", "14:30", "23:00");
+    }
+
+    /**
+     * The default step is 60 seconds.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"false,false,true,false", "false,false,false,true"})
+    public void validityStepMismatchSeconds() throws Exception {
+        validity("", "14:30:15", "14:31");
+    }
+
+    /**
+     * The step check is disabled by 'any'.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("false,false,false,true")
+    public void validityStepAny() throws Exception {
+        validity("step='any'", "14:30:15.5");
+    }
+
+    /**
+     * A step of one second.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"false,false,false,true", "false,false,true,false"})
+    public void validityStepOneSecond() throws Exception {
+        validity("step='1'", "14:30:15", "14:30:15.5");
+    }
+
+    /**
+     * The min attribute is the step base.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"false,false,false,true", "false,false,true,false"})
+    public void validityStepBaseMin() throws Exception {
+        validity("min='09:00:30'", "09:01:30", "09:01");
+    }
+
+    /**
+     * A step of 15 minutes.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"false,false,true,false", "false,false,false,true"})
+    public void validityStep15Minutes() throws Exception {
+        validity("step='900'", "09:10", "09:15");
+    }
+
+    /**
+     * An invalid step uses the default step (60 seconds).
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("false,false,true,false")
+    public void validityStepInvalid() throws Exception {
+        validity("step='-5'", "14:30:15");
+    }
+
+    /**
+     * The attributes min and max only accept a valid time string.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("false,false,false,true")
+    public void validityMinTwelveHour() throws Exception {
+        validity("min='0900PM'", "14:30");
+    }
+
+    /**
+     * The value attribute is the step base (if there is no min attribute).
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("false,false,false,true")
+    public void validityStepBaseValueAttribute() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var v = document.getElementById('i').validity;\n"
+            + "    log([v.rangeUnderflow, v.rangeOverflow, v.stepMismatch, v.valid].join());\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <input id='i' type='time' value='14:30:15'>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    private void validity(final String attributes, final String... values) throws Exception {
+        final StringBuilder js = new StringBuilder();
+        for (final String value : values) {
+            js.append("    input.value = '").append(value).append("';\n")
+                .append("    var v = input.validity;\n")
+                .append("    log([v.rangeUnderflow, v.rangeOverflow, v.stepMismatch, v.valid].join());\n");
+        }
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var input = document.getElementById('i');\n"
+            + js
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <input id='i' type='time' " + attributes + ">\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
     private void value(final String... values) throws Exception {
         final StringBuilder inputs = new StringBuilder();
         for (final String value : values) {

@@ -14,6 +14,7 @@
  */
 package org.htmlunit.html;
 
+import java.math.BigDecimal;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
@@ -57,6 +58,9 @@ public class HtmlTimeInput extends HtmlSelectableTextInput implements LabelableE
                     .parseDefaulting(ChronoField.AMPM_OF_DAY, 0)
                     .toFormatter(Locale.US);
     private static final DateTimeFormatter OUTPUT_FORMATTER_ = DateTimeFormatter.ofPattern("HH:mm");
+
+    /** The default step of a time input (seconds). */
+    private static final BigDecimal DEFAULT_STEP_SECONDS = BigDecimal.valueOf(60);
 
     /**
      * Creates an instance.
@@ -114,39 +118,100 @@ public class HtmlTimeInput extends HtmlSelectableTextInput implements LabelableE
     }
 
     /**
-     * {@inheritDoc}
+     * Returns the time of a valid time string (used for the attributes min, max and value).
+     * @param time the attribute value
+     * @return the time or {@code null}
      */
-    @Override
-    public boolean isValid() {
-        return super.isValid() && isInRange();
+    private static LocalTime parseTimeString(final String time) {
+        return parse(time, TIME_FORMATTER_);
     }
 
     /**
-     * Returns if the value is in the range defined by the min and max attributes. A time is periodic;
-     * if max is before min, the range spans midnight (for example 21:00 to 06:00). Refer to the
+     * {@inheritDoc}
+     */
+    @Override
+    public boolean hasRangeUnderflowValidityState() {
+        return super.hasRangeUnderflowValidityState() || isOutOfRange(true);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public boolean hasRangeOverflowValidityState() {
+        return super.hasRangeOverflowValidityState() || isOutOfRange(false);
+    }
+
+    /**
+     * Checks the value against the range defined by the min and max attributes. A time is periodic;
+     * if max is before min (a reversed range, for example 21:00 to 06:00), a value outside of the range
+     * is suffering from an underflow and from an overflow. Refer to the
      * <a href="https://html.spec.whatwg.org/multipage/input.html#has-a-reversed-range">HTML</a>
      * documentation for details.
      *
-     * @return if the value is in the range
+     * @param underflow whether to check the underflow (min) or the overflow (max)
+     * @return if the value is out of the range
      */
-    private boolean isInRange() {
-        final LocalTime min = parse(getMin());
-        final LocalTime max = parse(getMax());
-        if (min == null && max == null) {
+    private boolean isOutOfRange(final boolean underflow) {
+        final LocalTime time = parse(getRawValue());
+        if (time == null) {
+            return false;
+        }
+
+        final LocalTime min = parseTimeString(getMin());
+        final LocalTime max = parseTimeString(getMax());
+        if (min != null && max != null && max.isBefore(min)) {
+            return time.isBefore(min) && time.isAfter(max);
+        }
+        if (underflow) {
+            return min != null && time.isBefore(min);
+        }
+        return max != null && time.isAfter(max);
+    }
+
+    /**
+     * {@inheritDoc}
+     * The default step is 60 seconds, 'any' disables the check; the step base is the min attribute,
+     * the value attribute or 0 (midnight).
+     */
+    @Override
+    public boolean isStepMismatchValidityState() {
+        if (super.isStepMismatchValidityState()) {
             return true;
         }
 
         final LocalTime time = parse(getRawValue());
         if (time == null) {
-            return true;
+            return false;
         }
 
-        final boolean minValid = min == null || !time.isBefore(min);
-        final boolean maxValid = max == null || !time.isAfter(max);
-        if (min != null && max != null && max.isBefore(min)) {
-            return minValid || maxValid;
+        final String stepAttribute = getStep().trim();
+        if ("any".equalsIgnoreCase(stepAttribute)) {
+            return false;
         }
-        return minValid && maxValid;
+        BigDecimal step = DEFAULT_STEP_SECONDS;
+        try {
+            final BigDecimal parsed = new BigDecimal(stepAttribute);
+            if (parsed.signum() > 0) {
+                step = parsed;
+            }
+        }
+        catch (final NumberFormatException e) {
+            // use the default
+        }
+
+        LocalTime base = parseTimeString(getMin());
+        if (base == null) {
+            base = parseTimeString(getAttributeDirect(VALUE_ATTRIBUTE));
+        }
+        final BigDecimal baseMillis = base == null ? BigDecimal.ZERO : toMillis(base);
+
+        final BigDecimal stepMillis = step.movePointRight(3);
+        return toMillis(time).subtract(baseMillis).remainder(stepMillis).signum() != 0;
+    }
+
+    private static BigDecimal toMillis(final LocalTime time) {
+        return BigDecimal.valueOf(time.toNanoOfDay()).movePointLeft(6);
     }
 
     @Override
