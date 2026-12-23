@@ -445,7 +445,8 @@ public class HostClassScopeTest extends WebDriverTestCase {
     }
 
     @Alerts(DEFAULT = {"true", "function", "function"},
-            CHROME = {"false", "undefined", "undefined"})
+            CHROME = {"false", "undefined", "undefined"},
+            EDGE = {"false", "undefined", "undefined"})
     void _XSLTProcessor() throws Exception {
         test("webkitSpeechRecognitionEvent");
     }

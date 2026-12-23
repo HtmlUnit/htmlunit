@@ -35,18 +35,14 @@ public class XSLTProcessorTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(DEFAULT = "<html xmlns=\"http://www.w3.org/1999/xhtml\">"
-                + "<head></head><body> <h2>My CD Collection</h2> "
-                + "<ul><li>Empire Burlesque (Bob Dylan)</li></ul> </body></html>",
-            CHROME = "ReferenceError",
+    @Alerts(DEFAULT = "ReferenceError",
             FF = "<html xmlns=\"http://www.w3.org/1999/xhtml\">"
                 + "<body><h2>My CD Collection</h2>"
                 + "<ul><li>Empire Burlesque (Bob Dylan)</li></ul></body></html>",
             FF_ESR = "<html xmlns=\"http://www.w3.org/1999/xhtml\">"
                 + "<body><h2>My CD Collection</h2>"
                 + "<ul><li>Empire Burlesque (Bob Dylan)</li></ul></body></html>")
-    @HtmlUnitNYI(EDGE = "<html><body><h2>My CD Collection</h2>"
-                + "<ul><li>Empire Burlesque (Bob Dylan)</li></ul></body></html>",
+    @HtmlUnitNYI(
             FF = "<html><body><h2>My CD Collection</h2>"
                 + "<ul><li>Empire Burlesque (Bob Dylan)</li></ul></body></html>",
             FF_ESR = "<html><body><h2>My CD Collection</h2>"
@@ -121,7 +117,8 @@ public class XSLTProcessorTest extends WebDriverTestCase {
      */
     @Test
     @Alerts(DEFAULT = "*bar*",
-            CHROME = "ReferenceError")
+            CHROME = "ReferenceError",
+            EDGE = "ReferenceError")
     public void transformToFragment() throws Exception {
         final String xsl
             = "<xsl:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\">"
@@ -157,7 +154,8 @@ public class XSLTProcessorTest extends WebDriverTestCase {
     @Test
     @Alerts(DEFAULT = {"function", "function", "function", "function", "function",
                        "undefined", "undefined", "undefined", "undefined"},
-            CHROME = "ReferenceError")
+            CHROME = "ReferenceError",
+            EDGE = "ReferenceError")
     public void methods() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head>\n"
@@ -193,7 +191,8 @@ public class XSLTProcessorTest extends WebDriverTestCase {
     @Test
     @Alerts(DEFAULT = {"function", "function XSLTProcessor() { [native code] }",
                        "[object XSLTProcessor]"},
-            CHROME = {"undefined", "ReferenceError"})
+            CHROME = {"undefined", "ReferenceError"},
+            EDGE = {"undefined", "ReferenceError"})
     public void type() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head>\n"
@@ -217,7 +216,6 @@ public class XSLTProcessorTest extends WebDriverTestCase {
      */
     @Test
     @Alerts(DEFAULT = {"exception str", "exception numb", "exception bool", "exception ?", "exception if"},
-            EDGE = {"function XSLTProcessor() { [native code] }", "NaN", "true", "Yes", "Yes"},
             FF = {"function XSLTProcessor() { [native code] }", "NaN", "true", "Yes", "Yes"},
             FF_ESR = {"function XSLTProcessor() { [native code] }", "NaN", "true", "Yes", "Yes"})
     public void browserDetection() throws Exception {
@@ -254,11 +252,10 @@ public class XSLTProcessorTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(DEFAULT = {"preparation done", "null"},
-            CHROME = "exception ReferenceError",
+    @Alerts(DEFAULT = "exception ReferenceError",
             FF = {"preparation done", "exception "},
             FF_ESR = {"preparation done", "exception "})
-    @HtmlUnitNYI(EDGE = {"preparation done", "exception InternalError"},
+    @HtmlUnitNYI(
             FF = {"preparation done", "exception InternalError"},
             FF_ESR = {"preparation done", "exception InternalError"})
     public void testSecurity() throws Exception {

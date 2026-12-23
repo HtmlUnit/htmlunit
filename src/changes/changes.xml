@@ -8,6 +8,9 @@
 
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
+            <action type="update" dev="rbri">
+                Edge 159 no longer supports the XSLTProcessor javascript object.
+            </action>
             <action type="fix" dev="rbri">
                 XMLSerializer: uses the XML serialization of innerHTML/outerHTML (DOM Parsing specification);
                 attribute values are escaped, the document is no longer modified (namespace declarations),

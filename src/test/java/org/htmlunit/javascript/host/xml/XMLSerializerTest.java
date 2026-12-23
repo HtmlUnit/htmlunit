@@ -587,13 +587,7 @@ public class XMLSerializerTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(CHROME = "exception",
-            EDGE = "<catalog>\n"
-                    + "  <cd>\n"
-                    + "    <title>Empire Burlesque</title>\n"
-                    + "    <artist>Bob Dylan \u1042</artist>\n"
-                    + "  </cd>\n"
-                    + "</catalog>",
+    @Alerts(DEFAULT = "exception",
             FF = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
                     + "<catalog><cd><title>Empire Burlesque</title><artist>Bob Dylan \u1042</artist></cd></catalog>",
             FF_ESR = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
@@ -608,13 +602,7 @@ public class XMLSerializerTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(CHROME = "exception",
-            EDGE = "<catalog>\n"
-                    + "  <cd>\n"
-                    + "    <title>Empire Burlesque</title>\n"
-                    + "    <artist>Bob Dylan \u1042</artist>\n"
-                    + "  </cd>\n"
-                    + "</catalog>",
+    @Alerts(DEFAULT = "exception",
             FF = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
                     + "<catalog><cd><title>Empire Burlesque</title><artist>Bob Dylan \u1042</artist></cd></catalog>",
             FF_ESR = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
@@ -629,8 +617,7 @@ public class XMLSerializerTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(CHROME = "exception",
-            EDGE = "<catalog><cd><title>Empire Burlesque</title><artist>Bob Dylan \u1042</artist></cd></catalog>",
+    @Alerts(DEFAULT = "exception",
             FF = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
                     + "<catalog><cd><title>Empire Burlesque</title><artist>Bob Dylan \u1042</artist></cd></catalog>",
             FF_ESR = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
@@ -645,8 +632,7 @@ public class XMLSerializerTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(CHROME = "exception",
-            EDGE = "<catalog><cd><title>Empire Burlesque</title><artist>Bob Dylan \u1042</artist></cd></catalog>",
+    @Alerts(DEFAULT = "exception",
             FF = "<?xml version=\"1.0\" encoding=\"windows-1252\"?>\n"
                     + "<catalog><cd><title>Empire Burlesque</title><artist>Bob Dylan \u1042</artist></cd></catalog>",
             FF_ESR = "<?xml version=\"1.0\" encoding=\"windows-1252\"?>\n"
@@ -661,8 +647,7 @@ public class XMLSerializerTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(CHROME = "exception",
-            EDGE = "<catalog><cd><title>Empire Burlesque</title><artist>Bob Dylan \u1042</artist></cd></catalog>",
+    @Alerts(DEFAULT = "exception",
             FF = "<?xml version=\"1.0\" encoding=\"windows-1251\"?>\n"
                 + "<catalog><cd><title>Empire Burlesque</title><artist>Bob Dylan \u1042</artist></cd></catalog>",
             FF_ESR = "<?xml version=\"1.0\" encoding=\"windows-1251\"?>\n"
@@ -678,7 +663,8 @@ public class XMLSerializerTest extends WebDriverTestCase {
      */
     @Test
     @Alerts(DEFAULT = "<catalog><cd><title>Empire Burlesque</title><artist>Bob Dylan \u1042</artist></cd></catalog>",
-            CHROME = "exception")
+            CHROME = "exception",
+            EDGE = "exception")
     public void outputOmitXmlDeclaration() throws Exception {
         transform("<xsl:output omit-xml-declaration='yes' />");
     }
@@ -687,8 +673,7 @@ public class XMLSerializerTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(CHROME = "exception",
-            EDGE = "<catalog><cd><title>Empire Burlesque</title><artist>Bob Dylan \u1042</artist></cd></catalog>",
+    @Alerts(DEFAULT = "exception",
             FF = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
                     + "<catalog><cd><title>Empire Burlesque</title><artist>Bob Dylan \u1042</artist></cd></catalog>",
             FF_ESR = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"

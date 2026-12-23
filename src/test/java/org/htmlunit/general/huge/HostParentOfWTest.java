@@ -353,7 +353,8 @@ public class HostParentOfWTest extends HostParentOf {
     }
 
     @Alerts(DEFAULT = "true/false",
-            CHROME = "false/false")
+            CHROME = "false/false",
+            EDGE = "false/false")
     void _XSLTProcessor_XSLTProcessor() throws Exception {
         test("XSLTProcessor", "XSLTProcessor");
     }

@@ -10332,7 +10332,8 @@ public class HostClassNameTest extends WebDriverTestCase {
      */
     @Test
     @Alerts(DEFAULT = "function XSLTProcessor() { [native code] }",
-            CHROME = "ReferenceError")
+            CHROME = "ReferenceError",
+            EDGE = "ReferenceError")
     public void xsltProcessor() throws Exception {
         test("XSLTProcessor");
     }

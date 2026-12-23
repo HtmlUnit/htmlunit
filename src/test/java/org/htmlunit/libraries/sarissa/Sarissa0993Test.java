@@ -35,8 +35,7 @@ public class Sarissa0993Test extends WebDriverTestCase {
      * @throws Exception if an error occurs
      */
     @Test
-    @Alerts(CHROME = {"+++++++++++FF+++++", "+", "+", "+", "F++", "++", "FFFFFFFF"},
-            EDGE = {"+++++++++++FF+++++", "+", "+", "+", "F++", "++", "++++F+++"},
+    @Alerts(DEFAULT = {"+++++++++++FF+++++", "+", "+", "+", "F++", "++", "FFFFFFFF"},
             FF = {"+++++++++++F++++++", "+", "+", "+", "F++", "++", "++++F+++"},
             FF_ESR = {"+++++++++++F++++++", "+", "+", "+", "F++", "++", "++++F+++"})
     public void sarissa() throws Exception {

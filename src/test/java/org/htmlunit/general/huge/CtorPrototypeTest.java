@@ -2143,7 +2143,8 @@ public class CtorPrototypeTest extends WebDriverTestCase {
     }
 
     @Alerts(DEFAULT = "true",
-            CHROME = "exception")
+            CHROME = "exception",
+            EDGE = "exception")
     @Test
     void _XSLTProcessor() throws Exception {
         test("XSLTProcessor");

@@ -10255,7 +10255,8 @@ public class HostTypeOfTest extends WebDriverTestCase {
      */
     @Test
     @Alerts(DEFAULT = "function",
-            CHROME = "undefined")
+            CHROME = "undefined",
+            EDGE = "undefined")
     public void xsltProcessor() throws Exception {
         test("XSLTProcessor");
     }
