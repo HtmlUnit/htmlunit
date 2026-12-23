@@ -9,7 +9,11 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
-                asXml(): characters not allowed in XML 1.0 (control characters, unpaired surrogates) are removed
+                XmlUtils: tab, line feed and carriage return in attribute values are written as character
+                references; an XML parser replaced them by spaces (attribute value normalization).
+            </action>
+            <action type="fix" dev="rbri">
+                XmlUtils: characters not allowed in XML 1.0 (control characters, unpaired surrogates) are removed
                 from the text of all nodes (and not only from the text of a textarea), the result is well-formed;
                 quotes in the text of a textarea are no longer escaped (like in all other text).
             </action>

@@ -477,7 +477,7 @@ public class XmlUtilsTest {
             sb.append((char) i);
         }
 
-        final StringBuilder expected = new StringBuilder("\t\n\r");
+        final StringBuilder expected = new StringBuilder("&#9;&#10;&#13;");
         for (int i = 32; i < 1024; i++) {
             if (i == '&') {
                 expected.append("&amp;");

@@ -16,14 +16,19 @@ package org.htmlunit.html;
 
 import static org.junit.jupiter.api.Assertions.fail;
 
+import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.List;
+
+import javax.xml.parsers.DocumentBuilderFactory;
 
 import org.htmlunit.SimpleWebTestCase;
 import org.htmlunit.WebClient;
 import org.htmlunit.junit.annotation.Alerts;
 import org.junit.jupiter.api.Test;
+import org.w3c.dom.Document;
 import org.w3c.dom.NodeList;
+import org.xml.sax.InputSource;
 
 /**
  * Unit tests for {@link HtmlElement}.
@@ -951,6 +956,32 @@ public class HtmlElementTest extends SimpleWebTestCase {
         final HtmlElement p = page.getHtmlElementById("p");
         p.setTextContent("a\u0001b\uFFFEc\uD800\uD83D\uDE00\"&");
         assertEquals("<p id=\"p\">abc\uD83D\uDE00\"&amp;</p>", p.asXml());
+    }
+
+    /**
+     * Tab, line feed and carriage return in an attribute value are written as character references;
+     * an XML parser keeps them (the attribute value normalization replaces them by spaces otherwise).
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void asXml_attributeWithLineBreaks() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head></head>\n"
+            + "<body>\n"
+            + "<p id='p'>a</p>"
+            + "</body></html>";
+
+        final HtmlPage page = loadPage(html);
+        final HtmlElement p = page.getHtmlElementById("p");
+        p.setAttribute("title", "a\tb\nc\r\nd");
+
+        final String xml = p.asXml();
+        assertEquals("<p id=\"p\" title=\"a&#9;b&#10;c&#13;&#10;d\">a</p>", xml);
+
+        final Document doc = DocumentBuilderFactory.newInstance()
+                .newDocumentBuilder().parse(new InputSource(new StringReader(xml)));
+        assertEquals("a\tb\nc\r\nd", doc.getDocumentElement().getAttribute("title"));
     }
 
     /**

@@ -441,7 +441,10 @@ public final class XmlUtils {
     /**
      * Escapes an attribute value for {@link DomNode#asXml()}: {@code <}, {@code &} and {@code "}
      * are replaced by the corresponding entities, as required by the
-     * <a href="https://www.w3.org/TR/REC-xml/#d0e888">XML specification</a>. Characters not allowed in
+     * <a href="https://www.w3.org/TR/REC-xml/#d0e888">XML specification</a>; tab, line feed and
+     * carriage return are replaced by character references, otherwise the
+     * <a href="https://www.w3.org/TR/REC-xml/#AVNormalize">attribute value normalization</a>
+     * of an XML parser replaces them by spaces. Characters not allowed in
      * XML 1.0 (control characters, unpaired surrogates, U+FFFE and U+FFFF) are removed, so the result
      * is always well-formed.
      *
@@ -521,6 +524,11 @@ public final class XmlUtils {
                     case '<' -> "&lt;";
                     case '>' -> attribute ? null : "&gt;";
                     case '"' -> attribute ? "&quot;" : null;
+                    // the attribute value normalization of an XML parser replaces
+                    // these characters by spaces; character references are kept
+                    case '\t' -> attribute ? "&#9;" : null;
+                    case '\n' -> attribute ? "&#10;" : null;
+                    case '\r' -> attribute ? "&#13;" : null;
                     default -> null;
                 };
             }
