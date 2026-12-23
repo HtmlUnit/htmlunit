@@ -917,6 +917,23 @@ public class HtmlElementTest extends SimpleWebTestCase {
     }
 
     /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void asXml_attributeWithSupplementaryCodePoint() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head></head>\n"
+            + "<body>\n"
+            + "<p id='p'>a</p>"
+            + "</body></html>";
+
+        final HtmlPage page = loadPage(html);
+        final HtmlElement p = page.getHtmlElementById("p");
+        p.setAttribute("title", "x\uD83D\uDE00y");
+        assertEquals("<p id=\"p\" title=\"x\uD83D\uDE00y\">a</p>", p.asXml());
+    }
+
+    /**
      * @throws Exception if an error occurs
      */
     @Test
