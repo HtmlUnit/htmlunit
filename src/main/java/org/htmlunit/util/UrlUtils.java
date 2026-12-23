@@ -354,7 +354,7 @@ public final class UrlUtils {
      * @see <a href="https://url.spec.whatwg.org/#urlencoded-parsing">URL Standard - urlencoded parsing</a>
      */
     public static String decode(final String escaped) {
-        return new String(decodeUrl(escaped.getBytes(UTF_8)), UTF_8);
+        return new String(decodeUrl(StringUtils.toUsvString(escaped).getBytes(UTF_8)), UTF_8);
     }
 
     /**
@@ -1599,7 +1599,7 @@ public final class UrlUtils {
             return "";
         }
 
-        return URLEncoder.encode(part, UTF_8);
+        return URLEncoder.encode(StringUtils.toUsvString(part), UTF_8);
     }
 
     /**
@@ -1617,15 +1617,14 @@ public final class UrlUtils {
     }
 
     /**
-     * Decodes an array of URL safe 7-bit characters into an array of original bytes.
-     * Escaped characters are converted back to their original representation.
-     * @param bytes array of URL safe characters
+     * Decodes an array of URL encoded bytes into an array of original bytes.
+     * Escaped characters are converted back to their original representation;
+     * a '%' that is not followed by two hexadecimal digits is kept as it is.
+     * @param bytes array of URL encoded bytes
      * @param removeWhitespace if true don't add whitespace chars to the output
      * @return array of original bytes
-     * @throws IllegalArgumentException in case of error
      */
-    public static byte[] decodeDataUrl(final byte[] bytes, final boolean removeWhitespace)
-                            throws IllegalArgumentException  {
+    public static byte[] decodeDataUrl(final byte[] bytes, final boolean removeWhitespace) {
         // adapted from apache commons codec
         if (bytes == null) {
             return null;
@@ -1633,15 +1632,9 @@ public final class UrlUtils {
         final ByteArrayOutputStream buffer = new ByteArrayOutputStream();
         for (int i = 0; i < bytes.length; i++) {
             int b = bytes[i];
-            if (b == '%') {
-                try {
-                    final int u = digit16(bytes[++i]);
-                    final int l = digit16(bytes[++i]);
-                    b = (u << 4) + l;
-                }
-                catch (final ArrayIndexOutOfBoundsException e) {
-                    throw new IllegalArgumentException("Invalid URL encoding: ", e);
-                }
+            if (isPercentEncodedByte(bytes, i)) {
+                b = decodePercentEncodedByte(bytes, i);
+                i += 2;
             }
             if (removeWhitespace
                     && (b == 9 || b == 10 || b == 12 || b == 13 || b == 32)) {
@@ -1671,10 +1664,9 @@ public final class UrlUtils {
             if (b == '+') {
                 buffer.write(' ');
             }
-            else if (b == '%' && i + 2 < bytes.length && isHexDigit(bytes[i + 1]) && isHexDigit(bytes[i + 2])) {
-                final int u = digit16(bytes[++i]);
-                final int l = digit16(bytes[++i]);
-                buffer.write((u << 4) + l);
+            else if (isPercentEncodedByte(bytes, i)) {
+                buffer.write(decodePercentEncodedByte(bytes, i));
+                i += 2;
             }
             else {
                 buffer.write(b);
@@ -1683,16 +1675,25 @@ public final class UrlUtils {
         return buffer.toByteArray();
     }
 
-    private static boolean isHexDigit(final byte b) {
-        return Character.digit((char) b, 16) != -1;
+    /**
+     * Checks for a '%' followed by two hexadecimal digits at the given position.
+     */
+    private static boolean isPercentEncodedByte(final byte[] bytes, final int pos) {
+        return bytes[pos] == '%'
+                && pos + 2 < bytes.length
+                && hexDigit(bytes[pos + 1]) != -1
+                && hexDigit(bytes[pos + 2]) != -1;
     }
 
-    private static int digit16(final byte b) throws IllegalArgumentException  {
-        final int i = Character.digit((char) b, 16);
-        if (i == -1) {
-            throw new IllegalArgumentException("Invalid URL encoding: not a valid digit (radix 16): " + b);
-        }
-        return i;
+    private static int decodePercentEncodedByte(final byte[] bytes, final int pos) {
+        return (hexDigit(bytes[pos + 1]) << 4) + hexDigit(bytes[pos + 2]);
+    }
+
+    /**
+     * Returns the value of the hexadecimal digit or -1.
+     */
+    private static int hexDigit(final byte b) {
+        return Character.digit((char) b, 16);
     }
 
     /**

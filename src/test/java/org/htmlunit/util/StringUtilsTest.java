@@ -724,4 +724,16 @@ public class StringUtilsTest {
         assertEquals("/a/.../b", StringUtils.removeDots("/a/.../b"));
     }
 
+    /**
+     * Test for {@link StringUtils#toUsvString(String)}.
+     */
+    @Test
+    void toUsvString() {
+        assertEquals("", StringUtils.toUsvString(""));
+        assertEquals("a\u00E4\uD83D\uDE00", StringUtils.toUsvString("a\u00E4\uD83D\uDE00"));
+        assertEquals("\uFFFD", StringUtils.toUsvString("\uD800"));
+        assertEquals("\uFFFD", StringUtils.toUsvString("\uDC00"));
+        assertEquals("x\uFFFD\uD83D\uDE00y", StringUtils.toUsvString("x\uD83D\uD83D\uDE00y"));
+        assertEquals("\uFFFD\uFFFD", StringUtils.toUsvString("\uDE00\uD83D"));
+    }
 }

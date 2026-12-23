@@ -19,6 +19,7 @@ import static org.htmlunit.protocol.data.DataUrlDecoder.decodeDataURL;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.ByteArrayInputStream;
+import java.io.UnsupportedEncodingException;
 
 import javax.imageio.ImageIO;
 
@@ -197,5 +198,20 @@ public class DataURLDecoder2Test {
         final DataUrlDecoder spacesNoBase64 = decodeDataURL("data:text/plain;a=\"b c\",x");
         assertEquals("text/plain;a=\"b c\"", spacesNoBase64.getContentType(false));
         assertEquals("text/plain;a=\"b c\"", spacesNoBase64.getContentType(true));
+    }
+
+    /**
+     * A '%' that is not followed by two hex digits is kept; this is still an error for base64.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void percentWithoutHexDigits() throws Exception {
+        assertEquals("100%", decodeDataURL("data:text/plain,100%").getDataAsString());
+        assertEquals("%zz%4%A", decodeDataURL("data:text/plain,%zz%4%%41").getDataAsString());
+
+        Assertions.assertThrows(UnsupportedEncodingException.class,
+                () -> decodeDataURL("data:text/plain;base64,YQ%3"));
+        Assertions.assertThrows(UnsupportedEncodingException.class,
+                () -> decodeDataURL("data:text/plain;base64,YWJj%zz"));
     }
 }

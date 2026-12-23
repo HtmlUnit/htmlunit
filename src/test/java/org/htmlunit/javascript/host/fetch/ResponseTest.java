@@ -421,4 +421,23 @@ public class ResponseTest extends WebDriverTestCase {
         final WebDriver driver = loadPage2(html);
         verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
     }
+
+    /**
+     * A '%' that is not followed by two hex digits and not encoded non-ASCII chars are kept.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"x=100%", "y=\u00E4\u00E4 b", "%zz=%4"})
+    public void formDataUrlEncodedNotEscaped() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  new Response('x=100%&y=%C3%A4\\u00E4+b&%zz=%4',\n"
+            + "        {headers: {'content-type': 'application/x-www-form-urlencoded'}}).formData()\n"
+            + "    .then(f => { for (const [k, v] of f) { log(k + '=' + v); } }, e => logEx(e));\n"
+            + "</script></head><body></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+    }
 }

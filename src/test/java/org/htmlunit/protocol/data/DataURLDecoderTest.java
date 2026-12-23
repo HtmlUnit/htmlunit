@@ -191,4 +191,23 @@ public class DataURLDecoderTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * A '%' that is not followed by two hex digits is kept.
+     * @throws Exception if something goes wrong
+     */
+    @Test
+    @Alerts({"100%", "%zz%4%A"})
+    public void percentWithoutHexDigits() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "</script>\n"
+            + "<script src=\"data:text/javascript,log('100%')\"></script>\n"
+            + "<script src=\"data:text/javascript,log('%zz%4%%41')\"></script>\n"
+            + "</head><body></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

@@ -1239,4 +1239,72 @@ public class URLSearchParamsTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * Unpaired surrogates are replaced by U+FFFD.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"a=%EF%BF%BD", "true", "a=x%EF%BF%BDy", "a=%EF%BF%BD%EF%BF%BD", "%EF%BF%BD=1", "a=%EF%BF%BDA",
+             "a=%F0%9F%98%80", "a=%EF%BF%BD", "a=%EF%BF%BD"})
+    public void unpairedSurrogates() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html>\n"
+            + "<head>\n"
+            + "  <script>\n"
+            + LOG_TITLE_FUNCTION
+            + "    function test() {\n"
+            + "      log(new URLSearchParams('a=\\uD800'));\n"
+            + "      log(new URLSearchParams('a=\\uD800').get('a') === '\\uFFFD');\n"
+            + "      log(new URLSearchParams('a=x\\uDC00y'));\n"
+            + "      log(new URLSearchParams('a=\\uDE00\\uD83D'));\n"
+            + "      log(new URLSearchParams('\\uD800=1'));\n"
+            + "      log(new URLSearchParams('a=\\uD800%41'));\n"
+            + "      log(new URLSearchParams('a=\\uD83D\\uDE00'));\n"
+            + "      log(new URLSearchParams([['a', '\\uD800']]));\n"
+            + "      log(new URLSearchParams({a: '\\uD800'}));\n"
+            + "    }\n"
+            + "  </script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Unpaired surrogates are replaced by U+FFFD, also in the names used for the lookup.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"a=%EF%BF%BD&%EF%BF%BD=b", "true", "true", "b", "1", "a=%EF%BF%BD&%EF%BF%BD=x%EF%BF%BD", "a=%EF%BF%BD"})
+    public void unpairedSurrogatesMethods() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html>\n"
+            + "<head>\n"
+            + "  <script>\n"
+            + LOG_TITLE_FUNCTION
+            + "    function test() {\n"
+            + "      var params = new URLSearchParams();\n"
+            + "      params.append('a', '\\uD800');\n"
+            + "      params.append('\\uDC00', 'b');\n"
+            + "      log(params);\n"
+            + "      log(params.get('a') === '\\uFFFD');\n"
+            + "      log(params.has('\\uD800'));\n"
+            + "      log(params.get('\\uD800'));\n"
+            + "      log(params.getAll('\\uD800').length);\n"
+            + "      params.set('\\uD800', 'x\\uDC00');\n"
+            + "      log(params);\n"
+            + "      params.delete('\\uD800');\n"
+            + "      log(params);\n"
+            + "    }\n"
+            + "  </script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

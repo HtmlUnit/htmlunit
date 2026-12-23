@@ -15,8 +15,12 @@
 package org.htmlunit.util;
 
 import static java.nio.charset.StandardCharsets.ISO_8859_1;
+import static java.nio.charset.StandardCharsets.US_ASCII;
+import static java.nio.charset.StandardCharsets.UTF_8;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.net.InetAddress;
@@ -1083,5 +1087,131 @@ public class UrlUtilsTest {
                 new URL(new String("http"), new String("localhost"), "/bug.html")));
         assertFalse(UrlUtils.sameFile(new URL("http://localhost/bug.html"), new URL("https://localhost/bug.html")));
         assertFalse(UrlUtils.sameFile(new URL("http://localhost/bug.html"), new URL("http://127.0.0.1/bug.html")));
+    }
+
+    /**
+     * Test for {@link UrlUtils#decode(String)}.
+     */
+    @Test
+    public void decode() {
+        assertEquals("", UrlUtils.decode(""));
+        assertEquals("abc", UrlUtils.decode("abc"));
+        assertEquals("a b c", UrlUtils.decode("a+b%20c"));
+        assertEquals("1+2", UrlUtils.decode("1%2B2"));
+        assertEquals("A", UrlUtils.decode("%41"));
+        assertEquals("//", UrlUtils.decode("%2f%2F"));
+        assertEquals("\u00E4\u20AC\uD83D\uDE00", UrlUtils.decode("%C3%A4%E2%82%AC%F0%9F%98%80"));
+
+        // decoded only once
+        assertEquals("%41", UrlUtils.decode("%2541"));
+    }
+
+    /**
+     * A '%' that is not followed by two hex digits is kept.
+     */
+    @Test
+    public void decodePercentWithoutHexDigits() {
+        assertEquals("%", UrlUtils.decode("%"));
+        assertEquals("%%", UrlUtils.decode("%%"));
+        assertEquals("100%", UrlUtils.decode("100%"));
+        assertEquals("%4", UrlUtils.decode("%4"));
+        assertEquals("%zz", UrlUtils.decode("%zz"));
+        assertEquals("%4z", UrlUtils.decode("%4z"));
+        assertEquals("%z4", UrlUtils.decode("%z4"));
+        assertEquals("50%off", UrlUtils.decode("50%off"));
+
+        // the chars after the '%' are still processed
+        assertEquals("%A", UrlUtils.decode("%%41"));
+        assertEquals("%4A", UrlUtils.decode("%4%41"));
+        assertEquals("% 1", UrlUtils.decode("%+1"));
+        assertEquals("%\u00E4", UrlUtils.decode("%\u00E4"));
+
+        // only ASCII digits are hex digits
+        assertEquals("%\uFF14\uFF11", UrlUtils.decode("%\uFF14\uFF11"));
+    }
+
+    /**
+     * Not encoded chars outside of ASCII are kept.
+     */
+    @Test
+    public void decodeNonAscii() {
+        assertEquals("\u00E4\u20AC", UrlUtils.decode("\u00E4\u20AC"));
+        assertEquals("\uD83D\uDE00", UrlUtils.decode("\uD83D\uDE00"));
+        assertEquals("\u00E4 \u00E4", UrlUtils.decode("\u00E4+%C3%A4"));
+    }
+
+    /**
+     * Bytes that are not valid UTF-8 are replaced by U+FFFD.
+     */
+    @Test
+    public void decodeInvalidUtf8() {
+        assertEquals("\uFFFD", UrlUtils.decode("%FF"));
+        assertEquals("\uFFFDx", UrlUtils.decode("%C3x"));
+    }
+
+    /**
+     * Unpaired surrogates are replaced by U+FFFD (and not by '?').
+     */
+    @Test
+    public void decodeUnpairedSurrogates() {
+        assertEquals("\uFFFD", UrlUtils.decode("\uD800"));
+        assertEquals("\uFFFD", UrlUtils.decode("\uDC00"));
+        assertEquals("x\uFFFDy", UrlUtils.decode("x\uD800y"));
+        assertEquals("\uFFFDA", UrlUtils.decode("\uD800%41"));
+
+        // wrong order
+        assertEquals("\uFFFD\uFFFD", UrlUtils.decode("\uDE00\uD83D"));
+    }
+
+    /**
+     * Test for {@link UrlUtils#encodeQueryPart(String)}.
+     */
+    @Test
+    public void encodeQueryPart() {
+        assertEquals("", UrlUtils.encodeQueryPart(null));
+        assertEquals("", UrlUtils.encodeQueryPart(""));
+        assertEquals("a+b%2B%25", UrlUtils.encodeQueryPart("a b+%"));
+        assertEquals("%C3%A4%F0%9F%98%80", UrlUtils.encodeQueryPart("\u00E4\uD83D\uDE00"));
+        assertEquals("x%EF%BF%BDy", UrlUtils.encodeQueryPart("x\uD800y"));
+        assertEquals("%EF%BF%BD%EF%BF%BD", UrlUtils.encodeQueryPart("\uDE00\uD83D"));
+    }
+
+    /**
+     * Test for {@link UrlUtils#decodeUrl(byte[])}.
+     */
+    @Test
+    public void decodeUrl() {
+        assertNull(UrlUtils.decodeUrl(null));
+        assertArrayEquals(new byte[0], UrlUtils.decodeUrl(new byte[0]));
+        assertArrayEquals(new byte[] {0, 127, (byte) 128, (byte) 255},
+                UrlUtils.decodeUrl("%00%7F%80%fF".getBytes(US_ASCII)));
+        assertArrayEquals("a b%".getBytes(US_ASCII), UrlUtils.decodeUrl("a+b%".getBytes(US_ASCII)));
+        assertArrayEquals("%zz%4".getBytes(US_ASCII), UrlUtils.decodeUrl("%zz%4".getBytes(US_ASCII)));
+        assertArrayEquals("\u00E4".getBytes(UTF_8), UrlUtils.decodeUrl("\u00E4".getBytes(UTF_8)));
+    }
+
+    /**
+     * Test for {@link UrlUtils#decodeDataUrl(byte[], boolean)}.
+     */
+    @Test
+    public void decodeDataUrl() {
+        assertNull(UrlUtils.decodeDataUrl(null, false));
+        assertDecodeDataUrl("", "", false);
+
+        // in contrast to decodeUrl() the '+' is kept
+        assertDecodeDataUrl("a+b c", "a+b%20c", false);
+
+        assertDecodeDataUrl("a \t\r\n\fb", "a %09%0D%0A%0Cb", false);
+        assertDecodeDataUrl("ab", "a %09%0D%0A%0C%20b", true);
+
+        assertDecodeDataUrl("%", "%", false);
+        assertDecodeDataUrl("100%", "100%", false);
+        assertDecodeDataUrl("%zz%4%A", "%zz%4%%41", false);
+        assertDecodeDataUrl("%4", "% 4", true);
+    }
+
+    private static void assertDecodeDataUrl(final String expected, final String input, final boolean removeWhitespace) {
+        assertEquals(expected,
+                new String(UrlUtils.decodeDataUrl(input.getBytes(US_ASCII), removeWhitespace), US_ASCII));
     }
 }

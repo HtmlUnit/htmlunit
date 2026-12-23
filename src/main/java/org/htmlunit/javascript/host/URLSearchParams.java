@@ -321,8 +321,9 @@ public class URLSearchParams extends HtmlUnitScriptable {
     @JsxFunction
     @Override
     public void delete(final String name) {
+        final String usvName = org.htmlunit.util.StringUtils.toUsvString(name);
         final List<NameValuePair> splitted = splitQuery();
-        splitted.removeIf(entry -> entry.getName().equals(name));
+        splitted.removeIf(entry -> entry.getName().equals(usvName));
 
         if (splitted.isEmpty()) {
             try {
@@ -350,9 +351,10 @@ public class URLSearchParams extends HtmlUnitScriptable {
      */
     @JsxFunction
     public String get(final String name) {
+        final String usvName = org.htmlunit.util.StringUtils.toUsvString(name);
         final List<NameValuePair> splitted = splitQuery();
         for (final NameValuePair param : splitted) {
-            if (param.getName().equals(name)) {
+            if (param.getName().equals(usvName)) {
                 return param.getValue();
             }
         }
@@ -367,10 +369,11 @@ public class URLSearchParams extends HtmlUnitScriptable {
      */
     @JsxFunction
     public Scriptable getAll(final String name) {
+        final String usvName = org.htmlunit.util.StringUtils.toUsvString(name);
         final List<NameValuePair> splitted = splitQuery();
         final List<String> result = new ArrayList<>(splitted.size());
         for (final NameValuePair param : splitted) {
-            if (param.getName().equals(name)) {
+            if (param.getName().equals(usvName)) {
                 result.add(param.getValue());
             }
         }
@@ -387,15 +390,16 @@ public class URLSearchParams extends HtmlUnitScriptable {
      */
     @JsxFunction
     public void set(final String name, final String value) {
+        final String usvName = org.htmlunit.util.StringUtils.toUsvString(name);
         final List<NameValuePair> splitted = splitQuery();
 
         boolean change = true;
         final ListIterator<NameValuePair> iter = splitted.listIterator();
         while (iter.hasNext()) {
             final NameValuePair entry = iter.next();
-            if (entry.getName().equals(name)) {
+            if (entry.getName().equals(usvName)) {
                 if (change) {
-                    iter.set(new NameValuePair(name, value));
+                    iter.set(new NameValuePair(usvName, value));
                     change = false;
                 }
                 else {
@@ -405,7 +409,7 @@ public class URLSearchParams extends HtmlUnitScriptable {
         }
 
         if (change) {
-            splitted.add(new NameValuePair(name, value));
+            splitted.add(new NameValuePair(usvName, value));
         }
 
         try {
@@ -424,10 +428,11 @@ public class URLSearchParams extends HtmlUnitScriptable {
      */
     @JsxFunction
     public boolean has(final String name) {
+        final String usvName = org.htmlunit.util.StringUtils.toUsvString(name);
         final List<NameValuePair> splitted = splitQuery();
 
         for (final NameValuePair param : splitted) {
-            if (param.getName().equals(name)) {
+            if (param.getName().equals(usvName)) {
                 return true;
             }
         }

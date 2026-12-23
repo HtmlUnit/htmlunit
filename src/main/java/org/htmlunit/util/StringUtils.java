@@ -983,4 +983,36 @@ public final class StringUtils {
     public static String escapeHtmlText(final String text) {
         return XmlUtils.escapeHtmlText(text);
     }
+
+    /**
+     * Returns the USVString of the given text: every unpaired surrogate is replaced by U+FFFD
+     * (String.getBytes() and URLEncoder replace them by '?').
+     *
+     * @param text the text
+     * @return the text itself if there is nothing to replace, a converted copy otherwise
+     * @see <a href="https://infra.spec.whatwg.org/#javascript-string-convert">Infra Standard - convert</a>
+     */
+    public static String toUsvString(final String text) {
+        StringBuilder result = null;
+        for (int i = 0; i < text.length(); i++) {
+            final char c = text.charAt(i);
+            if (Character.isHighSurrogate(c) && i + 1 < text.length()
+                    && Character.isLowSurrogate(text.charAt(i + 1))) {
+                if (result != null) {
+                    result.append(c).append(text.charAt(i + 1));
+                }
+                i++;
+            }
+            else if (Character.isSurrogate(c)) {
+                if (result == null) {
+                    result = new StringBuilder(text.length()).append(text, 0, i);
+                }
+                result.append('\uFFFD');
+            }
+            else if (result != null) {
+                result.append(c);
+            }
+        }
+        return result == null ? text : result.toString();
+    }
 }
