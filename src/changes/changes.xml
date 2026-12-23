@@ -8,6 +8,15 @@
 
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
+            <action type="fix" dev="rbri">
+                HTMLMeterElement: setters for value, min, max, low, high and optimum added; the getters
+                follow the spec now (e.g. value is limited to the range min..max, the default optimum is the
+                midpoint between min and max).
+            </action>
+            <action type="fix" dev="rbri">
+                HTMLMeterElement, HTMLProgressElement: the attribute values are parsed using the
+                rules for parsing floating-point number values (e.g. '5px' is 5).
+            </action>
             <action type="add" dev="rbri">
                 MochaTenEightTwoScriptPreProcessor added; this is required to run mocha 10.8.2 (browser build).
             </action>

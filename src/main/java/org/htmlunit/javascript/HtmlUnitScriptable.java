@@ -37,8 +37,10 @@ import org.htmlunit.corejs.javascript.ScriptableObject;
 import org.htmlunit.corejs.javascript.TopLevel;
 import org.htmlunit.corejs.javascript.VarScope;
 import org.htmlunit.corejs.javascript.WithScope;
+import org.htmlunit.html.DomElement;
 import org.htmlunit.html.DomNode;
 import org.htmlunit.html.HtmlImage;
+import org.htmlunit.html.parser.HtmlNumberParser;
 import org.htmlunit.javascript.host.Window;
 import org.htmlunit.javascript.host.WindowOrWorkerGlobalScope;
 import org.htmlunit.javascript.host.dom.DOMException;
@@ -566,6 +568,43 @@ public class HtmlUnitScriptable extends ScriptableObject implements Cloneable {
             final JSFunction reject = (JSFunction) getProperty(ctor, "reject");
             return (NativePromise) reject.call(Context.getCurrentContext(), scope, ctor, new Object[] {e.getMessage()});
         }
+    }
+
+    /**
+     * Returns the value of the given attribute of the dom element parsed using the HTML Standard
+     * rules for parsing floating-point number values (see
+     * {@link HtmlNumberParser#parseFloatingPointNumberValue(String)}).
+     * This is the getter part of reflecting a content attribute as {@code double}.
+     *
+     * @param attributeName the name of the attribute
+     * @param defaultValue the value to return if the attribute is not defined or not parsable
+     * @return the attribute value as double
+     */
+    protected double getAttributeAsDouble(final String attributeName, final double defaultValue) {
+        if (getDomNodeOrDie() instanceof DomElement element) {
+            final Double value = HtmlNumberParser.parseFloatingPointNumberValue(
+                                        element.getAttributeDirect(attributeName));
+            if (value != null) {
+                return value.doubleValue();
+            }
+        }
+        return defaultValue;
+    }
+
+    /**
+     * Converts the given value to a number like the WebIDL conversion
+     * to {@code double} (restricted double) does: NaN and Infinity are not allowed.
+     *
+     * @param value the value to convert
+     * @return the double value
+     * @throws org.htmlunit.corejs.javascript.EcmaError (TypeError) if the value is not finite
+     */
+    protected static double toFiniteDouble(final Object value) {
+        final double d = JavaScriptEngine.toNumber(value);
+        if (Double.isNaN(d) || Double.isInfinite(d)) {
+            throw JavaScriptEngine.typeError("The provided double value is non-finite.");
+        }
+        return d;
     }
 
     /**

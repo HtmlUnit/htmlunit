@@ -117,27 +117,6 @@ public class HTMLProgressElement extends HTMLElement {
         return getValue() / getMax();
     }
 
-    private double getAttributeAsDouble(final String attributeName, final double defaultValue) {
-        try {
-            final double value = Double.parseDouble(getDomNodeOrDie().getAttribute(attributeName));
-            if (Double.isNaN(value) || Double.isInfinite(value)) {
-                return defaultValue;
-            }
-            return value;
-        }
-        catch (final NumberFormatException e) {
-            return defaultValue;
-        }
-    }
-
-    private static double toFiniteDouble(final Object value) {
-        final double d = JavaScriptEngine.toNumber(value);
-        if (Double.isNaN(d) || Double.isInfinite(d)) {
-            throw JavaScriptEngine.typeError("The provided double value is non-finite.");
-        }
-        return d;
-    }
-
     /**
      * Returns the labels associated with the element.
      * @return the labels associated with the element

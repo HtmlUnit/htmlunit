@@ -16,9 +16,11 @@ package org.htmlunit.javascript.host.html;
 
 import org.htmlunit.html.DomElement;
 import org.htmlunit.html.HtmlMeter;
+import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxGetter;
+import org.htmlunit.javascript.configuration.JsxSetter;
 import org.htmlunit.javascript.host.dom.NodeList;
 
 /**
@@ -46,13 +48,23 @@ public class HTMLMeterElement extends HTMLElement {
     }
 
     /**
-     * Returns the {@code value} property.
+     * Returns the {@code value} property (the actual value, limited to the range min..max).
      * @return the {@code value} property
      */
     @JsxGetter
     @Override
     public Double getValue() {
-        return getAttributeAsDouble(DomElement.VALUE_ATTRIBUTE, 0);
+        return clamp(getAttributeAsDouble(DomElement.VALUE_ATTRIBUTE, 0));
+    }
+
+    /**
+     * Sets the {@code value} property.
+     * @param newValue the new value
+     */
+    @JsxSetter
+    @Override
+    public void setValue(final Object newValue) {
+        setDoubleAttribute(DomElement.VALUE_ATTRIBUTE, newValue);
     }
 
     /**
@@ -65,60 +77,105 @@ public class HTMLMeterElement extends HTMLElement {
     }
 
     /**
-     * Returns the {@code max} property.
+     * Sets the {@code min} property.
+     * @param newValue the new value
+     */
+    @JsxSetter
+    public void setMin(final Object newValue) {
+        setDoubleAttribute("min", newValue);
+    }
+
+    /**
+     * Returns the {@code max} property (never less than min).
      * @return the {@code max} property
      */
     @JsxGetter
     public double getMax() {
-        return getAttributeAsDouble("max", 1);
+        return Math.max(getAttributeAsDouble("max", 1), getMin());
     }
 
     /**
-     * Returns the {@code low} property.
+     * Sets the {@code max} property.
+     * @param newValue the new value
+     */
+    @JsxSetter
+    public void setMax(final Object newValue) {
+        setDoubleAttribute("max", newValue);
+    }
+
+    /**
+     * Returns the {@code low} property (defaults to min, limited to the range min..max).
      * @return the {@code low} property
      */
     @JsxGetter
     public double getLow() {
-        final double val = getAttributeAsDouble("low", Double.MAX_VALUE);
-        if (val == Double.MAX_VALUE) {
-            return getMin();
-        }
-        return val;
+        return clamp(getAttributeAsDouble("low", getMin()));
     }
 
     /**
-     * Returns the {@code high} property.
+     * Sets the {@code low} property.
+     * @param newValue the new value
+     */
+    @JsxSetter
+    public void setLow(final Object newValue) {
+        setDoubleAttribute("low", newValue);
+    }
+
+    /**
+     * Returns the {@code high} property (defaults to max, limited to the range low..max).
      * @return the {@code high} property
      */
     @JsxGetter
     public double getHigh() {
-        final double val = getAttributeAsDouble("high", Double.MIN_VALUE);
-        if (val == Double.MIN_VALUE) {
-            return getMax();
+        final double high = getAttributeAsDouble("high", getMax());
+        final double low = getLow();
+        if (high < low) {
+            return low;
         }
-        return val;
+        return Math.min(high, getMax());
     }
 
     /**
-     * Returns the {@code optimum} property.
+     * Sets the {@code high} property.
+     * @param newValue the new value
+     */
+    @JsxSetter
+    public void setHigh(final Object newValue) {
+        setDoubleAttribute("high", newValue);
+    }
+
+    /**
+     * Returns the {@code optimum} property (defaults to the midpoint between min and max,
+     * limited to the range min..max).
      * @return the {@code optimum} property
      */
     @JsxGetter
     public double getOptimum() {
-        final double val = getAttributeAsDouble("optimum", Double.MAX_VALUE);
-        if (val == Double.MAX_VALUE) {
-            return getValue();
-        }
-        return val;
+        final double min = getMin();
+        final double max = getMax();
+        return clamp(getAttributeAsDouble("optimum", min + (max - min) / 2));
     }
 
-    private double getAttributeAsDouble(final String attributeName, final double defaultValue) {
-        try {
-            return Double.parseDouble(getDomNodeOrDie().getAttribute(attributeName));
+    /**
+     * Sets the {@code optimum} property.
+     * @param newValue the new value
+     */
+    @JsxSetter
+    public void setOptimum(final Object newValue) {
+        setDoubleAttribute("optimum", newValue);
+    }
+
+    private double clamp(final double value) {
+        final double min = getMin();
+        if (value < min) {
+            return min;
         }
-        catch (final NumberFormatException e) {
-            return defaultValue;
-        }
+        return Math.min(value, getMax());
+    }
+
+    private void setDoubleAttribute(final String attributeName, final Object newValue) {
+        final double value = toFiniteDouble(newValue);
+        getDomNodeOrDie().setAttribute(attributeName, JavaScriptEngine.toString(value));
     }
 
     /**

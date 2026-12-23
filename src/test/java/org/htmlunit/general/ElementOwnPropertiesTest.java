@@ -8389,10 +8389,6 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
             EDGE = "constructor(),high[GSCE],labels[GCE],low[GSCE],max[GSCE],min[GSCE],optimum[GSCE],value[GSCE]",
             FF = "constructor(),high[GSCE],labels[GCE],low[GSCE],max[GSCE],min[GSCE],optimum[GSCE],value[GSCE]",
             FF_ESR = "constructor(),high[GSCE],labels[GCE],low[GSCE],max[GSCE],min[GSCE],optimum[GSCE],value[GSCE]")
-    @HtmlUnitNYI(CHROME = "constructor(),high[GCE],labels[GCE],low[GCE],max[GCE],min[GCE],optimum[GCE],value[GCE]",
-            EDGE = "constructor(),high[GCE],labels[GCE],low[GCE],max[GCE],min[GCE],optimum[GCE],value[GCE]",
-            FF = "constructor(),high[GCE],labels[GCE],low[GCE],max[GCE],min[GCE],optimum[GCE],value[GCE]",
-            FF_ESR = "constructor(),high[GCE],labels[GCE],low[GCE],max[GCE],min[GCE],optimum[GCE],value[GCE]")
     public void meter() throws Exception {
         test("meter");
     }

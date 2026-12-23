@@ -326,4 +326,157 @@ public class HtmlNumberParserTest {
         assertEquals(new BigDecimal("1E2"), HtmlNumberParser.parse("1e+2", false, false));
     }
 
+
+    /**
+     * Rules for parsing floating-point number values.
+     */
+    @Test
+    public void floatingPointIntegers() {
+        floatingPoint(0d, "0");
+        floatingPoint(1d, "1");
+        floatingPoint(-1d, "-1");
+        floatingPoint(7d, "007");
+        floatingPoint(123456789d, "123456789");
+    }
+
+    /**
+     * Rules for parsing floating-point number values.
+     */
+    @Test
+    public void floatingPointFractions() {
+        floatingPoint(0.5d, ".5");
+        floatingPoint(0.25d, "0.25");
+        floatingPoint(-0.5d, "-.5");
+        floatingPoint(-0.75d, "-0.75");
+        floatingPoint(5d, "5.");
+        floatingPoint(1.5d, "1.50");
+    }
+
+    /**
+     * Rules for parsing floating-point number values.
+     */
+    @Test
+    public void floatingPointExponent() {
+        floatingPoint(100d, "1e2");
+        floatingPoint(100d, "1E2");
+        floatingPoint(100d, "1e+2");
+        floatingPoint(0.01d, "1e-2");
+        floatingPoint(25d, "2.5e1");
+        floatingPoint(5d, ".5e1");
+        floatingPoint(1d, "1e");
+        floatingPoint(1d, "1e+");
+        floatingPoint(1d, "1e-");
+        floatingPoint(1d, "1ex");
+    }
+
+    /**
+     * Rules for parsing floating-point number values.
+     */
+    @Test
+    public void floatingPointDotStopsExponent() {
+        floatingPoint(5d, "5.e3");
+        floatingPoint(-5d, "-5.e3");
+    }
+
+    /**
+     * Rules for parsing floating-point number values.
+     */
+    @Test
+    public void floatingPointLeadingWhitespace() {
+        floatingPoint(5d, " 5");
+        floatingPoint(7d, "\t\n\f\r7");
+        floatingPoint(-3d, "  -3");
+    }
+
+    /**
+     * Rules for parsing floating-point number values.
+     */
+    @Test
+    public void floatingPointLeadingPlus() {
+        floatingPoint(5d, "+5");
+        floatingPoint(0.5d, "+.5");
+        floatingPoint(5d, "+0.5e1");
+    }
+
+    /**
+     * Rules for parsing floating-point number values.
+     */
+    @Test
+    public void floatingPointTrailingGarbage() {
+        floatingPoint(5d, "5px");
+        floatingPoint(1.5d, "1.5 ");
+        floatingPoint(3d, "3,5");
+        floatingPoint(1d, "1d");
+        floatingPoint(1d, "1f");
+        floatingPoint(0d, "0x10");
+        floatingPoint(12d, "12abc34");
+    }
+
+    /**
+     * Rules for parsing floating-point number values.
+     */
+    @Test
+    public void floatingPointZero() {
+        floatingPoint(0d, "0");
+        floatingPoint(0d, "-0");
+        floatingPoint(0d, "0.000");
+        floatingPoint(0d, "-0e5");
+        floatingPoint(0d, "0e99999");
+    }
+
+    /**
+     * Rules for parsing floating-point number values.
+     */
+    @Test
+    public void floatingPointRange() {
+        floatingPoint(1e308, "1e308");
+        floatingPoint(0d, "1e-400");
+        floatingPoint(0d, "-1e-400");
+        floatingPoint(0d, "1e-99999");
+    }
+
+    /**
+     * Rules for parsing floating-point number values.
+     */
+    @Test
+    public void floatingPointErrors() {
+        floatingPoint(null, "");
+        floatingPoint(null, " ");
+        floatingPoint(null, "+");
+        floatingPoint(null, "-");
+        floatingPoint(null, ".");
+        floatingPoint(null, "-.");
+        floatingPoint(null, ".e1");
+        floatingPoint(null, "+-1");
+        floatingPoint(null, "--1");
+        floatingPoint(null, "abc");
+        floatingPoint(null, "NaN");
+        floatingPoint(null, "Infinity");
+        floatingPoint(null, "-Infinity");
+        floatingPoint(null, "\u00a05");
+        floatingPoint(null, "e1");
+    }
+
+    /**
+     * Rules for parsing floating-point number values.
+     */
+    @Test
+    public void floatingPointOverflow() {
+        floatingPoint(null, "1e309");
+        floatingPoint(null, "-1e309");
+        floatingPoint(null, "1e99999");
+        floatingPoint(null, "1e9999999999999999999");
+    }
+
+    /**
+     * Rules for parsing floating-point number values.
+     */
+    @Test
+    public void floatingPointNull() {
+        assertNull(HtmlNumberParser.parseFloatingPointNumberValue(null));
+    }
+
+    private static void floatingPoint(final Double expected, final String value) {
+        assertEquals(expected, HtmlNumberParser.parseFloatingPointNumberValue(value), "'" + value + "'");
+    }
 }

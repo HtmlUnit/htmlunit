@@ -644,4 +644,127 @@ public class HTMLProgressElementTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("0.5 1 0.5")
+    public void valueAttributeWhitespace() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "  <script>\n"
+            + LOG_TITLE_FUNCTION
+            + "    function test() {\n"
+            + "      var e1 = document.getElementById('e1');\n"
+            + "      log(e1.value + ' ' + e1.max + ' ' + e1.position);\n"
+            + "    }\n"
+            + "  </script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>\n"
+            + "  <progress id='e1' value=' 0.5'>e 1</progress>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts(DEFAULT = "0.5 1 0.5",
+            FF = "0 1 -1",
+            FF_ESR = "0 1 -1")
+    @HtmlUnitNYI(FF = "0.5 1 0.5",
+            FF_ESR = "0.5 1 0.5")
+    public void valueAttributeTrailingChars() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "  <script>\n"
+            + LOG_TITLE_FUNCTION
+            + "    function test() {\n"
+            + "      var e1 = document.getElementById('e1');\n"
+            + "      log(e1.value + ' ' + e1.max + ' ' + e1.position);\n"
+            + "    }\n"
+            + "  </script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>\n"
+            + "  <progress id='e1' value='0.5abc'>e 1</progress>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("0.5 1 0.5")
+    public void valueAttributePlus() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "  <script>\n"
+            + LOG_TITLE_FUNCTION
+            + "    function test() {\n"
+            + "      var e1 = document.getElementById('e1');\n"
+            + "      log(e1.value + ' ' + e1.max + ' ' + e1.position);\n"
+            + "    }\n"
+            + "  </script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>\n"
+            + "  <progress id='e1' value='+0.5'>e 1</progress>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("0.5 1 0.5")
+    public void valueAttributeExponent() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "  <script>\n"
+            + LOG_TITLE_FUNCTION
+            + "    function test() {\n"
+            + "      var e1 = document.getElementById('e1');\n"
+            + "      log(e1.value + ' ' + e1.max + ' ' + e1.position);\n"
+            + "    }\n"
+            + "  </script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>\n"
+            + "  <progress id='e1' value='5e-1'>e 1</progress>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts(DEFAULT = "2 4 0.5",
+            FF = "1 1 1",
+            FF_ESR = "1 1 1")
+    @HtmlUnitNYI(FF = "2 4 0.5",
+            FF_ESR = "2 4 0.5")
+    public void maxAttributeTrailingChars() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "  <script>\n"
+            + LOG_TITLE_FUNCTION
+            + "    function test() {\n"
+            + "      var e1 = document.getElementById('e1');\n"
+            + "      log(e1.value + ' ' + e1.max + ' ' + e1.position);\n"
+            + "    }\n"
+            + "  </script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>\n"
+            + "  <progress id='e1' value='2' max='4px'>e 1</progress>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

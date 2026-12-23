@@ -193,4 +193,144 @@ public final class HtmlNumberParser {
             return null;
         }
     }
+
+    /**
+     * Parses the supplied string using the HTML Standard
+     * rules for parsing floating-point number values (see
+     * https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#rules-for-parsing-floating-point-number-values).
+     * <p>
+     * In contrast to {@link #parse(String, boolean, boolean)} these rules are lenient:
+     * leading ASCII whitespace and a leading '+' are skipped, the parsing stops at the
+     * first character that does not fit and the rest of the string is ignored
+     * (e.g. "5px" is parsed as 5). These are the rules used for reflecting
+     * attributes like the value of a progress or meter element.
+     * </p>
+     *
+     * @param value the string to parse
+     * @return the parsed value; {@code null} if the string is not parsable (error)
+     *         or the result does not fit into a finite double
+     */
+    public static Double parseFloatingPointNumberValue(final String value) {
+        if (value == null) {
+            return null;
+        }
+
+        final int len = value.length();
+        int pos = 0;
+
+        // skip ASCII whitespace
+        while (pos < len && isAsciiWhitespace(value.charAt(pos))) {
+            pos++;
+        }
+        if (pos == len) {
+            return null;
+        }
+
+        final StringBuilder mantissa = new StringBuilder();
+        char ch = value.charAt(pos);
+        if (ch == '-') {
+            mantissa.append('-');
+            pos++;
+            if (pos == len) {
+                return null;
+            }
+        }
+        else if (ch == '+') {
+            pos++;
+            if (pos == len) {
+                return null;
+            }
+        }
+
+        ch = value.charAt(pos);
+        if (ch == '.') {
+            if (pos + 1 == len || !isAsciiDigit(value.charAt(pos + 1))) {
+                return null;
+            }
+            mantissa.append('0');
+        }
+        else {
+            if (!isAsciiDigit(ch)) {
+                return null;
+            }
+            while (pos < len && isAsciiDigit(value.charAt(pos))) {
+                mantissa.append(value.charAt(pos));
+                pos++;
+            }
+        }
+
+        long exponent = 0;
+        if (pos < len && value.charAt(pos) == '.') {
+            pos++;
+            if (pos < len && isAsciiDigit(value.charAt(pos))) {
+                mantissa.append('.');
+                while (pos < len && isAsciiDigit(value.charAt(pos))) {
+                    mantissa.append(value.charAt(pos));
+                    pos++;
+                }
+                exponent = parseExponent(value, pos);
+            }
+            // a dot without digits stops the parsing (the exponent is ignored)
+        }
+        else {
+            exponent = parseExponent(value, pos);
+        }
+
+        final BigDecimal number = new BigDecimal(mantissa.toString());
+        if (number.signum() == 0) {
+            return 0d;
+        }
+        if (exponent > 9999) {
+            return null;
+        }
+        if (exponent < -9999) {
+            return 0d;
+        }
+
+        final double result = number.scaleByPowerOfTen((int) exponent).doubleValue();
+        if (Double.isInfinite(result)) {
+            return null;
+        }
+        if (result == 0) {
+            // no negative zero
+            return 0d;
+        }
+        return result;
+    }
+
+    private static long parseExponent(final String value, final int start) {
+        final int len = value.length();
+        int pos = start;
+        if (pos >= len || (value.charAt(pos) != 'e' && value.charAt(pos) != 'E')) {
+            return 0;
+        }
+        pos++;
+
+        int sign = 1;
+        if (pos < len && value.charAt(pos) == '-') {
+            sign = -1;
+            pos++;
+        }
+        else if (pos < len && value.charAt(pos) == '+') {
+            pos++;
+        }
+
+        long exponent = 0;
+        while (pos < len && isAsciiDigit(value.charAt(pos))) {
+            // more than enough to overflow any double
+            if (exponent < 100_000) {
+                exponent = exponent * 10 + (value.charAt(pos) - '0');
+            }
+            pos++;
+        }
+        return sign * exponent;
+    }
+
+    private static boolean isAsciiDigit(final char ch) {
+        return ch >= '0' && ch <= '9';
+    }
+
+    private static boolean isAsciiWhitespace(final char ch) {
+        return ch == ' ' || ch == '\t' || ch == '\n' || ch == '\f' || ch == '\r';
+    }
 }
