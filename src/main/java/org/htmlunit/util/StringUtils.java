@@ -36,6 +36,7 @@ import org.htmlunit.html.impl.Color;
  * @author Martin Tamme
  * @author Ronald Brill
  * @author Ashutosh Panda
+ * @author Sharang Gupta
  */
 public final class StringUtils {
 
@@ -395,9 +396,6 @@ public final class StringUtils {
                     escaped.append(text, readOffset, i);
                 }
 
-                if (Character.charCount(codepoint) > 1) {
-                    i++;
-                }
                 readOffset = i + 1;
 
                 // skip
@@ -420,6 +418,10 @@ public final class StringUtils {
                 else if (codepoint == '\"') {
                     escaped.append("&quot;");
                 }
+            }
+            else if (Character.charCount(codepoint) > 1) {
+                // skip the low surrogate, it belongs to this code point
+                i++;
             }
         }
 
@@ -473,9 +475,6 @@ public final class StringUtils {
                     escaped.append(attValue, readOffset, i);
                 }
 
-                if (Character.charCount(codepoint) > 1) {
-                    i++;
-                }
                 readOffset = i + 1;
 
                 // skip
@@ -492,6 +491,10 @@ public final class StringUtils {
                 else if (codepoint == '\"') {
                     escaped.append("&quot;");
                 }
+            }
+            else if (Character.charCount(codepoint) > 1) {
+                // skip the low surrogate, it belongs to this code point
+                i++;
             }
         }
 

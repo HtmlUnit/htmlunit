@@ -30,6 +30,7 @@ import org.junit.jupiter.api.Test;
  * Tests for {@link StringUtils}.
  *
  * @author Ronald Brill
+ * @author Sharang Gupta
  */
 public class StringUtilsTest {
 
@@ -460,6 +461,12 @@ public class StringUtilsTest {
         assertEquals("", StringUtils.escapeXmlAttributeValue("\uFFFE"));
 
         // [#x10000-#x10FFFF]
+        assertEquals("\uD800\uDC00", StringUtils.escapeXmlAttributeValue("\uD800\uDC00"));
+        assertEquals("\uD83D\uDE00", StringUtils.escapeXmlAttributeValue("\uD83D\uDE00"));
+        assertEquals("\uDBFF\uDFFF", StringUtils.escapeXmlAttributeValue("\uDBFF\uDFFF"));
+        assertEquals("a\uD83D\uDE00&amp;\uD83D\uDE00b",
+                StringUtils.escapeXmlAttributeValue("a\uD83D\uDE00&\uD83D\uDE00b"));
+        assertEquals("\uD83D\uDE00", StringUtils.escapeXmlAttributeValue("\u0001\uD83D\uDE00"));
     }
 
     /**
@@ -524,6 +531,12 @@ public class StringUtilsTest {
         assertEquals("", StringUtils.escapeXml("\uFFFE"));
 
         // [#x10000-#x10FFFF]
+        assertEquals("\uD800\uDC00", StringUtils.escapeXml("\uD800\uDC00"));
+        assertEquals("\uD83D\uDE00", StringUtils.escapeXml("\uD83D\uDE00"));
+        assertEquals("\uDBFF\uDFFF", StringUtils.escapeXml("\uDBFF\uDFFF"));
+        assertEquals("a\uD83D\uDE00&amp;\uD83D\uDE00b",
+                StringUtils.escapeXml("a\uD83D\uDE00&\uD83D\uDE00b"));
+        assertEquals("\uD83D\uDE00", StringUtils.escapeXml("\u0001\uD83D\uDE00"));
     }
 
     /**

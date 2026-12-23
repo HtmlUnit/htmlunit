@@ -36,6 +36,7 @@ import org.w3c.dom.NodeList;
  * @author Frank Danek
  * @author Ronald Brill
  * @author Lai Quang Duong
+ * @author Sharang Gupta
  */
 public class HtmlElementTest extends SimpleWebTestCase {
 
@@ -914,6 +915,23 @@ public class HtmlElementTest extends SimpleWebTestCase {
                 + "  <body>\r\n"
                 + "    <p><span>a</span><span>b</span></p></body>\r\n"
                 + "</html>", page.asXml());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void asXml_attributeWithSupplementaryCodePoint() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head></head>\n"
+            + "<body>\n"
+            + "<p id='p'>a</p>"
+            + "</body></html>";
+
+        final HtmlPage page = loadPage(html);
+        final HtmlElement p = page.getHtmlElementById("p");
+        p.setAttribute("title", "x\uD83D\uDE00y");
+        assertEquals("<p id=\"p\" title=\"x\uD83D\uDE00y\">a</p>", p.asXml());
     }
 
     /**

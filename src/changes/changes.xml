@@ -8,6 +8,10 @@
 
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
+            <action type="fix" dev="Sharang Gupta">
+                asXml(): a character outside the BMP (e.g. an emoji) in an attribute value or in the text of a
+                textarea is preserved; only its high surrogate was printed.
+            </action>
             <action type="fix" dev="Felipe Rocha">
                 HtmlTimeInput: the value uses the 24-hour clock and may contain seconds; '14:30' was returned
                 as an empty string and '12:15' as '00:15'. The min and max attributes support the same
