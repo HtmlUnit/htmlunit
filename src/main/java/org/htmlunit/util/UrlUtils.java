@@ -345,21 +345,15 @@ public final class UrlUtils {
     }
 
     /**
-     * Unescapes and decodes the specified string.
+     * Unescapes and decodes the specified string like the application/x-www-form-urlencoded parser
+     * of the URL Standard.
      *
      * @param escaped the string to be unescaped and decoded
      * @return the unescaped and decoded string
+     * @see <a href="https://url.spec.whatwg.org/#urlencoded-parsing">URL Standard - urlencoded parsing</a>
      */
     public static String decode(final String escaped) {
-        try {
-            final byte[] bytes = escaped.getBytes(US_ASCII);
-            final byte[] bytes2 = decodeUrl(bytes);
-            return new String(bytes2, UTF_8);
-        }
-        catch (final IllegalArgumentException e) {
-            // Should never happen.
-            throw new RuntimeException(e);
-        }
+        return new String(decodeUrl(escaped.getBytes(UTF_8)), UTF_8);
     }
 
     /**
@@ -1659,13 +1653,13 @@ public final class UrlUtils {
     }
 
     /**
-     * Decodes an array of URL safe 7-bit characters into an array of original bytes.
-     * Escaped characters are converted back to their original representation.
-     * @param bytes array of URL safe characters
+     * Decodes an array of URL encoded bytes into an array of original bytes.
+     * Escaped characters are converted back to their original representation;
+     * a '%' that is not followed by two hexadecimal digits is kept as it is.
+     * @param bytes array of URL encoded bytes
      * @return array of original bytes
-     * @throws IllegalArgumentException in case of error
      */
-    public static byte[] decodeUrl(final byte[] bytes) throws IllegalArgumentException {
+    public static byte[] decodeUrl(final byte[] bytes) {
         // adapted from apache commons codec
         if (bytes == null) {
             return null;
@@ -1676,21 +1670,20 @@ public final class UrlUtils {
             if (b == '+') {
                 buffer.write(' ');
             }
-            else if (b == '%') {
-                try {
-                    final int u = digit16(bytes[++i]);
-                    final int l = digit16(bytes[++i]);
-                    buffer.write((char) ((u << 4) + l));
-                }
-                catch (final ArrayIndexOutOfBoundsException e) {
-                    throw new IllegalArgumentException("Invalid URL encoding: ", e);
-                }
+            else if (b == '%' && i + 2 < bytes.length && isHexDigit(bytes[i + 1]) && isHexDigit(bytes[i + 2])) {
+                final int u = digit16(bytes[++i]);
+                final int l = digit16(bytes[++i]);
+                buffer.write((u << 4) + l);
             }
             else {
                 buffer.write(b);
             }
         }
         return buffer.toByteArray();
+    }
+
+    private static boolean isHexDigit(final byte b) {
+        return Character.digit((char) b, 16) != -1;
     }
 
     private static int digit16(final byte b) throws IllegalArgumentException  {

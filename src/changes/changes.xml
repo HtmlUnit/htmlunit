@@ -8,6 +8,11 @@
 
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
+            <action type="fix" dev="Felipe Rocha">
+                URLSearchParams, Response.formData(): like in the browsers, a '%' that is not followed by two
+                hexadecimal digits is kept, and characters outside of ASCII are no longer replaced by '?'.
+                'x=100%' was a java exception that stopped the script, also for location.hash.
+            </action>
             <action type="fix" dev="rbri">
                 The message of the error event (window.onerror) for uncaught exceptions is now like
                 the one from the browsers (e.g. 'Uncaught Error: boom' for Chrome/Edge, 'Error: boom'
