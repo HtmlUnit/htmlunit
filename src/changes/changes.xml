@@ -9,6 +9,20 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                XMLSerializer: uses the XML serialization of innerHTML/outerHTML (DOM Parsing specification);
+                attribute values are escaped, the document is no longer modified (namespace declarations),
+                namespace declarations for elements of other namespaces (e.g. svg), void elements are written as
+                &lt;br /&gt; and all other HTML elements with end tag, documents include the doctype, comments and
+                processing instructions, processing instructions of elements and the content of templates are
+                serialized, whitespace of a document fragment is kept; an element without prefix uses a declared
+                prefix of its namespace (also innerHTML/outerHTML of XHTML documents); a TypeError is thrown if the
+                argument is not a node.
+            </action>
+            <action type="fix" dev="rbri">
+                XMLHttpRequest.send(document): the body is the HTML serialization of an HTML document and the
+                XML serialization of an XML document (like the browsers).
+            </action>
+            <action type="fix" dev="rbri">
                 XmlUtils: tab, line feed and carriage return in attribute values are written as character
                 references; an XML parser replaced them by spaces (attribute value normalization).
             </action>

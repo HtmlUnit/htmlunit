@@ -24,7 +24,6 @@ import java.util.List;
 import org.htmlunit.HttpHeader;
 import org.htmlunit.WebDriverTestCase;
 import org.htmlunit.junit.annotation.Alerts;
-import org.htmlunit.junit.annotation.HtmlUnitNYI;
 import org.htmlunit.util.NameValuePair;
 import org.junit.jupiter.api.Test;
 
@@ -318,14 +317,6 @@ public class XMLHttpRequest5Test extends WebDriverTestCase {
     @Test
     @Alerts({"application/xml;charset=UTF-8",
              "<html xmlns=\"http://www.w3.org/1999/xhtml\"><body id=\"abc\"></body></html>"})
-    @HtmlUnitNYI(CHROME = {"application/xml;charset=UTF-8",
-                           "<html xmlns=\"http://www.w3.org/1999/xhtml\"><body id=\"abc\"/></html>"},
-            EDGE = {"application/xml;charset=UTF-8",
-                    "<html xmlns=\"http://www.w3.org/1999/xhtml\"><body id=\"abc\"/></html>"},
-            FF = {"application/xml;charset=UTF-8",
-                  "<html xmlns=\"http://www.w3.org/1999/xhtml\"><body id=\"abc\"/></html>"},
-            FF_ESR = {"application/xml;charset=UTF-8",
-                      "<html xmlns=\"http://www.w3.org/1999/xhtml\"><body id=\"abc\"/></html>"})
     public void sendXMLDocumentRootNamespace() throws Exception {
         final String createXmlDoc =
                 "    var doc = document.implementation.createDocument('http://www.w3.org/1999/xhtml', 'html', null);\n"

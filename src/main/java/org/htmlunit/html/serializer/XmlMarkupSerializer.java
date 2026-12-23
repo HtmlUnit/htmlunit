@@ -27,10 +27,12 @@ import java.util.Set;
 import javax.xml.XMLConstants;
 
 import org.htmlunit.BrowserVersion;
+import org.htmlunit.SgmlPage;
 import org.htmlunit.html.DomAttr;
 import org.htmlunit.html.DomCDataSection;
 import org.htmlunit.html.DomComment;
 import org.htmlunit.html.DomDocumentFragment;
+import org.htmlunit.html.DomDocumentType;
 import org.htmlunit.html.DomElement;
 import org.htmlunit.html.DomNode;
 import org.htmlunit.html.DomProcessingInstruction;
@@ -47,7 +49,7 @@ import org.htmlunit.util.XmlUtils;
  * <a href="https://w3c.github.io/DOM-Parsing/#xml-serialization">DOM Parsing and Serialization -
  * XML serialization</a>: namespace declarations are added if the namespace of an element
  * (or the prefix of an attribute) is not declared by the context; elements without children
- * are written as empty elements.</p>
+ * are written as empty elements. Also used by XMLSerializer.</p>
  *
  * @author Ronald Brill
  */
@@ -160,9 +162,34 @@ public final class XmlMarkupSerializer {
             }
             builder.append("?>");
         }
-        else if (node instanceof DomDocumentFragment) {
+        else if (node instanceof DomDocumentType doctype) {
+            appendDocumentType(builder, doctype);
+        }
+        else if (node instanceof DomDocumentFragment || node instanceof SgmlPage) {
             appendChildren(builder, node, contextNamespace, prefixMap);
         }
+    }
+
+    /**
+     * Serializes a document type.
+     *
+     * @param builder the builder to write to
+     * @param doctype the document type
+     */
+    private static void appendDocumentType(final StringBuilder builder, final DomDocumentType doctype) {
+        builder.append("<!DOCTYPE ").append(doctype.getName());
+        final String publicId = doctype.getPublicId();
+        final String systemId = doctype.getSystemId();
+        if (!StringUtils.isEmptyOrNull(publicId)) {
+            builder.append(" PUBLIC \"").append(publicId).append('"');
+        }
+        if (!StringUtils.isEmptyOrNull(systemId)) {
+            if (StringUtils.isEmptyOrNull(publicId)) {
+                builder.append(" SYSTEM");
+            }
+            builder.append(" \"").append(systemId).append('"');
+        }
+        builder.append('>');
     }
 
     /**
@@ -198,10 +225,22 @@ public final class XmlMarkupSerializer {
             }
         }
 
-        final String qualifiedName = prefix == null ? element.getLocalName() : prefix + ":" + element.getLocalName();
+        // an element without prefix uses a prefix of the context for its namespace
+        // (the preferred prefix) instead of a new default namespace declaration
+        String candidatePrefix = null;
+        if (prefix == null && !hasDefaultNamespaceAttribute && namespace != null
+                && !Objects.equals(namespace, contextNamespace)) {
+            candidatePrefix = preferredPrefix(prefixMap, namespace);
+        }
+
+        final String elementPrefix = prefix == null ? candidatePrefix : prefix;
+        final String qualifiedName = elementPrefix == null
+                ? element.getLocalName() : elementPrefix + ":" + element.getLocalName();
         builder.append('<').append(qualifiedName);
 
         String childNamespace = contextNamespace;
+        // with a preferred prefix the namespace is already declared
+        // and the default namespace of the children is not changed
         if (prefix != null) {
             if (!Objects.equals(prefixMap.get(prefix), namespace)) {
                 appendDeclaration(builder, prefix, namespace);
@@ -212,7 +251,7 @@ public final class XmlMarkupSerializer {
         else if (hasDefaultNamespaceAttribute) {
             childNamespace = localDefaultNamespace;
         }
-        else {
+        else if (candidatePrefix == null) {
             if (!Objects.equals(namespace, contextNamespace)) {
                 appendDeclaration(builder, null, namespace);
             }
@@ -264,6 +303,25 @@ public final class XmlMarkupSerializer {
         builder.append('>');
         appendChildren(builder, element, childNamespace, prefixMap);
         builder.append("</").append(qualifiedName).append('>');
+    }
+
+    /**
+     * Returns a prefix declared for the given namespace.
+     *
+     * @param prefixMap the prefixes declared so far (prefix to namespace)
+     * @param namespace the namespace
+     * @return the prefix or {@code null} if there is no prefix for the namespace
+     */
+    private static String preferredPrefix(final Map<String, String> prefixMap, final String namespace) {
+        String candidate = null;
+        for (final Map.Entry<String, String> entry : prefixMap.entrySet()) {
+            if (namespace.equals(entry.getValue())
+                    && !XMLConstants.XML_NS_PREFIX.equals(entry.getKey())
+                    && (candidate == null || entry.getKey().compareTo(candidate) < 0)) {
+                candidate = entry.getKey();
+            }
+        }
+        return candidate;
     }
 
     /**

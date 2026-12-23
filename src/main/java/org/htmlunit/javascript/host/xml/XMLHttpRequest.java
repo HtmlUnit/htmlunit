@@ -26,7 +26,6 @@ import static org.htmlunit.javascript.configuration.SupportedBrowser.FF_ESR;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.StringWriter;
 import java.net.MalformedURLException;
 import java.net.SocketTimeoutException;
 import java.net.URL;
@@ -34,12 +33,6 @@ import java.nio.charset.Charset;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
-
-import javax.xml.transform.OutputKeys;
-import javax.xml.transform.Transformer;
-import javax.xml.transform.TransformerFactory;
-import javax.xml.transform.dom.DOMSource;
-import javax.xml.transform.stream.StreamResult;
 
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.logging.Log;
@@ -67,6 +60,7 @@ import org.htmlunit.corejs.javascript.typedarrays.NativeArrayBuffer;
 import org.htmlunit.corejs.javascript.typedarrays.NativeArrayBufferView;
 import org.htmlunit.html.HtmlPage;
 import org.htmlunit.html.csp.ContentSecurityPolicy;
+import org.htmlunit.html.serializer.XmlMarkupSerializer;
 import org.htmlunit.javascript.HtmlUnitContextFactory;
 import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.javascript.background.BackgroundJavaScriptFactory;
@@ -893,16 +887,17 @@ public class XMLHttpRequest extends XMLHttpRequestEventTarget {
             final boolean setEncodingType = webRequest_.getAdditionalHeader(HttpHeader.CONTENT_TYPE) == null;
 
             if (content instanceof HTMLDocument document) {
-                String body = new XMLSerializer().serializeToString(document);
-                if (LOG.isDebugEnabled()) {
-                    LOG.debug("Setting request body to: " + body);
-                }
+                // the HTML serialization of the document (fragment serializing algorithm)
+                final Element docElement = document.getDocumentElement();
+                String body = docElement.getOuterHTML();
 
-                final Element docElement = ((Document) content).getDocumentElement();
                 final SgmlPage page = docElement.getDomNodeOrDie().getPage();
                 final DocumentType doctype = page.getDoctype();
                 if (doctype != null && !StringUtils.isEmptyOrNull(doctype.getName())) {
                     body = "<!DOCTYPE " + doctype.getName() + ">" + body;
+                }
+                if (LOG.isDebugEnabled()) {
+                    LOG.debug("Setting request body to: " + body);
                 }
 
                 webRequest_.setRequestBody(body);
@@ -911,28 +906,15 @@ public class XMLHttpRequest extends XMLHttpRequestEventTarget {
                 }
             }
             else if (content instanceof XMLDocument xmlDocument) {
-                // this output differs from real browsers but it seems to be a good starting point
-                try (StringWriter writer = new StringWriter()) {
-
-                    final Transformer transformer = TransformerFactory.newInstance().newTransformer();
-                    transformer.setOutputProperty(OutputKeys.METHOD, "xml");
-                    transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
-                    transformer.setOutputProperty(OutputKeys.INDENT, "no");
-                    transformer.transform(
-                            new DOMSource(xmlDocument.getDomNodeOrDie().getFirstChild()), new StreamResult(writer));
-
-                    final String body = writer.toString();
-                    if (LOG.isDebugEnabled()) {
-                        LOG.debug("Setting request body to: " + body);
-                    }
-                    webRequest_.setRequestBody(body);
-                    if (setEncodingType) {
-                        webRequest_.setAdditionalHeader(HttpHeader.CONTENT_TYPE,
-                                        MimeType.APPLICATION_XML + ";charset=UTF-8");
-                    }
+                // the XML serialization of the document (like XMLSerializer)
+                final String body = XmlMarkupSerializer.serialize(xmlDocument.getDomNodeOrDie(), getBrowserVersion());
+                if (LOG.isDebugEnabled()) {
+                    LOG.debug("Setting request body to: " + body);
                 }
-                catch (final Exception e) {
-                    throw JavaScriptEngine.throwAsScriptRuntimeEx(e);
+                webRequest_.setRequestBody(body);
+                if (setEncodingType) {
+                    webRequest_.setAdditionalHeader(HttpHeader.CONTENT_TYPE,
+                                    MimeType.APPLICATION_XML + ";charset=UTF-8");
                 }
             }
             else if (content instanceof FormData data) {

@@ -250,14 +250,6 @@ public class XMLSerializerTest extends WebDriverTestCase {
     @Test
     @Alerts({"<html xmlns=\"http://www.w3.org/1999/xhtml\"><body id=\"bodyId\"></body></html>",
              "<html xmlns=\"http://www.w3.org/1999/xhtml\"><body id=\"bodyId\"></body></html>"})
-    @HtmlUnitNYI(CHROME = {"<html><body id=\"bodyId\"></body></html>",
-                           "<html><body id=\"bodyId\"></body></html>"},
-            EDGE = {"<html><body id=\"bodyId\"></body></html>",
-                    "<html><body id=\"bodyId\"></body></html>"},
-            FF = {"<html><body id=\"bodyId\"></body></html>",
-                  "<html><body id=\"bodyId\"></body></html>"},
-            FF_ESR = {"<html><body id=\"bodyId\"></body></html>",
-                      "<html><body id=\"bodyId\"></body></html>"})
     public void xhtmlDocument() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head>\n"
@@ -283,14 +275,6 @@ public class XMLSerializerTest extends WebDriverTestCase {
     @Test
     @Alerts({"<html xmlns=\"http://www.w3.org/1999/xhtml\"><body xmlns=\"\" id=\"bodyId\"/></html>",
              "<html xmlns=\"http://www.w3.org/1999/xhtml\"><body xmlns=\"\" id=\"bodyId\"/></html>"})
-    @HtmlUnitNYI(CHROME = {"<html><body id=\"bodyId\"></body></html>",
-                           "<html><body id=\"bodyId\"></body></html>"},
-            EDGE = {"<html><body id=\"bodyId\"></body></html>",
-                    "<html><body id=\"bodyId\"></body></html>"},
-            FF = {"<html><body id=\"bodyId\"></body></html>",
-                  "<html><body id=\"bodyId\"></body></html>"},
-            FF_ESR = {"<html><body id=\"bodyId\"></body></html>",
-                      "<html><body id=\"bodyId\"></body></html>"})
     public void xhtmlDocumentBodyEmptyNamespace() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head>\n"
@@ -317,14 +301,6 @@ public class XMLSerializerTest extends WebDriverTestCase {
     @Test
     @Alerts({"<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"><soap:Body/></soap:Envelope>",
              "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"><soap:Body/></soap:Envelope>"})
-    @HtmlUnitNYI(CHROME = {"<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"><Body></Body></soap:Envelope>",
-                           "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"><Body></Body></soap:Envelope>"},
-            EDGE = {"<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"><Body></Body></soap:Envelope>",
-                    "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"><Body></Body></soap:Envelope>"},
-            FF = {"<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"><Body></Body></soap:Envelope>",
-                  "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"><Body></Body></soap:Envelope>"},
-            FF_ESR = {"<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"><Body></Body></soap:Envelope>",
-                      "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"><Body></Body></soap:Envelope>"})
     public void soapTest() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head>\n"
@@ -389,10 +365,6 @@ public class XMLSerializerTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("<h1 xmlns=\"http://www.w3.org/1999/xhtml\">HtmlUnit</h1><h2 xmlns=\"http://www.w3.org/1999/xhtml\">is great</h2>")
-    @HtmlUnitNYI(CHROME = "<h1 xmlns=\"http://www.w3.org/1999/xhtml\" >HtmlUnit</h1><h2 xmlns=\"http://www.w3.org/1999/xhtml\" >is great</h2>",
-            EDGE = "<h1 xmlns=\"http://www.w3.org/1999/xhtml\" >HtmlUnit</h1><h2 xmlns=\"http://www.w3.org/1999/xhtml\" >is great</h2>",
-            FF = "<h1 xmlns=\"http://www.w3.org/1999/xhtml\" >HtmlUnit</h1><h2 xmlns=\"http://www.w3.org/1999/xhtml\" >is great</h2>",
-            FF_ESR = "<h1 xmlns=\"http://www.w3.org/1999/xhtml\" >HtmlUnit</h1><h2 xmlns=\"http://www.w3.org/1999/xhtml\" >is great</h2>")
     public void documentFragment() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head>\n"
@@ -774,4 +746,349 @@ public class XMLSerializerTest extends WebDriverTestCase {
 
         verifyTextArea2(driver, getExpectedAlerts()[0]);
     }
+
+    /**
+     * Attribute values are escaped.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("<div xmlns=\"http://www.w3.org/1999/xhtml\" title=\"a&quot;b&amp;c&lt;d&gt;e\"></div>")
+    public void attributeValueEscaping() throws Exception {
+        final String js = "    var d = document.createElement('div');\n"
+            + "    d.setAttribute('title', 'a\"b&c<d>e');\n"
+            + "    log(s(d));\n";
+        serialize(js);
+    }
+
+    /**
+     * The serialization does not change the document (no namespace declaration attributes are added).
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"<p:e xmlns:p=\"urn:x\"/>", "false", "0"})
+    public void doesNotModifyDocument() throws Exception {
+        final String js = "    var x = document.implementation.createDocument('', '', null);\n"
+            + "    var e = x.createElementNS('urn:x', 'p:e');\n"
+            + "    x.appendChild(e);\n"
+            + "    log(s(e));\n"
+            + "    log(e.hasAttribute('xmlns:p'));\n"
+            + "    log(e.attributes.length);\n";
+        serialize(js);
+    }
+
+    /**
+     * The void elements of the HTML namespace are written as empty elements.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"<br xmlns=\"http://www.w3.org/1999/xhtml\" />",
+             "<embed xmlns=\"http://www.w3.org/1999/xhtml\" />",
+             "<hr xmlns=\"http://www.w3.org/1999/xhtml\" />",
+             "<source xmlns=\"http://www.w3.org/1999/xhtml\" />",
+             "<track xmlns=\"http://www.w3.org/1999/xhtml\" />",
+             "<wbr xmlns=\"http://www.w3.org/1999/xhtml\" />"})
+    public void voidElements() throws Exception {
+        final String js = "    var names = ['br', 'embed', 'hr', 'source', 'track', 'wbr'];\n"
+            + "    for (var i = 0; i < names.length; i++) {\n"
+            + "      log(s(document.createElement(names[i])));\n"
+            + "    }\n";
+        serialize(js);
+    }
+
+    /**
+     * All other elements of the HTML namespace are written with an end tag.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"<section xmlns=\"http://www.w3.org/1999/xhtml\"></section>",
+             "<article xmlns=\"http://www.w3.org/1999/xhtml\"></article>",
+             "<main xmlns=\"http://www.w3.org/1999/xhtml\"></main>",
+             "<span xmlns=\"http://www.w3.org/1999/xhtml\"></span>",
+             "<my-element xmlns=\"http://www.w3.org/1999/xhtml\"></my-element>"})
+    public void nonVoidElements() throws Exception {
+        final String js = "    var names = ['section', 'article', 'main', 'span', 'my-element'];\n"
+            + "    for (var i = 0; i < names.length; i++) {\n"
+            + "      log(s(document.createElement(names[i])));\n"
+            + "    }\n";
+        serialize(js);
+    }
+
+    /**
+     * Void elements inside of other elements.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>a<br />b<img src=\"x\" /></p></div>")
+    public void elementsWithChildren() throws Exception {
+        final String js = "    var d = document.createElement('div');\n"
+            + "    d.innerHTML = '<p>a<br>b<img src=\"x\"></p>';\n"
+            + "    log(s(d));\n";
+        serialize(js);
+    }
+
+    /**
+     * An svg element in an HTML document declares the svg namespace.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("<svg xmlns=\"http://www.w3.org/2000/svg\"><circle r=\"1\"/></svg>")
+    public void svgInHtmlDocument() throws Exception {
+        final String js = "    var d = document.createElement('div');\n"
+            + "    d.innerHTML = '<svg><circle r=\"1\"></circle></svg>';\n"
+            + "    log(s(d.firstChild));\n";
+        serialize(js);
+    }
+
+    /**
+     * An HTML document is serialized including the doctype; Chrome writes whitespace between the children
+     * of the document (spec and Firefox do not).
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = "<!DOCTYPE html><html xmlns=\"http://www.w3.org/1999/xhtml\">"
+                + "<head><title>t</title></head><body></body></html>",
+            CHROME = "<!DOCTYPE html> <html xmlns=\"http://www.w3.org/1999/xhtml\">"
+                + "<head><title>t</title></head><body></body></html>",
+            EDGE = "<!DOCTYPE html> <html xmlns=\"http://www.w3.org/1999/xhtml\">"
+                + "<head><title>t</title></head><body></body></html>")
+    @HtmlUnitNYI(CHROME = "<!DOCTYPE html><html xmlns=\"http://www.w3.org/1999/xhtml\">"
+                + "<head><title>t</title></head><body></body></html>",
+            EDGE = "<!DOCTYPE html><html xmlns=\"http://www.w3.org/1999/xhtml\">"
+                + "<head><title>t</title></head><body></body></html>")
+    public void htmlDocument() throws Exception {
+        final String js = "    var doc = document.implementation.createHTMLDocument('t');\n"
+            + "    log(s(doc));\n";
+        serialize(js);
+    }
+
+    /**
+     * Whitespace at the start and the end of a document fragment is kept.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("[ a <b xmlns=\"http://www.w3.org/1999/xhtml\"></b> ]")
+    public void documentFragmentWhitespace() throws Exception {
+        final String js = "    var f = document.createDocumentFragment();\n"
+            + "    f.appendChild(document.createTextNode(' a '));\n"
+            + "    f.appendChild(document.createElement('b'));\n"
+            + "    f.appendChild(document.createTextNode(' '));\n"
+            + "    log('[' + s(f) + ']');\n";
+        serialize(js);
+    }
+
+    /**
+     * Processing instructions and comments of a document and processing instructions of elements;
+     * Chrome writes whitespace between the children of the document (spec and Firefox do not).
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = "<?xml-stylesheet href=\"a\"?><!--c--><root><?pi data?><div/></root>",
+            CHROME = "<?xml-stylesheet href=\"a\"?> <!--c--> <root><?pi data?><div/></root>",
+            EDGE = "<?xml-stylesheet href=\"a\"?> <!--c--> <root><?pi data?><div/></root>")
+    @HtmlUnitNYI(CHROME = "<?xml-stylesheet href=\"a\"?><!--c--><root><?pi data?><div/></root>",
+            EDGE = "<?xml-stylesheet href=\"a\"?><!--c--><root><?pi data?><div/></root>")
+    public void xmlDocumentProlog() throws Exception {
+        final String js = "    var xml = '<?xml-stylesheet href=\"a\"?><!--c--><root><?pi data?><div/></root>';\n"
+            + "    var x = new DOMParser().parseFromString(xml, 'application/xml');\n"
+            + "    log(s(x));\n";
+        serialize(js);
+    }
+
+    /**
+     * A text node.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("a&lt;b&amp;\"c&gt;")
+    public void textNode() throws Exception {
+        final String js = "    log(s(document.createTextNode('a<b&\"c>')));\n";
+        serialize(js);
+    }
+
+    /**
+     * A comment node.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("<!--x-->")
+    public void commentNode() throws Exception {
+        final String js = "    log(s(document.createComment('x')));\n";
+        serialize(js);
+    }
+
+    /**
+     * A processing instruction node.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("<?target data?>")
+    public void processingInstructionNode() throws Exception {
+        final String js = "    var x = document.implementation.createDocument('', '', null);\n"
+            + "    log(s(x.createProcessingInstruction('target', 'data')));\n";
+        serialize(js);
+    }
+
+    /**
+     * A doctype.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("<!DOCTYPE html>")
+    public void doctypeNode() throws Exception {
+        final String js = "    log(s(document.doctype));\n";
+        serialize(js);
+    }
+
+    /**
+     * A doctype with public and system id.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Strict//EN\" "
+                + "\"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd\">",
+             "<!DOCTYPE html SYSTEM \"about:legacy-compat\">"})
+    public void doctypePublicSystem() throws Exception {
+        final String js = "    var dt = document.implementation.createDocumentType('html', "
+            + "'-//W3C//DTD XHTML 1.0 Strict//EN', 'http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd');\n"
+            + "    log(s(dt));\n"
+            + "    log(s(document.implementation.createDocumentType('html', '', 'about:legacy-compat')));\n";
+        serialize(js);
+    }
+
+    /**
+     * The serialization of an attribute is the empty string (spec, Firefox); Chrome returns the value.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = "#",
+            CHROME = "y#",
+            EDGE = "y#")
+    @HtmlUnitNYI(CHROME = "#",
+            EDGE = "#")
+    public void attrNode() throws Exception {
+        final String js = "    var a = document.createAttribute('x');\n"
+            + "    a.value = 'y';\n"
+            + "    log(s(a) + '#');\n";
+        serialize(js);
+    }
+
+    /**
+     * The argument has to be a node.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("TypeError")
+    public void nullArgument() throws Exception {
+        final String js = "    log(s(null));\n";
+        serialize(js);
+    }
+
+    /**
+     * The argument has to be a node.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("TypeError")
+    public void stringArgument() throws Exception {
+        final String js = "    log(s('<a/>'));\n";
+        serialize(js);
+    }
+
+    /**
+     * The content of a template is serialized.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("<template xmlns=\"http://www.w3.org/1999/xhtml\"><p>x</p></template>")
+    public void templateContent() throws Exception {
+        final String js = "    var tpl = document.createElement('template');\n"
+            + "    tpl.innerHTML = '<p>x</p>';\n"
+            + "    log(s(tpl));\n";
+        serialize(js);
+    }
+
+    /**
+     * The text of a script is escaped.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("<script xmlns=\"http://www.w3.org/1999/xhtml\">if (a &lt; b &amp;&amp; c) {}</script>")
+    public void scriptContent() throws Exception {
+        final String js = "    var sc = document.createElement('script');\n"
+            + "    sc.text = 'if (a < b && c) {}';\n"
+            + "    log(s(sc));\n";
+        serialize(js);
+    }
+
+    /**
+     * An empty boolean attribute.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = "<input xmlns=\"http://www.w3.org/1999/xhtml\" disabled=\"\" />",
+            FF = "<input xmlns=\"http://www.w3.org/1999/xhtml\" disabled=\"disabled\" />",
+            FF_ESR = "<input xmlns=\"http://www.w3.org/1999/xhtml\" disabled=\"disabled\" />")
+    public void booleanAttribute() throws Exception {
+        final String js = "    var i = document.createElement('input');\n"
+            + "    i.setAttribute('disabled', '');\n"
+            + "    log(s(i));\n";
+        serialize(js);
+    }
+
+    /**
+     * Tab, line feed and carriage return in attribute values.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = "<div xmlns=\"http://www.w3.org/1999/xhtml\" title=\"a&#9;b&#10;c&#13;d\"></div>",
+            FF = "<div xmlns=\"http://www.w3.org/1999/xhtml\" title=\"a&#9;b&#xA;c&#xD;d\"></div>",
+            FF_ESR = "<div xmlns=\"http://www.w3.org/1999/xhtml\" title=\"a&#9;b&#xA;c&#xD;d\"></div>")
+    public void lineBreaksInAttribute() throws Exception {
+        final String js = "    var d = document.createElement('div');\n"
+            + "    d.setAttribute('title', 'a\\tb\\nc\\rd');\n"
+            + "    log(s(d));\n";
+        serialize(js);
+    }
+
+    private void serialize(final String js) throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function s(node) {\n"
+            + "    return new XMLSerializer().serializeToString(node);\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    try {\n"
+            + js
+            + "    } catch(e) { logEx(e); }\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
 }
