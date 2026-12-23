@@ -68,7 +68,7 @@ public class LibraryDependencyTest extends WebDriverTestCase {
             + "<div id='id2'>Page2</div>\n"
             + "</body>\n"
             + "</html>";
-        final String prototype = getContent("libraries/prototype/1.6.0/dist/prototype.js");
+        final String prototype = getContent("libraries/prototype/1.7.3/prototype.js");
 
         final MockWebConnection webConnection = getMockWebConnection();
         webConnection.setResponse(URL_SECOND, secondHtml);

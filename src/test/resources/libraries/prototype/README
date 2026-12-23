@@ -1,5 +1,31 @@
-This directory contains the resources necessary to run the Prototype JavaScript library unit tests.
+This directory contains the resources necessary to run the unit tests of the
+Prototype JavaScript library (https://github.com/prototypejs/prototype).
 
-Each subdirectory corresponds to a specific version of the Prototype library. Each of these subdirectories
-was created by copying all the files at http://dev.rubyonrails.org/svn/rails/spinoffs/prototype/test/
-into the "test" subdirectory, then copying the released "prototype.js" file into the "dist" subdirectory.
+The project is no longer maintained; 1.7.3 (2015-09-22) is the last release
+and the only version tested.
+
+The subdirectory 1.7.3 was created from the git tag 1.7.3:
+
+  git clone https://github.com/prototypejs/prototype.git
+  cd prototype
+  git checkout 1.7.3
+  git submodule update --init vendor/sprockets vendor/sizzle/repository
+  rake dist
+  ruby generate.rb <prototype checkout> 1.7.3
+
+(Current Ruby versions need File.exists? for the old sprockets and UTF-8
+as default encoding to run 'rake dist'.)
+
+The test suite of Prototype uses a small Sinatra server (test/unit/server.rb)
+to render one mocha page per test suite. generate.rb renders these pages as
+static files (1.7.3/test/<suite>.html) and copies the remaining files to the
+location server.rb serves them from:
+
+  1.7.3/prototype.js      dist/prototype.js
+  1.7.3/js/               test/unit/static/js
+  1.7.3/css/              test/unit/static/css
+  1.7.3/js/tests/         test/unit/tests
+  1.7.3/fixtures/         test/unit/fixtures
+
+The dynamic routes /inspect and /response used by the Ajax tests are
+implemented as servlets in org.htmlunit.libraries.Prototype173Test.

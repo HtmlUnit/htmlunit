@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+
+<html charset="utf-8">
+
+<head>
+  <meta charset="utf-8">
+
+  <link rel="stylesheet" href="/css/mocha.css" type="text/css" media="screen">
+
+  <style type="text/css" media="screen">
+    #mocha {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 40%;
+      background: #fff;
+      padding-bottom: 20px;
+      border: 2px solid #eee;
+    }
+
+    /* Older IEs don't support CANVAS, so we need something other than the progress indicator to show that we're done. */
+    #mocha.done {
+      border-color: #090;
+    }
+
+    #mocha-stats {
+      background: #fff;
+    }
+
+    /* Force test error messages to wrap. */
+    #mocha .test pre {
+      white-space: pre-wrap;       /* css-3 */
+      white-space: -moz-pre-wrap;  /* Mozilla, since 1999 */
+      white-space: -pre-wrap;      /* Opera 4-6 */
+      white-space: -o-pre-wrap;    /* Opera 7 */
+      word-wrap: break-word;       /* Internet Explorer 5.5+ */
+    }
+
+    #mocha .suite h1,
+    #mocha li.test {
+      clear: both;
+    }
+
+    #log {
+      width: 350px;
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      height: 500px;
+      overflow-y: auto;
+      background: #fff;
+      border: 2px solid #eee;
+    }
+  </style>
+
+  <!--[if lt IE 8]>
+  <style type="text/css" media="screen">
+
+    #mocha-stats {
+      position: static;
+    }
+
+    #mocha-stats li {
+      float: left;
+    }
+
+  </style>
+  <![endif]-->
+
+  <script src="/prototype.js?htmlunit" type="text/javascript"></script>
+  <script src="/js/mocha.js?htmlunit" type="text/javascript"></script>
+  <script src="/js/proclaim.js?htmlunit" type="text/javascript"></script>
+  <script src="/js/test_helpers.js?htmlunit" type="text/javascript"></script>
+
+  <script type="text/javascript">
+    var eventResults = {};
+    var Fixtures = {};
+  </script>
+
+  <script type="text/javascript">
+    mocha.setup('tdd');
+    mocha.reporter(Test.Reporter);
+  </script>
+
+  
+  <script src="/js/tests/ajax.test.js?htmlunit" type="text/javascript"></script>
+  
+  <script src="/js/tests/array.test.js?htmlunit" type="text/javascript"></script>
+  
+  <script src="/js/tests/base.test.js?htmlunit" type="text/javascript"></script>
+  
+  <script src="/js/tests/class.test.js?htmlunit" type="text/javascript"></script>
+  
+  <script src="/js/tests/date.test.js?htmlunit" type="text/javascript"></script>
+  
+  <script src="/js/tests/dom.test.js?htmlunit" type="text/javascript"></script>
+  
+  <script src="/js/tests/element_mixins.test.js?htmlunit" type="text/javascript"></script>
+  
+  <script src="/js/tests/enumerable.test.js?htmlunit" type="text/javascript"></script>
+  
+  <script src="/js/tests/event.test.js?htmlunit" type="text/javascript"></script>
+  
+  <script src="/js/tests/event_handler.test.js?htmlunit" type="text/javascript"></script>
+  
+  <script src="/js/tests/form.test.js?htmlunit" type="text/javascript"></script>
+  
+  <script src="/js/tests/function.test.js?htmlunit" type="text/javascript"></script>
+  
+  <script src="/js/tests/hash.test.js?htmlunit" type="text/javascript"></script>
+  
+  <script src="/js/tests/layout.test.js?htmlunit" type="text/javascript"></script>
+  
+  <script src="/js/tests/number.test.js?htmlunit" type="text/javascript"></script>
+  
+  <script src="/js/tests/object.test.js?htmlunit" type="text/javascript"></script>
+  
+  <script src="/js/tests/periodical_executer.test.js?htmlunit" type="text/javascript"></script>
+  
+  <script src="/js/tests/position.test.js?htmlunit" type="text/javascript"></script>
+  
+  <script src="/js/tests/prototype.test.js?htmlunit" type="text/javascript"></script>
+  
+  <script src="/js/tests/range.test.js?htmlunit" type="text/javascript"></script>
+  
+  <script src="/js/tests/regexp.test.js?htmlunit" type="text/javascript"></script>
+  
+  <script src="/js/tests/selector.test.js?htmlunit" type="text/javascript"></script>
+  
+  <script src="/js/tests/selector_engine.test.js?htmlunit" type="text/javascript"></script>
+  
+  <script src="/js/tests/string.test.js?htmlunit" type="text/javascript"></script>
+  
+
+</head>
+
+<body data-suites="ajax,array,base,class,date,dom,element_mixins,enumerable,event,event_handler,form,function,hash,layout,number,object,periodical_executer,position,prototype,range,regexp,selector,selector_engine,string">
+
+  <!-- A DIV that we log into whenever console.log isn't available. -->
+  <div id="log" style="display: none"></div>
+  <div id="mocha"></div>
+
+  <div id="current_fixtures"></div>
+
+  <div id="other_fixtures">
+    
+
+
+  
+    <div data-suite="ajax">
+      <div id="content"></div>
+<div id="content2" style="color:red"></div>
+
+    </div>
+  
+
+  
+    <div data-suite="array">
+      <div id="test_node">22<span id="span_1"></span><span id="span_2"></span></div>
+
+    </div>
+  
+
+  
+
+  
+
+  
+
+  
+    <div data-suite="dom">
+      <style type="text/css" media="screen">
+#style_test_1 { cursor: pointer; font-size:12px;}
+div.style-test { margin-left: 1px }
+
+#style_test_dimensions_container {
+  position: absolute;
+  top: 0;
+  left: 500px;
+  width: 20px;
+  height: 30px;
+  margin: 10px;
+  padding: 10px;
+  border: 3px solid red;
+}
+
+#not_floating_style { float: none }
+#floating_style { float: left }
+#op2 { opacity:0.5;filter:alpha(opacity=50)progid:DXImageTransform.Microsoft.Blur(strength=10);}
+
+#scroll_test_1 {
+  margin: 10px;
+  padding: 10px;
+  position: relative;
+}
+
+#scroll_test_2 {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+}
+
+#dimensions-visible,
+#dimensions-display-none,
+#dimensions-visible-pos-rel,
+#dimensions-display-none-pos-rel,
+#dimensions-visible-pos-abs,
+#dimensions-display-none-pos-abs {
+    font-size: 10px;
+    height: 10em;
+    width: 20em;
+}
+
+#dimensions-visible-pos-abs,
+#dimensions-display-none-pos-abs {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+}
+
+#dimensions-visible-pos-rel,
+#dimensions-display-none-pos-rel {
+  position: relative;
+  top: 15px;
+  left: 15px;
+}
+
+#dimensions-display-none, #imensions-display-none-pos-rel, #dimensions-display-none-pos-abs {
+    display: none;
+}
+
+#dimensions-table, #dimensions-tbody, #dimensions-tr, #dimensions-td {
+    font-size: 10px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-spacing: 0;
+    height: 10em;
+    width: 20em;
+}
+
+#notInlineAbsoluted { position: absolute; }
+
+#elementToViewportDimensions {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 10px;
+  width: 10px;
+  background: #000;
+}
+
+/* for scroll test on really big screens */
+body {
+  height: 40000px;
+}
+</style>
+
+<div id="scroll_test_1">
+  <p id="scroll_test_2">Scroll test</p>
+</div>
+
+<div id="test-visible">visible</div>
+<div id="test-hidden" style="display:none;">hidden</div>
+<div id="test-toggle-visible">visible</div>
+<div id="test-toggle-hidden" style="display:none;">hidden</div>
+<div id="test-hide-visible">visible</div>
+<div id="test-hide-hidden" style="display:none;">hidden</div>
+<div id="test-show-visible">visible</div>
+<div id="test-show-hidden" style="display:none;">hidden</div>
+<div id="removable-container"><div id="removable"></div></div>
+
+<div>
+  <table>
+    <tbody id="table">
+      <tr>
+        <td>Data</td>
+      </tr>
+      <tr>
+        <td id="a_cell">First Row</td>
+      </tr>
+      <tr id="second_row">
+        <td>Second Row</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div id="table-container-to-replace">
+  <table>
+    <tbody id="table-to-replace">
+      <tr>
+        <td>Data</td>
+      </tr>
+      <tr>
+        <td id="a_cell-to-replace">First Row</td>
+      </tr>
+      <tr id="second_row-to-replace">
+        <td>Second Row</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<p class="test">Test paragraph outside of container</p>
+
+<div id="container">
+  <p class="test" id="intended">Test paragraph 1 inside of container</p>
+  <p class="test">Test paragraph 2 inside of container</p>
+  <p class="test">Test paragraph 3 inside of container</p>
+  <p class="test">Test paragraph 4 inside of container</p>
+</div>
+
+<div id="testdiv">to be updated</div>
+<div id="testdiv-replace-container-1"><div id="testdiv-replace-1"></div></div>
+<div id="testdiv-replace-container-2"><div id="testdiv-replace-2"></div></div>
+<div id="testdiv-replace-container-3"><div id="testdiv-replace-3"></div></div>
+<div id="testdiv-replace-container-4"><div id="testdiv-replace-4"></div></div>
+<div id="testdiv-replace-container-5"><div id="testdiv-replace-5"></div></div>
+<div id="testdiv-replace-container-element"><div id="testdiv-replace-element"></div></div>
+<div id="testdiv-replace-container-toelement"><div id="testdiv-replace-toelement"></div></div>
+<div id="testdiv-replace-container-tohtml"><div id="testdiv-replace-tohtml"></div></div>
+<div id="testtable-replace-container"><table id="testtable-replace"></table></div>
+<table id="testrow-replace-container"><tr id="testrow-replace"></tr></table>
+<select id="testoption-replace-container"><option id="testoption-replace"></option><option>stays</option></select>
+<div id="testform-replace-container"><p>some text</p><form id="testform-replace"><input id="testinput-replace" type="text" /></form><p>some text</p></div>
+
+<div id="element_with_visible_overflow" style="overflow:visible">V</div>
+<div id="element_with_hidden_overflow" style="overflow:hidden">H</div>
+<div id="element_with_scroll_overflow" style="overflow:scroll">S</div>
+
+<div id="element_extend_test"> </div>
+
+<div id="element_reextend_test"><div id="discard_1"></div></div>
+
+<div id="test_whitespace"> <span> </span>
+
+
+<div><div></div> </div><span> </span>
+</div>
+
+
+<div id="nav_tests_isolator">
+  <div id="nav_test_first_sibling"></div>
+  <div></div>
+  <p id="nav_test_p" class="test"></p>
+  <span id="nav_test_prev_sibling"></span>
+
+  <ul id="navigation_test" style="display: none">
+    <!-- comment node to screw things up -->
+    <li class="first"><em>A</em></li>
+    <li><em class="dim">B</em></li>
+    <li id="navigation_test_c">
+    <em>C</em>
+    <ul>
+      <li><em class="dim">E</em></li>
+      <li id="navigation_test_f"><em>F</em></li>
+    </ul>
+    </li>
+    <li class="last"><em>D</em></li>
+  </ul>
+
+  <div id="navigation_test_next_sibling">
+    <!-- -->
+  </div>
+
+  <p></p>
+</div>
+
+<div id="class_names">
+  <p class="A"></p>
+  <ul class="A B" id="class_names_ul">
+    <li class="C"></li>
+    <li class="A C"></li>
+    <li class="1"></li>
+  </ul>
+  <div class="B C D"></div>
+  <div id="unextended"></div>
+</div>
+
+<div id="style_test_1" style="display:none;"></div>
+<div id="style_test_2" class="style-test" style="font-size:11px;"></div>
+
+<div id="style_test_3">blah</div>
+<span id="style_test_4">blah</span>
+<span id="style_test_5">blah</span>
+
+<div id="style_test_dimensions_container">
+  <div id="style_test_dimensions" style="background:#ddd;padding:1px;margin:1px;border:1px solid #00f"><div style="height:5px;background:#eee;width:5px;padding:2px;margin:2px;border:2px solid #0f0"> </div>
+  </div>
+</div>
+
+<div id="test_csstext_1">test_csstext_1</div>
+<div id="test_csstext_2">test_csstext_2</div>
+<div id="test_csstext_3" style="border: 1px solid red">test_csstext_3</div>
+<div id="test_csstext_4" style="font-size: 20px">test_csstext_4</div>
+<div id="test_csstext_5">test_csstext_5</div>
+
+<div id="custom_attributes">
+  <div foo="1" bar="2"></div>
+  <div foo="2"></div>
+</div>
+
+<div id="cloned_element_attributes_issue" foo="original"></div>
+<a id="attributes_with_issues_1" href="test.html" accesskey="L" tabindex="50" title="a link" onclick="alert('hello world');"></a>
+<a id="attributes_with_issues_2" href="" accesskey="" tabindex="" title=""></a>
+<a id="attributes_with_issues_3"></a>
+<form id="attributes_with_issues_form" method="post" action="blah">
+  <input type="checkbox" id="attributes_with_issues_checked" name="a" checked="checked"/>
+  <input type="checkbox" id="attributes_with_issues_disabled" name="b" checked="checked" disabled="disabled"/>
+  <input type="text" id="attributes_with_issues_readonly" name="c" readonly="readonly" value="blech"/>
+  <input type="date" id="attributes_with_issues_type" value="blech" />
+  <select id="attributes_with_issues_multiple" name="e" multiple="multiple">
+    <option>blech</option>
+    <option>blah</option>
+  </select>
+</form>
+
+<!-- writeAttributes  -->
+<p id="write_attribute_para"></p>
+<a id="write_attribute_link" href="test.html"></a>
+<form action="/dev/null" id="write_attribute_form" method="get" accept-charset="utf-8">
+  <label id="write_attribute_label"></label>
+  <input type="checkbox" name="write_attribute_checkbox" value="" id="write_attribute_checkbox">
+  <input type="checkbox" checked="checked" name="write_attribute_checked_checkbox" value="" id="write_attribute_checked_checkbox">
+  <input type="text" name="write_attribute_input" value="" id="write_attribute_input">
+  <select id="write_attribute_select">
+    <option>Cat</option>
+    <option>Dog</option>
+  </select>
+</form>
+
+<table id="write_attribute_table" cellpadding="6" cellspacing="4">
+  <tr><td id="write_attribute_td">A</td><td>B</td></tr>
+  <tr><td>C</td></tr>
+  <tr><td>D</td><td>E</td><td>F</td></tr>
+</table>
+
+<div id="dom_attribute_precedence">
+  <form action="blech" method="post">
+    <input type="submit" id="update" />
+  </form>
+</div>
+
+<div id="not_floating_none">NFN</div>
+<div id="not_floating_inline" style="float:none">NFI</div>
+<div id="not_floating_style">NFS</div>
+
+<div id="floating_inline" style="float:left">FI</div>
+<div id="floating_style">FS</div>
+<!-- Test Element opacity functions -->
+<img id="op1" alt="op2" src="/fixtures/logo.gif" style="opacity:0.5;filter:alpha(opacity=50)" />
+<img id="op2" alt="op2" src="/fixtures/logo.gif"/>
+<img id="op3" alt="op3" src="/fixtures/logo.gif"/>
+<img id="op4-ie" alt="op3" src="/fixtures/logo.gif" style="filter:alpha(opacity=30)" />
+<div id="dimensions-visible"></div>
+<div id="dimensions-display-none"></div>
+<div id="dimensions-visible-pos-rel"></div>
+<div id="dimensions-display-none-pos-rel"></div>
+<div id="dimensions-visible-pos-abs"></div>
+<div id="dimensions-display-none-pos-abs"></div>
+<table border="0" cellspacing="0" cellpadding="0" id="dimensions-table">
+  <tbody id="dimensions-tbody">
+    <tr id="dimensions-tr">
+      <td id="dimensions-td">Data</td>
+    </tr>
+  </tbody>
+</table>
+
+<div id="dimensions-nester" style="width: 500px;">
+  <div id="dimensions-nestee" style="display: none">This is a nested DIV. Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</div>
+</div>
+
+
+<p id="test-empty"></p>
+<p id="test-empty-but-contains-whitespace">
+
+
+</p>
+<p id="test-full">content</p>
+<div id="ancestor">
+  <div id="child">
+    <div id="grand-child">
+      <div id="great-grand-child"></div>
+    </div></div><!-- intentional formatting; don't change this line -->
+  <div id="sibling"><div id="grand-sibling"></div></div>
+</div>
+<div id="not-in-the-family"></div>
+
+<div id="insertions-container"><div id="insertions-main"><p>some content.</p></div></div>
+<div id="insertions-node-container"><div id="insertions-node-main"><p>some content.</p></div></div>
+<div id="element-insertions-container"><div id="element-insertions-main"><p>some content.</p></div></div>
+<div id="element-insertions-multiple-container"><div id="element-insertions-multiple-main"><p>some content.</p></div></div>
+<table id="table_for_insertions"></table>
+<table id="table_for_row_insertions"><tr id="row_1"></tr></table>
+<form method="post" action="blah">
+  <select id="select_for_update" name="select_for_update">
+    <option>option 1</option>
+    <option>option 2</option>
+  </select>
+  <select id="select_for_insert_bottom" name="select_for_insert_bottom">
+    <option>option 1</option>
+    <option>option 2</option>
+  </select>
+  <select id="select_for_insert_top" name="select_for_insert_top">
+    <option>option 1</option>
+    <option>option 2</option>
+  </select>
+</form>
+<div id="wrap-container"><p id="wrap"></p></div>
+
+<!-- Positioning methods bench -->
+<div id="body_absolute" style="position: absolute; top: 10px; left: 10px">
+  <div id="absolute_absolute" style="position: absolute; top: 10px; left:10px"> </div>
+  <div id="absolute_relative" style="position: relative; top: 10px; left:10px">
+    <div style="height:10px;font-size:2px">test<span id="inline">test</span></div>
+    <div id="absolute_relative_undefined">XYZ</div>
+  </div>
+  <div id="absolute_fixed" style="position: fixed; top: 10px; left: 10px">
+    <span id="absolute_fixed_absolute" style="position: absolute; top: 10px; left: 10px">foo</span>
+    <span id="absolute_fixed_undefined" style="display:block">bar</span>
+  </div></div>
+<div id="notInlineAbsoluted"></div>
+<div id="inlineAbsoluted" style="position: absolute"></div>
+
+<div id="unextended"></div>
+<div id="identification">
+  <div id="predefined_id"></div>
+  <div></div>
+  <div></div>
+  <div></div>
+  <div id="anonymous_element_3"></div>
+</div>
+
+<div id='elementToViewportDimensions' style='display: none'></div>
+<div id="auto_dimensions" style="height:auto"></div>
+    </div>
+  
+
+  
+    <div data-suite="element_mixins">
+      <form id="form">
+  <input type="text" id="input" value="4" />
+  <input type="submit" />
+</form>
+    </div>
+  
+
+  
+    <div data-suite="enumerable">
+      <table id="grepTable">
+<tbody id="grepTBody">
+  <tr id="grepRow">
+    <th id="grepHeader" class="cell"></th>
+    <td id="grepCell" class="cell"></td>
+  </tr>
+</tbody>
+</table>
+
+    </div>
+  
+
+  
+    <div data-suite="event">
+      <div id="outer" style="display: none">
+  <p id="inner">One two three <span id="span">four</span></p>
+</div>
+<div id="event-container"><div></div></div>
+
+    </div>
+  
+
+  
+    <div data-suite="event_handler">
+      <div id="event-handler-container" style="display: none">
+  <p>Here's <a href="#"><span>a link</span></a>.</p>
+  <p>And here's another paragraph.</p>
+</div>
+
+    </div>
+  
+
+  
+    <div data-suite="form">
+      <div class="form-tests">
+  <form id="form-test-form" method="get" action="fixtures/empty.js">
+    <input type="text" name="val1" id="input_enabled" value="4" />
+    <div>This is not a form element</div>
+    <input type="text" name="val2" id="input_disabled" disabled="disabled" value="5" />
+    <input type="submit" name="first_submit" value="Commit it!" />
+    <input type="submit" name="second_submit" value="Delete it!" />
+    <input type="text" name="action" value="blah" />
+  </form>
+
+  <form id="form-test-bigform" method="get" action="fixtures/empty.js">
+    <div id="inputs">
+      <input type="text"   name="dummy"  id="dummy_disabled" disabled="disabled"/>
+      <input type="submit" name="commit" id="submit" />
+      <input type="button" name="clicky" value="click me" />
+      <input type="reset"  name="revert" />
+      <input type="text"   name="greeting" id="focus_text" value="Hello" />
+    </div>
+
+    <!-- some edge cases in serialization -->
+    <div id="value_checks">
+      <input name="twin" type="text" value="" />
+      <input name="twin" type="text" value="siamese" />
+      <!-- Rails checkbox hack with hidden input: -->
+      <input name="checky" type="checkbox" id="checkbox_hack" value="1" />
+      <input name="checky" type="hidden" value="0" />
+    </div>
+
+    <!-- all variations of SELECT controls -->
+    <div id="selects_wrapper">
+      <select name="vu">
+         <option value="1" selected="selected">One</option>
+         <option value="2">Two</option>
+         <option value="3">Three</option>
+      </select>
+      <select id="multiSel1" name="vm[]" multiple="multiple">
+         <option id="multiSel1_opt1" value="1" selected="selected">One</option>
+         <option id="multiSel1_opt2" value="2">Two</option>
+         <option id="multiSel1_opt3" value="3" selected="selected">Three</option>
+      </select>
+      <select name="nvu">
+         <option selected="selected">One</option>
+         <option value="2">Two</option>
+         <option value="3">Three</option>
+      </select>
+
+      <fieldset id="selects_fieldset">
+        <select name="nvm[]" multiple="multiple">
+           <option selected="selected">One</option>
+           <option>Two</option>
+           <option selected="selected">Three</option>
+        </select>
+        <select name="evu">
+           <option value="" selected="selected">One</option>
+           <option value="2">Two</option>
+           <option value="3">Three</option>
+        </select>
+        <select name="evm[]" multiple="multiple">
+           <option value="" selected="selected">One</option>
+           <option>Two</option>
+           <option selected="selected">Three</option>
+        </select>
+      </fieldset>
+    </div>
+
+    <div id="various">
+      <select name="tf_selectOne"><option selected="selected"></option><option>1</option></select>
+      <textarea name="tf_textarea"></textarea>
+      <input type="checkbox" name="tf_checkbox" value="on" />
+      <select name="tf_selectMany" multiple="multiple"></select>
+      <input type="text" name="tf_text" />
+      <div>This is not a form element</div>
+      <input type="radio" name="tf_radio" value="on" />
+      <input type="hidden" name="tf_hidden" />
+      <input type="password" name="tf_password" />
+      <button name="tf_button"></button>
+    </div>
+  </form>
+
+  <form id="form_focus_hidden" style="display: none">
+    <input type="text" />
+  </form>
+
+  <form id="form_with_file_input">
+    <input type="file" name="file_name" value="foo" />
+  </form>
+
+  <form id="form_empty"></form>
+
+  <!-- tabindexed forms -->
+  <div id="tabindex">
+    <form id="ffe">
+      <p><input type="text" disabled="disabled" id="ffe_disabled" /></p>
+      <input type="hidden" id="ffe_hidden" />
+      <input type="checkbox" id="ffe_checkbox" />
+    </form>
+
+    <form id="ffe_ti">
+      <p><input type="text" disabled="disabled" id="ffe_ti_disabled" /></p>
+      <input type="hidden" id="ffe_ti_hidden" />
+      <input type="checkbox" id="ffe_ti_checkbox" />
+      <input type="submit" id="ffe_ti_submit" tabindex="1" />
+    </form>
+
+    <form id="ffe_ti2">
+      <p><input type="text" disabled="disabled" id="ffe_ti2_disabled" /></p>
+      <input type="hidden" id="ffe_ti2_hidden" />
+      <input type="checkbox" id="ffe_ti2_checkbox" tabindex="0" />
+      <input type="submit" id="ffe_ti2_submit" tabindex="1" />
+    </form>
+
+  </div>
+
+  <form id="form_with_duplicate_input_names" style="display:none">
+    <input type="hidden" name="fact"    id="fdn_f_1" value="sea-wet" />
+    <input type="hidden" name="opinion" id="fnd_o_1" value="sea-cold" />
+    <input type="hidden" name="fact"    id="fnd_f_2" value="sun-hot" />
+    <input type="hidden" name="opinion" id="fnd_o_2" value="sun-ugly" />
+  </form>
+
+  <form id="form_with_inputs_needing_encoding" style="display:none">
+    <input type="hidden" name="user[wristbands][ ][nickname]" id="fine_1" value="Hässlich" />
+  </form>
+
+  <form id="form_with_troublesome_input_names">
+    <input type="text" name="length" value="foo" />
+    <input type="text" name="bar"    value="baz" />
+  </form>
+
+  <form id="form_with_multiple_select">
+    <input type="text" name="peewee" value="herman" />
+    <input type="hidden" name="colors" value="pink" />
+    <select name="colors" multiple="multiple">
+      <option value="blue" selected>blue</option>
+      <option value="red">red</option>
+      <option value="green">green</option>
+      <option value="yellow" selected>yellow</option>
+      <option value="not grey" selected>grey</option>
+    </select>
+    <select name="number">
+      <option value="0">0</option>
+      <option value="1">1</option>
+      <option value="2" selected>2</option>
+      <option value="3">3</option>
+    </select>
+    <input type="submit" />
+  </form>
+</div>
+
+    </div>
+  
+
+  
+
+  
+
+  
+    <div data-suite="layout">
+      <div id="box_with_negative_margins">
+  <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+</div> <!-- #box_with_negative_margins -->
+
+<style type="text/css" media="screen">
+  #box_with_negative_margins {
+    margin: -10px;
+    margin-right: 2px;
+    margin-left: -3px;
+  }
+</style>
+
+
+<!-- Absolutely-positioned element with BODY as offset parent. -->
+<div id="box1">
+  <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+</div> <!-- #box1 -->
+
+<style type="text/css" media="screen">
+  #box1 {
+    position: absolute;
+    top: 1020px;
+    left: 25px;
+    width: 242px;
+    height: 555px;
+    padding: 10px;
+    margin: 5px;
+    border: 3px solid #000;
+  }
+</style>
+
+
+<!-- Hidden, statically-positioned element. -->
+<div id="box2">
+  <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+</div> <!-- #box2 -->
+
+<style type="text/css" media="screen">
+  #box2 {
+    display: none;
+    width: 500px;
+    padding: 10px;
+    margin: 5px;
+    border: 3px solid #000;
+  }
+</style>
+
+<!-- Hidden, statically positioned element with width constrained by parent. -->
+<div id="box3_parent">
+  <div id="box3">
+    Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
+  </div> <!-- #box3 -->
+</div> <!-- #box3_parent -->
+
+<style type="text/css" media="screen">
+  /* When an element itself has display: none, we can still figure out what
+     its dimensions will be _when_ it is made visible. */
+
+  #box3_parent {
+    width: 400px;
+  }
+
+  #box3 {
+    display: none;
+    padding: 10px;
+    margin: 5px;
+    border: 3px solid #000;
+  }
+</style>
+
+<!-- Deeply hidden, statically-positioned element with width constrained by ancestor. -->
+<div id="box4_ancestor">
+  <div id="box4_parent">
+    <div id="box4">
+      Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+    </div> <!-- #box4 -->
+  </div> <!-- #box4_parent -->
+</div> <!-- #box4_ancestor -->
+
+<style type="text/css" media="screen">
+  /* But when an _ancestor_ of an element has display: none, the situation
+     is too complex for us to speculate. Instead, we'll return `0` for any
+     height/width measurements. */
+  #box4_ancestor {
+    width: 600px;
+  }
+
+  #box4_parent {
+    display: none;
+  }
+
+  #box4 {
+    padding: 13px;
+    margin: 2px;
+    border: none;
+  }
+</style>
+
+<!-- Absolutely-positioned element with non-BODY offset parent and positioning by percentage. -->
+<div id="box5_ancestor">
+  <div id="box5_parent">
+    <div id="box5">
+      Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+    </div> <!-- #box5 -->
+  </div> <!-- #box5_parent -->
+</div> <!-- #box5_ancestor -->
+
+<style type="text/css" media="screen">
+  #box5_ancestor {
+    width: 600px;
+  }
+
+  #box5_parent {
+    position: relative;
+  }
+
+  #box5 {
+    position: absolute;
+    width: 200px;
+    top: 30px;
+    right: 10%;
+  }
+</style>
+
+<!-- Element positioned to the exact top-left corner of its parent. -->
+<div id="box6_parent">
+  <div id="box6">
+    Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
+  </div> <!-- #box6 -->
+</div> <!-- #box6_parent -->
+
+<style type="text/css" media="screen">
+  #box6_parent {
+    position: relative;
+  }
+
+  #box6 {
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+</style>
+
+<!-- Statically-positioned element with percentage width. -->
+
+<div id="box7_parent">
+  <div id="box7">
+    Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+  </div> <!-- #box7 -->
+</div> <!-- #box7_parent -->
+
+<style type="text/css" media="screen">
+  #box7_parent {
+    width: 500px;
+  }
+
+  #box7 {
+    width: 30%;
+  }
+</style>
+
+<!-- Absolutely-positioned element with percentage width. -->
+<div id="box8_parent">
+  <div id="box8">
+    Duis aute.
+  </div>
+</div> <!-- #box8_outer -->
+
+<style type="text/css" media="screen">
+  #box8_parent {
+    position: relative;
+    width: 500px;
+  }
+
+  #box8 {
+    width: 30%;
+  }
+</style>
+
+<!-- Fixed-position element with percentage width. -->
+<div id="box9">
+  Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
+</div> <!-- #box9 -->
+
+<style type="text/css" media="screen">
+  #box9 {
+    position: fixed;
+    width: 25%;
+  }
+</style>
+
+<!-- Absolutely-positioned, hidden element with BODY as offset parent, and a child to wrap around -->
+<div id="box10">
+  <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+</div> <!-- #box10 -->
+
+<style type="text/css" media="screen">
+  #box10 {
+    position: absolute;
+    display: none;
+  }
+  #box10 p {
+    width: 242px;
+    height: 555px;
+    padding: 10px;
+    margin: 5px;
+    border: 3px solid #000;
+  }
+</style>
+
+<div id="element_with_visible_overflow" style="overflow:visible">V</div>
+<div id="element_with_hidden_overflow" style="overflow:hidden">H</div>
+<div id="element_with_scroll_overflow" style="overflow:scroll">S</div>
+
+<div id="dimensions-visible"></div>
+<div id="dimensions-display-none"></div>
+<div id="dimensions-visible-pos-rel"></div>
+<div id="dimensions-display-none-pos-rel"></div>
+<div id="dimensions-visible-pos-abs"></div>
+<div id="dimensions-display-none-pos-abs"></div>
+<table border="0" cellspacing="0" cellpadding="0" id="dimensions-table">
+  <tbody id="dimensions-tbody">
+    <tr id="dimensions-tr">
+      <td id="dimensions-td">Data</td>
+    </tr>
+  </tbody>
+</table>
+
+<div id="dimensions-nester" style="width: 500px;">
+  <div id="dimensions-nestee" style="display: none">This is a nested DIV. Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</div>
+</div>
+
+<style type="text/css">
+  #dimensions-visible,
+  #dimensions-display-none,
+  #dimensions-visible-pos-rel,
+  #dimensions-display-none-pos-rel,
+  #dimensions-visible-pos-abs,
+  #dimensions-display-none-pos-abs {
+      font-size: 10px;
+      height: 10em;
+      width: 20em;
+  }
+
+  #dimensions-visible-pos-abs,
+  #dimensions-display-none-pos-abs {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+  }
+
+  #dimensions-visible-pos-rel,
+  #dimensions-display-none-pos-rel {
+    position: relative;
+    top: 15px;
+    left: 15px;
+  }
+
+  #dimensions-display-none, #imensions-display-none-pos-rel, #dimensions-display-none-pos-abs {
+      display: none;
+  }
+
+  #dimensions-table, #dimensions-tbody, #dimensions-tr, #dimensions-td {
+      font-size: 10px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-spacing: 0;
+      height: 10em;
+      width: 20em;
+  }
+</style>
+
+
+<!-- Positioning methods bench -->
+<div id="body_absolute" style="position: absolute; top: 10px; left: 10px">
+  <div id="absolute_absolute" style="position: absolute; top: 10px; left:10px"> </div>
+  <div id="absolute_relative" style="position: relative; top: 10px; left:10px">
+    <div style="height:10px;font-size:2px">test<span id="inline">test</span></div>
+    <div id="absolute_relative_undefined">XYZ</div>
+  </div>
+  <div id="absolute_fixed" style="position: fixed; top: 10px; left: 10px">
+    <span id="absolute_fixed_absolute" style="position: absolute; top: 10px; left: 10px">foo</span>
+    <span id="absolute_fixed_undefined" style="display:block">bar</span>
+  </div></div>
+<div id="notInlineAbsoluted"></div>
+<div id="inlineAbsoluted" style="position: absolute"></div>
+
+<div id='elementToViewportDimensions' style='display: none'></div>
+<div id="auto_dimensions" style="height:auto"></div>
+
+<style type="text/css">
+  #elementToViewportDimensions {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 10px;
+    width: 10px;
+    background: #000;
+  }
+</style>
+
+<style type="text/css" media="screen">
+  #sub_menu {
+    position: absolute;
+    top: 250px;
+    left: 250px;
+    background-color: #fc0;
+  }
+</style>
+
+<div id="header" style="height: 400px; background-color: #f1f1f1;">Header</div>
+<div id="main_menu" style="background-color: #0f0;">Main Menu</div>
+<div id="scroller" style="height: 2000px;">Force scroll</div>
+<div id="sub_menu">Sub Menu</div>
+
+
+<style type="text/css" media="screen">
+  #clone_position_source {
+    background-color: #7f7;
+    border: 1px solid black;
+    padding: 5px;
+    position: absolute;
+    left: 5px;
+    top: 5px;
+    width: 50px;
+  }
+
+  #clone_position_target {
+    background-color: #7f7;
+    border: 1px solid black;
+    padding: 5px;
+    position: absolute;
+    left: 5px;
+    top: 5px;
+    width: 50px;
+  }
+</style>
+
+<div id="clone_position_source">
+  <div class="clone-position-inner" style="background-color: white;">source</div>
+</div>
+
+<div id="clone_position_target">
+  <div class="clone-position-inner" style="background-color: white;">target</div>
+</div>
+
+<style type="text/css" media="screen">
+  #clone_position_source {
+    background-color: #7f7;
+    border: 1px solid black;
+    padding: 5px;
+    position: absolute;
+    left: 5px;
+    top: 5px;
+    width: 50px;
+  }
+
+  #clone_position_target {
+    background-color: #7f7;
+    border: 1px solid black;
+    padding: 5px;
+    position: absolute;
+    left: 5px;
+    top: 5px;
+    width: 50px;
+  }
+</style>
+    </div>
+  
+
+  
+
+  
+    <div data-suite="object">
+      <div id="object-test"></div>
+<ul id="object-test-list">
+  <li></li>
+  <li></li>
+  <li></li>
+</ul>
+    </div>
+  
+
+  
+
+  
+    <div data-suite="position">
+      <div id="position_test_ensure_scrollbars" style="width:10000px; height:10000px; position:absolute" > </div>
+
+<div id="position_test_body_absolute" style="position: absolute; top: 10px; left: 10px">
+  <div id="position_test_absolute_absolute" style="position: absolute; top: 10px; left:10px"> </div>
+  <div id="position_test_absolute_relative" style="position: relative; top: 10px; left:10px">
+    <div style="height:10px;font-size:2px">test<span id="inline">test</span></div>
+    <div id="position_test_absolute_relative_undefined"> </div>
+  </div>
+</div>
+
+    </div>
+  
+
+  
+
+  
+
+  
+
+  
+    <div data-suite="selector">
+      <div id="fixtures" style="display: none">
+  <h1 class="title">Some title <span>here</span></h1>
+  <p id="p" class="first summary">
+    <strong id="strong">This</strong> is a short blurb
+    <a id="link_1" class="first internal" rel="external nofollow" href="#">with a <em id="em2">link</em></a> or
+    <a id="link_2" class="internal highlight" href="#"><em id="em">two</em></a>.
+    Or <cite id="with_title" title="hello world!">a citation</cite>.
+  </p>
+  <ul id="list">
+    <li id="item_1" class="first"><a id="link_3" href="#" class="external"><span id="span">Another link</span></a></li>
+    <li id="item_2">Some text</li>
+    <li id="item_3" xml:lang="es-us" class="">Otra cosa</li>
+  </ul>
+
+  <!-- this form has a field with the name 'id',
+    therefore its ID property won't be 'troubleForm': -->
+  <form id="troubleForm">
+    <input type="hidden" name="id" id="hidden" />
+    <input type="text" name="disabled_text_field" id="disabled_text_field" disabled="disabled" />
+    <input type="text" name="enabled_text_field" id="enabled_text_field" />
+    <input type="checkbox" name="checkboxes" id="checked_box" checked="checked" value="Checked" />
+    <input type="checkbox" name="checkboxes" id="unchecked_box" value="Unchecked"/>
+    <input type="radio" name="radiobuttons" id="checked_radio" checked="checked" value="Checked" />
+    <input type="radio" name="radiobuttons" id="unchecked_radio" value="Unchecked" />
+  </form>
+
+  <form id="troubleForm2">
+    <input type="checkbox" name="brackets[5][]" id="chk_1" checked="checked" value="1" />
+    <input type="checkbox" name="brackets[5][]" id="chk_2" value="2" />
+  </form>
+
+  <div id="level1">
+    <span id="level2_1">
+      <span id="level3_1"></span>
+      <!-- This comment should be ignored by the adjacent selector -->
+      <span id="level3_2"></span>
+    </span>
+    <span id="level2_2">
+      <em id="level_only_child">
+      </em>
+    </span>
+    <div id="level2_3"></div>
+  </div> <!-- #level1 -->
+
+  <div id="dupContainer">
+    <span id="dupL1" class="span_foo span_bar">
+      <span id="dupL2">
+        <span id="dupL3">
+          <span id="dupL4">
+            <span id="dupL5"></span>
+          </span>
+        </span>
+      </span>
+    </span>
+  </div> <!-- #dupContainer -->
+  <div id="dupContainer.withdot:active">
+    <span id="dupL1_dotcolon" class="span_foo span_bar">
+      <span id="dupL2_dotcolon">
+        <span id="dupL3_dotcolon">
+          <span id="dupL4_dotcolon">
+            <span id="dupL5_dotcolon"></span>
+          </span>
+        </span>
+      </span>
+    </span>
+  </div> <!-- #dupContainer.withdot:active -->
+
+  <div id="grandfather"> grandfather
+    <div id="father" class="brothers men"> father
+      <div id="son"> son </div>
+    </div>
+    <div id="uncle" class="brothers men"> uncle </div>
+  </div>
+
+  <form id="commaParent" title="commas,are,good">
+    <input type="hidden" id="commaChild" name="foo" value="#commaOne,#commaTwo" />
+    <input type="hidden" id="commaTwo" name="foo2" value="oops" />
+  </form>
+  <div id="counted_container"><div class="is_counted"></div></div>
+
+  <div foo-bar="baz" id="attr_with_dash">blah</div>
+
+  <div id="container_1" class="container">
+    <div id="container_2" class="container">
+      <span id="target_1"></span>
+    </div>
+  </div>
+</div>
+
+    </div>
+  
+
+  
+    <div data-suite="selector_engine">
+      <div id="div_parent" class="test_class">
+  <div id="div_child" class="test_class">
+  </div>
+</div>
+    </div>
+  
+
+  
+
+  </div>
+
+  <script type="text/javascript">
+    mocha.suite.suites.each(function (suite) {
+      suite.beforeAll(function () {
+        Test.startSuite(suite.name);
+      });
+
+      suite.afterAll(function () {
+        Test.endSuite(suite.name);
+      });
+    });
+
+    window.addEventListener('load', function () {
+      Test.setup();
+      var runner = mocha.run();
+      Test.configureRunner(runner);
+    });
+  </script>
+
+  <script type="text/javascript">
+    eventResults.endOfDocument = true;
+  </script>
+
+</body>
+
+
+</html>

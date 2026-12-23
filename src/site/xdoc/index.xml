@@ -275,7 +275,7 @@ implementation group: 'org.htmlunit', name: 'htmlunit', version: '5.3.0']]></sou
                     <li>Sarissa 0.9.9.3: Full support (see unit test <a href="https://github.com/HtmlUnit/htmlunit/blob/master/src/test/java/org/htmlunit/libraries/Sarissa0993Test.java">here</a>)</li>
                     <li>Sarissa 0.9.9.7: Full support (see unit test <a href="https://github.com/HtmlUnit/htmlunit/blob/master/src/test/java/org/htmlunit/libraries/Sarissa0997Test.java">here</a>)</li>
                     <li>MooTools 1.2.1: Full support (see unit test <a href="https://github.com/HtmlUnit/htmlunit/blob/master/src/test/java/org/htmlunit/libraries/MooTools121Test.java">here</a>)</li>
-                    <li>Prototype 1.7.1 (1.6.0, 1.6.1): Full support (see unit test <a href="https://github.com/HtmlUnit/htmlunit/blob/master/src/test/java/org/htmlunit/libraries/Prototype171Test.java">here</a>)</li>
+                    <li>Prototype 1.7.3: Full support (see unit test <a href="https://github.com/HtmlUnit/htmlunit/blob/master/src/test/java/org/htmlunit/libraries/Prototype173Test.java">here</a>)</li>
                     <li>Ext JS 2.2: Very good support (see unit test <a href="https://github.com/HtmlUnit/htmlunit/blob/master/src/test/java/org/htmlunit/libraries/ExtJS22Test.java">here</a>)</li>
                     <li>Dojo 1.9.3: Very good support (see unit test <a href="https://github.com/HtmlUnit/htmlunit/blob/master/src/test/java/org/htmlunit/libraries/Dojo193Test.java">here</a>)</li>
                     <li>Dojo 1.0.2: Good support (see unit test <a href="https://github.com/HtmlUnit/htmlunit/blob/master/src/test/java/org/htmlunit/libraries/Dojo102Test.java">here</a>)</li>
