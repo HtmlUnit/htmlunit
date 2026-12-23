@@ -10157,10 +10157,6 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
             EDGE = "constructor(),labels[GCE],max[GSCE],position[GCE],value[GSCE]",
             FF = "constructor(),labels[GCE],max[GSCE],position[GCE],value[GSCE]",
             FF_ESR = "constructor(),labels[GCE],max[GSCE],position[GCE],value[GSCE]")
-    @HtmlUnitNYI(CHROME = "constructor(),labels[GCE],max[GCE],value[GCE]",
-            EDGE = "constructor(),labels[GCE],max[GCE],value[GCE]",
-            FF_ESR = "constructor(),labels[GCE],max[GCE],value[GCE]",
-            FF = "constructor(),labels[GCE],max[GCE],value[GCE]")
     public void progress() throws Exception {
         test("progress");
     }

@@ -14,11 +14,15 @@
  */
 package org.htmlunit.javascript.host.html;
 
+import static org.htmlunit.html.DomElement.ATTRIBUTE_NOT_DEFINED;
+
 import org.htmlunit.html.DomElement;
 import org.htmlunit.html.HtmlProgress;
+import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxGetter;
+import org.htmlunit.javascript.configuration.JsxSetter;
 import org.htmlunit.javascript.host.dom.NodeList;
 
 /**
@@ -47,13 +51,32 @@ public class HTMLProgressElement extends HTMLElement {
     }
 
     /**
-     * Returns the {@code value} property.
+     * Returns the {@code value} property (the current value, between zero and max).
      * @return the {@code value} property
      */
     @JsxGetter
     @Override
     public Double getValue() {
-        return getAttributeAsDouble(DomElement.VALUE_ATTRIBUTE, 0);
+        final double value = getAttributeAsDouble(DomElement.VALUE_ATTRIBUTE, 0);
+        if (value < 0) {
+            return 0d;
+        }
+        final double max = getMax();
+        if (value > max) {
+            return max;
+        }
+        return value;
+    }
+
+    /**
+     * Sets the {@code value} property.
+     * @param newValue the new value
+     */
+    @JsxSetter
+    @Override
+    public void setValue(final Object newValue) {
+        final double value = toFiniteDouble(newValue);
+        getDomNodeOrDie().setAttribute(DomElement.VALUE_ATTRIBUTE, JavaScriptEngine.toString(value));
     }
 
     /**
@@ -62,16 +85,57 @@ public class HTMLProgressElement extends HTMLElement {
      */
     @JsxGetter
     public double getMax() {
-        return getAttributeAsDouble("max", 1);
+        final double max = getAttributeAsDouble("max", 1);
+        if (max > 0) {
+            return max;
+        }
+        return 1;
+    }
+
+    /**
+     * Sets the {@code max} property; values less or equal to zero are ignored.
+     * @param newValue the new value
+     */
+    @JsxSetter
+    public void setMax(final Object newValue) {
+        final double max = toFiniteDouble(newValue);
+        if (max > 0) {
+            getDomNodeOrDie().setAttribute("max", JavaScriptEngine.toString(max));
+        }
+    }
+
+    /**
+     * Returns the {@code position} property; this is the value divided by max
+     * or -1 if the progress bar is indeterminate (no value attribute).
+     * @return the {@code position} property
+     */
+    @JsxGetter
+    public double getPosition() {
+        if (ATTRIBUTE_NOT_DEFINED == getDomNodeOrDie().getAttributeDirect(DomElement.VALUE_ATTRIBUTE)) {
+            return -1;
+        }
+        return getValue() / getMax();
     }
 
     private double getAttributeAsDouble(final String attributeName, final double defaultValue) {
         try {
-            return Double.parseDouble(getDomNodeOrDie().getAttribute(attributeName));
+            final double value = Double.parseDouble(getDomNodeOrDie().getAttribute(attributeName));
+            if (Double.isNaN(value) || Double.isInfinite(value)) {
+                return defaultValue;
+            }
+            return value;
         }
         catch (final NumberFormatException e) {
             return defaultValue;
         }
+    }
+
+    private static double toFiniteDouble(final Object value) {
+        final double d = JavaScriptEngine.toNumber(value);
+        if (Double.isNaN(d) || Double.isInfinite(d)) {
+            throw JavaScriptEngine.typeError("The provided double value is non-finite.");
+        }
+        return d;
     }
 
     /**

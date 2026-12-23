@@ -2714,10 +2714,6 @@ public class ElementPropertiesTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("labels,max,position,value")
-    @HtmlUnitNYI(CHROME = "labels,max,value",
-            EDGE = "labels,max,value",
-            FF_ESR = "labels,max,value",
-            FF = "labels,max,value")
     public void progress() throws Exception {
         test("progress");
     }

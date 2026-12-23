@@ -8,6 +8,10 @@
 
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
+            <action type="fix" dev="rbri">
+                HTMLProgressElement: setters for value and max added, value is limited to the range 0..max,
+                max has to be positive, property position added.
+            </action>
             <action type="update" dev="rbri">
                 Edge 159 no longer supports the XSLTProcessor javascript object.
             </action>

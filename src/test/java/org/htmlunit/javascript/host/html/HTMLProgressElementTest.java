@@ -16,6 +16,7 @@ package org.htmlunit.javascript.host.html;
 
 import org.htmlunit.WebDriverTestCase;
 import org.htmlunit.junit.annotation.Alerts;
+import org.htmlunit.junit.annotation.HtmlUnitNYI;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -82,6 +83,563 @@ public class HTMLProgressElementTest extends WebDriverTestCase {
             + "</head>\n"
             + "<body onload='test()'>\n"
             + "  <progress id='e1'>e 1</progress>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("0 1 -1 null null")
+    public void valueDefault() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "  <script>\n"
+            + LOG_TITLE_FUNCTION
+            + "    function test() {\n"
+            + "      var e1 = document.getElementById('e1');\n"
+            + "      log(e1.value + ' ' + e1.max + ' ' + e1.position + ' ' + e1.getAttribute('value') + ' ' + e1.getAttribute('max'));\n"
+            + "    }\n"
+            + "  </script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>\n"
+            + "  <progress id='e1'>e 1</progress>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("0.25 1 0.25 0.25 null")
+    public void valueAttribute() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "  <script>\n"
+            + LOG_TITLE_FUNCTION
+            + "    function test() {\n"
+            + "      var e1 = document.getElementById('e1');\n"
+            + "      log(e1.value + ' ' + e1.max + ' ' + e1.position + ' ' + e1.getAttribute('value') + ' ' + e1.getAttribute('max'));\n"
+            + "    }\n"
+            + "  </script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>\n"
+            + "  <progress id='e1' value='0.25'>e 1</progress>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("1 1 1 7 null")
+    public void valueAttributeGreaterMax() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "  <script>\n"
+            + LOG_TITLE_FUNCTION
+            + "    function test() {\n"
+            + "      var e1 = document.getElementById('e1');\n"
+            + "      log(e1.value + ' ' + e1.max + ' ' + e1.position + ' ' + e1.getAttribute('value') + ' ' + e1.getAttribute('max'));\n"
+            + "    }\n"
+            + "  </script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>\n"
+            + "  <progress id='e1' value='7'>e 1</progress>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("0 1 0 -3 null")
+    public void valueAttributeNegative() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "  <script>\n"
+            + LOG_TITLE_FUNCTION
+            + "    function test() {\n"
+            + "      var e1 = document.getElementById('e1');\n"
+            + "      log(e1.value + ' ' + e1.max + ' ' + e1.position + ' ' + e1.getAttribute('value') + ' ' + e1.getAttribute('max'));\n"
+            + "    }\n"
+            + "  </script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>\n"
+            + "  <progress id='e1' value='-3'>e 1</progress>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts(DEFAULT = "0 1 0 abc null",
+            FF = "0 1 -1 abc null",
+            FF_ESR = "0 1 -1 abc null")
+    @HtmlUnitNYI(FF = "0 1 0 abc null",
+            FF_ESR = "0 1 0 abc null")
+    public void valueAttributeInvalid() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "  <script>\n"
+            + LOG_TITLE_FUNCTION
+            + "    function test() {\n"
+            + "      var e1 = document.getElementById('e1');\n"
+            + "      log(e1.value + ' ' + e1.max + ' ' + e1.position + ' ' + e1.getAttribute('value') + ' ' + e1.getAttribute('max'));\n"
+            + "    }\n"
+            + "  </script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>\n"
+            + "  <progress id='e1' value='abc'>e 1</progress>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts(DEFAULT = "0 1 0 NaN null",
+            FF = "0 1 -1 NaN null",
+            FF_ESR = "0 1 -1 NaN null")
+    @HtmlUnitNYI(FF = "0 1 0 NaN null",
+            FF_ESR = "0 1 0 NaN null")
+    public void valueAttributeNaN() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "  <script>\n"
+            + LOG_TITLE_FUNCTION
+            + "    function test() {\n"
+            + "      var e1 = document.getElementById('e1');\n"
+            + "      log(e1.value + ' ' + e1.max + ' ' + e1.position + ' ' + e1.getAttribute('value') + ' ' + e1.getAttribute('max'));\n"
+            + "    }\n"
+            + "  </script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>\n"
+            + "  <progress id='e1' value='NaN'>e 1</progress>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts(DEFAULT = "0 1 0 Infinity null",
+            FF = "0 1 -1 Infinity null",
+            FF_ESR = "0 1 -1 Infinity null")
+    @HtmlUnitNYI(FF = "0 1 0 Infinity null",
+            FF_ESR = "0 1 0 Infinity null")
+    public void valueAttributeInfinity() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "  <script>\n"
+            + LOG_TITLE_FUNCTION
+            + "    function test() {\n"
+            + "      var e1 = document.getElementById('e1');\n"
+            + "      log(e1.value + ' ' + e1.max + ' ' + e1.position + ' ' + e1.getAttribute('value') + ' ' + e1.getAttribute('max'));\n"
+            + "    }\n"
+            + "  </script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>\n"
+            + "  <progress id='e1' value='Infinity'>e 1</progress>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("0.5 1 0.5 0.5 null")
+    public void valueSet() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "  <script>\n"
+            + LOG_TITLE_FUNCTION
+            + "    function test() {\n"
+            + "      var e1 = document.getElementById('e1');\n"
+            + "      e1.value = 0.5;\n"
+            + "      log(e1.value + ' ' + e1.max + ' ' + e1.position + ' ' + e1.getAttribute('value') + ' ' + e1.getAttribute('max'));\n"
+            + "    }\n"
+            + "  </script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>\n"
+            + "  <progress id='e1'>e 1</progress>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("0.3 1 0.3 0.3 null")
+    public void valueSetString() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "  <script>\n"
+            + LOG_TITLE_FUNCTION
+            + "    function test() {\n"
+            + "      var e1 = document.getElementById('e1');\n"
+            + "      e1.value = '0.3';\n"
+            + "      log(e1.value + ' ' + e1.max + ' ' + e1.position + ' ' + e1.getAttribute('value') + ' ' + e1.getAttribute('max'));\n"
+            + "    }\n"
+            + "  </script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>\n"
+            + "  <progress id='e1'>e 1</progress>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("1 1 1 5 null")
+    public void valueSetGreaterMax() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "  <script>\n"
+            + LOG_TITLE_FUNCTION
+            + "    function test() {\n"
+            + "      var e1 = document.getElementById('e1');\n"
+            + "      e1.value = 5;\n"
+            + "      log(e1.value + ' ' + e1.max + ' ' + e1.position + ' ' + e1.getAttribute('value') + ' ' + e1.getAttribute('max'));\n"
+            + "    }\n"
+            + "  </script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>\n"
+            + "  <progress id='e1'>e 1</progress>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts(DEFAULT = "0 1 0 0 null",
+            FF = "0 1 0 -1 null",
+            FF_ESR = "0 1 0 -1 null")
+    @HtmlUnitNYI(CHROME = "0 1 0 -1 null",
+            EDGE = "0 1 0 -1 null")
+    public void valueSetNegative() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "  <script>\n"
+            + LOG_TITLE_FUNCTION
+            + "    function test() {\n"
+            + "      var e1 = document.getElementById('e1');\n"
+            + "      e1.value = -1;\n"
+            + "      log(e1.value + ' ' + e1.max + ' ' + e1.position + ' ' + e1.getAttribute('value') + ' ' + e1.getAttribute('max'));\n"
+            + "    }\n"
+            + "  </script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>\n"
+            + "  <progress id='e1'>e 1</progress>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("2 4 0.5 2 4")
+    public void valueSetInteger() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "  <script>\n"
+            + LOG_TITLE_FUNCTION
+            + "    function test() {\n"
+            + "      var e1 = document.getElementById('e1');\n"
+            + "      e1.value = 2;\n"
+            + "      log(e1.value + ' ' + e1.max + ' ' + e1.position + ' ' + e1.getAttribute('value') + ' ' + e1.getAttribute('max'));\n"
+            + "    }\n"
+            + "  </script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>\n"
+            + "  <progress id='e1' max='4'>e 1</progress>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"TypeError", "0 1 -1 null null"})
+    public void valueSetNaN() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "  <script>\n"
+            + LOG_TITLE_FUNCTION
+            + "    function test() {\n"
+            + "      var e1 = document.getElementById('e1');\n"
+            + "      try { e1.value = NaN; } catch(e) { logEx(e); }\n"
+            + "      log(e1.value + ' ' + e1.max + ' ' + e1.position + ' ' + e1.getAttribute('value') + ' ' + e1.getAttribute('max'));\n"
+            + "    }\n"
+            + "  </script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>\n"
+            + "  <progress id='e1'>e 1</progress>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"TypeError", "0 1 -1 null null"})
+    public void valueSetInfinity() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "  <script>\n"
+            + LOG_TITLE_FUNCTION
+            + "    function test() {\n"
+            + "      var e1 = document.getElementById('e1');\n"
+            + "      try { e1.value = Infinity; } catch(e) { logEx(e); }\n"
+            + "      log(e1.value + ' ' + e1.max + ' ' + e1.position + ' ' + e1.getAttribute('value') + ' ' + e1.getAttribute('max'));\n"
+            + "    }\n"
+            + "  </script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>\n"
+            + "  <progress id='e1'>e 1</progress>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("3 10 0.3 3 10")
+    public void maxAttribute() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "  <script>\n"
+            + LOG_TITLE_FUNCTION
+            + "    function test() {\n"
+            + "      var e1 = document.getElementById('e1');\n"
+            + "      log(e1.value + ' ' + e1.max + ' ' + e1.position + ' ' + e1.getAttribute('value') + ' ' + e1.getAttribute('max'));\n"
+            + "    }\n"
+            + "  </script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>\n"
+            + "  <progress id='e1' value='3' max='10'>e 1</progress>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("0.5 1 0.5 0.5 0")
+    public void maxAttributeZero() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "  <script>\n"
+            + LOG_TITLE_FUNCTION
+            + "    function test() {\n"
+            + "      var e1 = document.getElementById('e1');\n"
+            + "      log(e1.value + ' ' + e1.max + ' ' + e1.position + ' ' + e1.getAttribute('value') + ' ' + e1.getAttribute('max'));\n"
+            + "    }\n"
+            + "  </script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>\n"
+            + "  <progress id='e1' value='0.5' max='0'>e 1</progress>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("0.5 1 0.5 0.5 -2")
+    public void maxAttributeNegative() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "  <script>\n"
+            + LOG_TITLE_FUNCTION
+            + "    function test() {\n"
+            + "      var e1 = document.getElementById('e1');\n"
+            + "      log(e1.value + ' ' + e1.max + ' ' + e1.position + ' ' + e1.getAttribute('value') + ' ' + e1.getAttribute('max'));\n"
+            + "    }\n"
+            + "  </script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>\n"
+            + "  <progress id='e1' value='0.5' max='-2'>e 1</progress>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("0.5 1 0.5 0.5 abc")
+    public void maxAttributeInvalid() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "  <script>\n"
+            + LOG_TITLE_FUNCTION
+            + "    function test() {\n"
+            + "      var e1 = document.getElementById('e1');\n"
+            + "      log(e1.value + ' ' + e1.max + ' ' + e1.position + ' ' + e1.getAttribute('value') + ' ' + e1.getAttribute('max'));\n"
+            + "    }\n"
+            + "  </script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>\n"
+            + "  <progress id='e1' value='0.5' max='abc'>e 1</progress>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("3 4 0.75 3 4")
+    public void maxSet() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "  <script>\n"
+            + LOG_TITLE_FUNCTION
+            + "    function test() {\n"
+            + "      var e1 = document.getElementById('e1');\n"
+            + "      e1.max = 4;\n"
+            + "      log(e1.value + ' ' + e1.max + ' ' + e1.position + ' ' + e1.getAttribute('value') + ' ' + e1.getAttribute('max'));\n"
+            + "    }\n"
+            + "  </script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>\n"
+            + "  <progress id='e1' value='3'>e 1</progress>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("3 10 0.3 3 10")
+    public void maxSetZero() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "  <script>\n"
+            + LOG_TITLE_FUNCTION
+            + "    function test() {\n"
+            + "      var e1 = document.getElementById('e1');\n"
+            + "      e1.max = 0;\n"
+            + "      log(e1.value + ' ' + e1.max + ' ' + e1.position + ' ' + e1.getAttribute('value') + ' ' + e1.getAttribute('max'));\n"
+            + "    }\n"
+            + "  </script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>\n"
+            + "  <progress id='e1' value='3' max='10'>e 1</progress>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("3 10 0.3 3 10")
+    public void maxSetNegative() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "  <script>\n"
+            + LOG_TITLE_FUNCTION
+            + "    function test() {\n"
+            + "      var e1 = document.getElementById('e1');\n"
+            + "      e1.max = -1;\n"
+            + "      log(e1.value + ' ' + e1.max + ' ' + e1.position + ' ' + e1.getAttribute('value') + ' ' + e1.getAttribute('max'));\n"
+            + "    }\n"
+            + "  </script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>\n"
+            + "  <progress id='e1' value='3' max='10'>e 1</progress>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"TypeError", "3 10 0.3 3 10"})
+    public void maxSetNaN() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "  <script>\n"
+            + LOG_TITLE_FUNCTION
+            + "    function test() {\n"
+            + "      var e1 = document.getElementById('e1');\n"
+            + "      try { e1.max = NaN; } catch(e) { logEx(e); }\n"
+            + "      log(e1.value + ' ' + e1.max + ' ' + e1.position + ' ' + e1.getAttribute('value') + ' ' + e1.getAttribute('max'));\n"
+            + "    }\n"
+            + "  </script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>\n"
+            + "  <progress id='e1' value='3' max='10'>e 1</progress>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("-1")
+    public void positionAfterRemoveValue() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "  <script>\n"
+            + LOG_TITLE_FUNCTION
+            + "    function test() {\n"
+            + "      var e1 = document.getElementById('e1');\n"
+            + "      e1.removeAttribute('value');\n"
+            + "      log(e1.position);\n"
+            + "    }\n"
+            + "  </script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>\n"
+            + "  <progress id='e1' value='0.5'>e 1</progress>\n"
             + "</body></html>";
 
         loadPageVerifyTitle2(html);
