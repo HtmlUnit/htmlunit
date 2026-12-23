@@ -126,6 +126,72 @@ webClient.getOptions().setJavaScriptEnabled(true);]]></source>
             </p>
         </section>
 
+        <section name="Modifying the JavaScript Code (ScriptPreProcessor)" id="script_preprocessor">
+            <p>
+                A <code>ScriptPreProcessor</code> gets the source code of the scripts (e.g. external script files
+                and inline script elements) before they are compiled and returns the code to be executed.
+                Beside the source code, the preprocessor gets the page, the name of the source (the url for
+                external script files, a description containing the page url for inline scripts) and the
+                line number.
+            </p>
+            <source><![CDATA[final ScriptPreProcessor myScriptPreProcessor =
+        (htmlPage, sourceCode, sourceName, lineNumber, htmlElement) -> {
+            // modify the source code here
+            return sourceCode;
+        };
+
+try (WebClient webClient = new WebClient()) {
+    webClient.setScriptPreProcessor(myScriptPreProcessor);
+
+    // use the client as usual
+    final HtmlPage page = webClient.getPage(url);
+}]]></source>
+
+            <subsection name="Ready-made preprocessors for JavaScript libraries" id="script_preprocessor_libraries">
+                <p>
+                    Some libraries use JavaScript features the Rhino engine does not support so far (e.g. classes,
+                    async functions or the spread syntax in function call arguments). For some of them HtmlUnit
+                    provides a preprocessor in the package <code>org.htmlunit.javascript.preprocessor</code>
+                    that rewrites the problematic parts of the library into equivalent code:
+                </p>
+                <table>
+                    <tr>
+                        <th>Preprocessor</th>
+                        <th>Library</th>
+                        <th>What is rewritten</th>
+                    </tr>
+                    <tr>
+                        <td><code>HtmxTwoZeroSevenScriptPreProcessor</code></td>
+                        <td>htmx 2.0.3 - 2.0.10 (htmx.js and htmx.min.js)</td>
+                        <td>spread syntax in function call arguments</td>
+                    </tr>
+                    <tr>
+                        <td><code>MochaTenEightTwoScriptPreProcessor</code></td>
+                        <td>Mocha 10.8.2 (browser build mocha.js)</td>
+                        <td>the class <code>Runner</code>, async functions,
+                            spread syntax in function call arguments</td>
+                    </tr>
+                </table>
+                <p>
+                    These preprocessors only patch the matching library files (detected by the file name) and
+                    work with the exact code of the supported versions; all other scripts are passed through unchanged.
+                    Mocha versions up to 9.x and htmx versions before 2.0.3 work without a preprocessor.
+                </p>
+                <p>
+                    Every preprocessor accepts a next <code>ScriptPreProcessor</code> as constructor argument;
+                    this way you can combine them with each other or with your own preprocessor:
+                </p>
+                <source><![CDATA[try (WebClient webClient = new WebClient()) {
+    webClient.setScriptPreProcessor(
+            new MochaTenEightTwoScriptPreProcessor(
+                    new HtmxTwoZeroSevenScriptPreProcessor(myScriptPreProcessor)));
+
+    // use the client as usual
+    final HtmlPage page = webClient.getPage(url);
+}]]></source>
+            </subsection>
+        </section>
+
         <section name="Practical Examples and Usage" id="practical_examples">
 
             <subsection name="Example: Using Document.write()" id="example_document_write">

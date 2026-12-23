@@ -28,6 +28,8 @@ import org.htmlunit.ScriptPreProcessor;
 import org.htmlunit.WebClient;
 import org.htmlunit.html.HtmlPage;
 import org.htmlunit.html.XHtmlPage;
+import org.htmlunit.javascript.preprocessor.HtmxTwoZeroSevenScriptPreProcessor;
+import org.htmlunit.javascript.preprocessor.MochaTenEightTwoScriptPreProcessor;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -119,6 +121,30 @@ public class FaqTest {
         try (WebClient webClient = new WebClient()) {
             // activate the ScriptPreProcessor
             webClient.setScriptPreProcessor(myScriptPreProcessor);
+
+            // use the client as usual
+            final HtmlPage page = webClient.getPage(url);
+        }
+    }
+
+    /**
+     * Sample from javascript.xml (ScriptPreProcessor).
+     * @throws Exception if an error occurs
+     */
+    @Test
+    public void scriptPreProcessorChain() throws Exception {
+        final URL url = new URL("https://www.htmlunit.org");
+
+        final ScriptPreProcessor myScriptPreProcessor =
+                (htmlPage, sourceCode, sourceName, lineNumber, htmlElement) -> {
+                    // modify the source code here
+                    return sourceCode;
+                };
+
+        try (WebClient webClient = new WebClient()) {
+            webClient.setScriptPreProcessor(
+                    new MochaTenEightTwoScriptPreProcessor(
+                            new HtmxTwoZeroSevenScriptPreProcessor(myScriptPreProcessor)));
 
             // use the client as usual
             final HtmlPage page = webClient.getPage(url);

@@ -264,21 +264,27 @@ implementation group: 'org.htmlunit', name: 'htmlunit', version: '5.3.0']]></sou
                 <ul>
                     <li>htmx 1.7.0: Full support (see unit test <a href="https://github.com/HtmlUnit/htmlunit/blob/master/src/test/java/org/htmlunit/libraries/htmx/HtmxTest1x7x0.java">here</a>)</li>
                     <li>htmx 1.8.4: Full support (see unit test <a href="https://github.com/HtmlUnit/htmlunit/blob/master/src/test/java/org/htmlunit/libraries/htmx/HtmxTest1x8x4.java">here</a>)</li>
-                    <li>htmx 1.9.x: Full support (see unit test <a href="https://github.com/HtmlUnit/htmlunit/blob/master/src/test/java/org/htmlunit/libraries/htmx/HtmxTest1x9x6.java">here</a>)</li>
-                    <li>htmx 2.0.x: Full support (see unit test <a href="https://github.com/HtmlUnit/htmlunit/blob/master/src/test/java/org/htmlunit/libraries/htmx/HtmxTest2x0x10.java">here</a>)</li>
-                    <li>jQuery 1.8.2: Full support (see unit test <a href="https://github.com/HtmlUnit/htmlunit/blob/master/src/test/java/org/htmlunit/libraries/JQuery182Test.java">here</a>)</li>
-                    <li>jQuery 1.11.3: Full support (see unit test <a href="https://github.com/HtmlUnit/htmlunit/blob/master/src/test/java/org/htmlunit/libraries/JQuery1x11x3Test.java">here</a>)</li>
-                    <li>jQuery 1.12.4: Full support (see unit test <a href="https://github.com/HtmlUnit/htmlunit/blob/master/src/test/java/org/htmlunit/libraries/JQuery1x12x4Test.java">here</a>)</li>
-                    <li>MochiKit 1.4.1: Full support (see unit tests <a href="https://github.com/HtmlUnit/htmlunit/blob/master/src/test/java/org/htmlunit/libraries/MochiKitTest1x4x1.java">here</a>)</li>
-                    <li>MochiKit 1.4.2: Full support (see unit tests <a href="https://github.com/HtmlUnit/htmlunit/blob/master/src/test/java/org/htmlunit/libraries/MochiKitTest1x4x2.java">here</a>)</li>
-                    <li>GWT 2.5.0: Full support (see unit test <a href="https://github.com/HtmlUnit/htmlunit/blob/master/src/test/java/org/htmlunit/libraries/GWT250Test.java">here</a>)</li>
-                    <li>Sarissa 0.9.9.3: Full support (see unit test <a href="https://github.com/HtmlUnit/htmlunit/blob/master/src/test/java/org/htmlunit/libraries/Sarissa0993Test.java">here</a>)</li>
-                    <li>Sarissa 0.9.9.7: Full support (see unit test <a href="https://github.com/HtmlUnit/htmlunit/blob/master/src/test/java/org/htmlunit/libraries/Sarissa0997Test.java">here</a>)</li>
+                    <li>htmx 1.9.x: Full support (see unit test <a href="https://github.com/HtmlUnit/htmlunit/blob/master/src/test/java/org/htmlunit/libraries/htmx/HtmxTest1x9x12.java">here</a>)</li>
+                    <li>htmx 2.0.x: Full support; 2.0.3 - 2.0.10 require the
+                        <a href="javascript.html#script_preprocessor">HtmxTwoZeroSevenScriptPreProcessor</a>
+                        (see unit test <a href="https://github.com/HtmlUnit/htmlunit/blob/master/src/test/java/org/htmlunit/libraries/htmx/HtmxTest2x0x10.java">here</a>)</li>
+                    <li>jQuery 1.8.2: Full support (see unit test <a href="https://github.com/HtmlUnit/htmlunit/blob/master/src/test/java/org/htmlunit/libraries/jquery/JQuery1x8x2Test.java">here</a>)</li>
+                    <li>jQuery 1.11.3: Full support (see unit test <a href="https://github.com/HtmlUnit/htmlunit/blob/master/src/test/java/org/htmlunit/libraries/jquery/JQuery1x11x3Test.java">here</a>)</li>
+                    <li>jQuery 1.12.4: Full support (see unit test <a href="https://github.com/HtmlUnit/htmlunit/blob/master/src/test/java/org/htmlunit/libraries/jquery/JQuery1x12x4Test.java">here</a>)</li>
+                    <li>Mocha 9.2.2: Full support (see unit tests <a href="https://github.com/HtmlUnit/htmlunit/blob/master/src/test/java/org/htmlunit/libraries/mocha/Mocha9x2x2Test.java">here</a>)</li>
+                    <li>Mocha 10.8.2: Full support when using the
+                        <a href="javascript.html#script_preprocessor">MochaTenEightTwoScriptPreProcessor</a>
+                        (see unit tests <a href="https://github.com/HtmlUnit/htmlunit/blob/master/src/test/java/org/htmlunit/libraries/mocha/Mocha10x8x2Test.java">here</a>)</li>
+                    <li>MochiKit 1.4.1: Full support (see unit tests <a href="https://github.com/HtmlUnit/htmlunit/blob/master/src/test/java/org/htmlunit/libraries/mochikit/MochiKitTest1x4x1.java">here</a>)</li>
+                    <li>MochiKit 1.4.2: Full support (see unit tests <a href="https://github.com/HtmlUnit/htmlunit/blob/master/src/test/java/org/htmlunit/libraries/mochikit/MochiKitTest1x4x2.java">here</a>)</li>
+                    <li>GWT 2.5.0: Full support (see unit test <a href="https://github.com/HtmlUnit/htmlunit/blob/master/src/test/java/org/htmlunit/libraries/gwt/GWTTest2x5x0.java">here</a>)</li>
+                    <li>Sarissa 0.9.9.3: Full support (see unit test <a href="https://github.com/HtmlUnit/htmlunit/blob/master/src/test/java/org/htmlunit/libraries/sarissa/Sarissa0993Test.java">here</a>)</li>
+                    <li>Sarissa 0.9.9.7: Full support (see unit test <a href="https://github.com/HtmlUnit/htmlunit/blob/master/src/test/java/org/htmlunit/libraries/sarissa/Sarissa0997Test.java">here</a>)</li>
                     <li>MooTools 1.2.1: Full support (see unit test <a href="https://github.com/HtmlUnit/htmlunit/blob/master/src/test/java/org/htmlunit/libraries/MooTools121Test.java">here</a>)</li>
                     <li>Prototype 1.7.3: Full support (see unit test <a href="https://github.com/HtmlUnit/htmlunit/blob/master/src/test/java/org/htmlunit/libraries/Prototype173Test.java">here</a>)</li>
                     <li>Ext JS 2.2: Very good support (see unit test <a href="https://github.com/HtmlUnit/htmlunit/blob/master/src/test/java/org/htmlunit/libraries/ExtJS22Test.java">here</a>)</li>
-                    <li>Dojo 1.9.3: Very good support (see unit test <a href="https://github.com/HtmlUnit/htmlunit/blob/master/src/test/java/org/htmlunit/libraries/Dojo193Test.java">here</a>)</li>
-                    <li>Dojo 1.0.2: Good support (see unit test <a href="https://github.com/HtmlUnit/htmlunit/blob/master/src/test/java/org/htmlunit/libraries/Dojo102Test.java">here</a>)</li>
+                    <li>Dojo 1.9.3: Very good support (see unit test <a href="https://github.com/HtmlUnit/htmlunit/blob/master/src/test/java/org/htmlunit/libraries/dojo/Dojo193Test.java">here</a>)</li>
+                    <li>Dojo 1.0.2: Good support (see unit test <a href="https://github.com/HtmlUnit/htmlunit/blob/master/src/test/java/org/htmlunit/libraries/dojo/Dojo102Test.java">here</a>)</li>
                     <li>YUI 2.3.0: Good support (see unit test <a href="https://github.com/HtmlUnit/htmlunit/blob/master/src/test/java/org/htmlunit/libraries/YuiTest.java">here</a>)</li>
                 </ul>
             </p>

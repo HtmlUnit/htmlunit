@@ -235,6 +235,11 @@ int remainingJobs = webClient.waitForBackgroundJavaScriptStartingBefore(10_000, 
     }
             ]]></source>
                 </p>
+                <p>
+                    HtmlUnit already provides preprocessors for some JavaScript libraries using features
+                    not supported by Rhino so far (e.g. htmx 2.0.3 - 2.0.10 and Mocha 10.8.2); see
+                    <a href="javascript.html#script_preprocessor">Modifying the JavaScript Code</a> for details.
+                </p>
             </answer>
         </faq>
 
