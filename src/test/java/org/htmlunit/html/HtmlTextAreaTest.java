@@ -432,4 +432,24 @@ public class HtmlTextAreaTest extends SimpleWebTestCase {
         assertEquals("<textarea id=\"t\">x\uD83D\uDE00&amp;y</textarea>", textArea.asXml().trim());
     }
 
+
+    /**
+     * Quotes are not escaped in the text of a textarea (like in all other text).
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void asXmlQuotes() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head></head>\n"
+            + "<body>\n"
+            + "<textarea id='t'>a</textarea>"
+            + "</body></html>";
+
+        final HtmlPage page = loadPage(html);
+        final HtmlTextArea textArea = page.getHtmlElementById("t");
+        textArea.setText("a\"b'c<d");
+        assertEquals("<textarea id=\"t\">a\"b'c&lt;d</textarea>", textArea.asXml().trim());
+    }
+
 }

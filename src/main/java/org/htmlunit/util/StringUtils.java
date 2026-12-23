@@ -350,10 +350,13 @@ public final class StringUtils {
      *
      * @param s the string to escape
      * @return the escaped form of the specified string
+     * @deprecated as of version 5.11.0; use {@link XmlUtils#escapeXmlText(String)} for the XML serialization
+     *             (innerHTML, outerHTML, XMLSerializer) or {@link XmlUtils#escapeTextForAsXml(String)}
+     *             for asXml()
      */
+    @Deprecated(since = "5.11.0", forRemoval = true)
     public static String escapeXmlChars(final String s) {
-        return org.apache.commons.lang3.StringUtils.
-                replaceEach(s, new String[] {"&", "<", ">"}, new String[] {"&amp;", "&lt;", "&gt;"});
+        return XmlUtils.escapeXmlText(s);
     }
 
     /**
@@ -363,7 +366,10 @@ public final class StringUtils {
      *
      * @param text the text to escape
      * @return the escaped value, or {@code null} if the input is {@code null}
+     * @deprecated as of version 5.11.0; use {@link XmlUtils#escapeTextForAsXml(String)} (quotes are not
+     *             escaped in text) or {@link XmlUtils#escapeAttributeValueForAsXml(String)}
      */
+    @Deprecated(since = "5.11.0", forRemoval = true)
     public static String escapeXml(final String text) {
         if (text == null) {
             return null;
@@ -378,7 +384,7 @@ public final class StringUtils {
 
         for (int i = offset; i < max; i++) {
             final int codepoint = Character.codePointAt(text, i);
-            final boolean codepointValid = supportedByXML10(codepoint);
+            final boolean codepointValid = XmlUtils.supportedByXML10(codepoint);
 
             if (!codepointValid
                     || codepoint == '<'
@@ -444,92 +450,13 @@ public final class StringUtils {
      *
      * @param attValue the attribute value to escape
      * @return the escaped value, or {@code null} if the input is {@code null}
+     * @deprecated as of version 5.11.0; use {@link XmlUtils#escapeAttributeValueForAsXml(String)} for asXml()
+     *             or {@link XmlUtils#escapeXmlAttributeValue(String)} for the XML serialization
+     *             (outerHTML, XMLSerializer)
      */
+    @Deprecated(since = "5.11.0", forRemoval = true)
     public static String escapeXmlAttributeValue(final String attValue) {
-        if (attValue == null) {
-            return null;
-        }
-
-        StringBuilder escaped = null;
-
-        final int offset = 0;
-        final int max = attValue.length();
-
-        int readOffset = offset;
-
-        for (int i = offset; i < max; i++) {
-            final int codepoint = Character.codePointAt(attValue, i);
-            final boolean codepointValid = supportedByXML10(codepoint);
-
-            if (!codepointValid
-                    || codepoint == '<'
-                    || codepoint == '&'
-                    || codepoint == '"') {
-
-                // replacement required
-                if (escaped == null) {
-                    escaped = new StringBuilder(max);
-                }
-
-                if (i > readOffset) {
-                    escaped.append(attValue, readOffset, i);
-                }
-
-                readOffset = i + 1;
-
-                // skip
-                if (!codepointValid) {
-                    continue;
-                }
-
-                if (codepoint == '<') {
-                    escaped.append("&lt;");
-                }
-                else if (codepoint == '&') {
-                    escaped.append("&amp;");
-                }
-                else if (codepoint == '\"') {
-                    escaped.append("&quot;");
-                }
-            }
-            else if (Character.charCount(codepoint) > 1) {
-                // skip the low surrogate, it belongs to this code point
-                i++;
-            }
-        }
-
-        if (escaped == null) {
-            return attValue;
-        }
-
-        if (max > readOffset) {
-            escaped.append(attValue, readOffset, max);
-        }
-
-        return escaped.toString();
-    }
-
-    /*
-     * XML 1.0 does not allow control characters or unpaired Unicode surrogate codepoints.
-     * We will remove characters that do not fit in the following ranges:
-     * #x9 | #xA | #xD | [#x20-#xD7FF] | [#xE000-#xFFFD] | [#x10000-#x10FFFF]
-     */
-    private static boolean supportedByXML10(final int codepoint) {
-        if (codepoint < 0x20) {
-            return codepoint == 0x9 || codepoint == 0xA || codepoint == 0xD;
-        }
-        if (codepoint <= 0xD7FF) {
-            return true;
-        }
-
-        if (codepoint < 0xE000) {
-            return false;
-        }
-        if (codepoint <= 0xFFFD) {
-            return true;
-        }
-
-        return codepoint >= 0x10000;
+        return XmlUtils.escapeAttributeValueForAsXml(attValue);
     }
 
     /**
@@ -1050,38 +977,10 @@ public final class StringUtils {
      *
      * @param text the text to escape
      * @return the escaped value, or {@code null} if the input is {@code null}
+     * @deprecated as of version 5.11.0; use {@link XmlUtils#escapeHtmlText(String)}
      */
+    @Deprecated
     public static String escapeHtmlText(final String text) {
-        if (text == null) {
-            return null;
-        }
-
-        final int max = text.length();
-        StringBuilder escaped = null;
-        int readOffset = 0;
-
-        for (int i = 0; i < max; i++) {
-            final String replacement = switch (text.charAt(i)) {
-                case '&' -> "&amp;";
-                case '<' -> "&lt;";
-                case '>' -> "&gt;";
-                case '\u00A0' -> "&nbsp;";
-                default -> null;
-            };
-
-            if (replacement != null) {
-                if (escaped == null) {
-                    escaped = new StringBuilder(max + 16);
-                }
-                escaped.append(text, readOffset, i).append(replacement);
-                readOffset = i + 1;
-            }
-        }
-
-        if (escaped == null) {
-            return text;
-        }
-
-        return escaped.append(text, readOffset, max).toString();
+        return XmlUtils.escapeHtmlText(text);
     }
 }

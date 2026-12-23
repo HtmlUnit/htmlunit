@@ -150,7 +150,7 @@ public final class XmlMarkupSerializer {
             builder.append("<!--").append(node.getNodeValue()).append("-->");
         }
         else if (node instanceof DomText) {
-            builder.append(StringUtils.escapeXmlChars(node.getNodeValue()));
+            builder.append(XmlUtils.escapeXmlText(node.getNodeValue()));
         }
         else if (node instanceof DomProcessingInstruction pi) {
             builder.append("<?").append(pi.getTarget());

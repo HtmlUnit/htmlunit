@@ -199,7 +199,7 @@ public class XmlSerializer {
                 .append(entry.getKey())
                 .append("=\"");
             final String value = entry.getValue().getNodeValue();
-            builder_.append(org.htmlunit.util.StringUtils.escapeXmlAttributeValue(value))
+            builder_.append(org.htmlunit.util.XmlUtils.escapeAttributeValueForAsXml(value))
                 .append('"');
         }
     }

@@ -24,6 +24,7 @@ import org.htmlunit.javascript.host.event.Event;
 import org.htmlunit.javascript.host.event.MouseEvent;
 import org.htmlunit.util.NameValuePair;
 import org.htmlunit.util.StringUtils;
+import org.htmlunit.util.XmlUtils;
 
 /**
  * Wrapper for the HTML element "textarea".
@@ -484,7 +485,7 @@ public class HtmlTextArea extends HtmlElement implements DisabledElement, Submit
         printOpeningTagContentAsXml(printWriter);
 
         printWriter.print(">");
-        printWriter.print(StringUtils.escapeXml(getText()));
+        printWriter.print(XmlUtils.escapeTextForAsXml(getText()));
         printWriter.print("</textarea>");
         return true;
     }

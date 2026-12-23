@@ -123,6 +123,7 @@ import org.htmlunit.javascript.host.dom.Document;
 import org.htmlunit.javascript.host.dom.DocumentFragment;
 import org.htmlunit.javascript.host.dom.Node;
 import org.htmlunit.util.StringUtils;
+import org.htmlunit.util.XmlUtils;
 import org.w3c.dom.NamedNodeMap;
 
 /**
@@ -282,7 +283,7 @@ public class XMLSerializer extends HtmlUnitScriptable {
 
                 case Node.TEXT_NODE:
                     String value = child.getNodeValue();
-                    value = StringUtils.escapeXmlChars(value);
+                    value = XmlUtils.escapeXmlText(value);
                     builder.append(value);
                     break;
 

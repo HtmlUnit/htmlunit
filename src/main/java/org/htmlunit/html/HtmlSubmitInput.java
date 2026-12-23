@@ -21,7 +21,7 @@ import java.util.Map;
 import org.htmlunit.SgmlPage;
 import org.htmlunit.javascript.host.event.KeyboardEvent;
 import org.htmlunit.util.NameValuePair;
-import org.htmlunit.util.StringUtils;
+import org.htmlunit.util.XmlUtils;
 
 /**
  * Wrapper for the HTML element "input".
@@ -123,7 +123,7 @@ public class HtmlSubmitInput extends HtmlInput implements LabelableElement {
                 printWriter.print(" ");
                 printWriter.print(name);
                 printWriter.print("=\"");
-                printWriter.print(StringUtils.escapeXmlAttributeValue(value));
+                printWriter.print(XmlUtils.escapeAttributeValueForAsXml(value));
                 printWriter.print("\"");
             }
         }

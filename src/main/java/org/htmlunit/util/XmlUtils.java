@@ -397,6 +397,179 @@ public final class XmlUtils {
     }
 
     /**
+     * Escapes the text content of a node for the HTML serialization (e.g. innerHTML/outerHTML of an HTML
+     * document): {@code &}, {@code <}, {@code >} and the no-break space (U+00A0) are replaced by
+     * the corresponding character references. Quotes are not escaped in text, and no characters are removed.
+     *
+     * @param text the text to escape
+     * @return the escaped value or {@code null} if the text is {@code null}
+     * @see <a href="https://html.spec.whatwg.org/multipage/parsing.html#escapingString">
+     *      HTML Standard - Escaping a string</a>
+     */
+    public static String escapeHtmlText(final String text) {
+        return escapeText(text, false);
+    }
+
+    /**
+     * Escapes the text content of a node for the XML serialization (e.g. innerHTML/outerHTML of an XHTML
+     * or XML document, XMLSerializer): {@code &}, {@code <} and {@code >} are replaced by the
+     * corresponding character references; all other characters (including quotes and the no-break space)
+     * are kept, no characters are removed.
+     *
+     * @param text the text to escape
+     * @return the escaped value or {@code null} if the text is {@code null}
+     * @see <a href="https://w3c.github.io/DOM-Parsing/#xml-serializing-a-text-node">
+     *      DOM Parsing and Serialization - XML serializing a Text node</a>
+     */
+    public static String escapeXmlText(final String text) {
+        return escapeText(text, true);
+    }
+
+    /**
+     * Escapes the text content of a node for {@link DomNode#asXml()}: {@code &}, {@code <} and {@code >}
+     * are replaced by the corresponding entities; quotes are not escaped. Characters not allowed in
+     * XML 1.0 (control characters, unpaired surrogates, U+FFFE and U+FFFF) are removed, so the result
+     * is always well-formed.
+     *
+     * @param text the text to escape
+     * @return the escaped value or {@code null} if the text is {@code null}
+     */
+    public static String escapeTextForAsXml(final String text) {
+        return escapeForAsXml(text, false);
+    }
+
+    /**
+     * Escapes an attribute value for {@link DomNode#asXml()}: {@code <}, {@code &} and {@code "}
+     * are replaced by the corresponding entities, as required by the
+     * <a href="https://www.w3.org/TR/REC-xml/#d0e888">XML specification</a>. Characters not allowed in
+     * XML 1.0 (control characters, unpaired surrogates, U+FFFE and U+FFFF) are removed, so the result
+     * is always well-formed.
+     *
+     * @param value the attribute value to escape
+     * @return the escaped value or {@code null} if the value is {@code null}
+     */
+    public static String escapeAttributeValueForAsXml(final String value) {
+        return escapeForAsXml(value, true);
+    }
+
+    /**
+     * Escapes the text content of a node using the HTML or the XML serialization rules.
+     *
+     * @param text the text to escape
+     * @param xml whether to use the XML rules
+     * @return the escaped value or {@code null} if the text is {@code null}
+     */
+    private static String escapeText(final String text, final boolean xml) {
+        if (text == null) {
+            return null;
+        }
+
+        final int length = text.length();
+        StringBuilder builder = null;
+        int readOffset = 0;
+        for (int i = 0; i < length; i++) {
+            final String replacement = switch (text.charAt(i)) {
+                case '&' -> "&amp;";
+                case '<' -> "&lt;";
+                case '>' -> "&gt;";
+                case '\u00A0' -> xml ? null : "&nbsp;";
+                default -> null;
+            };
+
+            if (replacement != null) {
+                if (builder == null) {
+                    builder = new StringBuilder(length + 16);
+                }
+                builder.append(text, readOffset, i).append(replacement);
+                readOffset = i + 1;
+            }
+        }
+
+        if (builder == null) {
+            return text;
+        }
+        return builder.append(text, readOffset, length).toString();
+    }
+
+    /**
+     * Escapes a text or an attribute value for {@link DomNode#asXml()}; characters not allowed in XML 1.0
+     * are removed, surrogate pairs are kept.
+     *
+     * @param text the text or attribute value to escape
+     * @param attribute whether the text is an attribute value
+     * @return the escaped value or {@code null} if the text is {@code null}
+     */
+    private static String escapeForAsXml(final String text, final boolean attribute) {
+        if (text == null) {
+            return null;
+        }
+
+        final int length = text.length();
+        StringBuilder builder = null;
+        int readOffset = 0;
+        for (int i = 0; i < length; i++) {
+            final int codepoint = Character.codePointAt(text, i);
+            final boolean valid = supportedByXML10(codepoint);
+
+            final String replacement;
+            if (!valid) {
+                replacement = "";
+            }
+            else {
+                replacement = switch (codepoint) {
+                    case '&' -> "&amp;";
+                    case '<' -> "&lt;";
+                    case '>' -> attribute ? null : "&gt;";
+                    case '"' -> attribute ? "&quot;" : null;
+                    default -> null;
+                };
+            }
+
+            if (replacement != null) {
+                if (builder == null) {
+                    builder = new StringBuilder(length + 16);
+                }
+                builder.append(text, readOffset, i).append(replacement);
+                readOffset = i + 1;
+            }
+            else if (Character.charCount(codepoint) > 1) {
+                // skip the low surrogate, it belongs to this code point
+                i++;
+            }
+        }
+
+        if (builder == null) {
+            return text;
+        }
+        return builder.append(text, readOffset, length).toString();
+    }
+
+    /**
+     * XML 1.0 does not allow control characters or unpaired Unicode surrogate code points.
+     * Allowed are: #x9 | #xA | #xD | [#x20-#xD7FF] | [#xE000-#xFFFD] | [#x10000-#x10FFFF]
+     *
+     * @param codepoint the code point to check
+     * @return whether the code point is allowed in XML 1.0
+     */
+    static boolean supportedByXML10(final int codepoint) {
+        if (codepoint < 0x20) {
+            return codepoint == 0x9 || codepoint == 0xA || codepoint == 0xD;
+        }
+        if (codepoint <= 0xD7FF) {
+            return true;
+        }
+
+        if (codepoint < 0xE000) {
+            return false;
+        }
+        if (codepoint <= 0xFFFD) {
+            return true;
+        }
+
+        return codepoint >= 0x10000;
+    }
+
+    /**
      * Escapes an attribute value using the HTML or the XML rules.
      *
      * @param value the attribute value to escape

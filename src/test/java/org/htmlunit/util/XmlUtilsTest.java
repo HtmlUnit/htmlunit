@@ -466,4 +466,289 @@ public class XmlUtilsTest {
         wasBlank.setAccessible(true);
         return wasBlank.invoke(trackerInstance);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void escapeAttributeValueForAsXml() throws Exception {
+        final StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < 1024; i++) {
+            sb.append((char) i);
+        }
+
+        final StringBuilder expected = new StringBuilder("\t\n\r");
+        for (int i = 32; i < 1024; i++) {
+            if (i == '&') {
+                expected.append("&amp;");
+            }
+            else if (i == '<') {
+                expected.append("&lt;");
+            }
+            else if (i == '"') {
+                expected.append("&quot;");
+            }
+            else {
+                expected.append((char) i);
+            }
+        }
+
+        assertEquals(expected.toString(), XmlUtils.escapeAttributeValueForAsXml(sb.toString()));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void escapeAttributeValueForAsXmlBorderCases() throws Exception {
+        assertNull(XmlUtils.escapeAttributeValueForAsXml(null));
+        assertEquals("", XmlUtils.escapeAttributeValueForAsXml(""));
+
+        // [#x20-#xD7FF]
+        assertEquals("", XmlUtils.escapeAttributeValueForAsXml("\u001f"));
+        assertEquals("\u0020", XmlUtils.escapeAttributeValueForAsXml("\u0020"));
+        assertEquals("\u0021", XmlUtils.escapeAttributeValueForAsXml("\u0021"));
+
+        assertEquals("\uD7FE", XmlUtils.escapeAttributeValueForAsXml("\uD7FE"));
+        assertEquals("\uD7FF", XmlUtils.escapeAttributeValueForAsXml("\uD7FF"));
+        assertEquals("", XmlUtils.escapeAttributeValueForAsXml("\uD800"));
+
+        // [#xE000-#xFFFD]
+        assertEquals("", XmlUtils.escapeAttributeValueForAsXml("\uDFFF"));
+        assertEquals("\uE000", XmlUtils.escapeAttributeValueForAsXml("\uE000"));
+        assertEquals("\uE001", XmlUtils.escapeAttributeValueForAsXml("\uE001"));
+
+        assertEquals("\uFFFC", XmlUtils.escapeAttributeValueForAsXml("\uFFFC"));
+        assertEquals("\uFFFD", XmlUtils.escapeAttributeValueForAsXml("\uFFFD"));
+        assertEquals("", XmlUtils.escapeAttributeValueForAsXml("\uFFFE"));
+
+        // [#x10000-#x10FFFF]
+        assertEquals("\uD800\uDC00", XmlUtils.escapeAttributeValueForAsXml("\uD800\uDC00"));
+        assertEquals("\uD83D\uDE00", XmlUtils.escapeAttributeValueForAsXml("\uD83D\uDE00"));
+        assertEquals("\uDBFF\uDFFF", XmlUtils.escapeAttributeValueForAsXml("\uDBFF\uDFFF"));
+        assertEquals("a\uD83D\uDE00&amp;\uD83D\uDE00b",
+                XmlUtils.escapeAttributeValueForAsXml("a\uD83D\uDE00&\uD83D\uDE00b"));
+        assertEquals("\uD83D\uDE00", XmlUtils.escapeAttributeValueForAsXml("\u0001\uD83D\uDE00"));
+
+        // lone surrogates next to valid pairs are removed, the pairs are kept
+        assertEquals("ab", XmlUtils.escapeAttributeValueForAsXml("a\uD83Db"));
+        assertEquals("a", XmlUtils.escapeAttributeValueForAsXml("a\uD83D"));
+        assertEquals("", XmlUtils.escapeAttributeValueForAsXml("\uDE00\uD83D"));
+        assertEquals("\uD83D\uDE00", XmlUtils.escapeAttributeValueForAsXml("\uD83D\uDE00\uDE00"));
+        assertEquals("\uD83D\uDE00", XmlUtils.escapeAttributeValueForAsXml("\uD83D\uD83D\uDE00"));
+        assertEquals("\uD83D\uDE00&amp;", XmlUtils.escapeAttributeValueForAsXml("\uDE00\uD83D\uDE00&"));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void escapeHtmlText() throws Exception {
+        final StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < 1024; i++) {
+            sb.append((char) i);
+        }
+
+        // unlike escapeXml, nothing is removed and the quotes stay as they are
+        final StringBuilder expected = new StringBuilder();
+        for (int i = 0; i < 1024; i++) {
+            if (i == '&') {
+                expected.append("&amp;");
+            }
+            else if (i == '<') {
+                expected.append("&lt;");
+            }
+            else if (i == '>') {
+                expected.append("&gt;");
+            }
+            else if (i == '\u00A0') {
+                expected.append("&nbsp;");
+            }
+            else {
+                expected.append((char) i);
+            }
+        }
+
+        assertEquals(expected.toString(), XmlUtils.escapeHtmlText(sb.toString()));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void escapeHtmlTextBorderCases() throws Exception {
+        assertNull(XmlUtils.escapeHtmlText(null));
+        assertEquals("", XmlUtils.escapeHtmlText(""));
+
+        assertEquals("&amp;", XmlUtils.escapeHtmlText("&"));
+        assertEquals("&lt;", XmlUtils.escapeHtmlText("<"));
+        assertEquals("&gt;", XmlUtils.escapeHtmlText(">"));
+        assertEquals("&nbsp;", XmlUtils.escapeHtmlText("\u00A0"));
+
+        // first, last, and consecutive characters
+        assertEquals("&nbsp;a", XmlUtils.escapeHtmlText("\u00A0a"));
+        assertEquals("a&nbsp;", XmlUtils.escapeHtmlText("a\u00A0"));
+        assertEquals("&nbsp;&nbsp;", XmlUtils.escapeHtmlText("\u00A0\u00A0"));
+        assertEquals("a&amp;&amp;b", XmlUtils.escapeHtmlText("a&&b"));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void escapeHtmlTextQuotes() throws Exception {
+        // quotes are only escaped in attribute values, not in text
+        assertEquals("\"q\" 'a'", XmlUtils.escapeHtmlText("\"q\" 'a'"));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void escapeHtmlTextDoesNotEscapeTwice() throws Exception {
+        // an entity-like text is data and has to survive as data
+        assertEquals("&amp;amp;", XmlUtils.escapeHtmlText("&amp;"));
+        assertEquals("&amp;nbsp;", XmlUtils.escapeHtmlText("&nbsp;"));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void escapeHtmlTextKeepsOtherCharacters() throws Exception {
+        // not valid in XML 1.0, but the HTML serialization keeps them
+        assertEquals("\u0000\u0001\u001f", XmlUtils.escapeHtmlText("\u0000\u0001\u001f"));
+        assertEquals("\uFFFE\uFFFF", XmlUtils.escapeHtmlText("\uFFFE\uFFFF"));
+
+        // lone surrogates
+        assertEquals("\uD800", XmlUtils.escapeHtmlText("\uD800"));
+        assertEquals("\uDFFF", XmlUtils.escapeHtmlText("\uDFFF"));
+
+        // surrogate pairs, also next to a character that gets escaped
+        assertEquals("\uD83D\uDE00", XmlUtils.escapeHtmlText("\uD83D\uDE00"));
+        assertEquals("\uD83D\uDE00&amp;", XmlUtils.escapeHtmlText("\uD83D\uDE00&"));
+        assertEquals("&amp;\uD83D\uDE00", XmlUtils.escapeHtmlText("&\uD83D\uDE00"));
+
+        // other space characters are not touched, only the plain non-breaking space is
+        assertEquals("\u2007\u202F\u3000 ", XmlUtils.escapeHtmlText("\u2007\u202F\u3000 "));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void escapeHtmlTextSameInstanceIfNothingToEscape() throws Exception {
+        final String text = "nothing to escape here";
+        assertSame(text, XmlUtils.escapeHtmlText(text));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void escapeHtmlTextInnerHtmlExample() throws Exception {
+        // the text used in InnerHtmlSerializationTest, as browsers serialize it
+        assertEquals("&lt;b id=\"x\"&gt;a &amp;amp; b &amp; c \"q\"&lt;/b&gt;&nbsp;z",
+                XmlUtils.escapeHtmlText("<b id=\"x\">a &amp; b & c \"q\"</b>\u00A0z"));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void escapeTextForAsXml() throws Exception {
+        final StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < 1024; i++) {
+            sb.append((char) i);
+        }
+
+        final StringBuilder expected = new StringBuilder("\t\n\r");
+        for (int i = 32; i < 1024; i++) {
+            if (i == '&') {
+                expected.append("&amp;");
+            }
+            else if (i == '<') {
+                expected.append("&lt;");
+            }
+            else if (i == '>') {
+                expected.append("&gt;");
+            }
+            else {
+                expected.append((char) i);
+            }
+        }
+
+        assertEquals(expected.toString(), XmlUtils.escapeTextForAsXml(sb.toString()));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void escapeTextForAsXmlBorderCases() throws Exception {
+        assertNull(XmlUtils.escapeTextForAsXml(null));
+        assertEquals("", XmlUtils.escapeTextForAsXml(""));
+
+        // [#x20-#xD7FF]
+        assertEquals("", XmlUtils.escapeTextForAsXml("\u001f"));
+        assertEquals("\u0020", XmlUtils.escapeTextForAsXml("\u0020"));
+        assertEquals("\u0021", XmlUtils.escapeTextForAsXml("\u0021"));
+
+        assertEquals("\uD7FE", XmlUtils.escapeTextForAsXml("\uD7FE"));
+        assertEquals("\uD7FF", XmlUtils.escapeTextForAsXml("\uD7FF"));
+        assertEquals("", XmlUtils.escapeTextForAsXml("\uD800"));
+
+        // [#xE000-#xFFFD]
+        assertEquals("", XmlUtils.escapeTextForAsXml("\uDFFF"));
+        assertEquals("\uE000", XmlUtils.escapeTextForAsXml("\uE000"));
+        assertEquals("\uE001", XmlUtils.escapeTextForAsXml("\uE001"));
+
+        assertEquals("\uFFFC", XmlUtils.escapeTextForAsXml("\uFFFC"));
+        assertEquals("\uFFFD", XmlUtils.escapeTextForAsXml("\uFFFD"));
+        assertEquals("", XmlUtils.escapeTextForAsXml("\uFFFE"));
+
+        // [#x10000-#x10FFFF]
+        assertEquals("\uD800\uDC00", XmlUtils.escapeTextForAsXml("\uD800\uDC00"));
+        assertEquals("\uD83D\uDE00", XmlUtils.escapeTextForAsXml("\uD83D\uDE00"));
+        assertEquals("\uDBFF\uDFFF", XmlUtils.escapeTextForAsXml("\uDBFF\uDFFF"));
+        assertEquals("a\uD83D\uDE00&amp;\uD83D\uDE00b",
+                XmlUtils.escapeTextForAsXml("a\uD83D\uDE00&\uD83D\uDE00b"));
+        assertEquals("\uD83D\uDE00", XmlUtils.escapeTextForAsXml("\u0001\uD83D\uDE00"));
+
+        // lone surrogates next to valid pairs are removed, the pairs are kept
+        assertEquals("ab", XmlUtils.escapeTextForAsXml("a\uD83Db"));
+        assertEquals("a", XmlUtils.escapeTextForAsXml("a\uD83D"));
+        assertEquals("", XmlUtils.escapeTextForAsXml("\uDE00\uD83D"));
+        assertEquals("\uD83D\uDE00", XmlUtils.escapeTextForAsXml("\uD83D\uDE00\uDE00"));
+        assertEquals("\uD83D\uDE00", XmlUtils.escapeTextForAsXml("\uD83D\uD83D\uDE00"));
+        assertEquals("\uD83D\uDE00&amp;", XmlUtils.escapeTextForAsXml("\uDE00\uD83D\uDE00&"));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void escapeTextForAsXmlQuotes() throws Exception {
+        assertEquals("a\"b'c", XmlUtils.escapeTextForAsXml("a\"b'c"));
+        assertEquals("\u00A0", XmlUtils.escapeTextForAsXml("\u00A0"));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void escapeXmlText() throws Exception {
+        assertNull(XmlUtils.escapeXmlText(null));
+        assertEquals("", XmlUtils.escapeXmlText(""));
+
+        final String nothing = "abc \"'\u00A0\t\n";
+        assertSame(nothing, XmlUtils.escapeXmlText(nothing));
+
+        assertEquals("&amp;&lt;&gt;", XmlUtils.escapeXmlText("&<>"));
+        assertEquals("a&amp;amp;b", XmlUtils.escapeXmlText("a&amp;b"));
+
+        // the serialization does not remove characters
+        assertEquals("a\u0001\uFFFE\uD800b", XmlUtils.escapeXmlText("a\u0001\uFFFE\uD800b"));
+        assertEquals("\uD83D\uDE00&lt;", XmlUtils.escapeXmlText("\uD83D\uDE00<"));
+    }
 }

@@ -1140,8 +1140,8 @@ public class Element extends Node {
             String s = node.getNodeValue();
             if (html) {
                 s = switch (escape) {
-                    case HTML -> StringUtils.escapeHtmlText(s);
-                    case XML -> StringUtils.escapeXmlChars(s);   // & < > only, nbsp stays as is
+                    case HTML -> XmlUtils.escapeHtmlText(s);
+                    case XML -> XmlUtils.escapeXmlText(s);   // & < > only, nbsp stays as is
                     case NONE -> s;
                 };
             }

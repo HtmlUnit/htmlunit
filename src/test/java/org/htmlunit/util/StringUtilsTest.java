@@ -406,81 +406,24 @@ public class StringUtilsTest {
 
 
     /**
+     * The deprecated methods forward to {@link XmlUtils}.
+     *
      * @throws Exception if the test fails
      */
     @Test
-    public void escapeXmlAttributeValue() throws Exception {
-        final StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < 1024; i++) {
-            sb.append((char) i);
-        }
-
-        final StringBuilder expected = new StringBuilder("\t\n\r");
-        for (int i = 32; i < 1024; i++) {
-            if (i == '&') {
-                expected.append("&amp;");
-            }
-            else if (i == '<') {
-                expected.append("&lt;");
-            }
-            else if (i == '"') {
-                expected.append("&quot;");
-            }
-            else {
-                expected.append((char) i);
-            }
-        }
-
-        assertEquals(expected.toString(), StringUtils.escapeXmlAttributeValue(sb.toString()));
+    @SuppressWarnings("deprecation")
+    public void deprecatedEscapeForwarders() throws Exception {
+        final String text = "a&<>\"'\u00A0\u0001\uD83D\uDE00\t";
+        assertEquals(XmlUtils.escapeXmlText(text), StringUtils.escapeXmlChars(text));
+        assertEquals(XmlUtils.escapeHtmlText(text), StringUtils.escapeHtmlText(text));
+        assertEquals(XmlUtils.escapeAttributeValueForAsXml(text), StringUtils.escapeXmlAttributeValue(text));
     }
 
     /**
      * @throws Exception if the test fails
      */
     @Test
-    public void escapeXmlAttributeValueBorderCases() throws Exception {
-        assertNull(StringUtils.escapeXmlAttributeValue(null));
-        assertEquals("", StringUtils.escapeXmlAttributeValue(""));
-
-        // [#x20-#xD7FF]
-        assertEquals("", StringUtils.escapeXmlAttributeValue("\u001f"));
-        assertEquals("\u0020", StringUtils.escapeXmlAttributeValue("\u0020"));
-        assertEquals("\u0021", StringUtils.escapeXmlAttributeValue("\u0021"));
-
-        assertEquals("\uD7FE", StringUtils.escapeXmlAttributeValue("\uD7FE"));
-        assertEquals("\uD7FF", StringUtils.escapeXmlAttributeValue("\uD7FF"));
-        assertEquals("", StringUtils.escapeXmlAttributeValue("\uD800"));
-
-        // [#xE000-#xFFFD]
-        assertEquals("", StringUtils.escapeXmlAttributeValue("\uDFFF"));
-        assertEquals("\uE000", StringUtils.escapeXmlAttributeValue("\uE000"));
-        assertEquals("\uE001", StringUtils.escapeXmlAttributeValue("\uE001"));
-
-        assertEquals("\uFFFC", StringUtils.escapeXmlAttributeValue("\uFFFC"));
-        assertEquals("\uFFFD", StringUtils.escapeXmlAttributeValue("\uFFFD"));
-        assertEquals("", StringUtils.escapeXmlAttributeValue("\uFFFE"));
-
-        // [#x10000-#x10FFFF]
-        assertEquals("\uD800\uDC00", StringUtils.escapeXmlAttributeValue("\uD800\uDC00"));
-        assertEquals("\uD83D\uDE00", StringUtils.escapeXmlAttributeValue("\uD83D\uDE00"));
-        assertEquals("\uDBFF\uDFFF", StringUtils.escapeXmlAttributeValue("\uDBFF\uDFFF"));
-        assertEquals("a\uD83D\uDE00&amp;\uD83D\uDE00b",
-                StringUtils.escapeXmlAttributeValue("a\uD83D\uDE00&\uD83D\uDE00b"));
-        assertEquals("\uD83D\uDE00", StringUtils.escapeXmlAttributeValue("\u0001\uD83D\uDE00"));
-
-        // lone surrogates next to valid pairs are removed, the pairs are kept
-        assertEquals("ab", StringUtils.escapeXmlAttributeValue("a\uD83Db"));
-        assertEquals("a", StringUtils.escapeXmlAttributeValue("a\uD83D"));
-        assertEquals("", StringUtils.escapeXmlAttributeValue("\uDE00\uD83D"));
-        assertEquals("\uD83D\uDE00", StringUtils.escapeXmlAttributeValue("\uD83D\uDE00\uDE00"));
-        assertEquals("\uD83D\uDE00", StringUtils.escapeXmlAttributeValue("\uD83D\uD83D\uDE00"));
-        assertEquals("\uD83D\uDE00&amp;", StringUtils.escapeXmlAttributeValue("\uDE00\uD83D\uDE00&"));
-    }
-
-    /**
-     * @throws Exception if the test fails
-     */
-    @Test
+    @SuppressWarnings("deprecation")
     public void escapeXml() throws Exception {
         final StringBuilder sb = new StringBuilder();
         for (int i = 0; i < 1024; i++) {
@@ -516,6 +459,7 @@ public class StringUtilsTest {
      * @throws Exception if the test fails
      */
     @Test
+    @SuppressWarnings("deprecation")
     public void escapeXmlBorderCases() throws Exception {
         assertNull(StringUtils.escapeXml(null));
         assertEquals("", StringUtils.escapeXml(""));
@@ -781,116 +725,4 @@ public class StringUtilsTest {
         assertEquals("/a/.../b", StringUtils.removeDots("/a/.../b"));
     }
 
-    /**
-     * @throws Exception if the test fails
-     */
-    @Test
-    public void escapeHtmlText() throws Exception {
-        final StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < 1024; i++) {
-            sb.append((char) i);
-        }
-
-        // unlike escapeXml, nothing is removed and the quotes stay as they are
-        final StringBuilder expected = new StringBuilder();
-        for (int i = 0; i < 1024; i++) {
-            if (i == '&') {
-                expected.append("&amp;");
-            }
-            else if (i == '<') {
-                expected.append("&lt;");
-            }
-            else if (i == '>') {
-                expected.append("&gt;");
-            }
-            else if (i == '\u00A0') {
-                expected.append("&nbsp;");
-            }
-            else {
-                expected.append((char) i);
-            }
-        }
-
-        assertEquals(expected.toString(), StringUtils.escapeHtmlText(sb.toString()));
-    }
-
-    /**
-     * @throws Exception if the test fails
-     */
-    @Test
-    public void escapeHtmlTextBorderCases() throws Exception {
-        assertNull(StringUtils.escapeHtmlText(null));
-        assertEquals("", StringUtils.escapeHtmlText(""));
-
-        assertEquals("&amp;", StringUtils.escapeHtmlText("&"));
-        assertEquals("&lt;", StringUtils.escapeHtmlText("<"));
-        assertEquals("&gt;", StringUtils.escapeHtmlText(">"));
-        assertEquals("&nbsp;", StringUtils.escapeHtmlText("\u00A0"));
-
-        // first, last, and consecutive characters
-        assertEquals("&nbsp;a", StringUtils.escapeHtmlText("\u00A0a"));
-        assertEquals("a&nbsp;", StringUtils.escapeHtmlText("a\u00A0"));
-        assertEquals("&nbsp;&nbsp;", StringUtils.escapeHtmlText("\u00A0\u00A0"));
-        assertEquals("a&amp;&amp;b", StringUtils.escapeHtmlText("a&&b"));
-    }
-
-    /**
-     * @throws Exception if the test fails
-     */
-    @Test
-    public void escapeHtmlTextQuotes() throws Exception {
-        // quotes are only escaped in attribute values, not in text
-        assertEquals("\"q\" 'a'", StringUtils.escapeHtmlText("\"q\" 'a'"));
-    }
-
-    /**
-     * @throws Exception if the test fails
-     */
-    @Test
-    public void escapeHtmlTextDoesNotEscapeTwice() throws Exception {
-        // an entity-like text is data and has to survive as data
-        assertEquals("&amp;amp;", StringUtils.escapeHtmlText("&amp;"));
-        assertEquals("&amp;nbsp;", StringUtils.escapeHtmlText("&nbsp;"));
-    }
-
-    /**
-     * @throws Exception if the test fails
-     */
-    @Test
-    public void escapeHtmlTextKeepsOtherCharacters() throws Exception {
-        // not valid in XML 1.0, but the HTML serialization keeps them
-        assertEquals("\u0000\u0001\u001f", StringUtils.escapeHtmlText("\u0000\u0001\u001f"));
-        assertEquals("\uFFFE\uFFFF", StringUtils.escapeHtmlText("\uFFFE\uFFFF"));
-
-        // lone surrogates
-        assertEquals("\uD800", StringUtils.escapeHtmlText("\uD800"));
-        assertEquals("\uDFFF", StringUtils.escapeHtmlText("\uDFFF"));
-
-        // surrogate pairs, also next to a character that gets escaped
-        assertEquals("\uD83D\uDE00", StringUtils.escapeHtmlText("\uD83D\uDE00"));
-        assertEquals("\uD83D\uDE00&amp;", StringUtils.escapeHtmlText("\uD83D\uDE00&"));
-        assertEquals("&amp;\uD83D\uDE00", StringUtils.escapeHtmlText("&\uD83D\uDE00"));
-
-        // other space characters are not touched, only the plain non-breaking space is
-        assertEquals("\u2007\u202F\u3000 ", StringUtils.escapeHtmlText("\u2007\u202F\u3000 "));
-    }
-
-    /**
-     * @throws Exception if the test fails
-     */
-    @Test
-    public void escapeHtmlTextSameInstanceIfNothingToEscape() throws Exception {
-        final String text = "nothing to escape here";
-        assertSame(text, StringUtils.escapeHtmlText(text));
-    }
-
-    /**
-     * @throws Exception if the test fails
-     */
-    @Test
-    public void escapeHtmlTextInnerHtmlExample() throws Exception {
-        // the text used in InnerHtmlSerializationTest, as browsers serialize it
-        assertEquals("&lt;b id=\"x\"&gt;a &amp;amp; b &amp; c \"q\"&lt;/b&gt;&nbsp;z",
-                StringUtils.escapeHtmlText("<b id=\"x\">a &amp; b & c \"q\"</b>\u00A0z"));
-    }
 }

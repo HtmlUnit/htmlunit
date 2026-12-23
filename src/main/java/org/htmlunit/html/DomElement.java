@@ -54,6 +54,7 @@ import org.htmlunit.javascript.host.event.EventTarget;
 import org.htmlunit.javascript.host.event.MouseEvent;
 import org.htmlunit.javascript.host.event.PointerEvent;
 import org.htmlunit.util.StringUtils;
+import org.htmlunit.util.XmlUtils;
 import org.w3c.dom.Attr;
 import org.w3c.dom.Element;
 import org.w3c.dom.NamedNodeMap;
@@ -401,7 +402,7 @@ public class DomElement extends DomNamespaceNode implements Element {
             printWriter.print(" ");
             printWriter.print(entry.getKey());
             printWriter.print("=\"");
-            printWriter.print(StringUtils.escapeXmlAttributeValue(entry.getValue().getNodeValue()));
+            printWriter.print(XmlUtils.escapeAttributeValueForAsXml(entry.getValue().getNodeValue()));
             printWriter.print("\"");
         }
     }

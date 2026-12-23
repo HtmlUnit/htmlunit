@@ -20,6 +20,7 @@ import org.htmlunit.SgmlPage;
 import org.htmlunit.html.impl.SelectionDelegate;
 import org.htmlunit.html.impl.SimpleSelectionDelegate;
 import org.htmlunit.util.StringUtils;
+import org.htmlunit.util.XmlUtils;
 import org.w3c.dom.DOMException;
 import org.w3c.dom.Text;
 
@@ -137,7 +138,7 @@ public class DomText extends DomCharacterData implements Text {
         boolean indBefore = indentBefore;
         if (StringUtils.isNotBlank(data)) {
             if (!(getParentNode() instanceof HtmlStyle) || !data.startsWith("<!--") || !data.endsWith("-->")) {
-                data = StringUtils.escapeXmlChars(data);
+                data = XmlUtils.escapeTextForAsXml(data);
             }
             printWriter.print(data);
             indBefore = false;

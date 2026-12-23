@@ -935,6 +935,25 @@ public class HtmlElementTest extends SimpleWebTestCase {
     }
 
     /**
+     * Characters not allowed in XML 1.0 are removed from the text, the result is well-formed.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void asXml_textWithInvalidXmlCharacters() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head></head>\n"
+            + "<body>\n"
+            + "<p id='p'>a</p>"
+            + "</body></html>";
+
+        final HtmlPage page = loadPage(html);
+        final HtmlElement p = page.getHtmlElementById("p");
+        p.setTextContent("a\u0001b\uFFFEc\uD800\uD83D\uDE00\"&");
+        assertEquals("<p id=\"p\">abc\uD83D\uDE00\"&amp;</p>", p.asXml());
+    }
+
+    /**
      * @throws Exception if an error occurs
      */
     @Test
