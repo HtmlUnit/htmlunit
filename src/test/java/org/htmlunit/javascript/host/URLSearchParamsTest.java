@@ -25,6 +25,7 @@ import org.junit.jupiter.api.Test;
  * @author Ronald Brill
  * @author cd alexndr
  * @author Lai Quang Duong
+ * @author Felipe Rocha
  */
 public class URLSearchParamsTest extends WebDriverTestCase {
 
@@ -1167,6 +1168,68 @@ public class URLSearchParamsTest extends WebDriverTestCase {
             + "        log(p1.get('key').length);\n"     // 0
             + "        log(p2.get('key').length);\n"     // 0, would NPE if null
             + "      }\n"
+            + "    }\n"
+            + "  </script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * A '%' that is not followed by two hex digits is not an escape sequence and is kept.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"x=100%25", "50%off", "%zz", "%4", "%A", "e", "100%", "?q=100%25&r=5%25"})
+    public void percentWithoutHexDigits() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html>\n"
+            + "<head>\n"
+            + "  <script>\n"
+            + LOG_TITLE_FUNCTION
+            + "    function test() {\n"
+            + "      log(new URLSearchParams('x=100%'));\n"
+
+            + "      var params = new URLSearchParams('a=50%off&b=%zz&c=%4&d=%%41&%=e');\n"
+            + "      log(params.get('a'));\n"
+            + "      log(params.get('b'));\n"
+            + "      log(params.get('c'));\n"
+            + "      log(params.get('d'));\n"
+            + "      log(params.get('%'));\n"
+
+            + "      var url = new URL('http://localhost/?q=100%');\n"
+            + "      log(url.searchParams.get('q'));\n"
+            + "      url.searchParams.append('r', '5%');\n"
+            + "      log(url.search);\n"
+            + "    }\n"
+            + "  </script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"q=%C3%A4%E2%82%AC&%C3%BC=%E2%82%AC%F0%9F%98%80", "true", "true"})
+    public void notEncodedNonAsciiChars() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html>\n"
+            + "<head>\n"
+            + "  <script>\n"
+            + LOG_TITLE_FUNCTION
+            + "    function test() {\n"
+            + "      var params = new URLSearchParams('q=\\u00E4\\u20AC&\\u00FC=%E2%82%AC\\uD83D\\uDE00');\n"
+            + "      log(params);\n"
+            + "      log(params.get('q') === '\\u00E4\\u20AC');\n"
+            + "      log(params.get('\\u00FC') === '\\u20AC\\uD83D\\uDE00');\n"
             + "    }\n"
             + "  </script>\n"
             + "</head>\n"
