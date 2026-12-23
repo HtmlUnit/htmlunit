@@ -8,6 +8,9 @@
 
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
+            <action type="add" dev="rbri">
+                MochaTenEightTwoScriptPreProcessor added; this is required to run mocha 10.8.2 (browser build).
+            </action>
             <action type="fix" dev="rbri">
                 Element.getElementsByClassName() finds also non html elements (e.g. svg elements).
             </action>

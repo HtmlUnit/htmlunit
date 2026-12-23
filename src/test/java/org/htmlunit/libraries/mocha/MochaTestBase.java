@@ -22,9 +22,11 @@ import java.time.Duration;
 
 import org.apache.commons.io.IOUtils;
 import org.htmlunit.MockWebConnection;
+import org.htmlunit.WebClient;
 import org.htmlunit.WebDriverTestCase;
 import org.htmlunit.util.MimeType;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.htmlunit.HtmlUnitDriver;
 
 /**
  * Base class for the tests of the <a href="https://mochajs.org/">Mocha</a> test framework.
@@ -105,8 +107,22 @@ public abstract class MochaTestBase extends WebDriverTestCase {
         conn.setResponse(new URL(URL_FIRST, "mocha.js"), resource("mocha.js"), MimeType.TEXT_JAVASCRIPT);
         conn.setResponse(new URL(URL_FIRST, "mocha.css"), resource("mocha.css"), MimeType.TEXT_CSS);
 
+        final WebDriver webDriver = getWebDriver();
+        if (webDriver instanceof HtmlUnitDriver driver) {
+            setupWebClient(driver.getWebClient());
+        }
+
         final WebDriver driver = loadPage2(html);
         verifyTitle2(Duration.ofSeconds(10), driver, getExpectedAlerts());
+    }
+
+    /**
+     * Hook to configure the {@link WebClient} (e.g. to set a {@link org.htmlunit.ScriptPreProcessor}).
+     * Only called when running with HtmlUnit.
+     * @param webClient the web client
+     */
+    protected void setupWebClient(final WebClient webClient) {
+        // nothing by default
     }
 
     private String resource(final String name) throws Exception {
