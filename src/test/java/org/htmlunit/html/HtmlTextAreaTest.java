@@ -414,4 +414,22 @@ public class HtmlTextAreaTest extends SimpleWebTestCase {
         assertEquals("47110815", input.getText());
         assertEquals("", input.getTextContent());
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void asXmlSupplementaryCodePoint() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head></head>\n"
+            + "<body>\n"
+            + "<textarea id='t'>a</textarea>"
+            + "</body></html>";
+
+        final HtmlPage page = loadPage(html);
+        final HtmlTextArea textArea = page.getHtmlElementById("t");
+        textArea.setText("x\uD83D\uDE00&y");
+        assertEquals("<textarea id=\"t\">x\uD83D\uDE00&amp;y</textarea>", textArea.asXml().trim());
+    }
+
 }

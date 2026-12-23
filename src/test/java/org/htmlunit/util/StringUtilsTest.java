@@ -467,6 +467,14 @@ public class StringUtilsTest {
         assertEquals("a\uD83D\uDE00&amp;\uD83D\uDE00b",
                 StringUtils.escapeXmlAttributeValue("a\uD83D\uDE00&\uD83D\uDE00b"));
         assertEquals("\uD83D\uDE00", StringUtils.escapeXmlAttributeValue("\u0001\uD83D\uDE00"));
+
+        // lone surrogates next to valid pairs are removed, the pairs are kept
+        assertEquals("ab", StringUtils.escapeXmlAttributeValue("a\uD83Db"));
+        assertEquals("a", StringUtils.escapeXmlAttributeValue("a\uD83D"));
+        assertEquals("", StringUtils.escapeXmlAttributeValue("\uDE00\uD83D"));
+        assertEquals("\uD83D\uDE00", StringUtils.escapeXmlAttributeValue("\uD83D\uDE00\uDE00"));
+        assertEquals("\uD83D\uDE00", StringUtils.escapeXmlAttributeValue("\uD83D\uD83D\uDE00"));
+        assertEquals("\uD83D\uDE00&amp;", StringUtils.escapeXmlAttributeValue("\uDE00\uD83D\uDE00&"));
     }
 
     /**
@@ -537,6 +545,14 @@ public class StringUtilsTest {
         assertEquals("a\uD83D\uDE00&amp;\uD83D\uDE00b",
                 StringUtils.escapeXml("a\uD83D\uDE00&\uD83D\uDE00b"));
         assertEquals("\uD83D\uDE00", StringUtils.escapeXml("\u0001\uD83D\uDE00"));
+
+        // lone surrogates next to valid pairs are removed, the pairs are kept
+        assertEquals("ab", StringUtils.escapeXml("a\uD83Db"));
+        assertEquals("a", StringUtils.escapeXml("a\uD83D"));
+        assertEquals("", StringUtils.escapeXml("\uDE00\uD83D"));
+        assertEquals("\uD83D\uDE00", StringUtils.escapeXml("\uD83D\uDE00\uDE00"));
+        assertEquals("\uD83D\uDE00", StringUtils.escapeXml("\uD83D\uD83D\uDE00"));
+        assertEquals("\uD83D\uDE00&amp;", StringUtils.escapeXml("\uDE00\uD83D\uDE00&"));
     }
 
     /**
