@@ -1671,6 +1671,269 @@ public class Window2Test extends WebDriverTestCase {
     }
 
     /**
+     * The message of the error event for an uncaught exception.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts(CHROME = "Uncaught Error: boom",
+            EDGE = "Uncaught Error: boom",
+            FF = "Error: boom",
+            FF_ESR = "Error: boom")
+    public void onErrorMessageError() throws Exception {
+        final String html = DOCTYPE_HTML
+                + "<html>\n"
+                + "<script>\n"
+                + LOG_TITLE_FUNCTION
+                + "  window.onerror = function(msg) { log(msg); };\n"
+                + "</script>\n"
+                + "<script>throw new Error('boom');</script>\n"
+                + "</html>";
+
+        if (getWebDriver() instanceof HtmlUnitDriver) {
+            getWebClient().getOptions().setThrowExceptionOnScriptError(false);
+        }
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The message of the error event for an uncaught exception.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts(CHROME = "Uncaught TypeError: bad",
+            EDGE = "Uncaught TypeError: bad",
+            FF = "TypeError: bad",
+            FF_ESR = "TypeError: bad")
+    public void onErrorMessageTypeError() throws Exception {
+        final String html = DOCTYPE_HTML
+                + "<html>\n"
+                + "<script>\n"
+                + LOG_TITLE_FUNCTION
+                + "  window.onerror = function(msg) { log(msg); };\n"
+                + "</script>\n"
+                + "<script>throw new TypeError('bad');</script>\n"
+                + "</html>";
+
+        if (getWebDriver() instanceof HtmlUnitDriver) {
+            getWebClient().getOptions().setThrowExceptionOnScriptError(false);
+        }
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The message of the error event for an uncaught exception.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts(CHROME = "Uncaught boom",
+            EDGE = "Uncaught boom",
+            FF = "uncaught exception: boom",
+            FF_ESR = "uncaught exception: boom")
+    public void onErrorMessageString() throws Exception {
+        final String html = DOCTYPE_HTML
+                + "<html>\n"
+                + "<script>\n"
+                + LOG_TITLE_FUNCTION
+                + "  window.onerror = function(msg) { log(msg); };\n"
+                + "</script>\n"
+                + "<script>throw 'boom';</script>\n"
+                + "</html>";
+
+        if (getWebDriver() instanceof HtmlUnitDriver) {
+            getWebClient().getOptions().setThrowExceptionOnScriptError(false);
+        }
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The message of the error event for an uncaught exception.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts(CHROME = "Uncaught 42",
+            EDGE = "Uncaught 42",
+            FF = "uncaught exception: 42",
+            FF_ESR = "uncaught exception: 42")
+    public void onErrorMessageNumber() throws Exception {
+        final String html = DOCTYPE_HTML
+                + "<html>\n"
+                + "<script>\n"
+                + LOG_TITLE_FUNCTION
+                + "  window.onerror = function(msg) { log(msg); };\n"
+                + "</script>\n"
+                + "<script>throw 42;</script>\n"
+                + "</html>";
+
+        if (getWebDriver() instanceof HtmlUnitDriver) {
+            getWebClient().getOptions().setThrowExceptionOnScriptError(false);
+        }
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The message of the error event for an uncaught exception.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts(CHROME = "Uncaught [object Object]",
+            EDGE = "Uncaught [object Object]",
+            FF = "uncaught exception: [object Object]",
+            FF_ESR = "uncaught exception: [object Object]")
+    public void onErrorMessageObject() throws Exception {
+        final String html = DOCTYPE_HTML
+                + "<html>\n"
+                + "<script>\n"
+                + LOG_TITLE_FUNCTION
+                + "  window.onerror = function(msg) { log(msg); };\n"
+                + "</script>\n"
+                + "<script>throw {};</script>\n"
+                + "</html>";
+
+        if (getWebDriver() instanceof HtmlUnitDriver) {
+            getWebClient().getOptions().setThrowExceptionOnScriptError(false);
+        }
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The message of the error event for an uncaught exception.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts(CHROME = "Uncaught custom",
+            EDGE = "Uncaught custom",
+            FF = "uncaught exception: custom",
+            FF_ESR = "uncaught exception: custom")
+    public void onErrorMessageObjectToString() throws Exception {
+        final String html = DOCTYPE_HTML
+                + "<html>\n"
+                + "<script>\n"
+                + LOG_TITLE_FUNCTION
+                + "  window.onerror = function(msg) { log(msg); };\n"
+                + "</script>\n"
+                + "<script>throw { toString: function() { return 'custom'; } };</script>\n"
+                + "</html>";
+
+        if (getWebDriver() instanceof HtmlUnitDriver) {
+            getWebClient().getOptions().setThrowExceptionOnScriptError(false);
+        }
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The message of the error event for an uncaught exception.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts(CHROME = "Uncaught ReferenceError: undef is not defined",
+            EDGE = "Uncaught ReferenceError: undef is not defined",
+            FF = "ReferenceError: undef is not defined",
+            FF_ESR = "ReferenceError: undef is not defined")
+    @HtmlUnitNYI(CHROME = "Uncaught ReferenceError: \"undef\" is not defined.",
+            EDGE = "Uncaught ReferenceError: \"undef\" is not defined.",
+            FF = "ReferenceError: \"undef\" is not defined.",
+            FF_ESR = "ReferenceError: \"undef\" is not defined.")
+    public void onErrorMessageReferenceError() throws Exception {
+        final String html = DOCTYPE_HTML
+                + "<html>\n"
+                + "<script>\n"
+                + LOG_TITLE_FUNCTION
+                + "  window.onerror = function(msg) { log(msg); };\n"
+                + "</script>\n"
+                + "<script>undef.foo();</script>\n"
+                + "</html>";
+
+        if (getWebDriver() instanceof HtmlUnitDriver) {
+            getWebClient().getOptions().setThrowExceptionOnScriptError(false);
+        }
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The message of the error event for an uncaught exception.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts(CHROME = "Uncaught HierarchyRequestError: Failed to execute 'appendChild' on 'Node': "
+                    + "The new child element contains the parent.",
+            EDGE = "Uncaught HierarchyRequestError: Failed to execute 'appendChild' on 'Node': "
+                    + "The new child element contains the parent.",
+            FF = "HierarchyRequestError: Node.appendChild: The new child element contains the parent",
+            FF_ESR = "HierarchyRequestError: Node.appendChild: The new child element contains the parent")
+    @HtmlUnitNYI(CHROME = "Uncaught HierarchyRequestError: "
+                    + "Node cannot be inserted at the specified point in the hierarchy",
+            EDGE = "Uncaught HierarchyRequestError: "
+                    + "Node cannot be inserted at the specified point in the hierarchy",
+            FF = "HierarchyRequestError: Node cannot be inserted at the specified point in the hierarchy",
+            FF_ESR = "HierarchyRequestError: Node cannot be inserted at the specified point in the hierarchy")
+    public void onErrorMessageDomException() throws Exception {
+        final String html = DOCTYPE_HTML
+                + "<html>\n"
+                + "<script>\n"
+                + LOG_TITLE_FUNCTION
+                + "  window.onerror = function(msg) { log(msg); };\n"
+                + "</script>\n"
+                + "<script>document.documentElement.appendChild(document.documentElement);</script>\n"
+                + "</html>";
+
+        if (getWebDriver() instanceof HtmlUnitDriver) {
+            getWebClient().getOptions().setThrowExceptionOnScriptError(false);
+        }
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The message of the error event for an uncaught exception.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts(CHROME = "Uncaught Error: boom",
+            EDGE = "Uncaught Error: boom",
+            FF = "Error: boom",
+            FF_ESR = "Error: boom")
+    public void onErrorMessageListener() throws Exception {
+        final String html = DOCTYPE_HTML
+                + "<html>\n"
+                + "<script>\n"
+                + LOG_TITLE_FUNCTION
+                + "  window.addEventListener('error', function(e) { log(e.message); });\n"
+                + "</script>\n"
+                + "<script>throw new Error('boom');</script>\n"
+                + "</html>";
+
+        if (getWebDriver() instanceof HtmlUnitDriver) {
+            getWebClient().getOptions().setThrowExceptionOnScriptError(false);
+        }
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The message of the error event for an uncaught exception.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts(CHROME = "Uncaught Error: boom",
+            EDGE = "Uncaught Error: boom",
+            FF = "Error: boom",
+            FF_ESR = "Error: boom")
+    public void onErrorMessageTimeout() throws Exception {
+        final String html = DOCTYPE_HTML
+                + "<html>\n"
+                + "<script>\n"
+                + LOG_TITLE_FUNCTION
+                + "  window.onerror = function(msg) { log(msg); };\n"
+                + "</script>\n"
+                + "<script>setTimeout(function() { throw new Error('boom'); }, 10);</script>\n"
+                + "</html>";
+
+        if (getWebDriver() instanceof HtmlUnitDriver) {
+            getWebClient().getOptions().setThrowExceptionOnScriptError(false);
+        }
+        final WebDriver driver = loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+    }
+
+    /**
      * @throws Exception if the test fails
      */
     @Test

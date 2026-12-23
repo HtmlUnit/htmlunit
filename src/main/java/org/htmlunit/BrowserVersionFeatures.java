@@ -521,6 +521,15 @@ public enum BrowserVersionFeatures {
     @BrowserFeature({FF, FF_ESR})
     JS_WINDOW_ERROR_EVENT_BUBBLES,
 
+    /**
+     * The message of the ErrorEvent fired at the window for an uncaught script error
+     * starts with 'Uncaught ' (e.g. 'Uncaught Error: boom'). Without this feature
+     * errors are reported without prefix and other values (e.g. strings) are prefixed
+     * with 'uncaught exception: '.
+     */
+    @BrowserFeature({CHROME, EDGE})
+    JS_WINDOW_ERROR_EVENT_MESSAGE_UNCAUGHT,
+
     /** Javascript InstallTrigger property set to null. */
     @BrowserFeature({FF, FF_ESR})
     JS_WINDOW_INSTALL_TRIGGER_NULL,

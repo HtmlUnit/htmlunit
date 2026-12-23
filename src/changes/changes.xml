@@ -9,6 +9,11 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                The message of the error event (window.onerror) for uncaught exceptions is now like
+                the one from the browsers (e.g. 'Uncaught Error: boom' for Chrome/Edge, 'Error: boom'
+                or 'uncaught exception: boom' for Firefox); the internal source info is no longer part of the message.
+            </action>
+            <action type="fix" dev="rbri">
                 HTMLMeterElement: setters for value, min, max, low, high and optimum added; the getters
                 follow the spec now (e.g. value is limited to the range min..max, the default optimum is the
                 midpoint between min and max).

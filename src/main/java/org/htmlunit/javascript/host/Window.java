@@ -16,6 +16,7 @@ package org.htmlunit.javascript.host;
 
 import static org.htmlunit.BrowserVersionFeatures.EVENT_SCROLL_UIEVENT;
 import static org.htmlunit.BrowserVersionFeatures.JS_WINDOW_ERROR_EVENT_BUBBLES;
+import static org.htmlunit.BrowserVersionFeatures.JS_WINDOW_ERROR_EVENT_MESSAGE_UNCAUGHT;
 import static org.htmlunit.BrowserVersionFeatures.JS_WINDOW_OPEN_JAVASCRIPT_URL_BLOCKED_NULL;
 import static org.htmlunit.BrowserVersionFeatures.JS_WINDOW_OPEN_LOCAL_FILE_THROWS;
 import static org.htmlunit.BrowserVersionFeatures.JS_WINDOW_OPEN_SANDBOXED_THROWS;
@@ -1664,12 +1665,12 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
             final TopLevel scope = getTopLevelScope(getParentScope());
 
             Object jsError = e.getMessage();
-            if (e.getCause() instanceof JavaScriptException) {
-                msg = "uncaught exception: " + e.getCause().getMessage();
-                jsError = ((JavaScriptException) e.getCause()).getValue();
+            if (e.getCause() instanceof JavaScriptException jsException) {
+                jsError = jsException.getValue();
+                msg = uncaughtErrorMessage(jsError);
             }
             else if (e.getCause() instanceof EcmaError ecmaError) {
-                msg = "uncaught " + e.getCause().getMessage();
+                msg = uncaughtErrorMessage(ecmaError.getName() + ": " + ecmaError.getErrorMessage(), true);
 
                 final Scriptable err = JavaScriptEngine.newObject(scope, "Error", JavaScriptEngine.EMPTY_ARGS);
                 ScriptableObject.putProperty(err, "message", ecmaError.getMessage());
@@ -1689,6 +1690,55 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
         finally {
             errorReportingMode_ = false;
         }
+    }
+
+    /**
+     * Builds the message of the ErrorEvent for the given uncaught value.
+     * @param value the thrown value
+     * @return the message
+     */
+    private String uncaughtErrorMessage(final Object value) {
+        String text;
+        try {
+            if (value instanceof DOMException domException) {
+                // like Error.prototype.toString(); our DOMException does not inherit from Error
+                text = domException.getName() + ": " + JavaScriptEngine.toString(domException.getMessage());
+            }
+            else {
+                text = JavaScriptEngine.toString(value);
+            }
+        }
+        catch (final RuntimeException ex) {
+            // e.g. toString() throws
+            text = "";
+        }
+        return uncaughtErrorMessage(text, isErrorObject(value));
+    }
+
+    private static boolean isErrorObject(final Object value) {
+        if (value instanceof DOMException) {
+            return true;
+        }
+        // all native errors (Error, TypeError, ...) have the class name 'Error'
+        return value instanceof Scriptable scriptable && "Error".equals(scriptable.getClassName());
+    }
+
+    /**
+     * Builds the message of the ErrorEvent like the browsers do.
+     * Chrome: 'Uncaught Error: boom', 'Uncaught boom';
+     * Firefox: 'Error: boom', 'uncaught exception: boom'.
+     * @param text the string representation of the thrown value
+     * @param isError true if the thrown value is an error object
+     * @return the message
+     */
+    private String uncaughtErrorMessage(final String text, final boolean isError) {
+        if (getBrowserVersion().hasFeature(JS_WINDOW_ERROR_EVENT_MESSAGE_UNCAUGHT)) {
+            return "Uncaught " + text;
+        }
+        if (isError) {
+            return text;
+        }
+        return "uncaught exception: " + text;
     }
 
     private void setHandlerForJavaScript(final String eventName, final Object handler) {

@@ -15,7 +15,6 @@
 package org.htmlunit.libraries.mocha;
 
 import org.htmlunit.junit.annotation.Alerts;
-import org.htmlunit.junit.annotation.HtmlUnitNYI;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -169,27 +168,6 @@ public class Mocha9x2x2Test extends MochaTestBase {
                   "pass suite next",
                   "end 2 tests, 1 passes, 1 failures, 0 pending"},
             FF_ESR = {"fail suite throws later: Error: uncaught boom (http://localhost:22222/:47)",
-                      "pass suite next",
-                      "end 2 tests, 1 passes, 1 failures, 0 pending"})
-    @HtmlUnitNYI(
-            CHROME = {"fail suite throws later: uncaught exception: Error: uncaught boom "
-                            + "(script in http://localhost:22222/ from (43, 9) to (52, 10)#47) "
-                            + "(http://localhost:22222/:47)",
-                      "pass suite next",
-                      "end 2 tests, 1 passes, 1 failures, 0 pending"},
-            EDGE = {"fail suite throws later: uncaught exception: Error: uncaught boom "
-                            + "(script in http://localhost:22222/ from (43, 9) to (52, 10)#47) "
-                            + "(http://localhost:22222/:47)",
-                    "pass suite next",
-                    "end 2 tests, 1 passes, 1 failures, 0 pending"},
-            FF = {"fail suite throws later: uncaught exception: Error: uncaught boom "
-                            + "(script in http://localhost:22222/ from (43, 9) to (52, 10)#47) "
-                            + "(http://localhost:22222/:47)",
-                  "pass suite next",
-                  "end 2 tests, 1 passes, 1 failures, 0 pending"},
-            FF_ESR = {"fail suite throws later: uncaught exception: Error: uncaught boom "
-                            + "(script in http://localhost:22222/ from (43, 9) to (52, 10)#47) "
-                            + "(http://localhost:22222/:47)",
                       "pass suite next",
                       "end 2 tests, 1 passes, 1 failures, 0 pending"})
     public void asyncUncaughtError() throws Exception {
