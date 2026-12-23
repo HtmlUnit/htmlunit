@@ -30,6 +30,7 @@ import org.openqa.selenium.htmlunit.HtmlUnitDriver;
  *
  * @author Ronald Brill
  * @author Anton Demydenko
+ * @author Felipe Rocha
  */
 public class HtmlTimeInputTest extends WebDriverTestCase {
 

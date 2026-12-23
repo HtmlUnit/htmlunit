@@ -35,6 +35,7 @@ import org.htmlunit.util.StringUtils;
  * @author Frank Danek
  * @author Anton Demydenko
  * @author Ronald Brill
+ * @author Felipe Rocha
  */
 public class HtmlTimeInput extends HtmlSelectableTextInput implements LabelableElement {
 
