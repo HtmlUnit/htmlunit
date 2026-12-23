@@ -4292,6 +4292,58 @@ public class HTMLElementTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
+    @Alerts({"2", "[object SVGCircleElement]", "[object SVGCircleElement]", "1", "[object SVGSVGElement]"})
+    public void getElementsByClassNameSvg() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "function doTest() {\n"
+            + "  var coll = document.getElementById('div1').getElementsByClassName('ring');\n"
+            + "  log(coll.length);\n"
+            + "  log(coll[0]);\n"
+            + "  log(coll[1]);\n"
+            + "  coll = document.getElementsByClassName('progress-ring');\n"
+            + "  log(coll.length);\n"
+            + "  log(coll[0]);\n"
+            + "}\n"
+            + "</script></head><body onload='doTest()'>\n"
+            + "<div id='div1'>\n"
+            + "  <svg class='progress-ring'>"
+            + "<circle class='ring flatlight'/><circle class='ring highlight'/></svg>\n"
+            + "</div>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "[object SVGCircleElement]", "0"})
+    public void getElementsByClassNameSvgInnerHtml() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "function doTest() {\n"
+            + "  var div = document.createElement('div');\n"
+            + "  div.innerHTML = '<svg><circle class=\"ring-flatlight\"/>"
+                    + "<circle class=\"ring-highlight\"/></svg>';\n"
+            + "  var coll = div.getElementsByClassName('ring-flatlight');\n"
+            + "  log(coll.length);\n"
+            + "  log(coll[0]);\n"
+            + "  log(div.getElementsByClassName('ring').length);\n"
+            + "}\n"
+            + "</script></head><body onload='doTest()'>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
     @Alerts({"null", "[object HTMLDivElement]"})
     public void parentElement2() throws Exception {
         final String html = DOCTYPE_HTML

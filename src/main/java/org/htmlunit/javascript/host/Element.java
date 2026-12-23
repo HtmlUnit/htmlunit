@@ -675,10 +675,10 @@ public class Element extends Node {
         elements.setIsMatchingPredicate(
                 (Predicate<DomNode> & Serializable)
                 node -> {
-                    if (!(node instanceof HtmlElement)) {
+                    if (!(node instanceof DomElement)) {
                         return false;
                     }
-                    String classAttribute = ((HtmlElement) node).getAttributeDirect("class");
+                    String classAttribute = ((DomElement) node).getAttributeDirect("class");
                     if (!isAttributeDefined(classAttribute)) {
                         return false; // probably better performance as most elements won't have a class attribute
                     }
