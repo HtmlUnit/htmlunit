@@ -147,7 +147,16 @@ public class AbstractRange extends HtmlUnitScriptable {
                 || endContainer_ == null) {
             return super.getDefaultValue(hint);
         }
-        return getSimpleRange().toString();
+        return getText();
+    }
+
+    /**
+     * Returns the data of all text nodes inside this range. The text is not formatted, there
+     * are no additional line breaks for block elements and all the white space is preserved.
+     * @return the data of all text nodes inside this range
+     */
+    protected String getText() {
+        return getSimpleRange().cloneContents().getTextContent();
     }
 
     /**

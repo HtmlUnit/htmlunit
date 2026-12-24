@@ -647,6 +647,97 @@ public class RangeTest extends WebDriverTestCase {
     }
 
     /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"Hello\\s", "\\sbig\\s\\s", "\\s\\sw", "12"})
+    public void toStringWhitespace() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body><div id='d'>Hello<b> big  </b>world</div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION_NORMALIZE
+            + "  var d = document.getElementById('d');\n"
+            + "  var r = document.createRange();\n"
+            + "  r.setStart(d.firstChild, 0);\n"
+            + "  r.setEnd(d.childNodes[1].firstChild, 1);\n"
+            + "  log(r);\n"
+            + "  r.selectNode(d.childNodes[1]);\n"
+            + "  log(r);\n"
+            + "  r.setStart(d.childNodes[1].firstChild, 4);\n"
+            + "  r.setEnd(d.lastChild, 1);\n"
+            + "  log(r);\n"
+            + "  r.setStart(d, 0);\n"
+            + "  r.setEnd(d.lastChild, 1);\n"
+            + "  log(r.toString().length);\n"
+            + "</script></body></html>";
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"abcde", "fghi", "k\\nl"})
+    public void toStringNoLineBreaks() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body><div id='d'>a<br>b<p>c</p><p>d</p>e</div>"
+            + "<div id='t'><ul><li>f</li><li>g</li></ul><table><tr><td>h</td><td>i</td></tr></table></div>"
+            + "<div id='n'>k\nl</div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION_NORMALIZE
+            + "  var r = document.createRange();\n"
+            + "  r.selectNodeContents(document.getElementById('d'));\n"
+            + "  log(r);\n"
+            + "  r.selectNodeContents(document.getElementById('t'));\n"
+            + "  log(r);\n"
+            + "  r.selectNodeContents(document.getElementById('n'));\n"
+            + "  log(r);\n"
+            + "</script></body></html>";
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("abcxde")
+    public void toStringOnlyTextNodes() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body><div id='d'>a<!-- comment --><span style='display: none'>b</span>"
+            + "<style>c</style><script type='x'>x</script>"
+            + "<input value='value'><textarea>d</textarea>e</div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION_NORMALIZE
+            + "  var r = document.createRange();\n"
+            + "  document.querySelector('textarea').value = 'changed';\n"
+            + "  r.selectNodeContents(document.getElementById('d'));\n"
+            + "  log(r);\n"
+            + "</script></body></html>";
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"ab", "a\\nb"})
+    public void toStringSelection() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body><div id='d'>a<br>b</div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION_NORMALIZE
+            + "  var r = document.createRange();\n"
+            + "  r.selectNodeContents(document.getElementById('d'));\n"
+            + "  log(r);\n"
+            + "  var s = window.getSelection();\n"
+            + "  s.removeAllRanges();\n"
+            + "  s.addRange(r);\n"
+            + "  log(s);\n"
+            + "</script></body></html>";
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
      * Test that getClientRects does not mutate the text content of the DOM.
      *
      * @throws Exception if an error occurs

@@ -435,7 +435,7 @@ public class Range extends AbstractRange {
     @JsxFunction(functionName = "toString")
     public String jsToString() {
         try {
-            return getSimpleRange().toString();
+            return getText();
         }
         catch (final IllegalStateException e) {
             throw JavaScriptEngine.reportRuntimeError(e.getMessage(), e);
