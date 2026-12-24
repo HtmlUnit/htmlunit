@@ -924,15 +924,6 @@ public class HtmlPage extends SgmlPage {
      * Not yet implemented.
      */
     @Override
-    public org.w3c.dom.Node adoptNode(final org.w3c.dom.Node source) throws DOMException {
-        throw new UnsupportedOperationException("HtmlPage.adoptNode is not yet implemented.");
-    }
-
-    /**
-     * {@inheritDoc}
-     * Not yet implemented.
-     */
-    @Override
     public DOMConfiguration getDomConfig() {
         throw new UnsupportedOperationException("HtmlPage.getDomConfig is not yet implemented.");
     }
@@ -2531,7 +2522,7 @@ public class HtmlPage extends SgmlPage {
      * @param node the node that has just been removed from the tree
      */
     void notifyNodeRemoved(final DomNode node) {
-        if (node instanceof HtmlElement element) {
+        if (node instanceof DomElement element) {
             removeMappedElement(element, true, true);
 
             if (node instanceof BaseFrameElement) {

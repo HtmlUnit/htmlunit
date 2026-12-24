@@ -777,4 +777,30 @@ public class Document2Test extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true", "true", "null", "null", "true"})
+    public void getElementByIdRemovedSvg() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var svg = document.getElementById('svg');\n"
+            + "    log(svg !== null);\n"
+            + "    log(document.getElementById('rect') !== null);\n"
+            + "    svg.parentNode.removeChild(svg);\n"
+            + "    log(document.getElementById('svg'));\n"
+            + "    log(document.getElementById('rect'));\n"
+            + "    document.body.appendChild(svg);\n"
+            + "    log(document.getElementById('rect') === svg.firstChild);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'><svg id='svg'><rect id='rect'/></svg></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

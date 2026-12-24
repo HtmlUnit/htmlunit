@@ -464,6 +464,41 @@ public abstract class SgmlPage extends DomNode implements Page, Document {
 
     /**
      * {@inheritDoc}
+     * @return the adopted node or {@code null} if the node is from a different DOM implementation
+     */
+    @Override
+    public Node adoptNode(final Node source) throws DOMException {
+        final short type = source.getNodeType();
+        if (type == DOCUMENT_NODE || type == DOCUMENT_TYPE_NODE) {
+            throw new DOMException(DOMException.NOT_SUPPORTED_ERR,
+                    "adoptNode: it is not possible to adopt a document or a document type.");
+        }
+
+        if (!(source instanceof DomNode)) {
+            return null;
+        }
+
+        final DomNode node = (DomNode) source;
+        if (node instanceof DomAttr attribute) {
+            final DomElement owner = attribute.getOwnerElement();
+            if (owner != null) {
+                owner.removeAttributeNode(attribute);
+            }
+            // marks the attribute as specified
+            attribute.setValue(attribute.getValue());
+        }
+        else if (node.getParentNode() != null) {
+            node.remove();
+        }
+
+        if (node.getPage() != this) {
+            node.processImportTree(this);
+        }
+        return node;
+    }
+
+    /**
+     * {@inheritDoc}
      */
     @Override
     public CDATASection createCDATASection(final String data) {

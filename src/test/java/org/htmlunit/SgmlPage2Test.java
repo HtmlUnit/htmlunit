@@ -196,4 +196,90 @@ public class SgmlPage2Test extends SimpleWebTestCase {
         assertEquals("urn:1", attribute.getNamespaceURI());
         assertEquals("v", attribute.getValue());
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void adoptNode() throws Exception {
+        final XmlPage source = loadXmlPage("<r xmlns:p='urn:1'><e id='1' p:k='v'>t<f/></e></r>");
+        final HtmlPage target = loadPage(DOCTYPE_HTML + "<html><body id='tag'></body></html>");
+        final DomElement element = source.getElementById("1");
+
+        assertSame(element, target.adoptNode(element));
+        assertNull(element.getParentNode());
+        assertNull(source.getElementById("1"));
+        assertFalse(source.getDocumentElement().hasChildNodes());
+        assertSame(target, element.getOwnerDocument());
+        assertSame(target, element.getAttributeNode("id").getOwnerDocument());
+        assertSame(target, element.getLastChild().getOwnerDocument());
+
+        target.getBody().appendChild(element);
+        assertSame(element, target.getElementById("1"));
+        assertEquals("v", element.getAttributeNS("urn:1", "k"));
+
+        // same document
+        assertSame(element, target.adoptNode(element));
+        assertNull(element.getParentNode());
+        assertNull(target.getElementById("1"));
+        assertSame(element, target.adoptNode(element));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void adoptNodeAttribute() throws Exception {
+        final XmlPage source = loadXmlPage("<!DOCTYPE r><r k='v'/>");
+        final XmlPage target = loadXmlPage("<x/>");
+
+        final DomAttr attribute = source.getDocumentElement().getAttributeNode("k");
+        assertSame(attribute, target.adoptNode(attribute));
+        assertNull(attribute.getOwnerElement());
+        assertFalse(source.getDocumentElement().hasAttribute("k"));
+        assertSame(target, attribute.getOwnerDocument());
+        assertEquals("v", attribute.getValue());
+        assertTrue(attribute.getSpecified());
+        target.getDocumentElement().setAttributeNodeNS(attribute);
+        assertEquals("v", target.getDocumentElement().getAttribute("k"));
+
+        assertDOMException(DOMException.NOT_SUPPORTED_ERR, () -> target.adoptNode(source));
+        assertDOMException(DOMException.NOT_SUPPORTED_ERR, () -> target.adoptNode(source.getDoctype()));
+
+        // different implementation
+        assertNull(target.adoptNode(source.getXmlDocument().getDocumentElement()));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void adoptNodeUserDeterminedId() throws Exception {
+        final XmlPage source = loadXmlPage("<r><e key='k1'/></r>");
+        final XmlPage target = loadXmlPage("<x/>");
+
+        final DomElement element = source.getDocumentElement().getFirstElementChild();
+        element.setIdAttribute("key", true);
+        target.getDocumentElement().appendChild((DomNode) target.adoptNode(element));
+        assertSame(element, target.getElementById("k1"));
+        assertNull(source.getElementById("k1"));
+    }
+
+    /**
+     * The attribute nodes are moved also.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void appendChildFromOtherPage() throws Exception {
+        final XmlPage source = loadXmlPage("<r><e id='1' key='k1'><f k='v'/></e></r>");
+        final XmlPage target = loadXmlPage("<x/>");
+        final DomElement element = source.getElementById("1");
+        element.setIdAttribute("key", true);
+
+        target.getDocumentElement().appendChild(element);
+        assertSame(target, element.getOwnerDocument());
+        assertSame(target, element.getAttributeNode("id").getOwnerDocument());
+        assertSame(target, element.getFirstElementChild().getAttributeNode("k").getOwnerDocument());
+        assertSame(element, target.getElementById("k1"));
+    }
 }

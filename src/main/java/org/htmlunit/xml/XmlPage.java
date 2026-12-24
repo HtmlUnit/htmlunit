@@ -173,15 +173,6 @@ public class XmlPage extends SgmlPage {
 
     /**
      * {@inheritDoc}
-     * Not yet implemented.
-     */
-    @Override
-    public Node adoptNode(final Node source) {
-        throw new UnsupportedOperationException("XmlPage.adoptNode is not yet implemented.");
-    }
-
-    /**
-     * {@inheritDoc}
      */
     @Override
     public DomElement createElement(final String tagName) {

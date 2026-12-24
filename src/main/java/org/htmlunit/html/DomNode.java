@@ -1288,6 +1288,14 @@ public abstract class DomNode implements Cloneable, Serializable, Node {
         }
 
         page_ = newPage;
+        if (this instanceof DomElement element) {
+            for (final DomNode attribute : element.getAttributesMap().values()) {
+                attribute.setPage(newPage);
+            }
+        }
+        else if (this instanceof DomAttr attribute && attribute.getId() != null) {
+            newPage.setUserDeterminedIds();
+        }
         for (final DomNode node : getChildren()) {
             node.setPage(newPage);
         }
