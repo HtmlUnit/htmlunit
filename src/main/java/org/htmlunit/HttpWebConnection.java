@@ -112,6 +112,7 @@ import org.htmlunit.WebRequest.HttpHint;
 import org.htmlunit.http.HttpUtils;
 import org.htmlunit.httpclient.HtmlUnitCookieSpecProvider;
 import org.htmlunit.httpclient.HtmlUnitCookieStore;
+import org.htmlunit.httpclient.HtmlUnitHttpRequestExecutor;
 import org.htmlunit.httpclient.HtmlUnitInsecureOriginCookieStore;
 import org.htmlunit.httpclient.HtmlUnitSameSiteCookieStore;
 import org.htmlunit.httpclient.HtmlUnitRedirectStrategie;
@@ -284,8 +285,8 @@ public class HttpWebConnection implements WebConnection {
         }
         else {
             requestBuilder.setProxy(proxy);
-            httpRequest.setConfig(requestBuilder.build());
         }
+        httpRequest.setConfig(requestBuilder.build());
     }
 
     /**
@@ -592,6 +593,7 @@ public class HttpWebConnection implements WebConnection {
     protected HttpClientBuilder createHttpClientBuilder() {
         final HttpClientBuilder builder = HttpClientBuilder.create();
         builder.setRedirectStrategy(new HtmlUnitRedirectStrategie());
+        builder.setRequestExecutor(new HtmlUnitHttpRequestExecutor());
         configureTimeout(builder, getTimeout(null));
         configureHttpsScheme(builder);
         builder.setMaxConnPerRoute(6);

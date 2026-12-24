@@ -154,7 +154,7 @@ public final class HtmlUnitSSLConnectionSocketFactory extends SSLConnectionSocke
                 underlying.setReuseAddress(true);
 
                 try {
-                    //underlying.setSoTimeout(soTimeout);
+                    SocksConnectionSocketFactory.applySocketTimeout(underlying, context);
                     underlying.connect(remoteAddress, connectTimeout);
                 }
                 catch (final SocketTimeoutException ex) {
@@ -178,16 +178,20 @@ public final class HtmlUnitSSLConnectionSocketFactory extends SSLConnectionSocke
                 }
             }
         }
+
+        final Socket sock = socket == null ? createSocket(context) : socket;
+        // the TLS handshake is part of the connect
+        SocksConnectionSocketFactory.applySocketTimeout(sock, context);
         try {
-            return super.connectSocket(connectTimeout, socket, host, remoteAddress, localAddress, context);
+            return super.connectSocket(connectTimeout, sock, host, remoteAddress, localAddress, context);
         }
         catch (final IOException e) {
             if (useInsecureSSL_ && "handshake alert:  unrecognized_name".equals(e.getMessage())) {
                 setEmptyHostname(host);
 
-                return super.connectSocket(connectTimeout,
-                        createSocket(context),
-                        host, remoteAddress, localAddress, context);
+                final Socket retrySock = createSocket(context);
+                SocksConnectionSocketFactory.applySocketTimeout(retrySock, context);
+                return super.connectSocket(connectTimeout, retrySock, host, remoteAddress, localAddress, context);
             }
             throw e;
         }

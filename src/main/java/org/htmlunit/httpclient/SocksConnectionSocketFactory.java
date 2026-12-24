@@ -18,8 +18,10 @@ import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.Proxy;
 import java.net.Socket;
+import java.net.SocketException;
 
 import org.apache.http.HttpHost;
+import org.apache.http.client.protocol.HttpClientContext;
 import org.apache.http.conn.socket.PlainConnectionSocketFactory;
 import org.apache.http.protocol.HttpContext;
 
@@ -62,5 +64,34 @@ public class SocksConnectionSocketFactory extends PlainConnectionSocketFactory {
             return createSocketWithSocksProxy(socksProxy);
         }
         return super.createSocket(context);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Socket connectSocket(final int connectTimeout, final Socket socket, final HttpHost host,
+            final InetSocketAddress remoteAddress, final InetSocketAddress localAddress,
+            final HttpContext context) throws IOException {
+        final Socket sock = socket == null ? createSocket(context) : socket;
+        // needed for https using a http proxy (CONNECT and TLS handshake)
+        applySocketTimeout(sock, context);
+        return super.connectSocket(connectTimeout, sock, host, remoteAddress, localAddress, context);
+    }
+
+    /**
+     * Sets the socket timeout of the current request. HttpClient does this only after the connection is
+     * established; before, the socket has the default timeout of the (shared) connection manager. This default
+     * is from the time the manager was created and might be different.
+     *
+     * @param socket the socket
+     * @param context the context of the current request
+     * @throws SocketException in case of error
+     */
+    static void applySocketTimeout(final Socket socket, final HttpContext context) throws SocketException {
+        final int timeout = HttpClientContext.adapt(context).getRequestConfig().getSocketTimeout();
+        if (timeout >= 0) {
+            socket.setSoTimeout(timeout);
+        }
     }
 }

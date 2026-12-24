@@ -9,6 +9,11 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                The timeout of the request (WebRequest/WebClientOptions.setTimeout()) is now also used for the TLS
+                handshake and for the CONNECT request to a http proxy if the client was already in use; and a
+                read timeout for https no longer takes twice as long as configured.
+            </action>
+            <action type="fix" dev="rbri">
                 location.hash: the hash is no longer decoded and encoded again; like in the browsers a '%' is never
                 changed and only the characters from the fragment percent-encode set are encoded.
                 Clearing the hash is now visible in location.href and the hashchange event is only fired
