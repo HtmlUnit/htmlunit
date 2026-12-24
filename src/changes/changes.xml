@@ -9,6 +9,10 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="add" dev="rbri">
+                HtmlPage.getImplementation(), XmlPage.getImplementation(), DomNode.isSupported() and DomNode.getFeature()
+                implemented.
+            </action>
+            <action type="add" dev="rbri">
                 HtmlPage.renameNode() and XmlPage.renameNode() implemented.
             </action>
             <action type="add" dev="rbri">

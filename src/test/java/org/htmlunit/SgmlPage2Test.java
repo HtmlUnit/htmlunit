@@ -30,7 +30,9 @@ import org.htmlunit.xml.XmlPage;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 import org.w3c.dom.DOMException;
+import org.w3c.dom.DOMImplementation;
 import org.w3c.dom.Document;
+import org.w3c.dom.DocumentType;
 
 /**
  * Tests for the {@link org.w3c.dom.Document} part of {@link SgmlPage}.
@@ -379,5 +381,77 @@ public class SgmlPage2Test extends SimpleWebTestCase {
         assertDOMException(DOMException.NAMESPACE_ERR, () -> page.renameNode(root, null, "p:a"));
         assertDOMException(DOMException.NAMESPACE_ERR, () -> page.renameNode(root, "urn:1", "xml:a"));
         assertSame(root, page.getDocumentElement());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void features() throws Exception {
+        final HtmlPage page = loadPage(DOCTYPE_HTML + "<html><body id='tag'>text</body></html>");
+        final DOMImplementation implementation = page.getImplementation();
+        assertSame(implementation, page.getImplementation());
+
+        final String[][] supported = {{"Core", null}, {"core", ""}, {"CORE", "2.0"}, {"+Core", "3.0"},
+            {"XML", "1.0"}, {"xml", "2.0"}, {"XML", "3.0"}, {"XML", null}};
+        for (final String[] feature : supported) {
+            assertTrue(implementation.hasFeature(feature[0], feature[1]));
+            assertSame(implementation, implementation.getFeature(feature[0], feature[1]));
+            assertTrue(page.getBody().isSupported(feature[0], feature[1]));
+            assertSame(page.getBody(), page.getBody().getFeature(feature[0], feature[1]));
+        }
+
+        final String[][] unsupported = {{"Core", "4.0"}, {"XML", "x"}, {"Events", null}, {"LS", "3.0"}, {"", null},
+            {null, null}};
+        for (final String[] feature : unsupported) {
+            assertFalse(implementation.hasFeature(feature[0], feature[1]));
+            assertNull(implementation.getFeature(feature[0], feature[1]));
+            assertFalse(page.getBody().isSupported(feature[0], feature[1]));
+            assertNull(page.getBody().getFeature(feature[0], feature[1]));
+        }
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void createDocument() throws Exception {
+        final HtmlPage page = loadPage(DOCTYPE_HTML + "<html><body></body></html>");
+        createDocument(page);
+        createDocument(loadXmlPage("<r/>"));
+    }
+
+    private void createDocument(final SgmlPage page) {
+        final DOMImplementation implementation = page.getImplementation();
+
+        final DocumentType doctype = implementation.createDocumentType("p:root", "pub", "sys");
+        assertEquals("p:root", doctype.getName());
+        assertEquals("pub", doctype.getPublicId());
+        assertEquals("sys", doctype.getSystemId());
+
+        final XmlPage document = (XmlPage) implementation.createDocument("urn:1", "p:root", doctype);
+        assertNotSame(page, document);
+        assertSame(doctype, document.getDoctype());
+        assertSame(document, doctype.getOwnerDocument());
+        assertSame(doctype, document.getFirstChild());
+        final DomElement root = document.getDocumentElement();
+        assertEquals("p:root", root.getNodeName());
+        assertEquals("urn:1", root.getNamespaceURI());
+        assertSame(document, root.getOwnerDocument());
+        root.appendChild(document.createElement("child"));
+        assertNotNull(document.getFirstByXPath("//child"));
+
+        final Document empty = implementation.createDocument(null, null, null);
+        assertNull(empty.getDocumentElement());
+        assertNull(empty.getDoctype());
+
+        // already used
+        assertDOMException(DOMException.WRONG_DOCUMENT_ERR, () -> implementation.createDocument(null, "a", doctype));
+        assertDOMException(DOMException.NAMESPACE_ERR, () -> implementation.createDocument(null, "p:a", null));
+        assertDOMException(DOMException.NAMESPACE_ERR, () -> implementation.createDocument("urn:1", null, null));
+        assertDOMException(DOMException.INVALID_CHARACTER_ERR,
+                () -> implementation.createDocumentType("a b", null, null));
+        assertDOMException(DOMException.INVALID_CHARACTER_ERR,
+                () -> implementation.createDocumentType("", null, null));
     }
 }

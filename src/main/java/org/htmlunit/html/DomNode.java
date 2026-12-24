@@ -56,6 +56,7 @@ import org.htmlunit.html.xpath.XPathHelper;
 import org.htmlunit.javascript.HtmlUnitScriptable;
 import org.htmlunit.javascript.host.event.Event;
 import org.htmlunit.util.StringUtils;
+import org.htmlunit.xml.DomImplementation;
 import org.htmlunit.xpath.xml.utils.PrefixResolver;
 import org.w3c.dom.DOMException;
 import org.w3c.dom.Document;
@@ -416,11 +417,10 @@ public abstract class DomNode implements Cloneable, Serializable, Node {
 
     /**
      * {@inheritDoc}
-     * Not yet implemented.
      */
     @Override
-    public boolean isSupported(final String namespace, final String featureName) {
-        throw new UnsupportedOperationException("DomNode.isSupported is not yet implemented.");
+    public boolean isSupported(final String feature, final String version) {
+        return DomImplementation.isFeatureSupported(feature, version);
     }
 
     /**
@@ -831,11 +831,10 @@ public abstract class DomNode implements Cloneable, Serializable, Node {
 
     /**
      * {@inheritDoc}
-     * Not yet implemented.
      */
     @Override
     public Object getFeature(final String feature, final String version) {
-        throw new UnsupportedOperationException("DomNode.getFeature is not yet implemented.");
+        return DomImplementation.isFeatureSupported(feature, version) ? this : null;
     }
 
     /**

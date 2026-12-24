@@ -99,7 +99,6 @@ import org.w3c.dom.Attr;
 import org.w3c.dom.Comment;
 import org.w3c.dom.DOMConfiguration;
 import org.w3c.dom.DOMException;
-import org.w3c.dom.DOMImplementation;
 import org.w3c.dom.Document;
 import org.w3c.dom.DocumentType;
 import org.w3c.dom.Element;
@@ -945,15 +944,6 @@ public class HtmlPage extends SgmlPage {
     @Override
     public String getContentType() {
         return getWebResponse().getContentType();
-    }
-
-    /**
-     * {@inheritDoc}
-     * Not yet implemented.
-     */
-    @Override
-    public DOMImplementation getImplementation() {
-        throw new UnsupportedOperationException("HtmlPage.getImplementation is not yet implemented.");
     }
 
     /**

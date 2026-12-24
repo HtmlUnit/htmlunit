@@ -34,9 +34,11 @@ import org.htmlunit.html.DomNodeList;
 import org.htmlunit.html.DomText;
 import org.htmlunit.util.StringUtils;
 import org.htmlunit.util.UrlUtils;
+import org.htmlunit.xml.DomImplementation;
 import org.w3c.dom.CDATASection;
 import org.w3c.dom.Comment;
 import org.w3c.dom.DOMException;
+import org.w3c.dom.DOMImplementation;
 import org.w3c.dom.Document;
 import org.w3c.dom.DocumentType;
 import org.w3c.dom.Element;
@@ -55,6 +57,7 @@ public abstract class SgmlPage extends DomNode implements Page, Document {
 
     private DocumentType documentType_;
     private boolean userDeterminedIds_;
+    private DomImplementation implementation_;
     private final WebResponse webResponse_;
     private WebWindow enclosingWindow_;
     private final WebClient webClient_;
@@ -533,6 +536,17 @@ public abstract class SgmlPage extends DomNode implements Page, Document {
         }
         return renameElement((DomElement) domNode,
                                 (DomElement) createElementNS(namespace, qualifiedName));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public DOMImplementation getImplementation() {
+        if (implementation_ == null) {
+            implementation_ = new DomImplementation(this);
+        }
+        return implementation_;
     }
 
     /**

@@ -30,10 +30,10 @@ import org.htmlunit.WebWindow;
 import org.htmlunit.html.DomElement;
 import org.htmlunit.html.DomProcessingInstruction;
 import org.htmlunit.util.MimeType;
+import org.htmlunit.util.StringUtils;
 import org.htmlunit.util.XmlUtils;
 import org.w3c.dom.DOMConfiguration;
 import org.w3c.dom.DOMException;
-import org.w3c.dom.DOMImplementation;
 import org.w3c.dom.Document;
 import org.w3c.dom.DocumentType;
 import org.w3c.dom.EntityReference;
@@ -239,15 +239,6 @@ public class XmlPage extends SgmlPage {
      * Not yet implemented.
      */
     @Override
-    public DOMImplementation getImplementation() {
-        throw new UnsupportedOperationException("XmlPage.getImplementation is not yet implemented.");
-    }
-
-    /**
-     * {@inheritDoc}
-     * Not yet implemented.
-     */
-    @Override
     public String getInputEncoding() {
         throw new UnsupportedOperationException("XmlPage.getInputEncoding is not yet implemented.");
     }
@@ -359,5 +350,10 @@ public class XmlPage extends SgmlPage {
     @Override
     public void setPrefix(final String prefix) {
         // Empty.
+    }
+
+    DomElement createRootElement(final String namespaceURI, final String qualifiedName) throws DOMException {
+        checkNamespace("createDocument", namespaceURI, qualifiedName);
+        return createElementNS(StringUtils.isEmptyOrNull(namespaceURI) ? null : namespaceURI, qualifiedName);
     }
 }
