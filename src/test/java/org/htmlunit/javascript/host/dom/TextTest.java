@@ -115,4 +115,33 @@ public class TextTest extends WebDriverTestCase {
 
         loadPageWithAlerts2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"abcdef", "abcdef", "abcdef", "abcdefx", "ghi", "abcdefx"})
+    public void wholeTextAdjacentNodes() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var p = document.getElementById('tester');\n"
+            + "    var first = p.firstChild;\n"
+            + "    log(first.wholeText);\n"
+            + "    var second = first.splitText(3);\n"
+            + "    log(first.wholeText);\n"
+            + "    log(second.wholeText);\n"
+            + "    p.insertBefore(document.createTextNode('x'), second.nextSibling);\n"
+            + "    log(first.wholeText);\n"
+            + "    log(p.lastChild.wholeText);\n"
+            + "    p.insertBefore(document.createComment('c'), p.lastChild);\n"
+            + "    log(second.wholeText);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'><p id='tester'>abcdef<b>b</b>ghi</p></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

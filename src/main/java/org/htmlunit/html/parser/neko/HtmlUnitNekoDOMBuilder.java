@@ -629,7 +629,7 @@ final class HtmlUnitNekoDOMBuilder extends AbstractSAXParser
             final HtmlTable enclosingTable = row.getEnclosingTable();
             if (enclosingTable != null) { // may be null when called from Range.createContextualFragment
                 if (enclosingTable.getPreviousSibling() instanceof DomText domText) {
-                    domText.setTextContent(domText.getWholeText() + textValue);
+                    domText.setTextContent(domText.getData() + textValue);
                 }
                 else {
                     enclosingTable.insertBefore(new DomText(page_, textValue));
@@ -638,7 +638,7 @@ final class HtmlUnitNekoDOMBuilder extends AbstractSAXParser
         }
         else if (currentNode_ instanceof HtmlTable enclosingTable) {
             if (enclosingTable.getPreviousSibling() instanceof DomText domText) {
-                domText.setTextContent(domText.getWholeText() + textValue);
+                domText.setTextContent(domText.getData() + textValue);
             }
             else {
                 enclosingTable.insertBefore(new DomText(page_, textValue));

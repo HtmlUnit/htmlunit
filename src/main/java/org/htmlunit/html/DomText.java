@@ -87,11 +87,12 @@ public class DomText extends DomCharacterData implements Text {
 
     /**
      * {@inheritDoc}
-     * Not yet implemented.
+     * Always {@code false}; this information is only available if the document was validated
+     * and HtmlUnit never does this.
      */
     @Override
     public boolean isElementContentWhitespace() {
-        throw new UnsupportedOperationException("DomText.isElementContentWhitespace is not yet implemented.");
+        return false;
     }
 
     /**
@@ -99,18 +100,53 @@ public class DomText extends DomCharacterData implements Text {
      */
     @Override
     public String getWholeText() {
-        // I couldn't find a way to have a nearby EntityReference node (either sibling or parent)
-        // if this is found, have a look at xerces TextImpl.
-        return getNodeValue();
+        // there are no EntityReference nodes, therefore the logically-adjacent text nodes
+        // are always siblings (CDATA sections are text nodes also)
+        DomText text = this;
+        while (text.getPreviousSibling() instanceof DomText previous) {
+            text = previous;
+        }
+
+        if (!(text.getNextSibling() instanceof DomText)) {
+            return text.getData();
+        }
+
+        final StringBuilder result = new StringBuilder(text.getData());
+        while (text.getNextSibling() instanceof DomText next) {
+            text = next;
+            result.append(text.getData());
+        }
+        return result.toString();
     }
 
     /**
      * {@inheritDoc}
-     * Not yet implemented.
      */
     @Override
     public Text replaceWholeText(final String content) throws DOMException {
-        throw new UnsupportedOperationException("DomText.replaceWholeText is not yet implemented.");
+        DomNode sibling = getPreviousSibling();
+        while (sibling instanceof DomText) {
+            final DomNode previous = sibling.getPreviousSibling();
+            sibling.remove();
+            sibling = previous;
+        }
+
+        sibling = getNextSibling();
+        while (sibling instanceof DomText) {
+            final DomNode next = sibling.getNextSibling();
+            sibling.remove();
+            sibling = next;
+        }
+
+        if (content == null || content.isEmpty()) {
+            if (getParentNode() != null) {
+                remove();
+            }
+            return null;
+        }
+
+        setData(content);
+        return this;
     }
 
     /**

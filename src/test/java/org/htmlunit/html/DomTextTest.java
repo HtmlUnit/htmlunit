@@ -314,4 +314,70 @@ public class DomTextTest extends SimpleWebTestCase {
         assertEquals(text2, page.getFirstByXPath(text2.getCanonicalXPath()));
     }
 
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void isElementContentWhitespace() throws Exception {
+        final HtmlPage page = loadPage(DOCTYPE_HTML + "<html><body><div id='tester'> </div></body></html>");
+        final DomText text = (DomText) page.getElementById("tester").getFirstChild();
+        assertFalse(text.isElementContentWhitespace());
+        assertFalse(new DomText(page, "abc").isElementContentWhitespace());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void getWholeText() throws Exception {
+        final HtmlPage page = loadPage(DOCTYPE_HTML + "<html><body><p id='tester'>one<b>x</b></p></body></html>");
+        final DomElement p = page.getElementById("tester");
+        final DomText one = (DomText) p.getFirstChild();
+        assertEquals("one", one.getWholeText());
+
+        final DomNode b = one.getNextSibling();
+        final DomText two = new DomText(page, "two");
+        b.insertBefore(two);
+        final DomText three = new DomCDataSection(page, "three");
+        b.insertBefore(three);
+        p.appendChild(new DomText(page, "four"));
+
+        assertEquals("onetwothree", one.getWholeText());
+        assertEquals("onetwothree", two.getWholeText());
+        assertEquals("onetwothree", three.getWholeText());
+        assertEquals("four", ((DomText) p.getLastChild()).getWholeText());
+
+        assertEquals("abc", new DomText(page, "abc").getWholeText());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void replaceWholeText() throws Exception {
+        final HtmlPage page = loadPage(DOCTYPE_HTML + "<html><body><p id='tester'>one<b>x</b>last</p></body></html>");
+        final DomElement p = page.getElementById("tester");
+        final DomText one = (DomText) p.getFirstChild();
+        final DomNode b = one.getNextSibling();
+        final DomText two = new DomText(page, "two");
+        b.insertBefore(two);
+        b.insertBefore(new DomCDataSection(page, "three"));
+        assertEquals(5, p.getChildNodes().getLength());
+
+        assertSame(two, two.replaceWholeText("new"));
+        assertEquals(3, p.getChildNodes().getLength());
+        assertSame(two, p.getFirstChild());
+        assertNull(one.getParentNode());
+        assertEquals("new", two.getData());
+        assertEquals("newxlast", p.getTextContent());
+
+        assertNull(two.replaceWholeText(""));
+        assertNull(two.getParentNode());
+        assertEquals("xlast", p.getTextContent());
+
+        // without parent
+        assertSame(two, two.replaceWholeText("other"));
+        assertEquals("other", two.getData());
+        assertNull(two.replaceWholeText(null));
+    }
 }

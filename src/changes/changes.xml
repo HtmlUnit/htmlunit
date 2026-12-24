@@ -8,6 +8,10 @@
 
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
+            <action type="add" dev="rbri">
+                DomText: isElementContentWhitespace() and replaceWholeText() implemented; getWholeText() (and the js property
+                wholeText) includes the adjacent text nodes now.
+            </action>
             <action type="fix" dev="rbri">
                 The timeout of the request (WebRequest/WebClientOptions.setTimeout()) is now also used for the TLS
                 handshake and for the CONNECT request to a http proxy if the client was already in use; and a
