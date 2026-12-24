@@ -45,8 +45,6 @@ import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import javax.xml.XMLConstants;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -1007,31 +1005,6 @@ public class HtmlPage extends SgmlPage {
         return getWebClient().getPageCreator().getHtmlParser()
                 .getElementFactory(this, namespaceURI, qualifiedName, false, true)
                 .createElementNS(this, namespaceURI, qualifiedName, null);
-    }
-
-    /**
-     * {@inheritDoc}
-     * <p>Unlike {@link #createAttribute(String)} the name is not lower cased.</p>
-     */
-    @Override
-    public DomAttr createAttributeNS(final String namespaceURI, final String qualifiedName) {
-        // an empty namespace is the same as no namespace
-        final String namespace = org.htmlunit.util.StringUtils.isEmptyOrNull(namespaceURI) ? null : namespaceURI;
-
-        final int colonPosition = qualifiedName.indexOf(':');
-        final String prefix = colonPosition == -1 ? null : qualifiedName.substring(0, colonPosition);
-        final boolean xmlns = XMLConstants.XMLNS_ATTRIBUTE.equals(prefix)
-                || XMLConstants.XMLNS_ATTRIBUTE.equals(qualifiedName);
-
-        if ((prefix != null && namespace == null)
-                || (XMLConstants.XML_NS_PREFIX.equals(prefix) && !XMLConstants.XML_NS_URI.equals(namespace))
-                || (xmlns && !XMLConstants.XMLNS_ATTRIBUTE_NS_URI.equals(namespace))
-                || (!xmlns && XMLConstants.XMLNS_ATTRIBUTE_NS_URI.equals(namespace))) {
-            throw new DOMException(DOMException.NAMESPACE_ERR,
-                    "createAttributeNS: invalid namespace '" + namespaceURI + "' for '" + qualifiedName + "'");
-        }
-
-        return new DomAttr(this, namespace, qualifiedName, "", false);
     }
 
     /**

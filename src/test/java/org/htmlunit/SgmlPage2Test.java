@@ -14,46 +14,71 @@
  */
 package org.htmlunit;
 
-import org.htmlunit.html.HtmlPage;
-import org.htmlunit.junit.annotation.Alerts;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import org.htmlunit.html.DomAttr;
+import org.htmlunit.html.DomElement;
+import org.htmlunit.util.MimeType;
+import org.htmlunit.xml.XmlPage;
 import org.junit.jupiter.api.Test;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.htmlunit.HtmlUnitDriver;
+import org.junit.jupiter.api.function.Executable;
+import org.w3c.dom.DOMException;
 
 /**
- * Tests for {@link SgmlPage}.
+ * Tests for the {@link org.w3c.dom.Document} part of {@link SgmlPage}.
  *
- * @author Ahmed Ashour
  * @author Ronald Brill
  */
-public final class SgmlPage2Test extends WebDriverTestCase {
+public class SgmlPage2Test extends SimpleWebTestCase {
+
+    private XmlPage loadXmlPage(final String xml) throws Exception {
+        getMockWebConnection().setResponse(URL_SECOND, xml, MimeType.TEXT_XML);
+        return getWebClientWithMockWebConnection().getPage(URL_SECOND);
+    }
+
+    private static void assertDOMException(final short code, final Executable executable) {
+        assertEquals(code, assertThrows(DOMException.class, executable).code);
+    }
 
     /**
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"2", "2"})
-    public void getElementsByTagName() throws Exception {
-        final String html = DOCTYPE_HTML
-                + "<html><head>\n"
-                + "<script>\n"
-                + LOG_TITLE_FUNCTION
-                + "function test() {\n"
-                + "  log(document.getElementsByTagName('h1').length);\n"
-                + "  log(document.getElementsByTagName('H1').length);\n"
-                + "}\n"
-                + "</script>\n"
-                + "</head>\n"
-                + "<body onload='test()'>\n"
-                + "  <h1>Test 1</h1>\n"
-                + "  <H1>Test 2</H1>\n"
-                + "</body></html>";
+    public void createAttributeNSXml() throws Exception {
+        final XmlPage page = loadXmlPage("<r/>");
 
-        final WebDriver driver = loadPageVerifyTitle2(html);
-        if (driver instanceof HtmlUnitDriver) {
-            final HtmlPage page = (HtmlPage) getEnclosedPage();
-            assertEquals(2, page.getElementsByTagName("h1").size());
-            assertEquals(2, page.getElementsByTagName("H1").size());
-        }
+        final DomAttr attribute = page.createAttributeNS("urn:1", "p:Key");
+        assertEquals("p:Key", attribute.getName());
+        assertEquals("Key", attribute.getLocalName());
+        assertEquals("p", attribute.getPrefix());
+        assertEquals("urn:1", attribute.getNamespaceURI());
+        assertEquals("", attribute.getValue());
+        assertNull(attribute.getOwnerElement());
+        assertSame(page, attribute.getOwnerDocument());
+
+        assertNull(page.createAttributeNS(null, "k").getNamespaceURI());
+        assertNull(page.createAttributeNS("", "k").getNamespaceURI());
+        assertEquals("http://www.w3.org/2000/xmlns/",
+                page.createAttributeNS("http://www.w3.org/2000/xmlns/", "xmlns:p").getNamespaceURI());
+
+        assertDOMException(DOMException.NAMESPACE_ERR, () -> page.createAttributeNS(null, "p:k"));
+        assertDOMException(DOMException.NAMESPACE_ERR, () -> page.createAttributeNS("urn:1", "xml:k"));
+        assertDOMException(DOMException.NAMESPACE_ERR, () -> page.createAttributeNS("urn:1", "xmlns"));
+        assertDOMException(DOMException.NAMESPACE_ERR,
+                () -> page.createAttributeNS("http://www.w3.org/2000/xmlns/", "k"));
+
+        attribute.setValue("v");
+        final DomElement root = page.getDocumentElement();
+        root.setAttributeNodeNS(attribute);
+        assertEquals("v", root.getAttributeNS("urn:1", "Key"));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void createEntityReferenceXml() throws Exception {
+        final XmlPage page = loadXmlPage("<r/>");
+        assertDOMException(DOMException.NOT_SUPPORTED_ERR, () -> page.createEntityReference("amp"));
     }
 }

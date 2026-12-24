@@ -19,6 +19,8 @@ import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.xml.XMLConstants;
+
 import org.htmlunit.html.AbstractDomNodeList;
 import org.htmlunit.html.DomAttr;
 import org.htmlunit.html.DomCDataSection;
@@ -262,6 +264,44 @@ public abstract class SgmlPage extends DomNode implements Page, Document {
     @Override
     public DomAttr createAttribute(final String name) {
         return new DomAttr(getPage(), null, name, "", false);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public DomAttr createAttributeNS(final String namespaceURI, final String qualifiedName) {
+        checkNamespace("createAttributeNS", namespaceURI, qualifiedName);
+
+        // an empty namespace is the same as no namespace
+        return new DomAttr(this, StringUtils.isEmptyOrNull(namespaceURI) ? null : namespaceURI,
+                                qualifiedName, "", false);
+    }
+
+    /**
+     * Checks the combination of namespace and qualified name.
+     *
+     * @param methodName the name of the method for the error message
+     * @param namespaceURI the namespace or {@code null}
+     * @param qualifiedName the qualified name
+     * @throws DOMException NAMESPACE_ERR if this is not a valid combination
+     */
+    protected static void checkNamespace(final String methodName, final String namespaceURI,
+            final String qualifiedName) throws DOMException {
+        final String namespace = StringUtils.isEmptyOrNull(namespaceURI) ? null : namespaceURI;
+
+        final int colonPosition = qualifiedName.indexOf(':');
+        final String prefix = colonPosition == -1 ? null : qualifiedName.substring(0, colonPosition);
+        final boolean xmlns = XMLConstants.XMLNS_ATTRIBUTE.equals(prefix)
+                || XMLConstants.XMLNS_ATTRIBUTE.equals(qualifiedName);
+
+        if ((prefix != null && namespace == null)
+                || (XMLConstants.XML_NS_PREFIX.equals(prefix) && !XMLConstants.XML_NS_URI.equals(namespace))
+                || (xmlns && !XMLConstants.XMLNS_ATTRIBUTE_NS_URI.equals(namespace))
+                || (!xmlns && XMLConstants.XMLNS_ATTRIBUTE_NS_URI.equals(namespace))) {
+            throw new DOMException(DOMException.NAMESPACE_ERR,
+                    methodName + ": invalid namespace '" + namespaceURI + "' for '" + qualifiedName + "'");
+        }
     }
 
     /**

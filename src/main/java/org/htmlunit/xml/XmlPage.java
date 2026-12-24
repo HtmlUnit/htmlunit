@@ -31,8 +31,8 @@ import org.htmlunit.html.DomElement;
 import org.htmlunit.html.DomProcessingInstruction;
 import org.htmlunit.util.MimeType;
 import org.htmlunit.util.XmlUtils;
-import org.w3c.dom.Attr;
 import org.w3c.dom.DOMConfiguration;
+import org.w3c.dom.DOMException;
 import org.w3c.dom.DOMImplementation;
 import org.w3c.dom.Document;
 import org.w3c.dom.DocumentType;
@@ -182,15 +182,6 @@ public class XmlPage extends SgmlPage {
 
     /**
      * {@inheritDoc}
-     * Not yet implemented.
-     */
-    @Override
-    public Attr createAttributeNS(final String namespaceURI, final String qualifiedName) {
-        throw new UnsupportedOperationException("XmlPage.createAttributeNS is not yet implemented.");
-    }
-
-    /**
-     * {@inheritDoc}
      */
     @Override
     public DomElement createElement(final String tagName) {
@@ -207,11 +198,13 @@ public class XmlPage extends SgmlPage {
 
     /**
      * {@inheritDoc}
-     * Not yet implemented.
+     * There are no entity reference nodes in the document; the parser always expands the entities.
+     * Therefore this always throws a NOT_SUPPORTED_ERR.
      */
     @Override
-    public EntityReference createEntityReference(final String name) {
-        throw new UnsupportedOperationException("XmlPage.createEntityReference is not yet implemented.");
+    public EntityReference createEntityReference(final String name) throws DOMException {
+        throw new DOMException(DOMException.NOT_SUPPORTED_ERR,
+                "XmlPage.createEntityReference: entity references are not supported.");
     }
 
     /**
