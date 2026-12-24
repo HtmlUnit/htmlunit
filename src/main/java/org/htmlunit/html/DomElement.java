@@ -1890,4 +1890,14 @@ public class DomElement extends DomNamespaceNode implements Element {
             parseHtmlSnippet(source);
         }
     }
+
+    /**
+     * Returns whether the xmlns attributes of this element are namespace declarations. For the html elements of
+     * a (non XHTML) html document they are only plain attributes.
+     * @return {@code true} if the xmlns attributes are namespace declarations
+     */
+    boolean hasNamespaceDeclarations() {
+        final HtmlPage page = getHtmlPageOrNull();
+        return page == null || page instanceof XHtmlPage || !Html.XHTML_NAMESPACE.equals(getNamespaceURI());
+    }
 }

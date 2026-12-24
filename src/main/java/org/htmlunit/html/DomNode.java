@@ -25,7 +25,10 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
+
+import javax.xml.XMLConstants;
 
 import org.htmlunit.BrowserVersion;
 import org.htmlunit.BrowserVersionFeatures;
@@ -51,6 +54,7 @@ import org.htmlunit.html.serializer.HtmlSerializerVisibleText;
 import org.htmlunit.html.xpath.XPathHelper;
 import org.htmlunit.javascript.HtmlUnitScriptable;
 import org.htmlunit.javascript.host.event.Event;
+import org.htmlunit.util.StringUtils;
 import org.htmlunit.xpath.xml.utils.PrefixResolver;
 import org.w3c.dom.DOMException;
 import org.w3c.dom.Document;
@@ -595,29 +599,111 @@ public abstract class DomNode implements Cloneable, Serializable, Node {
 
     /**
      * {@inheritDoc}
-     * Not yet implemented.
+     * @see <a href="https://dom.spec.whatwg.org/#locate-a-namespace-prefix">DOM Standard - locate a
+     *        namespace prefix</a>
      */
     @Override
     public String lookupPrefix(final String namespaceURI) {
-        throw new UnsupportedOperationException("DomNode.lookupPrefix is not yet implemented.");
+        if (StringUtils.isEmptyOrNull(namespaceURI)) {
+            return null;
+        }
+
+        DomElement element = getNamespaceContext();
+        while (element != null) {
+            if (namespaceURI.equals(element.getNamespaceURI()) && !StringUtils.isEmptyOrNull(element.getPrefix())) {
+                return element.getPrefix();
+            }
+
+            if (element.hasNamespaceDeclarations()) {
+                for (final DomAttr attribute : element.getAttributesMap().values()) {
+                    if (XMLConstants.XMLNS_ATTRIBUTE_NS_URI.equals(attribute.getNamespaceURI())
+                            && XMLConstants.XMLNS_ATTRIBUTE.equals(attribute.getPrefix())
+                            && namespaceURI.equals(attribute.getValue())) {
+                        return attribute.getLocalName();
+                    }
+                }
+            }
+            element = element.getParentNode() instanceof DomElement parent ? parent : null;
+        }
+        return null;
     }
 
     /**
      * {@inheritDoc}
-     * Not yet implemented.
      */
     @Override
     public boolean isDefaultNamespace(final String namespaceURI) {
-        throw new UnsupportedOperationException("DomNode.isDefaultNamespace is not yet implemented.");
+        final String defaultNamespace = lookupNamespaceURI(null);
+        if (StringUtils.isEmptyOrNull(namespaceURI)) {
+            return defaultNamespace == null;
+        }
+        return namespaceURI.equals(defaultNamespace);
     }
 
     /**
      * {@inheritDoc}
-     * Not yet implemented.
+     * @see <a href="https://dom.spec.whatwg.org/#locate-a-namespace">DOM Standard - locate a namespace</a>
      */
     @Override
     public String lookupNamespaceURI(final String prefix) {
-        throw new UnsupportedOperationException("DomNode.lookupNamespaceURI is not yet implemented.");
+        final String usedPrefix = StringUtils.isEmptyOrNull(prefix) ? null : prefix;
+
+        DomElement element = getNamespaceContext();
+        if (element == null) {
+            return null;
+        }
+        if (XMLConstants.XML_NS_PREFIX.equals(usedPrefix)) {
+            return XMLConstants.XML_NS_URI;
+        }
+        if (XMLConstants.XMLNS_ATTRIBUTE.equals(usedPrefix)) {
+            return XMLConstants.XMLNS_ATTRIBUTE_NS_URI;
+        }
+
+        while (element != null) {
+            final String elementPrefix = StringUtils.isEmptyOrNull(element.getPrefix()) ? null : element.getPrefix();
+            if (element.getNamespaceURI() != null && Objects.equals(usedPrefix, elementPrefix)) {
+                return element.getNamespaceURI();
+            }
+
+            if (element.hasNamespaceDeclarations()) {
+                for (final DomAttr attribute : element.getAttributesMap().values()) {
+                    if (XMLConstants.XMLNS_ATTRIBUTE_NS_URI.equals(attribute.getNamespaceURI())) {
+                        final boolean match;
+                        if (usedPrefix == null) {
+                            match = attribute.getPrefix() == null
+                                        && XMLConstants.XMLNS_ATTRIBUTE.equals(attribute.getLocalName());
+                        }
+                        else {
+                            match = XMLConstants.XMLNS_ATTRIBUTE.equals(attribute.getPrefix())
+                                        && usedPrefix.equals(attribute.getLocalName());
+                        }
+                        if (match) {
+                            return attribute.getValue().isEmpty() ? null : attribute.getValue();
+                        }
+                    }
+                }
+            }
+            element = element.getParentNode() instanceof DomElement parent ? parent : null;
+        }
+        return null;
+    }
+
+    /**
+     * Returns the element the search for a namespace starts at.
+     * @return the element or {@code null}
+     */
+    private DomElement getNamespaceContext() {
+        if (this instanceof DomElement element) {
+            return element;
+        }
+        if (this instanceof SgmlPage page) {
+            return page.getDocumentElement();
+        }
+        if (this instanceof DomDocumentType || this instanceof DomDocumentFragment) {
+            return null;
+        }
+        // the parent of an attribute is the owner element
+        return getParentNode() instanceof DomElement parent ? parent : null;
     }
 
     /**

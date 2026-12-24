@@ -724,8 +724,37 @@ public class Node extends EventTarget {
      *         if multiple prefixes are possible, the first one is returned
      */
     @JsxFunction
-    public String lookupPrefix(final String namespace) {
-        return null;
+    public String lookupPrefix(final Object namespace) {
+        return getDomNodeOrDie().lookupPrefix(toNullableString(namespace));
+    }
+
+    /**
+     * Returns the namespace URI for the specified prefix.
+     *
+     * @param prefix the prefix; {@code null} or an empty string for the default namespace
+     * @return the corresponding namespace URI, or {@code null} if none exists
+     */
+    @JsxFunction
+    public String lookupNamespaceURI(final Object prefix) {
+        return getDomNodeOrDie().lookupNamespaceURI(toNullableString(prefix));
+    }
+
+    /**
+     * Returns whether the specified namespace URI is the default namespace of this node.
+     *
+     * @param namespace the namespace URI; {@code null} or an empty string for no namespace
+     * @return {@code true} if this is the default namespace
+     */
+    @JsxFunction
+    public boolean isDefaultNamespace(final Object namespace) {
+        return getDomNodeOrDie().isDefaultNamespace(toNullableString(namespace));
+    }
+
+    private static String toNullableString(final Object value) {
+        if (value == null || JavaScriptEngine.isUndefined(value)) {
+            return null;
+        }
+        return JavaScriptEngine.toString(value);
     }
 
     /**

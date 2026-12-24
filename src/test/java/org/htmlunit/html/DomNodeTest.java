@@ -1024,4 +1024,86 @@ public class DomNodeTest extends SimpleWebTestCase {
         assertEquals(1, b.querySelectorAll(":scope > a").size());
         assertNull(b.querySelector(":scope > b"));
     }
+
+    private XmlPage loadXmlPage(final String xml) throws Exception {
+        getMockWebConnection().setResponse(URL_SECOND, xml, MimeType.TEXT_XML);
+        return getWebClientWithMockWebConnection().getPage(URL_SECOND);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void lookupNamespace() throws Exception {
+        final XmlPage page = loadXmlPage("<root xmlns='urn:default' xmlns:a='urn:a'>"
+                + "<a:child xmlns:b='urn:b' a:k='v'>text"
+                + "<none xmlns=''/>"
+                + "<inner xmlns:a='urn:other'/></a:child></root>");
+        final DomElement root = page.getDocumentElement();
+        final DomElement child = root.getFirstElementChild();
+        final DomElement none = child.getFirstElementChild();
+        final DomElement inner = none.getNextElementSibling();
+
+        assertEquals("urn:default", root.lookupNamespaceURI(null));
+        assertEquals("urn:default", root.lookupNamespaceURI(""));
+        assertEquals("urn:a", root.lookupNamespaceURI("a"));
+        assertNull(root.lookupNamespaceURI("b"));
+        assertEquals("http://www.w3.org/XML/1998/namespace", root.lookupNamespaceURI("xml"));
+        assertEquals("http://www.w3.org/2000/xmlns/", root.lookupNamespaceURI("xmlns"));
+
+        assertEquals("urn:default", child.lookupNamespaceURI(null));
+        assertEquals("urn:a", child.lookupNamespaceURI("a"));
+        assertEquals("urn:b", child.lookupNamespaceURI("b"));
+        assertNull(none.lookupNamespaceURI(null));
+        assertEquals("urn:other", inner.lookupNamespaceURI("a"));
+
+        assertNull(root.lookupPrefix("urn:default"));
+        assertEquals("a", root.lookupPrefix("urn:a"));
+        assertNull(root.lookupPrefix("urn:b"));
+        assertNull(root.lookupPrefix(null));
+        assertNull(root.lookupPrefix(""));
+        assertEquals("a", child.lookupPrefix("urn:a"));
+        assertEquals("b", child.lookupPrefix("urn:b"));
+        assertEquals("a", inner.lookupPrefix("urn:other"));
+
+        assertTrue(root.isDefaultNamespace("urn:default"));
+        assertFalse(root.isDefaultNamespace("urn:a"));
+        assertFalse(root.isDefaultNamespace(null));
+        assertTrue(none.isDefaultNamespace(null));
+        assertTrue(none.isDefaultNamespace(""));
+        assertFalse(none.isDefaultNamespace("urn:default"));
+
+        // other node types
+        final DomNode text = child.getFirstChild();
+        assertEquals("b", text.lookupPrefix("urn:b"));
+        assertEquals("urn:b", text.lookupNamespaceURI("b"));
+        final DomNode attribute = child.getAttributeNode("a:k");
+        assertEquals("b", attribute.lookupPrefix("urn:b"));
+        assertEquals("a", page.lookupPrefix("urn:a"));
+        assertTrue(page.isDefaultNamespace("urn:default"));
+
+        final DomNode detached = new DomText(page, "x");
+        assertNull(detached.lookupPrefix("urn:a"));
+        assertNull(detached.lookupNamespaceURI("a"));
+        assertTrue(detached.isDefaultNamespace(null));
+        assertNull(page.createDocumentFragment().lookupNamespaceURI("xml"));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void lookupNamespaceHtml() throws Exception {
+        final HtmlPage page = loadPage(DOCTYPE_HTML
+                + "<html xmlns:x='urn:x'><body><p id='tester'>text</p></body></html>");
+        final DomElement p = page.getElementById("tester");
+
+        assertEquals(Html.XHTML_NAMESPACE, p.lookupNamespaceURI(null));
+        assertTrue(p.isDefaultNamespace(Html.XHTML_NAMESPACE));
+        assertNull(p.lookupPrefix(Html.XHTML_NAMESPACE));
+
+        // only a plain attribute
+        assertNull(p.lookupNamespaceURI("x"));
+        assertNull(p.lookupPrefix("urn:x"));
+    }
 }

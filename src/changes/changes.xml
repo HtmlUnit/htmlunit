@@ -9,6 +9,10 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="add" dev="rbri">
+                DomNode/Node: lookupPrefix(), lookupNamespaceURI() and isDefaultNamespace() implemented; the last two are also
+                available in js.
+            </action>
+            <action type="add" dev="rbri">
                 DomText: isElementContentWhitespace() and replaceWholeText() implemented; getWholeText() (and the js property
                 wholeText) includes the adjacent text nodes now.
             </action>

@@ -24,7 +24,6 @@ import java.time.Duration;
 import org.apache.commons.lang3.ArrayUtils;
 import org.htmlunit.WebDriverTestCase;
 import org.htmlunit.junit.annotation.Alerts;
-import org.htmlunit.junit.annotation.HtmlUnitNYI;
 import org.htmlunit.util.MimeType;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
@@ -1818,11 +1817,6 @@ public class NodeTest extends WebDriverTestCase {
      */
     @Test
     @Alerts({"c", "null", "x", "null", "null", "null", "null", "null", "null", "null"})
-    @HtmlUnitNYI(
-            CHROME = {"null", "null", "null", "null", "null", "null", "null", "null", "null", "null"},
-            EDGE = {"null", "null", "null", "null", "null", "null", "null", "null", "null", "null"},
-            FF = {"null", "null", "null", "null", "null", "null", "null", "null", "null", "null"},
-            FF_ESR = {"null", "null", "null", "null", "null", "null", "null", "null", "null", "null"})
     public void lookupPrefixXml() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html>\n"
@@ -1995,6 +1989,93 @@ public class NodeTest extends WebDriverTestCase {
             + "log(d.childNodes.length);\n"
             + "</script>\n"
             + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"urn:default", "urn:default", "urn:a", "null",
+                       "http://www.w3.org/XML/1998/namespace", "http://www.w3.org/2000/xmlns/",
+                       "null", "a", "null", "a", "b", "urn:b", "true", "false",
+                       "false", "null", "true", "a", "urn:a", "true"},
+            FF = {"urn:default", "urn:default", "urn:a", "null",
+                  "http://www.w3.org/XML/1998/namespace", "http://www.w3.org/2000/xmlns/",
+                  "null", "a", "null", "a", "b", "urn:b", "true", "false",
+                  "false", "", "true", "a", "urn:a", "true"},
+            FF_ESR = {"urn:default", "urn:default", "urn:a", "null",
+                      "http://www.w3.org/XML/1998/namespace", "http://www.w3.org/2000/xmlns/",
+                      "null", "a", "null", "a", "b", "urn:b", "true", "false",
+                      "false", "", "true", "a", "urn:a", "true"})
+    public void lookupNamespaceXml() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var xml = '<root xmlns=\"urn:default\" xmlns:a=\"urn:a\"><a:child xmlns:b=\"urn:b\">text'\n"
+            + "        + '<none xmlns=\"\"/></a:child></root>';\n"
+            + "    var doc = new DOMParser().parseFromString(xml, 'text/xml');\n"
+            + "    var root = doc.documentElement;\n"
+            + "    var child = root.firstChild;\n"
+            + "    log(root.lookupNamespaceURI(null));\n"
+            + "    log(root.lookupNamespaceURI(''));\n"
+            + "    log(root.lookupNamespaceURI('a'));\n"
+            + "    log(root.lookupNamespaceURI('b'));\n"
+            + "    log(root.lookupNamespaceURI('xml'));\n"
+            + "    log(root.lookupNamespaceURI('xmlns'));\n"
+            + "    log(root.lookupPrefix('urn:default'));\n"
+            + "    log(root.lookupPrefix('urn:a'));\n"
+            + "    log(root.lookupPrefix(null));\n"
+            + "    log(child.lookupPrefix('urn:a'));\n"
+            + "    log(child.firstChild.lookupPrefix('urn:b'));\n"
+            + "    log(child.firstChild.lookupNamespaceURI('b'));\n"
+            + "    log(root.isDefaultNamespace('urn:default'));\n"
+            + "    log(root.isDefaultNamespace('urn:a'));\n"
+            + "    log(root.isDefaultNamespace(null));\n"
+            + "    log(child.lastChild.lookupNamespaceURI(undefined));\n"
+            + "    log(child.lastChild.isDefaultNamespace(''));\n"
+            + "    log(doc.lookupPrefix('urn:a'));\n"
+            + "    log(doc.lookupNamespaceURI('a'));\n"
+            + "    log(doc.isDefaultNamespace('urn:default'));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"http://www.w3.org/1999/xhtml", "true", "null", "null",
+                       "http://www.w3.org/2000/svg", "false", "null", "null", "true"},
+            FF = {"null", "false", "null", "null", "null", "false", "null", "null", "true"},
+            FF_ESR = {"null", "false", "null", "null", "null", "false", "null", "null", "true"})
+    public void lookupNamespaceHtml() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html xmlns:x='urn:x'><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var div = document.getElementById('tester');\n"
+            + "    log(div.lookupNamespaceURI(null));\n"
+            + "    log(div.isDefaultNamespace('http://www.w3.org/1999/xhtml'));\n"
+            + "    log(div.lookupNamespaceURI('x'));\n"
+            + "    log(div.lookupPrefix('urn:x'));\n"
+            + "    var svg = document.getElementById('svg');\n"
+            + "    log(svg.lookupNamespaceURI(null));\n"
+            + "    log(svg.isDefaultNamespace('http://www.w3.org/1999/xhtml'));\n"
+            + "    var text = document.createTextNode('x');\n"
+            + "    log(text.lookupNamespaceURI(null));\n"
+            + "    log(document.createDocumentFragment().lookupNamespaceURI('xml'));\n"
+            + "    log(text.isDefaultNamespace(null));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'><div id='tester'>abcd</div><svg id='svg'></svg></body></html>";
 
         loadPageVerifyTitle2(html);
     }
