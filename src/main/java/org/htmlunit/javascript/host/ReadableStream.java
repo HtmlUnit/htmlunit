@@ -29,7 +29,7 @@ import org.htmlunit.javascript.configuration.JsxGetter;
 /**
  * JavaScript host object for {@code ReadableStream}.
  *
- * <p>Only streams with a fixed content (e.g. from {@code Blob.stream()}) are supported; a stream created
+ * <p>Only streams with a fixed content (e.g. the stream of a blob) are supported; a stream created
  * from a script never provides any data.</p>
  *
  * @author Ahmed Ashour

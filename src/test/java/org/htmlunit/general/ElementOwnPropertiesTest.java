@@ -18868,6 +18868,38 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
     }
 
     /**
+     * Test {@link org.htmlunit.javascript.host.ReadableStream}.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(CHROME = "cancel(),constructor(),getReader(),locked[GCE],pipeThrough(),pipeTo(),tee(),values()",
+            EDGE = "cancel(),constructor(),getReader(),locked[GCE],pipeThrough(),pipeTo(),tee(),values()",
+            FF = "cancel(),constructor(),getReader(),locked[GCE],pipeThrough(),pipeTo(),tee(),values()",
+            FF_ESR = "cancel(),constructor(),getReader(),locked[GCE],pipeThrough(),pipeTo(),tee(),values()")
+    @HtmlUnitNYI(CHROME = "cancel(),constructor(),getReader(),locked[GCE]",
+            EDGE = "cancel(),constructor(),getReader(),locked[GCE]",
+            FF = "cancel(),constructor(),getReader(),locked[GCE]",
+            FF_ESR = "cancel(),constructor(),getReader(),locked[GCE]")
+    public void readableStream() throws Exception {
+        testString("", "new ReadableStream()");
+    }
+
+    /**
+     * Test {@link org.htmlunit.javascript.host.ReadableStreamDefaultReader}.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(CHROME = "cancel(),closed[GCE],constructor(),read(),releaseLock()",
+            EDGE = "cancel(),closed[GCE],constructor(),read(),releaseLock()",
+            FF = "cancel(),closed[GCE],constructor(),read(),releaseLock()",
+            FF_ESR = "cancel(),closed[GCE],constructor(),read(),releaseLock()")
+    public void readableStreamDefaultReader() throws Exception {
+        testString("", "new ReadableStream().getReader()");
+    }
+
+    /**
      * Test RadioNodeList.
      *
      * @throws Exception if the test fails

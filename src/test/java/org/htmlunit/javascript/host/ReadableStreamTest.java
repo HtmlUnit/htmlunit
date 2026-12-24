@@ -214,7 +214,7 @@ public class ReadableStreamTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"rejected TypeError"})
+    @Alerts("rejected TypeError")
     public void closedRejectedByRelease() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head>\n"

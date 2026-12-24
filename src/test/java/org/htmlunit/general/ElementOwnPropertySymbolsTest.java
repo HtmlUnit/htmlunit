@@ -3649,6 +3649,38 @@ public class ElementOwnPropertySymbolsTest extends WebDriverTestCase {
     }
 
     /**
+     * Test {@link org.htmlunit.javascript.host.ReadableStream}.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(CHROME = "Symbol(Symbol.asyncIterator) [WC] [function],Symbol(Symbol.toStringTag) [C] [ReadableStream]",
+            EDGE = "Symbol(Symbol.asyncIterator) [WC] [function],Symbol(Symbol.toStringTag) [C] [ReadableStream]",
+            FF = "Symbol(Symbol.asyncIterator) [WC] [function],Symbol(Symbol.toStringTag) [C] [ReadableStream]",
+            FF_ESR = "Symbol(Symbol.asyncIterator) [WC] [function],Symbol(Symbol.toStringTag) [C] [ReadableStream]")
+    @HtmlUnitNYI(CHROME = "Symbol(Symbol.toStringTag) [C] [ReadableStream]",
+            EDGE = "Symbol(Symbol.toStringTag) [C] [ReadableStream]",
+            FF = "Symbol(Symbol.toStringTag) [C] [ReadableStream]",
+            FF_ESR = "Symbol(Symbol.toStringTag) [C] [ReadableStream]")
+    public void readableStream() throws Exception {
+        testString("", "new ReadableStream()");
+    }
+
+    /**
+     * Test {@link org.htmlunit.javascript.host.ReadableStreamDefaultReader}.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(CHROME = "Symbol(Symbol.toStringTag) [C] [ReadableStreamDefaultReader]",
+            EDGE = "Symbol(Symbol.toStringTag) [C] [ReadableStreamDefaultReader]",
+            FF = "Symbol(Symbol.toStringTag) [C] [ReadableStreamDefaultReader]",
+            FF_ESR = "Symbol(Symbol.toStringTag) [C] [ReadableStreamDefaultReader]")
+    public void readableStreamDefaultReader() throws Exception {
+        testString("", "new ReadableStream().getReader()");
+    }
+
+    /**
      * Test RadioNodeList.
      *
      * @throws Exception if the test fails

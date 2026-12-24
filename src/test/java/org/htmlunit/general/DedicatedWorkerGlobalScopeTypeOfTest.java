@@ -6470,6 +6470,15 @@ public class DedicatedWorkerGlobalScopeTypeOfTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("function")
+    public void readableStreamDefaultReader() throws Exception {
+        test("ReadableStreamDefaultReader");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("function")
     public void referenceError() throws Exception {
         test("ReferenceError");
     }

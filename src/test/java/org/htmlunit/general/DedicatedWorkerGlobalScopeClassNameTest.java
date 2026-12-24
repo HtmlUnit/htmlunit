@@ -6472,6 +6472,15 @@ public class DedicatedWorkerGlobalScopeClassNameTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
+    @Alerts("function ReadableStreamDefaultReader() { [native code] }")
+    public void readableStreamDefaultReader() throws Exception {
+        test("ReadableStreamDefaultReader");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
     @Alerts("function ReferenceError() { [native code] }")
     public void referenceError() throws Exception {
         test("ReferenceError");

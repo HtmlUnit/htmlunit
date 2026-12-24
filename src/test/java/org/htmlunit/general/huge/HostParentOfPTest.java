@@ -310,6 +310,11 @@ public class HostParentOfPTest extends HostParentOf {
         test("ReadableStream", "ReadableStream");
     }
 
+    @Alerts("true/false")
+    void _ReadableStreamDefaultReader_ReadableStreamDefaultReader() throws Exception {
+        test("ReadableStreamDefaultReader", "ReadableStreamDefaultReader");
+    }
+
     @Alerts(DEFAULT = "false/false",
             CHROME = "true/false",
             EDGE = "true/false")
