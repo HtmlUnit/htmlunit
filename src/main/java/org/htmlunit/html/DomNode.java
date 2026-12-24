@@ -58,6 +58,7 @@ import org.htmlunit.util.StringUtils;
 import org.htmlunit.xpath.xml.utils.PrefixResolver;
 import org.w3c.dom.DOMException;
 import org.w3c.dom.Document;
+import org.w3c.dom.DocumentType;
 import org.w3c.dom.NamedNodeMap;
 import org.w3c.dom.Node;
 import org.w3c.dom.UserDataHandler;
@@ -708,11 +709,67 @@ public abstract class DomNode implements Cloneable, Serializable, Node {
 
     /**
      * {@inheritDoc}
-     * Not yet implemented.
      */
     @Override
     public boolean isEqualNode(final Node arg) {
-        throw new UnsupportedOperationException("DomNode.isEqualNode is not yet implemented.");
+        if (arg == this) {
+            return true;
+        }
+        if (arg == null
+                || getNodeType() != arg.getNodeType()
+                || !Objects.equals(getNodeName(), arg.getNodeName())
+                || !Objects.equals(getLocalName(), arg.getLocalName())
+                || !Objects.equals(getNamespaceURI(), arg.getNamespaceURI())
+                || !Objects.equals(getPrefix(), arg.getPrefix())
+                || !Objects.equals(getNodeValue(), arg.getNodeValue())) {
+            return false;
+        }
+
+        if (this instanceof DocumentType docType) {
+            final DocumentType otherDocType = (DocumentType) arg;
+            if (!Objects.equals(docType.getPublicId(), otherDocType.getPublicId())
+                    || !Objects.equals(docType.getSystemId(), otherDocType.getSystemId())
+                    || !Objects.equals(docType.getInternalSubset(), otherDocType.getInternalSubset())) {
+                return false;
+            }
+        }
+
+        if (!isEqualAttributes(getAttributes(), arg.getAttributes())) {
+            return false;
+        }
+
+        if (this instanceof DomAttr) {
+            // some implementations have a text node inside the attribute; the value is already compared
+            return true;
+        }
+
+        Node child = getFirstChild();
+        Node otherChild = arg.getFirstChild();
+        while (child != null && otherChild != null) {
+            if (!child.isEqualNode(otherChild)) {
+                return false;
+            }
+            child = child.getNextSibling();
+            otherChild = otherChild.getNextSibling();
+        }
+        return child == null && otherChild == null;
+    }
+
+    /** The order of the attributes is not relevant. */
+    private static boolean isEqualAttributes(final NamedNodeMap attributes, final NamedNodeMap others) {
+        final int length = attributes == null ? 0 : attributes.getLength();
+        if (length != (others == null ? 0 : others.getLength())) {
+            return false;
+        }
+
+        for (int i = 0; i < length; i++) {
+            final Node attribute = attributes.item(i);
+            final Node other = others.getNamedItem(attribute.getNodeName());
+            if (other == null || !attribute.isEqualNode(other)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**

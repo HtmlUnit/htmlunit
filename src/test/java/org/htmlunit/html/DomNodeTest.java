@@ -1106,4 +1106,67 @@ public class DomNodeTest extends SimpleWebTestCase {
         assertNull(p.lookupNamespaceURI("x"));
         assertNull(p.lookupPrefix("urn:x"));
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void isEqualNode() throws Exception {
+        final HtmlPage page = loadPage(DOCTYPE_HTML + "<html><body>"
+                + "<p id='a'>text<b class='c' title='t'>b</b><!-- x --></p>"
+                + "<p id='a'>text<b title='t' class='c'>b</b><!-- x --></p>"
+                + "<p id='a'>text<b title='t' class='other'>b</b><!-- x --></p>"
+                + "<p id='a'>text<b title='t' class='c'>b</b><!-- y --></p>"
+                + "<p id='a'>text<b title='t' class='c'>b</b></p>"
+                + "<p id='a'>text<b title='t'>b</b><!-- x --></p>"
+                + "<div id='a'>text<b title='t' class='c'>b</b><!-- x --></div>"
+                + "</body></html>");
+        final DomNodeList<DomNode> nodes = page.getBody().getChildNodes();
+
+        final DomNode first = nodes.get(0);
+        assertTrue(first.isEqualNode(first));
+        assertTrue(first.isEqualNode(nodes.get(1)));
+        assertTrue(nodes.get(1).isEqualNode(first));
+        assertTrue(first.isEqualNode(first.cloneNode(true)));
+        for (int i = 2; i < nodes.size(); i++) {
+            assertFalse(first.isEqualNode(nodes.get(i)));
+            assertFalse(nodes.get(i).isEqualNode(first));
+        }
+        assertFalse(first.isEqualNode(first.cloneNode(false)));
+        assertFalse(first.isEqualNode(null));
+
+        assertTrue(new DomText(page, "a").isEqualNode(new DomText(page, "a")));
+        assertFalse(new DomText(page, "a").isEqualNode(new DomText(page, "b")));
+        assertFalse(new DomText(page, "a").isEqualNode(new DomComment(page, "a")));
+        assertFalse(new DomText(page, "a").isEqualNode(new DomCDataSection(page, "a")));
+        assertTrue(page.createProcessingInstruction("t", "d").isEqualNode(page.createProcessingInstruction("t", "d")));
+        assertFalse(page.createProcessingInstruction("t", "d").isEqualNode(page.createProcessingInstruction("t", "e")));
+
+        assertTrue(new DomDocumentType(page, "n", "p", "s").isEqualNode(new DomDocumentType(page, "n", "p", "s")));
+        assertFalse(new DomDocumentType(page, "n", "p", "s").isEqualNode(new DomDocumentType(page, "x", "p", "s")));
+        assertFalse(new DomDocumentType(page, "n", "p", "s").isEqualNode(new DomDocumentType(page, "n", "x", "s")));
+        assertFalse(new DomDocumentType(page, "n", "p", "s").isEqualNode(new DomDocumentType(page, "n", "p", "x")));
+
+        assertTrue(new DomAttr(page, null, "a", "1", true).isEqualNode(new DomAttr(page, null, "a", "1", false)));
+        assertFalse(new DomAttr(page, null, "a", "1", true).isEqualNode(new DomAttr(page, null, "a", "2", true)));
+        assertFalse(new DomAttr(page, null, "a", "1", true).isEqualNode(new DomAttr(page, "urn:x", "a", "1", true)));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void isEqualNodeNamespaces() throws Exception {
+        final XmlPage page = loadXmlPage("<r xmlns:p='urn:1' xmlns:q='urn:1' xmlns:o='urn:2'>"
+                + "<p:e/><p:e/><q:e/><o:e/><e/></r>");
+        final DomNodeList<DomNode> nodes = page.getDocumentElement().getChildNodes();
+        assertTrue(nodes.get(0).isEqualNode(nodes.get(1)));
+        for (int i = 2; i < nodes.size(); i++) {
+            assertFalse(nodes.get(0).isEqualNode(nodes.get(i)));
+        }
+
+        // a different dom implementation
+        assertTrue(page.getDocumentElement().isEqualNode(page.getXmlDocument().getDocumentElement()));
+        assertFalse(nodes.get(0).isEqualNode(page.getXmlDocument().getDocumentElement()));
+    }
 }
