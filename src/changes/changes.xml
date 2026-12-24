@@ -9,6 +9,12 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                location.hash: the hash is no longer decoded and encoded again; like in the browsers a '%' is never
+                changed and only the characters from the fragment percent-encode set are encoded.
+                Clearing the hash is now visible in location.href and the hashchange event is only fired
+                if the encoded hash is different.
+            </action>
+            <action type="fix" dev="rbri">
                 URLSearchParams: unpaired surrogates are replaced by U+FFFD (like in the browsers) and no longer by '?'.
             </action>
             <action type="fix" dev="rbri">

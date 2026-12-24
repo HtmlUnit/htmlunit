@@ -1214,4 +1214,40 @@ public class UrlUtilsTest {
         assertEquals(expected,
                 new String(UrlUtils.decodeDataUrl(input.getBytes(US_ASCII), removeWhitespace), US_ASCII));
     }
+
+    /**
+     * Test for {@link UrlUtils#encodeHash(String)}.
+     */
+    @Test
+    public void encodeHash() {
+        assertEquals(null, UrlUtils.encodeHash(null));
+        assertEquals("", UrlUtils.encodeHash(""));
+        assertEquals("a%20b", UrlUtils.encodeHash("a b"));
+        assertEquals("!%22#$%&'()*+,-./:;%3C=%3E?@[\\]^_%60{|}~",
+                UrlUtils.encodeHash("!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~"));
+        assertEquals("%00%1F%7F", UrlUtils.encodeHash("\u0000\u001F\u007F"));
+        assertEquals("abc", UrlUtils.encodeHash("a\tb\r\nc"));
+        assertEquals("%C2%80%C3%A4%E2%82%AC%F0%9F%98%80", UrlUtils.encodeHash("\u0080\u00E4\u20AC\uD83D\uDE00"));
+
+        // '%' is never changed
+        assertEquals("100%", UrlUtils.encodeHash("100%"));
+        assertEquals("%41%zz%20", UrlUtils.encodeHash("%41%zz%20"));
+
+        // unpaired surrogates
+        assertEquals("x%EF%BF%BDy", UrlUtils.encodeHash("x\uD800y"));
+        assertEquals("%EF%BF%BD%EF%BF%BD", UrlUtils.encodeHash("\uDE00\uD83D"));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void encodeUrlAnchor() throws Exception {
+        assertEquals("http://localhost/a%25?b%25#c%",
+                UrlUtils.encodeUrl(new URL("http://localhost/a%?b%#c%"), ISO_8859_1).toExternalForm());
+        assertEquals("http://localhost/##a#%20[b]",
+                UrlUtils.encodeUrl(new URL("http://localhost/##a# [b]"), ISO_8859_1).toExternalForm());
+        assertEquals("http://localhost/#",
+                UrlUtils.encodeUrl(new URL("http://localhost/#"), ISO_8859_1).toExternalForm());
+    }
 }

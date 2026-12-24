@@ -73,7 +73,6 @@ public final class UrlUtils {
     private static final BitSet PATH_ALLOWED_CHARS = new BitSet(256);
     private static final BitSet QUERY_ALLOWED_CHARS = new BitSet(256);
     private static final BitSet ANCHOR_ALLOWED_CHARS = new BitSet(256);
-    private static final BitSet HASH_ALLOWED_CHARS = new BitSet(256);
 
     /*
       URI allowed char initialization; based on HttpClient 3.1's URI bit sets.
@@ -183,13 +182,9 @@ public final class UrlUtils {
         final BitSet allowedQuery = new BitSet(256);
         allowedQuery.or(uric);
 
-        final BitSet allowedHash = new BitSet(256);
-        allowedHash.or(uric);
-
         PATH_ALLOWED_CHARS.or(allowedAbsPath);
         QUERY_ALLOWED_CHARS.or(allowedQuery);
         ANCHOR_ALLOWED_CHARS.or(allowedFragment);
-        HASH_ALLOWED_CHARS.or(allowedHash);
     }
 
     /**
@@ -295,7 +290,8 @@ public final class UrlUtils {
             }
             String anchor = url.getRef();
             if (anchor != null) {
-                anchor = encode(anchor, ANCHOR_ALLOWED_CHARS, UTF_8);
+                // createNewUrl() adds the '#' only if the anchor does not start with one ('##a')
+                anchor = "#" + encodeHash(anchor);
             }
             return createNewUrl(url.getProtocol(), url.getUserInfo(), url.getHost(),
                                 url.getPort(), path, anchor, query);
@@ -320,16 +316,48 @@ public final class UrlUtils {
     }
 
     /**
-     * Encodes and escapes the specified URI hash string.
+     * Encodes the specified hash string (without the leading '#') like the fragment state of the URL parser:
+     * only control chars, space, '"', '&lt;', '&gt;', '`' and everything outside of ASCII is percent encoded.
+     * Tabs and newlines are removed; a '%' is never changed, therefore already encoded strings are not
+     * encoded again.
      *
-     * @param hash the anchor string to encode and escape
-     * @return the encoded and escaped hash string
+     * @param hash the hash string to encode
+     * @return the encoded hash string
+     * @see <a href="https://url.spec.whatwg.org/#fragment-percent-encode-set">URL Standard - fragment
+     *        percent-encode set</a>
      */
     public static String encodeHash(final String hash) {
         if (hash == null) {
             return null;
         }
-        return encode(hash, HASH_ALLOWED_CHARS, UTF_8);
+
+        final StringBuilder result = new StringBuilder(hash.length());
+        int i = 0;
+        while (i < hash.length()) {
+            int codePoint = hash.codePointAt(i);
+            i += Character.charCount(codePoint);
+
+            if (codePoint == '\t' || codePoint == '\n' || codePoint == '\r') {
+                continue;
+            }
+
+            if (codePoint > ' ' && codePoint < 0x7F
+                    && codePoint != '"' && codePoint != '<' && codePoint != '>' && codePoint != '`') {
+                result.append((char) codePoint);
+                continue;
+            }
+
+            if (codePoint >= Character.MIN_SURROGATE && codePoint <= Character.MAX_SURROGATE) {
+                // unpaired surrogate
+                codePoint = 0xFFFD;
+            }
+            for (final byte b : Character.toString(codePoint).getBytes(UTF_8)) {
+                result.append('%')
+                    .append(Character.toUpperCase(Character.forDigit((b >> 4) & 0xF, 16)))
+                    .append(Character.toUpperCase(Character.forDigit(b & 0xF, 16)));
+            }
+        }
+        return result.toString();
     }
 
     /**

@@ -433,10 +433,6 @@ public class Location2Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"#myDataTable=foo%3Dojkoj", "§§URL§§#myDataTable=foo%3Dojkoj"})
-    @HtmlUnitNYI(CHROME = {"#myDataTable=foo=ojkoj", "§§URL§§#myDataTable=foo%3Dojkoj"},
-            EDGE = {"#myDataTable=foo=ojkoj", "§§URL§§#myDataTable=foo%3Dojkoj"},
-            FF = {"#myDataTable=foo=ojkoj", "§§URL§§#myDataTable=foo%3Dojkoj"},
-            FF_ESR = {"#myDataTable=foo=ojkoj", "§§URL§§#myDataTable=foo%3Dojkoj"})
     public void hashEncoding2() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><body>\n"
@@ -468,6 +464,226 @@ public class Location2Test extends WebDriverTestCase {
 
         expandExpectedAlertsVariables(URL_FIRST);
         loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * A '%' is never changed by the hash setter.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"#100%", "§§URL§§#100%", "#a+b%", "#x%zz", "#%41", "§§URL§§#%41", "#%c3%A4", "#50%25", "#%C3%A4%"})
+    public void hashPercent() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    location.hash = '100%';\n"
+            + "    log(location.hash);\n"
+            + "    log(location.href);\n"
+            + "    location.hash = 'a+b%';\n"
+            + "    log(location.hash);\n"
+            + "    location.hash = 'x%zz';\n"
+            + "    log(location.hash);\n"
+            + "    location.hash = '%41';\n"
+            + "    log(location.hash);\n"
+            + "    log(location.href);\n"
+            + "    location.hash = '%c3%A4';\n"
+            + "    log(location.hash);\n"
+            + "    location.hash = '50%25';\n"
+            + "    log(location.hash);\n"
+            + "    location.hash = '\\u00E4%';\n"
+            + "    log(location.hash);\n"
+            + "  }\n"
+            + "</script></head><body onload='test()'>\n"
+            + "</body></html>";
+
+        expandExpectedAlertsVariables(URL_FIRST);
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Only a few characters are encoded.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"#!%22#$%&'()*+,-./:;%3C=%3E?@[\\]^_%60{|}~", "true", "#abc", "#%01%7F", "#x%EF%BF%BDy",
+             "#%E2%82%AC%F0%9F%98%80"})
+    public void hashSpecialChars() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    location.hash = '!\"#$%&\\'()*+,-./:;<=>?@[\\\\]^_`{|}~';\n"
+            + "    log(location.hash);\n"
+            + "    log(location.href.endsWith(location.hash) && document.URL === location.href);\n"
+            + "    location.hash = 'a\\tb\\r\\nc';\n"
+            + "    log(location.hash);\n"
+            + "    location.hash = '\\u0001\\u007F';\n"
+            + "    log(location.hash);\n"
+            + "    location.hash = 'x\\uD800y';\n"
+            + "    log(location.hash);\n"
+            + "    location.hash = '\\u20AC\\uD83D\\uDE00';\n"
+            + "    log(location.hash);\n"
+            + "  }\n"
+            + "</script></head><body onload='test()'>\n"
+            + "</body></html>";
+
+        expandExpectedAlertsVariables(URL_FIRST);
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Only one leading '#' is removed by the hash setter; the href setter keeps the second one also.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"##a", "§§URL§§##a", "#a#b", "##b", "§§URL§§##b", "##", "§§URL§§##"})
+    public void hashWithHash() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    location.hash = '##a';\n"
+            + "    log(location.hash);\n"
+            + "    log(location.href);\n"
+            + "    location.hash = 'a#b';\n"
+            + "    log(location.hash);\n"
+            + "    location.href = '##b';\n"
+            + "    log(location.hash);\n"
+            + "    log(location.href);\n"
+            + "    location.href = '##';\n"
+            + "    log(location.hash);\n"
+            + "    log(location.href);\n"
+            + "  }\n"
+            + "</script></head><body onload='test()'>\n"
+            + "</body></html>";
+
+        expandExpectedAlertsVariables(URL_FIRST);
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * An empty hash.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"-", "§§URL§§", "-", "§§URL§§", "#a", "-", "§§URL§§#", "-", "§§URL§§#"})
+    public void hashEmpty() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function logHash() {\n"
+            + "    log(location.hash ? location.hash : '-');\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    location.hash = '';\n"
+            + "    logHash();\n"
+            + "    log(location.href);\n"
+            + "    location.hash = '#';\n"
+            + "    logHash();\n"
+            + "    log(location.href);\n"
+            + "    location.hash = 'a';\n"
+            + "    logHash();\n"
+            + "    location.hash = '';\n"
+            + "    logHash();\n"
+            + "    log(location.href);\n"
+            + "    location.hash = '#';\n"
+            + "    logHash();\n"
+            + "    log(location.href);\n"
+            + "  }\n"
+            + "</script></head><body onload='test()'>\n"
+            + "</body></html>";
+
+        expandExpectedAlertsVariables(URL_FIRST);
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The href setter and pushState() are using the same encoding.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"#a%20b%41+%", "§§URL§§#a%20b%41+%", "true", "#[%5B|%", "§§URL§§#[%5B|%", "true"})
+    public void hashEncodingHrefPushState() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    location.hash = 'a%20b%41+%';\n"
+            + "    location.href = '#a b%41+%';\n"
+            + "    log(location.hash);\n"
+            + "    log(location.href);\n"
+            + "    log(document.URL === location.href);\n"
+            + "    history.pushState(null, '', '#[%5B|%');\n"
+            + "    log(location.hash);\n"
+            + "    log(location.href);\n"
+            + "    log(document.URL === location.href);\n"
+            + "  }\n"
+            + "</script></head><body onload='test()'>\n"
+            + "</body></html>";
+
+        expandExpectedAlertsVariables(URL_FIRST);
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The hashchange event is only fired if the encoded hash is different.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"->a%20b", "a%20b->%41", "%41->A", "A->%C3%A4", "%C3%A4->"})
+    public void onHashChangeEncoded() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var ref = function(url) { return url.split('#')[1] || ''; };\n"
+            + "    window.onhashchange = function(e) { log(ref(e.oldURL) + '->' + ref(e.newURL)); };\n"
+            + "    location.hash = '';\n"
+            + "    location.hash = 'a b';\n"
+            + "    location.hash = 'a%20b';\n"
+            + "    location.hash = '#a b';\n"
+            + "    location.hash = '%41';\n"
+            + "    location.hash = 'A';\n"
+            + "    location.hash = '\\u00E4';\n"
+            + "    location.hash = '%C3%A4';\n"
+            + "    location.hash = '';\n"
+            + "    location.hash = '#';\n"
+            + "  }\n"
+            + "</script></head><body onload='test()'>\n"
+            + "</body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"#%5B[|a%20b%", "§§URL§§#%5B[|a%20b%"})
+    public void hashFromLoadedUrl() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    log(location.hash);\n"
+            + "    log(location.href);\n"
+            + "  }\n"
+            + "</script></head><body onload='test()'>\n"
+            + "</body></html>";
+
+        expandExpectedAlertsVariables(URL_FIRST);
+        getMockWebConnection().setDefaultResponse(html);
+        loadPage2(html, new URL(URL_FIRST, "#%5B[|a b%"));
+        verifyTitle2(getWebDriver(), getExpectedAlerts());
     }
 
     /**

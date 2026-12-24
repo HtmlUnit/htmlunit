@@ -102,18 +102,6 @@ public class WebClient6Test extends WebDriverTestCase {
     @Test
     @Alerts({"§§URL§§page2.html?ignorefrom=pwr&", "3",
         "§§URL§§page2.html?ignorefrom=pwr&#x26;ignorenai=1&#x26;ignoresearch_submit=Get%20Resumes&#x26;mne=4"})
-    @HtmlUnitNYI(CHROME = {"§§URL§§page2.html?ignorefrom=pwr&", "3",
-                           "§§URL§§page2.html?ignorefrom=pwr&#x26;ignorenai=1&"
-                                   + "%23x26;ignoresearch_submit=Get%20Resumes&%23x26;mne=4"},
-            EDGE = {"§§URL§§page2.html?ignorefrom=pwr&", "3",
-                    "§§URL§§page2.html?ignorefrom=pwr&#x26;ignorenai=1&"
-                            + "%23x26;ignoresearch_submit=Get%20Resumes&%23x26;mne=4"},
-            FF = {"§§URL§§page2.html?ignorefrom=pwr&", "3",
-                  "§§URL§§page2.html?ignorefrom=pwr&#x26;ignorenai=1&"
-                          + "%23x26;ignoresearch_submit=Get%20Resumes&%23x26;mne=4"},
-            FF_ESR = {"§§URL§§page2.html?ignorefrom=pwr&", "3",
-                      "§§URL§§page2.html?ignorefrom=pwr&#x26;ignorenai=1&"
-                              + "%23x26;ignoresearch_submit=Get%20Resumes&%23x26;mne=4"})
     public void redirect301WithQueryAndHashSpecialChars() throws Exception {
         redirectGet(301, HttpMethod.GET,
                 "/page2.html?ignorefrom=pwr&#x26;ignorenai=1&#x26;ignoresearch_submit=Get%20Resumes&#x26;mne=4");
@@ -141,18 +129,6 @@ public class WebClient6Test extends WebDriverTestCase {
     @Alerts({"§§URL§§page2.html?ignorefrom=pwr&", "3",
              "§§URL§§page2.html?ignorefrom=pwr&#x26;ignorenai=1&#x26;"
                      + "ignoresearch_submit=Get%20Resumes&#x26;mne=4"})
-    @HtmlUnitNYI(CHROME = {"§§URL§§page2.html?ignorefrom=pwr&", "3",
-                           "§§URL§§page2.html?ignorefrom=pwr&#x26;ignorenai=1&"
-                           + "%23x26;ignoresearch_submit=Get%20Resumes&%23x26;mne=4"},
-            EDGE = {"§§URL§§page2.html?ignorefrom=pwr&", "3",
-                    "§§URL§§page2.html?ignorefrom=pwr&#x26;ignorenai=1&"
-                    + "%23x26;ignoresearch_submit=Get%20Resumes&%23x26;mne=4"},
-            FF = {"§§URL§§page2.html?ignorefrom=pwr&", "3",
-                  "§§URL§§page2.html?ignorefrom=pwr&#x26;ignorenai=1&"
-                          + "%23x26;ignoresearch_submit=Get%20Resumes&%23x26;mne=4"},
-            FF_ESR = {"§§URL§§page2.html?ignorefrom=pwr&", "3",
-                      "§§URL§§page2.html?ignorefrom=pwr&#x26;ignorenai=1&"
-                      + "%23x26;ignoresearch_submit=Get%20Resumes&%23x26;mne=4"})
     public void redirectAbsolute301WithQueryAndHashSpecialChars() throws Exception {
         redirectGet(301, HttpMethod.GET, new URL(URL_FIRST,
             "/page2.html?ignorefrom=pwr&#x26;ignorenai=1&#x26;ignoresearch_submit=Get%20Resumes&#x26;mne=4")
@@ -368,18 +344,6 @@ public class WebClient6Test extends WebDriverTestCase {
     @Test
     @Alerts({"§§URL§§page2.html?ignorefrom=pwr&", "3",
         "§§URL§§page2.html?ignorefrom=pwr&#x26;ignorenai=1&#x26;ignoresearch_submit=Get%20Resumes&#x26;mne=4"})
-    @HtmlUnitNYI(CHROME = {"§§URL§§page2.html?ignorefrom=pwr&", "3",
-                           "§§URL§§page2.html?ignorefrom=pwr&#x26;ignorenai=1&"
-                                   + "%23x26;ignoresearch_submit=Get%20Resumes&%23x26;mne=4"},
-            EDGE = {"§§URL§§page2.html?ignorefrom=pwr&", "3",
-                    "§§URL§§page2.html?ignorefrom=pwr&#x26;ignorenai=1&"
-                            + "%23x26;ignoresearch_submit=Get%20Resumes&%23x26;mne=4"},
-            FF = {"§§URL§§page2.html?ignorefrom=pwr&", "3",
-                  "§§URL§§page2.html?ignorefrom=pwr&#x26;ignorenai=1&"
-                          + "%23x26;ignoresearch_submit=Get%20Resumes&%23x26;mne=4"},
-            FF_ESR = {"§§URL§§page2.html?ignorefrom=pwr&", "3",
-                      "§§URL§§page2.html?ignorefrom=pwr&#x26;ignorenai=1&"
-                              + "%23x26;ignoresearch_submit=Get%20Resumes&%23x26;mne=4"})
     public void redirect302WithQueryAndHashSpecialChars() throws Exception {
         redirectGet(302, HttpMethod.GET,
                 "/page2.html?ignorefrom=pwr&#x26;ignorenai=1&#x26;ignoresearch_submit=Get%20Resumes&#x26;mne=4");

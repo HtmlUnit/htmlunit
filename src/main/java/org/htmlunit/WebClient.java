@@ -491,7 +491,8 @@ public class WebClient implements Serializable, AutoCloseable {
 
                 final Window window = webWindow.getScriptableObject();
                 if (window != null) { // js enabled
-                    window.getLocation().setHash(current.getRef());
+                    final Location location = window.getLocation();
+                    location.setHash(location.getHref(), "#" + current.getRef());
                 }
                 return (P) page;
             }
@@ -3291,14 +3292,21 @@ public class WebClient implements Serializable, AutoCloseable {
         final String oldURL = page.getUrl().toExternalForm();
 
         // update request url
+        final String hash = "#" + UrlUtils.encodeHash(urlWithOnlyHashChange.getRef());
         final WebRequest req = page.getWebResponse().getWebRequest();
-        req.setUrl(urlWithOnlyHashChange);
+        try {
+            req.setUrl(UrlUtils.getUrlWithNewRef(urlWithOnlyHashChange, hash));
+        }
+        catch (final MalformedURLException e) {
+            // should never happen, only the hash of a valid url is replaced
+            throw new RuntimeException(e);
+        }
 
         // update location.hash
         final Window jsWindow = window.getScriptableObject();
         if (null != jsWindow) {
             final Location location = jsWindow.getLocation();
-            location.setHash(oldURL, urlWithOnlyHashChange.getRef());
+            location.setHash(oldURL, hash);
         }
 
         // add to history

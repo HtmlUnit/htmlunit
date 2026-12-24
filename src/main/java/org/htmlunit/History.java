@@ -114,7 +114,8 @@ public class History implements Serializable {
                     if (webWindow != null) {
                         final Window win = webWindow.getScriptableObject();
                         if (win != null) {
-                            win.getLocation().setHash(null, encoded.getRef(), false);
+                            final String ref = encoded.getRef();
+                            win.getLocation().setHash(null, ref == null ? null : "#" + ref, false);
                         }
                     }
                 }

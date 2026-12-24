@@ -150,8 +150,8 @@ public class Location extends HtmlUnitScriptable {
     }
 
     /**
-     * The current hash; cached locally to avoid modifying the page's URL and
-     * forcing a page reload each time this changes.
+     * The current hash (already encoded, without the leading '#'); cached locally to avoid modifying
+     * the page's URL and forcing a page reload each time this changes.
      */
     private String hash_;
 
@@ -212,7 +212,8 @@ public class Location extends HtmlUnitScriptable {
 
         window_ = window;
         if (window_ != null && page != null) {
-            setHash(null, page.getUrl().getRef());
+            final String ref = page.getUrl().getRef();
+            setHash(null, ref == null ? null : "#" + ref);
         }
     }
 
@@ -344,9 +345,9 @@ public class Location extends HtmlUnitScriptable {
                 // like the browsers, location never contains the credentials (document.URL does)
                 url = UrlUtils.getUrlWithoutUserInfo(url);
             }
-            final String hash = getHash(true);
-            if (hash != null) {
-                url = UrlUtils.getUrlWithNewRef(url, hash);
+            if (hash_ != null) {
+                // with '#' because the hash itself might start with a '#'
+                url = UrlUtils.getUrlWithNewRef(url, "#" + hash_);
             }
             String s = url.toExternalForm();
             if (s.startsWith("file:/") && !s.startsWith("file:///")) {
@@ -495,21 +496,7 @@ public class Location extends HtmlUnitScriptable {
         if (StringUtils.isEmptyOrNull(hash_)) {
             return "";
         }
-
-        if (hash_.indexOf('%') == -1) {
-            return "#" + UrlUtils.encodeHash(hash_);
-        }
-        return "#" + UrlUtils.encodeHash(UrlUtils.decode(hash_));
-    }
-
-    private String getHash(final boolean encoded) {
-        if (hash_ == null || hash_.isEmpty()) {
-            return null;
-        }
-        if (encoded) {
-            return UrlUtils.encodeHash(hash_);
-        }
-        return hash_;
+        return "#" + hash_;
     }
 
     /**
@@ -522,6 +509,11 @@ public class Location extends HtmlUnitScriptable {
     public void setHash(final String hash) {
         // IMPORTANT: This method must not call setUrl(), because
         // we must not hit the server just to change the hash!
+
+        // like the browsers, an empty hash does not add a '#' to an url without a hash
+        if (StringUtils.isEmptyOrNull(hash_) && (StringUtils.isEmptyOrNull(hash) || "#".equals(hash))) {
+            return;
+        }
         setHash(getHref(), hash, true);
     }
 
@@ -529,7 +521,7 @@ public class Location extends HtmlUnitScriptable {
      * Sets the hash portion of the location URL (the portion following the {@code #}).
      *
      * @param oldURL the old URL
-     * @param hash the new hash portion of the location URL
+     * @param hash the new hash portion of the location URL; one leading '#' is ignored
      */
     public void setHash(final String oldURL, final String hash) {
         setHash(oldURL, hash, true);
@@ -541,15 +533,16 @@ public class Location extends HtmlUnitScriptable {
      * Sets the hash portion of the location URL (the portion following the {@code #}).
      *
      * @param oldURL the old URL
-     * @param hash the new hash portion of the location URL
+     * @param hash the new hash portion of the location URL; one leading '#' is ignored
      * @param triggerHashChanged option to disable event triggering
      */
     public void setHash(final String oldURL, final String hash, final boolean triggerHashChanged) {
         // IMPORTANT: This method must not call setUrl(), because
         // we must not hit the server just to change the hash!
-        final String newHash = hash != null && !hash.isEmpty() && hash.charAt(0) == '#'
-                                    ? hash.substring(1)
-                                    : hash;
+        final String newHash = UrlUtils.encodeHash(
+                                    hash != null && !hash.isEmpty() && hash.charAt(0) == '#'
+                                        ? hash.substring(1)
+                                        : hash);
         final boolean hasChanged = newHash != null && !newHash.equals(hash_);
         hash_ = newHash;
 
