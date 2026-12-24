@@ -593,4 +593,105 @@ public class BlobTest extends WebDriverTestCase {
         loadPage2(html);
         verifyTitle2(DEFAULT_WAIT_TIME, getWebDriver(), getExpectedAlerts());
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"[object ReadableStream]", "false", "true", "false-Uint8Array[97,98,195,164]", "true-undefined",
+             "true-undefined"})
+    public void stream() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function str(r) {\n"
+            + "    return r.done + '-' + (r.value ? r.value.constructor.name + '[' + r.value + ']' : r.value);\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    var blob = new Blob(['ab\\u00E4']);\n"
+            + "    var stream = blob.stream();\n"
+            + "    log(stream);\n"
+            + "    log(stream.locked);\n"
+            + "    log(stream !== blob.stream());\n"
+            + "    var reader = stream.getReader();\n"
+            + "    reader.read().then(function(r) {\n"
+            + "      log(str(r));\n"
+            + "      return reader.read();\n"
+            + "    }).then(function(r) {\n"
+            + "      log(str(r));\n"
+            + "      return reader.read();\n"
+            + "    }).then(function(r) {\n"
+            + "      log(str(r));\n"
+            + "    });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'></body></html>";
+
+        loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, getWebDriver(), getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true-undefined", "true-undefined"})
+    public void streamEmpty() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function str(r) {\n"
+            + "    return r.done + '-' + (r.value ? r.value.constructor.name + '[' + r.value + ']' : r.value);\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    var reader = new Blob([]).stream().getReader();\n"
+            + "    reader.read().then(function(r) {\n"
+            + "      log(str(r));\n"
+            + "      return new Blob(['abc']).slice(1, 1).stream().getReader().read();\n"
+            + "    }).then(function(r) {\n"
+            + "      log(str(r));\n"
+            + "    });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'></body></html>";
+
+        loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, getWebDriver(), getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"150000", "true"})
+    public void streamBig() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function str(r) {\n"
+            + "    return r.done + '-' + (r.value ? r.value.constructor.name + '[' + r.value + ']' : r.value);\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    var reader = new Blob([new Uint8Array(150000)]).stream().getReader();\n"
+            + "    var size = 0;\n"
+            + "    function next(r) {\n"
+            + "      if (r.done) {\n"
+            + "        log(size);\n"
+            + "        log(r.value === undefined);\n"
+            + "        return;\n"
+            + "      }\n"
+            + "      size += r.value.length;\n"
+            + "      return reader.read().then(next);\n"
+            + "    }\n"
+            + "    reader.read().then(next);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'></body></html>";
+
+        loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, getWebDriver(), getExpectedAlerts());
+    }
 }

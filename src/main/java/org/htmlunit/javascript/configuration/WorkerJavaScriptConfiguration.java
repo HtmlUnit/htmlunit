@@ -37,6 +37,7 @@ import org.htmlunit.javascript.host.PushManager;
 import org.htmlunit.javascript.host.PushSubscription;
 import org.htmlunit.javascript.host.PushSubscriptionOptions;
 import org.htmlunit.javascript.host.ReadableStream;
+import org.htmlunit.javascript.host.ReadableStreamDefaultReader;
 import org.htmlunit.javascript.host.StorageManager;
 import org.htmlunit.javascript.host.TextDecoder;
 import org.htmlunit.javascript.host.TextEncoder;
@@ -146,7 +147,8 @@ public final class WorkerJavaScriptConfiguration extends AbstractJavaScriptConfi
         IDBIndex.class, IDBKeyRange.class, IDBObjectStore.class, ImageBitmap.class, ImageBitmapRenderingContext.class,
         ImageData.class, MessageChannel.class, Path2D.class, PerformanceEntry.class, PerformanceObserver.class,
         PerformanceObserverEntryList.class, PeriodicSyncManager.class, Permissions.class, PushManager.class,
-        PushSubscription.class, PushSubscriptionOptions.class, ReadableStream.class, Request.class, Response.class,
+        PushSubscription.class, PushSubscriptionOptions.class, ReadableStream.class, ReadableStreamDefaultReader.class,
+        Request.class, Response.class,
         StorageManager.class, SubtleCrypto.class, SyncManager.class, TextDecoder.class, TextEncoder.class,
         TextMetrics.class, URL.class, URLSearchParams.class, WebGL2RenderingContext.class, WebGLActiveInfo.class,
         WebGLBuffer.class, WebGLFramebuffer.class, WebGLProgram.class, WebGLQuery.class, WebGLRenderbuffer.class,

@@ -9,6 +9,10 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="add" dev="rbri">
+                Blob.stream(), ReadableStream.getReader(), ReadableStream.cancel(), ReadableStream.locked and
+                ReadableStreamDefaultReader implemented; only for streams with a fixed content.
+            </action>
+            <action type="add" dev="rbri">
                 HtmlPage.getDomConfig() and XmlPage.getDomConfig() implemented; normalizeDocument() respects the parameters
                 'comments' and 'cdata-sections'.
             </action>

@@ -53,6 +53,7 @@ import org.htmlunit.javascript.host.PushManager;
 import org.htmlunit.javascript.host.PushSubscription;
 import org.htmlunit.javascript.host.PushSubscriptionOptions;
 import org.htmlunit.javascript.host.ReadableStream;
+import org.htmlunit.javascript.host.ReadableStreamDefaultReader;
 import org.htmlunit.javascript.host.Screen;
 import org.htmlunit.javascript.host.ScreenOrientation;
 import org.htmlunit.javascript.host.SharedWorker;
@@ -573,7 +574,8 @@ public final class JavaScriptConfiguration extends AbstractJavaScriptConfigurati
         PerformanceTiming.class, PeriodicSyncManager.class, PeriodicWave.class, Permissions.class, Plugin.class,
         PluginArray.class, Presentation.class, PushManager.class, PushSubscription.class, PushSubscriptionOptions.class,
         RTCCertificate.class, RTCIceCandidate.class, RTCSessionDescription.class, RTCStatsReport.class,
-        ReadableStream.class, Request.class, Response.class, SVGAngle.class, SVGAnimatedAngle.class,
+        ReadableStream.class, ReadableStreamDefaultReader.class,
+        Request.class, Response.class, SVGAngle.class, SVGAnimatedAngle.class,
         SVGAnimatedBoolean.class, SVGAnimatedEnumeration.class, SVGAnimatedInteger.class, SVGAnimatedLength.class,
         SVGAnimatedLengthList.class, SVGAnimatedNumber.class, SVGAnimatedNumberList.class,
         SVGAnimatedPreserveAspectRatio.class, SVGAnimatedRect.class, SVGAnimatedString.class,

@@ -427,7 +427,7 @@ public class Blob extends HtmlUnitScriptable {
      */
     @JsxFunction
     public ReadableStream stream() {
-        throw new UnsupportedOperationException("Blob.stream() is not yet implemented.");
+        return ReadableStream.create(this, getBackend().getBytes(0, (int) getSize()));
     }
 
     /**
