@@ -662,7 +662,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "removeAttribute(),removeAttributeNode(),removeAttributeNS(),replaceChildren(),replaceWith(),"
                 + "scroll(),scrollBy(),scrollHeight[GCE],scrollIntoView(),scrollIntoViewIfNeeded(),"
                 + "scrollLeft[GSCE],scrollTo(),scrollTop[GSCE],"
-                + "scrollWidth[GCE],setAttribute(),setAttributeNode(),setAttributeNS(),tagName[GCE],"
+                + "scrollWidth[GCE],setAttribute(),setAttributeNode(),setAttributeNodeNS(),setAttributeNS(),"
+                + "tagName[GCE],"
                 + "toggleAttribute(),webkitMatchesSelector()",
             EDGE = "after(),append(),attributes[GCE],before(),childElementCount[GCE],children[GCE],"
                 + "classList[GCE],className[GSCE],clientHeight[GCE],clientLeft[GCE],clientTop[GCE],"
@@ -679,7 +680,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "removeAttribute(),removeAttributeNode(),removeAttributeNS(),replaceChildren(),replaceWith(),"
                 + "scroll(),scrollBy(),scrollHeight[GCE],scrollIntoView(),scrollIntoViewIfNeeded(),"
                 + "scrollLeft[GSCE],scrollTo(),scrollTop[GSCE],"
-                + "scrollWidth[GCE],setAttribute(),setAttributeNode(),setAttributeNS(),tagName[GCE],"
+                + "scrollWidth[GCE],setAttribute(),setAttributeNode(),setAttributeNodeNS(),setAttributeNS(),"
+                + "tagName[GCE],"
                 + "toggleAttribute(),webkitMatchesSelector()",
             FF = "after(),append(),attributes[GCE],before(),childElementCount[GCE],children[GCE],classList[GCE],"
                 + "className[GSCE],clientHeight[GCE],clientLeft[GCE],clientTop[GCE],clientWidth[GCE],closest(),"
@@ -696,7 +698,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "removeAttributeNode(),removeAttributeNS(),replaceChildren(),replaceWith(),"
                 + "scroll(),scrollBy(),scrollHeight[GCE],scrollIntoView(),scrollLeft[GSCE],scrollTo(),scrollTop[GSCE],"
                 + "scrollWidth[GCE],setAttribute(),"
-                + "setAttributeNode(),setAttributeNS(),setCapture(),tagName[GCE],toggleAttribute(),"
+                + "setAttributeNode(),setAttributeNodeNS(),setAttributeNS(),setCapture(),tagName[GCE],"
+                + "toggleAttribute(),"
                 + "webkitMatchesSelector()",
             FF_ESR = "after(),append(),attributes[GCE],before(),childElementCount[GCE],children[GCE],classList[GCE],"
                 + "className[GSCE],clientHeight[GCE],clientLeft[GCE],clientTop[GCE],clientWidth[GCE],closest(),"
@@ -713,7 +716,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "removeAttributeNode(),removeAttributeNS(),replaceChildren(),replaceWith(),"
                 + "scroll(),scrollBy(),scrollHeight[GCE],scrollIntoView(),scrollLeft[GSCE],scrollTo(),scrollTop[GSCE],"
                 + "scrollWidth[GCE],setAttribute(),"
-                + "setAttributeNode(),setAttributeNS(),setCapture(),tagName[GCE],toggleAttribute(),"
+                + "setAttributeNode(),setAttributeNodeNS(),setAttributeNS(),setCapture(),tagName[GCE],"
+                + "toggleAttribute(),"
                 + "webkitMatchesSelector()")
     public void element() throws Exception {
         testString("", "element");
@@ -880,7 +884,7 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "scroll(),scrollBy(),scrollHeight[GCE],"
                 + "scrollIntoView(),scrollIntoViewIfNeeded(),scrollLeft[GSCE],scrollTo(),"
                 + "scrollTop[GSCE],scrollWidth[GCE],"
-                + "setAttribute(),setAttributeNode(),setAttributeNS(),"
+                + "setAttribute(),setAttributeNode(),setAttributeNodeNS(),setAttributeNS(),"
                 + "tagName[GCE],toggleAttribute(),webkitMatchesSelector()",
             EDGE = "after(),append(),attributes[GCE],before(),childElementCount[GCE],"
                 + "children[GCE],classList[GCE],"
@@ -899,7 +903,7 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "scroll(),scrollBy(),scrollHeight[GCE],"
                 + "scrollIntoView(),scrollIntoViewIfNeeded(),scrollLeft[GSCE],scrollTo(),"
                 + "scrollTop[GSCE],scrollWidth[GCE],"
-                + "setAttribute(),setAttributeNode(),setAttributeNS(),"
+                + "setAttribute(),setAttributeNode(),setAttributeNodeNS(),setAttributeNS(),"
                 + "tagName[GCE],toggleAttribute(),webkitMatchesSelector()",
             FF = "after(),append(),attributes[GCE],before(),childElementCount[GCE],"
                 + "children[GCE],classList[GCE],"
@@ -918,7 +922,7 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "removeAttributeNode(),removeAttributeNS(),replaceChildren(),replaceWith(),"
                 + "scroll(),scrollBy(),scrollHeight[GCE],"
                 + "scrollIntoView(),scrollLeft[GSCE],scrollTo(),scrollTop[GSCE],scrollWidth[GCE],"
-                + "setAttribute(),setAttributeNode(),setAttributeNS(),setCapture(),"
+                + "setAttribute(),setAttributeNode(),setAttributeNodeNS(),setAttributeNS(),setCapture(),"
                 + "tagName[GCE],toggleAttribute(),webkitMatchesSelector()",
             FF_ESR = "after(),append(),attributes[GCE],before(),childElementCount[GCE],"
                 + "children[GCE],classList[GCE],"
@@ -937,7 +941,7 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "removeAttributeNode(),removeAttributeNS(),replaceChildren(),replaceWith(),"
                 + "scroll(),scrollBy(),scrollHeight[GCE],"
                 + "scrollIntoView(),scrollLeft[GSCE],scrollTo(),scrollTop[GSCE],scrollWidth[GCE],"
-                + "setAttribute(),setAttributeNode(),setAttributeNS(),setCapture(),"
+                + "setAttribute(),setAttributeNode(),setAttributeNodeNS(),setAttributeNS(),setCapture(),"
                 + "tagName[GCE],toggleAttribute(),webkitMatchesSelector()")
     public void element2() throws Exception {
         testString("", "element, document.createDocumentFragment()");

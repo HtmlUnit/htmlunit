@@ -746,7 +746,7 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "removeAttribute(),removeAttributeNode(),removeAttributeNS(),replaceChildren(),"
                 + "scroll(),scrollBy(),scrollHeight,scrollIntoView(),"
                 + "scrollIntoViewIfNeeded(),scrollLeft,scrollTo(),scrollTop,scrollWidth,"
-                + "setAttribute(),setAttributeNode(),setAttributeNS(),"
+                + "setAttribute(),setAttributeNode(),setAttributeNodeNS(),setAttributeNS(),"
                 + "tagName,toggleAttribute(),webkitMatchesSelector()",
             EDGE = "append(),attributes,"
                 + "childElementCount,children,classList,className,clientHeight,clientLeft,clientTop,"
@@ -763,7 +763,7 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "removeAttribute(),removeAttributeNode(),removeAttributeNS(),replaceChildren(),"
                 + "scroll(),scrollBy(),scrollHeight,scrollIntoView(),"
                 + "scrollIntoViewIfNeeded(),scrollLeft,scrollTo(),scrollTop,scrollWidth,"
-                + "setAttribute(),setAttributeNode(),setAttributeNS(),"
+                + "setAttribute(),setAttributeNode(),setAttributeNodeNS(),setAttributeNS(),"
                 + "tagName,toggleAttribute(),webkitMatchesSelector()",
             FF = "append(),attributes,"
                 + "childElementCount,children,classList,className,clientHeight,clientLeft,clientTop,"
@@ -779,7 +779,7 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "removeAttributeNS(),replaceChildren(),"
                 + "scroll(),scrollBy(),scrollHeight,scrollIntoView(),"
                 + "scrollLeft,scrollTo(),scrollTop,scrollWidth,setAttribute(),"
-                + "setAttributeNode(),setAttributeNS(),setCapture(),"
+                + "setAttributeNode(),setAttributeNodeNS(),setAttributeNS(),setCapture(),"
                 + "tagName,toggleAttribute(),webkitMatchesSelector()",
             FF_ESR = "append(),attributes,"
                 + "childElementCount,children,classList,className,clientHeight,clientLeft,clientTop,"
@@ -795,7 +795,7 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "removeAttributeNS(),replaceChildren(),"
                 + "scroll(),scrollBy(),scrollHeight,scrollIntoView(),"
                 + "scrollLeft,scrollTo(),scrollTop,scrollWidth,setAttribute(),"
-                + "setAttributeNode(),setAttributeNS(),setCapture(),"
+                + "setAttributeNode(),setAttributeNodeNS(),setAttributeNS(),setCapture(),"
                 + "tagName,toggleAttribute(),webkitMatchesSelector()")
     public void element() throws Exception {
         testString("", "element, xmlDocument.createTextNode('abc')");
@@ -926,7 +926,7 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "previousElementSibling,remove(),removeAttribute(),removeAttributeNode(),removeAttributeNS(),"
                 + "replaceWith(),scroll(),scrollBy(),scrollHeight,scrollIntoView(),scrollIntoViewIfNeeded(),"
                 + "scrollLeft,scrollTo(),scrollTop,"
-                + "scrollWidth,setAttribute(),setAttributeNode(),setAttributeNS(),"
+                + "scrollWidth,setAttribute(),setAttributeNode(),setAttributeNodeNS(),setAttributeNS(),"
                 + "tagName,toggleAttribute(),webkitMatchesSelector()",
             EDGE = "after(),attributes,before(),classList,className,clientHeight,clientLeft,clientTop,"
                 + "clientWidth,closest(),getAttribute(),"
@@ -940,7 +940,7 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "previousElementSibling,remove(),removeAttribute(),removeAttributeNode(),removeAttributeNS(),"
                 + "replaceWith(),scroll(),scrollBy(),scrollHeight,scrollIntoView(),scrollIntoViewIfNeeded(),"
                 + "scrollLeft,scrollTo(),scrollTop,"
-                + "scrollWidth,setAttribute(),setAttributeNode(),setAttributeNS(),"
+                + "scrollWidth,setAttribute(),setAttributeNode(),setAttributeNodeNS(),setAttributeNS(),"
                 + "tagName,toggleAttribute(),webkitMatchesSelector()",
             FF = "after(),attributes,before(),"
                 + "classList,className,clientHeight,clientLeft,clientTop,clientWidth,"
@@ -954,7 +954,7 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "removeAttribute(),removeAttributeNode(),removeAttributeNS(),replaceWith(),"
                 + "scroll(),scrollBy(),scrollHeight,"
                 + "scrollIntoView(),scrollLeft,scrollTo(),scrollTop,scrollWidth,setAttribute(),setAttributeNode(),"
-                + "setAttributeNS(),setCapture(),"
+                + "setAttributeNodeNS(),setAttributeNS(),setCapture(),"
                 + "tagName,toggleAttribute(),webkitMatchesSelector()",
             FF_ESR = "after(),attributes,before(),"
                 + "classList,className,clientHeight,clientLeft,clientTop,clientWidth,"
@@ -968,7 +968,7 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "removeAttribute(),removeAttributeNode(),removeAttributeNS(),replaceWith(),"
                 + "scroll(),scrollBy(),scrollHeight,"
                 + "scrollIntoView(),scrollLeft,scrollTo(),scrollTop,scrollWidth,setAttribute(),setAttributeNode(),"
-                + "setAttributeNS(),setCapture(),"
+                + "setAttributeNodeNS(),setAttributeNS(),setCapture(),"
                 + "tagName,toggleAttribute(),webkitMatchesSelector()")
     public void element2() throws Exception {
         testString("", "element, document.createDocumentFragment()");

@@ -537,6 +537,23 @@ public class Element extends Node {
     }
 
     /**
+     * Sets the attribute node for the specified attribute, taking the namespace into account.
+     *
+     * @param newAtt the attribute to set
+     * @return the replaced attribute node, if any
+     */
+    @JsxFunction
+    public HtmlUnitScriptable setAttributeNodeNS(final Attr newAtt) {
+        try {
+            final org.w3c.dom.Attr replaced = getDomNodeOrDie().setAttributeNodeNS(newAtt.getDomNodeOrDie());
+            return replaced == null ? null : ((DomAttr) replaced).getScriptableObject();
+        }
+        catch (final org.w3c.dom.DOMException e) {
+            throw JavaScriptEngine.asJavaScriptException(getWindow(), e.getMessage(), e.code);
+        }
+    }
+
+    /**
      * Returns a static {@link NodeList} of all descendant elements matching the given CSS selector(s).
      *
      * @param selectors the CSS selector(s)
@@ -656,7 +673,8 @@ public class Element extends Node {
      */
     @JsxFunction
     public HtmlUnitScriptable getAttributeNodeNS(final String namespaceURI, final String localName) {
-        return getDomNodeOrDie().getAttributeNodeNS(namespaceURI, localName).getScriptableObject();
+        final DomAttr attribute = getDomNodeOrDie().getAttributeNodeNS(namespaceURI, localName);
+        return attribute == null ? null : attribute.getScriptableObject();
     }
 
     /**
@@ -1269,12 +1287,17 @@ public class Element extends Node {
      * Removes the specified attribute node from this element.
      *
      * @param attribute the attribute node to remove
+     * @return the removed attribute node
      */
     @JsxFunction
-    public void removeAttributeNode(final Attr attribute) {
-        final String name = attribute.getName();
-        final String namespaceUri = attribute.getNamespaceURI();
-        removeAttributeNS(namespaceUri, name);
+    public Attr removeAttributeNode(final Attr attribute) {
+        try {
+            getDomNodeOrDie().removeAttributeNode(attribute.getDomNodeOrDie());
+            return attribute;
+        }
+        catch (final org.w3c.dom.DOMException e) {
+            throw JavaScriptEngine.asJavaScriptException(getWindow(), e.getMessage(), e.code);
+        }
     }
 
     /**

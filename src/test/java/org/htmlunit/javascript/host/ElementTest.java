@@ -2765,4 +2765,98 @@ public class ElementTest extends WebDriverTestCase {
         final WebDriver driver = loadPage2(html);
         verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true", "false", "null", "t", "NotFoundError", "NotFoundError", "x", "null"})
+    public void removeAttributeNodeResult() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var a = document.getElementById('a');\n"
+            + "    var b = document.getElementById('b');\n"
+            + "    var title = a.getAttributeNode('title');\n"
+            + "    log(a.removeAttributeNode(title) === title);\n"
+            + "    log(a.hasAttribute('title'));\n"
+            + "    log(title.ownerElement);\n"
+            + "    log(title.value);\n"
+            + "    try { a.removeAttributeNode(title); log('no error'); } catch(e) { log(e.name); }\n"
+            + "    try { a.removeAttributeNode(b.getAttributeNode('id')); log('no error'); } catch(e) { log(e.name); }\n"
+            + "    b.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', 'x');\n"
+            + "    var href = b.getAttributeNode('xlink:href');\n"
+            + "    log(b.removeAttributeNode(href).value);\n"
+            + "    log(b.getAttributeNode('xlink:href'));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'><p id='a' title='t'>x</p><p id='b'>y</p></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"null", "1", "true", "true", "2", "null", "InUseAttributeError", "true", "2"})
+    public void setAttributeNodeNS() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var a = document.getElementById('a');\n"
+            + "    a.setAttributeNS('urn:1', 'p:k', '0');\n"
+            + "    a.removeAttribute('p:k');\n"
+            + "    a.setAttributeNS('urn:2', 'o:k', '1');\n"
+            + "    var first = a.getAttributeNode('o:k');\n"
+            + "    a.removeAttributeNode(first);\n"
+            + "    log(a.setAttributeNodeNS(first));\n"
+            + "    log(a.getAttributeNS('urn:2', 'k'));\n"
+            + "    log(first.ownerElement === a);\n"
+            + "    var b = document.getElementById('b');\n"
+            + "    b.setAttributeNS('urn:2', 'q:k', '2');\n"
+            + "    var second = b.getAttributeNode('q:k');\n"
+            + "    b.removeAttributeNode(second);\n"
+            + "    log(a.setAttributeNodeNS(second) === first);\n"
+            + "    log(a.getAttributeNS('urn:2', 'k'));\n"
+            + "    log(first.ownerElement);\n"
+            + "    try { b.setAttributeNodeNS(second); log('no error'); } catch(e) { log(e.name); }\n"
+            + "    log(a.setAttributeNodeNS(second) === second);\n"
+            + "    log(a.attributes.length);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'><p id='a'>x</p><p id='b'>y</p></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true", "true", "false", "t", "changed"})
+    public void cloneNodeAttributes() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var a = document.getElementById('a');\n"
+            + "    var clone = a.cloneNode(true);\n"
+            + "    log(a.getAttributeNode('title').ownerElement === a);\n"
+            + "    log(clone.getAttributeNode('title').ownerElement === clone);\n"
+            + "    log(a.getAttributeNode('title') === clone.getAttributeNode('title'));\n"
+            + "    clone.getAttributeNode('title').value = 'changed';\n"
+            + "    log(a.title);\n"
+            + "    log(clone.title);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'><p id='a' title='t'>x</p></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

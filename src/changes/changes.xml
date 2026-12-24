@@ -8,6 +8,14 @@
 
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
+            <action type="fix" dev="rbri">
+                DomElement.cloneNode(): the clone has its own attribute nodes; changing an attribute node of the clone
+                no longer changes the original.
+            </action>
+            <action type="add" dev="rbri">
+                DomElement: removeAttributeNode() and setAttributeNodeNS() implemented; in js Element.setAttributeNodeNS() is new and
+                Element.removeAttributeNode() returns the removed attribute or throws a NotFoundError.
+            </action>
             <action type="add" dev="rbri">
                 DomElement.getSchemaTypeInfo() and DomAttr.getSchemaTypeInfo() implemented.
             </action>

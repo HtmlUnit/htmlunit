@@ -28,6 +28,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.Objects;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -56,6 +57,7 @@ import org.htmlunit.javascript.host.event.PointerEvent;
 import org.htmlunit.util.StringUtils;
 import org.htmlunit.util.XmlUtils;
 import org.w3c.dom.Attr;
+import org.w3c.dom.DOMException;
 import org.w3c.dom.Element;
 import org.w3c.dom.NamedNodeMap;
 import org.w3c.dom.TypeInfo;
@@ -516,7 +518,10 @@ public class DomElement extends DomNamespaceNode implements Element {
      */
     @Override
     public void removeAttribute(final String attributeName) {
-        attributes_.remove(attributeName);
+        final DomAttr removed = attributes_.remove(attributeName);
+        if (removed != null) {
+            removed.setParentNode(null);
+        }
         if (NONCE_ATTRIBUTE.equals(attributeName)) {
             nonce_ = null;
         }
@@ -537,11 +542,29 @@ public class DomElement extends DomNamespaceNode implements Element {
 
     /**
      * {@inheritDoc}
-     * Not yet implemented.
      */
     @Override
-    public final Attr removeAttributeNode(final Attr attribute) {
-        throw new UnsupportedOperationException("DomElement.removeAttributeNode is not yet implemented.");
+    public final Attr removeAttributeNode(final Attr attribute) throws DOMException {
+        checkOwnAttribute(attribute);
+        removeAttribute(attribute.getName());
+        return attribute;
+    }
+
+    private void checkOwnAttribute(final Attr attribute) throws DOMException {
+        if (attribute == null || attributes_.get(attribute.getName()) != attribute) {
+            throw new DOMException(DOMException.NOT_FOUND_ERR, "The attribute is not an attribute of this element.");
+        }
+    }
+
+    private DomAttr findAttribute(final String namespaceURI, final String localName) {
+        final String namespace = StringUtils.isEmptyOrNull(namespaceURI) ? null : namespaceURI;
+        for (final DomAttr attribute : attributes_.values()) {
+            if (Objects.equals(namespace, attribute.getNamespaceURI())
+                    && attribute.getLocalName().equals(localName)) {
+                return attribute;
+            }
+        }
+        return null;
     }
 
     /**
@@ -626,11 +649,16 @@ public class DomElement extends DomNamespaceNode implements Element {
             checkStyleAttribute(attributeValue);
         }
 
-        if (namespaceURI != null) {
+        registerNamespace(newAttr);
+    }
+
+    private void registerNamespace(final DomAttr attribute) {
+        if (attribute.getNamespaceURI() != null) {
             if (namespaces_ == null) {
                 namespaces_ = new FastHashMap<>(1, 0.5f);
             }
-            namespaces_.put(namespaceURI, newAttr.getPrefix());
+
+            namespaces_.put(attribute.getNamespaceURI(), attribute.getPrefix());
         }
     }
 
@@ -876,16 +904,43 @@ public class DomElement extends DomNamespaceNode implements Element {
      */
     @Override
     public Attr setAttributeNode(final Attr attribute) {
-        return attributes_.setNamedItem(attribute);
+        final DomAttr newAttr = (DomAttr) attribute;
+        final DomAttr old = attributes_.setNamedItem(newAttr);
+        if (old != null && old != newAttr) {
+            old.setParentNode(null);
+        }
+        newAttr.setParentNode(this);
+        registerNamespace(newAttr);
+        return old;
     }
 
     /**
      * {@inheritDoc}
-     * Not yet implemented.
      */
     @Override
-    public Attr setAttributeNodeNS(final Attr attribute) {
-        throw new UnsupportedOperationException("DomElement.setAttributeNodeNS is not yet implemented.");
+    public Attr setAttributeNodeNS(final Attr attribute) throws DOMException {
+        if (!(attribute instanceof DomAttr) || ((DomAttr) attribute).getPage() != getPage()) {
+            throw new DOMException(DOMException.WRONG_DOCUMENT_ERR,
+                    "The attribute was created from a different document.");
+        }
+
+        final DomElement owner = ((DomAttr) attribute).getOwnerElement();
+        if (owner == this && attributes_.get(attribute.getName()) == attribute) {
+            return attribute;
+        }
+        if (owner != null) {
+            throw new DOMException(DOMException.INUSE_ATTRIBUTE_ERR,
+                    "The attribute is already an attribute of another element.");
+        }
+
+        final DomAttr old = findAttribute(attribute.getNamespaceURI(), attribute.getLocalName());
+        if (old != null && !old.getName().equals(attribute.getName())) {
+            // same attribute but a different prefix
+            removeAttribute(old.getName());
+            setAttributeNode(attribute);
+            return old;
+        }
+        return setAttributeNode(attribute);
     }
 
     /**
@@ -904,7 +959,12 @@ public class DomElement extends DomNamespaceNode implements Element {
     public DomNode cloneNode(final boolean deep) {
         final DomElement clone = (DomElement) super.cloneNode(deep);
         clone.attributes_ = new NamedAttrNodeMapImpl(clone, isAttributeCaseSensitive());
-        clone.attributes_.putAll(attributes_);
+        for (final Map.Entry<String, DomAttr> entry : attributes_.entrySet()) {
+            // the clone needs its own attribute nodes
+            final DomAttr attribute = (DomAttr) entry.getValue().cloneNode(false);
+            attribute.setParentNode(clone);
+            clone.attributes_.put(entry.getKey(), attribute);
+        }
         return clone;
     }
 

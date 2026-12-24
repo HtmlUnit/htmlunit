@@ -14,6 +14,7 @@
  */
 package org.htmlunit.html;
 
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.ArrayList;
@@ -28,6 +29,8 @@ import org.htmlunit.junit.annotation.Alerts;
 import org.htmlunit.util.MimeType;
 import org.htmlunit.xml.XmlPage;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
+import org.w3c.dom.DOMException;
 import org.w3c.dom.TypeInfo;
 import org.xml.sax.helpers.AttributesImpl;
 
@@ -1187,5 +1190,98 @@ public class DomNodeTest extends SimpleWebTestCase {
         final TypeInfo attributeInfo = page.getBody().getAttributeNode("id").getSchemaTypeInfo();
         assertNull(attributeInfo.getTypeName());
         assertNull(attributeInfo.getTypeNamespace());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void removeAttributeNode() throws Exception {
+        final HtmlPage page = loadPage(DOCTYPE_HTML + "<html><body><p id='a' title='t'>x</p><p id='b'>y</p></body></html>");
+        final DomElement a = page.getElementById("a");
+        final DomElement b = page.getElementById("b");
+
+        final DomAttr title = a.getAttributeNode("title");
+        assertSame(a, title.getOwnerElement());
+        assertSame(title, a.removeAttributeNode(title));
+        assertFalse(a.hasAttribute("title"));
+        assertNull(title.getOwnerElement());
+        assertEquals("t", title.getValue());
+
+        assertDOMException(DOMException.NOT_FOUND_ERR, () -> a.removeAttributeNode(title));
+        assertDOMException(DOMException.NOT_FOUND_ERR, () -> a.removeAttributeNode(b.getAttributeNode("id")));
+        assertDOMException(DOMException.NOT_FOUND_ERR, () -> a.removeAttributeNode(null));
+
+        a.removeAttributeNode(a.getAttributeNode("id"));
+        assertNull(page.getElementById("a"));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void setAttributeNodeNS() throws Exception {
+        final XmlPage page = loadXmlPage("<r xmlns:p='urn:1' p:k='v'><e/></r>");
+        final DomElement root = page.getDocumentElement();
+        final DomAttr original = root.getAttributeNode("p:k");
+
+        final DomAttr samePrefix = new DomAttr(page, "urn:1", "p:k", "new", true);
+        assertSame(original, root.setAttributeNodeNS(samePrefix));
+        assertSame(root, samePrefix.getOwnerElement());
+        assertNull(original.getOwnerElement());
+        assertEquals("new", root.getAttributeNS("urn:1", "k"));
+        assertEquals(2, root.getAttributes().getLength());
+
+        // already there
+        assertSame(samePrefix, root.setAttributeNodeNS(samePrefix));
+
+        final DomAttr otherPrefix = new DomAttr(page, "urn:1", "q:k", "other", true);
+        assertSame(samePrefix, root.setAttributeNodeNS(otherPrefix));
+        assertEquals(2, root.getAttributes().getLength());
+        assertFalse(root.hasAttribute("p:k"));
+        assertEquals("other", root.getAttribute("q:k"));
+        assertEquals("other", root.getAttributeNS("urn:1", "k"));
+
+        // same local name but a different namespace
+        assertNull(root.setAttributeNodeNS(new DomAttr(page, "urn:2", "o:k", "2", true)));
+        assertNull(root.setAttributeNodeNS(new DomAttr(page, null, "k", "3", true)));
+        assertEquals(4, root.getAttributes().getLength());
+
+        final DomElement child = root.getFirstElementChild();
+        assertDOMException(DOMException.INUSE_ATTRIBUTE_ERR, () -> child.setAttributeNodeNS(otherPrefix));
+
+        final HtmlPage html = loadPage(DOCTYPE_HTML + "<html><body id='tag'></body></html>");
+        assertDOMException(DOMException.WRONG_DOCUMENT_ERR,
+                () -> child.setAttributeNodeNS(new DomAttr(html, null, "k", "v", true)));
+        assertDOMException(DOMException.WRONG_DOCUMENT_ERR, () -> child.setAttributeNodeNS(null));
+
+        final DomAttr id = html.createAttribute("id");
+        id.setValue("other");
+        html.getBody().setAttributeNodeNS(id);
+        assertSame(html.getBody(), html.getElementById("other"));
+        assertNull(html.getElementById("tag"));
+    }
+
+    private static void assertDOMException(final short code, final Executable executable) {
+        assertEquals(code, assertThrows(DOMException.class, executable).code);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void cloneNodeAttributes() throws Exception {
+        final HtmlPage page = loadPage(DOCTYPE_HTML + "<html><body><p id='a' title='t'>x</p></body></html>");
+        final DomElement p = page.getElementById("a");
+        final DomElement clone = (DomElement) p.cloneNode(true);
+
+        assertEquals("t", clone.getAttribute("title"));
+        assertNotSame(p.getAttributeNode("title"), clone.getAttributeNode("title"));
+        assertSame(p, p.getAttributeNode("title").getOwnerElement());
+        assertSame(clone, clone.getAttributeNode("title").getOwnerElement());
+
+        clone.getAttributeNode("title").setValue("changed");
+        assertEquals("t", p.getAttribute("title"));
+        assertEquals("changed", clone.getAttribute("title"));
     }
 }

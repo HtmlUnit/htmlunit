@@ -143,7 +143,7 @@ class NamedAttrNodeMapImpl implements Map<String, DomAttr>, NamedNodeMap, Serial
      */
     @Override
     public DomAttr setNamedItem(final Node node) {
-        return put(node.getLocalName(), (DomAttr) node);
+        return put(node.getNodeName(), (DomAttr) node);
     }
 
     /**
