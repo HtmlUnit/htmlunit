@@ -463,6 +463,13 @@ public enum BrowserVersionFeatures {
     @BrowserFeature({FF, FF_ESR})
     JS_NAVIGATOR_DO_NOT_TRACK_UNSPECIFIED,
 
+    /**
+     * Node.lookupNamespaceURI() and Node.isDefaultNamespace() are using only the xmlns attributes; the namespace
+     * of the elements is ignored and an empty declaration is returned as empty string.
+     */
+    @BrowserFeature({FF, FF_ESR})
+    JS_NODE_LOOKUP_NAMESPACE_ONLY_DECLARATIONS,
+
     /** PerformanceObserver.supportedEntryTypes returns only the entry types supported by Firefox. */
     @BrowserFeature({FF, FF_ESR})
     JS_PERFORMANCE_OBSERVER_ENTRY_TYPES_FF,

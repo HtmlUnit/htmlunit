@@ -14,6 +14,8 @@
  */
 package org.htmlunit.javascript.host.dom;
 
+import static org.htmlunit.BrowserVersionFeatures.JS_NODE_LOOKUP_NAMESPACE_ONLY_DECLARATIONS;
+
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -47,6 +49,7 @@ import org.htmlunit.javascript.host.event.EventTarget;
 import org.htmlunit.javascript.host.html.HTMLCollection;
 import org.htmlunit.javascript.host.html.HTMLDocument;
 import org.htmlunit.javascript.host.html.HTMLHtmlElement;
+import org.htmlunit.util.StringUtils;
 
 /**
  * The JavaScript object {@code Node} which is the base class for all DOM
@@ -736,7 +739,8 @@ public class Node extends EventTarget {
      */
     @JsxFunction
     public String lookupNamespaceURI(final Object prefix) {
-        return getDomNodeOrDie().lookupNamespaceURI(toNullableString(prefix));
+        return getDomNodeOrDie().lookupNamespaceURI(toNullableString(prefix),
+                    getBrowserVersion().hasFeature(JS_NODE_LOOKUP_NAMESPACE_ONLY_DECLARATIONS));
     }
 
     /**
@@ -747,7 +751,12 @@ public class Node extends EventTarget {
      */
     @JsxFunction
     public boolean isDefaultNamespace(final Object namespace) {
-        return getDomNodeOrDie().isDefaultNamespace(toNullableString(namespace));
+        final String defaultNamespace = lookupNamespaceURI(null);
+        final String namespaceURI = toNullableString(namespace);
+        if (StringUtils.isEmptyOrNull(namespaceURI)) {
+            return StringUtils.isEmptyOrNull(defaultNamespace);
+        }
+        return namespaceURI.equals(defaultNamespace);
     }
 
     private static String toNullableString(final Object value) {

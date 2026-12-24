@@ -648,6 +648,20 @@ public abstract class DomNode implements Cloneable, Serializable, Node {
      */
     @Override
     public String lookupNamespaceURI(final String prefix) {
+        return lookupNamespaceURI(prefix, false);
+    }
+
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Looks up the namespace URI for the prefix.
+     *
+     * @param prefix the prefix; {@code null} or an empty string for the default namespace
+     * @param onlyDeclarations if {@code true}, only the xmlns attributes are used (the namespace of the elements is
+     *        ignored) and an empty declaration is returned as empty string
+     * @return the namespace URI or {@code null} if none is found
+     */
+    public String lookupNamespaceURI(final String prefix, final boolean onlyDeclarations) {
         final String usedPrefix = StringUtils.isEmptyOrNull(prefix) ? null : prefix;
 
         DomElement element = getNamespaceContext();
@@ -663,7 +677,8 @@ public abstract class DomNode implements Cloneable, Serializable, Node {
 
         while (element != null) {
             final String elementPrefix = StringUtils.isEmptyOrNull(element.getPrefix()) ? null : element.getPrefix();
-            if (element.getNamespaceURI() != null && Objects.equals(usedPrefix, elementPrefix)) {
+            if (!onlyDeclarations
+                    && element.getNamespaceURI() != null && Objects.equals(usedPrefix, elementPrefix)) {
                 return element.getNamespaceURI();
             }
 
@@ -680,7 +695,7 @@ public abstract class DomNode implements Cloneable, Serializable, Node {
                                         && usedPrefix.equals(attribute.getLocalName());
                         }
                         if (match) {
-                            return attribute.getValue().isEmpty() ? null : attribute.getValue();
+                            return attribute.getValue().isEmpty() && !onlyDeclarations ? null : attribute.getValue();
                         }
                     }
                 }
