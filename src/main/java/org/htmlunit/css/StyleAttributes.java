@@ -665,11 +665,11 @@ public final class StyleAttributes implements Serializable {
                 ffNone()),
 
         /** The style property {@code borderInlineWidth}. */
-        BORDER_INLINE_WIDTH("borderInlineWidth", "border-inline-color", chromeAndEdge("0px"),
+        BORDER_INLINE_WIDTH("borderInlineWidth", "border-inline-width", chromeAndEdge("0px"),
                 ff("0px")),
 
         /** The style property {@code border-inline-width}. */
-        BORDER_INLINE_WIDTH_("border-inline-width", "border-inline-color", ff("0px")),
+        BORDER_INLINE_WIDTH_("border-inline-width", "border-inline-width", ff("0px")),
 
         /** The style property {@code borderLeft}. */
         BORDER_LEFT("borderLeft", "border-left", chromeAndEdge("0px none rgb(0, 0, 0)"),
@@ -1173,7 +1173,7 @@ public final class StyleAttributes implements Serializable {
         D("d", "d", chromeAndEdgeAndFirefox("none")),
 
         /** The style property {@code descentOverride}. */
-        DESCENT_OVERRIDE("descentOverride", "descent-dverride", chromeAndEdgeEmpty()),
+        DESCENT_OVERRIDE("descentOverride", "descent-override", chromeAndEdgeEmpty()),
 
         /** The style property {@code direction}. */
         DIRECTION("direction", "direction", chromeAndEdge("ltr"), ff("ltr")),
@@ -1361,29 +1361,29 @@ public final class StyleAttributes implements Serializable {
         FONT_SYNTHESIS_("font-synthesis", "font-synthesis", ff("weight style small-caps position")),
 
         /** The style property {@code fontSynthesisPosition}. */
-        FONT_SYNTHESIS_POSITION("fontSynthesisPosition", "fontSynthesisPosition", ffAuto()),
+        FONT_SYNTHESIS_POSITION("fontSynthesisPosition", "font-synthesis-position", ffAuto()),
 
         /** The style property {@code font-synthesis-position}. */
-        FONT_SYNTHESIS_POSITION_("font-synthesis-position", "fontSynthesisPosition", ffAuto()),
+        FONT_SYNTHESIS_POSITION_("font-synthesis-position", "font-synthesis-position", ffAuto()),
 
         /** The style property {@code fontSynthesisSmallCaps}. */
-        FONT_SYNTHESIS_SMALL_CAPS("fontSynthesisSmallCaps", "fontSynthesisSmallCaps",
+        FONT_SYNTHESIS_SMALL_CAPS("fontSynthesisSmallCaps", "font-synthesis-small-caps",
                 chromeAndEdgeAuto(), ffAuto()),
 
         /** The style property {@code font-synthesis-small-caps}. */
-        FONT_SYNTHESIS_SMALL_CAPS_("font-synthesis-small-caps", "fontSynthesisSmallCaps", ffAuto()),
+        FONT_SYNTHESIS_SMALL_CAPS_("font-synthesis-small-caps", "font-synthesis-small-caps", ffAuto()),
 
         /** The style property {@code fontSynthesisStyle}. */
-        FONT_SYNTHESIS_STYLE("fontSynthesisStyle", "fontSynthesisStyle", chromeAndEdgeAuto(), ffAuto()),
+        FONT_SYNTHESIS_STYLE("fontSynthesisStyle", "font-synthesis-style", chromeAndEdgeAuto(), ffAuto()),
 
         /** The style property {@code font-synthesis-style}. */
-        FONT_SYNTHESIS_STYLE_("font-synthesis-style", "fontSynthesisStyle", ffAuto()),
+        FONT_SYNTHESIS_STYLE_("font-synthesis-style", "font-synthesis-style", ffAuto()),
 
         /** The style property {@code fontSynthesisWeight}. */
-        FONT_SYNTHESIS_WEIGHT("fontSynthesisWeight", "fontSynthesisWeight", chromeAndEdgeAuto(), ffAuto()),
+        FONT_SYNTHESIS_WEIGHT("fontSynthesisWeight", "font-synthesis-weight", chromeAndEdgeAuto(), ffAuto()),
 
         /** The style property {@code font-synthesis-weight}. */
-        FONT_SYNTHESIS_WEIGHT_("font-synthesis-weight", "fontSynthesisWeight", ffAuto()),
+        FONT_SYNTHESIS_WEIGHT_("font-synthesis-weight", "font-synthesis-weight", ffAuto()),
 
         /** The style property {@code fontVariant}. */
         FONT_VARIANT("fontVariant", "font-variant", chromeAndEdgeNormal(), ffNormal()),
@@ -1730,7 +1730,7 @@ public final class StyleAttributes implements Serializable {
         LINE_BREAK_("line-break", "line-break", ffAuto()),
 
         /** The style property {@code lineGapOverride}. */
-        LINE_GAP_OVERRIDE("lineGapOverride", "line-gap-oOverride", chromeAndEdgeEmpty()),
+        LINE_GAP_OVERRIDE("lineGapOverride", "line-gap-override", chromeAndEdgeEmpty()),
 
         /** The style property {@code lineHeight}. */
         LINE_HEIGHT("lineHeight", "line-height", ffNormal(),
@@ -2722,10 +2722,10 @@ public final class StyleAttributes implements Serializable {
         RANGE("range", "range", chromeAndEdgeEmpty()),
 
         /** The style property {@code readingFlow}. */
-        READING_FLOW("readingFlow", "readingFlow", chromeAndEdgeNormal()),
+        READING_FLOW("readingFlow", "reading-flow", chromeAndEdgeNormal()),
 
         /** The style property {@code readingOrder}. */
-        READING_ORDER("readingOrder", "readingOrder", chromeAndEdge("0")),
+        READING_ORDER("readingOrder", "reading-order", chromeAndEdge("0")),
 
         /** The style property {@code resize}. */
         RESIZE("resize", "resize", ffNone(), chromeAndEdgeNone()),
@@ -3099,7 +3099,7 @@ public final class StyleAttributes implements Serializable {
         SIZE("size", "size", chromeAndEdgeEmpty()),
 
         /** The style property {@code sizeAdjust}. */
-        SIZE_ADJUST("sizeAdjust", "sizeAdjust", chromeAndEdgeEmpty()),
+        SIZE_ADJUST("sizeAdjust", "size-adjust", chromeAndEdgeEmpty()),
 
         /** The style property {@code speak}. */
         SPEAK("speak", "speak", chromeAndEdgeNormal()),
@@ -3315,7 +3315,7 @@ public final class StyleAttributes implements Serializable {
         TEXT_EMPHASIS_STYLE_("text-emphasis-style", "text-emphasis-style", ffNone()),
 
         /** The style property {@code textFit}. */
-        TEXT_FIT("textFit", "text-fitt", chromeAndEdgeNone()),
+        TEXT_FIT("textFit", "text-fit", chromeAndEdgeNone()),
 
         /** The style property {@code textIndent}. */
         TEXT_INDENT("textIndent", "text-indent", chromeAndEdge("0px"), ff("")),
@@ -3437,7 +3437,7 @@ public final class StyleAttributes implements Serializable {
         TIMELINE_TRIGGER_NAME("timelineTriggerName", "timeline-trigger-name", chromeAndEdgeNone()),
 
         /** The style property {@code timelineTriggerSource}. */
-        TIMELINE_TRIGGER_SOURCE("timelineTriggerSource", "timeline-triggersource", chromeAndEdgeAuto()),
+        TIMELINE_TRIGGER_SOURCE("timelineTriggerSource", "timeline-trigger-source", chromeAndEdgeAuto()),
 
         /** The style property {@code top}. */
         TOP("top", "top", ffAuto(), chromeAndEdgeAuto()),
@@ -4009,7 +4009,7 @@ public final class StyleAttributes implements Serializable {
         WEBKIT_COLUMN_RULE_WIDTH("webkitColumnRuleWidth", "webkit-column-rule-width", chromeAndEdge("3px")),
 
         /** The style property {@code webkitColumnSpan}. */
-        WEBKIT_COLUMN_SPAN("webkitColumnSpan", "webkit-column-rule-span", chromeAndEdgeNone()),
+        WEBKIT_COLUMN_SPAN("webkitColumnSpan", "webkit-column-span", chromeAndEdgeNone()),
 
         /** The style property {@code webkitColumnWidth}. */
         WEBKIT_COLUMN_WIDTH("webkitColumnWidth", "webkit-column-width", chromeAndEdgeAuto()),

@@ -9,6 +9,12 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                CSS: wrong attribute names for some properties fixed (borderInlineWidth, descentOverride,
+                fontSynthesisPosition, fontSynthesisSmallCaps, fontSynthesisStyle, fontSynthesisWeight,
+                lineGapOverride, readingFlow, readingOrder, sizeAdjust, textFit, timelineTriggerSource and
+                webkitColumnSpan).
+            </action>
+            <action type="fix" dev="rbri">
                 Node.lookupNamespaceURI() and Node.isDefaultNamespace(): Firefox uses only the xmlns attributes and
                 ignores the namespace of the elements.
             </action>

@@ -14,6 +14,7 @@
  */
 package org.htmlunit.css;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.IOException;
@@ -21,6 +22,7 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -84,6 +86,23 @@ public class StyleAttributesTest {
                 if (!definition.name().endsWith("_")) {
                     fail("StyleAttributes.Definition: '" + definition.name() + "' must end with underscore");
                 }
+            }
+        }
+    }
+
+    /**
+     * Test the attribute name matches the property name.
+     */
+    @Test
+    public void attributeName() {
+        for (final Definition definition : StyleAttributes.Definition.values()) {
+            final String propertyName = definition.getPropertyName();
+            if (!"cssFloat".equals(propertyName)) {
+                String expected = propertyName.replaceAll("([A-Z])", "-$1").toLowerCase(Locale.ROOT);
+                if (expected.startsWith("-webkit-")) {
+                    expected = expected.substring(1);
+                }
+                assertEquals(expected, definition.getAttributeName(), definition.name());
             }
         }
     }
