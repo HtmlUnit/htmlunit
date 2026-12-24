@@ -781,6 +781,37 @@ public abstract class DomNode implements Cloneable, Serializable, Node {
         return result;
     }
 
+    /**
+     * Moves the attributes, the children and the user data to the renamed element and replaces the element
+     * by the renamed one.
+     *
+     * @param element the element to be renamed
+     * @param renamed the new element
+     * @return the new element
+     */
+    protected DomElement renameElement(final DomElement element, final DomElement renamed) {
+        for (final DomAttr attribute : new ArrayList<>(element.getAttributesMap().values())) {
+            element.removeAttributeNode(attribute);
+            renamed.setAttributeNodeNS(attribute);
+        }
+
+        DomNode child = element.getFirstChild();
+        while (child != null) {
+            renamed.appendChild(child);
+            child = element.getFirstChild();
+        }
+
+        final DomNode source = element;
+        final DomNode target = renamed;
+        target.userData_ = source.userData_;
+        source.userData_ = null;
+
+        if (element.getParentNode() != null) {
+            element.replace(renamed);
+        }
+        return renamed;
+    }
+
     /** The order of the attributes is not relevant. */
     private static boolean isEqualAttributes(final NamedNodeMap attributes, final NamedNodeMap others) {
         final int length = attributes == null ? 0 : attributes.getLength();

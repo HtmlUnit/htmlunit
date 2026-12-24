@@ -290,15 +290,6 @@ public class XmlPage extends SgmlPage {
      * Not yet implemented.
      */
     @Override
-    public Node renameNode(final Node n, final String namespaceURI, final String qualifiedName) {
-        throw new UnsupportedOperationException("XmlPage.renameNode is not yet implemented.");
-    }
-
-    /**
-     * {@inheritDoc}
-     * Not yet implemented.
-     */
-    @Override
     public void setDocumentURI(final String documentURI) {
         throw new UnsupportedOperationException("XmlPage.setDocumentURI is not yet implemented.");
     }

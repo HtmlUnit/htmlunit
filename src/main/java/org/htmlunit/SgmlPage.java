@@ -18,6 +18,7 @@ import java.net.URL;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import javax.xml.XMLConstants;
 
@@ -495,6 +496,43 @@ public abstract class SgmlPage extends DomNode implements Page, Document {
             node.processImportTree(this);
         }
         return node;
+    }
+
+    /**
+     * {@inheritDoc}
+     * The java class of an element depends on the name, therefore this always creates a new node (as
+     * permitted by the specification) if the name or the namespace is different.
+     */
+    @Override
+    public Node renameNode(final Node node, final String namespaceURI, final String qualifiedName)
+            throws DOMException {
+        final short type = node.getNodeType();
+        if (type != ELEMENT_NODE && type != ATTRIBUTE_NODE) {
+            throw new DOMException(DOMException.NOT_SUPPORTED_ERR,
+                    "renameNode: only elements and attributes can be renamed.");
+        }
+        if (!(node instanceof DomNode domNode) || domNode.getPage() != this) {
+            throw new DOMException(DOMException.WRONG_DOCUMENT_ERR,
+                    "renameNode: the node was created from a different document.");
+        }
+        checkNamespace("renameNode", namespaceURI, qualifiedName);
+
+        final String namespace = StringUtils.isEmptyOrNull(namespaceURI) ? null : namespaceURI;
+        if (qualifiedName.equals(node.getNodeName()) && Objects.equals(namespace, node.getNamespaceURI())) {
+            return node;
+        }
+
+        if (domNode instanceof DomAttr attribute) {
+            final DomAttr renamed = new DomAttr(this, namespace, qualifiedName, attribute.getValue(), true);
+            final DomElement owner = attribute.getOwnerElement();
+            if (owner != null) {
+                owner.removeAttributeNode(attribute);
+                owner.setAttributeNodeNS(renamed);
+            }
+            return renamed;
+        }
+        return renameElement((DomElement) domNode,
+                                (DomElement) createElementNS(namespace, qualifiedName));
     }
 
     /**

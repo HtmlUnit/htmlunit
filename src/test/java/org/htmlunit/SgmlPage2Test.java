@@ -24,6 +24,7 @@ import org.htmlunit.html.DomNode;
 import org.htmlunit.html.Html;
 import org.htmlunit.html.HtmlDivision;
 import org.htmlunit.html.HtmlPage;
+import org.htmlunit.html.HtmlSpan;
 import org.htmlunit.util.MimeType;
 import org.htmlunit.xml.XmlPage;
 import org.junit.jupiter.api.Test;
@@ -281,5 +282,102 @@ public class SgmlPage2Test extends SimpleWebTestCase {
         assertSame(target, element.getAttributeNode("id").getOwnerDocument());
         assertSame(target, element.getFirstElementChild().getAttributeNode("k").getOwnerDocument());
         assertSame(element, target.getElementById("k1"));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void renameNode() throws Exception {
+        final XmlPage page = loadXmlPage("<r xmlns:p='urn:1'><a/><e id='1' p:k='v'>t<f/></e><b/></r>");
+        final DomElement root = page.getDocumentElement();
+        final DomElement element = page.getElementById("1");
+        element.setUserData("key", "data", null);
+
+        final DomElement renamed = (DomElement) page.renameNode(element, "urn:1", "p:x");
+        assertEquals("p:x", renamed.getNodeName());
+        assertEquals("x", renamed.getLocalName());
+        assertEquals("p", renamed.getPrefix());
+        assertEquals("urn:1", renamed.getNamespaceURI());
+
+        assertSame(renamed, page.getElementById("1"));
+        assertEquals("v", renamed.getAttributeNS("urn:1", "k"));
+        assertEquals("data", renamed.getUserData("key"));
+        assertEquals("t", renamed.getFirstChild().getNodeValue());
+        assertEquals("f", renamed.getLastChild().getNodeName());
+        assertEquals("a", renamed.getPreviousSibling().getNodeName());
+        assertEquals("b", renamed.getNextSibling().getNodeName());
+        assertEquals(3, root.getChildNodes().getLength());
+        assertNull(element.getParentNode());
+
+        // nothing to do
+        assertSame(renamed, page.renameNode(renamed, "urn:1", "p:x"));
+
+        final DomElement renamedRoot = (DomElement) page.renameNode(root, null, "root");
+        assertSame(renamedRoot, page.getDocumentElement());
+        assertEquals(3, renamedRoot.getChildNodes().getLength());
+
+        // without parent
+        final DomNode detached = (DomNode) page.renameNode(page.createElement("d"), "", "e");
+        assertEquals("e", detached.getNodeName());
+        assertNull(detached.getNamespaceURI());
+        assertNull(detached.getParentNode());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void renameNodeHtml() throws Exception {
+        final HtmlPage page = loadPage(DOCTYPE_HTML
+                + "<html><body><div id='1' class='c'>x<b>y</b></div><p>z</p></body></html>");
+
+        final DomNode renamed = (DomNode) page.renameNode(page.getElementById("1"), Html.XHTML_NAMESPACE, "span");
+        assertTrue(renamed instanceof HtmlSpan);
+        assertSame(renamed, page.getElementById("1"));
+        assertSame(renamed, page.getBody().getFirstChild());
+        assertEquals("c", ((HtmlSpan) renamed).getAttribute("class"));
+        assertEquals("xy", renamed.getTextContent());
+        assertEquals("xy\nz", page.asNormalizedText());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void renameNodeAttribute() throws Exception {
+        final XmlPage page = loadXmlPage("<r k='v'/>");
+        final DomElement root = page.getDocumentElement();
+
+        final DomAttr renamed = (DomAttr) page.renameNode(root.getAttributeNode("k"), "urn:1", "p:x");
+        assertEquals("p:x", renamed.getName());
+        assertEquals("v", renamed.getValue());
+        assertSame(root, renamed.getOwnerElement());
+        assertFalse(root.hasAttribute("k"));
+        assertEquals("v", root.getAttributeNS("urn:1", "x"));
+
+        final DomAttr detached = (DomAttr) page.renameNode(page.createAttribute("a"), null, "b");
+        assertEquals("b", detached.getName());
+        assertNull(detached.getOwnerElement());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void renameNodeErrors() throws Exception {
+        final XmlPage page = loadXmlPage("<r>t</r>");
+        final XmlPage other = loadXmlPage("<x/>");
+
+        final DomElement root = page.getDocumentElement();
+        assertDOMException(DOMException.NOT_SUPPORTED_ERR, () -> page.renameNode(root.getFirstChild(), null, "a"));
+        assertDOMException(DOMException.NOT_SUPPORTED_ERR, () -> page.renameNode(page, null, "a"));
+        assertDOMException(DOMException.WRONG_DOCUMENT_ERR,
+                () -> page.renameNode(other.getDocumentElement(), null, "a"));
+        assertDOMException(DOMException.WRONG_DOCUMENT_ERR,
+                () -> page.renameNode(page.getXmlDocument().getDocumentElement(), null, "a"));
+        assertDOMException(DOMException.NAMESPACE_ERR, () -> page.renameNode(root, null, "p:a"));
+        assertDOMException(DOMException.NAMESPACE_ERR, () -> page.renameNode(root, "urn:1", "xml:a"));
+        assertSame(root, page.getDocumentElement());
     }
 }
