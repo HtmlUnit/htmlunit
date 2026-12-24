@@ -9,6 +9,10 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="add" dev="rbri">
+                HtmlPage.getDomConfig() and XmlPage.getDomConfig() implemented; normalizeDocument() respects the parameters
+                'comments' and 'cdata-sections'.
+            </action>
+            <action type="add" dev="rbri">
                 XmlPage: setXmlVersion() and setXmlStandalone() implemented, the getters return the values from the xml declaration;
                 for HtmlPage both setters are throwing a DOMException (NOT_SUPPORTED_ERR).
             </action>

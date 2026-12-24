@@ -97,7 +97,6 @@ import org.htmlunit.util.SerializableLock;
 import org.htmlunit.util.UrlUtils;
 import org.w3c.dom.Attr;
 import org.w3c.dom.Comment;
-import org.w3c.dom.DOMConfiguration;
 import org.w3c.dom.DOMException;
 import org.w3c.dom.Document;
 import org.w3c.dom.DocumentType;
@@ -881,15 +880,6 @@ public class HtmlPage extends SgmlPage {
     public void setXmlVersion(final String xmlVersion) throws DOMException {
         throw new DOMException(DOMException.NOT_SUPPORTED_ERR,
                 "HtmlPage.setXmlVersion: not supported by HTML documents.");
-    }
-
-    /**
-     * {@inheritDoc}
-     * Not yet implemented.
-     */
-    @Override
-    public DOMConfiguration getDomConfig() {
-        throw new UnsupportedOperationException("HtmlPage.getDomConfig is not yet implemented.");
     }
 
     /**

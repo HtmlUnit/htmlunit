@@ -37,6 +37,7 @@ import org.htmlunit.util.UrlUtils;
 import org.htmlunit.xml.DomImplementation;
 import org.w3c.dom.CDATASection;
 import org.w3c.dom.Comment;
+import org.w3c.dom.DOMConfiguration;
 import org.w3c.dom.DOMException;
 import org.w3c.dom.DOMImplementation;
 import org.w3c.dom.Document;
@@ -59,6 +60,7 @@ public abstract class SgmlPage extends DomNode implements Page, Document {
     private boolean userDeterminedIds_;
     private DomImplementation implementation_;
     private String documentURI_;
+    private DomConfiguration domConfig_;
     private boolean strictErrorChecking_ = true;
     private final WebResponse webResponse_;
     private WebWindow enclosingWindow_;
@@ -250,11 +252,43 @@ public abstract class SgmlPage extends DomNode implements Page, Document {
 
     /**
      * {@inheritDoc}
-     * The current implementation just {@link DomNode#normalize()}s the document element.
+     * Adjacent text nodes are merged; from the {@link #getDomConfig() configuration} the parameters
+     * 'comments' and 'cdata-sections' are respected.
      */
     @Override
     public void normalizeDocument() {
-        getDocumentElement().normalize();
+        if (domConfig_ != null) {
+            final boolean comments = domConfig_.is(DomConfiguration.COMMENTS);
+            final boolean cdataSections = domConfig_.is(DomConfiguration.CDATA_SECTIONS);
+            if (!comments || !cdataSections) {
+                final List<DomNode> nodes = new ArrayList<>();
+                getDescendants().forEach(nodes::add);
+                for (final DomNode node : nodes) {
+                    if (!comments && node instanceof DomComment) {
+                        node.remove();
+                    }
+                    else if (!cdataSections && node instanceof DomCDataSection section) {
+                        node.replace(new DomText(this, section.getData()));
+                    }
+                }
+            }
+        }
+
+        final DomElement documentElement = getDocumentElement();
+        if (documentElement != null) {
+            documentElement.normalize();
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public DOMConfiguration getDomConfig() {
+        if (domConfig_ == null) {
+            domConfig_ = new DomConfiguration();
+        }
+        return domConfig_;
     }
 
     /**

@@ -32,7 +32,6 @@ import org.htmlunit.html.DomProcessingInstruction;
 import org.htmlunit.util.MimeType;
 import org.htmlunit.util.StringUtils;
 import org.htmlunit.util.XmlUtils;
-import org.w3c.dom.DOMConfiguration;
 import org.w3c.dom.DOMException;
 import org.w3c.dom.Document;
 import org.w3c.dom.DocumentType;
@@ -210,15 +209,6 @@ public class XmlPage extends SgmlPage {
     @Override
     public DomProcessingInstruction createProcessingInstruction(final String target, final String data) {
         return new DomProcessingInstruction(this, target, data);
-    }
-
-    /**
-     * {@inheritDoc}
-     * Not yet implemented.
-     */
-    @Override
-    public DOMConfiguration getDomConfig() {
-        throw new UnsupportedOperationException("XmlPage.getDomConfig is not yet implemented.");
     }
 
     /**

@@ -33,10 +33,14 @@ import org.htmlunit.util.MimeType;
 import org.htmlunit.xml.XmlPage;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
+import org.w3c.dom.DOMConfiguration;
+import org.w3c.dom.DOMErrorHandler;
 import org.w3c.dom.DOMException;
 import org.w3c.dom.DOMImplementation;
+import org.w3c.dom.DOMStringList;
 import org.w3c.dom.Document;
 import org.w3c.dom.DocumentType;
+import org.w3c.dom.Node;
 
 /**
  * Tests for the {@link org.w3c.dom.Document} part of {@link SgmlPage}.
@@ -542,5 +546,95 @@ public class SgmlPage2Test extends SimpleWebTestCase {
         final HtmlPage html = loadPage(DOCTYPE_HTML + "<html><body></body></html>");
         assertDOMException(DOMException.NOT_SUPPORTED_ERR, () -> html.setXmlVersion("1.0"));
         assertDOMException(DOMException.NOT_SUPPORTED_ERR, () -> html.setXmlStandalone(true));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void domConfig() throws Exception {
+        final SgmlPage[] pages = {loadPage(DOCTYPE_HTML + "<html><body></body></html>"), loadXmlPage("<r/>")};
+        for (final SgmlPage page : pages) {
+            domConfig(page.getDomConfig());
+            assertSame(page.getDomConfig(), page.getDomConfig());
+        }
+    }
+
+    private void domConfig(final DOMConfiguration config) {
+        final String[] trueByDefault = {"cdata-sections", "comments", "element-content-whitespace", "entities",
+            "namespace-declarations", "namespaces", "split-cdata-sections", "well-formed"};
+        final String[] falseByDefault = {"canonical-form", "check-character-normalization", "datatype-normalization",
+            "infoset", "normalize-characters", "validate", "validate-if-schema"};
+        for (final String name : trueByDefault) {
+            assertEquals(name, Boolean.TRUE, config.getParameter(name));
+            assertTrue(config.canSetParameter(name, Boolean.TRUE));
+            assertTrue(config.getParameterNames().contains(name));
+        }
+        for (final String name : falseByDefault) {
+            assertEquals(name, Boolean.FALSE, config.getParameter(name));
+            assertTrue(config.canSetParameter(name, Boolean.FALSE));
+            assertTrue(config.getParameterNames().contains(name));
+        }
+
+        final DOMStringList names = config.getParameterNames();
+        assertEquals(trueByDefault.length + falseByDefault.length + 1, names.getLength());
+        assertEquals("canonical-form", names.item(0));
+        assertNull(names.item(-1));
+        assertNull(names.item(names.getLength()));
+
+        // case-insensitive
+        config.setParameter("Comments", Boolean.FALSE);
+        assertEquals(Boolean.FALSE, config.getParameter("comments"));
+        config.setParameter("comments", Boolean.TRUE);
+
+        assertNull(config.getParameter("error-handler"));
+        final DOMErrorHandler handler = error -> true;
+        config.setParameter("error-handler", handler);
+        assertSame(handler, config.getParameter("error-handler"));
+        config.setParameter("error-handler", null);
+
+        assertFalse(config.canSetParameter("validate", Boolean.TRUE));
+        assertFalse(config.canSetParameter("comments", "true"));
+        assertFalse(config.canSetParameter("comments", null));
+        assertFalse(config.canSetParameter("unknown", Boolean.TRUE));
+        assertDOMException(DOMException.NOT_SUPPORTED_ERR, () -> config.setParameter("validate", Boolean.TRUE));
+        assertDOMException(DOMException.TYPE_MISMATCH_ERR, () -> config.setParameter("comments", "true"));
+        assertDOMException(DOMException.TYPE_MISMATCH_ERR, () -> config.setParameter("error-handler", Boolean.TRUE));
+        assertDOMException(DOMException.NOT_FOUND_ERR, () -> config.setParameter("unknown", Boolean.TRUE));
+        assertDOMException(DOMException.NOT_FOUND_ERR, () -> config.getParameter("unknown"));
+
+        config.setParameter("infoset", Boolean.FALSE);
+        assertEquals(Boolean.TRUE, config.getParameter("cdata-sections"));
+        config.setParameter("infoset", Boolean.TRUE);
+        assertEquals(Boolean.TRUE, config.getParameter("infoset"));
+        assertEquals(Boolean.FALSE, config.getParameter("cdata-sections"));
+        assertEquals(Boolean.FALSE, config.getParameter("entities"));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void normalizeDocument() throws Exception {
+        final XmlPage page = loadXmlPage("<!--a--><r>one<!--b--><![CDATA[<two>]]><c><!--d-->x</c></r>");
+        final DomElement root = page.getDocumentElement();
+
+        page.normalizeDocument();
+        assertEquals(4, root.getChildNodes().getLength());
+
+        page.getDomConfig().setParameter("cdata-sections", Boolean.FALSE);
+        page.normalizeDocument();
+        assertEquals(4, root.getChildNodes().getLength());
+        assertEquals(Node.TEXT_NODE, root.getChildNodes().item(2).getNodeType());
+
+        page.getDomConfig().setParameter("comments", Boolean.FALSE);
+        page.normalizeDocument();
+        assertSame(root, page.getFirstChild());
+        assertEquals(2, root.getChildNodes().getLength());
+        assertEquals("one<two>", root.getFirstChild().getNodeValue());
+        assertEquals("one<two>x", root.getTextContent());
+
+        // no root element
+        page.getImplementation().createDocument(null, null, null).normalizeDocument();
     }
 }
