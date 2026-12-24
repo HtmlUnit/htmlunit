@@ -50,6 +50,7 @@ import org.w3c.dom.traversal.NodeFilter;
 public abstract class SgmlPage extends DomNode implements Page, Document {
 
     private DocumentType documentType_;
+    private boolean userDeterminedIds_;
     private final WebResponse webResponse_;
     private WebWindow enclosingWindow_;
     private final WebClient webClient_;
@@ -314,6 +315,44 @@ public abstract class SgmlPage extends DomNode implements Page, Document {
                 return findElementsByTagNameNS(namespaceURI, localName);
             }
         };
+    }
+
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Called if one attribute was declared to be (or not to be) an ID attribute.
+     * @see DomElement#setIdAttribute(String, boolean)
+     */
+    public void setUserDeterminedIds() {
+        userDeterminedIds_ = true;
+    }
+
+    /**
+     * Returns whether there are attributes declared by the user to be (or not to be) an ID attribute.
+     * @return {@code true} if there are such attributes
+     */
+    protected boolean hasUserDeterminedIds() {
+        return userDeterminedIds_;
+    }
+
+    /**
+     * Searches the whole document for the elements having an ID attribute with the given value.
+     * @param elementId the id
+     * @return the elements in document order
+     */
+    protected List<DomElement> findElementsById(final String elementId) {
+        final List<DomElement> result = new ArrayList<>();
+        if (!StringUtils.isEmptyOrNull(elementId)) {
+            for (final DomElement element : getDomElementDescendants()) {
+                for (final DomAttr attribute : element.getAttributesMap().values()) {
+                    if (attribute.isId() && elementId.equals(attribute.getValue())) {
+                        result.add(element);
+                        break;
+                    }
+                }
+            }
+        }
+        return result;
     }
 
     /**

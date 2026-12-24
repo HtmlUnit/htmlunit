@@ -9,6 +9,10 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="add" dev="rbri">
+                DomElement: setIdAttribute(), setIdAttributeNS() and setIdAttributeNode() implemented; the result is respected
+                by getElementById(). XmlPage.getElementById() implemented.
+            </action>
+            <action type="add" dev="rbri">
                 DomElement.getElementsByTagNameNS() implemented; SgmlPage.getElementsByTagNameNS() no longer ignores
                 the local name.
             </action>

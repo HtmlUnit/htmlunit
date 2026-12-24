@@ -638,7 +638,11 @@ public class DomElement extends DomNamespaceNode implements Element {
             final boolean notifyMutationObservers) {
         final DomAttr newAttr = new DomAttr(getPage(), namespaceURI, qualifiedName, attributeValue, true);
         newAttr.setParentNode(this);
-        attributes_.put(qualifiedName, newAttr);
+        final DomAttr oldAttr = attributes_.put(qualifiedName, newAttr);
+        if (oldAttr != null && oldAttr.getId() != null) {
+            // this is a new value for the same attribute
+            newAttr.setId(oldAttr.getId());
+        }
 
         if (namespaceURI == null && NONCE_ATTRIBUTE.equals(qualifiedName)) {
             // the nonce slot follows the attribute again
@@ -887,20 +891,19 @@ public class DomElement extends DomNamespaceNode implements Element {
 
     /**
      * {@inheritDoc}
-     * Not yet implemented.
      */
     @Override
-    public void setIdAttribute(final String name, final boolean isId) {
-        throw new UnsupportedOperationException("DomElement.setIdAttribute is not yet implemented.");
+    public void setIdAttribute(final String name, final boolean isId) throws DOMException {
+        setIdAttributeNode(attributes_.get(name), isId);
     }
 
     /**
      * {@inheritDoc}
-     * Not yet implemented.
      */
     @Override
-    public void setIdAttributeNS(final String namespaceURI, final String localName, final boolean isId) {
-        throw new UnsupportedOperationException("DomElement.setIdAttributeNS is not yet implemented.");
+    public void setIdAttributeNS(final String namespaceURI, final String localName, final boolean isId)
+            throws DOMException {
+        setIdAttributeNode(findAttribute(namespaceURI, localName), isId);
     }
 
     /**
@@ -949,11 +952,11 @@ public class DomElement extends DomNamespaceNode implements Element {
 
     /**
      * {@inheritDoc}
-     * Not yet implemented.
      */
     @Override
-    public final void setIdAttributeNode(final Attr idAttr, final boolean isId) {
-        throw new UnsupportedOperationException("DomElement.setIdAttributeNode is not yet implemented.");
+    public final void setIdAttributeNode(final Attr idAttr, final boolean isId) throws DOMException {
+        checkOwnAttribute(idAttr);
+        ((DomAttr) idAttr).setId(isId);
     }
 
     /**

@@ -18,6 +18,7 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 
 import java.io.IOException;
 import java.nio.charset.Charset;
+import java.util.List;
 
 import javax.xml.parsers.ParserConfigurationException;
 
@@ -35,7 +36,6 @@ import org.w3c.dom.DOMConfiguration;
 import org.w3c.dom.DOMImplementation;
 import org.w3c.dom.Document;
 import org.w3c.dom.DocumentType;
-import org.w3c.dom.Element;
 import org.w3c.dom.EntityReference;
 import org.w3c.dom.Node;
 import org.xml.sax.SAXException;
@@ -242,11 +242,12 @@ public class XmlPage extends SgmlPage {
 
     /**
      * {@inheritDoc}
-     * Not yet implemented.
+     * Like in the browsers, all attributes with the name 'id' are ID attributes.
      */
     @Override
-    public Element getElementById(final String elementId) {
-        throw new UnsupportedOperationException("XmlPage.getElementById is not yet implemented.");
+    public DomElement getElementById(final String elementId) {
+        final List<DomElement> elements = findElementsById(elementId);
+        return elements.isEmpty() ? null : elements.get(0);
     }
 
     /**

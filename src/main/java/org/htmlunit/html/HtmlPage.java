@@ -1062,6 +1062,12 @@ public class HtmlPage extends SgmlPage {
      */
     @Override
     public DomElement getElementById(final String elementId) {
+        if (hasUserDeterminedIds()) {
+            // the map contains only the 'id' attributes
+            final List<DomElement> elements = findElementsById(elementId);
+            return elements.isEmpty() ? null : elements.get(0);
+        }
+
         if (elementId != null) {
             ensureMappedElementsBuilt();
             final MappedElementIndexEntry elements = idMap_.get(elementId);
@@ -2323,6 +2329,11 @@ public class HtmlPage extends SgmlPage {
      * @return the elements with the specified name attribute
      */
     public List<DomElement> getElementsById(final String elementId) {
+        if (hasUserDeterminedIds()) {
+            // the map contains only the 'id' attributes
+            return findElementsById(elementId);
+        }
+
         if (elementId != null) {
             ensureMappedElementsBuilt();
             final MappedElementIndexEntry elements = idMap_.get(elementId);

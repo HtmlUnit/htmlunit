@@ -34,6 +34,8 @@ public class DomAttr extends DomNamespaceNode implements Attr {
 
     private String value_;
     private boolean specified_;
+    /** {@code null} if not set by the user. */
+    private Boolean id_;
 
     /**
      * Instantiate a new attribute.
@@ -154,7 +156,29 @@ public class DomAttr extends DomNamespaceNode implements Attr {
      */
     @Override
     public boolean isId() {
+        if (id_ != null) {
+            return id_;
+        }
         return DomElement.ID_ATTRIBUTE.equals(getNodeName());
+    }
+
+    /**
+     * Declares this attribute to be (or not to be) a user-determined ID attribute.
+     * @param isId whether this is an ID attribute; {@code null} to use the default
+     */
+    void setId(final Boolean isId) {
+        id_ = isId;
+        if (isId != null) {
+            getPage().setUserDeterminedIds();
+        }
+    }
+
+    /**
+     * Returns whether this is a user-determined ID attribute.
+     * @return {@code null} if not set by the user
+     */
+    Boolean getId() {
+        return id_;
     }
 
     /**

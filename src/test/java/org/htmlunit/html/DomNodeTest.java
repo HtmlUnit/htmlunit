@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import org.htmlunit.ElementNotFoundException;
+import org.htmlunit.SgmlPage;
 import org.htmlunit.SimpleWebTestCase;
 import org.htmlunit.WebClient;
 import org.htmlunit.html.DomNode.DescendantHtmlElementsIterator;
@@ -1336,5 +1337,89 @@ public class DomNodeTest extends SimpleWebTestCase {
 
     private static void assertIds(final String expected, final DomNodeList<DomElement> elements) {
         assertEquals(expected, elements.stream().map(DomElement::getId).collect(Collectors.joining(",")));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void getElementByIdXml() throws Exception {
+        final XmlPage page = loadXmlPage("<r xmlns:p='urn:1'><e id='1' key='k1'/><e id='2' key='k2'/>"
+                + "<e id='2' key='k3'/><e id='' p:id='p'/></r>");
+        final DomElement first = page.getDocumentElement().getFirstElementChild();
+        final DomElement second = first.getNextElementSibling();
+
+        assertSame(first, page.getElementById("1"));
+        assertSame(second, page.getElementById("2"));
+        assertNull(page.getElementById("k1"));
+        assertNull(page.getElementById("p"));
+        assertNull(page.getElementById(""));
+        assertNull(page.getElementById(null));
+
+        first.remove();
+        assertNull(page.getElementById("1"));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void setIdAttribute() throws Exception {
+        final XmlPage page = loadXmlPage("<r xmlns:p='urn:1'><e id='1' key='k1' p:key='pk1'/><e id='2' key='k2'/></r>");
+        setIdAttribute(page, page.getElementById("1"), page.getElementById("2"));
+
+        final DomElement first = page.getElementById("1");
+        first.setIdAttributeNS("urn:1", "key", true);
+        assertTrue(first.getAttributeNode("p:key").isId());
+        assertSame(first, page.getElementById("pk1"));
+        assertDOMException(DOMException.NOT_FOUND_ERR, () -> first.setIdAttributeNS("urn:2", "key", true));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void setIdAttributeHtml() throws Exception {
+        final HtmlPage page = loadPage(DOCTYPE_HTML + "<html><body><p id='1' key='k1'>a</p>"
+                + "<p id='2' key='k2'>b</p></body></html>");
+        setIdAttribute(page, page.getElementById("1"), page.getElementById("2"));
+    }
+
+    private void setIdAttribute(final SgmlPage page, final DomElement first, final DomElement second) {
+        assertFalse(first.getAttributeNode("key").isId());
+        assertTrue(first.getAttributeNode("id").isId());
+
+        first.setIdAttribute("key", true);
+        assertTrue(first.getAttributeNode("key").isId());
+        assertSame(first, page.getElementById("k1"));
+        assertSame(first, page.getElementById("1"));
+        assertNull(page.getElementById("k2"));
+
+        second.setIdAttributeNode(second.getAttributeNode("key"), true);
+        assertSame(second, page.getElementById("k2"));
+
+        // still an id with a new value
+        first.setAttribute("key", "new");
+        assertTrue(first.getAttributeNode("key").isId());
+        assertSame(first, page.getElementById("new"));
+        assertNull(page.getElementById("k1"));
+
+        if (page instanceof HtmlPage htmlPage) {
+            assertEquals(1, htmlPage.getElementsById("new").size());
+            assertEquals(1, htmlPage.getElementsById("2").size());
+        }
+
+        first.setIdAttribute("key", false);
+        assertNull(page.getElementById("new"));
+
+        second.setIdAttribute("id", false);
+        assertNull(page.getElementById("2"));
+        second.setIdAttribute("id", true);
+        assertSame(second, page.getElementById("2"));
+
+        assertDOMException(DOMException.NOT_FOUND_ERR, () -> first.setIdAttribute("unknown", true));
+        assertDOMException(DOMException.NOT_FOUND_ERR,
+                () -> first.setIdAttributeNode(second.getAttributeNode("key"), true));
+        assertDOMException(DOMException.NOT_FOUND_ERR, () -> first.setIdAttributeNode(null, true));
     }
 }
