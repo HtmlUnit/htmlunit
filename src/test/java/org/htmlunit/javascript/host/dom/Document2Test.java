@@ -803,4 +803,30 @@ public class Document2Test extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"1.0", "false", "1.0", "true"},
+            FF = {"undefined", "undefined", "undefined", "undefined"},
+            FF_ESR = {"undefined", "undefined", "undefined", "undefined"})
+    public void xmlVersionAndStandalone() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var doc = new DOMParser().parseFromString('<r/>', 'text/xml');\n"
+            + "    log(doc.xmlVersion);\n"
+            + "    log(doc.xmlStandalone);\n"
+            + "    doc = new DOMParser().parseFromString('<?xml version=\"1.0\" standalone=\"yes\"?><r/>', 'text/xml');\n"
+            + "    log(doc.xmlVersion);\n"
+            + "    log(doc.xmlStandalone);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

@@ -54,6 +54,8 @@ public class XmlPage extends SgmlPage {
     private static final Log LOG = LogFactory.getLog(XmlPage.class);
 
     private Node node_;
+    private String xmlVersion_ = "1.0";
+    private boolean xmlStandalone_;
 
     /**
      * Creates an instance.
@@ -118,6 +120,10 @@ public class XmlPage extends SgmlPage {
         try {
             final Document document = XmlUtils.buildDocument(webResponse);
             node_ = document.getFirstChild();
+            xmlStandalone_ = document.getXmlStandalone();
+            if (document.getXmlVersion() != null) {
+                xmlVersion_ = document.getXmlVersion();
+            }
         }
         catch (final SAXException e) {
             if (LOG.isWarnEnabled()) {
@@ -211,15 +217,6 @@ public class XmlPage extends SgmlPage {
      * Not yet implemented.
      */
     @Override
-    public String getDocumentURI() {
-        throw new UnsupportedOperationException("XmlPage.getDocumentURI is not yet implemented.");
-    }
-
-    /**
-     * {@inheritDoc}
-     * Not yet implemented.
-     */
-    @Override
     public DOMConfiguration getDomConfig() {
         throw new UnsupportedOperationException("XmlPage.getDomConfig is not yet implemented.");
     }
@@ -236,20 +233,14 @@ public class XmlPage extends SgmlPage {
 
     /**
      * {@inheritDoc}
-     * Not yet implemented.
+     * @return the encoding used for the parsing or {@code null} if this document was not parsed
      */
     @Override
     public String getInputEncoding() {
-        throw new UnsupportedOperationException("XmlPage.getInputEncoding is not yet implemented.");
-    }
-
-    /**
-     * {@inheritDoc}
-     * Not yet implemented.
-     */
-    @Override
-    public boolean getStrictErrorChecking() {
-        throw new UnsupportedOperationException("XmlPage.getStrictErrorChecking is not yet implemented.");
+        if (getWebResponse() == null) {
+            return null;
+        }
+        return getWebResponse().getContentCharset().name();
     }
 
     /**
@@ -265,7 +256,7 @@ public class XmlPage extends SgmlPage {
      */
     @Override
     public boolean getXmlStandalone() {
-        return false;
+        return xmlStandalone_;
     }
 
     /**
@@ -273,43 +264,27 @@ public class XmlPage extends SgmlPage {
      */
     @Override
     public String getXmlVersion() {
-        return "1.0";
+        return xmlVersion_;
     }
 
     /**
      * {@inheritDoc}
-     * Not yet implemented.
-     */
-    @Override
-    public void setDocumentURI(final String documentURI) {
-        throw new UnsupportedOperationException("XmlPage.setDocumentURI is not yet implemented.");
-    }
-
-    /**
-     * {@inheritDoc}
-     * Not yet implemented.
-     */
-    @Override
-    public void setStrictErrorChecking(final boolean strictErrorChecking) {
-        throw new UnsupportedOperationException("XmlPage.setStrictErrorChecking is not yet implemented.");
-    }
-
-    /**
-     * {@inheritDoc}
-     * Not yet implemented.
      */
     @Override
     public void setXmlStandalone(final boolean xmlStandalone) {
-        throw new UnsupportedOperationException("XmlPage.setXmlStandalone is not yet implemented.");
+        xmlStandalone_ = xmlStandalone;
     }
 
     /**
      * {@inheritDoc}
-     * Not yet implemented.
      */
     @Override
-    public void setXmlVersion(final String xmlVersion) {
-        throw new UnsupportedOperationException("XmlPage.setXmlVersion is not yet implemented.");
+    public void setXmlVersion(final String xmlVersion) throws DOMException {
+        if (!"1.0".equals(xmlVersion) && !"1.1".equals(xmlVersion)) {
+            throw new DOMException(DOMException.NOT_SUPPORTED_ERR,
+                    "XmlPage.setXmlVersion: version '" + xmlVersion + "' is not supported.");
+        }
+        xmlVersion_ = xmlVersion;
     }
 
     /**

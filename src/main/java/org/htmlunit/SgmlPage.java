@@ -58,6 +58,8 @@ public abstract class SgmlPage extends DomNode implements Page, Document {
     private DocumentType documentType_;
     private boolean userDeterminedIds_;
     private DomImplementation implementation_;
+    private String documentURI_;
+    private boolean strictErrorChecking_ = true;
     private final WebResponse webResponse_;
     private WebWindow enclosingWindow_;
     private final WebClient webClient_;
@@ -547,6 +549,44 @@ public abstract class SgmlPage extends DomNode implements Page, Document {
             implementation_ = new DomImplementation(this);
         }
         return implementation_;
+    }
+
+    /**
+     * {@inheritDoc}
+     * @return the URI set by {@link #setDocumentURI(String)} or the URL of this page
+     */
+    @Override
+    public String getDocumentURI() {
+        if (documentURI_ != null) {
+            return documentURI_;
+        }
+        return getUrl().toExternalForm();
+    }
+
+    /**
+     * {@inheritDoc}
+     * This does not change the URL of this page.
+     */
+    @Override
+    public void setDocumentURI(final String documentURI) {
+        documentURI_ = documentURI;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public boolean getStrictErrorChecking() {
+        return strictErrorChecking_;
+    }
+
+    /**
+     * {@inheritDoc}
+     * The errors are always checked, even if this is set to {@code false} (as permitted by the specification).
+     */
+    @Override
+    public void setStrictErrorChecking(final boolean strictErrorChecking) {
+        strictErrorChecking_ = strictErrorChecking;
     }
 
     /**

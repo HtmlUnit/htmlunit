@@ -14,8 +14,12 @@
  */
 package org.htmlunit;
 
+import static java.nio.charset.StandardCharsets.UTF_16BE;
+import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import java.util.ArrayList;
 
 import org.htmlunit.html.DomAttr;
 import org.htmlunit.html.DomDocumentFragment;
@@ -453,5 +457,90 @@ public class SgmlPage2Test extends SimpleWebTestCase {
                 () -> implementation.createDocumentType("a b", null, null));
         assertDOMException(DOMException.INVALID_CHARACTER_ERR,
                 () -> implementation.createDocumentType("", null, null));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void documentURI() throws Exception {
+        final HtmlPage html = loadPage(DOCTYPE_HTML + "<html><body></body></html>");
+        assertEquals(URL_FIRST.toExternalForm(), html.getDocumentURI());
+        documentURI(html);
+
+        final XmlPage xml = loadXmlPage("<r/>");
+        assertEquals(URL_SECOND.toExternalForm(), xml.getDocumentURI());
+        documentURI(xml);
+    }
+
+    private static void documentURI(final SgmlPage page) {
+        final String url = page.getUrl().toExternalForm();
+        page.setDocumentURI("http://www.example.org/");
+        assertEquals("http://www.example.org/", page.getDocumentURI());
+        assertEquals(url, page.getUrl().toExternalForm());
+        page.setDocumentURI(null);
+        assertEquals(url, page.getDocumentURI());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void strictErrorChecking() throws Exception {
+        final SgmlPage[] pages = {loadPage(DOCTYPE_HTML + "<html><body></body></html>"), loadXmlPage("<r/>")};
+        for (final SgmlPage page : pages) {
+            assertTrue(page.getStrictErrorChecking());
+            page.setStrictErrorChecking(false);
+            assertFalse(page.getStrictErrorChecking());
+            page.setStrictErrorChecking(true);
+            assertTrue(page.getStrictErrorChecking());
+        }
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void inputEncoding() throws Exception {
+        getMockWebConnection().setResponse(URL_FIRST, DOCTYPE_HTML + "<html><body></body></html>",
+                "text/html;charset=UTF-8", UTF_8);
+        final HtmlPage html = getWebClientWithMockWebConnection().getPage(URL_FIRST);
+        assertEquals("UTF-8", html.getInputEncoding());
+
+        assertEquals("UTF-8", loadXmlPage("<r/>").getInputEncoding());
+        assertEquals("UTF-16BE", loadXmlPageBytes("\uFEFF<r/>".getBytes(UTF_16BE)).getInputEncoding());
+        assertNull(html.getImplementation().createDocument(null, "r", null).getInputEncoding());
+    }
+
+    private XmlPage loadXmlPageBytes(final byte[] xml) throws Exception {
+        getMockWebConnection().setResponse(URL_SECOND, xml, 200, "OK", MimeType.TEXT_XML, new ArrayList<>());
+        return getWebClientWithMockWebConnection().getPage(URL_SECOND);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void xmlVersionAndStandalone() throws Exception {
+        final XmlPage page = loadXmlPage("<r/>");
+        assertEquals("1.0", page.getXmlVersion());
+        assertFalse(page.getXmlStandalone());
+
+        page.setXmlVersion("1.1");
+        assertEquals("1.1", page.getXmlVersion());
+        page.setXmlStandalone(true);
+        assertTrue(page.getXmlStandalone());
+
+        assertDOMException(DOMException.NOT_SUPPORTED_ERR, () -> page.setXmlVersion("2.0"));
+        assertDOMException(DOMException.NOT_SUPPORTED_ERR, () -> page.setXmlVersion(null));
+        assertEquals("1.1", page.getXmlVersion());
+
+        final XmlPage declared = loadXmlPage("<?xml version='1.1' standalone='yes'?><r/>");
+        assertEquals("1.1", declared.getXmlVersion());
+        assertTrue(declared.getXmlStandalone());
+
+        final HtmlPage html = loadPage(DOCTYPE_HTML + "<html><body></body></html>");
+        assertDOMException(DOMException.NOT_SUPPORTED_ERR, () -> html.setXmlVersion("1.0"));
+        assertDOMException(DOMException.NOT_SUPPORTED_ERR, () -> html.setXmlStandalone(true));
     }
 }

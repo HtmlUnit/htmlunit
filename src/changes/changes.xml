@@ -9,6 +9,14 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="add" dev="rbri">
+                XmlPage: setXmlVersion() and setXmlStandalone() implemented, the getters return the values from the xml declaration;
+                for HtmlPage both setters are throwing a DOMException (NOT_SUPPORTED_ERR).
+            </action>
+            <action type="add" dev="rbri">
+                HtmlPage/XmlPage: getDocumentURI(), setDocumentURI(), getInputEncoding(), getStrictErrorChecking() and
+                setStrictErrorChecking() implemented.
+            </action>
+            <action type="add" dev="rbri">
                 HtmlPage.getImplementation(), XmlPage.getImplementation(), DomNode.isSupported() and DomNode.getFeature()
                 implemented.
             </action>

@@ -833,11 +833,10 @@ public class HtmlPage extends SgmlPage {
 
     /**
      * {@inheritDoc}
-     * Not yet implemented.
      */
     @Override
     public String getInputEncoding() {
-        throw new UnsupportedOperationException("HtmlPage.getInputEncoding is not yet implemented.");
+        return getCharset().name();
     }
 
     /**
@@ -858,11 +857,12 @@ public class HtmlPage extends SgmlPage {
 
     /**
      * {@inheritDoc}
-     * Not yet implemented.
+     * Not available for HTML documents, this always throws a NOT_SUPPORTED_ERR.
      */
     @Override
     public void setXmlStandalone(final boolean xmlStandalone) throws DOMException {
-        throw new UnsupportedOperationException("HtmlPage.setXmlStandalone is not yet implemented.");
+        throw new DOMException(DOMException.NOT_SUPPORTED_ERR,
+                "HtmlPage.setXmlStandalone: not supported by HTML documents.");
     }
 
     /**
@@ -875,47 +875,12 @@ public class HtmlPage extends SgmlPage {
 
     /**
      * {@inheritDoc}
-     * Not yet implemented.
+     * Not available for HTML documents, this always throws a NOT_SUPPORTED_ERR.
      */
     @Override
     public void setXmlVersion(final String xmlVersion) throws DOMException {
-        throw new UnsupportedOperationException("HtmlPage.setXmlVersion is not yet implemented.");
-    }
-
-    /**
-     * {@inheritDoc}
-     * Not yet implemented.
-     */
-    @Override
-    public boolean getStrictErrorChecking() {
-        throw new UnsupportedOperationException("HtmlPage.getStrictErrorChecking is not yet implemented.");
-    }
-
-    /**
-     * {@inheritDoc}
-     * Not yet implemented.
-     */
-    @Override
-    public void setStrictErrorChecking(final boolean strictErrorChecking) {
-        throw new UnsupportedOperationException("HtmlPage.setStrictErrorChecking is not yet implemented.");
-    }
-
-    /**
-     * {@inheritDoc}
-     * Not yet implemented.
-     */
-    @Override
-    public String getDocumentURI() {
-        throw new UnsupportedOperationException("HtmlPage.getDocumentURI is not yet implemented.");
-    }
-
-    /**
-     * {@inheritDoc}
-     * Not yet implemented.
-     */
-    @Override
-    public void setDocumentURI(final String documentURI) {
-        throw new UnsupportedOperationException("HtmlPage.setDocumentURI is not yet implemented.");
+        throw new DOMException(DOMException.NOT_SUPPORTED_ERR,
+                "HtmlPage.setXmlVersion: not supported by HTML documents.");
     }
 
     /**
