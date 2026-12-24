@@ -16,7 +16,6 @@ package org.htmlunit;
 
 import static java.nio.charset.StandardCharsets.UTF_16BE;
 import static java.nio.charset.StandardCharsets.UTF_8;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.ArrayList;
@@ -271,7 +270,7 @@ public class SgmlPage2Test extends SimpleWebTestCase {
 
         final DomElement element = source.getDocumentElement().getFirstElementChild();
         element.setIdAttribute("key", true);
-        target.getDocumentElement().appendChild((DomNode) target.adoptNode(element));
+        target.getDocumentElement().appendChild(target.adoptNode(element));
         assertSame(element, target.getElementById("k1"));
         assertNull(source.getElementById("k1"));
     }
