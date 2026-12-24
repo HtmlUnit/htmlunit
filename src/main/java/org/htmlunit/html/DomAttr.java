@@ -142,11 +142,11 @@ public class DomAttr extends DomNamespaceNode implements Attr {
 
     /**
      * {@inheritDoc}
-     * Not yet implemented.
+     * The document is never validated, therefore the type info has no name and no namespace.
      */
     @Override
     public TypeInfo getSchemaTypeInfo() {
-        throw new UnsupportedOperationException("DomAttr.getSchemaTypeInfo is not yet implemented.");
+        return DomTypeInfo.INSTANCE;
     }
 
     /**

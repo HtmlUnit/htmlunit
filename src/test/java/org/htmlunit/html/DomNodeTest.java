@@ -28,6 +28,7 @@ import org.htmlunit.junit.annotation.Alerts;
 import org.htmlunit.util.MimeType;
 import org.htmlunit.xml.XmlPage;
 import org.junit.jupiter.api.Test;
+import org.w3c.dom.TypeInfo;
 import org.xml.sax.helpers.AttributesImpl;
 
 /**
@@ -1168,5 +1169,23 @@ public class DomNodeTest extends SimpleWebTestCase {
         // a different dom implementation
         assertTrue(page.getDocumentElement().isEqualNode(page.getXmlDocument().getDocumentElement()));
         assertFalse(nodes.get(0).isEqualNode(page.getXmlDocument().getDocumentElement()));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void getSchemaTypeInfo() throws Exception {
+        final HtmlPage page = loadPage(DOCTYPE_HTML + "<html><body id='tag'>text</body></html>");
+
+        final TypeInfo elementInfo = page.getBody().getSchemaTypeInfo();
+        assertNull(elementInfo.getTypeName());
+        assertNull(elementInfo.getTypeNamespace());
+        assertFalse(elementInfo.isDerivedFrom("http://www.w3.org/2001/XMLSchema", "string",
+                                                TypeInfo.DERIVATION_EXTENSION));
+
+        final TypeInfo attributeInfo = page.getBody().getAttributeNode("id").getSchemaTypeInfo();
+        assertNull(attributeInfo.getTypeName());
+        assertNull(attributeInfo.getTypeNamespace());
     }
 }

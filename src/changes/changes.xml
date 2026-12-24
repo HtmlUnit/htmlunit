@@ -9,6 +9,9 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="add" dev="rbri">
+                DomElement.getSchemaTypeInfo() and DomAttr.getSchemaTypeInfo() implemented.
+            </action>
+            <action type="add" dev="rbri">
                 DomNode.isEqualNode() implemented.
             </action>
             <action type="add" dev="rbri">
