@@ -3602,8 +3602,7 @@ public class HttpWebConnection3Test extends WebDriverTestCase {
                       "Accept-Language: en-US,en;q=0.9",
                       "Origin: http://localhost:§§PORT2§§",
                       "Access-Control-Request-Method: PUT",
-                      "Access-Control-Request-Headers: x-custom",
-                      "Content-Length: 0"}, // wrong
+                      "Access-Control-Request-Headers: x-custom"},
             EDGE = {"OPTIONS /target HTTP/1.1",
                     "Host: host1.htmlunit-dev.org:§§PORT§§",
                     "Connection: keep-alive",
@@ -3615,8 +3614,7 @@ public class HttpWebConnection3Test extends WebDriverTestCase {
                     "Accept-Language: en-US,en;q=0.9",
                     "Origin: http://localhost:§§PORT2§§",
                     "Access-Control-Request-Method: PUT",
-                    "Access-Control-Request-Headers: x-custom",
-                    "Content-Length: 0"}, // wrong
+                    "Access-Control-Request-Headers: x-custom"},
             FF = {"OPTIONS /target HTTP/1.1",
                   "Host: host1.htmlunit-dev.org:§§PORT§§",
                   "User-Agent: §§USER_AGENT§§",
@@ -3628,8 +3626,7 @@ public class HttpWebConnection3Test extends WebDriverTestCase {
                   "Priority: u=0, i",
                   "Origin: http://localhost:§§PORT2§§",
                   "Access-Control-Request-Method: PUT",
-                  "Access-Control-Request-Headers: x-custom",
-                  "Content-Length: 0"}, // wrong
+                  "Access-Control-Request-Headers: x-custom"},
             FF_ESR = {"OPTIONS /target HTTP/1.1",
                       "Host: host1.htmlunit-dev.org:§§PORT§§",
                       "User-Agent: §§USER_AGENT§§",
@@ -3641,8 +3638,7 @@ public class HttpWebConnection3Test extends WebDriverTestCase {
                       "Priority: u=0, i",
                       "Origin: http://localhost:§§PORT2§§",
                       "Access-Control-Request-Method: PUT",
-                      "Access-Control-Request-Headers: x-custom",
-                      "Content-Length: 0"}) // wrong
+                      "Access-Control-Request-Headers: x-custom"})
     public void xmlHttpRequestPreflight() throws Exception {
         final String preflightResponse = "HTTP/1.1 200 OK\r\n"
                 + "Content-Length: 0\r\n"

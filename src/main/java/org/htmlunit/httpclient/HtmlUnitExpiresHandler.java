@@ -17,17 +17,22 @@ package org.htmlunit.httpclient;
 import static org.htmlunit.BrowserVersionFeatures.HTTP_COOKIE_EXTENDED_DATE_PATTERNS_1;
 import static org.htmlunit.BrowserVersionFeatures.HTTP_COOKIE_EXTENDED_DATE_PATTERNS_2;
 
+import java.text.ParsePosition;
+import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.Locale;
+import java.util.TimeZone;
 import java.util.regex.Pattern;
 
-import org.apache.http.client.utils.DateUtils;
-import org.apache.http.cookie.MalformedCookieException;
-import org.apache.http.cookie.SetCookie;
-import org.apache.http.impl.cookie.BasicExpiresHandler;
+import org.apache.hc.client5.http.cookie.CommonCookieAttributeHandler;
+import org.apache.hc.client5.http.cookie.Cookie;
+import org.apache.hc.client5.http.cookie.MalformedCookieException;
+import org.apache.hc.client5.http.cookie.SetCookie;
+import org.apache.hc.client5.http.impl.cookie.AbstractCookieAttributeHandler;
 import org.htmlunit.BrowserVersion;
 
 /**
- * Customized BasicExpiresHandler for HtmlUnit.
+ * Handler for the 'expires' attribute of cookies; supports the date formats of the browsers.
  *
  * @author Mike Bowler
  * @author Noboru Sinohara
@@ -39,7 +44,8 @@ import org.htmlunit.BrowserVersion;
  * @author Ronald Brill
  * @author John J Murdoch
  */
-final class HtmlUnitExpiresHandler extends BasicExpiresHandler {
+final class HtmlUnitExpiresHandler extends AbstractCookieAttributeHandler
+        implements CommonCookieAttributeHandler {
 
     // simplified patterns from BrowserCompatSpec, with yy patterns before similar yyyy patterns
     private static final Pattern DATE_SEPARATORS = Pattern.compile("[ ,:-]+");
@@ -82,8 +88,13 @@ final class HtmlUnitExpiresHandler extends BasicExpiresHandler {
 
     private final BrowserVersion browserVersion_;
 
+    // 2000-01-01T00:00:00Z, the start of the two digit years if no browser version is given
+    private static final long DEFAULT_TWO_DIGIT_YEAR_START = 946_684_800_000L;
+
+    private static final TimeZone GMT = TimeZone.getTimeZone("GMT");
+
     HtmlUnitExpiresHandler(final BrowserVersion browserVersion) {
-        super(DEFAULT_DATE_PATTERNS);
+        super();
         browserVersion_ = browserVersion;
     }
 
@@ -109,7 +120,43 @@ final class HtmlUnitExpiresHandler extends BasicExpiresHandler {
             }
         }
 
-        final Date expiry = DateUtils.parseDate(date, datePatterns, startDate);
-        cookie.setExpiryDate(expiry);
+        final Date expiry = parseDate(date, datePatterns, startDate);
+        cookie.setExpiryDate(expiry == null ? null : expiry.toInstant());
+    }
+
+    /**
+     * Parses the date value using the given date patterns (US locale, GMT); the first pattern
+     * parsing a prefix of the value wins.
+     *
+     * @param dateValue the value to parse
+     * @param datePatterns the patterns of {@link SimpleDateFormat}
+     * @param startDate the start of the 100 year period of two digit years, may be null
+     * @return the date or null if the value could not be parsed
+     */
+    @SuppressWarnings("PMD.ReplaceJavaUtilDate") // SimpleDateFormat supports the browser patterns
+    static Date parseDate(final String dateValue, final String[] datePatterns, final Date startDate) {
+        String value = dateValue;
+        // trim single quotes around the date
+        if (value.length() > 1 && value.startsWith("'") && value.endsWith("'")) {
+            value = value.substring(1, value.length() - 1);
+        }
+
+        final Date twoDigitYearStart = startDate == null ? new Date(DEFAULT_TWO_DIGIT_YEAR_START) : startDate;
+        for (final String datePattern : datePatterns) {
+            final SimpleDateFormat dateParser = new SimpleDateFormat(datePattern, Locale.US);
+            dateParser.setTimeZone(GMT);
+            dateParser.set2DigitYearStart(twoDigitYearStart);
+            final ParsePosition pos = new ParsePosition(0);
+            final Date result = dateParser.parse(value, pos);
+            if (pos.getIndex() != 0) {
+                return result;
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public String getAttributeName() {
+        return Cookie.EXPIRES_ATTR;
     }
 }

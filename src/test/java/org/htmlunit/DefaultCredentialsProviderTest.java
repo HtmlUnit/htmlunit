@@ -14,9 +14,9 @@
  */
 package org.htmlunit;
 
-import org.apache.http.auth.AuthScope;
-import org.apache.http.auth.Credentials;
-import org.apache.http.impl.auth.BasicScheme;
+import org.apache.hc.client5.http.auth.AuthScope;
+import org.apache.hc.client5.http.auth.Credentials;
+import org.apache.hc.client5.http.impl.auth.BasicScheme;
 import org.htmlunit.html.HtmlPage;
 import org.junit.jupiter.api.Test;
 
@@ -36,24 +36,27 @@ public class DefaultCredentialsProviderTest extends SimpleWebTestCase {
     @Test
     public void overwrite() throws Exception {
         final String realm = "blah";
-        final String scheme = new BasicScheme().getSchemeName();
+        final String scheme = new BasicScheme().getName();
 
         final DefaultCredentialsProvider provider = new DefaultCredentialsProvider();
         provider.addCredentials("username", "password".toCharArray());
 
-        Credentials credentials = provider.getCredentials(new AuthScope(HttpHeader.HOST_LC, 80, realm, scheme));
+        Credentials credentials = provider.getCredentials(
+                new AuthScope(null, HttpHeader.HOST_LC, 80, realm, scheme), null);
         assertEquals("username", credentials.getUserPrincipal().getName());
-        assertEquals("password", credentials.getPassword());
+        assertEquals("password", String.valueOf(credentials.getPassword()));
 
         provider.addCredentials("username", "new password".toCharArray());
-        credentials = provider.getCredentials(new AuthScope(HttpHeader.HOST_LC, 80, realm, scheme));
+        credentials = provider.getCredentials(
+                new AuthScope(null, HttpHeader.HOST_LC, 80, realm, scheme), null);
         assertEquals("username", credentials.getUserPrincipal().getName());
-        assertEquals("new password", credentials.getPassword());
+        assertEquals("new password", String.valueOf(credentials.getPassword()));
 
         provider.addCredentials("new username", "other password".toCharArray());
-        credentials = provider.getCredentials(new AuthScope(HttpHeader.HOST_LC, 80, realm, scheme));
+        credentials = provider.getCredentials(
+                new AuthScope(null, HttpHeader.HOST_LC, 80, realm, scheme), null);
         assertEquals("new username", credentials.getUserPrincipal().getName());
-        assertEquals("other password", credentials.getPassword());
+        assertEquals("other password", String.valueOf(credentials.getPassword()));
     }
 
     /**
@@ -77,18 +80,20 @@ public class DefaultCredentialsProviderTest extends SimpleWebTestCase {
     @Test
     public void removeCredentials() throws Exception {
         final String realm = "blah";
-        final String scheme = new BasicScheme().getSchemeName();
+        final String scheme = new BasicScheme().getName();
 
         final DefaultCredentialsProvider provider = new DefaultCredentialsProvider();
         provider.addCredentials("username", "password".toCharArray(), HttpHeader.HOST_LC, 80, realm);
 
-        Credentials credentials = provider.getCredentials(new AuthScope(HttpHeader.HOST_LC, 80, realm, scheme));
+        Credentials credentials = provider.getCredentials(
+                new AuthScope(null, HttpHeader.HOST_LC, 80, realm, scheme), null);
         assertEquals("username", credentials.getUserPrincipal().getName());
-        assertEquals("password", credentials.getPassword());
+        assertEquals("password", String.valueOf(credentials.getPassword()));
 
-        provider.removeCredentials(new AuthScope(HttpHeader.HOST_LC, 80, realm, scheme));
+        provider.removeCredentials(new AuthScope(null, HttpHeader.HOST_LC, 80, realm, scheme));
 
-        credentials = provider.getCredentials(new AuthScope(HttpHeader.HOST_LC, 80, realm, scheme));
+        credentials = provider.getCredentials(
+                new AuthScope(null, HttpHeader.HOST_LC, 80, realm, scheme), null);
         assertNull(credentials);
     }
 
@@ -98,12 +103,13 @@ public class DefaultCredentialsProviderTest extends SimpleWebTestCase {
     @Test
     public void passwordNull() throws Exception {
         final String realm = "blah";
-        final String scheme = new BasicScheme().getSchemeName();
+        final String scheme = new BasicScheme().getName();
 
         final DefaultCredentialsProvider provider = new DefaultCredentialsProvider();
         provider.addCredentials("username", null, HttpHeader.HOST_LC, 80, realm);
 
-        final Credentials credentials = provider.getCredentials(new AuthScope(HttpHeader.HOST_LC, 80, realm, scheme));
+        final Credentials credentials = provider.getCredentials(
+                new AuthScope(null, HttpHeader.HOST_LC, 80, realm, scheme), null);
         assertEquals("username", credentials.getUserPrincipal().getName());
         assertNull(credentials.getPassword());
     }

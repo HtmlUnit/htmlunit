@@ -23,11 +23,12 @@ import java.net.PasswordAuthentication;
 import java.util.HashMap;
 import java.util.Map;
 
-import org.apache.http.auth.AuthScope;
-import org.apache.http.auth.Credentials;
-import org.apache.http.auth.NTCredentials;
-import org.apache.http.auth.UsernamePasswordCredentials;
-import org.apache.http.client.CredentialsProvider;
+import org.apache.hc.client5.http.auth.AuthScope;
+import org.apache.hc.client5.http.auth.Credentials;
+import org.apache.hc.client5.http.auth.CredentialsProvider;
+import org.apache.hc.client5.http.auth.CredentialsStore;
+import org.apache.hc.client5.http.auth.UsernamePasswordCredentials;
+import org.apache.hc.core5.http.protocol.HttpContext;
 import org.htmlunit.httpclient.HtmlUnitUsernamePasswordCredentials;
 import org.htmlunit.util.SerializableLock;
 
@@ -43,7 +44,7 @@ import org.htmlunit.util.SerializableLock;
  * @author Nicolas Belisle
  * @author Ronald Brill
  */
-public class DefaultCredentialsProvider implements CredentialsProvider, Serializable {
+public class DefaultCredentialsProvider implements CredentialsStore, Serializable {
 
     /** The {@code null} value represents any host. */
     public static final String ANY_HOST = null;
@@ -81,14 +82,15 @@ public class DefaultCredentialsProvider implements CredentialsProvider, Serializ
                 return null;
             }
 
-            final AuthScope authScope = new AuthScope(getRequestingHost(), getRequestingPort(), getRequestingScheme());
-            final Credentials credentials = credentialsProvider_.getCredentials(authScope);
+            final AuthScope authScope = new AuthScope(null, getRequestingHost(), getRequestingPort(),
+                    null, getRequestingScheme());
+            final Credentials credentials = credentialsProvider_.getCredentials(authScope, null);
             if (credentials == null) {
                 return null;
             }
 
             return new PasswordAuthentication(credentials.getUserPrincipal().getName(),
-                    credentials.getPassword().toCharArray());
+                    credentials.getPassword());
         }
     }
 
@@ -120,7 +122,7 @@ public class DefaultCredentialsProvider implements CredentialsProvider, Serializ
      */
     public void addCredentials(final String username, final char[] password, final String host,
             final int port, final String realm) {
-        final AuthScope authscope = new AuthScope(host, port, realm, ANY_SCHEME);
+        final AuthScope authscope = new AuthScope(null, host, port, realm, ANY_SCHEME);
         final HtmlUnitUsernamePasswordCredentials credentials =
                     new HtmlUnitUsernamePasswordCredentials(username, password);
         setCredentials(authscope, credentials);
@@ -128,10 +130,6 @@ public class DefaultCredentialsProvider implements CredentialsProvider, Serializ
 
     /**
      * Adds NTLM credentials for the specified username/password on the specified host/port.
-     *
-     * <p>Note: due to a limitation of the underlying {@link NTCredentials} class, the password
-     * is converted to a {@link String} internally and cannot be zeroed from memory after use.
-     * </p>
      *
      * @param username the username for the new credentials; should not include the domain to authenticate with;
      *        for example: {@code "user"} is correct whereas {@code "DOMAIN\\user"} is not
@@ -144,8 +142,10 @@ public class DefaultCredentialsProvider implements CredentialsProvider, Serializ
      */
     public void addNTLMCredentials(final String username, final char[] password, final String host,
             final int port, final String workstation, final String domain) {
-        final AuthScope authscope = new AuthScope(host, port, ANY_REALM, ANY_SCHEME);
-        final NTCredentials credentials = new NTCredentials(username, String.valueOf(password), workstation, domain);
+        final AuthScope authscope = new AuthScope(null, host, port, ANY_REALM, ANY_SCHEME);
+        @SuppressWarnings("deprecation") // NTLM is deprecated by HttpClient 5
+        final Credentials credentials =
+                new org.apache.hc.client5.http.auth.NTCredentials(username, password, workstation, domain);
         setCredentials(authscope, credentials);
     }
 
@@ -164,7 +164,7 @@ public class DefaultCredentialsProvider implements CredentialsProvider, Serializ
      */
     public void addSocksCredentials(final String username, final char[] password, final String host,
             final int port) {
-        final AuthScope authscope = new AuthScope(host, port, ANY_REALM, ANY_SCHEME);
+        final AuthScope authscope = new AuthScope(null, host, port, ANY_REALM, ANY_SCHEME);
         final HtmlUnitUsernamePasswordCredentials credentials =
                     new HtmlUnitUsernamePasswordCredentials(username, password);
         setCredentials(authscope, credentials);
@@ -189,7 +189,7 @@ public class DefaultCredentialsProvider implements CredentialsProvider, Serializ
      * @throws IllegalArgumentException if {@code authscope} is {@code null}, if {@code credentials}
      *         is {@code null}, or if the credentials type is not one of
      *         {@link UsernamePasswordCredentials}, {@link HtmlUnitUsernamePasswordCredentials},
-     *         or {@link NTCredentials}
+     *         or {@code NTCredentials}
      */
     @Override
     public void setCredentials(final AuthScope authscope, final Credentials credentials) {
@@ -202,7 +202,7 @@ public class DefaultCredentialsProvider implements CredentialsProvider, Serializ
 
         if (credentials instanceof UsernamePasswordCredentials
                 || credentials instanceof HtmlUnitUsernamePasswordCredentials
-                || credentials instanceof NTCredentials) {
+                || isNTCredentials(credentials)) {
             synchronized (lock_) {
                 credentialsMap_.put(new AuthScopeProxy(authscope), credentials);
             }
@@ -210,6 +210,11 @@ public class DefaultCredentialsProvider implements CredentialsProvider, Serializ
         }
 
         throw new IllegalArgumentException("Unsupported Credential type: " + credentials.getClass().getName());
+    }
+
+    @SuppressWarnings("deprecation") // NTLM is deprecated by HttpClient 5
+    private static boolean isNTCredentials(final Credentials credentials) {
+        return credentials instanceof org.apache.hc.client5.http.auth.NTCredentials;
     }
 
     // Callers must hold the lock_ of the enclosing DefaultCredentialsProvider instance.
@@ -237,7 +242,7 @@ public class DefaultCredentialsProvider implements CredentialsProvider, Serializ
      * {@inheritDoc}
      */
     @Override
-    public Credentials getCredentials(final AuthScope authscope) {
+    public Credentials getCredentials(final AuthScope authscope, final HttpContext context) {
         if (authscope == null) {
             throw new IllegalArgumentException("Authentication scope may not be null");
         }
@@ -249,7 +254,7 @@ public class DefaultCredentialsProvider implements CredentialsProvider, Serializ
     /**
      * Removes the credentials that best match the given {@link AuthScope}.
      * An exact scope match is preferred over a fuzzy best-match, consistent
-     * with the resolution strategy used by {@link #getCredentials(AuthScope)}.
+     * with the resolution strategy used by {@link #getCredentials(AuthScope, HttpContext)}.
      *
      * @param authscope the {@link AuthScope} whose credentials should be removed;
      *        must not be {@code null}
@@ -318,18 +323,20 @@ public class DefaultCredentialsProvider implements CredentialsProvider, Serializ
         }
 
         private void writeObject(final ObjectOutputStream stream) throws IOException {
+            stream.writeObject(authScope_.getProtocol());
             stream.writeObject(authScope_.getHost());
             stream.writeInt(authScope_.getPort());
             stream.writeObject(authScope_.getRealm());
-            stream.writeObject(authScope_.getScheme());
+            stream.writeObject(authScope_.getSchemeName());
         }
 
         private void readObject(final ObjectInputStream stream) throws IOException, ClassNotFoundException {
+            final String protocol = (String) stream.readObject();
             final String host = (String) stream.readObject();
             final int port = stream.readInt();
             final String realm = (String) stream.readObject();
             final String scheme = (String) stream.readObject();
-            authScope_ = new AuthScope(host, port, realm, scheme);
+            authScope_ = new AuthScope(protocol, host, port, realm, scheme);
         }
 
         @Override

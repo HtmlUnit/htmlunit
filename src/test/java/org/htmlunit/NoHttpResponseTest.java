@@ -32,7 +32,7 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebDriverException;
 
 /**
- * Tests for handling HttpClient's {@link org.apache.http.NoHttpResponseException}.
+ * Tests for handling HttpClient's {@link org.apache.hc.core5.http.NoHttpResponseException}.
  *
  * @author Marc Guillemot
  * @author Frank Danek

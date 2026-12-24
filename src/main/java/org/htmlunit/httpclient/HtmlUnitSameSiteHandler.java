@@ -14,14 +14,13 @@
  */
 package org.htmlunit.httpclient;
 
-import org.apache.http.cookie.ClientCookie;
-import org.apache.http.cookie.CommonCookieAttributeHandler;
-import org.apache.http.cookie.Cookie;
-import org.apache.http.cookie.CookieOrigin;
-import org.apache.http.cookie.CookieRestrictionViolationException;
-import org.apache.http.cookie.MalformedCookieException;
-import org.apache.http.cookie.SetCookie;
-import org.apache.http.impl.cookie.BasicClientCookie;
+import org.apache.hc.client5.http.cookie.CommonCookieAttributeHandler;
+import org.apache.hc.client5.http.cookie.Cookie;
+import org.apache.hc.client5.http.cookie.CookieOrigin;
+import org.apache.hc.client5.http.cookie.CookieRestrictionViolationException;
+import org.apache.hc.client5.http.cookie.MalformedCookieException;
+import org.apache.hc.client5.http.cookie.SetCookie;
+import org.apache.hc.client5.http.impl.cookie.BasicClientCookie;
 import org.htmlunit.util.StringUtils;
 
 /**
@@ -40,8 +39,7 @@ final class HtmlUnitSameSiteHandler implements CommonCookieAttributeHandler {
      */
     @Override
     public void validate(final Cookie cookie, final CookieOrigin origin) throws MalformedCookieException {
-        if (cookie instanceof ClientCookie clientCookie
-                && "none".equalsIgnoreCase(clientCookie.getAttribute(SAMESITE_ATTR))
+        if ("none".equalsIgnoreCase(cookie.getAttribute(SAMESITE_ATTR))
                 && !cookie.isSecure()) {
             throw new CookieRestrictionViolationException(
                     "Cookie '" + cookie.getName() + "' with 'SameSite=None' requires the 'secure' attribute");

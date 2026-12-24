@@ -11,6 +11,39 @@
 
         <macro name="toc"/>
 
+        <section name="Migrating from HtmlUnit 5.x.x to HtmlUnit 6.x.x" id="migrating_5x_to_6x">
+            <p>
+                HtmlUnit 6 uses <a href="https://hc.apache.org/httpcomponents-client-5.7.x/">Apache HttpClient 5</a>
+                instead of HttpClient 4.5 and supports HTTP/2 (for https, if the server supports it).
+                If your code uses HtmlUnit classes only, no changes are required.
+            </p>
+
+            <subsection name="1. Check your dependencies" id="httpclient5_dependencies">
+                <p>
+                    The dependency <code>org.apache.httpcomponents:httpmime</code> is replaced by
+                    <code>org.apache.httpcomponents.client5:httpclient5</code>. HttpClient 5 uses SLF4J
+                    for logging; the logger names have changed (see <a href="logging.html">Logging</a>).
+                </p>
+            </subsection>
+
+            <subsection name="2. Adjust code using HttpClient classes" id="httpclient5_code">
+                <p>
+                    Replace the package <code>org.apache.http</code> with <code>org.apache.hc.client5.http</code>
+                    (or <code>org.apache.hc.core5.http</code>). This is usually only needed if you
+                </p>
+                <ul>
+                    <li>use <code>AuthScope</code> or <code>Credentials</code> together with the
+                        <code>DefaultCredentialsProvider</code>; <code>Credentials.getPassword()</code>
+                        returns a <code>char[]</code></li>
+                    <li>have your own credentials provider; <code>WebClient.setCredentialsProvider()</code>
+                        requires a <code>CredentialsStore</code></li>
+                    <li>have a subclass of <code>HttpWebConnection</code>; <code>createHttpClientBuilder()</code>
+                        returns a <code>HttpAsyncClientBuilder</code>, <code>downloadResponse()</code> and
+                        <code>downloadResponseBody()</code> have a <code>ClassicHttpResponse</code> parameter</li>
+                </ul>
+            </subsection>
+        </section>
+
         <section name="Migrating from HtmlUnit 2.x.x to HtmlUnit 3.x.x" id="migrating_2x_to_3x">
             <p>
                 HtmlUnit 3 represents the transition to the new <code>htmlunit.org</code> domain.
