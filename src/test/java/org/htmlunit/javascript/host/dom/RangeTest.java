@@ -27,6 +27,7 @@ import org.junit.jupiter.api.Test;
  * @author James Phillpotts
  * @author Frank Danek
  * @author Ronald Brill
+ * @author Claniel (github.com/Claniel)
  */
 public class RangeTest extends WebDriverTestCase {
 
@@ -733,6 +734,179 @@ public class RangeTest extends WebDriverTestCase {
             + "  s.removeAllRanges();\n"
             + "  s.addRange(r);\n"
             + "  log(s);\n"
+            + "</script></body></html>";
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"\\u00a0a\\u00a0\\sb", "\\s\\sa\\n\\tb\\s", "one\\n\\s\\stwo\\n"})
+    public void toStringPreAndNbsp() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body><div id='d1'>&nbsp;a&nbsp; b</div>"
+            + "<pre id='d2'>  a\n\tb </pre>"
+            + "<div id='d3'><p>one</p>\n  <p>two</p>\n</div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION_NORMALIZE
+            + "  for (var i = 1; i <= 3; i++) {\n"
+            + "    var r = document.createRange();\n"
+            + "    r.selectNodeContents(document.getElementById('d' + i));\n"
+            + "    log(r);\n"
+            + "  }\n"
+            + "</script></body></html>";
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"button", "o1o2", "legendlabel", "summarydetails"})
+    public void toStringFormElements() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>"
+            + "<div id='d1'><button>button</button><input type='checkbox' checked><img alt='alt'></div>"
+            + "<div id='d2'><select><option>o1</option><option selected>o2</option></select></div>"
+            + "<div id='d3'><fieldset><legend>legend</legend><label>label</label></fieldset></div>"
+            + "<div id='d4'><details><summary>summary</summary>details</details></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION_NORMALIZE
+            + "  for (var i = 1; i <= 4; i++) {\n"
+            + "    var r = document.createRange();\n"
+            + "    r.selectNodeContents(document.getElementById('d' + i));\n"
+            + "    log(r);\n"
+            + "  }\n"
+            + "</script></body></html>";
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"", "", "\\sa\\sb", "\\sab\\s", "\\sb"})
+    public void toStringCollapsedAndDetached() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body><div id='d'>text</div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION_NORMALIZE
+            + "  var r = document.createRange();\n"
+            + "  log(r);\n"
+            + "  r.selectNodeContents(document.getElementById('d'));\n"
+            + "  r.collapse(true);\n"
+            + "  log(r);\n"
+
+            + "  var div = document.createElement('div');\n"
+            + "  div.innerHTML = ' a<b> b</b>';\n"
+            + "  r.selectNodeContents(div);\n"
+            + "  log(r);\n"
+
+            + "  var fragment = document.createDocumentFragment();\n"
+            + "  fragment.appendChild(document.createTextNode(' a'));\n"
+            + "  fragment.appendChild(document.createTextNode('b '));\n"
+            + "  r.selectNodeContents(fragment);\n"
+            + "  log(r);\n"
+
+            + "  r.selectNodeContents(div);\n"
+            + "  div.removeChild(div.firstChild);\n"
+            + "  log(r);\n"
+            + "</script></body></html>";
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Sets the start and the end to every position in the text of some snippets.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"55-0", "78-0", "21-0", "21-0", "21-0", "55-0", "28-0", "21-0", "15-0", "78-0"})
+    public void toStringEveryTextPosition() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body><div id='d'></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var snippets = [\n"
+            + "    'Hello wor',\n"
+            + "    '  a   b  <i> </i>',\n"
+            + "    'a<br>b<br><br>c',\n"
+            + "    '<ul><li>x </li><li> y</li></ul>',\n"
+            + "    '<b>a </b><i> b</i>',\n"
+            + "    '<p>one</p>\\n<p>two</p>',\n"
+            + "    '<pre>a\\n b</pre>c',\n"
+            + "    'a<!-- comment -->b<span hidden>c</span>',\n"
+            + "    '<table><tr><td>a</td><td> b</td></tr></table>',\n"
+            + "    '<h1>a<u>b<s> c</s></u></h1> <hr> d'\n"
+            + "  ];\n"
+            + "  var d = document.getElementById('d');\n"
+            + "  for (var s = 0; s < snippets.length; s++) {\n"
+            + "    d.innerHTML = snippets[s];\n"
+            + "    var text = d.textContent;\n"
+            + "    var points = [];\n"
+            + "    var offset = 0;\n"
+            + "    function collect(node) {\n"
+            + "      if (node.nodeType === Node.TEXT_NODE) {\n"
+            + "        for (var i = 0; i <= node.data.length; i++) {\n"
+            + "          points.push([node, i, offset + i]);\n"
+            + "        }\n"
+            + "        offset += node.data.length;\n"
+            + "      }\n"
+            + "      for (var child = node.firstChild; child; child = child.nextSibling) {\n"
+            + "        collect(child);\n"
+            + "      }\n"
+            + "    }\n"
+            + "    collect(d);\n"
+            + "    var count = 0;\n"
+            + "    var wrong = 0;\n"
+            + "    for (var i = 0; i < points.length; i++) {\n"
+            + "      for (var j = i; j < points.length; j++) {\n"
+            + "        var r = document.createRange();\n"
+            + "        r.setStart(points[i][0], points[i][1]);\n"
+            + "        r.setEnd(points[j][0], points[j][1]);\n"
+            + "        count++;\n"
+            + "        if (r.toString() !== text.substring(points[i][2], points[j][2])) {\n"
+            + "          wrong++;\n"
+            + "        }\n"
+            + "      }\n"
+            + "    }\n"
+            + "    log(count + '-' + wrong);\n"
+            + "  }\n"
+            + "</script></body></html>";
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The common way to get the position of the caret inside of an element.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"0", "6", "7", "11", "14"})
+    public void toStringCaretPosition() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body><div id='d' contenteditable='true'>Hello <b> big</b><br> <i>one</i></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var d = document.getElementById('d');\n"
+            + "  function caret(node, offset) {\n"
+            + "    var s = window.getSelection();\n"
+            + "    s.removeAllRanges();\n"
+            + "    var r = document.createRange();\n"
+            + "    r.setStart(node, offset);\n"
+            + "    r.collapse(true);\n"
+            + "    s.addRange(r);\n"
+
+            + "    var current = s.getRangeAt(0);\n"
+            + "    var before = document.createRange();\n"
+            + "    before.selectNodeContents(d);\n"
+            + "    before.setEnd(current.endContainer, current.endOffset);\n"
+            + "    log(before.toString().length);\n"
+            + "  }\n"
+            + "  caret(d.firstChild, 0);\n"
+            + "  caret(d.firstChild, 6);\n"
+            + "  caret(d.childNodes[1].firstChild, 1);\n"
+            + "  caret(d.childNodes[3], 1);\n"
+            + "  caret(d.lastChild.firstChild, 3);\n"
             + "</script></body></html>";
         loadPageVerifyTitle2(html);
     }

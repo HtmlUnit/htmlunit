@@ -27,6 +27,7 @@ import org.htmlunit.javascript.configuration.JsxGetter;
  *
  * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/AbstractRange">MDN Documentation</a>
  * @author Ronald Brill
+ * @author Claniel (github.com/Claniel)
  */
 @JsxClass
 public class AbstractRange extends HtmlUnitScriptable {
