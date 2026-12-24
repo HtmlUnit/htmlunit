@@ -20,6 +20,7 @@ import java.io.Serializable;
 import java.io.StringWriter;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -753,6 +754,31 @@ public abstract class DomNode implements Cloneable, Serializable, Node {
             otherChild = otherChild.getNextSibling();
         }
         return child == null && otherChild == null;
+    }
+
+    /**
+     * Returns the descendant elements with the given namespace and local name. For documents with case-insensitive
+     * tag names (HTML) the case is ignored.
+     *
+     * @param namespaceURI the namespace or '*' for all namespaces; an empty string is the same as {@code null}
+     * @param localName the local name or '*' for all names
+     * @return the elements in document order
+     */
+    protected List<DomElement> findElementsByTagNameNS(final String namespaceURI, final String localName) {
+        final boolean anyNamespace = StringUtils.equalsChar('*', namespaceURI);
+        final boolean anyName = StringUtils.equalsChar('*', localName);
+        final String namespace = StringUtils.isEmptyOrNull(namespaceURI) ? null : namespaceURI;
+        final Comparator<String> comparator = Comparator.nullsFirst(
+                getPage().hasCaseSensitiveTagNames() ? String::compareTo : String::compareToIgnoreCase);
+
+        final List<DomElement> result = new ArrayList<>();
+        for (final DomElement element : getDomElementDescendants()) {
+            if ((anyNamespace || comparator.compare(namespace, element.getNamespaceURI()) == 0)
+                    && (anyName || comparator.compare(localName, element.getLocalName()) == 0)) {
+                result.add(element);
+            }
+        }
+        return result;
     }
 
     /** The order of the attributes is not relevant. */

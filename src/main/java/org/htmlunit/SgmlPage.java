@@ -17,7 +17,6 @@ package org.htmlunit;
 import java.net.URL;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 
 import org.htmlunit.html.AbstractDomNodeList;
@@ -312,27 +311,7 @@ public abstract class SgmlPage extends DomNode implements Page, Document {
         return new AbstractDomNodeList<>(this) {
             @Override
             protected List<DomElement> provideElements() {
-                final List<DomElement> res = new ArrayList<>();
-                final Comparator<String> comparator;
-
-                if (hasCaseSensitiveTagNames()) {
-                    comparator = Comparator.nullsFirst(String::compareTo);
-                }
-                else {
-                    comparator = Comparator.nullsFirst(String::compareToIgnoreCase);
-                }
-
-                for (final DomElement elem : getDomElementDescendants()) {
-                    final String locName = elem.getLocalName();
-
-                    if ((StringUtils.equalsChar('*', namespaceURI)
-                            || comparator.compare(namespaceURI, elem.getNamespaceURI()) == 0)
-                            && (StringUtils.equalsChar('*', locName)
-                            || comparator.compare(locName, elem.getLocalName()) == 0)) {
-                        res.add(elem);
-                    }
-                }
-                return res;
+                return findElementsByTagNameNS(namespaceURI, localName);
             }
         };
     }

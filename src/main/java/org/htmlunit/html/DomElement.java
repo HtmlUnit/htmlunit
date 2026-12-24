@@ -865,11 +865,15 @@ public class DomElement extends DomNamespaceNode implements Element {
 
     /**
      * {@inheritDoc}
-     * Not yet implemented.
      */
     @Override
-    public DomNodeList<HtmlElement> getElementsByTagNameNS(final String namespace, final String localName) {
-        throw new UnsupportedOperationException("DomElement.getElementsByTagNameNS is not yet implemented.");
+    public DomNodeList<DomElement> getElementsByTagNameNS(final String namespace, final String localName) {
+        return new AbstractDomNodeList<>(this) {
+            @Override
+            protected List<DomElement> provideElements() {
+                return findElementsByTagNameNS(namespace, localName);
+            }
+        };
     }
 
     /**

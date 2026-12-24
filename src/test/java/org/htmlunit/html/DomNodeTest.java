@@ -19,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.htmlunit.ElementNotFoundException;
 import org.htmlunit.SimpleWebTestCase;
@@ -1283,5 +1284,57 @@ public class DomNodeTest extends SimpleWebTestCase {
         clone.getAttributeNode("title").setValue("changed");
         assertEquals("t", p.getAttribute("title"));
         assertEquals("changed", clone.getAttribute("title"));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void getElementsByTagNameNS() throws Exception {
+        final XmlPage page = loadXmlPage("<r xmlns:a='urn:a' xmlns:b='urn:b'>"
+                + "<a:e id='1'><a:e id='2'/><b:e id='3'/><a:f id='4'/></a:e><e id='5'/><a:E id='6'/></r>");
+        final DomElement root = page.getDocumentElement();
+        final DomElement first = root.getFirstElementChild();
+
+        assertIds("1,2", root.getElementsByTagNameNS("urn:a", "e"));
+        assertIds("3", root.getElementsByTagNameNS("urn:b", "e"));
+        assertIds("1,2,3,5", root.getElementsByTagNameNS("*", "e"));
+        assertIds("1,2,4,6", root.getElementsByTagNameNS("urn:a", "*"));
+        assertIds("1,2,3,4,5,6", root.getElementsByTagNameNS("*", "*"));
+        assertIds("5", root.getElementsByTagNameNS(null, "e"));
+        assertIds("5", root.getElementsByTagNameNS("", "e"));
+        assertIds("", root.getElementsByTagNameNS("urn:x", "e"));
+        assertIds("2", first.getElementsByTagNameNS("urn:a", "e"));
+
+        assertIds("1,2", page.getElementsByTagNameNS("urn:a", "e"));
+        assertIds("4", page.getElementsByTagNameNS("urn:a", "f"));
+        assertIds("5", page.getElementsByTagNameNS(null, "e"));
+
+        // live
+        final DomNodeList<DomElement> live = first.getElementsByTagNameNS("urn:a", "e");
+        final DomElement added = page.createElementNS("urn:a", "a:e");
+        added.setAttribute("id", "7");
+        first.appendChild(added);
+        assertIds("2,7", live);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void getElementsByTagNameNSHtml() throws Exception {
+        final HtmlPage page = loadPage(DOCTYPE_HTML + "<html><body>"
+                + "<div id='1'><a id='2'></a><svg id='3'><a id='4'></a></svg></div></body></html>");
+        final DomElement div = page.getElementById("1");
+
+        assertIds("2", div.getElementsByTagNameNS(Html.XHTML_NAMESPACE, "a"));
+        assertIds("4", div.getElementsByTagNameNS(Html.SVG_NAMESPACE, "a"));
+        assertIds("2,4", div.getElementsByTagNameNS("*", "a"));
+        assertIds("2", page.getElementsByTagNameNS(Html.XHTML_NAMESPACE, "a"));
+        assertIds("1", page.getElementsByTagNameNS(Html.XHTML_NAMESPACE, "div"));
+    }
+
+    private static void assertIds(final String expected, final DomNodeList<DomElement> elements) {
+        assertEquals(expected, elements.stream().map(DomElement::getId).collect(Collectors.joining(",")));
     }
 }
