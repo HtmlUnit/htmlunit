@@ -299,15 +299,6 @@ public class XmlPage extends SgmlPage {
      * Not yet implemented.
      */
     @Override
-    public Node importNode(final Node importedNode, final boolean deep) {
-        throw new UnsupportedOperationException("XmlPage.importNode is not yet implemented.");
-    }
-
-    /**
-     * {@inheritDoc}
-     * Not yet implemented.
-     */
-    @Override
     public Node renameNode(final Node n, final String namespaceURI, final String qualifiedName) {
         throw new UnsupportedOperationException("XmlPage.renameNode is not yet implemented.");
     }

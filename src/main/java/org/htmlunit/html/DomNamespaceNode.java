@@ -17,7 +17,6 @@ package org.htmlunit.html;
 import org.htmlunit.SgmlPage;
 import org.htmlunit.WebAssert;
 import org.htmlunit.html.xpath.XPathHelper;
-import org.htmlunit.javascript.host.dom.Document;
 import org.htmlunit.util.StringUtils;
 
 /**
@@ -130,22 +129,5 @@ public abstract class DomNamespaceNode extends DomNode {
      */
     public String getQualifiedName() {
         return qualifiedName_;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public void processImportNode(final Document doc) {
-        super.processImportNode(doc);
-
-        // if we are importing from a namespace-aware source
-        // we have to drop the XHtmlNamespace because we did this already
-        // for the HTML document itself
-        if (doc.getDomNodeOrDie() instanceof SgmlPage page) {
-            if (page.isHtmlPage() && !(page instanceof XHtmlPage) && Html.XHTML_NAMESPACE.equals(namespaceURI_)) {
-                namespaceURI_ = null;
-            }
-        }
     }
 }

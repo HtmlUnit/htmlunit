@@ -39,6 +39,7 @@ import org.w3c.dom.DOMException;
 import org.w3c.dom.Document;
 import org.w3c.dom.DocumentType;
 import org.w3c.dom.Element;
+import org.w3c.dom.NamedNodeMap;
 import org.w3c.dom.Node;
 import org.w3c.dom.Text;
 import org.w3c.dom.traversal.NodeFilter;
@@ -393,6 +394,72 @@ public abstract class SgmlPage extends DomNode implements Page, Document {
             }
         }
         return result;
+    }
+
+    /**
+     * {@inheritDoc}
+     * The nodes from other pages and from other DOM implementations are supported.
+     */
+    @Override
+    public Node importNode(final Node importedNode, final boolean deep) throws DOMException {
+        final short type = importedNode.getNodeType();
+        if (type == DOCUMENT_NODE || type == DOCUMENT_TYPE_NODE) {
+            throw new DOMException(DOMException.NOT_SUPPORTED_ERR,
+                    "importNode: it is not possible to import a document or a document type.");
+        }
+
+        if (importedNode instanceof DomNode domNode) {
+            final DomNode copy = domNode.cloneNode(deep);
+            copy.processImportTree(this);
+            return copy;
+        }
+        return importForeignNode(importedNode, deep);
+    }
+
+    private Node importForeignNode(final Node node, final boolean deep) throws DOMException {
+        final Node copy;
+        switch (node.getNodeType()) {
+            case TEXT_NODE:
+                return createTextNode(node.getNodeValue());
+
+            case CDATA_SECTION_NODE:
+                return createCDATASection(node.getNodeValue());
+
+            case COMMENT_NODE:
+                return createComment(node.getNodeValue());
+
+            case PROCESSING_INSTRUCTION_NODE:
+                return createProcessingInstruction(node.getNodeName(), node.getNodeValue());
+
+            case ATTRIBUTE_NODE:
+                return new DomAttr(this, node.getNamespaceURI(), node.getNodeName(), node.getNodeValue(), true);
+
+            case DOCUMENT_FRAGMENT_NODE:
+                copy = createDocumentFragment();
+                break;
+
+            case ELEMENT_NODE:
+                final Element element = createElementNS(node.getNamespaceURI(), node.getNodeName());
+                final NamedNodeMap attributes = node.getAttributes();
+                for (int i = 0; i < attributes.getLength(); i++) {
+                    final Node attribute = attributes.item(i);
+                    element.setAttributeNS(attribute.getNamespaceURI(), attribute.getNodeName(),
+                                                attribute.getNodeValue());
+                }
+                copy = element;
+                break;
+
+            default:
+                throw new DOMException(DOMException.NOT_SUPPORTED_ERR,
+                        "importNode: nodes of type " + node.getNodeType() + " are not supported.");
+        }
+
+        if (deep) {
+            for (Node child = node.getFirstChild(); child != null; child = child.getNextSibling()) {
+                copy.appendChild(importForeignNode(child, true));
+            }
+        }
+        return copy;
     }
 
     /**

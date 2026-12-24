@@ -837,15 +837,6 @@ public class HtmlPage extends SgmlPage {
      * Not yet implemented.
      */
     @Override
-    public org.w3c.dom.Node importNode(final org.w3c.dom.Node importedNode, final boolean deep) {
-        throw new UnsupportedOperationException("HtmlPage.importNode is not yet implemented.");
-    }
-
-    /**
-     * {@inheritDoc}
-     * Not yet implemented.
-     */
-    @Override
     public String getInputEncoding() {
         throw new UnsupportedOperationException("HtmlPage.getInputEncoding is not yet implemented.");
     }

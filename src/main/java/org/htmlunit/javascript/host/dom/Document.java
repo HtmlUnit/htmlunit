@@ -494,10 +494,7 @@ public class Document extends Node {
     public HtmlUnitScriptable importNode(final Node importedNode, final boolean deep) {
         DomNode domNode = importedNode.getDomNodeOrDie();
         domNode = domNode.cloneNode(deep);
-        domNode.processImportNode(this);
-        for (final DomNode childNode : domNode.getDescendants()) {
-            childNode.processImportNode(this);
-        }
+        domNode.processImportTree(getPage());
         return domNode.getScriptableObject();
     }
 
@@ -515,10 +512,7 @@ public class Document extends Node {
         externalNode.remove();
 
         final DomNode domNode = externalNode.getDomNodeOrDie();
-        domNode.processImportNode(this);
-        for (final DomNode childNode : domNode.getDescendants()) {
-            childNode.processImportNode(this);
-        }
+        domNode.processImportTree(getPage());
         return domNode.getScriptableObject();
     }
 

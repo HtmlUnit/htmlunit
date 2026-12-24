@@ -1967,4 +1967,17 @@ public class DomElement extends DomNamespaceNode implements Element {
         final HtmlPage page = getHtmlPageOrNull();
         return page == null || page instanceof XHtmlPage || !Html.XHTML_NAMESPACE.equals(getNamespaceURI());
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void processImportNode(final SgmlPage page) {
+        super.processImportNode(page);
+
+        // the attributes are not part of the descendants
+        for (final DomAttr attribute : attributes_.values()) {
+            attribute.processImportNode(page);
+        }
+    }
 }

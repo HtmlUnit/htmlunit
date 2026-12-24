@@ -229,4 +229,16 @@ public class DomAttr extends DomNamespaceNode implements Attr {
             htmlPage.addMappedElement(owner, false);
         }
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void processImportNode(final SgmlPage page) {
+        super.processImportNode(page);
+
+        if (id_ != null) {
+            page.setUserDeterminedIds();
+        }
+    }
 }

@@ -14,15 +14,22 @@
  */
 package org.htmlunit;
 
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.htmlunit.html.DomAttr;
+import org.htmlunit.html.DomDocumentFragment;
 import org.htmlunit.html.DomElement;
+import org.htmlunit.html.DomNode;
+import org.htmlunit.html.Html;
+import org.htmlunit.html.HtmlDivision;
+import org.htmlunit.html.HtmlPage;
 import org.htmlunit.util.MimeType;
 import org.htmlunit.xml.XmlPage;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 import org.w3c.dom.DOMException;
+import org.w3c.dom.Document;
 
 /**
  * Tests for the {@link org.w3c.dom.Document} part of {@link SgmlPage}.
@@ -80,5 +87,113 @@ public class SgmlPage2Test extends SimpleWebTestCase {
     public void createEntityReferenceXml() throws Exception {
         final XmlPage page = loadXmlPage("<r/>");
         assertDOMException(DOMException.NOT_SUPPORTED_ERR, () -> page.createEntityReference("amp"));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void importNode() throws Exception {
+        final XmlPage source = loadXmlPage(
+                "<r xmlns:p='urn:1'><p:e id='1' p:k='v'>t<!--c--><f/><![CDATA[d]]><?t d?></p:e></r>");
+        final HtmlPage target = loadPage(DOCTYPE_HTML + "<html><body id='tag'></body></html>");
+        final DomElement original = source.getElementById("1");
+
+        final DomElement copy = (DomElement) target.importNode(original, true);
+        assertNotSame(original, copy);
+        assertNull(copy.getParentNode());
+        assertSame(source.getDocumentElement(), original.getParentNode());
+        assertTrue(original.isEqualNode(copy));
+
+        // the original is not changed
+        assertSame(source, original.getPage());
+        assertSame(source, original.getAttributeNode("id").getPage());
+        assertSame(original, original.getAttributeNode("id").getOwnerElement());
+        assertSame(target, copy.getPage());
+        for (final DomNode node : copy.getDescendants()) {
+            assertSame(target, node.getPage());
+        }
+        assertSame(target, copy.getAttributeNode("id").getPage());
+        assertSame(copy, copy.getAttributeNode("id").getOwnerElement());
+        assertEquals("v", copy.getAttributeNS("urn:1", "k"));
+
+        target.getBody().appendChild(copy);
+        assertSame(copy, target.getElementById("1"));
+
+        final DomElement shallow = (DomElement) target.importNode(original, false);
+        assertFalse(shallow.hasChildNodes());
+        assertEquals("1", shallow.getId());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void importNodeHtml() throws Exception {
+        final HtmlPage source = loadPage(DOCTYPE_HTML + "<html><body><div id='1'><p>x</p></div></body></html>");
+        final XmlPage target = loadXmlPage("<r/>");
+
+        final DomNode copy = (DomNode) target.importNode(source.getElementById("1"), true);
+        assertTrue(copy instanceof HtmlDivision);
+        assertEquals(Html.XHTML_NAMESPACE, copy.getNamespaceURI());
+        target.getDocumentElement().appendChild(copy);
+        assertSame(copy, target.getElementById("1"));
+
+        // same page
+        final HtmlDivision div = (HtmlDivision) source.importNode(source.getElementById("1"), true);
+        assertEquals(Html.XHTML_NAMESPACE, div.getNamespaceURI());
+        source.getBody().appendChild(div);
+        assertEquals(2, source.getByXPath("//div/p").size());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void importNodeOtherTypes() throws Exception {
+        final XmlPage source = loadXmlPage("<!DOCTYPE r><r k='v'/>");
+        final XmlPage target = loadXmlPage("<x/>");
+
+        final DomAttr attribute = source.getDocumentElement().getAttributeNode("k");
+        final DomAttr copy = (DomAttr) target.importNode(attribute, false);
+        assertNotSame(attribute, copy);
+        assertEquals("v", copy.getValue());
+        assertNull(copy.getOwnerElement());
+        assertSame(target, copy.getPage());
+        target.getDocumentElement().setAttributeNodeNS(copy);
+
+        final DomDocumentFragment fragment = source.createDocumentFragment();
+        fragment.appendChild(source.createTextNode("t"));
+        assertEquals("t", target.importNode(fragment, true).getTextContent());
+        assertFalse(target.importNode(fragment, false).hasChildNodes());
+
+        assertDOMException(DOMException.NOT_SUPPORTED_ERR, () -> target.importNode(source, true));
+        assertDOMException(DOMException.NOT_SUPPORTED_ERR, () -> target.importNode(source.getDoctype(), true));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void importNodeForeign() throws Exception {
+        final Document foreign = loadXmlPage(
+                "<r xmlns='urn:d' xmlns:p='urn:1' p:k='v' id='1'>t<!--c--><p:f/><![CDATA[d]]><?t d?></r>")
+                .getXmlDocument();
+        assertFalse(foreign.getDocumentElement() instanceof DomNode);
+
+        final XmlPage target = loadXmlPage("<x/>");
+        final DomElement copy = (DomElement) target.importNode(foreign.getDocumentElement(), true);
+        assertTrue(copy.isEqualNode(foreign.getDocumentElement()));
+        assertSame(target, copy.getLastChild().getPage());
+        target.getDocumentElement().appendChild(copy);
+        assertSame(copy, target.getElementById("1"));
+        assertEquals("v", copy.getAttributeNS("urn:1", "k"));
+
+        assertFalse(target.importNode(foreign.getDocumentElement(), false).hasChildNodes());
+
+        final DomAttr attribute = (DomAttr) target.importNode(
+                foreign.getDocumentElement().getAttributeNode("p:k"), false);
+        assertEquals("urn:1", attribute.getNamespaceURI());
+        assertEquals("v", attribute.getValue());
     }
 }

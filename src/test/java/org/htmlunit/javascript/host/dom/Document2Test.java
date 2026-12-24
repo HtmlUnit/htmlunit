@@ -747,4 +747,34 @@ public class Document2Test extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"http://www.w3.org/1999/xhtml", "true", "true", "true", "a", "http://www.w3.org/1999/xhtml", "urn:1"})
+    public void importNodeNamespaceAndAttributes() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var xml = '<html xmlns=\"http://www.w3.org/1999/xhtml\"><p id=\"a\"><b/><x xmlns=\"urn:1\"/></p></html>';\n"
+            + "    var doc = new DOMParser().parseFromString(xml, 'text/xml');\n"
+            + "    var original = doc.documentElement.firstChild;\n"
+            + "    var copy = document.importNode(original, true);\n"
+            + "    log(copy.namespaceURI);\n"
+            + "    log(copy.ownerDocument === document);\n"
+            + "    log(copy.getAttributeNode('id').ownerElement === copy);\n"
+            + "    log(original.getAttributeNode('id').ownerElement === original);\n"
+            + "    copy.getAttributeNode('id').value = 'b';\n"
+            + "    log(original.getAttribute('id'));\n"
+            + "    log(copy.firstChild.namespaceURI);\n"
+            + "    log(copy.lastChild.namespaceURI);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

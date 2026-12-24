@@ -21,7 +21,6 @@ import java.util.Map;
 import org.htmlunit.SgmlPage;
 import org.htmlunit.javascript.AbstractJavaScriptEngine;
 import org.htmlunit.javascript.PostponedAction;
-import org.htmlunit.javascript.host.dom.Document;
 
 /**
  * Wrapper for the HTML element "script".<br>
@@ -268,15 +267,15 @@ public class HtmlScript extends HtmlElement implements ScriptElement {
      * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
      *
      * Resets the executed flag.
-     * @see HtmlScript#processImportNode(Document)
+     * @see HtmlScript#processImportNode(SgmlPage)
      */
     public void resetExecuted() {
         executed_ = false;
     }
 
     @Override
-    public void processImportNode(final Document doc) {
-        super.processImportNode(doc);
+    public void processImportNode(final SgmlPage page) {
+        super.processImportNode(page);
 
         executed_ = true;
     }

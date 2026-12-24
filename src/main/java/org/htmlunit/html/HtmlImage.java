@@ -48,7 +48,6 @@ import org.htmlunit.html.csp.ContentSecurityPolicy;
 import org.htmlunit.http.HttpStatus;
 import org.htmlunit.javascript.AbstractJavaScriptEngine;
 import org.htmlunit.javascript.PostponedAction;
-import org.htmlunit.javascript.host.dom.Document;
 import org.htmlunit.javascript.host.event.Event;
 import org.htmlunit.javascript.host.event.MouseEvent;
 import org.htmlunit.javascript.host.fetch.CorsLoader;
@@ -193,7 +192,7 @@ public class HtmlImage extends HtmlElement {
      * {@inheritDoc}
      */
     @Override
-    public void processImportNode(final Document doc) {
+    public void processImportNode(final SgmlPage page) {
         URL oldUrl = null;
         final String src = getSrcAttribute();
         HtmlPage htmlPage = getHtmlPageOrNull();
@@ -206,7 +205,7 @@ public class HtmlImage extends HtmlElement {
             // ignore
         }
 
-        super.processImportNode(doc);
+        super.processImportNode(page);
 
         URL url = null;
         htmlPage = getHtmlPageOrNull();

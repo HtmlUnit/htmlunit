@@ -2290,14 +2290,28 @@ public abstract class DomNode implements Cloneable, Serializable, Node {
     /**
      * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
      *
-     * Lifecycle method to support special processing for js method importNode.
-     * @param doc the import target document
-     * @see org.htmlunit.javascript.host.dom.Document#importNode(
-     * org.htmlunit.javascript.host.dom.Node, boolean)
-     * @see HtmlScript#processImportNode(org.htmlunit.javascript.host.dom.Document)
+     * Lifecycle method to support the special processing required if this node was imported into
+     * or adopted by a different page.
+     * @param page the new page of this node
+     * @see org.w3c.dom.Document#importNode(Node, boolean)
+     * @see org.w3c.dom.Document#adoptNode(Node)
+     * @see HtmlScript#processImportNode(SgmlPage)
      */
-    public void processImportNode(final org.htmlunit.javascript.host.dom.Document doc) {
-        page_ = (SgmlPage) doc.getDomNodeOrDie();
+    public void processImportNode(final SgmlPage page) {
+        page_ = page;
+    }
+
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Calls {@link #processImportNode(SgmlPage)} for this node and all descendants.
+     * @param page the new page
+     */
+    public void processImportTree(final SgmlPage page) {
+        processImportNode(page);
+        for (final DomNode childNode : getDescendants()) {
+            childNode.processImportNode(page);
+        }
     }
 
     /**
