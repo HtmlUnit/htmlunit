@@ -42,6 +42,8 @@ public class CSSStyleRule extends CSSRule {
     private static final Pattern SELECTOR_PARTS_PATTERN = Pattern.compile("[.#]?[a-zA-Z]+");
     private static final Pattern SELECTOR_REPLACE_PATTERN = Pattern.compile("\\*([.#\\[:])");
 
+    private WrappedCssStyleDeclaration styleDeclaration_;
+
     /**
      * Creates a new instance.
      */
@@ -155,6 +157,10 @@ public class CSSStyleRule extends CSSRule {
     }
 
     private WrappedCssStyleDeclaration getStyleDeclaration() {
-        return new WrappedCssStyleDeclaration(((CSSStyleRuleImpl) getRule()).getStyle(), getBrowserVersion());
+        if (styleDeclaration_ == null) {
+            styleDeclaration_ =
+                    new WrappedCssStyleDeclaration(((CSSStyleRuleImpl) getRule()).getStyle(), getBrowserVersion());
+        }
+        return styleDeclaration_;
     }
 }

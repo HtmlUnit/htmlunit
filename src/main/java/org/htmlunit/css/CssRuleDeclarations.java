@@ -14,7 +14,10 @@
  */
 package org.htmlunit.css;
 
+import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 import org.htmlunit.BrowserVersion;
 import org.htmlunit.cssparser.dom.CSSStyleDeclarationImpl;
@@ -32,7 +35,7 @@ final class CssRuleDeclarations {
     private final Property[] properties_;
     private final CSSValueImpl[] values_;
     private final boolean[] important_;
-    private final List<StyleElement> elements_;
+    private final Map<String, StyleElement> block_;
 
     /**
      * Ctor.
@@ -51,8 +54,8 @@ final class CssRuleDeclarations {
             values_[i] = properties_[i].getValue();
             important_[i] = properties_[i].isImportant();
         }
-        elements_ = List.copyOf(CssDeclarations.parse(properties,
-                                    SelectorSpecificity.DEFAULT_STYLE_ATTRIBUTE, browserVersion, quirks).values());
+        block_ = Collections.unmodifiableMap(CssDeclarations.parse(properties,
+                                    SelectorSpecificity.FROM_STYLE_ATTRIBUTE, browserVersion, quirks));
     }
 
     /**
@@ -79,10 +82,18 @@ final class CssRuleDeclarations {
     }
 
     /**
-     * Returns the style elements.
-     * @return the elements for the longhands; the specificity and the index are not set
+     * Returns the declaration block.
+     * @return the declaration block (unmodifiable)
      */
-    List<StyleElement> getElements() {
-        return elements_;
+    Map<String, StyleElement> getBlock() {
+        return block_;
+    }
+
+    /**
+     * Returns the style elements.
+     * @return the elements for the longhands; the specificity is not the one of the selector
+     */
+    Collection<StyleElement> getElements() {
+        return block_.values();
     }
 }

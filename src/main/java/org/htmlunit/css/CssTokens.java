@@ -499,6 +499,85 @@ final class CssTokens {
     }
 
     /**
+     * Checks if the parser returns exactly the same text for this value. This is a fast check; only
+     * identifiers and simple numbers (with or without a unit), separated by one blank, are supported.
+     *
+     * @param value the text of the value
+     * @return true if the value is already normalized
+     */
+    static boolean isNormalized(final String value) {
+        final int length = value.length();
+        int start = 0;
+        while (start < length) {
+            int end = value.indexOf(' ', start);
+            if (end == -1) {
+                end = length;
+            }
+            if (!isNormalized(value, start, end)) {
+                return false;
+            }
+            start = end + 1;
+        }
+        return length > 0 && value.charAt(length - 1) != ' ';
+    }
+
+    private static boolean isNormalized(final String value, final int start, final int end) {
+        if (start == end) {
+            return false;
+        }
+        int pos = start;
+        if (isLetter(value.charAt(pos))) {
+            while (pos < end && (isLetter(value.charAt(pos)) || value.charAt(pos) == '-')) {
+                pos++;
+            }
+            // the only keyword converted to lower case by the parser
+            return pos == end
+                    && (end - start != 7
+                            || !value.regionMatches(true, start, "inherit", 0, 7)
+                            || value.startsWith("inherit", start));
+        }
+
+        final boolean negative = value.charAt(pos) == '-';
+        if (negative) {
+            pos++;
+        }
+        final int numberStart = pos;
+        while (pos < end && isDigit(value.charAt(pos))) {
+            pos++;
+        }
+        int digits = pos - numberStart;
+        // no leading zeros
+        if (digits == 0 || digits > 1 && value.charAt(numberStart) == '0') {
+            return false;
+        }
+        boolean zero = digits == 1 && value.charAt(numberStart) == '0';
+        if (pos < end && value.charAt(pos) == '.') {
+            pos++;
+            final int fractionStart = pos;
+            while (pos < end && isDigit(value.charAt(pos))) {
+                pos++;
+            }
+            // no trailing zeros
+            if (pos == fractionStart || value.charAt(pos - 1) == '0') {
+                return false;
+            }
+            digits += pos - fractionStart;
+            zero = false;
+        }
+        if (negative && zero || digits > 6) {
+            return false;
+        }
+        return pos == end
+                || value.charAt(pos) == '%' && pos + 1 == end
+                || value.startsWith("px", pos) && pos + 2 == end
+                || value.startsWith("em", pos) && pos + 2 == end;
+    }
+
+    private static boolean isLetter(final char c) {
+        return c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z';
+    }
+
+    /**
      * Splits the tokens at the given separator.
      *
      * @param tokens the tokens
@@ -616,6 +695,9 @@ final class CssTokens {
      * @return the unit (empty for a number) or {@code null} if this is not a numeric token
      */
     private static String unit(final String token) {
+        if (token.isEmpty()) {
+            return null;
+        }
         int pos = 0;
         if (token.charAt(0) == '-' || token.charAt(0) == '+') {
             pos++;

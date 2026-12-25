@@ -240,7 +240,7 @@ abstract class CssLayeredShorthand extends CssShorthand {
                 return true;
             }
             final String clip = keyword(token, "text", "border-area");
-            if (clip != null && values[CLIP] == null) {
+            if (clip != null && (values[CLIP] == null || values[CLIP].equals(values[ORIGIN]))) {
                 values[CLIP] = clip;
                 return true;
             }

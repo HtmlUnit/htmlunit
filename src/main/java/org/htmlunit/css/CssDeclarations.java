@@ -97,6 +97,59 @@ public final class CssDeclarations {
         return block;
     }
 
+    /**
+     * Fast path for style attributes with simple values only (e.g. {@code display: none; margin: 0 auto});
+     * the css parser is much more expensive.
+     *
+     * @param style the text of the declarations
+     * @param specificity the specificity of the declarations
+     * @param browserVersion the browser version
+     * @param quirks true if the page is in quirks mode
+     * @return the declaration block or {@code null} if the parser is required
+     */
+    public static LinkedHashMap<String, StyleElement> parseSimple(final String style,
+                final SelectorSpecificity specificity, final BrowserVersion browserVersion, final boolean quirks) {
+        final LinkedHashMap<String, StyleElement> block = new LinkedHashMap<>();
+        final int length = style.length();
+        int start = 0;
+        while (start < length) {
+            int end = style.indexOf(';', start);
+            if (end == -1) {
+                end = length;
+            }
+            final int nameStart = skipBlanks(style, start, end);
+            if (nameStart < end) {
+                int nameEnd = nameStart;
+                while (nameEnd < end && (style.charAt(nameEnd) >= 'a' && style.charAt(nameEnd) <= 'z'
+                                            || style.charAt(nameEnd) == '-' && nameEnd > nameStart)) {
+                    nameEnd++;
+                }
+                if (nameEnd == nameStart || nameEnd == end || style.charAt(nameEnd) != ':') {
+                    return null;
+                }
+                final String value = style.substring(skipBlanks(style, nameEnd + 1, end), end);
+                if (!CssTokens.isNormalized(value)) {
+                    return null;
+                }
+                final String name = style.substring(nameStart, nameEnd);
+                for (final StyleElement element
+                            : split(name, value, "", specificity, browserVersion, quirks)) {
+                    add(block, element);
+                }
+            }
+            start = end + 1;
+        }
+        return block;
+    }
+
+    private static int skipBlanks(final String text, final int start, final int end) {
+        int pos = start;
+        while (pos < end && text.charAt(pos) == ' ') {
+            pos++;
+        }
+        return pos;
+    }
+
     private static void add(final Map<String, StyleElement> block, final StyleElement element) {
         final String name = element.getName();
         if (!element.isImportant()) {
@@ -194,6 +247,21 @@ public final class CssDeclarations {
             block.put(longhand, element);
         }
         return true;
+    }
+
+    /**
+     * Checks if a declaration block changed by {@link #set(Map, String, String, String, BrowserVersion, boolean)}
+     * is the same as the result of parsing the text of this block.
+     *
+     * @param name the name used for the change
+     * @param value the value used for the change
+     * @param browserVersion the browser version
+     * @return false if the parser is required to normalize the value
+     */
+    public static boolean isNormalized(final String name, final String value, final BrowserVersion browserVersion) {
+        // the values of the longhands are already normalized if they are set by a shorthand
+        return CssTokens.isNormalized(value)
+                || CssShorthands.of(browserVersion).isShorthand(getName(name, browserVersion));
     }
 
     /**

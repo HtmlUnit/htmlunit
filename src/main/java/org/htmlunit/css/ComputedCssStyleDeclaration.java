@@ -43,6 +43,7 @@ import java.math.MathContext;
 import java.net.URL;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Deque;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -433,6 +434,9 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
     /** The wrapped CSSStyleDeclaration. */
     private final ElementCssStyleDeclaration elementStyleDeclaration_;
 
+    /** The shorthands supported by the browser; cached here because this is used very often. */
+    private transient CssShorthands shorthands_;
+
     /**
      * Ctor.
      * @param styleDeclaration the {@link ElementCssStyleDeclaration} this is based on
@@ -464,7 +468,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      */
     @Override
     public String getStyleAttribute(final String name) {
-        final CssShorthands shorthands = CssShorthands.of(getBrowserVersion());
+        final CssShorthands shorthands = getShorthands();
         final String realName = shorthands.getName(name);
         if (shorthands.isShorthand(realName)) {
             return getShorthand(shorthands.getDefinition(realName), realName, shorthands, false);
@@ -478,7 +482,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
     @Override
     public String getStyleAttribute(final Definition definition, final boolean getDefaultValueIfEmpty) {
         final BrowserVersion browserVersion = getBrowserVersion();
-        final CssShorthands shorthands = CssShorthands.of(browserVersion);
+        final CssShorthands shorthands = getShorthands();
         final String name = shorthands.getName(definition.getAttributeName());
         if (shorthands.isShorthand(name)) {
             return getShorthand(definition, name, shorthands, getDefaultValueIfEmpty);
@@ -508,8 +512,17 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
         }
     }
 
+    private CssShorthands getShorthands() {
+        CssShorthands shorthands = shorthands_;
+        if (shorthands == null) {
+            shorthands = CssShorthands.of(getBrowserVersion());
+            shorthands_ = shorthands;
+        }
+        return shorthands;
+    }
+
     private Definition getDefinition(final String name) {
-        return CssShorthands.of(getBrowserVersion()).getDefinition(name);
+        return getShorthands().getDefinition(name);
     }
 
     /**
@@ -751,7 +764,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
             return EMPTY_FINAL;
         }
 
-        final CssShorthands shorthands = CssShorthands.of(browserVersion);
+        final CssShorthands shorthands = decl.getShorthands();
         String value = decl.getLonghandValue(shorthands.getName(definition.getAttributeName()), shorthands);
         if (value.isEmpty()) {
             final DomNode parent = domElem.getParentNode();
@@ -907,7 +920,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      */
     @Override
     public StyleElement getStyleElement(final String name) {
-        final CssShorthands shorthands = CssShorthands.of(getBrowserVersion());
+        final CssShorthands shorthands = getShorthands();
         final String realName = shorthands.getName(name);
         if (shorthands.isShorthand(realName)) {
             return CssDeclarations.get(elementStyleDeclaration_.getStyleMap(), realName, getBrowserVersion());
@@ -992,6 +1005,9 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      * @return the style element or {@code null}
      */
     private StyleElement getLocalModification(final String name) {
+        if (localModifications_.isEmpty()) {
+            return null;
+        }
         final StyleElement element = localModifications_.get(name);
         final StyleElement all = localModifications_.get(CssShorthands.ALL);
         if (all != null && CssDeclarations.isPartOfAll(name)) {
@@ -1047,7 +1063,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
         else {
             final String text = new CssVariables(this::getCustomProperty).substitute(pending.getShorthandValue());
             if (text != null) {
-                value = CssShorthands.of(getBrowserVersion())
+                value = getShorthands()
                             .expand(pending.getShorthand(), text, false).get(pending.getName());
             }
         }
@@ -1095,7 +1111,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
             return element;
         }
 
-        final CssShorthands shorthands = CssShorthands.of(getBrowserVersion());
+        final CssShorthands shorthands = getShorthands();
         final boolean inherited = INHERITED_PROPERTY_NAMES.contains(name);
         ComputedCssStyleDeclaration decl = this;
         StyleElement current = element;
@@ -1481,7 +1497,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
 
         // don't use defaultIfEmpty for performance
         // (no need to calculate the default if not empty)
-        final String value = getStyleAttribute(Definition.DISPLAY.getAttributeName());
+        final String value = getLonghandValue(Definition.DISPLAY.getAttributeName(), getShorthands());
         if (StringUtils.isEmptyOrNull(value)) {
             return getDefaultDisplay(true);
         }
@@ -1583,7 +1599,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      */
     private String getSpecifiedFontSize() {
         final StyleElement element = getCascadedStyleElement(Definition.FONT_SIZE.getAttributeName(),
-                                                                CssShorthands.of(getBrowserVersion()));
+                                                                getShorthands());
         if (element == null || element.getValue() == null) {
             return null;
         }
@@ -3431,7 +3447,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      * @param declarations the declarations
      * @param specificity the specificity of the selector
      */
-    void applyStyle(final List<StyleElement> declarations, final SelectorSpecificity specificity) {
+    void applyStyle(final Collection<StyleElement> declarations, final SelectorSpecificity specificity) {
         for (final StyleElement declaration : declarations) {
             final StyleElement element = declaration.copy(specificity, StyleElement.nextIndex());
             final StyleElement old = localModifications_.get(element.getName());

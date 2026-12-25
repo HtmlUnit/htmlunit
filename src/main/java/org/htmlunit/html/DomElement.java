@@ -268,9 +268,13 @@ public class DomElement extends DomNamespaceNode implements Element {
             return;
         }
 
-        final Map<String, StyleElement> styleMap = getStyleMap();
-        if (CssDeclarations.set(styleMap, name, value, priority, getBrowserVersion(), isQuirksMode())) {
+        final LinkedHashMap<String, StyleElement> styleMap = getStyleMap();
+        final BrowserVersion browserVersion = getBrowserVersion();
+        if (CssDeclarations.set(styleMap, name, value, priority, browserVersion, isQuirksMode())) {
             writeStyleToElement(styleMap);
+            if (CssDeclarations.isNormalized(name, value, browserVersion)) {
+                keepStyleMap(styleMap);
+            }
         }
     }
 
@@ -282,13 +286,23 @@ public class DomElement extends DomNamespaceNode implements Element {
      * @return the removed value
      */
     public String removeStyleAttribute(final String name) {
-        final Map<String, StyleElement> styleMap = getStyleMap();
+        final LinkedHashMap<String, StyleElement> styleMap = getStyleMap();
         final String value = CssDeclarations.remove(styleMap, name, getBrowserVersion());
         if (value == null) {
             return "";
         }
         writeStyleToElement(styleMap);
+        keepStyleMap(styleMap);
         return value;
+    }
+
+    /**
+     * Parsing is expensive; there is no need to parse the attribute again if it was written by us.
+     * @param styleMap the style elements written to the style attribute
+     */
+    private void keepStyleMap(final LinkedHashMap<String, StyleElement> styleMap) {
+        styleMap_ = styleMap;
+        styleString_ = getAttributeDirect("style");
     }
 
     /**
@@ -357,11 +371,18 @@ public class DomElement extends DomNamespaceNode implements Element {
     }
 
     private LinkedHashMap<String, StyleElement> parseStyle(final String style) {
+        final LinkedHashMap<String, StyleElement> simple = CssDeclarations.parseSimple(style,
+                SelectorSpecificity.FROM_STYLE_ATTRIBUTE, getBrowserVersion(), isQuirksMode());
+        if (simple != null) {
+            return simple;
+        }
+
         final CSSStyleDeclarationImpl cssStyle = new CSSStyleDeclarationImpl(null);
         try {
             // use the configured cssErrorHandler here to do the same error handling during
             // parsing of inline styles like for external css
-            cssStyle.setCssText(style, getPage().getWebClient().getCssErrorHandler());
+            // the parser returns nothing if the text starts with white space
+            cssStyle.setCssText(style.trim(), getPage().getWebClient().getCssErrorHandler());
         }
         catch (final Exception e) {
             if (LOG.isErrorEnabled()) {
@@ -382,7 +403,9 @@ public class DomElement extends DomNamespaceNode implements Element {
      * @param cssText the new declarations
      */
     public void setStyleCssText(final String cssText) {
-        writeStyleToElement(parseStyle(cssText));
+        final LinkedHashMap<String, StyleElement> styleMap = parseStyle(cssText);
+        writeStyleToElement(styleMap);
+        keepStyleMap(styleMap);
     }
 
     /**

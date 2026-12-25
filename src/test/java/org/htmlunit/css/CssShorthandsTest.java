@@ -1395,6 +1395,24 @@ public class CssShorthandsTest {
     }
 
     /**
+     * The box of the origin together with a special value for the clip.
+     */
+    @Test
+    public void backgroundClipText() {
+        assertShorthand("background", "content-box text", "content-box text",
+                "none", "0%", "0%", "auto", "repeat", "content-box", "text", "scroll", "rgba(0, 0, 0, 0)");
+        assertInvalid("background", "text text");
+    }
+
+    /**
+     * There is no number in front of the unit.
+     */
+    @Test
+    public void gridTemplateUnitOnly() {
+        assertInvalid("grid-template", "fr / fr");
+    }
+
+    /**
      * Alias names.
      */
     @Test

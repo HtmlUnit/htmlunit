@@ -27,6 +27,7 @@ import java.io.StringReader;
 import java.net.URL;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
@@ -1718,7 +1719,7 @@ public class CssStyleSheet implements Serializable {
         }
     }
 
-    private List<StyleElement> getDeclarations(final CSSStyleDeclarationImpl declaration,
+    private Collection<StyleElement> getDeclarations(final CSSStyleDeclarationImpl declaration,
                 final BrowserVersion browserVersion, final DomElement element) {
         if (declarations_ == null) {
             declarations_ = new IdentityHashMap<>();

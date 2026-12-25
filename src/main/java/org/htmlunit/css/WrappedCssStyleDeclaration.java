@@ -14,6 +14,7 @@
  */
 package org.htmlunit.css;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -23,7 +24,6 @@ import org.htmlunit.css.StyleAttributes.Definition;
 import org.htmlunit.cssparser.dom.AbstractCSSRuleImpl;
 import org.htmlunit.cssparser.dom.CSSStyleDeclarationImpl;
 import org.htmlunit.cssparser.dom.Property;
-import org.htmlunit.cssparser.parser.selector.SelectorSpecificity;
 import org.htmlunit.util.StringUtils;
 
 /**
@@ -48,6 +48,9 @@ public class WrappedCssStyleDeclaration extends AbstractCssStyleDeclaration {
     /** The wrapped CSSStyleDeclaration. */
     private final CSSStyleDeclarationImpl cssStyleDeclarationImpl_;
     private final BrowserVersion browserVersion_;
+
+    /** Cache for the split declarations. */
+    private transient CssRuleDeclarations declarations_;
 
     /**
      * Creates an instance which wraps the specified style declaration implementation.
@@ -100,7 +103,8 @@ public class WrappedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      */
     @Override
     public void setCssText(final String value) {
-        cssStyleDeclarationImpl_.setCssText(value);
+        // the parser returns nothing if the text starts with white space
+        cssStyleDeclarationImpl_.setCssText(value.trim());
     }
 
     /**
@@ -121,7 +125,7 @@ public class WrappedCssStyleDeclaration extends AbstractCssStyleDeclaration {
             return;
         }
 
-        final Map<String, StyleElement> styleMap = getStyleMap();
+        final Map<String, StyleElement> styleMap = new LinkedHashMap<>(getStyleMap());
         if (CssDeclarations.set(styleMap, name, value, important, browserVersion_, false)) {
             update(styleMap);
         }
@@ -146,7 +150,7 @@ public class WrappedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      */
     @Override
     public String removeStyleAttribute(final String name) {
-        final Map<String, StyleElement> styleMap = getStyleMap();
+        final Map<String, StyleElement> styleMap = new LinkedHashMap<>(getStyleMap());
         final String value = CssDeclarations.remove(styleMap, name, browserVersion_);
         if (value == null) {
             return "";
@@ -204,8 +208,10 @@ public class WrappedCssStyleDeclaration extends AbstractCssStyleDeclaration {
     @Override
     public Map<String, StyleElement> getStyleMap() {
         // the wrapped declaration contains the unchanged shorthands and might be changed by others
-        return CssDeclarations.parse(cssStyleDeclarationImpl_.getProperties(),
-                SelectorSpecificity.FROM_STYLE_ATTRIBUTE, browserVersion_, false);
+        if (declarations_ == null || !declarations_.isUpToDate(cssStyleDeclarationImpl_)) {
+            declarations_ = new CssRuleDeclarations(cssStyleDeclarationImpl_, browserVersion_, false);
+        }
+        return declarations_.getBlock();
     }
 
     /**

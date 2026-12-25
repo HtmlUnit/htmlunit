@@ -727,6 +727,71 @@ public class CSSShorthandTest extends WebDriverTestCase {
     }
 
     /**
+     * White space in front of the first declaration.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"color: rgb(255, 255, 255); margin: 1px;", "display: none;", "color: rgb(1, 2, 3);", "color: blue;"})
+    public void leadingWhitespace() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<style>\n"
+            + "  p { color: red }\n"
+            + "</style>\n"
+            + "</head><body>\n"
+            + "<div id='d' style=' color: #fff; margin: 1px'></div><div id='e' style='   display: none'></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var s = document.getElementById('d').style;\n"
+            + "  log(s.cssText);\n"
+            + "  log(document.getElementById('e').style.cssText);\n"
+            + "  s.cssText = '  color: rgb(1, 2, 3)';\n"
+            + "  log(s.cssText);\n"
+            + "  var r = document.styleSheets[0].cssRules[0].style;\n"
+            + "  r.cssText = '  color: blue';\n"
+            + "  log(r.cssText);\n"
+            + "</script>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Reading the values after many changes.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"margin-right: 1px; margin-bottom: 1px; margin-left: 2px; "
+                + "color: rgb(255, 255, 255); width: 10px; padding: 3px;",
+             "7px ", "width: 7px; height: 1px;"})
+    public void setAndRead() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "</head><body>\n"
+            + "<div id='d' style='margin: 1px; color: #fff'></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var s = document.getElementById('d').style;\n"
+            + "  s.width = '10px';\n"
+            + "  s.marginLeft = '2px';\n"
+            + "  s.padding = '3px';\n"
+            + "  s.display = 'none';\n"
+            + "  s.display = '';\n"
+            + "  s.removeProperty('margin-top');\n"
+            + "  log(s.cssText);\n"
+            + "  document.getElementById('d').setAttribute('style', 'width: 7px');\n"
+            + "  log(s.width + ' ' + s.margin);\n"
+            + "  s.height = '1px';\n"
+            + "  log(s.cssText);\n"
+            + "</script>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
      * Aliases are other names for the same property.
      *
      * @throws Exception if the test fails
