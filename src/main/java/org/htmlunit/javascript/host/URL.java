@@ -67,27 +67,35 @@ public class URL extends HtmlUnitScriptable {
     @JsxConstructor
     @JsxConstructorAlias(alias = "webkitURL")
     public void jsConstructor(final String url, final Object base) {
-        String baseStr = null;
-        if (!JavaScriptEngine.isUndefined(base)) {
-            baseStr = JavaScriptEngine.toString(base);
-        }
-
         try {
-            if (org.htmlunit.util.StringUtils.isBlank(baseStr)) {
-                url_ = UrlUtils.toUrlUnsafe(url);
-            }
-            else {
-                final java.net.URL baseUrl = UrlUtils.toUrlUnsafe(baseStr);
-                url_ = UrlUtils.toUrlUnsafe(UrlUtils.resolveUrl(baseUrl, url));
-            }
-            url_ = UrlUtils.removeRedundantPort(url_);
-            if ("file".equals(url_.getProtocol()) && fileWithoutHost()) {
-                url_ = UrlUtils.removeLocalhostFromFileUrl(url_);
-            }
+            url_ = parse(url, base);
         }
         catch (final MalformedURLException e) {
             throw JavaScriptEngine.typeError(e.toString(), e);
         }
+    }
+
+    /**
+     * Parses the given url string.
+     *
+     * @param url a string representing an absolute or relative URL
+     * @param base the optional base URL ({@code undefined} if missing)
+     * @return the parsed URL
+     * @throws MalformedURLException if the url or the base is not valid
+     * @see <a href="https://url.spec.whatwg.org/#api-url-parser">URL Standard - API URL parser</a>
+     */
+    private java.net.URL parse(final String url, final Object base) throws MalformedURLException {
+        java.net.URL result;
+        if (JavaScriptEngine.isUndefined(base)) {
+            result = UrlUtils.parseAbsoluteUrl(url);
+        }
+        else {
+            result = UrlUtils.parseUrl(url, JavaScriptEngine.toString(base));
+        }
+        if ("file".equals(result.getProtocol()) && fileWithoutHost()) {
+            result = UrlUtils.removeLocalhostFromFileUrl(result);
+        }
+        return result;
     }
 
     /**
@@ -148,7 +156,7 @@ public class URL extends HtmlUnitScriptable {
             return null;
         }
         final String ref = url_.getRef();
-        return ref == null ? "" : "#" + ref;
+        return org.htmlunit.util.StringUtils.isEmptyOrNull(ref) ? "" : "#" + ref;
     }
 
     /**
@@ -184,10 +192,9 @@ public class URL extends HtmlUnitScriptable {
      * Sets the {@code host} property.
      *
      * @param host the new host value
-     * @throws MalformedURLException if the resulting URL is malformed
      */
     @JsxSetter
-    public void setHost(final String host) throws MalformedURLException {
+    public void setHost(final String host) {
         if (url_ == null) {
             return;
         }
@@ -206,7 +213,7 @@ public class URL extends HtmlUnitScriptable {
             return null;
         }
 
-        return UrlUtils.encodeAnchor(url_.getHost());
+        return url_.getHost();
     }
 
     /**
@@ -216,22 +223,11 @@ public class URL extends HtmlUnitScriptable {
      */
     @JsxSetter
     public void setHostname(final String hostname) {
-        if (org.htmlunit.util.StringUtils.isEmptyOrNull(hostname) || hostname.indexOf(' ') > -1) {
+        if (url_ == null) {
             return;
         }
 
-        final int idx = hostname.indexOf('#');
-        final String host = idx > -1 ? hostname.substring(0, idx) : hostname;
-        if (host.isEmpty()) {
-            return;
-        }
-
-        try {
-            url_ = UrlUtils.getUrlWithNewHost(url_, host);
-        }
-        catch (final MalformedURLException ignored) {
-            // do nothing
-        }
+        url_ = UrlUtils.getUrlWithNewHostnameLikeSetter(url_, hostname);
     }
 
     /**
@@ -252,16 +248,19 @@ public class URL extends HtmlUnitScriptable {
      * Sets the {@code href} property, navigating to the new URL.
      *
      * @param href the new URL string
-     * @throws MalformedURLException if the URL is malformed
      */
     @JsxSetter
-    public void setHref(final String href) throws MalformedURLException {
+    public void setHref(final String href) {
         if (url_ == null) {
             return;
         }
 
-        url_ = UrlUtils.toUrlUnsafe(href);
-        url_ = UrlUtils.removeRedundantPort(url_);
+        try {
+            url_ = parse(href, JavaScriptEngine.UNDEFINED);
+        }
+        catch (final MalformedURLException e) {
+            throw JavaScriptEngine.typeError(e.toString(), e);
+        }
     }
 
     /**
@@ -276,7 +275,21 @@ public class URL extends HtmlUnitScriptable {
             return null;
         }
 
-        return UrlUtils.serializeOrigin(url_);
+        final String protocol = url_.getProtocol();
+        if ("blob".equals(protocol)) {
+            // the origin of the url following 'blob:'
+            try {
+                final java.net.URL blobUrl =
+                        UrlUtils.parseAbsoluteUrl(url_.toExternalForm().substring("blob:".length()));
+                return blobUrl.getProtocol().startsWith("http") ? UrlUtils.serializeOrigin(blobUrl) : "null";
+            }
+            catch (final MalformedURLException e) {
+                return "null";
+            }
+        }
+
+        // an opaque origin is serialized as 'null'
+        return UrlUtils.isSpecialScheme(protocol) ? UrlUtils.serializeOrigin(url_) : "null";
     }
 
     /**
@@ -319,15 +332,14 @@ public class URL extends HtmlUnitScriptable {
      * Sets the {@code password} property.
      *
      * @param password the new password value
-     * @throws MalformedURLException if the resulting URL is malformed
      */
     @JsxSetter
-    public void setPassword(final String password) throws MalformedURLException {
+    public void setPassword(final String password) {
         if (url_ == null) {
             return;
         }
 
-        url_ = UrlUtils.getUrlWithNewUserPassword(url_, password.isEmpty() ? null : password);
+        url_ = UrlUtils.getUrlWithNewUserPasswordLikeSetter(url_, password);
     }
 
     /**
@@ -349,15 +361,14 @@ public class URL extends HtmlUnitScriptable {
      * Sets the {@code pathname} property.
      *
      * @param path the new pathname value
-     * @throws MalformedURLException if the resulting URL is malformed
      */
     @JsxSetter
-    public void setPathname(final String path) throws MalformedURLException {
+    public void setPathname(final String path) {
         if (url_ == null) {
             return;
         }
 
-        url_ = UrlUtils.getUrlWithNewPath(url_, path.startsWith("/") ? path : "/" + path);
+        url_ = UrlUtils.getUrlWithNewPathLikeSetter(url_, path);
     }
 
     /**
@@ -379,10 +390,9 @@ public class URL extends HtmlUnitScriptable {
      * Sets the {@code port} property.
      *
      * @param port the new port value, or an empty string to remove the port
-     * @throws MalformedURLException if the resulting URL is malformed
      */
     @JsxSetter
-    public void setPort(final String port) throws MalformedURLException {
+    public void setPort(final String port) {
         if (url_ == null) {
             return;
         }
@@ -433,7 +443,7 @@ public class URL extends HtmlUnitScriptable {
             return null;
         }
         final String search = url_.getQuery();
-        return search == null ? "" : "?" + search;
+        return org.htmlunit.util.StringUtils.isEmptyOrNull(search) ? "" : "?" + search;
     }
 
     /**
@@ -511,14 +521,13 @@ public class URL extends HtmlUnitScriptable {
      * Sets the {@code username} property.
      *
      * @param username the new username value
-     * @throws MalformedURLException if the resulting URL is malformed
      */
     @JsxSetter
-    public void setUsername(final String username) throws MalformedURLException {
+    public void setUsername(final String username) {
         if (url_ == null) {
             return;
         }
-        url_ = UrlUtils.getUrlWithNewUserName(url_, username.isEmpty() ? null : username);
+        url_ = UrlUtils.getUrlWithNewUserNameLikeSetter(url_, username);
     }
 
     /**

@@ -1216,10 +1216,6 @@ public class URLTest extends WebDriverTestCase {
      */
     @Test
     @Alerts({"https://developer.mozilla.org/search?q%20a=1%202%203", "?q%20a=1%202%203"})
-    @HtmlUnitNYI(CHROME = {"https://developer.mozilla.org/search?q a=1 2 3", "?q a=1 2 3"},
-                 EDGE = {"https://developer.mozilla.org/search?q a=1 2 3", "?q a=1 2 3"},
-                 FF = {"https://developer.mozilla.org/search?q a=1 2 3", "?q a=1 2 3"},
-                 FF_ESR = {"https://developer.mozilla.org/search?q a=1 2 3", "?q a=1 2 3"})
     public void searchEncoding() throws Exception {
         final String html = DOCTYPE_HTML
                         + "<html>\n"
@@ -1774,6 +1770,650 @@ public class URLTest extends WebDriverTestCase {
             + "    log(u.host);\n"
             + "  } catch(e) { logEx(e); }\n"
             + "</script></head><body></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The host is lower case and ASCII only.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"http://USER:Pw@example.org/A",
+             "http://example.org/",
+             "http://xn--mnchen-3ya.de/",
+             "http://a_b.c/",
+             "http://a.b./",
+             "http://a..b/",
+             "http://a.b/",
+             "ws://a.b/"})
+    public void ctorHost() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  [\n"
+            + "    \"HTTP://USER:Pw@EXAMPLE.org:80/A\",\n"
+            + "    \"http://ex%41mple.org/\",\n"
+            + "    \"http://m\\u00fcnchen.de/\",\n"
+            + "    \"http://a_b.c/\",\n"
+            + "    \"http://a.b./\",\n"
+            + "    \"http://a..b/\",\n"
+            + "    \"http://a\\u3002b/\",\n"
+            + "    \"ws://A.b/\"\n"
+            + "  ].forEach(function(url) {\n"
+            + "    try { log(new URL(url).href); } catch(e) { logEx(e); }\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Numbers are converted to an IPv4 address.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"http://1.2.0.3/",
+             "http://127.0.0.1/",
+             "http://0.0.1.0/",
+             "http://1.2.3.4/",
+             "http://255.255.255.255/",
+             "http://0.0.0.0/",
+             "http://a.0x1g/",
+             "http://1../",
+             "http://127.0.0.1/"})
+    public void ctorHostIPv4() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  [\n"
+            + "    \"http://1.2.3/\",\n"
+            + "    \"http://0x7f.1/\",\n"
+            + "    \"http://256/\",\n"
+            + "    \"http://1.2.3.4./\",\n"
+            + "    \"http://4294967295/\",\n"
+            + "    \"http://0x/\",\n"
+            + "    \"http://a.0x1g/\",\n"
+            + "    \"http://1../\",\n"
+            + "    \"http://\\uff11\\uff12\\uff17.0.0.1/\"\n"
+            + "  ].forEach(function(url) {\n"
+            + "    try { log(new URL(url).href); } catch(e) { logEx(e); }\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The last part of the host is a number but this is not a valid IPv4 address.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"TypeError", "TypeError", "TypeError", "TypeError", "TypeError", "TypeError"})
+    public void ctorHostIPv4Invalid() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  [\n"
+            + "    \"http://1.2.3.256/\",\n"
+            + "    \"http://1.2.3.4.5/\",\n"
+            + "    \"http://4294967296/\",\n"
+            + "    \"http://08/\",\n"
+            + "    \"http://1.2.3.09/\",\n"
+            + "    \"http://a.1/\"\n"
+            + "  ].forEach(function(url) {\n"
+            + "    try { log(new URL(url).href); } catch(e) { logEx(e); }\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The host contains a forbidden character.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"TypeError",
+             "TypeError",
+             "TypeError",
+             "TypeError",
+             "TypeError",
+             "TypeError",
+             "TypeError",
+             "TypeError",
+             "TypeError",
+             "TypeError"})
+    public void ctorHostInvalid() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  [\n"
+            + "    \"http://\",\n"
+            + "    \"http://%/\",\n"
+            + "    \"http://a<b/\",\n"
+            + "    \"http://a^b/\",\n"
+            + "    \"http://a|b/\",\n"
+            + "    \"http://a%zz/\",\n"
+            + "    \"http://a%00b/\",\n"
+            + "    \"http://a\\u007fb/\",\n"
+            + "    \"http://a%2Fb/\",\n"
+            + "    \"http://[1::x]/\"\n"
+            + "  ].forEach(function(url) {\n"
+            + "    try { log(new URL(url).href); } catch(e) { logEx(e); }\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * User name and password are percent-encoded; empty ones are removed.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"http://a%20b:p%20q@x.y/",
+             "http://%C3%BC:%C3%9F@x.y/",
+             "http://a%40b@c.d/",
+             "http://a.b/",
+             "http://a.b/",
+             "http://u@a.b/",
+             "http://:p@a.b/"})
+    public void ctorUserInfo() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  [\n"
+            + "    \"http://a b:p q@x.y/\",\n"
+            + "    \"http://\\u00fc:\\u00df@x.y/\",\n"
+            + "    \"http://a@b@c.d/\",\n"
+            + "    \"http://@a.b/\",\n"
+            + "    \"http://:@a.b/\",\n"
+            + "    \"http://u:@a.b/\",\n"
+            + "    \"http://:p@a.b/\"\n"
+            + "  ].forEach(function(url) {\n"
+            + "    try { log(new URL(url).href); } catch(e) { logEx(e); }\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"http://a.b/x",
+             "http://a.b:0/x",
+             "http://a.b/",
+             "https://a.b/",
+             "https://a.b:80/",
+             "ftp://a.b/x%20y",
+             "wss://a.b/x%20y",
+             "TypeError",
+             "TypeError"})
+    public void ctorPort() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  [\n"
+            + "    \"http://a.b:/x\",\n"
+            + "    \"http://a.b:0/x\",\n"
+            + "    \"http://a.b:080/\",\n"
+            + "    \"https://a.b:443/\",\n"
+            + "    \"https://a.b:80/\",\n"
+            + "    \"ftp://A.b:21/x y\",\n"
+            + "    \"wss://A.b:443/x y\",\n"
+            + "    \"http://a.b:65536/\",\n"
+            + "    \"http://a.b:8x/\"\n"
+            + "  ].forEach(function(url) {\n"
+            + "    try { log(new URL(url).href); } catch(e) { logEx(e); }\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The path is percent-encoded and the dot segments are resolved.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"http://a.b/a%20b/%C3%BC?%C3%A4%20b#%C3%BC%20c",
+             "http://a.b/y/z",
+             "http://a.b/y",
+             "http://a.b/",
+             "http://a.b/x/",
+             "http://a.b/",
+             "http://a.b/x/y",
+             "http://a.b/p%q",
+             "http://a.b/a+b,c!$&()*~",
+             "http://a.b/?x",
+             "http://a.b/#x",
+             "file:///y"})
+    public void ctorPath() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  [\n"
+            + "    \"http://a.b/a b/\\u00fc?\\u00e4 b#\\u00fc c\",\n"
+            + "    \"http://a.b/x/../y/./z\",\n"
+            + "    \"http://a.b/%7Ex/%2e%2E/y\",\n"
+            + "    \"http://a.b/..\",\n"
+            + "    \"http://a.b/x/.\",\n"
+            + "    \"http://a.b/x/..\",\n"
+            + "    \"http://a.b/x//../y\",\n"
+            + "    \"http://a.b/p%q\",\n"
+            + "    \"http://a.b/a+b,c!$&()*~\",\n"
+            + "    \"http://a.b?x\",\n"
+            + "    \"http://a.b#x\",\n"
+            + "    \"file:/x/../y\"\n"
+            + "  ].forEach(function(url) {\n"
+            + "    try { log(new URL(url).href); } catch(e) { logEx(e); }\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"http://a.b/x", "http://a/b", "http://a.b/c/d", "http://a.b/ab"})
+    public void ctorSlashes() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  [\n"
+            + "    \"http:a.b/x\",\n"
+            + "    \"http:///a/b\",\n"
+            + "    \"http:\\\\\\\\a.b\\\\c\\\\d\",\n"
+            + "    \"http://a.b/\\ta\\nb\"\n"
+            + "  ].forEach(function(url) {\n"
+            + "    try { log(new URL(url).href); } catch(e) { logEx(e); }\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"TypeError",
+             "TypeError",
+             "TypeError",
+             "mailto:y#x",
+             "http://a.b/p/q?x",
+             "http://a.b/p?q",
+             "http://u:p@a.b/x",
+             "https://c.d/e",
+             "http://a.b/p/x",
+             "http://x/",
+             "c:d",
+             "http://a.b/x/y"})
+    public void ctorBase() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  [\n"
+            + "    [\"http://a.b\", \"\"],\n"
+            + "    [\"http://a.b\", \"x\"],\n"
+            + "    [\"/x\", \"mailto:y\"],\n"
+            + "    [\"#x\", \"mailto:y\"],\n"
+            + "    [\"?x\", \"http://A.b/p/q?z#h\"],\n"
+            + "    [\"\", \"http://a.b/p?q#h\"],\n"
+            + "    [\"../x\", \"http://u:p@A.b:80/p/q\"],\n"
+            + "    [\"//C.d/e\", \"https://a.b/\"],\n"
+            + "    [\"http:x\", \"http://a.b/p/q\"],\n"
+            + "    [\"http:x\", \"https://a.b/p/q\"],\n"
+            + "    [\"c:d\", \"http://a.b\"],\n"
+            + "    [\"\\\\x\\\\y\", \"http://a.b/z\"]\n"
+            + "  ].forEach(function(args) {\n"
+            + "    try { log(new URL(args[0], args[1]).href); } catch(e) { logEx(e); }\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"http://a@x.y/p",
+             "http://a%20b@x.y/p",
+             "http://a%3Ab@x.y/p",
+             "http://a%40b@x.y/p",
+             "http://a%2Fb@x.y/p",
+             "http://a%20b@x.y/p",
+             "http://a%b@x.y/p",
+             "http://%C3%BC@x.y/p",
+             "http://x.y/p",
+             "http://a%09b@x.y/p"})
+    public void usernameEncoding() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  [\n"
+            + "    \"a\",\n"
+            + "    \"a b\",\n"
+            + "    \"a:b\",\n"
+            + "    \"a@b\",\n"
+            + "    \"a/b\",\n"
+            + "    \"a%20b\",\n"
+            + "    \"a%b\",\n"
+            + "    \"\\u00fc\",\n"
+            + "    \"\",\n"
+            + "    \"a\\tb\"\n"
+            + "  ].forEach(function(value) {\n"
+            + "    var url = new URL('http://x.y/p');\n"
+            + "    url.username = value;\n"
+            + "    log(url.href);\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"http://:a@x.y/p",
+             "http://:a%20b@x.y/p",
+             "http://:a%3Ab@x.y/p",
+             "http://:a%40b@x.y/p",
+             "http://:a%2Fb@x.y/p",
+             "http://:a%20b@x.y/p",
+             "http://:a%b@x.y/p",
+             "http://:%C3%BC@x.y/p",
+             "http://x.y/p",
+             "http://:a%09b@x.y/p"})
+    public void passwordEncoding() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  [\n"
+            + "    \"a\",\n"
+            + "    \"a b\",\n"
+            + "    \"a:b\",\n"
+            + "    \"a@b\",\n"
+            + "    \"a/b\",\n"
+            + "    \"a%20b\",\n"
+            + "    \"a%b\",\n"
+            + "    \"\\u00fc\",\n"
+            + "    \"\",\n"
+            + "    \"a\\tb\"\n"
+            + "  ].forEach(function(value) {\n"
+            + "    var url = new URL('http://x.y/p');\n"
+            + "    url.password = value;\n"
+            + "    log(url.href);\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"http://x.y/a?q#h",
+             "http://x.y/a%20b?q#h",
+             "http://x.y/a%3Fb?q#h",
+             "http://x.y/a%23b?q#h",
+             "http://x.y/b?q#h",
+             "http://x.y/a/b/?q#h",
+             "http://x.y/?q#h",
+             "http://x.y/a/b?q#h",
+             "http://x.y/?q#h",
+             "http://x.y/%C3%BC?q#h",
+             "http://x.y/c?q#h",
+             "http://x.y//a//b?q#h",
+             "http://x.y/a%b?q#h",
+             "http://x.y/ab?q#h"})
+    public void pathnameEncoding() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  [\n"
+            + "    \"a\",\n"
+            + "    \"/a b\",\n"
+            + "    \"/a?b\",\n"
+            + "    \"/a#b\",\n"
+            + "    \"/a/../b\",\n"
+            + "    \"/a/./b/\",\n"
+            + "    \"..\",\n"
+            + "    \"\\\\a\\\\b\",\n"
+            + "    \"\",\n"
+            + "    \"/\\u00fc\",\n"
+            + "    \"/%7e/%2e%2e/c\",\n"
+            + "    \"//a//b\",\n"
+            + "    \"/a%b\",\n"
+            + "    \"/a\\tb\"\n"
+            + "  ].forEach(function(value) {\n"
+            + "    var url = new URL('http://x.y/p?q#h');\n"
+            + "    url.pathname = value;\n"
+            + "    log(url.href);\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"http://example.org:81/p",
+             "http://example.org:81/p",
+             "http://xn--mnchen-3ya.de:81/p",
+             "http://1.2.0.3:81/p",
+             "http://127.0.0.1:81/p",
+             "http://x.y:81/p",
+             "http://a:81/p",
+             "http://a:81/p",
+             "http://a:81/p",
+             "http://x.y:81/p",
+             "http://x.y:81/p",
+             "http://[::1]:81/p",
+             "http://a_b:81/p",
+             "http://x.y:81/p",
+             "http://x.y:81/p",
+             "http://a:81/p"})
+    public void hostnameNormalized() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  [\n"
+            + "    \"EXAMPLE.org\",\n"
+            + "    \"ex%41mple.org\",\n"
+            + "    \"m\\u00fcnchen.de\",\n"
+            + "    \"1.2.3\",\n"
+            + "    \"0x7f.1\",\n"
+            + "    \"a:82\",\n"
+            + "    \"a/b\",\n"
+            + "    \"a?b\",\n"
+            + "    \"a#b\",\n"
+            + "    \"a@b\",\n"
+            + "    \"\",\n"
+            + "    \"[::1]\",\n"
+            + "    \"a_b\",\n"
+            + "    \"a<b\",\n"
+            + "    \"256.1.1.1\",\n"
+            + "    \"a\\\\b\"\n"
+            + "  ].forEach(function(value) {\n"
+            + "    var url = new URL('http://x.y:81/p');\n"
+            + "    url.hostname = value;\n"
+            + "    log(url.href);\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"http://example.org:82/p",
+             "http://example.org:81/p",
+             "http://xn--mnchen-3ya.de/p",
+             "http://1.2.0.3:4/p",
+             "http://x.y:81/p",
+             "http://x.y:81/p",
+             "http://x.y:81/p"})
+    public void hostNormalized() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  [\n"
+            + "    \"EXAMPLE.org:82\",\n"
+            + "    \"ex%41mple.org\",\n"
+            + "    \"m\\u00fcnchen.de:80\",\n"
+            + "    \"1.2.3:4\",\n"
+            + "    \"a<b:4\",\n"
+            + "    \"256.1.1.1\",\n"
+            + "    \"a%zz\"\n"
+            + "  ].forEach(function(value) {\n"
+            + "    var url = new URL('http://x.y:81/p');\n"
+            + "    url.host = value;\n"
+            + "    log(url.href);\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"http://x.y/p?{}|^`%22%3C%3E\\%20%zz%",
+             "http://x.y/p?ab",
+             "http://x.y/p?%C3%BC",
+             "http://x.y/p?%23",
+             "http://x.y/p?a?b",
+             "http://x.y/p??a"})
+    public void searchSpecialChars() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  [\n"
+            + "    \"{}|^`\\\"<>\\\\ %zz%\",\n"
+            + "    \"a\\tb\",\n"
+            + "    \"\\u00fc\",\n"
+            + "    \"#\",\n"
+            + "    \"a?b\",\n"
+            + "    \"??a\"\n"
+            + "  ].forEach(function(value) {\n"
+            + "    var url = new URL('http://x.y/p');\n"
+            + "    url.search = value;\n"
+            + "    log(url.href);\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"mailto:x", "mailto:x", "file:///x", "foo://a%20b@x/y", "foo://A/y", "foo://x/a%20b"})
+    public void settersNotSpecial() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test(href, prop, value) {\n"
+            + "    var url = new URL(href);\n"
+            + "    url[prop] = value;\n"
+            + "    log(url.href);\n"
+            + "  }\n"
+            + "  test('mailto:x', 'username', 'a');\n"
+            + "  test('mailto:x', 'pathname', 'a');\n"
+            + "  test('file:///x', 'username', 'a');\n"
+            + "  test('foo://x/y', 'username', 'a b');\n"
+            + "  test('foo://x/y', 'hostname', 'A');\n"
+            + "  test('foo://x/y', 'pathname', 'a b');\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"http://a.b/", "TypeError", "http://a.b/"})
+    public void hrefInvalid() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var url = new URL('http://x.y/');\n"
+            + "  url.href = 'HTTP://A.B';\n"
+            + "  log(url.href);\n"
+            + "  try { url.href = 'x'; } catch(e) { logEx(e); }\n"
+            + "  log(url.href);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"null", "null", "null", "null", "http://a.b", "null"})
+    public void originNotSpecial() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  ['mailto:x', 'foo://a/b', 'about:blank', 'data:,x', 'blob:http://a.b/x', 'blob:x']"
+            + ".forEach(function(url) {\n"
+            + "    log(new URL(url).origin);\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"http://a.b/?#", "", ""})
+    public void emptySearchAndHash() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var url = new URL('http://a.b/?#');\n"
+            + "  log(url.href);\n"
+            + "  log(url.search);\n"
+            + "  log(url.hash);\n"
+            + "</script></body></html>";
 
         loadPageVerifyTitle2(html);
     }

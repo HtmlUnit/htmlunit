@@ -571,14 +571,6 @@ public class URLSearchParamsTest extends WebDriverTestCase {
     @Test
     @Alerts({"key+1=val1&key2=val2", "http://test.com/p?key%201=val1&key2=val2",
              "key2=val2", "http://test.com/p?key2=val2"})
-    @HtmlUnitNYI(CHROME = {"key+1=val1&key2=val2", "http://test.com/p?key 1=val1&key2=val2",
-                           "key2=val2", "http://test.com/p?key2=val2"},
-                 EDGE = {"key+1=val1&key2=val2", "http://test.com/p?key 1=val1&key2=val2",
-                         "key2=val2", "http://test.com/p?key2=val2"},
-                 FF = {"key+1=val1&key2=val2", "http://test.com/p?key 1=val1&key2=val2",
-                       "key2=val2", "http://test.com/p?key2=val2"},
-                 FF_ESR = {"key+1=val1&key2=val2", "http://test.com/p?key 1=val1&key2=val2",
-                           "key2=val2", "http://test.com/p?key2=val2"})
     public void deleteFromUrlSpecialChars() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html>\n"

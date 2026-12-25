@@ -32,7 +32,6 @@ import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxGetter;
 import org.htmlunit.javascript.configuration.JsxSetter;
 import org.htmlunit.javascript.host.dom.DOMTokenList;
-import org.htmlunit.util.StringUtils;
 import org.htmlunit.util.UrlUtils;
 
 /**
@@ -255,8 +254,19 @@ public class HTMLAreaElement extends HTMLElement {
      */
     @JsxSetter
     public void setHostname(final String hostname) throws MalformedURLException {
-        if (!StringUtils.isEmptyOrNull(hostname)) {
-            setUrl(UrlUtils.getUrlWithNewHost(getUrl(), hostname));
+        if (!isAttributeDefined(getDomNodeOrDie().getAttributeDirect("href"))) {
+            return;
+        }
+
+        try {
+            final URL url = getUrl();
+            final URL newUrl = UrlUtils.getUrlWithNewHostnameLikeSetter(url, hostname);
+            if (newUrl != url) {
+                setUrl(newUrl);
+            }
+        }
+        catch (final MalformedURLException ignored) {
+            // do nothing
         }
     }
 
@@ -452,7 +462,7 @@ public class HTMLAreaElement extends HTMLElement {
             }
 
             final URL url = ((HtmlPage) area.getPage()).getFullyQualifiedUrl(href);
-            setUrl(UrlUtils.getUrlWithNewUserName(url, username));
+            setUrl(UrlUtils.getUrlWithNewUserNameLikeSetter(url, username));
         }
         catch (final MalformedURLException ignored) {
             // ignore
@@ -487,7 +497,7 @@ public class HTMLAreaElement extends HTMLElement {
             }
 
             final URL url = ((HtmlPage) area.getPage()).getFullyQualifiedUrl(href);
-            setUrl(UrlUtils.getUrlWithNewUserPassword(url, password));
+            setUrl(UrlUtils.getUrlWithNewUserPasswordLikeSetter(url, password));
         }
         catch (final MalformedURLException ignored) {
             // ignore

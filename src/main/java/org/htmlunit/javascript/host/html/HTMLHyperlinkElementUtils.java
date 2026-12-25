@@ -103,7 +103,7 @@ final class HTMLHyperlinkElementUtils {
      * @return the hostname
      */
     static String getHostname(final URL url) {
-        return UrlUtils.encodeAnchor(url.getHost());
+        return url.getHost();
     }
 
     /**
@@ -134,7 +134,7 @@ final class HTMLHyperlinkElementUtils {
      * @throws MalformedURLException if an error occurs
      */
     static URL setPathname(final URL url, final String pathname) throws MalformedURLException {
-        return UrlUtils.getUrlWithNewPath(url, pathname);
+        return UrlUtils.getUrlWithNewPathLikeSetter(url, pathname);
     }
 
     /**

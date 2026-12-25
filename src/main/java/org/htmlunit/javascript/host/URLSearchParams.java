@@ -172,7 +172,7 @@ public class URLSearchParams extends HtmlUnitScriptable {
     @JsxConstructor
     public void jsConstructor(final Object params) {
         url_ = new URL();
-        url_.jsConstructor("http://www.htmlunit.org", "");
+        url_.jsConstructor("http://www.htmlunit.org", JavaScriptEngine.UNDEFINED);
 
         if (params == null || JavaScriptEngine.isUndefined(params)) {
             return;

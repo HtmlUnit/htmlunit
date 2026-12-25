@@ -1866,4 +1866,158 @@ public class HTMLAnchorElement2Test extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"http://a%20b:p@x.y:81/p?q#h",
+             "http://a%3Ab%40c:p@x.y:81/p?q#h",
+             "http://:p@x.y:81/p?q#h",
+             "http://EXAMPLE.org:p@x.y:81/p?q#h",
+             "http://a%2Fb:p@x.y:81/p?q#h",
+             "http://a%3Fb:p@x.y:81/p?q#h",
+             "http://1.2.3:p@x.y:81/p?q#h",
+             "http://%C3%BC:p@x.y:81/p?q#h",
+             "http://%2Fa%23b%2F..%2Fc:p@x.y:81/p?q#h"})
+    public void setUsernameNormalized() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  [\n"
+            + "    \"a b\",\n"
+            + "    \"a:b@c\",\n"
+            + "    \"\",\n"
+            + "    \"EXAMPLE.org\",\n"
+            + "    \"a/b\",\n"
+            + "    \"a?b\",\n"
+            + "    \"1.2.3\",\n"
+            + "    \"\\u00fc\",\n"
+            + "    \"/a#b/../c\"\n"
+            + "  ].forEach(function(value) {\n"
+            + "    var elem = document.createElement('a');\n"
+            + "    elem.href = 'http://u:p@x.y:81/p?q#h';\n"
+            + "    elem.username = value;\n"
+            + "    log(elem.href);\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"http://u:a%20b@x.y:81/p?q#h",
+             "http://u:a%3Ab%40c@x.y:81/p?q#h",
+             "http://u@x.y:81/p?q#h",
+             "http://u:EXAMPLE.org@x.y:81/p?q#h",
+             "http://u:a%2Fb@x.y:81/p?q#h",
+             "http://u:a%3Fb@x.y:81/p?q#h",
+             "http://u:1.2.3@x.y:81/p?q#h",
+             "http://u:%C3%BC@x.y:81/p?q#h",
+             "http://u:%2Fa%23b%2F..%2Fc@x.y:81/p?q#h"})
+    public void setPasswordNormalized() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  [\n"
+            + "    \"a b\",\n"
+            + "    \"a:b@c\",\n"
+            + "    \"\",\n"
+            + "    \"EXAMPLE.org\",\n"
+            + "    \"a/b\",\n"
+            + "    \"a?b\",\n"
+            + "    \"1.2.3\",\n"
+            + "    \"\\u00fc\",\n"
+            + "    \"/a#b/../c\"\n"
+            + "  ].forEach(function(value) {\n"
+            + "    var elem = document.createElement('a');\n"
+            + "    elem.href = 'http://u:p@x.y:81/p?q#h';\n"
+            + "    elem.password = value;\n"
+            + "    log(elem.href);\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"http://u:p@x.y:81/p?q#h",
+             "http://u:p@x.y:81/p?q#h",
+             "http://u:p@example.org:81/p?q#h",
+             "http://u:p@a:81/p?q#h",
+             "http://u:p@a:81/p?q#h",
+             "http://u:p@1.2.0.3:81/p?q#h",
+             "http://u:p@xn--tda:81/p?q#h",
+             "http://u:p@x.y:81/p?q#h"})
+    public void setHostnameNormalized() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  [\n"
+            + "    \"a:b@c\",\n"
+            + "    \"\",\n"
+            + "    \"EXAMPLE.org\",\n"
+            + "    \"a/b\",\n"
+            + "    \"a?b\",\n"
+            + "    \"1.2.3\",\n"
+            + "    \"\\u00fc\",\n"
+            + "    \"/a#b/../c\"\n"
+            + "  ].forEach(function(value) {\n"
+            + "    var elem = document.createElement('a');\n"
+            + "    elem.href = 'http://u:p@x.y:81/p?q#h';\n"
+            + "    elem.hostname = value;\n"
+            + "    log(elem.href);\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"http://u:p@x.y:81/a%20b?q#h",
+             "http://u:p@x.y:81/a:b@c?q#h",
+             "http://u:p@x.y:81/?q#h",
+             "http://u:p@x.y:81/EXAMPLE.org?q#h",
+             "http://u:p@x.y:81/a/b?q#h",
+             "http://u:p@x.y:81/a%3Fb?q#h",
+             "http://u:p@x.y:81/1.2.3?q#h",
+             "http://u:p@x.y:81/%C3%BC?q#h",
+             "http://u:p@x.y:81/c?q#h"})
+    public void setPathnameNormalized() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  [\n"
+            + "    \"a b\",\n"
+            + "    \"a:b@c\",\n"
+            + "    \"\",\n"
+            + "    \"EXAMPLE.org\",\n"
+            + "    \"a/b\",\n"
+            + "    \"a?b\",\n"
+            + "    \"1.2.3\",\n"
+            + "    \"\\u00fc\",\n"
+            + "    \"/a#b/../c\"\n"
+            + "  ].forEach(function(value) {\n"
+            + "    var elem = document.createElement('a');\n"
+            + "    elem.href = 'http://u:p@x.y:81/p?q#h';\n"
+            + "    elem.pathname = value;\n"
+            + "    log(elem.href);\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

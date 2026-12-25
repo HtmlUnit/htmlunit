@@ -580,7 +580,11 @@ public class Location extends HtmlUnitScriptable {
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Location/hostname">MDN Documentation</a>
      */
     public void setHostname(final String hostname) throws Exception {
-        setUrl(UrlUtils.getUrlWithNewHost(getUrl(), hostname));
+        final URL url = getUrl();
+        if (hostname.isEmpty() || StringUtils.isEmptyOrNull(url.getHost())) {
+            return;
+        }
+        setUrl(UrlUtils.getUrlWithNewHostnameLikeSetter(url, hostname));
     }
 
     /**
@@ -636,7 +640,11 @@ public class Location extends HtmlUnitScriptable {
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Location/pathname">MDN Documentation</a>
      */
     public void setPathname(final String pathname) throws Exception {
-        setUrl(UrlUtils.getUrlWithNewPath(getUrl(), pathname));
+        final URL url = getUrl();
+        final URL newUrl = UrlUtils.getUrlWithNewPathLikeSetter(url, pathname);
+        if (newUrl != url) {
+            setUrl(newUrl);
+        }
     }
 
     /**

@@ -357,18 +357,16 @@ public class HTMLAnchorElement extends HTMLElement {
      */
     @JsxSetter
     public void setHostname(final String hostname) throws MalformedURLException {
-        if (org.htmlunit.util.StringUtils.isEmptyOrNull(hostname) || hostname.indexOf(' ') > -1) {
-            return;
-        }
-
-        final int idx = hostname.indexOf('#');
-        final String host = idx > -1 ? hostname.substring(0, idx) : hostname;
-        if (host.isEmpty()) {
+        if (!isAttributeDefined(getDomNodeOrDie().getAttributeDirect("href"))) {
             return;
         }
 
         try {
-            setUrl(UrlUtils.getUrlWithNewHost(getUrl(), host));
+            final URL url = getUrl();
+            final URL newUrl = UrlUtils.getUrlWithNewHostnameLikeSetter(url, hostname);
+            if (newUrl != url) {
+                setUrl(newUrl);
+            }
         }
         catch (final MalformedURLException ignored) {
             // do nothing
@@ -659,7 +657,7 @@ public class HTMLAnchorElement extends HTMLElement {
             }
 
             final URL url = ((HtmlPage) anchor.getPage()).getFullyQualifiedUrl(href);
-            setUrl(UrlUtils.getUrlWithNewUserName(url, username));
+            setUrl(UrlUtils.getUrlWithNewUserNameLikeSetter(url, username));
         }
         catch (final MalformedURLException ignored) {
             // ignore
@@ -694,7 +692,7 @@ public class HTMLAnchorElement extends HTMLElement {
             }
 
             final URL url = ((HtmlPage) anchor.getPage()).getFullyQualifiedUrl(href);
-            setUrl(UrlUtils.getUrlWithNewUserPassword(url, password));
+            setUrl(UrlUtils.getUrlWithNewUserPasswordLikeSetter(url, password));
         }
         catch (final MalformedURLException ignored) {
             // ignore

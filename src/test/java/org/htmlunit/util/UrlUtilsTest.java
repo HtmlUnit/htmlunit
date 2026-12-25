@@ -21,9 +21,11 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.net.InetAddress;
+import java.net.MalformedURLException;
 import java.net.URL;
 
 import org.htmlunit.protocol.AnyHandler;
@@ -1249,5 +1251,46 @@ public class UrlUtilsTest {
                 UrlUtils.encodeUrl(new URL("http://localhost/##a# [b]"), ISO_8859_1).toExternalForm());
         assertEquals("http://localhost/#",
                 UrlUtils.encodeUrl(new URL("http://localhost/#"), ISO_8859_1).toExternalForm());
+    }
+
+    /**
+     * Test for {@link UrlUtils#parseAbsoluteUrl(String)}.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void parseAbsoluteUrl() throws Exception {
+        assertEquals("http://a.org/", UrlUtils.parseAbsoluteUrl("HTTP://A.org").toExternalForm());
+        assertEquals("http://u:p@a.org/b?c#d",
+                UrlUtils.parseAbsoluteUrl(" http:\\\\u:p@a.org:80\\b?c#d ").toExternalForm());
+        assertEquals("https://127.0.0.1:80/", UrlUtils.parseAbsoluteUrl("https://0x7f.1:80/").toExternalForm());
+        assertEquals("http://a.org/c%20d", UrlUtils.parseAbsoluteUrl("http://a.org/b/../c d").toExternalForm());
+        assertEquals("http://[::1]:81/", UrlUtils.parseAbsoluteUrl("http://[::1]:81").toExternalForm());
+        assertEquals("mailto:A b", UrlUtils.parseAbsoluteUrl("mailto:A b").toExternalForm());
+    }
+
+    /**
+     * Test for {@link UrlUtils#parseAbsoluteUrl(String)} with invalid urls.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void parseAbsoluteUrlInvalid() throws Exception {
+        for (final String url : new String[] {"", "a", "/a", "//a.org/", "http:", "http://", "http://u@/",
+                "http://a b/", "http://a.org:x/", "http://a.org:65536/", "http://256.256/", "http://[::1",
+                "http://[x]/", "file://a^b/"}) {
+            assertThrows(MalformedURLException.class, () -> UrlUtils.parseAbsoluteUrl(url), url);
+        }
+    }
+
+    /**
+     * Test for {@link UrlUtils#parseUrl(String, String)}.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void parseUrl() throws Exception {
+        assertEquals("http://a.org/c", UrlUtils.parseUrl("c", "http://A.org/b").toExternalForm());
+        assertEquals("http://a.org/b?c", UrlUtils.parseUrl("", "http://a.org/b?c#d").toExternalForm());
+        assertEquals("http://a.org/x/c", UrlUtils.parseUrl("http:c", "http://a.org/x/b").toExternalForm());
+        assertThrows(MalformedURLException.class, () -> UrlUtils.parseUrl("b", "mailto:a"));
+        assertThrows(MalformedURLException.class, () -> UrlUtils.parseUrl("http://a.org", "b"));
     }
 }

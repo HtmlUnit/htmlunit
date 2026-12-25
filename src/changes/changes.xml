@@ -9,6 +9,11 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                The URL constructor and the setters of URL (and also a, area, and location) normalize the host (lower
+                case, ASCII, IPv4 addresses), percent-encode username, password, pathname, and search, and resolve the
+                dot segments of the path like the URL Standard; invalid hosts and ports are detected.
+            </action>
+            <action type="fix" dev="rbri">
                 The setters of all number properties (e.g. cols, rows, maxLength, minLength, size, colSpan, rowSpan,
                 span, and the width of pre, img, and input) convert the value like browsers do; values out of range
                 are replaced by the default or an IndexSizeError is thrown.

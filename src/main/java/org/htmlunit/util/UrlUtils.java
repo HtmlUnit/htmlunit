@@ -18,6 +18,7 @@ import static java.nio.charset.StandardCharsets.US_ASCII;
 import static java.nio.charset.StandardCharsets.UTF_8;
 
 import java.io.ByteArrayOutputStream;
+import java.net.IDN;
 import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -25,7 +26,10 @@ import java.net.URL;
 import java.net.URLEncoder;
 import java.net.URLStreamHandler;
 import java.nio.charset.Charset;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.BitSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 
@@ -73,6 +77,15 @@ public final class UrlUtils {
     private static final BitSet PATH_ALLOWED_CHARS = new BitSet(256);
     private static final BitSet QUERY_ALLOWED_CHARS = new BitSet(256);
     private static final BitSet ANCHOR_ALLOWED_CHARS = new BitSet(256);
+
+    // the percent-encode sets of the URL Standard; control chars and everything outside of ASCII
+    // are always percent-encoded and therefore not listed here
+    private static final String FRAGMENT_ENCODE_SET = " \"<>`";
+    private static final String QUERY_ENCODE_SET = " \"#<>'";
+    private static final String PATH_ENCODE_SET = " \"#<>?^`{}";
+    private static final String USERINFO_ENCODE_SET = PATH_ENCODE_SET + "/:;=@[\\]|";
+
+    private static final String FORBIDDEN_HOST_CHARS = " #/:<>?@[\\]^|%";
 
     /*
       URI allowed char initialization; based on HttpClient 3.1's URI bit sets.
@@ -331,27 +344,26 @@ public final class UrlUtils {
             return null;
         }
 
-        final StringBuilder result = new StringBuilder(hash.length());
-        int i = 0;
-        while (i < hash.length()) {
-            int codePoint = hash.codePointAt(i);
-            i += Character.charCount(codePoint);
+        return percentEncode(removeTabAndNewline(hash), FRAGMENT_ENCODE_SET);
+    }
 
-            if (codePoint == '\t' || codePoint == '\n' || codePoint == '\r') {
-                continue;
+    /**
+     * Percent-encodes control chars, everything outside of ASCII, and the given chars. A '%' is never changed;
+     * therefore already encoded strings are not encoded again.
+     *
+     * @param value the string to encode
+     * @param encodeSet the (ASCII) chars to encode
+     * @return the encoded string
+     * @see <a href="https://url.spec.whatwg.org/#string-utf-8-percent-encode">URL Standard - UTF-8 percent-encode</a>
+     */
+    private static String percentEncode(final String value, final String encodeSet) {
+        final StringBuilder result = new StringBuilder(value.length());
+        for (final byte b : StringUtils.toUsvString(value).getBytes(UTF_8)) {
+            // the bytes of non ASCII chars are negative
+            if (b >= ' ' && b != 0x7F && encodeSet.indexOf(b) == -1) {
+                result.append((char) b);
             }
-
-            if (codePoint > ' ' && codePoint < 0x7F
-                    && codePoint != '"' && codePoint != '<' && codePoint != '>' && codePoint != '`') {
-                result.append((char) codePoint);
-                continue;
-            }
-
-            if (codePoint >= Character.MIN_SURROGATE && codePoint <= Character.MAX_SURROGATE) {
-                // unpaired surrogate
-                codePoint = 0xFFFD;
-            }
-            for (final byte b : Character.toString(codePoint).getBytes(UTF_8)) {
+            else {
                 result.append('%')
                     .append(Character.toUpperCase(Character.forDigit((b >> 4) & 0xF, 16)))
                     .append(Character.toUpperCase(Character.forDigit(b & 0xF, 16)));
@@ -361,16 +373,21 @@ public final class UrlUtils {
     }
 
     /**
-     * Encodes and escapes the specified URI hash string.
+     * Encodes the specified query string (without the leading '?') like the query state of the URL parser:
+     * only control chars, space, '"', '#', '&lt;', '&gt;', the apostrophe, and everything outside of ASCII is
+     * percent-encoded. Tabs and newlines are removed; a '%' is never changed, therefore already encoded strings
+     * are not encoded again.
      *
-     * @param query the query string to encode and escape
-     * @return the encoded and escaped hash string
+     * @param query the query string to encode
+     * @return the encoded query string
+     * @see <a href="https://url.spec.whatwg.org/#special-query-percent-encode-set">URL Standard - special-query
+     *        percent-encode set</a>
      */
     public static String encodeQuery(final String query) {
         if (query == null) {
             return null;
         }
-        return encode(query, QUERY_ALLOWED_CHARS, UTF_8);
+        return percentEncode(removeTabAndNewline(query), QUERY_ENCODE_SET);
     }
 
     /**
@@ -610,6 +627,31 @@ public final class UrlUtils {
      * @see <a href="https://url.spec.whatwg.org/#dom-url-host">URL Standard - host setter</a>
      */
     public static URL getUrlWithNewHostLikeSetter(final URL url, final String host) {
+        return getUrlWithNewHost(url, host, true);
+    }
+
+    /**
+     * Returns the URL with the host changed like the {@code hostname} setter of the URL Standard does it.
+     * This is like {@link #getUrlWithNewHostLikeSetter(URL, String)} but a value with a port is ignored.
+     *
+     * @param url the URL
+     * @param hostname the new host
+     * @return the new URL or the given URL if the host is not changed
+     * @see <a href="https://url.spec.whatwg.org/#dom-url-hostname">URL Standard - hostname setter</a>
+     */
+    public static URL getUrlWithNewHostnameLikeSetter(final URL url, final String hostname) {
+        return getUrlWithNewHost(url, hostname, false);
+    }
+
+    /**
+     * Returns the URL with the host and the (optional) port changed.
+     *
+     * @param url the URL
+     * @param host the new host with an optional port
+     * @param portAllowed if {@code false} the URL is not changed if the host has a port
+     * @return the new URL or the given URL if the host is not changed
+     */
+    private static URL getUrlWithNewHost(final URL url, final String host, final boolean portAllowed) {
         final boolean isFile = FILE.equals(url.getProtocol());
         if (StringUtils.isEmptyOrNull(url.getHost()) && !isFile) {
             return url;
@@ -622,9 +664,6 @@ public final class UrlUtils {
             final char c = value.charAt(end);
             if (c == '/' || c == '\\' || c == '?' || c == '#' || c == ':' && !insideBrackets) {
                 break;
-            }
-            if (c == ' ' || c == '@') {
-                return url;
             }
             if (c == '[') {
                 insideBrackets = true;
@@ -639,16 +678,304 @@ public final class UrlUtils {
         }
 
         int port = url.getPort();
-        if (!isFile && end < value.length() && value.charAt(end) == ':') {
-            port = parsePort(value.substring(end + 1), port);
+        if (end < value.length() && value.charAt(end) == ':') {
+            if (!portAllowed) {
+                return url;
+            }
+            if (!isFile) {
+                port = parsePort(value.substring(end + 1), port);
+            }
         }
 
         try {
-            return removeRedundantPort(getUrlWithNewHostAndPort(url, normalizeIpNumber(value.substring(0, end)), port));
+            String newHost = value.substring(0, end);
+            newHost = isSpecialScheme(url.getProtocol()) ? parseHost(newHost) : parseOpaqueHost(newHost);
+            return removeRedundantPort(getUrlWithNewHostAndPort(url, newHost, port));
         }
         catch (final MalformedURLException e) {
             return url;
         }
+    }
+
+    /**
+     * Returns the URL with the user name changed like the {@code username} setter of the URL Standard does it.
+     * The user name is percent-encoded; URLs without a host and file URLs have no user name.
+     *
+     * @param url the URL
+     * @param username the new user name; an empty string removes it
+     * @return the new URL or the given URL if this can't have a user name
+     * @see <a href="https://url.spec.whatwg.org/#dom-url-username">URL Standard - username setter</a>
+     */
+    public static URL getUrlWithNewUserNameLikeSetter(final URL url, final String username) {
+        final String password = url.getUserInfo() == null ? "" : StringUtils.substringAfter(url.getUserInfo(), ":");
+        return getUrlWithNewUserInfo(url, percentEncode(username, USERINFO_ENCODE_SET), password);
+    }
+
+    /**
+     * Returns the URL with the password changed like the {@code password} setter of the URL Standard does it.
+     * The password is percent-encoded; URLs without a host and file URLs have no password.
+     *
+     * @param url the URL
+     * @param password the new password; an empty string removes it
+     * @return the new URL or the given URL if this can't have a password
+     * @see <a href="https://url.spec.whatwg.org/#dom-url-password">URL Standard - password setter</a>
+     */
+    public static URL getUrlWithNewUserPasswordLikeSetter(final URL url, final String password) {
+        final String username = url.getUserInfo() == null ? "" : StringUtils.substringBefore(url.getUserInfo(), ":");
+        return getUrlWithNewUserInfo(url, username, percentEncode(password, USERINFO_ENCODE_SET));
+    }
+
+    /**
+     * Returns the URL with the given (already encoded) user name and password.
+     *
+     * @param url the URL
+     * @param username the user name or an empty string
+     * @param password the password or an empty string
+     * @return the new URL or the given URL if this can't have a user name and password
+     */
+    private static URL getUrlWithNewUserInfo(final URL url, final String username, final String password) {
+        if (StringUtils.isEmptyOrNull(url.getHost()) || FILE.equals(url.getProtocol())) {
+            return url;
+        }
+
+        final String userInfo = password.isEmpty() ? username : username + ":" + password;
+        try {
+            return createNewUrl(url.getProtocol(), userInfo.isEmpty() ? null : userInfo,
+                    url.getHost(), url.getPort(), url.getPath(), url.getRef(), url.getQuery());
+        }
+        catch (final MalformedURLException e) {
+            return url;
+        }
+    }
+
+    /**
+     * Returns the URL with the path changed like the {@code pathname} setter of the URL Standard does it.
+     * The path is percent-encoded (including '?' and '#') and the dot segments are resolved; the path of URLs
+     * like {@code mailto:abc} is not changed.
+     *
+     * @param url the URL
+     * @param pathname the new path
+     * @return the new URL or the given URL if the path can't be changed
+     * @see <a href="https://url.spec.whatwg.org/#dom-url-pathname">URL Standard - pathname setter</a>
+     */
+    public static URL getUrlWithNewPathLikeSetter(final URL url, final String pathname) {
+        final boolean isSpecial = isSpecialScheme(url.getProtocol());
+        if (!isSpecial && StringUtils.isEmptyOrNull(url.getHost()) && !url.getPath().startsWith("/")) {
+            return url;
+        }
+
+        try {
+            return getUrlWithNewPath(url, parsePath(pathname, isSpecial));
+        }
+        catch (final MalformedURLException e) {
+            return url;
+        }
+    }
+
+    /**
+     * Creates a URL from the given absolute URL string like the URL parser of the URL Standard.
+     * For the special schemes the result is normalized:
+     * <ul>
+     * <li>The scheme and the host are lower case, the host is converted to ASCII, and IPv4 addresses have
+     * four parts.</li>
+     * <li>User name, password, path, query, and fragment are percent-encoded.</li>
+     * <li>The default port and an empty user info are removed.</li>
+     * <li>The dot segments of the path are resolved.</li>
+     * </ul>
+     *
+     * @param url the absolute URL string
+     * @return the URL
+     * @throws MalformedURLException if this is not a valid absolute URL
+     * @see <a href="https://url.spec.whatwg.org/#concept-basic-url-parser">URL Standard - basic URL parser</a>
+     */
+    public static URL parseAbsoluteUrl(final String url) throws MalformedURLException {
+        String spec = removeIgnoredCharacters(url);
+        final String givenScheme = getScheme(spec);
+        if (givenScheme == null) {
+            throw new MalformedURLException("no scheme: " + url);
+        }
+        if (!isSpecialScheme(givenScheme)) {
+            return toUrlUnsafe(spec);
+        }
+
+        final String scheme = givenScheme.toLowerCase(Locale.ROOT);
+        spec = backslashesToSlashes(spec).substring(scheme.length() + 1);
+
+        String fragment = "";
+        int pos = spec.indexOf('#');
+        if (pos > -1) {
+            fragment = "#" + encodeHash(spec.substring(pos + 1));
+            spec = spec.substring(0, pos);
+        }
+        String query = "";
+        pos = spec.indexOf('?');
+        if (pos > -1) {
+            query = "?" + encodeQuery(spec.substring(pos + 1));
+            spec = spec.substring(0, pos);
+        }
+
+        String authority = "";
+        if (!FILE.equals(scheme)) {
+            int start = 0;
+            while (start < spec.length() && spec.charAt(start) == '/') {
+                start++;
+            }
+            final int end = indexOfSlash(spec, start);
+            authority = parseAuthority(scheme, spec.substring(start, end));
+            spec = spec.substring(end);
+        }
+        else if (spec.startsWith("//")) {
+            final int end = indexOfSlash(spec, 2);
+            if (end > 2) {
+                authority = parseHost(spec.substring(2, end));
+            }
+            spec = spec.substring(end);
+        }
+
+        return toUrlUnsafe(scheme + "://" + authority + parsePath(spec, true) + query + fragment);
+    }
+
+    /**
+     * Creates a URL from the given URL string and the base URL like the URL parser of the URL Standard.
+     *
+     * @param url the absolute or relative URL string
+     * @param baseUrl the absolute URL string used to resolve a relative URL
+     * @return the URL
+     * @throws MalformedURLException if the URL or the base URL is not valid
+     * @see #parseAbsoluteUrl(String)
+     */
+    public static URL parseUrl(final String url, final String baseUrl) throws MalformedURLException {
+        final URL base = parseAbsoluteUrl(baseUrl);
+        final String spec = removeIgnoredCharacters(url);
+        if (spec.isEmpty() && base.getPath().startsWith("/")) {
+            return getUrlWithoutRef(base);
+        }
+
+        final String scheme = getScheme(spec);
+        if (scheme != null) {
+            // 'http:abc' is relative if the base url has the same scheme
+            if (!isSpecialScheme(scheme) || !scheme.equalsIgnoreCase(base.getProtocol())
+                    || spec.startsWith("/", scheme.length() + 1) || spec.startsWith("\\", scheme.length() + 1)) {
+                return parseAbsoluteUrl(spec);
+            }
+            return parseUrl(spec.substring(scheme.length() + 1), baseUrl);
+        }
+
+        // base urls like 'mailto:abc' support only fragments
+        if (StringUtils.isEmptyOrNull(base.getHost()) && !base.getPath().startsWith("/") && !spec.startsWith("#")) {
+            throw new MalformedURLException("Can't resolve '" + url + "' with the base url '" + baseUrl + "'");
+        }
+        return parseAbsoluteUrl(resolveUrl(serialize(base), spec));
+    }
+
+    /**
+     * Returns the index of the next slash or the length of the string if there is none.
+     *
+     * @param value the string to search
+     * @param start the index to start from
+     * @return the index
+     */
+    private static int indexOfSlash(final String value, final int start) {
+        final int pos = value.indexOf('/', start);
+        return pos == -1 ? value.length() : pos;
+    }
+
+    /**
+     * Parses and normalizes the user info, the host, and the port.
+     *
+     * @param scheme the special scheme (lower case)
+     * @param authority the part between the slashes
+     * @return the normalized authority
+     * @throws MalformedURLException if the host or the port is not valid
+     */
+    private static String parseAuthority(final String scheme, final String authority) throws MalformedURLException {
+        final StringBuilder result = new StringBuilder();
+
+        final int atPos = authority.lastIndexOf('@');
+        if (atPos > -1) {
+            final String userInfo = authority.substring(0, atPos);
+            final int colonPos = userInfo.indexOf(':');
+            final String username = colonPos == -1 ? userInfo : userInfo.substring(0, colonPos);
+            final String password = colonPos == -1 ? "" : userInfo.substring(colonPos + 1);
+            result.append(percentEncode(username, USERINFO_ENCODE_SET));
+            if (!password.isEmpty()) {
+                result.append(':').append(percentEncode(password, USERINFO_ENCODE_SET));
+            }
+            if (!result.isEmpty()) {
+                result.append('@');
+            }
+        }
+
+        String host = authority.substring(atPos + 1);
+        String port = "";
+        final int portPos = host.lastIndexOf(':');
+        if (portPos > host.lastIndexOf(']')) {
+            port = host.substring(portPos + 1);
+            host = host.substring(0, portPos);
+        }
+
+        result.append(parseHost(host));
+        if (!port.isEmpty()) {
+            final int portNumber = parsePort(port, -1);
+            if (portNumber == -1 || !port.chars().allMatch(c -> c >= '0' && c <= '9')) {
+                throw new MalformedURLException("Invalid port: " + port);
+            }
+            if (portNumber != getDefaultPort(scheme)) {
+                result.append(':').append(portNumber);
+            }
+        }
+        return result.toString();
+    }
+
+    /**
+     * Returns the default port of a special scheme or -1 if there is none.
+     *
+     * @param scheme the scheme (lower case)
+     * @return the default port
+     */
+    private static int getDefaultPort(final String scheme) {
+        return switch (scheme) {
+            case "http", "ws" -> 80;
+            case HTTPS, "wss" -> 443;
+            case "ftp" -> 21;
+            default -> -1;
+        };
+    }
+
+    /**
+     * Parses the path; the result is percent-encoded and has no dot segments.
+     *
+     * @param value the path
+     * @param isSpecial if {@code true} backslashes are handled like slashes and the path is never empty
+     * @return the path; starts with a slash if not empty
+     * @see <a href="https://url.spec.whatwg.org/#path-state">URL Standard - path state</a>
+     */
+    private static String parsePath(final String value, final boolean isSpecial) {
+        String path = percentEncode(removeTabAndNewline(value), PATH_ENCODE_SET);
+        if (isSpecial) {
+            path = path.replace('\\', '/');
+        }
+        if (path.isEmpty()) {
+            return isSpecial ? "/" : "";
+        }
+
+        final String[] segments = (path.charAt(0) == '/' ? path.substring(1) : path).split("/", -1);
+        final List<String> result = new ArrayList<>(segments.length);
+        for (int i = 0; i < segments.length; i++) {
+            // the dots may be percent-encoded
+            final String dots = segments[i].length() > 6 ? "" : segments[i].replace("%2e", ".").replace("%2E", ".");
+            final boolean isParent = "..".equals(dots);
+            if (isParent && !result.isEmpty()) {
+                result.remove(result.size() - 1);
+            }
+            if (!isParent && !".".equals(dots)) {
+                result.add(segments[i]);
+            }
+            else if (i == segments.length - 1) {
+                result.add("");
+            }
+        }
+        return "/" + String.join("/", result);
     }
 
     /**
@@ -668,18 +995,123 @@ public final class UrlUtils {
     }
 
     /**
-     * Converts a host that is only a number into an ip address (e.g. 17 to 0.0.0.17).
+     * Parses the host of a special URL. The result is lower case and ASCII only; numbers are converted into
+     * an IPv4 address (e.g. 17 to 0.0.0.17).
+     *
+     * @param value the host
+     * @return the normalized host
+     * @throws MalformedURLException if this is not a valid host
+     * @see <a href="https://url.spec.whatwg.org/#host-parsing">URL Standard - host parsing</a>
      */
-    private static String normalizeIpNumber(final String host) {
-        if (host.length() > 10 || !host.chars().allMatch(c -> c >= '0' && c <= '9')) {
-            return host;
+    private static String parseHost(final String value) throws MalformedURLException {
+        if (value.startsWith("[")) {
+            // IPv6; the address itself is validated by java.net.URL
+            if (!value.endsWith("]")) {
+                throw new MalformedURLException("Invalid host: " + value);
+            }
+            return value.toLowerCase(Locale.ROOT);
         }
 
-        final long ip = Long.parseLong(host);
-        if (ip > 0xFFFF_FFFFL) {
+        // decode() replaces '+' by a space
+        String host = value.indexOf('%') == -1 ? value : decode(value.replace("+", "%2B"));
+        if (!host.chars().allMatch(c -> c < 0x80)) {
+            try {
+                host = IDN.toASCII(host, IDN.ALLOW_UNASSIGNED);
+            }
+            catch (final IllegalArgumentException e) {
+                throw new MalformedURLException("Invalid host: " + value);
+            }
+        }
+        if (host.isEmpty()
+                || !host.chars().allMatch(c -> c >= ' ' && c != 0x7F && FORBIDDEN_HOST_CHARS.indexOf(c) == -1)) {
+            throw new MalformedURLException("Invalid host: " + value);
+        }
+        return parseIPv4(host.toLowerCase(Locale.ROOT));
+    }
+
+    /**
+     * Parses the host of a URL that is not special; the case is not changed.
+     *
+     * @param value the host
+     * @return the percent-encoded host
+     * @throws MalformedURLException if the host contains a forbidden char
+     * @see <a href="https://url.spec.whatwg.org/#concept-opaque-host-parser">URL Standard - opaque-host parser</a>
+     */
+    private static String parseOpaqueHost(final String value) throws MalformedURLException {
+        if (!value.startsWith("[") && !value.chars().allMatch(c -> c == '%' || FORBIDDEN_HOST_CHARS.indexOf(c) == -1)) {
+            throw new MalformedURLException("Invalid host: " + value);
+        }
+        return percentEncode(value, "");
+    }
+
+    /**
+     * Converts the host into an IPv4 address with four decimal parts if the last part is a number.
+     *
+     * @param host the host (lower case)
+     * @return the address or the unchanged host if the last part is not a number
+     * @throws MalformedURLException if the last part is a number but this is not a valid address
+     * @see <a href="https://url.spec.whatwg.org/#concept-ipv4-parser">URL Standard - IPv4 parser</a>
+     */
+    private static String parseIPv4(final String host) throws MalformedURLException {
+        String[] parts = host.split("\\.", -1);
+        if (parts.length > 1 && parts[parts.length - 1].isEmpty()) {
+            parts = Arrays.copyOf(parts, parts.length - 1);
+        }
+
+        if (!parts[parts.length - 1].matches("[0-9]+|0x[0-9a-f]*")) {
             return host;
         }
+        if (parts.length > 4) {
+            throw new MalformedURLException("Invalid IPv4 address: " + host);
+        }
+
+        long ip = 0;
+        for (int i = 0; i < parts.length; i++) {
+            final long number = parseIPv4Number(parts[i]);
+            // the last part fills all remaining bytes
+            final long limit = i == parts.length - 1 ? 1L << 8 * (5 - parts.length) : 256;
+            if (number < 0 || number >= limit) {
+                throw new MalformedURLException("Invalid IPv4 address: " + host);
+            }
+            ip = ip * limit + number;
+        }
         return (ip >> 24) + "." + (ip >> 16 & 0xFF) + "." + (ip >> 8 & 0xFF) + "." + (ip & 0xFF);
+    }
+
+    /**
+     * Parses a decimal, octal (leading 0), or hexadecimal (leading 0x) number.
+     *
+     * @param value the string to parse (lower case)
+     * @return the number or -1 if this is not a valid number or too large for an address
+     */
+    private static long parseIPv4Number(final String value) {
+        if (value.isEmpty()) {
+            return -1;
+        }
+
+        String digits = value;
+        int radix = 10;
+        if (value.startsWith("0x")) {
+            digits = value.substring(2);
+            radix = 16;
+        }
+        else if (value.length() > 1 && value.charAt(0) == '0') {
+            digits = value.substring(1);
+            radix = 8;
+        }
+
+        long result = 0;
+        for (int i = 0; i < digits.length(); i++) {
+            final int digit = Character.digit(digits.charAt(i), radix);
+            if (digit == -1) {
+                return -1;
+            }
+            result = result * radix + digit;
+            if (result > 0xFFFF_FFFFL) {
+                return -1;
+            }
+        }
+        return result;
     }
 
     private static String removeTabAndNewline(final String value) {
@@ -910,7 +1342,7 @@ public final class UrlUtils {
             s.append(ref);
         }
 
-        return new URL(s.toString());
+        return toUrlUnsafe(s.toString());
     }
 
     /**
