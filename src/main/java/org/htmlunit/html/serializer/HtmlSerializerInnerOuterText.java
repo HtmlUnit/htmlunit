@@ -392,8 +392,11 @@ public class HtmlSerializerInnerOuterText {
         if (window != null && window.getWebClient().getOptions().isCssEnabled()) {
             return window.getComputedStyle(element, null).getDisplay();
         }
-        if (element.isHidden()) {
+        if (element.isHidden() || element.isClosedPopover()) {
             return "none";
+        }
+        if (element.isPopoverOpen()) {
+            return "block";
         }
         if (element instanceof HtmlDialog dialog) {
             return dialog.isOpen() ? "block" : "none";

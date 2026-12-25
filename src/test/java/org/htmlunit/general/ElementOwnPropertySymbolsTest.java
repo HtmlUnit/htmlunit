@@ -2876,6 +2876,17 @@ public class ElementOwnPropertySymbolsTest extends WebDriverTestCase {
     }
 
     /**
+     * Test {@link org.htmlunit.javascript.host.event.ToggleEvent}.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("Symbol(Symbol.toStringTag) [C] [ToggleEvent]")
+    public void toggleEvent() throws Exception {
+        testString("", "new ToggleEvent('toggle')");
+    }
+
+    /**
      * Test {@link org.htmlunit.javascript.host.event.TransitionEvent}.
      *
      * @throws Exception if the test fails

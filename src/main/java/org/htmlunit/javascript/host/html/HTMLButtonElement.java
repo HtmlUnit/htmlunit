@@ -16,6 +16,8 @@ package org.htmlunit.javascript.host.html;
 
 import org.htmlunit.html.DomElement;
 import org.htmlunit.html.HtmlButton;
+import org.htmlunit.html.HtmlElement;
+import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.javascript.configuration.JsxAnyReturnType;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
@@ -357,5 +359,36 @@ public class HTMLButtonElement extends HTMLElement {
     @JsxSetter
     public void setPopoverTargetAction(final String popoverTargetAction) {
         getDomNodeOrDie().setAttribute("popovertargetaction", popoverTargetAction);
+    }
+
+    /**
+     * Returns the popover controlled by this element.
+     *
+     * @return the element or {@code null}
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLButtonElement/popoverTargetElement">MDN Documentation</a>
+     */
+    @JsxGetter
+    public HTMLElement getPopoverTargetElement() {
+        final HtmlElement target = ((HtmlButton) getDomNodeOrDie()).getPopoverTargetElement();
+        return target == null ? null : target.getScriptableObject();
+    }
+
+    /**
+     * Sets the popover controlled by this element.
+     *
+     * @param element the element or {@code null}
+     */
+    @JsxSetter
+    public void setPopoverTargetElement(final Object element) {
+        HtmlElement target = null;
+        if (element != null && !JavaScriptEngine.isUndefined(element)) {
+            if (!(element instanceof HTMLElement htmlElement)) {
+                throw JavaScriptEngine.typeError(
+                        "Failed to set the 'popoverTargetElement' property on 'HTMLButtonElement': "
+                        + "Failed to convert value to 'Element'.");
+            }
+            target = htmlElement.getDomNodeOrDie();
+        }
+        ((HtmlButton) getDomNodeOrDie()).setPopoverTargetElement(target);
     }
 }

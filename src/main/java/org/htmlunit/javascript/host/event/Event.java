@@ -201,6 +201,9 @@ public class Event extends HtmlUnitScriptable {
     /** The deviceorientation event type, triggered by {@code deviceorientation} event handlers. */
     public static final String TYPE_DEVICEORIENTATION = "deviceorientation";
 
+    /** The beforetoggle event type, triggered by {@code beforetoggle} event handlers. */
+    public static final String TYPE_BEFORETOGGLE = "beforetoggle";
+
     /** The toggle event type, triggered by {@code toggle} event handlers. */
     public static final String TYPE_TOGGLE = "toggle";
 

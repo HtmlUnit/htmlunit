@@ -1897,6 +1897,11 @@ public class CtorPrototypeTest extends WebDriverTestCase {
         test("TimeEvent");
     }
 
+    @Alerts("false")
+    void _ToggleEvent() throws Exception {
+        test("ToggleEvent");
+    }
+
     @Alerts(DEFAULT = "true",
             FF = "exception",
             FF_ESR = "exception")

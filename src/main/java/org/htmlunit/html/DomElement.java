@@ -1270,6 +1270,9 @@ public class DomElement extends DomNamespaceNode implements Element {
         synchronized (page.getScriptLock()) {
             if (triggerMouseEvents) {
                 mouseDown(shiftKey, ctrlKey, altKey, MouseEvent.BUTTON_LEFT);
+                if (page instanceof HtmlPage htmlPage) {
+                    htmlPage.getPopoverManager().hideByClick(this);
+                }
             }
 
             final AbstractJavaScriptEngine<?> jsEngine = webClient.getJavaScriptEngine();

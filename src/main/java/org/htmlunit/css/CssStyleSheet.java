@@ -215,7 +215,7 @@ public class CssStyleSheet implements Serializable {
 
         final Set<String> css4 = new HashSet<>(Arrays.asList(
                 // only what is supported at the moment
-                "focus-within", "focus-visible", "scope"));
+                "focus-within", "focus-visible", "popover-open", "scope"));
         css4.addAll(CSS3_PSEUDO_CLASSES);
         CSS4_PSEUDO_CLASSES = Collections.unmodifiableSet(css4);
     }
@@ -1026,6 +1026,9 @@ public class CssStyleSheet implements Serializable {
 
             case "indeterminate":
                 return isIndeterminate(element);
+
+            case "popover-open":
+                return element instanceof HtmlElement he && he.isPopoverOpen();
 
             case "checked":
                 return (element instanceof HtmlCheckBoxInput hcbi && hcbi.isChecked())

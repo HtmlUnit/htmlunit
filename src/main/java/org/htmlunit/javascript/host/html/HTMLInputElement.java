@@ -29,6 +29,7 @@ import org.htmlunit.html.DomElement;
 import org.htmlunit.html.DomNode;
 import org.htmlunit.html.HtmlCheckBoxInput;
 import org.htmlunit.html.HtmlDataList;
+import org.htmlunit.html.HtmlElement;
 import org.htmlunit.html.HtmlFileInput;
 import org.htmlunit.html.HtmlInput;
 import org.htmlunit.html.HtmlNumberInput;
@@ -1321,5 +1322,36 @@ public class HTMLInputElement extends HTMLElement {
     @JsxSetter
     public void setPopoverTargetAction(final String popoverTargetAction) {
         getDomNodeOrDie().setAttribute("popovertargetaction", popoverTargetAction);
+    }
+
+    /**
+     * Returns the popover controlled by this element.
+     *
+     * @return the element or {@code null}
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLInputElement/popoverTargetElement">MDN Documentation</a>
+     */
+    @JsxGetter
+    public HTMLElement getPopoverTargetElement() {
+        final HtmlElement target = getDomNodeOrDie().getPopoverTargetElement();
+        return target == null ? null : target.getScriptableObject();
+    }
+
+    /**
+     * Sets the popover controlled by this element.
+     *
+     * @param element the element or {@code null}
+     */
+    @JsxSetter
+    public void setPopoverTargetElement(final Object element) {
+        HtmlElement target = null;
+        if (element != null && !JavaScriptEngine.isUndefined(element)) {
+            if (!(element instanceof HTMLElement htmlElement)) {
+                throw JavaScriptEngine.typeError(
+                        "Failed to set the 'popoverTargetElement' property on 'HTMLInputElement': "
+                                + "Failed to convert value to 'Element'.");
+            }
+            target = htmlElement.getDomNodeOrDie();
+        }
+        getDomNodeOrDie().setPopoverTargetElement(target);
     }
 }

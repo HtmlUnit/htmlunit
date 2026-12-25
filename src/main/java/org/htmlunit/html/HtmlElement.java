@@ -77,6 +77,8 @@ import org.w3c.dom.Text;
  */
 public abstract class HtmlElement extends DomElement {
 
+    private static final String POPOVER_ATTRIBUTE = "popover";
+
     /**
      * Enum for the different display styles.
      */
@@ -240,6 +242,9 @@ public abstract class HtmlElement extends DomElement {
         }
 
         fireAttributeChangeImpl(event, htmlPage, mappedElement, oldAttributeValue);
+        if (POPOVER_ATTRIBUTE.equals(qualifiedName)) {
+            htmlPage.getPopoverManager().typeChanged(this);
+        }
     }
 
     /**
@@ -333,6 +338,9 @@ public abstract class HtmlElement extends DomElement {
         final Attr result = super.setAttributeNode(attribute);
 
         fireAttributeChangeImpl(event, htmlPage, mappedElement, oldAttributeValue);
+        if (POPOVER_ATTRIBUTE.equals(qualifiedName)) {
+            htmlPage.getPopoverManager().typeChanged(this);
+        }
 
         return result;
     }
@@ -371,6 +379,65 @@ public abstract class HtmlElement extends DomElement {
         final HtmlAttributeChangeEvent event = new HtmlAttributeChangeEvent(this, attributeName, value);
         fireHtmlAttributeRemoved(event);
         htmlPage.fireHtmlAttributeRemoved(event);
+        if (POPOVER_ATTRIBUTE.equals(attributeName)) {
+            htmlPage.getPopoverManager().typeChanged(this);
+        }
+    }
+
+    /**
+     * Returns the type of this popover.
+     *
+     * @return {@code auto}, {@code hint}, {@code manual}, or {@code null} if this element is not a popover
+     */
+    public String getPopoverType() {
+        return PopoverManager.getType(this);
+    }
+
+    /**
+     * Returns whether this is a popover currently shown.
+     *
+     * @return {@code true} if the popover is open
+     */
+    public boolean isPopoverOpen() {
+        final HtmlPage page = getHtmlPageOrNull();
+        return page != null && page.getPopoverManager().isOpen(this);
+    }
+
+    /**
+     * Shows this popover; does nothing if this element is not a popover, is already shown, or is not
+     * part of the page.
+     *
+     * @param source the control that triggered this or {@code null}
+     */
+    public void showPopover(final HtmlElement source) {
+        final HtmlPage page = getHtmlPageOrNull();
+        if (page != null) {
+            page.getPopoverManager().show(this, source);
+        }
+    }
+
+    /**
+     * Hides this popover; does nothing if this element is not an open popover.
+     *
+     * @param source the control that triggered this or {@code null}
+     */
+    public void hidePopover(final HtmlElement source) {
+        final HtmlPage page = getHtmlPageOrNull();
+        if (page != null) {
+            page.getPopoverManager().hide(this, true, source);
+        }
+    }
+
+    /**
+     * Returns whether this element is not displayed because of the {@code popover} attribute.
+     * The default style is {@code [popover]:not(:popover-open):not(dialog[open]) { display:none; }}.
+     *
+     * @return {@code true} if this is a closed popover
+     */
+    public boolean isClosedPopover() {
+        return hasAttribute(POPOVER_ATTRIBUTE)
+                && !isPopoverOpen()
+                && !(this instanceof HtmlDialog dialog && dialog.isOpen());
     }
 
     /**
@@ -919,6 +986,9 @@ public abstract class HtmlElement extends DomElement {
                 }
             }
             else {
+                if (keyCode == KeyboardEvent.DOM_VK_ESCAPE) {
+                    page.getPopoverManager().hideByEscape();
+                }
                 doType(keyCode, lastType);
             }
         }

@@ -1520,6 +1520,13 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
         if (includeHidden && htmlElem.isHidden()) {
             return DisplayStyle.NONE.value();
         }
+        if (htmlElem.isClosedPopover()) {
+            return DisplayStyle.NONE.value();
+        }
+        if (htmlElem.isPopoverOpen()) {
+            // the default style is position: fixed
+            return DisplayStyle.BLOCK.value();
+        }
         // like the default style 'dialog:not([open]) { display: none; }'
         if (htmlElem instanceof HtmlDialog dialog) {
             return dialog.isOpen() ? DisplayStyle.BLOCK.value() : DisplayStyle.NONE.value();

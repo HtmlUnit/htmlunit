@@ -55,6 +55,9 @@ public class HtmlButton extends HtmlElement implements DisabledElement, Submitta
 
     private String customValidity_;
 
+    /** The popover target set by a script. */
+    private HtmlElement popoverTargetElement_;
+
     /**
      * Creates a new instance.
      *
@@ -99,6 +102,7 @@ public class HtmlButton extends HtmlElement implements DisabledElement, Submitta
             if (form != null) {
                 final String type = getType();
                 if (TYPE_BUTTON.equals(type)) {
+                    PopoverManager.controlClicked(this);
                     return false;
                 }
 
@@ -110,6 +114,7 @@ public class HtmlButton extends HtmlElement implements DisabledElement, Submitta
                 form.submit(this);
                 return false;
             }
+            PopoverManager.controlClicked(this);
         }
 
         super.doClickStateUpdate(shiftKey, ctrlKey);
@@ -384,6 +389,30 @@ public class HtmlButton extends HtmlElement implements DisabledElement, Submitta
         }
         else {
             removeAttribute(ATTRIBUTE_FORMNOVALIDATE);
+        }
+    }
+
+    /**
+     * Returns the element the {@code popovertarget} attribute points to.
+     *
+     * @return the element or {@code null}
+     */
+    public HtmlElement getPopoverTargetElement() {
+        return PopoverManager.getTargetElement(this, popoverTargetElement_);
+    }
+
+    /**
+     * Sets the element controlled by this one; the {@code popovertarget} attribute is set to an empty string.
+     *
+     * @param element the element, {@code null} to remove the attribute
+     */
+    public void setPopoverTargetElement(final HtmlElement element) {
+        popoverTargetElement_ = element;
+        if (element == null) {
+            removeAttribute("popovertarget");
+        }
+        else {
+            setAttribute("popovertarget", "");
         }
     }
 }

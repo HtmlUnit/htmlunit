@@ -142,6 +142,10 @@ public enum BrowserVersionFeatures {
     @BrowserFeature({FF, FF_ESR})
     EVENT_SCROLL_UIEVENT,
 
+    /** The {@code ToggleEvent} supports the {@code source} property. */
+    @BrowserFeature({CHROME, EDGE, FF})
+    EVENT_TOGGLE_SOURCE,
+
     /**
      * Touchstart and touchmove listeners of the window, the document, the document element
      * and the body are passive by default (wheel and mousewheel listeners are always).
@@ -178,6 +182,10 @@ public enum BrowserVersionFeatures {
     /** The default of the {@code loading} property is {@code auto} instead of {@code eager}. */
     @BrowserFeature({CHROME, EDGE})
     HTMLELEMENT_LOADING_AUTO,
+
+    /** The {@code popover} attribute supports {@code hint}. */
+    @BrowserFeature({CHROME, EDGE})
+    HTMLELEMENT_POPOVER_HINT,
 
     /** Removing the active element from the dom tree triggers the onblur event. */
     @BrowserFeature({CHROME, EDGE})

@@ -9104,6 +9104,17 @@ public class HostClassNameTest extends WebDriverTestCase {
     }
 
     /**
+     * Test {@link org.htmlunit.javascript.host.event.ToggleEvent}.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("function ToggleEvent() { [native code] }")
+    public void toggleEvent() throws Exception {
+        test("ToggleEvent");
+    }
+
+    /**
      * @throws Exception if the test fails
      */
     @Test

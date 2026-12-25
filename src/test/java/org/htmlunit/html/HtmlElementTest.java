@@ -27,6 +27,7 @@ import javax.xml.parsers.DocumentBuilderFactory;
 
 import org.htmlunit.SimpleWebTestCase;
 import org.htmlunit.WebClient;
+import org.htmlunit.javascript.host.event.KeyboardEvent;
 import org.htmlunit.junit.annotation.Alerts;
 import org.junit.jupiter.api.Test;
 import org.w3c.dom.Document;
@@ -1376,5 +1377,95 @@ public class HtmlElementTest extends SimpleWebTestCase {
         inner.click();
         assertEquals("x", page.getTitleText());
         assertSame(inner, page.getFocusedElement());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void popoverClickedByUser() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "  <p id='p'>text</p>\n"
+            + "  <button id='btn' popovertarget='auto'>button</button>\n"
+            + "  <div id='auto' popover><b id='inside'>auto</b></div>\n"
+            + "  <div id='manual' popover='manual'>manual</div>\n"
+            + "</body></html>";
+
+        final HtmlPage page = loadPage(html);
+        final HtmlElement auto = page.getHtmlElementById("auto");
+        final HtmlElement manual = page.getHtmlElementById("manual");
+        final HtmlElement btn = page.getHtmlElementById("btn");
+        assertEquals("auto", auto.getPopoverType());
+        assertEquals("manual", manual.getPopoverType());
+        assertFalse(auto.isPopoverOpen());
+        assertFalse(auto.isDisplayed());
+
+        manual.showPopover(null);
+        btn.click();
+        assertTrue(auto.isPopoverOpen());
+        assertTrue(auto.isDisplayed());
+        assertTrue(manual.isPopoverOpen());
+
+        // the popover is still open if the user clicks inside
+        page.getHtmlElementById("inside").click();
+        assertTrue(auto.isPopoverOpen());
+
+        page.getHtmlElementById("p").click();
+        assertFalse(auto.isPopoverOpen());
+        assertTrue(manual.isPopoverOpen());
+
+        // the button is part of the popover, the popover is not opened again
+        btn.click();
+        btn.click();
+        assertFalse(auto.isPopoverOpen());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void popoverClosedByEscape() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "  <input id='i'>\n"
+            + "  <div id='outer' popover>outer <div id='inner' popover>inner</div></div>\n"
+            + "</body></html>";
+
+        final HtmlPage page = loadPage(html);
+        final HtmlElement outer = page.getHtmlElementById("outer");
+        final HtmlElement inner = page.getHtmlElementById("inner");
+        final HtmlElement input = page.getHtmlElementById("i");
+        outer.showPopover(null);
+        inner.showPopover(null);
+
+        input.type(KeyboardEvent.DOM_VK_ESCAPE);
+        assertTrue(outer.isPopoverOpen());
+        assertFalse(inner.isPopoverOpen());
+
+        input.type(KeyboardEvent.DOM_VK_ESCAPE);
+        assertFalse(outer.isPopoverOpen());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void popoverWithoutJavaScript() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "  <button id='btn' popovertarget='pop'>button</button>\n"
+            + "  <div id='pop' popover>pop</div>\n"
+            + "</body></html>";
+
+        getWebClient().getOptions().setJavaScriptEnabled(false);
+        final HtmlPage page = loadPage(html);
+        final HtmlElement pop = page.getHtmlElementById("pop");
+        assertFalse(pop.isDisplayed());
+        assertEquals("button", page.asNormalizedText());
+
+        page.getHtmlElementById("btn").click();
+        assertTrue(pop.isPopoverOpen());
+        assertEquals("button\npop", page.asNormalizedText());
     }
 }

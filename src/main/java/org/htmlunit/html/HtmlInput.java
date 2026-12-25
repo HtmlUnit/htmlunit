@@ -18,6 +18,7 @@ import static org.htmlunit.BrowserVersionFeatures.HTMLINPUT_TYPE_MONTH_SUPPORTED
 import static org.htmlunit.BrowserVersionFeatures.HTMLINPUT_TYPE_WEEK_SUPPORTED;
 import static org.htmlunit.html.HtmlForm.ATTRIBUTE_FORMNOVALIDATE;
 
+import java.io.IOException;
 import java.net.MalformedURLException;
 import java.util.Map;
 
@@ -85,6 +86,9 @@ public abstract class HtmlInput extends HtmlElement implements DisabledElement, 
     private String customValidity_;
 
     private boolean indeterminate_;
+
+    /** The popover target set by a script. */
+    private HtmlElement popoverTargetElement_;
 
     /**
      * Creates an instance.
@@ -1271,5 +1275,41 @@ public abstract class HtmlInput extends HtmlElement implements DisabledElement, 
 
     protected void markValueDirty() {
         isValueDirty_ = true;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    protected boolean doClickStateUpdate(final boolean shiftKey, final boolean ctrlKey) throws IOException {
+        // submit, image, and reset are not reaching this if they are part of a form
+        if (!isDisabled()) {
+            PopoverManager.controlClicked(this);
+        }
+        return super.doClickStateUpdate(shiftKey, ctrlKey);
+    }
+
+    /**
+     * Returns the element the {@code popovertarget} attribute points to.
+     *
+     * @return the element or {@code null}
+     */
+    public HtmlElement getPopoverTargetElement() {
+        return PopoverManager.getTargetElement(this, popoverTargetElement_);
+    }
+
+    /**
+     * Sets the element controlled by this one; the {@code popovertarget} attribute is set to an empty string.
+     *
+     * @param element the element, {@code null} to remove the attribute
+     */
+    public void setPopoverTargetElement(final HtmlElement element) {
+        popoverTargetElement_ = element;
+        if (element == null) {
+            removeAttribute("popovertarget");
+        }
+        else {
+            setAttribute("popovertarget", "");
+        }
     }
 }

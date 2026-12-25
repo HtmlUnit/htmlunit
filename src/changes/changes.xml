@@ -9,6 +9,14 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="add" dev="rbri">
+                ToggleEvent, HTMLElement.onbeforetoggle, and the events beforetoggle and toggle for popovers implemented.
+            </action>
+            <action type="add" dev="rbri">
+                HTMLElement.popover, showPopover(), hidePopover(), togglePopover(), popoverTargetElement, and the
+                css pseudo class :popover-open implemented. The popovers are controlled by the popovertarget attribute
+                also and are closed if the user clicks outside or uses the escape key.
+            </action>
+            <action type="add" dev="rbri">
                 HTMLElement.inert implemented; inert elements are not focusable and ignore the clicks done by the user.
             </action>
             <action type="add" dev="rbri">

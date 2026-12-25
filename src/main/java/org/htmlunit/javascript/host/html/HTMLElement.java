@@ -35,6 +35,7 @@ import java.util.regex.Pattern;
 
 import org.htmlunit.SgmlPage;
 import org.htmlunit.corejs.javascript.Function;
+import org.htmlunit.corejs.javascript.Scriptable;
 import org.htmlunit.corejs.javascript.ScriptableObject;
 import org.htmlunit.corejs.javascript.WithScope;
 import org.htmlunit.css.ComputedCssStyleDeclaration;
@@ -60,6 +61,7 @@ import org.htmlunit.html.HtmlCode;
 import org.htmlunit.html.HtmlDefinition;
 import org.htmlunit.html.HtmlDefinitionDescription;
 import org.htmlunit.html.HtmlDefinitionTerm;
+import org.htmlunit.html.HtmlDialog;
 import org.htmlunit.html.HtmlDivision;
 import org.htmlunit.html.HtmlElement;
 import org.htmlunit.html.HtmlEmphasis;
@@ -120,6 +122,7 @@ import org.htmlunit.javascript.configuration.JsxSetter;
 import org.htmlunit.javascript.host.DOMRect;
 import org.htmlunit.javascript.host.Element;
 import org.htmlunit.javascript.host.css.CSSStyleDeclaration;
+import org.htmlunit.javascript.host.dom.DOMException;
 import org.htmlunit.javascript.host.dom.DOMStringMap;
 import org.htmlunit.javascript.host.dom.Node;
 import org.htmlunit.javascript.host.event.Event;
@@ -922,6 +925,107 @@ public class HTMLElement extends Element {
     }
 
     /**
+     * Returns the {@code popover} property.
+     *
+     * @return the normalized keyword
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/popover">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getPopover() {
+        return getDomNodeOrDie().getPopoverType();
+    }
+
+    /**
+     * Sets the {@code popover} property.
+     *
+     * @param popover the new value
+     */
+    @JsxSetter
+    public void setPopover(final Object popover) {
+        setNullableAttribute("popover", popover);
+    }
+
+    /**
+     * Shows this popover.
+     *
+     * @param options the options (optional); an object with the {@code source}
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/showPopover">MDN Documentation</a>
+     */
+    @JsxFunction
+    public void showPopover(final Object options) {
+        checkPopover("showPopover", true);
+        getDomNodeOrDie().showPopover(getPopoverSource(options));
+    }
+
+    /**
+     * Hides this popover.
+     *
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/hidePopover">MDN Documentation</a>
+     */
+    @JsxFunction
+    public void hidePopover() {
+        checkPopover("hidePopover", false);
+        getDomNodeOrDie().hidePopover(null);
+    }
+
+    /**
+     * Shows or hides this popover.
+     *
+     * @param options the force flag or an object with {@code force} and {@code source} (optional)
+     * @return {@code true} if the popover is open after the call
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/togglePopover">MDN Documentation</a>
+     */
+    @JsxFunction
+    public boolean togglePopover(final Object options) {
+        final HtmlElement element = getDomNodeOrDie();
+
+        Object force = options;
+        if (options instanceof Scriptable scriptable) {
+            force = ScriptableObject.getProperty(scriptable, "force");
+        }
+        final boolean open = element.isPopoverOpen();
+        final boolean show = force == null || force == Scriptable.NOT_FOUND || JavaScriptEngine.isUndefined(force)
+                ? !open : JavaScriptEngine.toBoolean(force);
+
+        checkPopover("togglePopover", show && !open);
+        if (show) {
+            element.showPopover(getPopoverSource(options));
+        }
+        else {
+            element.hidePopover(null);
+        }
+        return element.isPopoverOpen();
+    }
+
+    private static HtmlElement getPopoverSource(final Object options) {
+        if (options instanceof Scriptable scriptable
+                && ScriptableObject.getProperty(scriptable, "source") instanceof HTMLElement source) {
+            return source.getDomNodeOrDie();
+        }
+        return null;
+    }
+
+    private void checkPopover(final String method, final boolean checkConnected) {
+        final HtmlElement element = getDomNodeOrDie();
+        final String prefix = "Failed to execute '" + method + "' on 'HTMLElement': ";
+        if (element.getPopoverType() == null) {
+            throw JavaScriptEngine.asJavaScriptException(this,
+                    prefix + "Not supported on elements that are not popovers.", DOMException.NOT_SUPPORTED_ERR);
+        }
+        if (checkConnected && !element.isPopoverOpen()) {
+            if (!element.isAttachedToPage()) {
+                throw JavaScriptEngine.asJavaScriptException(this,
+                        prefix + "Invalid on disconnected popover elements.", DOMException.INVALID_STATE_ERR);
+            }
+            if (element instanceof HtmlDialog dialog && dialog.isOpen()) {
+                throw JavaScriptEngine.asJavaScriptException(this,
+                        prefix + "The dialog is already open as a dialog, and therefore cannot be opened as a popover.",
+                        DOMException.INVALID_STATE_ERR);
+            }
+        }
+    }
+
+    /**
      * Returns the {@code lang} property.
      * @return the {@code lang} property
      */
@@ -1578,6 +1682,26 @@ public class HTMLElement extends Element {
     @JsxSetter
     public void setOnblur(final Object handler) {
         setEventHandler(Event.TYPE_BLUR, handler);
+    }
+
+    /**
+     * Returns the {@code onbeforetoggle} event handler for this element.
+     *
+     * @return the {@code onbeforetoggle} event handler for this element
+     */
+    @JsxGetter
+    public Function getOnbeforetoggle() {
+        return getEventHandler(Event.TYPE_BEFORETOGGLE);
+    }
+
+    /**
+     * Sets the {@code onbeforetoggle} event handler for this element.
+     *
+     * @param onbeforetoggle the {@code onbeforetoggle} event handler for this element
+     */
+    @JsxSetter
+    public void setOnbeforetoggle(final Object onbeforetoggle) {
+        setEventHandler(Event.TYPE_BEFORETOGGLE, onbeforetoggle);
     }
 
     /**

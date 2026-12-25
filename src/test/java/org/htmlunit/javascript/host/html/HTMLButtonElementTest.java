@@ -1084,4 +1084,248 @@ public class HTMLButtonElementTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"x", "a beforetoggle closed>open", "x", "a beforetoggle open>closed", "s",
+                "a beforetoggle closed>open", "s", "d", "a beforetoggle open>closed", "d", "q",
+                "a beforetoggle closed>open", "t", "a toggle closed>open"})
+    public void popoverTarget() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function init() {\n"
+            + "    document.querySelectorAll('[popover]').forEach(e => {\n"
+            + "      ['beforetoggle', 'toggle'].forEach(t => e.addEventListener(t,\n"
+            + "          ev => log(e.id + ' ' + t + ' ' + ev.oldState + '>' + ev.newState)));\n"
+            + "    });\n"
+            + "  }\n"
+            + "  function state(...ids) {\n"
+            + "    log(ids.map(i => i + ' ' + document.getElementById(i).matches(':popover-open')\n"
+            + "          + ' ' + getComputedStyle(document.getElementById(i)).display).join(', '));\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    init();\n"
+            + "    ['x', 'x', 's', 's', 'd', 'd', 'q', 't'].forEach(i => {\n"
+            + "      log(i);\n"
+            + "      document.getElementById(i).click();\n"
+            + "    });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <button id='x' popovertarget='a'>x</button>\n"
+            + "  <button id='s' popovertarget='a' popovertargetaction='show'>s</button>\n"
+            + "  <button id='d' popovertarget='a' popovertargetaction='hide'>d</button>\n"
+            + "  <input id='q' type='button' popovertarget='a'>\n"
+            + "  <input id='t' popovertarget='a'>\n"
+            + "  <div id='a' popover>a</div>\n"
+            + "</body>\n"
+            + "</html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"a beforetoggle closed>open", "source x", "a toggle closed>open", "source x"},
+            FF_ESR = {"a beforetoggle closed>open", "source undefined", "a toggle closed>open",
+                "source undefined"})
+    public void popoverTargetSource() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function init() {\n"
+            + "    document.querySelectorAll('[popover]').forEach(e => {\n"
+            + "      ['beforetoggle', 'toggle'].forEach(t => e.addEventListener(t,\n"
+            + "          ev => log(e.id + ' ' + t + ' ' + ev.oldState + '>' + ev.newState)));\n"
+            + "    });\n"
+            + "  }\n"
+            + "  function state(...ids) {\n"
+            + "    log(ids.map(i => i + ' ' + document.getElementById(i).matches(':popover-open')\n"
+            + "          + ' ' + getComputedStyle(document.getElementById(i)).display).join(', '));\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    init();\n"
+            + "    document.getElementById('a').addEventListener('toggle', e => log('source ' + e.source?.id));\n"
+            + "    document.getElementById('a').addEventListener('beforetoggle', e => log('source ' + e.source?.id));\n"
+            + "    document.getElementById('x').click();\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <button id='x' popovertarget='a'>x</button>\n"
+            + "  <button id='s' popovertarget='a' popovertargetaction='show'>s</button>\n"
+            + "  <button id='d' popovertarget='a' popovertargetaction='hide'>d</button>\n"
+            + "  <input id='q' type='button' popovertarget='a'>\n"
+            + "  <input id='t' popovertarget='a'>\n"
+            + "  <div id='a' popover>a</div>\n"
+            + "</body>\n"
+            + "</html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("a false none")
+    public void popoverTargetPrevented() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function init() {\n"
+            + "    document.querySelectorAll('[popover]').forEach(e => {\n"
+            + "      ['beforetoggle', 'toggle'].forEach(t => e.addEventListener(t,\n"
+            + "          ev => log(e.id + ' ' + t + ' ' + ev.oldState + '>' + ev.newState)));\n"
+            + "    });\n"
+            + "  }\n"
+            + "  function state(...ids) {\n"
+            + "    log(ids.map(i => i + ' ' + document.getElementById(i).matches(':popover-open')\n"
+            + "          + ' ' + getComputedStyle(document.getElementById(i)).display).join(', '));\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    init();\n"
+            + "    document.getElementById('x').addEventListener('click', e => e.preventDefault());\n"
+            + "    document.getElementById('x').click();\n"
+            + "    document.getElementById('s').disabled = true;\n"
+            + "    document.getElementById('s').click();\n"
+            + "    state('a');\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <button id='x' popovertarget='a'>x</button>\n"
+            + "  <button id='s' popovertarget='a' popovertargetaction='show'>s</button>\n"
+            + "  <button id='d' popovertarget='a' popovertargetaction='hide'>d</button>\n"
+            + "  <input id='q' type='button' popovertarget='a'>\n"
+            + "  <input id='t' popovertarget='a'>\n"
+            + "  <div id='a' popover>a</div>\n"
+            + "</body>\n"
+            + "</html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"submit", "a false none", "a beforetoggle closed>open", "a true block",
+                "a toggle closed>open"})
+    public void popoverTargetInForm() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function init() {\n"
+            + "    document.querySelectorAll('[popover]').forEach(e => {\n"
+            + "      ['beforetoggle', 'toggle'].forEach(t => e.addEventListener(t,\n"
+            + "          ev => log(e.id + ' ' + t + ' ' + ev.oldState + '>' + ev.newState)));\n"
+            + "    });\n"
+            + "  }\n"
+            + "  function state(...ids) {\n"
+            + "    log(ids.map(i => i + ' ' + document.getElementById(i).matches(':popover-open')\n"
+            + "          + ' ' + getComputedStyle(document.getElementById(i)).display).join(', '));\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    init();\n"
+            + "    document.getElementById('x').click();\n"
+            + "    state('a');\n"
+            + "    document.getElementById('y').click();\n"
+            + "    state('a');\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <form onsubmit='log(\"submit\"); return false'>\n"
+            + "    <button id='x' popovertarget='a'>x</button>\n"
+            + "    <button id='y' popovertarget='a' type='button'>y</button>\n"
+            + "  </form>\n"
+            + "  <div id='a' popover>a</div>\n"
+            + "</body>\n"
+            + "</html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"a beforetoggle closed>open", "b beforetoggle closed>open", "a true block, b true block",
+                "a toggle closed>open", "b toggle closed>open"})
+    public void popoverTargetNested() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function init() {\n"
+            + "    document.querySelectorAll('[popover]').forEach(e => {\n"
+            + "      ['beforetoggle', 'toggle'].forEach(t => e.addEventListener(t,\n"
+            + "          ev => log(e.id + ' ' + t + ' ' + ev.oldState + '>' + ev.newState)));\n"
+            + "    });\n"
+            + "  }\n"
+            + "  function state(...ids) {\n"
+            + "    log(ids.map(i => i + ' ' + document.getElementById(i).matches(':popover-open')\n"
+            + "          + ' ' + getComputedStyle(document.getElementById(i)).display).join(', '));\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    init();\n"
+            + "    document.getElementById('x').click();\n"
+            + "    document.getElementById('y').click();\n"
+            + "    state('a', 'b');\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <button id='x' popovertarget='a'>x</button>\n"
+            + "  <div id='a' popover>a<button id='y' popovertarget='b'>y</button></div>\n"
+            + "  <div id='b' popover>b</div>\n"
+            + "</body>\n"
+            + "</html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"a", "a", "a", "null false", "a []", "true", "TypeError", "null"})
+    public void popoverTargetElement() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var x = document.getElementById('x');\n"
+            + "    log(x.popoverTargetElement.id);\n"
+            + "    log(document.getElementById('q').popoverTargetElement.id);\n"
+            + "    log(document.getElementById('t').popoverTargetElement.id);\n"
+            + "    x.popoverTargetElement = null;\n"
+            + "    log(x.popoverTargetElement + ' ' + x.hasAttribute('popovertarget'));\n"
+            + "    x.popoverTargetElement = document.getElementById('a');\n"
+            + "    log(x.popoverTargetElement.id + ' [' + x.getAttribute('popovertarget') + ']');\n"
+            + "    x.click();\n"
+            + "    log(document.getElementById('a').matches(':popover-open'));\n"
+            + "    try { x.popoverTargetElement = 'a'; log('ok'); } catch(e) { logEx(e) }\n"
+            + "    x.setAttribute('popovertarget', 'unknown');\n"
+            + "    log(x.popoverTargetElement);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <button id='x' popovertarget='a'>x</button>\n"
+            + "  <button id='s' popovertarget='a' popovertargetaction='show'>s</button>\n"
+            + "  <button id='d' popovertarget='a' popovertargetaction='hide'>d</button>\n"
+            + "  <input id='q' type='button' popovertarget='a'>\n"
+            + "  <input id='t' popovertarget='a'>\n"
+            + "  <div id='a' popover>a</div>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

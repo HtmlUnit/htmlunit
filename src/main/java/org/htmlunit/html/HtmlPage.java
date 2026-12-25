@@ -195,6 +195,8 @@ public class HtmlPage extends SgmlPage {
     private DomElement elementWithFocus_;
     private List<SimpleRange> selectionRanges_ = new ArrayList<>(3);
 
+    private PopoverManager popoverManager_ = new PopoverManager(this);
+
     // the elements with an autofocus attribute inserted into this page (in insertion order)
     private List<HtmlElement> autofocusCandidates_;
     // true if the autofocus was already processed; the autofocus is only used once per page
@@ -2460,6 +2462,7 @@ public class HtmlPage extends SgmlPage {
      */
     void notifyNodeRemoved(final DomNode node) {
         if (node instanceof DomElement element) {
+            popoverManager_.nodeRemoved(node);
             removeMappedElement(element, true, true);
 
             if (node instanceof BaseFrameElement) {
@@ -2482,6 +2485,15 @@ public class HtmlPage extends SgmlPage {
         if (node instanceof DomDocumentType && node == getDoctype()) {
             setDocumentType(null);
         }
+    }
+
+    /**
+     * Returns the manager of the open popovers.
+     *
+     * @return the popover manager of this page
+     */
+    PopoverManager getPopoverManager() {
+        return popoverManager_;
     }
 
     /**
@@ -2696,6 +2708,7 @@ public class HtmlPage extends SgmlPage {
         final HtmlPage result = (HtmlPage) super.clone();
         result.elementWithFocus_ = null;
         result.autofocusCandidates_ = null;
+        result.popoverManager_ = new PopoverManager(result);
         result.autofocusProcessed_ = true;
         result.autofocusJobScheduled_ = false;
 

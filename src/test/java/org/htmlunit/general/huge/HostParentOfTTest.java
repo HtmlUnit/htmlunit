@@ -113,6 +113,11 @@ public class HostParentOfTTest extends HostParentOf {
         test("TimeRanges", "TimeRanges");
     }
 
+    @Alerts("true/false")
+    void _ToggleEvent_ToggleEvent() throws Exception {
+        test("ToggleEvent", "ToggleEvent");
+    }
+
     @Alerts(DEFAULT = "false/false",
             CHROME = "true/false",
             EDGE = "true/false")

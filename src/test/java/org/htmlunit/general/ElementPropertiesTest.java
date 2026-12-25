@@ -545,11 +545,13 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "popover,showPopover(),spellcheck,style,tabIndex,title,togglePopover(),"
                 + "translate")
     @HtmlUnitNYI(CHROME = "accessKey,autocapitalize,autocorrect,autofocus,"
-                + "blur(),click(),contentEditable,dataset,dir,draggable,enterKeyHint,focus(),hidden,inert,innerText,"
+                + "blur(),click(),contentEditable,dataset,dir,draggable,enterKeyHint,focus(),hidden,hidePopover(),"
+                + "inert,innerText,"
                 + "inputMode,isContentEditable,lang,nonce,offsetHeight,offsetLeft,offsetParent,offsetTop,"
                 + "offsetWidth,onabort,"
                 + "onanimationend,onanimationiteration,onanimationstart,"
-                + "onauxclick,onblur,oncancel,oncanplay,oncanplaythrough,onchange,onclick,onclose,oncontextmenu,"
+                + "onauxclick,onbeforetoggle,onblur,oncancel,oncanplay,oncanplaythrough,onchange,onclick,onclose,"
+                + "oncontextmenu,"
                 + "oncopy,oncuechange,oncut,"
                 + "ondblclick,ondrag,ondragend,ondragenter,ondragleave,ondragover,ondragstart,ondrop,"
                 + "ondurationchange,onemptied,onended,onerror,onfocus,ongotpointercapture,oninput,oninvalid,"
@@ -562,13 +564,16 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "onseeked,onseeking,onselect,onselectionchange,onselectstart,"
                 + "onstalled,onsubmit,onsuspend,"
                 + "ontimeupdate,ontoggle,ontransitioncancel,ontransitionend,ontransitionrun,ontransitionstart,"
-                + "onvolumechange,onwaiting,onwheel,outerText,spellcheck,style,tabIndex,title,translate",
+                + "onvolumechange,onwaiting,onwheel,outerText,popover,showPopover(),spellcheck,style,tabIndex,title,"
+                + "togglePopover(),translate",
             EDGE = "accessKey,autocapitalize,autocorrect,autofocus,"
-                + "blur(),click(),contentEditable,dataset,dir,draggable,enterKeyHint,focus(),hidden,inert,innerText,"
+                + "blur(),click(),contentEditable,dataset,dir,draggable,enterKeyHint,focus(),hidden,hidePopover(),"
+                + "inert,innerText,"
                 + "inputMode,isContentEditable,lang,nonce,offsetHeight,offsetLeft,offsetParent,offsetTop,"
                 + "offsetWidth,onabort,"
                 + "onanimationend,onanimationiteration,onanimationstart,"
-                + "onauxclick,onblur,oncancel,oncanplay,oncanplaythrough,onchange,onclick,onclose,oncontextmenu,"
+                + "onauxclick,onbeforetoggle,onblur,oncancel,oncanplay,oncanplaythrough,onchange,onclick,onclose,"
+                + "oncontextmenu,"
                 + "oncopy,oncuechange,oncut,"
                 + "ondblclick,ondrag,ondragend,ondragenter,ondragleave,ondragover,ondragstart,ondrop,"
                 + "ondurationchange,onemptied,onended,onerror,onfocus,ongotpointercapture,oninput,oninvalid,"
@@ -580,12 +585,14 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "onreset,onresize,onscroll,onscrollend,onseeked,onseeking,onselect,"
                 + "onselectionchange,onselectstart,onstalled,onsubmit,onsuspend,"
                 + "ontimeupdate,ontoggle,ontransitioncancel,ontransitionend,ontransitionrun,ontransitionstart,"
-                + "onvolumechange,onwaiting,onwheel,outerText,spellcheck,style,tabIndex,title,translate",
+                + "onvolumechange,onwaiting,onwheel,outerText,popover,showPopover(),spellcheck,style,tabIndex,title,"
+                + "togglePopover(),translate",
             FF = "accessKey,autocapitalize,autocorrect,autofocus,blur(),click(),contentEditable,dataset,dir,"
                 + "draggable,enterKeyHint,focus(),"
-                + "hidden,inert,innerText,inputMode,isContentEditable,"
+                + "hidden,hidePopover(),inert,innerText,inputMode,isContentEditable,"
                 + "lang,nonce,offsetHeight,offsetLeft,offsetParent,offsetTop,offsetWidth,onabort,"
-                + "onanimationcancel,onanimationend,onanimationiteration,onanimationstart,onblur,oncanplay,"
+                + "onanimationcancel,onanimationend,onanimationiteration,onanimationstart,onbeforetoggle,onblur,"
+                + "oncanplay,"
                 + "oncanplaythrough,onchange,onclick,onclose,oncontextmenu,"
                 + "oncopy,oncuechange,oncut,ondblclick,ondrag,ondragend,"
                 + "ondragenter,ondragleave,ondragover,ondragstart,ondrop,ondurationchange,onemptied,onended,"
@@ -598,13 +605,15 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "onprogress,onratechange,onreset,onresize,onscroll,onscrollend,onseeked,onseeking,"
                 + "onselect,onselectionchange,onselectstart,"
                 + "onstalled,onsubmit,onsuspend,ontimeupdate,ontoggle,ontransitioncancel,ontransitionend,"
-                + "ontransitionrun,ontransitionstart,onvolumechange,onwaiting,outerText,spellcheck,style,"
-                + "tabIndex,title,translate",
+                + "ontransitionrun,ontransitionstart,onvolumechange,onwaiting,outerText,popover,showPopover(),"
+                + "spellcheck,style,"
+                + "tabIndex,title,togglePopover(),translate",
             FF_ESR = "accessKey,autocapitalize,autocorrect,autofocus,blur(),click(),contentEditable,dataset,dir,"
                 + "draggable,enterKeyHint,focus(),"
-                + "hidden,inert,innerText,inputMode,isContentEditable,"
+                + "hidden,hidePopover(),inert,innerText,inputMode,isContentEditable,"
                 + "lang,nonce,offsetHeight,offsetLeft,offsetParent,offsetTop,offsetWidth,onabort,"
-                + "onanimationcancel,onanimationend,onanimationiteration,onanimationstart,onblur,oncanplay,"
+                + "onanimationcancel,onanimationend,onanimationiteration,onanimationstart,onbeforetoggle,onblur,"
+                + "oncanplay,"
                 + "oncanplaythrough,onchange,onclick,onclose,oncontextmenu,"
                 + "oncopy,oncuechange,oncut,ondblclick,ondrag,ondragend,"
                 + "ondragenter,ondragleave,ondragover,ondragstart,ondrop,ondurationchange,onemptied,onended,"
@@ -617,8 +626,9 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "onprogress,onratechange,onreset,onresize,onscroll,onscrollend,onseeked,onseeking,"
                 + "onselect,onselectionchange,onselectstart,"
                 + "onstalled,onsubmit,onsuspend,ontimeupdate,ontoggle,ontransitioncancel,ontransitionend,"
-                + "ontransitionrun,ontransitionstart,onvolumechange,onwaiting,outerText,spellcheck,style,"
-                + "tabIndex,title,translate")
+                + "ontransitionrun,ontransitionstart,onvolumechange,onwaiting,outerText,popover,showPopover(),"
+                + "spellcheck,style,"
+                + "tabIndex,title,togglePopover(),translate")
     public void htmlElement() throws Exception {
         testString("", "unknown, element");
     }
@@ -1680,19 +1690,19 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "setCustomValidity(),type,validationMessage,validity,value,"
                 + "willValidate")
     @HtmlUnitNYI(CHROME = "checkValidity(),command,disabled,form,formAction,formEnctype,formMethod,formNoValidate,"
-                + "formTarget,labels,name,popoverTargetAction,reportValidity(),"
+                + "formTarget,labels,name,popoverTargetAction,popoverTargetElement,reportValidity(),"
                 + "setCustomValidity()"
                 + ",type,validationMessage,validity,value,willValidate",
             EDGE = "checkValidity(),command,disabled,form,formAction,formEnctype,formMethod,formNoValidate,"
-                + "formTarget,labels,name,popoverTargetAction,reportValidity(),"
+                + "formTarget,labels,name,popoverTargetAction,popoverTargetElement,reportValidity(),"
                 + "setCustomValidity(),"
                 + "type,validationMessage,validity,value,willValidate",
             FF_ESR = "checkValidity(),command,disabled,form,formAction,formEnctype,formMethod,formNoValidate,"
-                + "formTarget,labels,name,popoverTargetAction,reportValidity(),"
+                + "formTarget,labels,name,popoverTargetAction,popoverTargetElement,reportValidity(),"
                 + "setCustomValidity(),"
                 + "type,validationMessage,validity,value,willValidate",
             FF = "checkValidity(),command,disabled,form,formAction,formEnctype,formMethod,formNoValidate,formTarget,"
-                + "labels,name,popoverTargetAction,reportValidity(),"
+                + "labels,name,popoverTargetAction,popoverTargetElement,reportValidity(),"
                 + "setCustomValidity(),"
                 + "type,validationMessage,validity,value,willValidate")
     public void button() throws Exception {
@@ -3438,7 +3448,7 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "dirName,disabled,files,form,formAction,formEnctype,formMethod,formNoValidate,"
                 + "formTarget,height,indeterminate,labels,list,max,maxLength,min,minLength,multiple,name,pattern,"
                 + "placeholder,"
-                + "popoverTargetAction,readOnly,"
+                + "popoverTargetAction,popoverTargetElement,readOnly,"
                 + "reportValidity(),"
                 + "required,select(),selectionDirection,selectionEnd,selectionStart,setCustomValidity(),"
                 + "setRangeText(),setSelectionRange(),"
@@ -3448,7 +3458,7 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "dirName,disabled,files,form,formAction,formEnctype,formMethod,formNoValidate,"
                 + "formTarget,height,indeterminate,labels,list,max,maxLength,min,minLength,multiple,name,pattern,"
                 + "placeholder,"
-                + "popoverTargetAction,readOnly,"
+                + "popoverTargetAction,popoverTargetElement,readOnly,"
                 + "reportValidity(),"
                 + "required,select(),selectionDirection,selectionEnd,selectionStart,setCustomValidity(),"
                 + "setRangeText(),setSelectionRange(),"
@@ -3459,7 +3469,7 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "files,form,formAction,formEnctype,formMethod,formNoValidate,"
                 + "formTarget,height,indeterminate,labels,list,max,maxLength,min,minLength,multiple,name,pattern,"
                 + "placeholder,"
-                + "popoverTargetAction,readOnly,"
+                + "popoverTargetAction,popoverTargetElement,readOnly,"
                 + "reportValidity(),"
                 + "required,select(),selectionDirection,selectionEnd,selectionStart,setCustomValidity(),"
                 + "setRangeText(),setSelectionRange(),"
@@ -3470,7 +3480,7 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "files,form,formAction,formEnctype,formMethod,formNoValidate,"
                 + "formTarget,height,indeterminate,labels,list,max,maxLength,min,minLength,multiple,name,pattern,"
                 + "placeholder,"
-                + "popoverTargetAction,readOnly,"
+                + "popoverTargetAction,popoverTargetElement,readOnly,"
                 + "reportValidity(),"
                 + "required,select(),selectionDirection,selectionEnd,selectionStart,setCustomValidity(),"
                 + "setRangeText(),setSelectionRange(),"
@@ -5750,6 +5760,42 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "SHIFT_MASK,srcElement,stopImmediatePropagation(),stopPropagation(),target,timeStamp,type")
     public void trackEvent() throws Exception {
         testString("", "new TrackEvent('event')");
+    }
+
+    /**
+     * Test {@link org.htmlunit.javascript.host.event.ToggleEvent}.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(CHROME = "AT_TARGET,bubbles,BUBBLING_PHASE,cancelable,cancelBubble,CAPTURING_PHASE,composed,"
+                + "composedPath(),currentTarget,defaultPrevented,eventPhase,initEvent(),isTrusted,newState,"
+                + "NONE,oldState,preventDefault(),returnValue,source,srcElement,stopImmediatePropagation(),"
+                + "stopPropagation(),target,timeStamp,type",
+            EDGE = "AT_TARGET,bubbles,BUBBLING_PHASE,cancelable,cancelBubble,CAPTURING_PHASE,composed,"
+                + "composedPath(),currentTarget,defaultPrevented,eventPhase,initEvent(),isTrusted,newState,"
+                + "NONE,oldState,preventDefault(),returnValue,source,srcElement,stopImmediatePropagation(),"
+                + "stopPropagation(),target,timeStamp,type",
+            FF = "ALT_MASK,AT_TARGET,bubbles,BUBBLING_PHASE,cancelable,cancelBubble,CAPTURING_PHASE,composed,"
+                + "composedPath(),CONTROL_MASK,currentTarget,defaultPrevented,eventPhase,"
+                + "explicitOriginalTarget,initEvent(),isTrusted,META_MASK,newState,NONE,oldState,"
+                + "originalTarget,preventDefault(),returnValue,SHIFT_MASK,source,srcElement,"
+                + "stopImmediatePropagation(),stopPropagation(),target,timeStamp,type",
+            FF_ESR = "ALT_MASK,AT_TARGET,bubbles,BUBBLING_PHASE,cancelable,cancelBubble,CAPTURING_PHASE,composed,"
+                + "composedPath(),CONTROL_MASK,currentTarget,defaultPrevented,eventPhase,"
+                + "explicitOriginalTarget,initEvent(),isTrusted,META_MASK,newState,NONE,oldState,"
+                + "originalTarget,preventDefault(),returnValue,SHIFT_MASK,srcElement,"
+                + "stopImmediatePropagation(),stopPropagation(),target,timeStamp,type")
+    @HtmlUnitNYI(FF = "ALT_MASK,AT_TARGET,bubbles,BUBBLING_PHASE,cancelable,cancelBubble,CAPTURING_PHASE,composed,"
+                + "composedPath(),CONTROL_MASK,currentTarget,defaultPrevented,eventPhase,initEvent(),isTrusted,"
+                + "META_MASK,newState,NONE,oldState,preventDefault(),returnValue,SHIFT_MASK,source,srcElement,"
+                + "stopImmediatePropagation(),stopPropagation(),target,timeStamp,type",
+            FF_ESR = "ALT_MASK,AT_TARGET,bubbles,BUBBLING_PHASE,cancelable,cancelBubble,CAPTURING_PHASE,composed,"
+                + "composedPath(),CONTROL_MASK,currentTarget,defaultPrevented,eventPhase,initEvent(),isTrusted,"
+                + "META_MASK,newState,NONE,oldState,preventDefault(),returnValue,SHIFT_MASK,srcElement,"
+                + "stopImmediatePropagation(),stopPropagation(),target,timeStamp,type")
+    public void toggleEvent() throws Exception {
+        testString("", "new ToggleEvent('toggle')");
     }
 
     /**

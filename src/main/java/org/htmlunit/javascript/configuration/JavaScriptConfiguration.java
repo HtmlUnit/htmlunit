@@ -215,6 +215,7 @@ import org.htmlunit.javascript.host.event.StorageEvent;
 import org.htmlunit.javascript.host.event.SubmitEvent;
 import org.htmlunit.javascript.host.event.TextEvent;
 import org.htmlunit.javascript.host.event.TimeEvent;
+import org.htmlunit.javascript.host.event.ToggleEvent;
 import org.htmlunit.javascript.host.event.TouchEvent;
 import org.htmlunit.javascript.host.event.TrackEvent;
 import org.htmlunit.javascript.host.event.TransitionEvent;
@@ -622,9 +623,9 @@ public final class JavaScriptConfiguration extends AbstractJavaScriptConfigurati
         SpeechRecognitionErrorEvent.class, SpeechRecognitionEvent.class,
         SpeechRecognitionResult.class, SpeechRecognitionResultList.class, SpeechSynthesis.class,
         SpeechSynthesisEvent.class, SpeechSynthesisUtterance.class, StorageEvent.class, SubmitEvent.class,
-        TextTrack.class, TextTrackCue.class, TextTrackList.class, TimeEvent.class, TrackEvent.class,
-        TransitionEvent.class, UIEvent.class, WebGLContextEvent.class, WebSocket.class, Window.class, Worker.class,
-        XMLHttpRequestEventTarget.class,
+        TextTrack.class, TextTrackCue.class, TextTrackList.class, TimeEvent.class, ToggleEvent.class,
+        TrackEvent.class, TransitionEvent.class, UIEvent.class, WebGLContextEvent.class, WebSocket.class,
+        Window.class, Worker.class, XMLHttpRequestEventTarget.class,
         // level 3
         AnalyserNode.class, Attr.class, AudioContext.class, AudioDestinationNode.class, AudioScheduledSourceNode.class,
         BiquadFilterNode.class, CSSConditionRule.class, CanvasCaptureMediaStream.class,

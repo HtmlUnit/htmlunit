@@ -1345,6 +1345,11 @@ public class HostParentOfDTest extends HostParentOf {
         test("Event", "TimeEvent");
     }
 
+    @Alerts("true/true")
+    void _Event_ToggleEvent() throws Exception {
+        test("Event", "ToggleEvent");
+    }
+
     @Alerts(DEFAULT = "false/false",
             CHROME = "true/false",
             EDGE = "true/false")
