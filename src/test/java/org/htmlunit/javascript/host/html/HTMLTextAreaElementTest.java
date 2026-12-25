@@ -2901,4 +2901,155 @@ public class HTMLTextAreaElementTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"forward", "backward 1 3", "forward", "backward 1 3", "backward", "forward", "forward",
+                "forward", "forward"})
+    public void selectionDirection() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var i = document.body.appendChild(document.createElement('textarea'));\n"
+            + "    i.value = 'hello world';\n"
+            + "    log(i.selectionDirection);\n"
+            + "    i.setSelectionRange(1, 3, 'backward');\n"
+            + "    log(i.selectionDirection + ' ' + i.selectionStart + ' ' + i.selectionEnd);\n"
+            + "    i.setSelectionRange(1, 3);\n"
+            + "    log(i.selectionDirection);\n"
+            + "    i.selectionDirection = 'backward';\n"
+            + "    log(i.selectionDirection + ' ' + i.selectionStart + ' ' + i.selectionEnd);\n"
+            + "    i.selectionStart = 2;\n"
+            + "    log(i.selectionDirection);\n"
+            + "    i.selectionDirection = 'forward';\n"
+            + "    log(i.selectionDirection);\n"
+            + "    i.setSelectionRange(1, 3, 'backward');\n"
+            + "    i.setSelectionRange(1, 3, 'unknown');\n"
+            + "    log(i.selectionDirection);\n"
+            + "    i.setSelectionRange(1, 3, 'backward');\n"
+            + "    i.select();\n"
+            + "    log(i.selectionDirection);\n"
+            + "    i.setSelectionRange(1, 3, 'backward');\n"
+            + "    i.value = 'new';\n"
+            + "    log(i.selectionDirection);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"012ab6789 3 5", "0126789 3 3", "012xyz6789 3 3"})
+    public void setRangeTextSelection() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var i = document.body.appendChild(document.createElement('textarea'));\n"
+            + "    i.value = '0123456789';\n"
+            + "    i.setSelectionRange(3, 6);\n"
+            + "    i.setRangeText('ab');\n"
+            + "    log(i.value + ' ' + i.selectionStart + ' ' + i.selectionEnd);\n"
+            + "    i.setRangeText('');\n"
+            + "    log(i.value + ' ' + i.selectionStart + ' ' + i.selectionEnd);\n"
+            + "    i.setRangeText('xyz');\n"
+            + "    log(i.value + ' ' + i.selectionStart + ' ' + i.selectionEnd);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1,2 0abcd23456789 6 9", "4,5 0123abcd56789 3 9", "7,8 0123456abcd89 3 6",
+                "2,8 01abcd89 2 6", "5,7 01234abcd789 3 9", "1,4 0abcd456789 1 7", "3,6 012abcd6789 3 7",
+                "8,99 01234567abcd 3 6", "50,99 0123456789abcd 3 6", "0,0 abcd0123456789 7 10"})
+    public void setRangeTextPreserve() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var i = document.body.appendChild(document.createElement('textarea'));\n"
+            + "    [[1, 2], [4, 5], [7, 8], [2, 8], [5, 7], [1, 4], [3, 6], [8, 99], [50, 99], [0, 0]].forEach(r => {\n"
+            + "      i.value = '0123456789';\n"
+            + "      i.setSelectionRange(3, 6);\n"
+            + "      i.setRangeText('abcd', r[0], r[1]);\n"
+            + "      log(r + ' ' + i.value + ' ' + i.selectionStart + ' ' + i.selectionEnd);\n"
+            + "    });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"select 0123ab9 4 6", "start 0123ab9 4 4", "end 0123ab9 6 6", "preserve 0123ab9 3 6",
+                "undefined 0123ab9 3 6"})
+    public void setRangeTextMode() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var i = document.body.appendChild(document.createElement('textarea'));\n"
+            + "    ['select', 'start', 'end', 'preserve', undefined].forEach(m => {\n"
+            + "      i.value = '0123456789';\n"
+            + "      i.setSelectionRange(3, 6);\n"
+            + "      i.setRangeText('ab', 4, 9, m);\n"
+            + "      log(m + ' ' + i.value + ' ' + i.selectionStart + ' ' + i.selectionEnd);\n"
+            + "    });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"TypeError", "TypeError", "IndexSizeError/DOMException", "TypeError", "0123456789"})
+    public void setRangeTextErrors() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var i = document.body.appendChild(document.createElement('textarea'));\n"
+            + "    i.value = '0123456789';\n"
+            + "    try { i.setRangeText(); } catch(e) { logEx(e) }\n"
+            + "    try { i.setRangeText('x', 1); } catch(e) { logEx(e) }\n"
+            + "    try { i.setRangeText('x', 5, 2); } catch(e) { logEx(e) }\n"
+            + "    try { i.setRangeText('x', 1, 2, 'foo'); } catch(e) { logEx(e) }\n"
+            + "    log(i.value);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

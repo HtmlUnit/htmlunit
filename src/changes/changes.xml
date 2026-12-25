@@ -9,6 +9,10 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="add" dev="rbri">
+                selectionDirection and setRangeText() implemented for HTMLInputElement and HTMLTextAreaElement;
+                setSelectionRange() supports the direction argument.
+            </action>
+            <action type="add" dev="rbri">
                 HTMLInputElement.list implemented.
             </action>
             <action type="add" dev="rbri">

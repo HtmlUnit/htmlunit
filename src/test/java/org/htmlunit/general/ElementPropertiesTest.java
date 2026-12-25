@@ -3126,17 +3126,23 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "type,validationMessage,validity,value,willValidate,"
                 + "wrap")
     @HtmlUnitNYI(CHROME = "checkValidity(),cols,defaultValue,disabled,form,labels,maxLength,minLength,name,"
-                + "placeholder,readOnly,reportValidity(),required,rows,select(),selectionEnd,selectionStart"
-                + ",setCustomValidity(),setSelectionRange(),textLength,type,validationMessage,validity,value,willValidate",
+                + "placeholder,readOnly,reportValidity(),required,rows,select(),selectionDirection,selectionEnd,"
+                + "selectionStart"
+                + ",setCustomValidity(),setRangeText(),setSelectionRange(),textLength,type,validationMessage,"
+                + "validity,value,willValidate",
             EDGE = "checkValidity(),cols,defaultValue,disabled,form,labels,maxLength,minLength,name,"
-                + "placeholder,readOnly,reportValidity(),required,rows,select(),selectionEnd,selectionStart,"
-                + "setCustomValidity(),setSelectionRange(),textLength,type,validationMessage,validity,value,willValidate",
+                + "placeholder,readOnly,reportValidity(),required,rows,select(),selectionDirection,selectionEnd,"
+                + "selectionStart,"
+                + "setCustomValidity(),setRangeText(),setSelectionRange(),textLength,type,validationMessage,"
+                + "validity,value,willValidate",
             FF_ESR = "checkValidity(),cols,defaultValue,disabled,form,labels,maxLength,minLength,name,placeholder,"
-                + "readOnly,reportValidity(),required,rows,select(),selectionEnd,selectionStart,"
-                + "setCustomValidity(),setSelectionRange(),textLength,type,validationMessage,validity,value,willValidate",
+                + "readOnly,reportValidity(),required,rows,select(),selectionDirection,selectionEnd,selectionStart,"
+                + "setCustomValidity(),setRangeText(),setSelectionRange(),textLength,type,validationMessage,"
+                + "validity,value,willValidate",
             FF = "checkValidity(),cols,defaultValue,disabled,form,labels,maxLength,minLength,name,placeholder,"
-                + "readOnly,reportValidity(),required,rows,select(),selectionEnd,selectionStart,"
-                + "setCustomValidity(),setSelectionRange(),textLength,type,validationMessage,validity,value,willValidate")
+                + "readOnly,reportValidity(),required,rows,select(),selectionDirection,selectionEnd,selectionStart,"
+                + "setCustomValidity(),setRangeText(),setSelectionRange(),textLength,type,validationMessage,"
+                + "validity,value,willValidate")
     public void textarea() throws Exception {
         test("textarea");
     }
@@ -3382,25 +3388,29 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "disabled,files,form,formNoValidate,"
                 + "height,indeterminate,labels,list,max,maxLength,min,minLength,name,placeholder,readOnly,"
                 + "reportValidity(),"
-                + "required,select(),selectionEnd,selectionStart,setCustomValidity(),setSelectionRange(),"
+                + "required,select(),selectionDirection,selectionEnd,selectionStart,setCustomValidity(),"
+                + "setRangeText(),setSelectionRange(),"
                 + "size,src,step,type,validationMessage,validity,value,width,willValidate",
             EDGE = "accept,align,alt,autocomplete,checked,checkValidity(),defaultChecked,defaultValue,"
                 + "disabled,files,form,formNoValidate,"
                 + "height,indeterminate,labels,list,max,maxLength,min,minLength,name,placeholder,readOnly,"
                 + "reportValidity(),"
-                + "required,select(),selectionEnd,selectionStart,setCustomValidity(),setSelectionRange(),"
+                + "required,select(),selectionDirection,selectionEnd,selectionStart,setCustomValidity(),"
+                + "setRangeText(),setSelectionRange(),"
                 + "size,src,step,type,validationMessage,validity,value,width,willValidate",
             FF_ESR = "accept,align,alt,autocomplete,checked,checkValidity(),defaultChecked,defaultValue,disabled,"
                 + "files,form,formNoValidate,"
                 + "height,indeterminate,labels,list,max,maxLength,min,minLength,name,placeholder,readOnly,"
                 + "reportValidity(),"
-                + "required,select(),selectionEnd,selectionStart,setCustomValidity(),setSelectionRange(),"
+                + "required,select(),selectionDirection,selectionEnd,selectionStart,setCustomValidity(),"
+                + "setRangeText(),setSelectionRange(),"
                 + "size,src,step,textLength,type,validationMessage,validity,value,width,willValidate",
             FF = "accept,align,alt,autocomplete,checked,checkValidity(),defaultChecked,defaultValue,disabled,"
                 + "files,form,formNoValidate,"
                 + "height,indeterminate,labels,list,max,maxLength,min,minLength,name,placeholder,readOnly,"
                 + "reportValidity(),"
-                + "required,select(),selectionEnd,selectionStart,setCustomValidity(),setSelectionRange(),"
+                + "required,select(),selectionDirection,selectionEnd,selectionStart,setCustomValidity(),"
+                + "setRangeText(),setSelectionRange(),"
                 + "size,src,step,textLength,type,validationMessage,validity,value,width,willValidate")
     public void input() throws Exception {
         test("input");

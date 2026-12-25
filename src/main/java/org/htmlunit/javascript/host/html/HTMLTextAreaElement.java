@@ -14,6 +14,10 @@
  */
 package org.htmlunit.javascript.host.html;
 
+import org.htmlunit.corejs.javascript.Context;
+import org.htmlunit.corejs.javascript.Function;
+import org.htmlunit.corejs.javascript.Scriptable;
+import org.htmlunit.corejs.javascript.VarScope;
 import org.htmlunit.html.HtmlTextArea;
 import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.javascript.configuration.JsxClass;
@@ -40,6 +44,8 @@ import org.htmlunit.javascript.host.dom.NodeList;
  */
 @JsxClass(domClass = HtmlTextArea.class)
 public class HTMLTextAreaElement extends HTMLElement {
+
+    private String selectionDirection_ = TextControlSelection.FORWARD;
 
     /** "Live" labels collection; has to be a member to have equality (==) working. */
     private NodeList labels_;
@@ -87,6 +93,8 @@ public class HTMLTextAreaElement extends HTMLElement {
     @JsxSetter
     @Override
     public void setValue(final Object value) {
+        selectionDirection_ = TextControlSelection.FORWARD;
+
         if (value == null) {
             getDomNodeOrDie().setText("");
             return;
@@ -232,11 +240,55 @@ public class HTMLTextAreaElement extends HTMLElement {
      * Sets the selected portion of this input element.
      * @param start the index of the first character to select
      * @param end the index of the character after the selection
+     * @param direction the direction of the selection (optional)
      */
     @JsxFunction
-    public void setSelectionRange(final int start, final int end) {
+    public void setSelectionRange(final int start, final int end, final Object direction) {
         setSelectionStart(start);
         setSelectionEnd(end);
+        selectionDirection_ = TextControlSelection.toDirection(direction);
+    }
+
+    /**
+     * Returns the direction of the selection.
+     *
+     * @return {@code forward} or {@code backward}
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLInputElement/selectionDirection">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getSelectionDirection() {
+        return selectionDirection_;
+    }
+
+    /**
+     * Sets the direction of the selection.
+     *
+     * @param direction the new direction
+     */
+    @JsxSetter
+    public void setSelectionDirection(final String direction) {
+        selectionDirection_ = TextControlSelection.toDirection(direction);
+    }
+
+    /**
+     * Replaces a range of the text; without a range the currently selected text is replaced.
+     *
+     * @param context the JavaScript context
+     * @param scope the scope
+     * @param thisObj the scriptable
+     * @param args the arguments passed into the method
+     * @param function the function
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLInputElement/setRangeText">MDN Documentation</a>
+     */
+    @JsxFunction
+    public static void setRangeText(final Context context, final VarScope scope,
+            final Scriptable thisObj, final Object[] args, final Function function) {
+        if (!(thisObj instanceof HTMLTextAreaElement textArea)) {
+            throw JavaScriptEngine.typeError("Illegal invocation");
+        }
+
+        TextControlSelection.setRangeText(textArea, "HTMLTextAreaElement", textArea.getDomNodeOrDie(), args);
+        textArea.selectionDirection_ = TextControlSelection.FORWARD;
     }
 
     /**
@@ -244,6 +296,7 @@ public class HTMLTextAreaElement extends HTMLElement {
      */
     @JsxFunction
     public void select() {
+        selectionDirection_ = TextControlSelection.FORWARD;
         getDomNodeOrDie().select();
     }
 

@@ -13701,27 +13701,31 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "form[GCE],labels[GCE],"
                 + "maxLength[GSCE],minLength[GSCE],name[GSCE],placeholder[GSCE],readOnly[GSCE],"
                 + "reportValidity(),required[GSCE],"
-                + "rows[GSCE],select(),selectionEnd[GSCE],"
-                + "selectionStart[GSCE],setCustomValidity(),setSelectionRange(),textLength[GCE],type[GCE],"
+                + "rows[GSCE],select(),selectionDirection[GSCE],selectionEnd[GSCE],"
+                + "selectionStart[GSCE],setCustomValidity(),setRangeText(),setSelectionRange(),textLength[GCE],"
+                + "type[GCE],"
                 + "validationMessage[GCE],validity[GCE],value[GSCE],willValidate[GCE]",
             EDGE = "checkValidity(),cols[GSCE],constructor(),defaultValue[GSCE],disabled[GSCE],"
                 + "form[GCE],labels[GCE],"
                 + "maxLength[GSCE],minLength[GSCE],name[GSCE],placeholder[GSCE],readOnly[GSCE],"
                 + "reportValidity(),required[GSCE],"
-                + "rows[GSCE],select(),selectionEnd[GSCE],"
-                + "selectionStart[GSCE],setCustomValidity(),setSelectionRange(),textLength[GCE],type[GCE],"
+                + "rows[GSCE],select(),selectionDirection[GSCE],selectionEnd[GSCE],"
+                + "selectionStart[GSCE],setCustomValidity(),setRangeText(),setSelectionRange(),textLength[GCE],"
+                + "type[GCE],"
                 + "validationMessage[GCE],validity[GCE],value[GSCE],willValidate[GCE]",
             FF_ESR = "checkValidity(),cols[GSCE],constructor(),defaultValue[GSCE],disabled[GSCE],"
                 + "form[GCE],labels[GCE],maxLength[GSCE],minLength[GSCE],name[GSCE],"
                 + "placeholder[GSCE],readOnly[GSCE],"
-                + "reportValidity(),required[GSCE],rows[GSCE],select(),selectionEnd[GSCE],"
-                + "selectionStart[GSCE],setCustomValidity(),setSelectionRange(),textLength[GCE],type[GCE],"
+                + "reportValidity(),required[GSCE],rows[GSCE],select(),selectionDirection[GSCE],selectionEnd[GSCE],"
+                + "selectionStart[GSCE],setCustomValidity(),setRangeText(),setSelectionRange(),textLength[GCE],"
+                + "type[GCE],"
                 + "validationMessage[GCE],validity[GCE],value[GSCE],willValidate[GCE]",
             FF = "checkValidity(),cols[GSCE],constructor(),defaultValue[GSCE],disabled[GSCE],"
                 + "form[GCE],labels[GCE],maxLength[GSCE],minLength[GSCE],name[GSCE],"
                 + "placeholder[GSCE],readOnly[GSCE],"
-                + "reportValidity(),required[GSCE],rows[GSCE],select(),selectionEnd[GSCE],"
-                + "selectionStart[GSCE],setCustomValidity(),setSelectionRange(),textLength[GCE],type[GCE],"
+                + "reportValidity(),required[GSCE],rows[GSCE],select(),selectionDirection[GSCE],selectionEnd[GSCE],"
+                + "selectionStart[GSCE],setCustomValidity(),setRangeText(),setSelectionRange(),textLength[GCE],"
+                + "type[GCE],"
                 + "validationMessage[GCE],validity[GCE],value[GSCE],willValidate[GCE]")
     public void textarea() throws Exception {
         test("textarea");
@@ -14854,8 +14858,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "maxLength[GSCE],"
                 + "min[GSCE],minLength[GSCE],name[GSCE],placeholder[GSCE],readOnly[GSCE],reportValidity(),"
                 + "required[GSCE],"
-                + "select(),selectionEnd[GSCE],selectionStart[GSCE],setCustomValidity(),"
-                + "setSelectionRange(),size[GSCE],src[GSCE],step[GSCE],type[GSCE],"
+                + "select(),selectionDirection[GSCE],selectionEnd[GSCE],selectionStart[GSCE],setCustomValidity(),"
+                + "setRangeText(),setSelectionRange(),size[GSCE],src[GSCE],step[GSCE],type[GSCE],"
                 + "validationMessage[GCE],validity[GCE],value[GSCE],width[GSCE],willValidate[GCE]",
             EDGE = "accept[GSCE],align[GSCE],alt[GSCE],autocomplete[GSCE],checked[GSCE],checkValidity(),"
                 + "constructor(),defaultChecked[GSCE],defaultValue[GSCE],disabled[GSCE],files[GCE],form[GCE],"
@@ -14863,8 +14867,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "maxLength[GSCE],"
                 + "min[GSCE],minLength[GSCE],name[GSCE],placeholder[GSCE],readOnly[GSCE],reportValidity(),"
                 + "required[GSCE],"
-                + "select(),selectionEnd[GSCE],selectionStart[GSCE],setCustomValidity(),"
-                + "setSelectionRange(),size[GSCE],src[GSCE],step[GSCE],type[GSCE],"
+                + "select(),selectionDirection[GSCE],selectionEnd[GSCE],selectionStart[GSCE],setCustomValidity(),"
+                + "setRangeText(),setSelectionRange(),size[GSCE],src[GSCE],step[GSCE],type[GSCE],"
                 + "validationMessage[GCE],validity[GCE],value[GSCE],width[GSCE],willValidate[GCE]",
             FF_ESR = "accept[GSCE],align[GSCE],alt[GSCE],autocomplete[GSCE],checked[GSCE],checkValidity(),"
                 + "constructor(),defaultChecked[GSCE],defaultValue[GSCE],disabled[GSCE],files[GCE],form[GCE],"
@@ -14872,8 +14876,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "maxLength[GSCE],"
                 + "min[GSCE],minLength[GSCE],name[GSCE],placeholder[GSCE],readOnly[GSCE],reportValidity(),"
                 + "required[GSCE],"
-                + "select(),selectionEnd[GSCE],selectionStart[GSCE],setCustomValidity(),"
-                + "setSelectionRange(),size[GSCE],src[GSCE],step[GSCE],textLength[GCE],type[GSCE],"
+                + "select(),selectionDirection[GSCE],selectionEnd[GSCE],selectionStart[GSCE],setCustomValidity(),"
+                + "setRangeText(),setSelectionRange(),size[GSCE],src[GSCE],step[GSCE],textLength[GCE],type[GSCE],"
                 + "validationMessage[GCE],validity[GCE],value[GSCE],width[GSCE],willValidate[GCE]",
             FF = "accept[GSCE],align[GSCE],alt[GSCE],autocomplete[GSCE],checked[GSCE],checkValidity(),"
                 + "constructor(),defaultChecked[GSCE],defaultValue[GSCE],disabled[GSCE],files[GCE],form[GCE],"
@@ -14881,8 +14885,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "maxLength[GSCE],"
                 + "min[GSCE],minLength[GSCE],name[GSCE],placeholder[GSCE],readOnly[GSCE],reportValidity(),"
                 + "required[GSCE],"
-                + "select(),selectionEnd[GSCE],selectionStart[GSCE],setCustomValidity(),"
-                + "setSelectionRange(),size[GSCE],src[GSCE],step[GSCE],textLength[GCE],type[GSCE],"
+                + "select(),selectionDirection[GSCE],selectionEnd[GSCE],selectionStart[GSCE],setCustomValidity(),"
+                + "setRangeText(),setSelectionRange(),size[GSCE],src[GSCE],step[GSCE],textLength[GCE],type[GSCE],"
                 + "validationMessage[GCE],validity[GCE],value[GSCE],width[GSCE],willValidate[GCE]")
     public void input() throws Exception {
         test("input");

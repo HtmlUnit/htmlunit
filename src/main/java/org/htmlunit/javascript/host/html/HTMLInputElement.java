@@ -20,6 +20,10 @@ import static org.htmlunit.javascript.configuration.SupportedBrowser.FF_ESR;
 
 import java.io.IOException;
 
+import org.htmlunit.corejs.javascript.Context;
+import org.htmlunit.corejs.javascript.Function;
+import org.htmlunit.corejs.javascript.Scriptable;
+import org.htmlunit.corejs.javascript.VarScope;
 import org.htmlunit.html.DomElement;
 import org.htmlunit.html.DomNode;
 import org.htmlunit.html.HtmlCheckBoxInput;
@@ -65,6 +69,8 @@ public class HTMLInputElement extends HTMLElement {
     /** "Live" labels collection; has to be a member to have equality (==) working. */
     private NodeList labels_;
 
+    private String selectionDirection_ = TextControlSelection.FORWARD;
+
     /**
      * JavaScript constructor.
      */
@@ -101,6 +107,8 @@ public class HTMLInputElement extends HTMLElement {
     @JsxSetter
     @Override
     public void setValue(final Object newValue) {
+        selectionDirection_ = TextControlSelection.FORWARD;
+
         if (newValue == null) {
             getDomNodeOrDie().setValue("");
             getDomNodeOrDie().valueModifiedByJavascript();
@@ -161,6 +169,7 @@ public class HTMLInputElement extends HTMLElement {
      */
     @JsxFunction
     public void select() {
+        selectionDirection_ = TextControlSelection.FORWARD;
         final HtmlInput input = getDomNodeOrDie();
         if (input instanceof HtmlTextInput textInput) {
             textInput.select();
@@ -423,11 +432,82 @@ public class HTMLInputElement extends HTMLElement {
      * Sets the selected portion of this input element.
      * @param start the index of the first character to select
      * @param end the index of the character after the selection
+     * @param direction the direction of the selection (optional)
      */
     @JsxFunction
-    public void setSelectionRange(final int start, final int end) {
+    public void setSelectionRange(final int start, final int end, final Object direction) {
         setSelectionStart(start);
         setSelectionEnd(end);
+        selectionDirection_ = TextControlSelection.toDirection(direction);
+    }
+
+    /**
+     * Returns the direction of the selection.
+     *
+     * @return {@code forward} or {@code backward};
+     *         {@code null} if this type of input does not support selections
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLInputElement/selectionDirection">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getSelectionDirection() {
+        if (!isSelectionSupported()) {
+            return null;
+        }
+        return selectionDirection_;
+    }
+
+    /**
+     * Sets the direction of the selection.
+     *
+     * @param direction the new direction
+     */
+    @JsxSetter
+    public void setSelectionDirection(final String direction) {
+        checkSelectionSupported("set the 'selectionDirection' property");
+        selectionDirection_ = TextControlSelection.toDirection(direction);
+    }
+
+    /**
+     * Replaces a range of the text; without a range the currently selected text is replaced.
+     *
+     * @param context the JavaScript context
+     * @param scope the scope
+     * @param thisObj the scriptable
+     * @param args the arguments passed into the method
+     * @param function the function
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLInputElement/setRangeText">MDN Documentation</a>
+     */
+    @JsxFunction
+    public static void setRangeText(final Context context, final VarScope scope,
+            final Scriptable thisObj, final Object[] args, final Function function) {
+        if (!(thisObj instanceof HTMLInputElement input)) {
+            throw JavaScriptEngine.typeError("Illegal invocation");
+        }
+
+        if (args.length != 0 && args.length != 2) {
+            input.checkSelectionSupported("execute 'setRangeText'");
+        }
+        TextControlSelection.setRangeText(input, "HTMLInputElement",
+                (SelectableTextInput) input.getDomNodeOrDie(), args);
+        input.getDomNodeOrDie().valueModifiedByJavascript();
+        input.selectionDirection_ = TextControlSelection.FORWARD;
+    }
+
+    private boolean isSelectionSupported() {
+        return switch (getType()) {
+            case "text", "search", "url", "tel", "password" -> true;
+            default -> false;
+        };
+    }
+
+    private void checkSelectionSupported(final String operation) {
+        if (!isSelectionSupported()) {
+            throw JavaScriptEngine.asJavaScriptException(
+                    getWindow(),
+                    "Failed to " + operation + " on 'HTMLInputElement': "
+                            + "The input element's type ('" + getType() + "') does not support selection.",
+                    DOMException.INVALID_STATE_ERR);
+        }
     }
 
     /**
