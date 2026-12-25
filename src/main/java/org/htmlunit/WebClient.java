@@ -99,6 +99,7 @@ import org.htmlunit.javascript.host.Location;
 import org.htmlunit.javascript.host.Window;
 import org.htmlunit.javascript.host.dom.Node;
 import org.htmlunit.javascript.host.event.Event;
+import org.htmlunit.javascript.host.event.FocusEvent;
 import org.htmlunit.javascript.host.file.Blob;
 import org.htmlunit.javascript.host.html.HTMLIFrameElement;
 import org.htmlunit.protocol.data.DataURLConnection;
@@ -1228,8 +1229,8 @@ public class WebClient implements Serializable, AutoCloseable {
             final Page enclosedPage = currentWindow_.getEnclosedPage();
             if (enclosedPage != null && enclosedPage.isHtmlPage()) {
                 final DomElement focusedElement = ((HtmlPage) enclosedPage).getFocusedElement();
-                if (focusedElement != null) {
-                    focusedElement.fireEvent(Event.TYPE_BLUR);
+                if (focusedElement != null && isJavaScriptEnabled()) {
+                    focusedElement.fireEvent(new FocusEvent(focusedElement, Event.TYPE_BLUR, null));
                 }
             }
         }

@@ -517,4 +517,133 @@ public class MouseEventTest extends WebDriverTestCase {
 
         verifyTitle2(driver, getExpectedAlerts());
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"null", "true", "TypeError", "null", "true", "null", "TypeError"})
+    public void relatedTarget() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var a = document.getElementById('a');\n"
+            + "    var b = document.getElementById('b');\n"
+            + "    log(new MouseEvent('mouseover').relatedTarget);\n"
+            + "    log(new MouseEvent('mouseover', { relatedTarget: a }).relatedTarget === a);\n"
+            + "    try { log(new MouseEvent('mouseover', { relatedTarget: 7 })); } catch(e) { logEx(e) }\n"
+            + "\n"
+            + "    var event = document.createEvent('MouseEvent');\n"
+            + "    log(event.relatedTarget);\n"
+            + "    event.initMouseEvent('mouseover', true, true, window, 1, 2, 3, 4, 5, false, false, false, false, 0, b);\n"
+            + "    log(event.relatedTarget === b);\n"
+            + "    event.initMouseEvent('mouseover', true, true, window, 1, 2, 3, 4, 5, false, false, false, false, 0, null);\n"
+            + "    log(event.relatedTarget);\n"
+            + "    try {\n"
+            + "      event.initMouseEvent('mouseover', true, true, window, 1, 2, 3, 4, 5, false, false, false, false, 0, 'b');\n"
+            + "    } catch(e) { logEx(e) }\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <div id='a'>a</div><div id='b'>b</div>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"true true", "mouseover b a", "mouseout a b", "mouseenter b a", "mouseleave a b",
+                "mousemove b a", "click b a"},
+            FF = {"false false", "mouseover undefined undefined", "mouseout undefined undefined",
+                "mouseenter undefined undefined", "mouseleave undefined undefined",
+                "mousemove undefined undefined", "click undefined undefined"},
+            FF_ESR = {"false false", "mouseover undefined undefined", "mouseout undefined undefined",
+                "mouseenter undefined undefined", "mouseleave undefined undefined",
+                "mousemove undefined undefined", "click undefined undefined"})
+    public void fromElementToElement() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var a = document.getElementById('a');\n"
+            + "    var b = document.getElementById('b');\n"
+            + "    log(('fromElement' in MouseEvent.prototype) + ' ' + ('toElement' in MouseEvent.prototype));\n"
+            + "    ['mouseover', 'mouseout', 'mouseenter', 'mouseleave', 'mousemove', 'click'].forEach(t => {\n"
+            + "      a.addEventListener(t, e => log(t + ' ' + e.fromElement?.id + ' ' + e.toElement?.id));\n"
+            + "      a.dispatchEvent(new MouseEvent(t, { relatedTarget: b }));\n"
+            + "    });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <div id='a'>a</div><div id='b'>b</div>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"0,0,0,0,0,0", "10,20,5,-6,10,20", "0,20,30,0", "4,5,0,0,4,5"})
+    public void xyAndMovement() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var event = new MouseEvent('mousemove');\n"
+            + "    log([event.x, event.y, event.movementX, event.movementY, event.pageX, event.pageY]);\n"
+            + "    event = new MouseEvent('mousemove', { clientX: 10, clientY: 20, screenX: 30, screenY: 40,\n"
+            + "                                          movementX: 5, movementY: -6 });\n"
+            + "    log([event.x, event.y, event.movementX, event.movementY, event.pageX, event.pageY]);\n"
+            + "    event = new MouseEvent('mousemove', { screenX: 30, clientY: 20 });\n"
+            + "    log([event.x, event.y, event.screenX, event.screenY]);\n"
+            + "    event = document.createEvent('MouseEvent');\n"
+            + "    event.initMouseEvent('mousemove', true, true, window, 1, 2, 3, 4, 5, false, false, false, false, 0, null);\n"
+            + "    log([event.x, event.y, event.movementX, event.movementY, event.pageX, event.pageY]);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"35,45", "35,45", "5,5", "5,5"})
+    public void offsetAndLayer() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    ['outer', 'inner'].forEach(id => {\n"
+            + "      var div = document.getElementById(id);\n"
+            + "      div.addEventListener('mousemove', e => {\n"
+            + "        log([e.offsetX, e.offsetY]);\n"
+            + "        log([e.layerX, e.layerY]);\n"
+            + "        e.stopPropagation();\n"
+            + "      });\n"
+            + "      div.dispatchEvent(new MouseEvent('mousemove', { clientX: 45, clientY: 65 }));\n"
+            + "    });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()' style='margin: 0'>\n"
+            + "  <div id='outer' style='position: absolute; left: 10px; top: 20px; width: 200px; height: 100px'>\n"
+            + "    <div id='inner' style='position: absolute; left: 30px; top: 40px; width: 50px; height: 20px;'></div>\n"
+            + "  </div>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

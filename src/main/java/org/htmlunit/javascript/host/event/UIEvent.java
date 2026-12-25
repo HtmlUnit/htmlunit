@@ -73,7 +73,13 @@ public class UIEvent extends Event {
         super.jsConstructor(type, details);
 
         view_ = NO_VIEW;
+        detail_ = 0;
         if (details != null && !JavaScriptEngine.isUndefined(details)) {
+            final Object detail = details.get("detail", details);
+            if (!isMissingOrUndefined(detail)) {
+                detail_ = JavaScriptEngine.toInt32(detail);
+            }
+
             final Object view = details.get("view", details);
             if (view instanceof Window) {
                 view_ = view;
@@ -172,6 +178,28 @@ public class UIEvent extends Event {
      */
     @JsxGetter
     public int getWhich() {
+        return 0;
+    }
+
+    /**
+     * Returns the horizontal coordinate of the event relative to the current layer.
+     *
+     * @return the horizontal coordinate, 0 if this is not a mouse event
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/UIEvent/layerX">MDN Documentation</a>
+     */
+    @JsxGetter({FF, FF_ESR})
+    public int getLayerX() {
+        return 0;
+    }
+
+    /**
+     * Returns the vertical coordinate of the event relative to the current layer.
+     *
+     * @return the vertical coordinate, 0 if this is not a mouse event
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/UIEvent/layerY">MDN Documentation</a>
+     */
+    @JsxGetter({FF, FF_ESR})
+    public int getLayerY() {
         return 0;
     }
 

@@ -15336,10 +15336,6 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
             EDGE = "constructor(),relatedTarget[GCE]",
             FF = "constructor(),relatedTarget[GCE]",
             FF_ESR = "constructor(),relatedTarget[GCE]")
-    @HtmlUnitNYI(CHROME = "constructor()",
-            EDGE = "constructor()",
-            FF_ESR = "constructor()",
-            FF = "constructor()")
     public void focusEvent() throws Exception {
         testString("", "new FocusEvent('FocusEvent')");
     }
@@ -15681,24 +15677,20 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "mozInputSource[GCE],mozPressure[GCE],offsetX[GCE],offsetY[GCE],pageX[GCE],pageY[GCE],"
                 + "relatedTarget[GCE],screenX[GCE],screenY[GCE],shiftKey[GCE],x[GCE],"
                 + "y[GCE]")
-    @HtmlUnitNYI(CHROME = "altKey[GCE],button[GCE],buttons[GCE],clientX[GCE],clientY[GCE],constructor(),ctrlKey[GCE],"
+    @HtmlUnitNYI(FF_ESR = "altKey[GCE],button[GCE],buttons[GCE],clientX[GCE],clientY[GCE],constructor(),ctrlKey[GCE],"
                 + "getModifierState(),"
-                + "initMouseEvent(),metaKey[GCE],pageX[GCE],pageY[GCE],screenX[GCE],screenY[GCE],shiftKey[GCE]",
-            EDGE = "altKey[GCE],button[GCE],buttons[GCE],clientX[GCE],clientY[GCE],constructor(),ctrlKey[GCE],"
-                + "getModifierState(),"
-                + "initMouseEvent(),metaKey[GCE],pageX[GCE],pageY[GCE],screenX[GCE],screenY[GCE],shiftKey[GCE]",
-            FF_ESR = "altKey[GCE],button[GCE],buttons[GCE],clientX[GCE],clientY[GCE],constructor(),ctrlKey[GCE],"
-                + "getModifierState(),"
-                + "initMouseEvent(),metaKey[GCE],MOZ_SOURCE_CURSOR[E],"
+                + "initMouseEvent(),metaKey[GCE],movementX[GCE],movementY[GCE],MOZ_SOURCE_CURSOR[E],"
                 + "MOZ_SOURCE_ERASER[E],MOZ_SOURCE_KEYBOARD[E],MOZ_SOURCE_MOUSE[E],MOZ_SOURCE_PEN[E],"
                 + "MOZ_SOURCE_TOUCH[E],MOZ_SOURCE_UNKNOWN[E],"
-                + "pageX[GCE],pageY[GCE],screenX[GCE],screenY[GCE],shiftKey[GCE]",
+                + "offsetX[GCE],offsetY[GCE],pageX[GCE],pageY[GCE],relatedTarget[GCE],screenX[GCE],screenY[GCE],"
+                + "shiftKey[GCE],x[GCE],y[GCE]",
             FF = "altKey[GCE],button[GCE],buttons[GCE],clientX[GCE],clientY[GCE],constructor(),ctrlKey[GCE],"
                 + "getModifierState(),"
-                + "initMouseEvent(),metaKey[GCE],MOZ_SOURCE_CURSOR[E],"
+                + "initMouseEvent(),metaKey[GCE],movementX[GCE],movementY[GCE],MOZ_SOURCE_CURSOR[E],"
                 + "MOZ_SOURCE_ERASER[E],MOZ_SOURCE_KEYBOARD[E],MOZ_SOURCE_MOUSE[E],MOZ_SOURCE_PEN[E],"
                 + "MOZ_SOURCE_TOUCH[E],MOZ_SOURCE_UNKNOWN[E],"
-                + "pageX[GCE],pageY[GCE],screenX[GCE],screenY[GCE],shiftKey[GCE]")
+                + "offsetX[GCE],offsetY[GCE],pageX[GCE],pageY[GCE],relatedTarget[GCE],screenX[GCE],screenY[GCE],"
+                + "shiftKey[GCE],x[GCE],y[GCE]")
     public void mouseEvent() throws Exception {
         testString("", "new MouseEvent('event')");
     }
@@ -16035,9 +16027,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "which[GCE]")
     @HtmlUnitNYI(CHROME = "constructor(),detail[GCE],initUIEvent(),view[GCE],which[GCE]",
             EDGE = "constructor(),detail[GCE],initUIEvent(),view[GCE],which[GCE]",
-            FF_ESR = "constructor(),detail[GCE],initUIEvent(),SCROLL_PAGE_DOWN[E],SCROLL_PAGE_UP[E],"
+            FF_ESR = "constructor(),detail[GCE],initUIEvent(),layerX[GCE],layerY[GCE],SCROLL_PAGE_DOWN[E],"
+                + "SCROLL_PAGE_UP[E],"
                 + "view[GCE],which[GCE]",
-            FF = "constructor(),detail[GCE],initUIEvent(),SCROLL_PAGE_DOWN[E],SCROLL_PAGE_UP[E],"
+            FF = "constructor(),detail[GCE],initUIEvent(),layerX[GCE],layerY[GCE],SCROLL_PAGE_DOWN[E],"
+                + "SCROLL_PAGE_UP[E],"
                 + "view[GCE],which[GCE]")
     public void uiEvent() throws Exception {
         testString("", "new UIEvent('event')");

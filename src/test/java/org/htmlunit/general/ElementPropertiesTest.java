@@ -3846,13 +3846,15 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "srcElement,stopImmediatePropagation(),stopPropagation(),target,timeStamp,type,view,which",
             FF = "ALT_MASK,AT_TARGET,bubbles,BUBBLING_PHASE,cancelable,cancelBubble,CAPTURING_PHASE,composed,"
                 + "composedPath(),CONTROL_MASK,"
-                + "currentTarget,data,defaultPrevented,detail,eventPhase,initEvent(),initUIEvent(),isTrusted,META_MASK,"
+                + "currentTarget,data,defaultPrevented,detail,eventPhase,initEvent(),initUIEvent(),isTrusted,layerX,"
+                + "layerY,META_MASK,"
                 + "NONE,"
                 + "preventDefault(),returnValue,SCROLL_PAGE_DOWN,SCROLL_PAGE_UP,SHIFT_MASK,srcElement,"
                 + "stopImmediatePropagation(),stopPropagation(),target,timeStamp,type,view,which",
             FF_ESR = "ALT_MASK,AT_TARGET,bubbles,BUBBLING_PHASE,cancelable,cancelBubble,CAPTURING_PHASE,composed,"
                 + "composedPath(),CONTROL_MASK,"
-                + "currentTarget,data,defaultPrevented,detail,eventPhase,initEvent(),initUIEvent(),isTrusted,META_MASK,"
+                + "currentTarget,data,defaultPrevented,detail,eventPhase,initEvent(),initUIEvent(),isTrusted,layerX,"
+                + "layerY,META_MASK,"
                 + "NONE,"
                 + "preventDefault(),returnValue,SCROLL_PAGE_DOWN,SCROLL_PAGE_UP,SHIFT_MASK,srcElement,"
                 + "stopImmediatePropagation(),stopPropagation(),target,timeStamp,type,view,which")
@@ -4055,40 +4057,46 @@ public class ElementPropertiesTest extends WebDriverTestCase {
     @HtmlUnitNYI(
             CHROME = "altKey,AT_TARGET,bubbles,BUBBLING_PHASE,button,buttons,cancelable,cancelBubble,CAPTURING_PHASE,"
                 + "clientX,clientY,composed,composedPath(),ctrlKey,currentTarget,defaultPrevented,detail,eventPhase,"
-                + "getModifierState(),initEvent(),"
-                + "initMouseEvent(),initUIEvent(),isTrusted,metaKey,NONE,pageX,pageY,preventDefault(),returnValue,"
+                + "fromElement,getModifierState(),initEvent(),"
+                + "initMouseEvent(),initUIEvent(),isTrusted,layerX,layerY,metaKey,movementX,movementY,NONE,offsetX,"
+                + "offsetY,pageX,pageY,preventDefault(),relatedTarget,returnValue,"
                 + "screenX,"
                 + "screenY,shiftKey,srcElement,stopImmediatePropagation(),stopPropagation(),target,timeStamp,"
-                + "type,view,which",
+                + "toElement,type,view,which,x,y",
             EDGE = "altKey,AT_TARGET,bubbles,BUBBLING_PHASE,button,buttons,cancelable,cancelBubble,CAPTURING_PHASE,"
                 + "clientX,clientY,composed,composedPath(),ctrlKey,currentTarget,defaultPrevented,detail,eventPhase,"
-                + "getModifierState(),initEvent(),"
-                + "initMouseEvent(),initUIEvent(),isTrusted,metaKey,NONE,pageX,pageY,preventDefault(),returnValue,"
+                + "fromElement,getModifierState(),initEvent(),"
+                + "initMouseEvent(),initUIEvent(),isTrusted,layerX,layerY,metaKey,movementX,movementY,NONE,offsetX,"
+                + "offsetY,pageX,pageY,preventDefault(),relatedTarget,returnValue,"
                 + "screenX,"
                 + "screenY,shiftKey,srcElement,stopImmediatePropagation(),stopPropagation(),target,timeStamp,"
-                + "type,view,which",
+                + "toElement,type,view,which,x,y",
             FF = "ALT_MASK,altKey,AT_TARGET,bubbles,BUBBLING_PHASE,button,buttons,cancelable,cancelBubble,"
                 + "CAPTURING_PHASE,"
                 + "clientX,clientY,composed,composedPath(),CONTROL_MASK,ctrlKey,currentTarget,defaultPrevented,"
                 + "detail,eventPhase,"
                 + "getModifierState(),"
-                + "initEvent(),initMouseEvent(),initUIEvent(),isTrusted,META_MASK,metaKey,MOZ_SOURCE_CURSOR,"
+                + "initEvent(),initMouseEvent(),initUIEvent(),isTrusted,layerX,layerY,META_MASK,metaKey,movementX,"
+                + "movementY,MOZ_SOURCE_CURSOR,"
                 + "MOZ_SOURCE_ERASER,"
                 + "MOZ_SOURCE_KEYBOARD,MOZ_SOURCE_MOUSE,MOZ_SOURCE_PEN,MOZ_SOURCE_TOUCH,MOZ_SOURCE_UNKNOWN,NONE,"
-                + "pageX,pageY,preventDefault(),returnValue,screenX,screenY,SCROLL_PAGE_DOWN,SCROLL_PAGE_UP,"
+                + "offsetX,offsetY,pageX,pageY,preventDefault(),relatedTarget,returnValue,screenX,screenY,"
+                + "SCROLL_PAGE_DOWN,SCROLL_PAGE_UP,"
                 + "SHIFT_MASK,shiftKey,srcElement,stopImmediatePropagation(),stopPropagation(),"
-                + "target,timeStamp,type,view,which",
+                + "target,timeStamp,type,view,which,x,y",
             FF_ESR = "ALT_MASK,altKey,AT_TARGET,bubbles,BUBBLING_PHASE,button,buttons,cancelable,cancelBubble,"
                 + "CAPTURING_PHASE,"
                 + "clientX,clientY,composed,composedPath(),CONTROL_MASK,ctrlKey,currentTarget,defaultPrevented,"
                 + "detail,eventPhase,"
                 + "getModifierState(),"
-                + "initEvent(),initMouseEvent(),initUIEvent(),isTrusted,META_MASK,metaKey,MOZ_SOURCE_CURSOR,"
+                + "initEvent(),initMouseEvent(),initUIEvent(),isTrusted,layerX,layerY,META_MASK,metaKey,movementX,"
+                + "movementY,MOZ_SOURCE_CURSOR,"
                 + "MOZ_SOURCE_ERASER,"
                 + "MOZ_SOURCE_KEYBOARD,MOZ_SOURCE_MOUSE,MOZ_SOURCE_PEN,MOZ_SOURCE_TOUCH,MOZ_SOURCE_UNKNOWN,NONE,"
-                + "pageX,pageY,preventDefault(),returnValue,screenX,screenY,SCROLL_PAGE_DOWN,SCROLL_PAGE_UP,"
+                + "offsetX,offsetY,pageX,pageY,preventDefault(),relatedTarget,returnValue,screenX,screenY,"
+                + "SCROLL_PAGE_DOWN,SCROLL_PAGE_UP,"
                 + "SHIFT_MASK,shiftKey,srcElement,stopImmediatePropagation(),stopPropagation(),"
-                + "target,timeStamp,type,view,which")
+                + "target,timeStamp,type,view,which,x,y")
     public void dragEvent() throws Exception {
         testString("", "new DragEvent('error')");
     }
@@ -4210,24 +4218,28 @@ public class ElementPropertiesTest extends WebDriverTestCase {
             CHROME = "AT_TARGET,bubbles,BUBBLING_PHASE,cancelable,cancelBubble,CAPTURING_PHASE,composed,"
                 + "composedPath(),currentTarget,"
                 + "defaultPrevented,detail,eventPhase,initEvent(),initUIEvent(),isTrusted,NONE,preventDefault(),"
-                + "returnValue,"
+                + "relatedTarget,returnValue,"
                 + "srcElement,stopImmediatePropagation(),stopPropagation(),target,timeStamp,type,view,which",
             EDGE = "AT_TARGET,bubbles,BUBBLING_PHASE,cancelable,cancelBubble,CAPTURING_PHASE,composed,"
                 + "composedPath(),currentTarget,"
                 + "defaultPrevented,detail,eventPhase,initEvent(),initUIEvent(),isTrusted,NONE,preventDefault(),"
-                + "returnValue,"
+                + "relatedTarget,returnValue,"
                 + "srcElement,stopImmediatePropagation(),stopPropagation(),target,timeStamp,type,view,which",
             FF = "ALT_MASK,AT_TARGET,bubbles,BUBBLING_PHASE,cancelable,cancelBubble,CAPTURING_PHASE,composed,"
                 + "composedPath(),CONTROL_MASK,"
-                + "currentTarget,defaultPrevented,detail,eventPhase,initEvent(),initUIEvent(),isTrusted,META_MASK,NONE,"
+                + "currentTarget,defaultPrevented,detail,eventPhase,initEvent(),initUIEvent(),isTrusted,layerX,"
+                + "layerY,META_MASK,NONE,"
                 + "preventDefault(),"
-                + "returnValue,SCROLL_PAGE_DOWN,SCROLL_PAGE_UP,SHIFT_MASK,srcElement,stopImmediatePropagation(),"
+                + "relatedTarget,returnValue,SCROLL_PAGE_DOWN,SCROLL_PAGE_UP,SHIFT_MASK,srcElement,"
+                + "stopImmediatePropagation(),"
                 + "stopPropagation(),target,timeStamp,type,view,which",
             FF_ESR = "ALT_MASK,AT_TARGET,bubbles,BUBBLING_PHASE,cancelable,cancelBubble,CAPTURING_PHASE,composed,"
                 + "composedPath(),CONTROL_MASK,"
-                + "currentTarget,defaultPrevented,detail,eventPhase,initEvent(),initUIEvent(),isTrusted,META_MASK,NONE,"
+                + "currentTarget,defaultPrevented,detail,eventPhase,initEvent(),initUIEvent(),isTrusted,layerX,"
+                + "layerY,META_MASK,NONE,"
                 + "preventDefault(),"
-                + "returnValue,SCROLL_PAGE_DOWN,SCROLL_PAGE_UP,SHIFT_MASK,srcElement,stopImmediatePropagation(),"
+                + "relatedTarget,returnValue,SCROLL_PAGE_DOWN,SCROLL_PAGE_UP,SHIFT_MASK,srcElement,"
+                + "stopImmediatePropagation(),"
                 + "stopPropagation(),target,timeStamp,type,view,which")
     public void focusEvent() throws Exception {
         testString("", "new FocusEvent('FocusEvent')");
@@ -4420,13 +4432,15 @@ public class ElementPropertiesTest extends WebDriverTestCase {
             FF_ESR = "ALT_MASK,AT_TARGET,bubbles,BUBBLING_PHASE,cancelable,cancelBubble,CAPTURING_PHASE,composed,"
                 + "composedPath(),CONTROL_MASK,currentTarget,data,defaultPrevented,detail,eventPhase,initEvent(),"
                 + "initUIEvent(),"
-                + "inputType,isComposing,isTrusted,META_MASK,NONE,preventDefault(),returnValue,SCROLL_PAGE_DOWN,"
+                + "inputType,isComposing,isTrusted,layerX,layerY,META_MASK,NONE,preventDefault(),returnValue,"
+                + "SCROLL_PAGE_DOWN,"
                 + "SCROLL_PAGE_UP,"
                 + "SHIFT_MASK,srcElement,stopImmediatePropagation(),stopPropagation(),target,timeStamp,type,view,which",
             FF = "ALT_MASK,AT_TARGET,bubbles,BUBBLING_PHASE,cancelable,cancelBubble,CAPTURING_PHASE,composed,"
                 + "composedPath(),CONTROL_MASK,currentTarget,data,defaultPrevented,detail,eventPhase,initEvent(),"
                 + "initUIEvent(),"
-                + "inputType,isComposing,isTrusted,META_MASK,NONE,preventDefault(),returnValue,SCROLL_PAGE_DOWN,"
+                + "inputType,isComposing,isTrusted,layerX,layerY,META_MASK,NONE,preventDefault(),returnValue,"
+                + "SCROLL_PAGE_DOWN,"
                 + "SCROLL_PAGE_UP,"
                 + "SHIFT_MASK,srcElement,stopImmediatePropagation(),stopPropagation(),target,timeStamp,type,view,which")
     public void inputEvent() throws Exception {
@@ -4584,7 +4598,8 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "DOM_VK_WIN_OEM_PA1,DOM_VK_WIN_OEM_PA2,DOM_VK_WIN_OEM_PA3,DOM_VK_WIN_OEM_RESET,DOM_VK_WIN_OEM_WSCTRL,"
                 + "DOM_VK_X,DOM_VK_Y,DOM_VK_Z,DOM_VK_ZOOM,eventPhase,getModifierState(),"
                 + "initEvent(),initKeyboardEvent(),initUIEvent(),"
-                + "isComposing,isTrusted,key,keyCode,location,META_MASK,metaKey,NONE,preventDefault(),repeat,"
+                + "isComposing,isTrusted,key,keyCode,layerX,layerY,location,META_MASK,metaKey,NONE,preventDefault(),"
+                + "repeat,"
                 + "returnValue,"
                 + "SCROLL_PAGE_DOWN,SCROLL_PAGE_UP,SHIFT_MASK,shiftKey,srcElement,stopImmediatePropagation(),"
                 + "stopPropagation(),target,timeStamp,type,view,which",
@@ -4623,7 +4638,8 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "DOM_VK_WIN_OEM_PA1,DOM_VK_WIN_OEM_PA2,DOM_VK_WIN_OEM_PA3,DOM_VK_WIN_OEM_RESET,DOM_VK_WIN_OEM_WSCTRL,"
                 + "DOM_VK_X,DOM_VK_Y,DOM_VK_Z,DOM_VK_ZOOM,eventPhase,getModifierState(),"
                 + "initEvent(),initKeyboardEvent(),initUIEvent(),"
-                + "isComposing,isTrusted,key,keyCode,location,META_MASK,metaKey,NONE,preventDefault(),repeat,"
+                + "isComposing,isTrusted,key,keyCode,layerX,layerY,location,META_MASK,metaKey,NONE,preventDefault(),"
+                + "repeat,"
                 + "returnValue,"
                 + "SCROLL_PAGE_DOWN,SCROLL_PAGE_UP,SHIFT_MASK,shiftKey,srcElement,stopImmediatePropagation(),"
                 + "stopPropagation(),target,timeStamp,type,view,which")
@@ -4998,36 +5014,44 @@ public class ElementPropertiesTest extends WebDriverTestCase {
     @HtmlUnitNYI(
             CHROME = "altKey,AT_TARGET,bubbles,BUBBLING_PHASE,button,buttons,cancelable,cancelBubble,CAPTURING_PHASE,"
                 + "clientX,clientY,composed,composedPath(),ctrlKey,currentTarget,defaultPrevented,detail,eventPhase,"
-                + "getModifierState(),initEvent(),"
-                + "initMouseEvent(),initUIEvent(),isTrusted,metaKey,NONE,pageX,pageY,preventDefault(),returnValue,"
+                + "fromElement,getModifierState(),initEvent(),"
+                + "initMouseEvent(),initUIEvent(),isTrusted,layerX,layerY,metaKey,movementX,movementY,NONE,offsetX,"
+                + "offsetY,pageX,pageY,preventDefault(),relatedTarget,returnValue,"
                 + "screenX,screenY,shiftKey,srcElement,stopImmediatePropagation(),stopPropagation(),target,"
-                + "timeStamp,type,view,which",
+                + "timeStamp,toElement,type,view,which,x,y",
             EDGE = "altKey,AT_TARGET,bubbles,BUBBLING_PHASE,button,buttons,cancelable,cancelBubble,CAPTURING_PHASE,"
                 + "clientX,clientY,composed,composedPath(),ctrlKey,currentTarget,defaultPrevented,detail,eventPhase,"
-                + "getModifierState(),initEvent(),"
-                + "initMouseEvent(),initUIEvent(),isTrusted,metaKey,NONE,pageX,pageY,preventDefault(),returnValue,"
+                + "fromElement,getModifierState(),initEvent(),"
+                + "initMouseEvent(),initUIEvent(),isTrusted,layerX,layerY,metaKey,movementX,movementY,NONE,offsetX,"
+                + "offsetY,pageX,pageY,preventDefault(),relatedTarget,returnValue,"
                 + "screenX,screenY,shiftKey,srcElement,stopImmediatePropagation(),stopPropagation(),target,"
-                + "timeStamp,type,view,which",
+                + "timeStamp,toElement,type,view,which,x,y",
             FF = "ALT_MASK,altKey,AT_TARGET,bubbles,BUBBLING_PHASE,button,buttons,cancelable,cancelBubble,"
                 + "CAPTURING_PHASE,"
                 + "clientX,clientY,composed,composedPath(),CONTROL_MASK,ctrlKey,currentTarget,defaultPrevented,"
                 + "detail,eventPhase,"
                 + "getModifierState(),"
-                + "initEvent(),initMouseEvent(),initUIEvent(),isTrusted,META_MASK,metaKey,MOZ_SOURCE_CURSOR,"
+                + "initEvent(),initMouseEvent(),initUIEvent(),isTrusted,layerX,layerY,META_MASK,metaKey,movementX,"
+                + "movementY,MOZ_SOURCE_CURSOR,"
                 + "MOZ_SOURCE_ERASER,"
                 + "MOZ_SOURCE_KEYBOARD,MOZ_SOURCE_MOUSE,MOZ_SOURCE_PEN,MOZ_SOURCE_TOUCH,MOZ_SOURCE_UNKNOWN,NONE,"
-                + "pageX,pageY,preventDefault(),returnValue,screenX,screenY,SCROLL_PAGE_DOWN,SCROLL_PAGE_UP,SHIFT_MASK,"
-                + "shiftKey,srcElement,stopImmediatePropagation(),stopPropagation(),target,timeStamp,type,view,which",
+                + "offsetX,offsetY,pageX,pageY,preventDefault(),relatedTarget,returnValue,screenX,screenY,"
+                + "SCROLL_PAGE_DOWN,SCROLL_PAGE_UP,SHIFT_MASK,"
+                + "shiftKey,srcElement,stopImmediatePropagation(),stopPropagation(),target,timeStamp,type,view,"
+                + "which,x,y",
             FF_ESR = "ALT_MASK,altKey,AT_TARGET,bubbles,BUBBLING_PHASE,button,buttons,cancelable,cancelBubble,"
                 + "CAPTURING_PHASE,"
                 + "clientX,clientY,composed,composedPath(),CONTROL_MASK,ctrlKey,currentTarget,defaultPrevented,"
                 + "detail,eventPhase,"
                 + "getModifierState(),"
-                + "initEvent(),initMouseEvent(),initUIEvent(),isTrusted,META_MASK,metaKey,MOZ_SOURCE_CURSOR,"
+                + "initEvent(),initMouseEvent(),initUIEvent(),isTrusted,layerX,layerY,META_MASK,metaKey,movementX,"
+                + "movementY,MOZ_SOURCE_CURSOR,"
                 + "MOZ_SOURCE_ERASER,"
                 + "MOZ_SOURCE_KEYBOARD,MOZ_SOURCE_MOUSE,MOZ_SOURCE_PEN,MOZ_SOURCE_TOUCH,MOZ_SOURCE_UNKNOWN,NONE,"
-                + "pageX,pageY,preventDefault(),returnValue,screenX,screenY,SCROLL_PAGE_DOWN,SCROLL_PAGE_UP,SHIFT_MASK,"
-                + "shiftKey,srcElement,stopImmediatePropagation(),stopPropagation(),target,timeStamp,type,view,which")
+                + "offsetX,offsetY,pageX,pageY,preventDefault(),relatedTarget,returnValue,screenX,screenY,"
+                + "SCROLL_PAGE_DOWN,SCROLL_PAGE_UP,SHIFT_MASK,"
+                + "shiftKey,srcElement,stopImmediatePropagation(),stopPropagation(),target,timeStamp,type,view,"
+                + "which,x,y")
     public void mouseEvent() throws Exception {
         testString("", "new MouseEvent('event')");
     }
@@ -5174,40 +5198,50 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "cancelBubble,CAPTURING_PHASE,clientX,clientY,composed,composedPath(),ctrlKey,currentTarget,"
                 + "defaultPrevented,"
                 + "detail,eventPhase,"
-                + "getModifierState(),height,initEvent(),initMouseEvent(),initUIEvent(),isPrimary,isTrusted,metaKey,"
-                + "NONE,"
-                + "pageX,pageY,persistentDeviceId,pointerId,pointerType,pressure,preventDefault(),returnValue,"
+                + "fromElement,getModifierState(),height,initEvent(),initMouseEvent(),initUIEvent(),isPrimary,"
+                + "isTrusted,layerX,layerY,metaKey,"
+                + "movementX,movementY,NONE,"
+                + "offsetX,offsetY,pageX,pageY,persistentDeviceId,pointerId,pointerType,pressure,preventDefault(),"
+                + "relatedTarget,returnValue,"
                 + "screenX,screenY,shiftKey,srcElement,stopImmediatePropagation(),stopPropagation(),"
-                + "target,tiltX,tiltY,timeStamp,type,view,which,width",
+                + "target,tiltX,tiltY,timeStamp,toElement,type,view,which,width,x,y",
             EDGE = "altitudeAngle,altKey,AT_TARGET,azimuthAngle,bubbles,BUBBLING_PHASE,button,buttons,cancelable,"
                 + "cancelBubble,CAPTURING_PHASE,clientX,clientY,composed,composedPath(),ctrlKey,currentTarget,"
                 + "defaultPrevented,"
                 + "detail,eventPhase,"
-                + "getModifierState(),height,initEvent(),initMouseEvent(),initUIEvent(),isPrimary,isTrusted,metaKey,"
-                + "NONE,"
-                + "pageX,pageY,persistentDeviceId,pointerId,pointerType,pressure,preventDefault(),returnValue,"
+                + "fromElement,getModifierState(),height,initEvent(),initMouseEvent(),initUIEvent(),isPrimary,"
+                + "isTrusted,layerX,layerY,metaKey,"
+                + "movementX,movementY,NONE,"
+                + "offsetX,offsetY,pageX,pageY,persistentDeviceId,pointerId,pointerType,pressure,preventDefault(),"
+                + "relatedTarget,returnValue,"
                 + "screenX,screenY,shiftKey,srcElement,stopImmediatePropagation(),stopPropagation(),"
-                + "target,tiltX,tiltY,timeStamp,type,view,which,width",
+                + "target,tiltX,tiltY,timeStamp,toElement,type,view,which,width,x,y",
             FF = "ALT_MASK,altitudeAngle,altKey,AT_TARGET,azimuthAngle,bubbles,BUBBLING_PHASE,button,buttons,"
                 + "cancelable,cancelBubble,CAPTURING_PHASE,clientX,clientY,composed,composedPath(),CONTROL_MASK,"
                 + "ctrlKey,currentTarget,"
                 + "defaultPrevented,detail,eventPhase,"
                 + "getModifierState(),height,initEvent(),initMouseEvent(),initUIEvent(),isPrimary,isTrusted,"
-                + "META_MASK,metaKey,MOZ_SOURCE_CURSOR,MOZ_SOURCE_ERASER,MOZ_SOURCE_KEYBOARD,MOZ_SOURCE_MOUSE,"
-                + "MOZ_SOURCE_PEN,MOZ_SOURCE_TOUCH,MOZ_SOURCE_UNKNOWN,NONE,pageX,pageY,persistentDeviceId,pointerId,"
-                + "pointerType,pressure,preventDefault(),returnValue,screenX,screenY,SCROLL_PAGE_DOWN,SCROLL_PAGE_UP,"
+                + "layerX,layerY,META_MASK,metaKey,movementX,movementY,MOZ_SOURCE_CURSOR,MOZ_SOURCE_ERASER,"
+                + "MOZ_SOURCE_KEYBOARD,MOZ_SOURCE_MOUSE,"
+                + "MOZ_SOURCE_PEN,MOZ_SOURCE_TOUCH,MOZ_SOURCE_UNKNOWN,NONE,offsetX,offsetY,pageX,pageY,"
+                + "persistentDeviceId,pointerId,"
+                + "pointerType,pressure,preventDefault(),relatedTarget,returnValue,screenX,screenY,SCROLL_PAGE_DOWN,"
+                + "SCROLL_PAGE_UP,"
                 + "SHIFT_MASK,shiftKey,srcElement,stopImmediatePropagation(),stopPropagation(),"
-                + "target,tiltX,tiltY,timeStamp,type,view,which,width",
+                + "target,tiltX,tiltY,timeStamp,type,view,which,width,x,y",
             FF_ESR = "ALT_MASK,altitudeAngle,altKey,AT_TARGET,azimuthAngle,bubbles,BUBBLING_PHASE,button,buttons,"
                 + "cancelable,cancelBubble,CAPTURING_PHASE,clientX,clientY,composed,composedPath(),CONTROL_MASK,"
                 + "ctrlKey,currentTarget,"
                 + "defaultPrevented,detail,eventPhase,"
                 + "getModifierState(),height,initEvent(),initMouseEvent(),initUIEvent(),isPrimary,isTrusted,"
-                + "META_MASK,metaKey,MOZ_SOURCE_CURSOR,MOZ_SOURCE_ERASER,MOZ_SOURCE_KEYBOARD,MOZ_SOURCE_MOUSE,"
-                + "MOZ_SOURCE_PEN,MOZ_SOURCE_TOUCH,MOZ_SOURCE_UNKNOWN,NONE,pageX,pageY,persistentDeviceId,pointerId,"
-                + "pointerType,pressure,preventDefault(),returnValue,screenX,screenY,SCROLL_PAGE_DOWN,SCROLL_PAGE_UP,"
+                + "layerX,layerY,META_MASK,metaKey,movementX,movementY,MOZ_SOURCE_CURSOR,MOZ_SOURCE_ERASER,"
+                + "MOZ_SOURCE_KEYBOARD,MOZ_SOURCE_MOUSE,"
+                + "MOZ_SOURCE_PEN,MOZ_SOURCE_TOUCH,MOZ_SOURCE_UNKNOWN,NONE,offsetX,offsetY,pageX,pageY,"
+                + "persistentDeviceId,pointerId,"
+                + "pointerType,pressure,preventDefault(),relatedTarget,returnValue,screenX,screenY,SCROLL_PAGE_DOWN,"
+                + "SCROLL_PAGE_UP,"
                 + "SHIFT_MASK,shiftKey,srcElement,stopImmediatePropagation(),stopPropagation(),"
-                + "target,tiltX,tiltY,timeStamp,type,view,which,width")
+                + "target,tiltX,tiltY,timeStamp,type,view,which,width,x,y")
     public void pointerEvent() throws Exception {
         testString("", "new PointerEvent('click')");
     }
@@ -5527,13 +5561,15 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "srcElement,stopImmediatePropagation(),stopPropagation(),target,timeStamp,type,view,which",
             FF = "ALT_MASK,AT_TARGET,bubbles,BUBBLING_PHASE,cancelable,cancelBubble,CAPTURING_PHASE,composed,"
                 + "composedPath(),CONTROL_MASK,"
-                + "currentTarget,data,defaultPrevented,detail,eventPhase,initEvent(),initUIEvent(),isTrusted,META_MASK,"
+                + "currentTarget,data,defaultPrevented,detail,eventPhase,initEvent(),initUIEvent(),isTrusted,layerX,"
+                + "layerY,META_MASK,"
                 + "NONE,"
                 + "preventDefault(),returnValue,SCROLL_PAGE_DOWN,SCROLL_PAGE_UP,SHIFT_MASK,srcElement,"
                 + "stopImmediatePropagation(),stopPropagation(),target,timeStamp,type,view,which",
             FF_ESR = "ALT_MASK,AT_TARGET,bubbles,BUBBLING_PHASE,cancelable,cancelBubble,CAPTURING_PHASE,composed,"
                 + "composedPath(),CONTROL_MASK,"
-                + "currentTarget,data,defaultPrevented,detail,eventPhase,initEvent(),initUIEvent(),isTrusted,META_MASK,"
+                + "currentTarget,data,defaultPrevented,detail,eventPhase,initEvent(),initUIEvent(),isTrusted,layerX,"
+                + "layerY,META_MASK,"
                 + "NONE,"
                 + "preventDefault(),returnValue,SCROLL_PAGE_DOWN,SCROLL_PAGE_UP,SHIFT_MASK,srcElement,"
                 + "stopImmediatePropagation(),stopPropagation(),target,timeStamp,type,view,which")
@@ -5731,12 +5767,14 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "srcElement,stopImmediatePropagation(),stopPropagation(),target,timeStamp,type,view,which",
             FF = "ALT_MASK,AT_TARGET,bubbles,BUBBLING_PHASE,cancelable,cancelBubble,CAPTURING_PHASE,composed,"
                 + "composedPath(),CONTROL_MASK,"
-                + "currentTarget,defaultPrevented,detail,eventPhase,initEvent(),initUIEvent(),isTrusted,META_MASK,NONE,"
+                + "currentTarget,defaultPrevented,detail,eventPhase,initEvent(),initUIEvent(),isTrusted,layerX,"
+                + "layerY,META_MASK,NONE,"
                 + "preventDefault(),returnValue,SCROLL_PAGE_DOWN,SCROLL_PAGE_UP,SHIFT_MASK,srcElement,"
                 + "stopImmediatePropagation(),stopPropagation(),target,timeStamp,type,view,which",
             FF_ESR = "ALT_MASK,AT_TARGET,bubbles,BUBBLING_PHASE,cancelable,cancelBubble,CAPTURING_PHASE,composed,"
                 + "composedPath(),CONTROL_MASK,"
-                + "currentTarget,defaultPrevented,detail,eventPhase,initEvent(),initUIEvent(),isTrusted,META_MASK,NONE,"
+                + "currentTarget,defaultPrevented,detail,eventPhase,initEvent(),initUIEvent(),isTrusted,layerX,"
+                + "layerY,META_MASK,NONE,"
                 + "preventDefault(),returnValue,SCROLL_PAGE_DOWN,SCROLL_PAGE_UP,SHIFT_MASK,srcElement,"
                 + "stopImmediatePropagation(),stopPropagation(),target,timeStamp,type,view,which")
     public void uiEvent() throws Exception {
@@ -5917,36 +5955,42 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "clientX,clientY,composed,composedPath(),ctrlKey,currentTarget,defaultPrevented,detail,"
                 + "DOM_DELTA_LINE,"
                 + "DOM_DELTA_PAGE,DOM_DELTA_PIXEL,eventPhase,"
-                + "getModifierState(),initEvent(),initMouseEvent(),initUIEvent(),isTrusted,"
-                + "metaKey,NONE,pageX,pageY,preventDefault(),returnValue,screenX,screenY,shiftKey,srcElement,"
-                + "stopImmediatePropagation(),stopPropagation(),target,timeStamp,type,view,which",
+                + "fromElement,getModifierState(),initEvent(),initMouseEvent(),initUIEvent(),isTrusted,"
+                + "layerX,layerY,metaKey,movementX,movementY,NONE,offsetX,offsetY,pageX,pageY,preventDefault(),"
+                + "relatedTarget,returnValue,screenX,screenY,shiftKey,srcElement,"
+                + "stopImmediatePropagation(),stopPropagation(),target,timeStamp,toElement,type,view,which,x,y",
             EDGE = "altKey,AT_TARGET,bubbles,BUBBLING_PHASE,button,buttons,cancelable,cancelBubble,CAPTURING_PHASE,"
                 + "clientX,clientY,composed,composedPath(),ctrlKey,currentTarget,defaultPrevented,detail,"
                 + "DOM_DELTA_LINE,"
                 + "DOM_DELTA_PAGE,DOM_DELTA_PIXEL,eventPhase,"
-                + "getModifierState(),initEvent(),initMouseEvent(),initUIEvent(),isTrusted,"
-                + "metaKey,NONE,pageX,pageY,preventDefault(),returnValue,screenX,screenY,shiftKey,srcElement,"
-                + "stopImmediatePropagation(),stopPropagation(),target,timeStamp,type,view,which",
+                + "fromElement,getModifierState(),initEvent(),initMouseEvent(),initUIEvent(),isTrusted,"
+                + "layerX,layerY,metaKey,movementX,movementY,NONE,offsetX,offsetY,pageX,pageY,preventDefault(),"
+                + "relatedTarget,returnValue,screenX,screenY,shiftKey,srcElement,"
+                + "stopImmediatePropagation(),stopPropagation(),target,timeStamp,toElement,type,view,which,x,y",
             FF = "ALT_MASK,altKey,AT_TARGET,bubbles,BUBBLING_PHASE,button,buttons,cancelable,cancelBubble,"
                 + "CAPTURING_PHASE,"
                 + "clientX,clientY,composed,composedPath(),CONTROL_MASK,ctrlKey,currentTarget,defaultPrevented,"
                 + "detail,DOM_DELTA_LINE,"
                 + "DOM_DELTA_PAGE,DOM_DELTA_PIXEL,eventPhase,"
-                + "getModifierState(),initEvent(),initMouseEvent(),initUIEvent(),isTrusted,META_MASK,"
-                + "metaKey,MOZ_SOURCE_CURSOR,MOZ_SOURCE_ERASER,MOZ_SOURCE_KEYBOARD,MOZ_SOURCE_MOUSE,MOZ_SOURCE_PEN,"
-                + "MOZ_SOURCE_TOUCH,MOZ_SOURCE_UNKNOWN,NONE,pageX,pageY,preventDefault(),returnValue,screenX,screenY,"
+                + "getModifierState(),initEvent(),initMouseEvent(),initUIEvent(),isTrusted,layerX,layerY,META_MASK,"
+                + "metaKey,movementX,movementY,MOZ_SOURCE_CURSOR,MOZ_SOURCE_ERASER,MOZ_SOURCE_KEYBOARD,"
+                + "MOZ_SOURCE_MOUSE,MOZ_SOURCE_PEN,"
+                + "MOZ_SOURCE_TOUCH,MOZ_SOURCE_UNKNOWN,NONE,offsetX,offsetY,pageX,pageY,preventDefault(),"
+                + "relatedTarget,returnValue,screenX,screenY,"
                 + "SCROLL_PAGE_DOWN,SCROLL_PAGE_UP,SHIFT_MASK,shiftKey,srcElement,stopImmediatePropagation(),"
-                + "stopPropagation(),target,timeStamp,type,view,which",
+                + "stopPropagation(),target,timeStamp,type,view,which,x,y",
             FF_ESR = "ALT_MASK,altKey,AT_TARGET,bubbles,BUBBLING_PHASE,button,buttons,cancelable,cancelBubble,"
                 + "CAPTURING_PHASE,"
                 + "clientX,clientY,composed,composedPath(),CONTROL_MASK,ctrlKey,currentTarget,defaultPrevented,"
                 + "detail,DOM_DELTA_LINE,"
                 + "DOM_DELTA_PAGE,DOM_DELTA_PIXEL,eventPhase,"
-                + "getModifierState(),initEvent(),initMouseEvent(),initUIEvent(),isTrusted,META_MASK,"
-                + "metaKey,MOZ_SOURCE_CURSOR,MOZ_SOURCE_ERASER,MOZ_SOURCE_KEYBOARD,MOZ_SOURCE_MOUSE,MOZ_SOURCE_PEN,"
-                + "MOZ_SOURCE_TOUCH,MOZ_SOURCE_UNKNOWN,NONE,pageX,pageY,preventDefault(),returnValue,screenX,screenY,"
+                + "getModifierState(),initEvent(),initMouseEvent(),initUIEvent(),isTrusted,layerX,layerY,META_MASK,"
+                + "metaKey,movementX,movementY,MOZ_SOURCE_CURSOR,MOZ_SOURCE_ERASER,MOZ_SOURCE_KEYBOARD,"
+                + "MOZ_SOURCE_MOUSE,MOZ_SOURCE_PEN,"
+                + "MOZ_SOURCE_TOUCH,MOZ_SOURCE_UNKNOWN,NONE,offsetX,offsetY,pageX,pageY,preventDefault(),"
+                + "relatedTarget,returnValue,screenX,screenY,"
                 + "SCROLL_PAGE_DOWN,SCROLL_PAGE_UP,SHIFT_MASK,shiftKey,srcElement,stopImmediatePropagation(),"
-                + "stopPropagation(),target,timeStamp,type,view,which")
+                + "stopPropagation(),target,timeStamp,type,view,which,x,y")
     public void wheelEvent() throws Exception {
         testString("", "new WheelEvent('wheel')");
     }

@@ -26,6 +26,7 @@ import org.htmlunit.corejs.javascript.Scriptable;
 import org.htmlunit.corejs.javascript.ScriptableObject;
 import org.htmlunit.html.DomNode;
 import org.htmlunit.javascript.HtmlUnitScriptable;
+import org.htmlunit.javascript.HtmlUnitScriptableProxy;
 import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.javascript.configuration.JsxAnyReturnType;
 import org.htmlunit.javascript.configuration.JsxClass;
@@ -561,6 +562,11 @@ public class Event extends HtmlUnitScriptable {
         else if (TYPE_ERROR.equals(type)) {
             // https://www.w3.org/TR/DOM-Level-3-Events/#event-type-error
             bubbles_ = false;
+        }
+        else if (
+                TYPE_FOCUS_IN.equals(type)
+                || TYPE_FOCUS_OUT.equals(type)) {
+            cancelable_ = false;
         }
         else if (
                 TYPE_FOCUS.equals(type)
@@ -1113,6 +1119,41 @@ public class Event extends HtmlUnitScriptable {
      */
     protected void setComposed(final boolean composed) {
         composed_ = composed;
+    }
+
+    /**
+     * Converts the value of a {@code relatedTarget} into an event target.
+     *
+     * @param value the value from the script
+     * @param message the message of the TypeError if the value is not an event target
+     * @return the event target or {@code null}
+     */
+    protected static EventTarget toEventTarget(final Object value, final String message) {
+        if (isNullMissingOrUndefined(value)) {
+            return null;
+        }
+        // window and document are proxied
+        final Object target = value instanceof HtmlUnitScriptableProxy<?> proxy ? proxy.getDelegee() : value;
+        if (target instanceof EventTarget eventTarget) {
+            return eventTarget;
+        }
+        throw JavaScriptEngine.typeError(message);
+    }
+
+    /**
+     * Reads the {@code relatedTarget} from the event init dictionary.
+     *
+     * @param details the event init dictionary (optional)
+     * @param className the name of the event class
+     * @return the related target or {@code null}
+     */
+    protected static EventTarget readRelatedTarget(final ScriptableObject details, final String className) {
+        if (details == null || JavaScriptEngine.isUndefined(details)) {
+            return null;
+        }
+        return toEventTarget(ScriptableObject.getProperty(details, "relatedTarget"),
+                "Failed to construct '" + className + "': Failed to read the 'relatedTarget' property from '"
+                    + className + "Init': Failed to convert value to 'EventTarget'.");
     }
 
     /**

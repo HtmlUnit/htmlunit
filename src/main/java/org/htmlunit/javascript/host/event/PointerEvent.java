@@ -85,7 +85,8 @@ public class PointerEvent extends MouseEvent {
 
         if (args.length > 1) {
             final NativeObject object = (NativeObject) args[1];
-            event.setBubbles((boolean) getValue(object, "bubbles", event.isBubbles()));
+            // reads the members of the MouseEventInit
+            event.jsConstructor(event.getType(), object);
 
             event.pointerId_ = (int) getValue(object, "pointerId", event.pointerId_);
             event.width_ = (int) getValue(object, "width", event.width_);

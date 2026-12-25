@@ -89,6 +89,7 @@ import org.htmlunit.javascript.host.Window;
 import org.htmlunit.javascript.host.event.BeforeUnloadEvent;
 import org.htmlunit.javascript.host.event.Event;
 import org.htmlunit.javascript.host.event.EventTarget;
+import org.htmlunit.javascript.host.event.FocusEvent;
 import org.htmlunit.javascript.host.html.HTMLDocument;
 import org.htmlunit.protocol.javascript.JavaScriptURLConnection;
 import org.htmlunit.util.MimeType;
@@ -3270,9 +3271,9 @@ public class HtmlPage extends SgmlPage {
         if (!windowActivated) {
             if (oldFocusedElement != null) {
                 oldFocusedElement.removeFocus();
-                oldFocusedElement.fireEvent(Event.TYPE_BLUR);
+                fireFocusEvent(oldFocusedElement, Event.TYPE_BLUR, newElement);
 
-                oldFocusedElement.fireEvent(Event.TYPE_FOCUS_OUT);
+                fireFocusEvent(oldFocusedElement, Event.TYPE_FOCUS_OUT, newElement);
             }
         }
 
@@ -3282,14 +3283,22 @@ public class HtmlPage extends SgmlPage {
         // might be changed by another thread
         if (newElement != null) {
             newElement.focus();
-            newElement.fireEvent(Event.TYPE_FOCUS);
+            fireFocusEvent(newElement, Event.TYPE_FOCUS, oldFocusedElement);
 
-            newElement.fireEvent(Event.TYPE_FOCUS_IN);
+            fireFocusEvent(newElement, Event.TYPE_FOCUS_IN, oldFocusedElement);
         }
 
         // If a page reload happened as a result of the focus change then obviously this
         // element will not have the focus because its page has gone away.
         return this == getEnclosingWindow().getEnclosedPage();
+    }
+
+    private static void fireFocusEvent(final DomElement element, final String type, final DomElement relatedTarget) {
+        if (element.getPage().getWebClient().isJavaScriptEnabled()) {
+            // an element from another page is not visible for the script
+            final boolean samePage = relatedTarget != null && relatedTarget.getPage() == element.getPage();
+            element.fireEvent(new FocusEvent(element, type, samePage ? relatedTarget : null));
+        }
     }
 
     /**

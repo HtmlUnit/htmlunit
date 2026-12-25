@@ -543,4 +543,27 @@ public class UIEventTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"0", "4", "0", "2"})
+    public void detailInit() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    log(new UIEvent('foo').detail);\n"
+            + "    log(new UIEvent('foo', { detail: 4 }).detail);\n"
+            + "    log(new MouseEvent('click').detail);\n"
+            + "    log(new MouseEvent('click', { detail: 2 }).detail);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

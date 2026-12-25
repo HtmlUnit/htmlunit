@@ -293,4 +293,95 @@ public class FocusEventTest extends WebDriverTestCase {
         loadPageVerifyTitle2(html);
     }
 
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"null", "null", "null", "true", "true", "true", "TypeError", "TypeError"})
+    public void relatedTargetInit() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var a = document.getElementById('a');\n"
+            + "    var b = document.getElementById('b');\n"
+            + "    log(new FocusEvent('focus').relatedTarget);\n"
+            + "    log(new FocusEvent('focus', { relatedTarget: null }).relatedTarget);\n"
+            + "    log(new FocusEvent('focus', { relatedTarget: undefined }).relatedTarget);\n"
+            + "    log(new FocusEvent('focus', { relatedTarget: a }).relatedTarget === a);\n"
+            + "    log(new FocusEvent('focus', { relatedTarget: window }).relatedTarget === window);\n"
+            + "    log(new FocusEvent('focus', { relatedTarget: document }).relatedTarget === document);\n"
+            + "    try { log(new FocusEvent('focus', { relatedTarget: 'a' })); } catch(e) { logEx(e) }\n"
+            + "    try { log(new FocusEvent('focus', { relatedTarget: {} })); } catch(e) { logEx(e) }\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <input id='a'><input id='b'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"a focus undefined", "a focusin undefined", "a blur b", "a focusout b", "b focus a",
+                "b focusin a", "b blur a", "b focusout a", "a focus b", "a focusin b", "a blur undefined",
+                "a focusout undefined"})
+    public void focusEvents() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var a = document.getElementById('a');\n"
+            + "    var b = document.getElementById('b');\n"
+            + "    ['focus', 'focusin', 'blur', 'focusout'].forEach(t => {\n"
+            + "      [a, b].forEach(n => n.addEventListener(t, e => log(n.id + ' ' + e.type + ' ' + e.relatedTarget?.id)));\n"
+            + "    });\n"
+            + "    a.focus();\n"
+            + "    b.focus();\n"
+            + "    a.focus();\n"
+            + "    a.blur();\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <input id='a'><input id='b'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"[object FocusEvent]", "focus,false,false,true,true,0,true", "[object FocusEvent]",
+                "focusin,true,false,true,true,0,true", "[object FocusEvent]",
+                "blur,false,false,true,true,0,true", "[object FocusEvent]",
+                "focusout,true,false,true,true,0,true"})
+    public void focusEventProperties() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var a = document.getElementById('a');\n"
+            + "    var b = document.getElementById('b');\n"
+            + "    ['focus', 'focusin', 'blur', 'focusout'].forEach(t => a.addEventListener(t, e => {\n"
+            + "      log(e);\n"
+            + "      log([e.type, e.bubbles, e.cancelable, e.composed, e.isTrusted, e.detail, e.view === window]);\n"
+            + "    }));\n"
+            + "    a.focus();\n"
+            + "    b.focus();\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <input id='a'><input id='b'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

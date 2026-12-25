@@ -14,6 +14,8 @@
  */
 package org.htmlunit.javascript.host.event;
 
+import static org.htmlunit.javascript.configuration.SupportedBrowser.CHROME;
+import static org.htmlunit.javascript.configuration.SupportedBrowser.EDGE;
 import static org.htmlunit.javascript.configuration.SupportedBrowser.FF;
 import static org.htmlunit.javascript.configuration.SupportedBrowser.FF_ESR;
 
@@ -24,13 +26,17 @@ import org.htmlunit.corejs.javascript.Function;
 import org.htmlunit.corejs.javascript.Scriptable;
 import org.htmlunit.corejs.javascript.ScriptableObject;
 import org.htmlunit.corejs.javascript.VarScope;
+import org.htmlunit.css.StyleAttributes;
 import org.htmlunit.html.DomNode;
+import org.htmlunit.html.HtmlElement;
 import org.htmlunit.javascript.JavaScriptEngine;
+import org.htmlunit.javascript.configuration.JsxAnyReturnType;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstant;
 import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxFunction;
 import org.htmlunit.javascript.configuration.JsxGetter;
+import org.htmlunit.javascript.host.Window;
 import org.htmlunit.javascript.host.html.HTMLElement;
 
 /**
@@ -115,6 +121,12 @@ public class MouseEvent extends UIEvent {
     /** The buttons being depressed (if any) when the mouse event was fired. */
     private int buttons_;
 
+    private int movementX_;
+    private int movementY_;
+
+    /** The element the pointer comes from or goes to (depends on the event type). */
+    private EventTarget relatedTarget_;
+
     /** Switch to disable label handling if we already processing the event triggered from label processing. */
     private boolean processLabelAfterBubbling_ = true;
 
@@ -128,6 +140,8 @@ public class MouseEvent extends UIEvent {
         super();
         screenX_ = Integer.valueOf(0);
         screenY_ = Integer.valueOf(0);
+        clientX_ = Integer.valueOf(0);
+        clientY_ = Integer.valueOf(0);
         setDetail(1);
     }
 
@@ -148,7 +162,7 @@ public class MouseEvent extends UIEvent {
             }
 
             final Object screenY = details.get("screenY", details);
-            if (NOT_FOUND != screenX) {
+            if (NOT_FOUND != screenY) {
                 screenY_ = JavaScriptEngine.toInt32(screenY);
             }
 
@@ -158,9 +172,21 @@ public class MouseEvent extends UIEvent {
             }
 
             final Object clientY = details.get("clientY", details);
-            if (NOT_FOUND != clientX) {
+            if (NOT_FOUND != clientY) {
                 clientY_ = JavaScriptEngine.toInt32(clientY);
             }
+
+            final Object movementX = details.get("movementX", details);
+            if (!isMissingOrUndefined(movementX)) {
+                movementX_ = JavaScriptEngine.toInt32(movementX);
+            }
+
+            final Object movementY = details.get("movementY", details);
+            if (!isMissingOrUndefined(movementY)) {
+                movementY_ = JavaScriptEngine.toInt32(movementY);
+            }
+
+            relatedTarget_ = readRelatedTarget(details, "MouseEvent");
 
             final Object button = details.get("button", details);
             if (NOT_FOUND != button) {
@@ -235,20 +261,21 @@ public class MouseEvent extends UIEvent {
     @JsxGetter
     public int getScreenX() {
         if (screenX_ == null) {
-            final HTMLElement target = (HTMLElement) getTarget();
-            screenX_ = Integer.valueOf(target.getPosX() + 10);
+            // e.g. svg elements don't have a position
+            screenX_ = getTarget() instanceof HTMLElement target ? target.getPosX() + 10 : 0;
         }
         return screenX_.intValue();
     }
 
     /**
      * Returns the horizontal coordinate of the event relative to whole document.
-     * @return the horizontal coordinate (currently the same as {@link #getScreenX()})
+     * @return the horizontal coordinate
      * @see <a href="https://developer.mozilla.org/en-US/docs/DOM/event.pageX">Mozilla doc</a>
      */
     @JsxGetter
     public int getPageX() {
-        return getScreenX();
+        final Window view = getView();
+        return view == null ? getClientX() : getClientX() + view.getPageXOffset();
     }
 
     /**
@@ -281,20 +308,179 @@ public class MouseEvent extends UIEvent {
     @JsxGetter
     public int getScreenY() {
         if (screenY_ == null) {
-            final HTMLElement target = (HTMLElement) getTarget();
-            screenY_ = Integer.valueOf(target.getPosY() + 10);
+            // e.g. svg elements don't have a position
+            screenY_ = getTarget() instanceof HTMLElement target ? target.getPosY() + 10 : 0;
         }
         return screenY_.intValue();
     }
 
     /**
      * Returns the vertical coordinate of the event relative to the whole document.
-     * @return the horizontal coordinate (currently the same as {@link #getScreenY()})
+     * @return the vertical coordinate
      * @see <a href="https://developer.mozilla.org/en-US/docs/DOM/event.pageY">Mozilla doc</a>
      */
     @JsxGetter
     public int getPageY() {
-        return getScreenY();
+        final Window view = getView();
+        return view == null ? getClientY() : getClientY() + view.getPageYOffset();
+    }
+
+    /**
+     * Alias for {@code clientX}.
+     *
+     * @return the horizontal coordinate
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/MouseEvent/x">MDN Documentation</a>
+     */
+    @JsxGetter
+    public int getX() {
+        return getClientX();
+    }
+
+    /**
+     * Alias for {@code clientY}.
+     *
+     * @return the vertical coordinate
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/MouseEvent/y">MDN Documentation</a>
+     */
+    @JsxGetter
+    public int getY() {
+        return getClientY();
+    }
+
+    /**
+     * Returns the difference in {@code screenX} between this and the previous {@code mousemove} event.
+     *
+     * @return the movement; 0 if not provided by a script
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/MouseEvent/movementX">MDN Documentation</a>
+     */
+    @JsxGetter
+    public int getMovementX() {
+        return movementX_;
+    }
+
+    /**
+     * Returns the difference in {@code screenY} between this and the previous {@code mousemove} event.
+     *
+     * @return the movement; 0 if not provided by a script
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/MouseEvent/movementY">MDN Documentation</a>
+     */
+    @JsxGetter
+    public int getMovementY() {
+        return movementY_;
+    }
+
+    /**
+     * Returns the horizontal coordinate of the event relative to the padding edge of the target.
+     *
+     * @return the horizontal coordinate
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/MouseEvent/offsetX">MDN Documentation</a>
+     */
+    @JsxGetter
+    public int getOffsetX() {
+        if (getTarget() instanceof HTMLElement element) {
+            return getPageX() - element.getPosX() - element.getClientLeft();
+        }
+        return getPageX();
+    }
+
+    /**
+     * Returns the vertical coordinate of the event relative to the padding edge of the target.
+     *
+     * @return the vertical coordinate
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/MouseEvent/offsetY">MDN Documentation</a>
+     */
+    @JsxGetter
+    public int getOffsetY() {
+        if (getTarget() instanceof HTMLElement element) {
+            return getPageY() - element.getPosY() - element.getClientTop();
+        }
+        return getPageY();
+    }
+
+    /**
+     * Returns the horizontal coordinate of the event relative to the closest positioned element.
+     *
+     * @return the horizontal coordinate
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/MouseEvent/layerX">MDN Documentation</a>
+     */
+    @Override
+    @JsxGetter({CHROME, EDGE})
+    public int getLayerX() {
+        final HTMLElement layer = getLayer();
+        return layer == null ? getPageX() : getPageX() - layer.getPosX();
+    }
+
+    /**
+     * Returns the vertical coordinate of the event relative to the closest positioned element.
+     *
+     * @return the vertical coordinate
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/MouseEvent/layerY">MDN Documentation</a>
+     */
+    @Override
+    @JsxGetter({CHROME, EDGE})
+    public int getLayerY() {
+        final HTMLElement layer = getLayer();
+        return layer == null ? getPageY() : getPageY() - layer.getPosY();
+    }
+
+    private HTMLElement getLayer() {
+        if (getTarget() instanceof HTMLElement element) {
+            for (DomNode node = element.getDomNodeOrDie(); node instanceof HtmlElement; node = node.getParentNode()) {
+                final HTMLElement layer = node.getScriptableObject();
+                final String position = layer.getWindow().getWebWindow()
+                        .getComputedStyle((HtmlElement) node, null)
+                        .getStyleAttribute(StyleAttributes.Definition.POSITION, true);
+                if (!position.isEmpty() && !"static".equals(position)) {
+                    return layer;
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Returns the secondary target of the event.
+     *
+     * @return the related target or {@code null}
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/MouseEvent/relatedTarget">MDN Documentation</a>
+     */
+    @JsxGetter
+    public EventTarget getRelatedTarget() {
+        return relatedTarget_;
+    }
+
+    /**
+     * Returns the element the pointer comes from.
+     *
+     * @return the element or {@code null}
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/MouseEvent/fromElement">MDN Documentation</a>
+     */
+    @JsxGetter({CHROME, EDGE})
+    @JsxAnyReturnType
+    public Object getFromElement() {
+        if (isLeaving()) {
+            return getTarget();
+        }
+        return relatedTarget_;
+    }
+
+    /**
+     * Returns the element the pointer goes to.
+     *
+     * @return the element or {@code null}
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/MouseEvent/toElement">MDN Documentation</a>
+     */
+    @JsxGetter({CHROME, EDGE})
+    @JsxAnyReturnType
+    public Object getToElement() {
+        if (isLeaving()) {
+            return relatedTarget_;
+        }
+        return getTarget();
+    }
+
+    private boolean isLeaving() {
+        return TYPE_MOUSE_OUT.equals(getType()) || "mouseleave".equals(getType());
     }
 
     /**
@@ -387,7 +573,8 @@ public class MouseEvent extends UIEvent {
         setShiftKey(shiftKey);
         setMetaKey(metaKey);
         button_ = button;
-        // Ignore the relatedTarget parameter; we don't support it yet.
+        relatedTarget_ = toEventTarget(relatedTarget, "Failed to execute 'initMouseEvent' on 'MouseEvent': "
+                + "parameter 15 is not of type 'EventTarget'.");
     }
 
     /**

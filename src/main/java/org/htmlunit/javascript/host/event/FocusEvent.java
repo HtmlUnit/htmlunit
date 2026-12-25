@@ -15,8 +15,10 @@
 package org.htmlunit.javascript.host.event;
 
 import org.htmlunit.corejs.javascript.ScriptableObject;
+import org.htmlunit.html.DomNode;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
+import org.htmlunit.javascript.configuration.JsxGetter;
 
 /**
  * JavaScript host object for {@code FocusEvent}.
@@ -29,6 +31,30 @@ import org.htmlunit.javascript.configuration.JsxConstructor;
 @JsxClass
 public class FocusEvent extends UIEvent {
 
+    private EventTarget relatedTarget_;
+
+    /**
+     * Default ctor.
+     */
+    public FocusEvent() {
+        super();
+    }
+
+    /**
+     * Creates a new event instance.
+     *
+     * @param domNode the DOM node that triggered the event
+     * @param type the event type
+     * @param relatedTarget the element losing the focus (for {@code focus}, {@code focusin}) or
+     *        receiving the focus (for {@code blur}, {@code focusout}); may be {@code null}
+     */
+    public FocusEvent(final DomNode domNode, final String type, final DomNode relatedTarget) {
+        super(domNode, type);
+        if (relatedTarget != null) {
+            relatedTarget_ = relatedTarget.getScriptableObject();
+        }
+    }
+
     /**
      * Creates an instance of this event.
      *
@@ -39,5 +65,17 @@ public class FocusEvent extends UIEvent {
     @JsxConstructor
     public void jsConstructor(final String type, final ScriptableObject details) {
         super.jsConstructor(type, details);
+        relatedTarget_ = readRelatedTarget(details, "FocusEvent");
+    }
+
+    /**
+     * Returns the secondary target of the event; the element that loses (or receives) the focus.
+     *
+     * @return the related target or {@code null}
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/FocusEvent/relatedTarget">MDN Documentation</a>
+     */
+    @JsxGetter
+    public EventTarget getRelatedTarget() {
+        return relatedTarget_;
     }
 }

@@ -375,4 +375,30 @@ public class PointerEventTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"3,4,1,2,true,7", "true,true,true,true"})
+    public void mouseEventInit() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var a = document.getElementById('a');\n"
+            + "    var b = document.getElementById('b');\n"
+            + "    var event = new PointerEvent('pointerdown', { clientX: 3, clientY: 4, button: 1, buttons: 2, shiftKey: true,\n"
+            + "        relatedTarget: a, bubbles: true, cancelable: true, composed: true, pointerId: 7 });\n"
+            + "    log([event.clientX, event.clientY, event.button, event.buttons, event.shiftKey, event.pointerId]);\n"
+            + "    log([event.relatedTarget === a, event.bubbles, event.cancelable, event.composed]);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <div id='a'>a</div><div id='b'>b</div>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

@@ -8,6 +8,16 @@
 
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
+            <action type="fix" dev="rbri">
+                MouseEvent.pageX/Y are based on clientX/Y; UIEvent.detail is read from the UIEventInit.
+            </action>
+            <action type="add" dev="rbri">
+                MouseEvent.x/y, movementX/Y, offsetX/Y, and layerX/Y implemented.
+            </action>
+            <action type="add" dev="rbri">
+                FocusEvent.relatedTarget and MouseEvent.relatedTarget/fromElement/toElement implemented; the focus
+                events are now real FocusEvents (focus, blur, focusin, and focusout).
+            </action>
             <action type="add" dev="rbri">
                 Event.composedPath() implemented and Event.composed returns the correct value.
             </action>
