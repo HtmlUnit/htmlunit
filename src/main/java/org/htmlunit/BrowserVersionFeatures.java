@@ -183,6 +183,10 @@ public enum BrowserVersionFeatures {
     @BrowserFeature({CHROME, EDGE})
     HTMLELEMENT_REMOVE_ACTIVE_TRIGGERS_BLUR_EVENT,
 
+    /** The {@code spellcheck} property is only {@code true} for editable content by default. */
+    @BrowserFeature({FF, FF_ESR})
+    HTMLELEMENT_SPELLCHECK_EDITABLE_ONLY,
+
     /** Handle blank source like empty. */
     @BrowserFeature({CHROME, EDGE})
     HTMLIMAGE_BLANK_SRC_AS_EMPTY,

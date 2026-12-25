@@ -9,6 +9,9 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="add" dev="rbri">
+                HTMLElement.draggable, spellcheck, translate, inputMode, autocapitalize, and autocorrect implemented.
+            </action>
+            <action type="add" dev="rbri">
                 Element.part, link.sizes, link.blocking, script.blocking, and output.htmlFor implemented.
             </action>
             <action type="fix" dev="rbri">

@@ -1359,10 +1359,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkittransitionend[GSCE],onwheel[GSCE],outerText[GSCE],popover[GSCE],showPopover(),"
                 + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],togglePopover(),"
                 + "translate[GSCE]")
-    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -1385,11 +1385,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -1412,11 +1412,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -1436,11 +1436,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF_ESR = "accessKey[GSCE],autofocus[GSCE],"
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]",
+            FF_ESR = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -1460,7 +1461,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]")
     public void abbr() throws Exception {
         test("abbr");
     }
@@ -1589,10 +1591,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkittransitionend[GSCE],onwheel[GSCE],outerText[GSCE],popover[GSCE],showPopover(),"
                 + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],togglePopover(),"
                 + "translate[GSCE]")
-    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -1615,11 +1617,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -1642,11 +1644,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -1666,11 +1668,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF_ESR = "accessKey[GSCE],autofocus[GSCE],"
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]",
+            FF_ESR = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -1690,7 +1693,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]")
     public void acronym() throws Exception {
         test("acronym");
     }
@@ -1863,10 +1867,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkittransitionend[GSCE],onwheel[GSCE],outerText[GSCE],popover[GSCE],showPopover(),"
                 + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],togglePopover(),"
                 + "translate[GSCE]")
-    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -1889,11 +1893,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -1916,11 +1920,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -1940,11 +1944,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF_ESR = "accessKey[GSCE],autofocus[GSCE],"
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]",
+            FF_ESR = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -1964,7 +1969,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]")
     public void address() throws Exception {
         test("address");
     }
@@ -2159,10 +2165,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkittransitionend[GSCE],onwheel[GSCE],outerText[GSCE],popover[GSCE],showPopover(),"
                 + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],togglePopover(),"
                 + "translate[GSCE]")
-    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -2185,11 +2191,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -2212,11 +2218,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -2236,11 +2242,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF_ESR = "accessKey[GSCE],autofocus[GSCE],"
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]",
+            FF_ESR = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -2260,7 +2267,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]")
     public void article() throws Exception {
         test("article");
     }
@@ -2389,10 +2397,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkittransitionend[GSCE],onwheel[GSCE],outerText[GSCE],popover[GSCE],showPopover(),"
                 + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],togglePopover(),"
                 + "translate[GSCE]")
-    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -2415,11 +2423,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -2442,11 +2450,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -2466,11 +2474,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF_ESR = "accessKey[GSCE],autofocus[GSCE],"
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]",
+            FF_ESR = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -2490,7 +2499,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]")
     public void aside() throws Exception {
         test("aside");
     }
@@ -2661,10 +2671,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkittransitionend[GSCE],onwheel[GSCE],outerText[GSCE],popover[GSCE],showPopover(),"
                 + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],togglePopover(),"
                 + "translate[GSCE]")
-    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -2687,11 +2697,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -2714,11 +2724,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -2738,11 +2748,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF_ESR = "accessKey[GSCE],autofocus[GSCE],"
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]",
+            FF_ESR = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -2762,7 +2773,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]")
     public void basefont() throws Exception {
         test("basefont");
     }
@@ -2891,10 +2903,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkittransitionend[GSCE],onwheel[GSCE],outerText[GSCE],popover[GSCE],showPopover(),"
                 + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],togglePopover(),"
                 + "translate[GSCE]")
-    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -2917,11 +2929,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -2944,11 +2956,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -2968,11 +2980,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF_ESR = "accessKey[GSCE],autofocus[GSCE],"
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]",
+            FF_ESR = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -2992,7 +3005,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]")
     public void bdi() throws Exception {
         test("bdi");
     }
@@ -3121,10 +3135,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkittransitionend[GSCE],onwheel[GSCE],outerText[GSCE],popover[GSCE],showPopover(),"
                 + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],togglePopover(),"
                 + "translate[GSCE]")
-    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -3147,11 +3161,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -3174,11 +3188,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -3198,11 +3212,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF_ESR = "accessKey[GSCE],autofocus[GSCE],"
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]",
+            FF_ESR = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -3222,7 +3237,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]")
     public void bdo() throws Exception {
         test("bdo");
     }
@@ -3351,10 +3367,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkittransitionend[GSCE],onwheel[GSCE],outerText[GSCE],popover[GSCE],showPopover(),"
                 + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],togglePopover(),"
                 + "translate[GSCE]")
-    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -3377,11 +3393,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -3404,11 +3420,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -3428,11 +3444,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF_ESR = "accessKey[GSCE],autofocus[GSCE],"
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]",
+            FF_ESR = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -3452,7 +3469,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]")
     public void big() throws Exception {
         test("big");
     }
@@ -3645,10 +3663,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkittransitionend[GSCE],onwheel[GSCE],outerText[GSCE],popover[GSCE],showPopover(),"
                 + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],togglePopover(),"
                 + "translate[GSCE]")
-    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -3671,11 +3689,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -3698,11 +3716,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -3722,11 +3740,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF_ESR = "accessKey[GSCE],autofocus[GSCE],"
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]",
+            FF_ESR = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -3746,7 +3765,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]")
     public void b() throws Exception {
         test("b");
     }
@@ -3983,10 +4003,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkittransitionend[GSCE],onwheel[GSCE],outerText[GSCE],popover[GSCE],showPopover(),"
                 + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],togglePopover(),"
                 + "translate[GSCE]")
-    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -4009,11 +4029,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -4036,11 +4056,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -4060,11 +4080,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF_ESR = "accessKey[GSCE],autofocus[GSCE],"
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]",
+            FF_ESR = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -4084,7 +4105,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]")
     public void center() throws Exception {
         test("center");
     }
@@ -4213,10 +4235,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkittransitionend[GSCE],onwheel[GSCE],outerText[GSCE],popover[GSCE],showPopover(),"
                 + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],togglePopover(),"
                 + "translate[GSCE]")
-    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -4239,11 +4261,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -4266,11 +4288,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -4290,11 +4312,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF_ESR = "accessKey[GSCE],autofocus[GSCE],"
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]",
+            FF_ESR = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -4314,7 +4337,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]")
     public void cite() throws Exception {
         test("cite");
     }
@@ -4443,10 +4467,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkittransitionend[GSCE],onwheel[GSCE],outerText[GSCE],popover[GSCE],showPopover(),"
                 + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],togglePopover(),"
                 + "translate[GSCE]")
-    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -4469,11 +4493,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -4496,11 +4520,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -4520,11 +4544,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF_ESR = "accessKey[GSCE],autofocus[GSCE],"
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]",
+            FF_ESR = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -4544,7 +4569,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]")
     public void code() throws Exception {
         test("code");
     }
@@ -4701,10 +4727,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkittransitionend[GSCE],onwheel[GSCE],outerText[GSCE],popover[GSCE],showPopover(),"
                 + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],togglePopover(),"
                 + "translate[GSCE]")
-    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -4727,11 +4753,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -4754,11 +4780,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -4778,11 +4804,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF_ESR = "accessKey[GSCE],autofocus[GSCE],"
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]",
+            FF_ESR = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -4802,7 +4829,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]")
     public void dfn() throws Exception {
         test("dfn");
     }
@@ -4931,10 +4959,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkittransitionend[GSCE],onwheel[GSCE],outerText[GSCE],popover[GSCE],showPopover(),"
                 + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],togglePopover(),"
                 + "translate[GSCE]")
-    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -4957,11 +4985,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -4984,11 +5012,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -5008,11 +5036,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF_ESR = "accessKey[GSCE],autofocus[GSCE],"
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]",
+            FF_ESR = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -5032,7 +5061,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]")
     public void dd() throws Exception {
         test("dd");
     }
@@ -5252,10 +5282,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkittransitionend[GSCE],onwheel[GSCE],outerText[GSCE],popover[GSCE],showPopover(),"
                 + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],togglePopover(),"
                 + "translate[GSCE]")
-    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -5278,11 +5308,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -5305,11 +5335,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -5329,11 +5359,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF_ESR = "accessKey[GSCE],autofocus[GSCE],"
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]",
+            FF_ESR = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -5353,7 +5384,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]")
     public void dt() throws Exception {
         test("dt");
     }
@@ -5504,10 +5536,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkittransitionend[GSCE],onwheel[GSCE],outerText[GSCE],popover[GSCE],showPopover(),"
                 + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],togglePopover(),"
                 + "translate[GSCE]")
-    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -5530,11 +5562,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -5557,11 +5589,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -5581,11 +5613,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF_ESR = "accessKey[GSCE],autofocus[GSCE],"
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]",
+            FF_ESR = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -5605,7 +5638,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]")
     public void em() throws Exception {
         test("em");
     }
@@ -5756,10 +5790,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkittransitionend[GSCE],onwheel[GSCE],outerText[GSCE],popover[GSCE],showPopover(),"
                 + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],togglePopover(),"
                 + "translate[GSCE]")
-    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -5782,11 +5816,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -5809,11 +5843,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -5833,11 +5867,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF_ESR = "accessKey[GSCE],autofocus[GSCE],"
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]",
+            FF_ESR = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -5857,7 +5892,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]")
     public void figcaption() throws Exception {
         test("figcaption");
     }
@@ -5986,10 +6022,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkittransitionend[GSCE],onwheel[GSCE],outerText[GSCE],popover[GSCE],showPopover(),"
                 + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],togglePopover(),"
                 + "translate[GSCE]")
-    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -6012,11 +6048,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -6039,11 +6075,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -6063,11 +6099,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF_ESR = "accessKey[GSCE],autofocus[GSCE],"
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]",
+            FF_ESR = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -6087,7 +6124,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]")
     public void figure() throws Exception {
         test("figure");
     }
@@ -6270,10 +6308,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkittransitionend[GSCE],onwheel[GSCE],outerText[GSCE],popover[GSCE],showPopover(),"
                 + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],togglePopover(),"
                 + "translate[GSCE]")
-    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -6296,11 +6334,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -6323,11 +6361,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -6347,11 +6385,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF_ESR = "accessKey[GSCE],autofocus[GSCE],"
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]",
+            FF_ESR = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -6371,7 +6410,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]")
     public void footer() throws Exception {
         test("footer");
     }
@@ -6581,10 +6621,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkittransitionend[GSCE],onwheel[GSCE],outerText[GSCE],popover[GSCE],showPopover(),"
                 + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],togglePopover(),"
                 + "translate[GSCE]")
-    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -6607,11 +6647,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -6634,11 +6674,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -6658,11 +6698,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF_ESR = "accessKey[GSCE],autofocus[GSCE],"
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]",
+            FF_ESR = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -6682,7 +6723,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]")
     public void header() throws Exception {
         test("header");
     }
@@ -6896,18 +6938,22 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],togglePopover(),"
                 + "translate[GSCE]")
     @HtmlUnitNYI(
-            CHROME = "accessKey[GSCE],autofocus[GSCE],blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),hidden[GSCE],innerText[GSCE],isContentEditable[GCE],"
+            CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],blur(),click(),"
+                + "constructor(),contentEditable[GSCE],dataset[GCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),hidden[GSCE],innerText[GSCE],"
+                + "inputMode[GSCE],isContentEditable[GCE],"
                 + "lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
-                + "onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],onauxclick[GSCE],onblur[GSCE],"
+                + "onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],onauxclick[GSCE],"
+                + "onblur[GSCE],"
                 + "oncancel[GSCE],oncanplay[GSCE],oncanplaythrough[GSCE],onchange[GSCE],onclick[GSCE],onclose[GSCE],"
                 + "oncontextmenu[GSCE],oncopy[GSCE],oncuechange[GSCE],oncut[GSCE],ondblclick[GSCE],ondrag[GSCE],"
                 + "ondragend[GSCE],ondragenter[GSCE],ondragleave[GSCE],ondragover[GSCE],ondragstart[GSCE],ondrop[GSCE],"
                 + "ondurationchange[GSCE],onemptied[GSCE],onended[GSCE],onerror[GSCE],onfocus[GSCE],"
                 + "ongotpointercapture[GSCE],oninput[GSCE],oninvalid[GSCE],onkeydown[GSCE],onkeypress[GSCE],"
                 + "onkeyup[GSCE],onload[GSCE],onloadeddata[GSCE],onloadedmetadata[GSCE],onloadstart[GSCE],"
-                + "onlostpointercapture[GSCE],onmousedown[GSCE],onmouseenter[GSCE],onmouseleave[GSCE],onmousemove[GSCE],"
+                + "onlostpointercapture[GSCE],onmousedown[GSCE],onmouseenter[GSCE],onmouseleave[GSCE],"
+                + "onmousemove[GSCE],"
                 + "onmouseout[GSCE],onmouseover[GSCE],onmouseup[GSCE],onmousewheel[GSCE],onpaste[GSCE],onpause[GSCE],"
                 + "onplay[GSCE],onplaying[GSCE],onpointercancel[GSCE],onpointerdown[GSCE],onpointerenter[GSCE],"
                 + "onpointerleave[GSCE],onpointermove[GSCE],onpointerout[GSCE],onpointerover[GSCE],onpointerup[GSCE],"
@@ -6915,19 +6961,24 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onseeked[GSCE],onseeking[GSCE],onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],"
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],"
                 + "ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],"
-                + "onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),hidden[GSCE],innerText[GSCE],isContentEditable[GCE],"
+                + "onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],"
+                + "tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],blur(),click(),"
+                + "constructor(),contentEditable[GSCE],dataset[GCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),hidden[GSCE],innerText[GSCE],"
+                + "inputMode[GSCE],isContentEditable[GCE],"
                 + "lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
-                + "onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],onauxclick[GSCE],onblur[GSCE],"
+                + "onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],onauxclick[GSCE],"
+                + "onblur[GSCE],"
                 + "oncancel[GSCE],oncanplay[GSCE],oncanplaythrough[GSCE],onchange[GSCE],onclick[GSCE],onclose[GSCE],"
                 + "oncontextmenu[GSCE],oncopy[GSCE],oncuechange[GSCE],oncut[GSCE],ondblclick[GSCE],ondrag[GSCE],"
                 + "ondragend[GSCE],ondragenter[GSCE],ondragleave[GSCE],ondragover[GSCE],ondragstart[GSCE],ondrop[GSCE],"
                 + "ondurationchange[GSCE],onemptied[GSCE],onended[GSCE],onerror[GSCE],onfocus[GSCE],"
                 + "ongotpointercapture[GSCE],oninput[GSCE],oninvalid[GSCE],onkeydown[GSCE],onkeypress[GSCE],"
                 + "onkeyup[GSCE],onload[GSCE],onloadeddata[GSCE],onloadedmetadata[GSCE],onloadstart[GSCE],"
-                + "onlostpointercapture[GSCE],onmousedown[GSCE],onmouseenter[GSCE],onmouseleave[GSCE],onmousemove[GSCE],"
+                + "onlostpointercapture[GSCE],onmousedown[GSCE],onmouseenter[GSCE],onmouseleave[GSCE],"
+                + "onmousemove[GSCE],"
                 + "onmouseout[GSCE],onmouseover[GSCE],onmouseup[GSCE],onmousewheel[GSCE],onpaste[GSCE],onpause[GSCE],"
                 + "onplay[GSCE],onplaying[GSCE],onpointercancel[GSCE],onpointerdown[GSCE],onpointerenter[GSCE],"
                 + "onpointerleave[GSCE],onpointermove[GSCE],onpointerout[GSCE],onpointerover[GSCE],onpointerup[GSCE],"
@@ -6935,9 +6986,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onseeked[GSCE],onseeking[GSCE],onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],"
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],"
                 + "ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],"
-                + "onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF = "accessKey[GSCE],autofocus[GSCE],blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],dir[GSCE],"
-                + "enterKeyHint[GSCE],focus(),hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],"
+                + "onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],"
+                + "tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],blur(),click(),"
+                + "constructor(),contentEditable[GSCE],dataset[GCE],dir[GSCE],"
+                + "draggable[GSCE],enterKeyHint[GSCE],focus(),hidden[GSCE],innerText[GSCE],inputMode[GSCE],"
+                + "isContentEditable[GCE],lang[GSCE],"
                 + "nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -6956,9 +7010,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],"
                 + "ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],"
                 + "ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],"
-                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF_ESR = "accessKey[GSCE],autofocus[GSCE],blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],dir[GSCE],"
-                + "enterKeyHint[GSCE],focus(),hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF_ESR = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],blur(),click(),"
+                + "constructor(),contentEditable[GSCE],dataset[GCE],dir[GSCE],"
+                + "draggable[GSCE],enterKeyHint[GSCE],focus(),hidden[GSCE],innerText[GSCE],inputMode[GSCE],"
+                + "isContentEditable[GCE],lang[GSCE],"
                 + "nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -6977,7 +7033,7 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],"
                 + "ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],"
                 + "ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],"
-                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]")
     public void hgroup() throws Exception {
         test("hgroup");
     }
@@ -7191,9 +7247,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkittransitionend[GSCE],onwheel[GSCE],outerText[GSCE],popover[GSCE],showPopover(),"
                 + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],togglePopover(),"
                 + "translate[GSCE]")
-    @HtmlUnitNYI(FF = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(FF = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],dir[GSCE],"
-                + "enterKeyHint[GSCE],focus(),hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],"
+                + "draggable[GSCE],enterKeyHint[GSCE],focus(),hidden[GSCE],innerText[GSCE],inputMode[GSCE],"
+                + "isContentEditable[GCE],lang[GSCE],"
                 + "nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -7213,10 +7270,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],outerText[GSCE],"
-                + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF_ESR = "accessKey[GSCE],autofocus[GSCE],"
+                + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF_ESR = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],dir[GSCE],"
-                + "enterKeyHint[GSCE],focus(),hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],"
+                + "draggable[GSCE],enterKeyHint[GSCE],focus(),hidden[GSCE],innerText[GSCE],inputMode[GSCE],"
+                + "isContentEditable[GCE],lang[GSCE],"
                 + "nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -7236,7 +7294,7 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],outerText[GSCE],"
-                + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]")
     public void image() throws Exception {
         test("image");
     }
@@ -7393,10 +7451,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkittransitionend[GSCE],onwheel[GSCE],outerText[GSCE],popover[GSCE],showPopover(),"
                 + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],togglePopover(),"
                 + "translate[GSCE]")
-    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -7419,11 +7477,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -7446,11 +7504,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -7470,11 +7528,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF_ESR = "accessKey[GSCE],autofocus[GSCE],"
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]",
+            FF_ESR = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -7494,7 +7553,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]")
     public void i() throws Exception {
         test("i");
     }
@@ -7623,10 +7683,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkittransitionend[GSCE],onwheel[GSCE],outerText[GSCE],popover[GSCE],showPopover(),"
                 + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],togglePopover(),"
                 + "translate[GSCE]")
-    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -7649,11 +7709,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -7676,11 +7736,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -7700,11 +7760,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF_ESR = "accessKey[GSCE],autofocus[GSCE],"
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]",
+            FF_ESR = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -7724,7 +7785,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]")
     public void kbd() throws Exception {
         test("kbd");
     }
@@ -7823,10 +7885,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "virtualKeyboardPolicy[GSCE],writingSuggestions[GSCE]",
             FF = "constructor()",
             FF_ESR = "constructor()")
-    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -7849,11 +7911,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -7876,7 +7938,7 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]")
     public void layer() throws Exception {
         test("layer");
     }
@@ -8098,10 +8160,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkittransitionend[GSCE],onwheel[GSCE],outerText[GSCE],popover[GSCE],showPopover(),"
                 + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],togglePopover(),"
                 + "translate[GSCE]")
-    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -8124,11 +8186,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -8151,11 +8213,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -8175,11 +8237,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF_ESR = "accessKey[GSCE],autofocus[GSCE],"
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]",
+            FF_ESR = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -8199,7 +8262,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]")
     public void main() throws Exception {
         test("main");
     }
@@ -8342,10 +8406,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkittransitionend[GSCE],onwheel[GSCE],outerText[GSCE],popover[GSCE],showPopover(),"
                 + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],togglePopover(),"
                 + "translate[GSCE]")
-    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -8368,11 +8432,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -8395,11 +8459,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -8419,11 +8483,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF_ESR = "accessKey[GSCE],autofocus[GSCE],"
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]",
+            FF_ESR = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -8443,7 +8508,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]")
     public void mark() throws Exception {
         test("mark");
     }
@@ -8668,10 +8734,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkittransitionend[GSCE],onwheel[GSCE],outerText[GSCE],popover[GSCE],showPopover(),"
                 + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],togglePopover(),"
                 + "translate[GSCE]")
-    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -8694,11 +8760,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -8721,11 +8787,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -8745,11 +8811,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF_ESR = "accessKey[GSCE],autofocus[GSCE],"
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]",
+            FF_ESR = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -8769,7 +8836,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]")
     public void nav() throws Exception {
         test("nav");
     }
@@ -8912,10 +8980,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkittransitionend[GSCE],onwheel[GSCE],outerText[GSCE],popover[GSCE],showPopover(),"
                 + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],togglePopover(),"
                 + "translate[GSCE]")
-    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -8938,11 +9006,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -8965,11 +9033,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -8989,11 +9057,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF_ESR = "accessKey[GSCE],autofocus[GSCE],"
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]",
+            FF_ESR = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -9013,7 +9082,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]")
     public void nobr() throws Exception {
         test("nobr");
     }
@@ -9142,10 +9212,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkittransitionend[GSCE],onwheel[GSCE],outerText[GSCE],popover[GSCE],showPopover(),"
                 + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],togglePopover(),"
                 + "translate[GSCE]")
-    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -9168,11 +9238,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -9195,11 +9265,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -9219,11 +9289,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF_ESR = "accessKey[GSCE],autofocus[GSCE],"
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]",
+            FF_ESR = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -9243,7 +9314,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]")
     public void noembed() throws Exception {
         test("noembed");
     }
@@ -9372,10 +9444,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkittransitionend[GSCE],onwheel[GSCE],outerText[GSCE],popover[GSCE],showPopover(),"
                 + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],togglePopover(),"
                 + "translate[GSCE]")
-    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -9398,11 +9470,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -9425,11 +9497,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -9449,11 +9521,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF_ESR = "accessKey[GSCE],autofocus[GSCE],"
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]",
+            FF_ESR = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -9473,7 +9546,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]")
     public void noframes() throws Exception {
         test("noframes");
     }
@@ -9546,10 +9620,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "virtualKeyboardPolicy[GSCE],writingSuggestions[GSCE]",
             FF = "constructor()",
             FF_ESR = "constructor()")
-    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -9572,11 +9646,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -9599,7 +9673,7 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]")
     public void nolayer() throws Exception {
         test("nolayer");
     }
@@ -9728,10 +9802,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkittransitionend[GSCE],onwheel[GSCE],outerText[GSCE],popover[GSCE],showPopover(),"
                 + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],togglePopover(),"
                 + "translate[GSCE]")
-    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -9754,11 +9828,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -9781,11 +9855,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -9805,11 +9879,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF_ESR = "accessKey[GSCE],autofocus[GSCE],"
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]",
+            FF_ESR = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -9829,7 +9904,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]")
     public void noscript() throws Exception {
         test("noscript");
     }
@@ -10158,10 +10234,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkittransitionend[GSCE],onwheel[GSCE],outerText[GSCE],popover[GSCE],showPopover(),"
                 + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],togglePopover(),"
                 + "translate[GSCE]")
-    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -10184,11 +10260,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -10211,11 +10287,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -10235,11 +10311,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF_ESR = "accessKey[GSCE],autofocus[GSCE],"
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]",
+            FF_ESR = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -10259,7 +10336,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]")
     public void plaintext() throws Exception {
         test("plaintext");
     }
@@ -10416,10 +10494,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkittransitionend[GSCE],onwheel[GSCE],outerText[GSCE],popover[GSCE],showPopover(),"
                 + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],togglePopover(),"
                 + "translate[GSCE]")
-    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -10442,11 +10520,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -10469,10 +10547,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF = "accessKey[GSCE],autofocus[GSCE],blur(),click(),constructor(),contentEditable[GSCE],"
-                + "dataset[GCE],dir[GSCE],enterKeyHint[GSCE],focus(),hidden[GSCE],innerText[GSCE],"
-                + "isContentEditable[GCE],lang[GSCE],nonce[GSCE],offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],blur(),click(),"
+                + "constructor(),contentEditable[GSCE],"
+                + "dataset[GCE],dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),hidden[GSCE],innerText[GSCE],"
+                + "inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],offsetHeight[GCE],offsetLeft[GCE],"
+                + "offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],onanimationcancel[GSCE],onanimationend[GSCE],"
                 + "onanimationiteration[GSCE],onanimationstart[GSCE],onblur[GSCE],oncanplay[GSCE],"
                 + "oncanplaythrough[GSCE],onchange[GSCE],onclick[GSCE],onclose[GSCE],oncontextmenu[GSCE],"
@@ -10491,10 +10571,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],outerText[GSCE],"
-                + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF_ESR = "accessKey[GSCE],autofocus[GSCE],blur(),click(),constructor(),contentEditable[GSCE],"
-                + "dataset[GCE],dir[GSCE],enterKeyHint[GSCE],focus(),hidden[GSCE],innerText[GSCE],"
-                + "isContentEditable[GCE],lang[GSCE],nonce[GSCE],offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
+                + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF_ESR = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],blur(),click(),"
+                + "constructor(),contentEditable[GSCE],"
+                + "dataset[GCE],dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),hidden[GSCE],innerText[GSCE],"
+                + "inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],offsetHeight[GCE],offsetLeft[GCE],"
+                + "offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],onanimationcancel[GSCE],onanimationend[GSCE],"
                 + "onanimationiteration[GSCE],onanimationstart[GSCE],onblur[GSCE],oncanplay[GSCE],"
                 + "oncanplaythrough[GSCE],onchange[GSCE],onclick[GSCE],onclose[GSCE],oncontextmenu[GSCE],"
@@ -10513,7 +10595,7 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],outerText[GSCE],"
-                + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]")
     public void rb() throws Exception {
         test("rb");
     }
@@ -10656,10 +10738,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkittransitionend[GSCE],onwheel[GSCE],outerText[GSCE],popover[GSCE],showPopover(),"
                 + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],togglePopover(),"
                 + "translate[GSCE]")
-    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -10682,11 +10764,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -10709,10 +10791,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF = "accessKey[GSCE],autofocus[GSCE],blur(),click(),constructor(),contentEditable[GSCE],"
-                + "dataset[GCE],dir[GSCE],enterKeyHint[GSCE],focus(),hidden[GSCE],innerText[GSCE],"
-                + "isContentEditable[GCE],lang[GSCE],nonce[GSCE],offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],blur(),click(),"
+                + "constructor(),contentEditable[GSCE],"
+                + "dataset[GCE],dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),hidden[GSCE],innerText[GSCE],"
+                + "inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],offsetHeight[GCE],offsetLeft[GCE],"
+                + "offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],onanimationcancel[GSCE],onanimationend[GSCE],"
                 + "onanimationiteration[GSCE],onanimationstart[GSCE],onblur[GSCE],oncanplay[GSCE],"
                 + "oncanplaythrough[GSCE],onchange[GSCE],onclick[GSCE],onclose[GSCE],oncontextmenu[GSCE],"
@@ -10731,10 +10815,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],outerText[GSCE],"
-                + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF_ESR = "accessKey[GSCE],autofocus[GSCE],blur(),click(),constructor(),contentEditable[GSCE],"
-                + "dataset[GCE],dir[GSCE],enterKeyHint[GSCE],focus(),hidden[GSCE],innerText[GSCE],"
-                + "isContentEditable[GCE],lang[GSCE],nonce[GSCE],offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
+                + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF_ESR = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],blur(),click(),"
+                + "constructor(),contentEditable[GSCE],"
+                + "dataset[GCE],dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),hidden[GSCE],innerText[GSCE],"
+                + "inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],offsetHeight[GCE],offsetLeft[GCE],"
+                + "offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],onanimationcancel[GSCE],onanimationend[GSCE],"
                 + "onanimationiteration[GSCE],onanimationstart[GSCE],onblur[GSCE],oncanplay[GSCE],"
                 + "oncanplaythrough[GSCE],onchange[GSCE],onclick[GSCE],onclose[GSCE],oncontextmenu[GSCE],"
@@ -10753,7 +10839,7 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],outerText[GSCE],"
-                + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]")
     public void rp() throws Exception {
         test("rp");
     }
@@ -10882,10 +10968,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkittransitionend[GSCE],onwheel[GSCE],outerText[GSCE],popover[GSCE],showPopover(),"
                 + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],togglePopover(),"
                 + "translate[GSCE]")
-    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -10908,11 +10994,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -10935,10 +11021,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF = "accessKey[GSCE],autofocus[GSCE],blur(),click(),constructor(),contentEditable[GSCE],"
-                + "dataset[GCE],dir[GSCE],enterKeyHint[GSCE],focus(),hidden[GSCE],innerText[GSCE],"
-                + "isContentEditable[GCE],lang[GSCE],nonce[GSCE],offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],blur(),click(),"
+                + "constructor(),contentEditable[GSCE],"
+                + "dataset[GCE],dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),hidden[GSCE],innerText[GSCE],"
+                + "inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],offsetHeight[GCE],offsetLeft[GCE],"
+                + "offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],onanimationcancel[GSCE],onanimationend[GSCE],"
                 + "onanimationiteration[GSCE],onanimationstart[GSCE],onblur[GSCE],oncanplay[GSCE],"
                 + "oncanplaythrough[GSCE],onchange[GSCE],onclick[GSCE],onclose[GSCE],oncontextmenu[GSCE],"
@@ -10957,10 +11045,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],outerText[GSCE],"
-                + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF_ESR = "accessKey[GSCE],autofocus[GSCE],blur(),click(),constructor(),contentEditable[GSCE],"
-                + "dataset[GCE],dir[GSCE],enterKeyHint[GSCE],focus(),hidden[GSCE],innerText[GSCE],"
-                + "isContentEditable[GCE],lang[GSCE],nonce[GSCE],offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
+                + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF_ESR = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],blur(),click(),"
+                + "constructor(),contentEditable[GSCE],"
+                + "dataset[GCE],dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),hidden[GSCE],innerText[GSCE],"
+                + "inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],offsetHeight[GCE],offsetLeft[GCE],"
+                + "offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],onanimationcancel[GSCE],onanimationend[GSCE],"
                 + "onanimationiteration[GSCE],onanimationstart[GSCE],onblur[GSCE],oncanplay[GSCE],"
                 + "oncanplaythrough[GSCE],onchange[GSCE],onclick[GSCE],onclose[GSCE],oncontextmenu[GSCE],"
@@ -10979,7 +11069,7 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],outerText[GSCE],"
-                + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]")
     public void rt() throws Exception {
         test("rt");
     }
@@ -11109,10 +11199,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkittransitionend[GSCE],onwheel[GSCE],outerText[GSCE],popover[GSCE],showPopover(),"
                 + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],togglePopover(),"
                 + "translate[GSCE]")
-    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -11135,11 +11225,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -11162,10 +11252,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF = "accessKey[GSCE],autofocus[GSCE],blur(),click(),constructor(),contentEditable[GSCE],"
-                + "dataset[GCE],dir[GSCE],enterKeyHint[GSCE],focus(),hidden[GSCE],innerText[GSCE],"
-                + "isContentEditable[GCE],lang[GSCE],nonce[GSCE],offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],blur(),click(),"
+                + "constructor(),contentEditable[GSCE],"
+                + "dataset[GCE],dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),hidden[GSCE],innerText[GSCE],"
+                + "inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],offsetHeight[GCE],offsetLeft[GCE],"
+                + "offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],onanimationcancel[GSCE],onanimationend[GSCE],"
                 + "onanimationiteration[GSCE],onanimationstart[GSCE],onblur[GSCE],oncanplay[GSCE],"
                 + "oncanplaythrough[GSCE],onchange[GSCE],onclick[GSCE],onclose[GSCE],oncontextmenu[GSCE],"
@@ -11184,10 +11276,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],outerText[GSCE],"
-                + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF_ESR = "accessKey[GSCE],autofocus[GSCE],blur(),click(),constructor(),contentEditable[GSCE],"
-                + "dataset[GCE],dir[GSCE],enterKeyHint[GSCE],focus(),hidden[GSCE],innerText[GSCE],"
-                + "isContentEditable[GCE],lang[GSCE],nonce[GSCE],offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
+                + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF_ESR = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],blur(),click(),"
+                + "constructor(),contentEditable[GSCE],"
+                + "dataset[GCE],dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),hidden[GSCE],innerText[GSCE],"
+                + "inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],offsetHeight[GCE],offsetLeft[GCE],"
+                + "offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],onanimationcancel[GSCE],onanimationend[GSCE],"
                 + "onanimationiteration[GSCE],onanimationstart[GSCE],onblur[GSCE],oncanplay[GSCE],"
                 + "oncanplaythrough[GSCE],onchange[GSCE],onclick[GSCE],onclose[GSCE],oncontextmenu[GSCE],"
@@ -11206,7 +11300,7 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],outerText[GSCE],"
-                + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]")
     public void rtc() throws Exception {
         test("rtc");
     }
@@ -11335,10 +11429,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkittransitionend[GSCE],onwheel[GSCE],outerText[GSCE],popover[GSCE],showPopover(),"
                 + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],togglePopover(),"
                 + "translate[GSCE]")
-    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -11361,11 +11455,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -11388,10 +11482,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF = "accessKey[GSCE],autofocus[GSCE],blur(),click(),constructor(),contentEditable[GSCE],"
-                + "dataset[GCE],dir[GSCE],enterKeyHint[GSCE],focus(),hidden[GSCE],innerText[GSCE],"
-                + "isContentEditable[GCE],lang[GSCE],nonce[GSCE],offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],blur(),click(),"
+                + "constructor(),contentEditable[GSCE],"
+                + "dataset[GCE],dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),hidden[GSCE],innerText[GSCE],"
+                + "inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],offsetHeight[GCE],offsetLeft[GCE],"
+                + "offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],onanimationcancel[GSCE],onanimationend[GSCE],"
                 + "onanimationiteration[GSCE],onanimationstart[GSCE],onblur[GSCE],oncanplay[GSCE],"
                 + "oncanplaythrough[GSCE],onchange[GSCE],onclick[GSCE],onclose[GSCE],oncontextmenu[GSCE],"
@@ -11410,10 +11506,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],outerText[GSCE],"
-                + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF_ESR = "accessKey[GSCE],autofocus[GSCE],blur(),click(),constructor(),contentEditable[GSCE],"
-                + "dataset[GCE],dir[GSCE],enterKeyHint[GSCE],focus(),hidden[GSCE],innerText[GSCE],"
-                + "isContentEditable[GCE],lang[GSCE],nonce[GSCE],offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
+                + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF_ESR = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],blur(),click(),"
+                + "constructor(),contentEditable[GSCE],"
+                + "dataset[GCE],dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),hidden[GSCE],innerText[GSCE],"
+                + "inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],offsetHeight[GCE],offsetLeft[GCE],"
+                + "offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],onanimationcancel[GSCE],onanimationend[GSCE],"
                 + "onanimationiteration[GSCE],onanimationstart[GSCE],onblur[GSCE],oncanplay[GSCE],"
                 + "oncanplaythrough[GSCE],onchange[GSCE],onclick[GSCE],onclose[GSCE],oncontextmenu[GSCE],"
@@ -11432,7 +11530,7 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],outerText[GSCE],"
-                + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]")
     public void ruby() throws Exception {
         test("ruby");
     }
@@ -11561,9 +11659,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkittransitionend[GSCE],onwheel[GSCE],outerText[GSCE],popover[GSCE],showPopover(),"
                 + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],togglePopover(),"
                 + "translate[GSCE]")
-    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),hidden[GSCE],innerText[GSCE],isContentEditable[GCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),hidden[GSCE],innerText[GSCE],"
+                + "inputMode[GSCE],isContentEditable[GCE],"
                 + "lang[GSCE],nonce[GSCE],offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],offsetTop[GCE],"
                 + "offsetWidth[GCE],onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],"
                 + "onanimationstart[GSCE],onauxclick[GSCE],onblur[GSCE],oncancel[GSCE],oncanplay[GSCE],"
@@ -11583,10 +11682,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],"
                 + "ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),hidden[GSCE],innerText[GSCE],isContentEditable[GCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),hidden[GSCE],innerText[GSCE],"
+                + "inputMode[GSCE],isContentEditable[GCE],"
                 + "lang[GSCE],nonce[GSCE],offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],offsetTop[GCE],"
                 + "offsetWidth[GCE],onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],"
                 + "onanimationstart[GSCE],onauxclick[GSCE],onblur[GSCE],oncancel[GSCE],oncanplay[GSCE],"
@@ -11606,10 +11706,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],"
                 + "ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],dir[GSCE],"
-                + "enterKeyHint[GSCE],focus(),hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],"
+                + "draggable[GSCE],enterKeyHint[GSCE],focus(),hidden[GSCE],innerText[GSCE],inputMode[GSCE],"
+                + "isContentEditable[GCE],lang[GSCE],"
                 + "nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -11629,10 +11730,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],outerText[GSCE],"
-                + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF_ESR = "accessKey[GSCE],autofocus[GSCE],"
+                + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF_ESR = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],dir[GSCE],"
-                + "enterKeyHint[GSCE],focus(),hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],"
+                + "draggable[GSCE],enterKeyHint[GSCE],focus(),hidden[GSCE],innerText[GSCE],inputMode[GSCE],"
+                + "isContentEditable[GCE],lang[GSCE],"
                 + "nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -11652,7 +11754,7 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],outerText[GSCE],"
-                + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]")
     public void s() throws Exception {
         test("s");
     }
@@ -11781,9 +11883,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkittransitionend[GSCE],onwheel[GSCE],outerText[GSCE],popover[GSCE],showPopover(),"
                 + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],togglePopover(),"
                 + "translate[GSCE]")
-    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),hidden[GSCE],innerText[GSCE],isContentEditable[GCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),hidden[GSCE],innerText[GSCE],"
+                + "inputMode[GSCE],isContentEditable[GCE],"
                 + "lang[GSCE],nonce[GSCE],offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],offsetTop[GCE],"
                 + "offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -11804,10 +11907,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],outerText[GSCE],"
-                + "style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],"
+                + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),hidden[GSCE],innerText[GSCE],isContentEditable[GCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),hidden[GSCE],innerText[GSCE],"
+                + "inputMode[GSCE],isContentEditable[GCE],"
                 + "lang[GSCE],nonce[GSCE],offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],offsetTop[GCE],"
                 + "offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -11828,10 +11932,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],outerText[GSCE],"
-                + "style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF = "accessKey[GSCE],autofocus[GSCE],"
+                + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],dir[GSCE],"
-                + "enterKeyHint[GSCE],focus(),hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],"
+                + "draggable[GSCE],enterKeyHint[GSCE],focus(),hidden[GSCE],innerText[GSCE],inputMode[GSCE],"
+                + "isContentEditable[GCE],lang[GSCE],"
                 + "nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -11851,10 +11956,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],outerText[GSCE],"
-                + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF_ESR = "accessKey[GSCE],autofocus[GSCE],"
+                + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF_ESR = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],dir[GSCE],"
-                + "enterKeyHint[GSCE],focus(),hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],"
+                + "draggable[GSCE],enterKeyHint[GSCE],focus(),hidden[GSCE],innerText[GSCE],inputMode[GSCE],"
+                + "isContentEditable[GCE],lang[GSCE],"
                 + "nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -11874,7 +11980,7 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],outerText[GSCE],"
-                + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]")
     public void samp() throws Exception {
         test("samp");
     }
@@ -12043,10 +12149,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkittransitionend[GSCE],onwheel[GSCE],outerText[GSCE],popover[GSCE],showPopover(),"
                 + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],togglePopover(),"
                 + "translate[GSCE]")
-    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -12069,11 +12175,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -12096,11 +12202,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -12120,11 +12226,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF_ESR = "accessKey[GSCE],autofocus[GSCE],"
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]",
+            FF_ESR = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -12144,7 +12251,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]")
     public void section() throws Exception {
         test("section");
     }
@@ -12341,10 +12449,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkittransitionend[GSCE],onwheel[GSCE],outerText[GSCE],popover[GSCE],showPopover(),"
                 + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],togglePopover(),"
                 + "translate[GSCE]")
-    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -12367,11 +12475,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -12394,11 +12502,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -12418,11 +12526,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF_ESR = "accessKey[GSCE],autofocus[GSCE],"
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]",
+            FF_ESR = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -12442,7 +12551,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]")
     public void small() throws Exception {
         test("small");
     }
@@ -12599,10 +12709,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkittransitionend[GSCE],onwheel[GSCE],outerText[GSCE],popover[GSCE],showPopover(),"
                 + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],togglePopover(),"
                 + "translate[GSCE]")
-    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -12625,11 +12735,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -12652,11 +12762,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -12676,11 +12786,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF_ESR = "accessKey[GSCE],autofocus[GSCE],"
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]",
+            FF_ESR = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -12700,7 +12811,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]")
     public void strike() throws Exception {
         test("strike");
     }
@@ -12829,10 +12941,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkittransitionend[GSCE],onwheel[GSCE],outerText[GSCE],popover[GSCE],showPopover(),"
                 + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],togglePopover(),"
                 + "translate[GSCE]")
-    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -12855,11 +12967,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -12882,11 +12994,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -12906,11 +13018,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF_ESR = "accessKey[GSCE],autofocus[GSCE],"
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]",
+            FF_ESR = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -12930,7 +13043,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]")
     public void strong() throws Exception {
         test("strong");
     }
@@ -13073,10 +13187,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkittransitionend[GSCE],onwheel[GSCE],outerText[GSCE],popover[GSCE],showPopover(),"
                 + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],togglePopover(),"
                 + "translate[GSCE]")
-    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -13099,11 +13213,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -13126,11 +13240,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -13150,11 +13264,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF_ESR = "accessKey[GSCE],autofocus[GSCE],"
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]",
+            FF_ESR = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -13174,7 +13289,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]")
     public void sub() throws Exception {
         test("sub");
     }
@@ -13303,10 +13419,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkittransitionend[GSCE],onwheel[GSCE],outerText[GSCE],popover[GSCE],showPopover(),"
                 + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],togglePopover(),"
                 + "translate[GSCE]")
-    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -13329,11 +13445,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -13356,11 +13472,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -13380,11 +13496,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF_ESR = "accessKey[GSCE],autofocus[GSCE],"
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]",
+            FF_ESR = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -13404,7 +13521,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]")
     public void summary() throws Exception {
         test("summary");
     }
@@ -13533,10 +13651,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkittransitionend[GSCE],onwheel[GSCE],outerText[GSCE],popover[GSCE],showPopover(),"
                 + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],togglePopover(),"
                 + "translate[GSCE]")
-    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -13559,11 +13677,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -13586,11 +13704,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -13610,11 +13728,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF_ESR = "accessKey[GSCE],autofocus[GSCE],"
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]",
+            FF_ESR = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -13634,7 +13753,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]")
     public void sup() throws Exception {
         test("sup");
     }
@@ -13995,10 +14115,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkittransitionend[GSCE],onwheel[GSCE],outerText[GSCE],popover[GSCE],showPopover(),"
                 + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],togglePopover(),"
                 + "translate[GSCE]")
-    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -14021,11 +14141,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -14048,11 +14168,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -14072,11 +14192,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF_ESR = "accessKey[GSCE],autofocus[GSCE],"
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]",
+            FF_ESR = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -14096,7 +14217,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]")
     public void tt() throws Exception {
         test("tt");
     }
@@ -14283,10 +14405,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkittransitionend[GSCE],onwheel[GSCE],outerText[GSCE],popover[GSCE],showPopover(),"
                 + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],togglePopover(),"
                 + "translate[GSCE]")
-    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -14309,11 +14431,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -14336,11 +14458,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -14360,11 +14482,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF_ESR = "accessKey[GSCE],autofocus[GSCE],"
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]",
+            FF_ESR = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -14384,7 +14507,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]")
     public void u() throws Exception {
         test("u");
     }
@@ -14527,10 +14651,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkittransitionend[GSCE],onwheel[GSCE],outerText[GSCE],popover[GSCE],showPopover(),"
                 + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],togglePopover(),"
                 + "translate[GSCE]")
-    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -14553,11 +14677,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -14580,11 +14704,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -14604,11 +14728,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF_ESR = "accessKey[GSCE],autofocus[GSCE],"
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]",
+            FF_ESR = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -14628,7 +14753,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]")
     public void var() throws Exception {
         test("var");
     }
@@ -14794,10 +14920,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkittransitionend[GSCE],onwheel[GSCE],outerText[GSCE],popover[GSCE],showPopover(),"
                 + "spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],togglePopover(),"
                 + "translate[GSCE]")
-    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autofocus[GSCE],"
+    @HtmlUnitNYI(CHROME = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -14820,11 +14946,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            EDGE = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            EDGE = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],"
                 + "onabort[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -14847,11 +14973,11 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
                 + "ontoggle[GSCE],ontransitioncancel[GSCE],ontransitionend[GSCE],ontransitionrun[GSCE],"
                 + "ontransitionstart[GSCE],onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],"
-                + "outerText[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF = "accessKey[GSCE],autofocus[GSCE],"
+                + "outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],translate[GSCE]",
+            FF = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -14871,11 +14997,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]",
-            FF_ESR = "accessKey[GSCE],autofocus[GSCE],"
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]",
+            FF_ESR = "accessKey[GSCE],autocapitalize[GSCE],autocorrect[GSCE],autofocus[GSCE],"
                 + "blur(),click(),constructor(),contentEditable[GSCE],dataset[GCE],"
-                + "dir[GSCE],enterKeyHint[GSCE],focus(),"
-                + "hidden[GSCE],innerText[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
+                + "dir[GSCE],draggable[GSCE],enterKeyHint[GSCE],focus(),"
+                + "hidden[GSCE],innerText[GSCE],inputMode[GSCE],isContentEditable[GCE],lang[GSCE],nonce[GSCE],"
                 + "offsetHeight[GCE],offsetLeft[GCE],offsetParent[GCE],"
                 + "offsetTop[GCE],offsetWidth[GCE],onabort[GSCE],"
                 + "onanimationcancel[GSCE],onanimationend[GSCE],onanimationiteration[GSCE],onanimationstart[GSCE],"
@@ -14895,7 +15022,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],"
                 + "onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],ontransitioncancel[GSCE],"
                 + "ontransitionend[GSCE],ontransitionrun[GSCE],ontransitionstart[GSCE],onvolumechange[GSCE],"
-                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE]")
+                + "onwaiting[GSCE],outerText[GSCE],spellcheck[GSCE],style[GSCE],tabIndex[GSCE],title[GSCE],"
+                + "translate[GSCE]")
     public void wbr() throws Exception {
         test("wbr");
     }

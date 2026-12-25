@@ -8726,4 +8726,368 @@ public class HTMLElementTest extends WebDriverTestCase {
             + "</body></html>";
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"false", "[] false", "[true] true", "[FALSE] false", "[TRUE] true", "[auto] false",
+                "[foo] false", "true", "false", "true", "false"})
+    public void draggableProperty() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var e = document.createElement('b');\n"
+            + "    log(e.draggable);\n"
+            + "    ['', 'true', 'FALSE', 'TRUE', 'auto', 'foo'].forEach(v => {\n"
+            + "      e.setAttribute('draggable', v);\n"
+            + "      log('[' + v + '] ' + e.draggable);\n"
+            + "    });\n"
+            + "    [true, false, 'x', null].forEach(v => {\n"
+            + "      e.draggable = v;\n"
+            + "      log(e.getAttribute('draggable'));\n"
+            + "    });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"img true", "a true", "a false", "img false", "a true", "div false", "input false"})
+    public void draggableDefaults() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    document.querySelectorAll('.t').forEach(e => log(e.localName + ' ' + e.draggable));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <img class='t'>\n"
+            + "  <a class='t' href='x'>a</a>\n"
+            + "  <a class='t'>a</a>\n"
+            + "  <img class='t' draggable='false'>\n"
+            + "  <a class='t' href='x' draggable='foo'>a</a>\n"
+            + "  <div class='t'>div</div>\n"
+            + "  <input class='t'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"true", "[] true", "[true] true", "[FALSE] false", "[TRUE] true", "[foo] true", "true",
+                "false", "true", "false"},
+            FF = {"false", "[] true", "[true] true", "[FALSE] false", "[TRUE] true", "[foo] false", "true",
+                "false", "true", "false"},
+            FF_ESR = {"false", "[] true", "[true] true", "[FALSE] false", "[TRUE] true", "[foo] false", "true",
+                "false", "true", "false"})
+    public void spellcheckProperty() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var e = document.createElement('b');\n"
+            + "    log(e.spellcheck);\n"
+            + "    ['', 'true', 'FALSE', 'TRUE', 'foo'].forEach(v => {\n"
+            + "      e.setAttribute('spellcheck', v);\n"
+            + "      log('[' + v + '] ' + e.spellcheck);\n"
+            + "    });\n"
+            + "    [true, false, 'x', null].forEach(v => {\n"
+            + "      e.spellcheck = v;\n"
+            + "      log(e.getAttribute('spellcheck'));\n"
+            + "    });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"p false", "p false", "p true", "textarea false", "input true", "p true", "input false",
+                "input true"},
+            FF = {"p false", "p false", "p true", "textarea false", "input true", "p true", "input true",
+                "input true"},
+            FF_ESR = {"p false", "p false", "p true", "textarea false", "input true", "p true", "input true",
+                "input true"})
+    public void spellcheckInherited() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    document.querySelectorAll('.t').forEach(e => log(e.localName + ' ' + e.spellcheck));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <div spellcheck='false'>\n"
+            + "    <p class='t'>p</p>\n"
+            + "    <p class='t' spellcheck='foo'>p</p>\n"
+            + "    <p class='t' spellcheck>p</p>\n"
+            + "    <textarea class='t'></textarea>\n"
+            + "    <input class='t' spellcheck='true'>\n"
+            + "  </div>\n"
+            + "  <div spellcheck='true'><p class='t'>p</p><input type='password' class='t'></div>\n"
+            + "  <input type='password' class='t' spellcheck='true'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"p true", "p true", "textarea true", "input true", "input false", "input true"},
+            FF = {"p false", "p true", "textarea true", "input false", "input false", "input false"},
+            FF_ESR = {"p false", "p true", "textarea true", "input false", "input false", "input false"})
+    public void spellcheckDefaults() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    document.querySelectorAll('.t').forEach(e => log(e.localName + ' ' + e.spellcheck));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <p class='t'>p</p>\n"
+            + "  <div contenteditable='true'><p class='t'>p</p></div>\n"
+            + "  <textarea class='t'></textarea>\n"
+            + "  <input class='t'>\n"
+            + "  <input type='password' class='t'>\n"
+            + "  <input type='checkbox' class='t'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true", "[] true", "[yes] true", "[NO] false", "[YES] true", "[foo] true", "yes", "no",
+                "yes", "no"})
+    public void translateProperty() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var e = document.createElement('b');\n"
+            + "    log(e.translate);\n"
+            + "    ['', 'yes', 'NO', 'YES', 'foo'].forEach(v => {\n"
+            + "      e.setAttribute('translate', v);\n"
+            + "      log('[' + v + '] ' + e.translate);\n"
+            + "    });\n"
+            + "    [true, false, 'x', null].forEach(v => {\n"
+            + "      e.translate = v;\n"
+            + "      log(e.getAttribute('translate'));\n"
+            + "    });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"p false", "p false", "p true", "p true"})
+    public void translateInherited() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    document.querySelectorAll('.t').forEach(e => log(e.localName + ' ' + e.translate));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <div translate='no'>\n"
+            + "    <p class='t'>p</p>\n"
+            + "    <p class='t' translate='foo'>p</p>\n"
+            + "    <p class='t' translate>p</p>\n"
+            + "    <div translate='yes'><p class='t'>p</p></div>\n"
+            + "  </div>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"", "[] ", "[none] none", "[TEXT] text", "[tel] tel", "[url] url", "[email] email",
+                "[numeric] numeric", "[decimal] decimal", "[search] search", "[foo] ", "Tel", "x", "null"})
+    public void inputModeProperty() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var e = document.createElement('b');\n"
+            + "    log(e.inputMode);\n"
+            + "    ['', 'none', 'TEXT', 'tel', 'url', 'email', 'numeric', 'decimal', 'search', 'foo'].forEach(v => {\n"
+            + "      e.setAttribute('inputmode', v);\n"
+            + "      log('[' + v + '] ' + e.inputMode);\n"
+            + "    });\n"
+            + "    ['Tel', 'x', null].forEach(v => {\n"
+            + "      e.inputMode = v;\n"
+            + "      log(e.getAttribute('inputmode'));\n"
+            + "    });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"", "[] ", "[none] none", "[OFF] none", "[on] sentences", "[sentences] sentences",
+                "[words] words", "[characters] characters", "[foo] sentences", "Words", "x", "null"})
+    public void autocapitalizeProperty() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var e = document.createElement('b');\n"
+            + "    log(e.autocapitalize);\n"
+            + "    ['', 'none', 'OFF', 'on', 'sentences', 'words', 'characters', 'foo'].forEach(v => {\n"
+            + "      e.setAttribute('autocapitalize', v);\n"
+            + "      log('[' + v + '] ' + e.autocapitalize);\n"
+            + "    });\n"
+            + "    ['Words', 'x', null].forEach(v => {\n"
+            + "      e.autocapitalize = v;\n"
+            + "      log(e.getAttribute('autocapitalize'));\n"
+            + "    });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"p ", "input words", "textarea words", "select words", "button words", "output words",
+                "input none", "input words", "input "})
+    public void autocapitalizeForm() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    document.querySelectorAll('.t').forEach(e => log(e.localName + ' ' + e.autocapitalize));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <form autocapitalize='words'>\n"
+            + "    <p class='t'>p</p>\n"
+            + "    <input class='t'>\n"
+            + "    <textarea class='t'></textarea>\n"
+            + "    <select class='t'></select>\n"
+            + "    <button class='t'>b</button>\n"
+            + "    <output class='t'></output>\n"
+            + "    <input class='t' autocapitalize='off'>\n"
+            + "    <input class='t' autocapitalize=''>\n"
+            + "  </form>\n"
+            + "  <input class='t'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true", "[] true", "[on] true", "[OFF] false", "[foo] true", "on", "off", "on", "off"})
+    public void autocorrectProperty() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var e = document.createElement('b');\n"
+            + "    log(e.autocorrect);\n"
+            + "    ['', 'on', 'OFF', 'foo'].forEach(v => {\n"
+            + "      e.setAttribute('autocorrect', v);\n"
+            + "      log('[' + v + '] ' + e.autocorrect);\n"
+            + "    });\n"
+            + "    [true, false, 'x', null].forEach(v => {\n"
+            + "      e.autocorrect = v;\n"
+            + "      log(e.getAttribute('autocorrect'));\n"
+            + "    });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"p true", "input false", "input true", "input true", "textarea false", "select false",
+                "input true", "input false", "input false", "input false", "p true"})
+    public void autocorrectForm() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    document.querySelectorAll('.t').forEach(e => log(e.localName + ' ' + e.autocorrect));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <form autocorrect='off'>\n"
+            + "    <p class='t'>p</p>\n"
+            + "    <input class='t'>\n"
+            + "    <input class='t' autocorrect='on'>\n"
+            + "    <input class='t' autocorrect='foo'>\n"
+            + "    <textarea class='t'></textarea>\n"
+            + "    <select class='t'></select>\n"
+            + "  </form>\n"
+            + "  <input class='t'>\n"
+            + "  <input class='t' type='password' autocorrect='on'>\n"
+            + "  <input class='t' type='email'>\n"
+            + "  <input class='t' type='url'>\n"
+            + "  <div autocorrect='off'><p class='t'>p</p></div>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

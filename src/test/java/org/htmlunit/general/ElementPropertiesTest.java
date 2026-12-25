@@ -544,9 +544,10 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "onwebkitanimationiteration,onwebkitanimationstart,onwebkittransitionend,onwheel,outerText,"
                 + "popover,showPopover(),spellcheck,style,tabIndex,title,togglePopover(),"
                 + "translate")
-    @HtmlUnitNYI(CHROME = "accessKey,autofocus,"
-                + "blur(),click(),contentEditable,dataset,dir,enterKeyHint,focus(),hidden,innerText,"
-                + "isContentEditable,lang,nonce,offsetHeight,offsetLeft,offsetParent,offsetTop,offsetWidth,onabort,"
+    @HtmlUnitNYI(CHROME = "accessKey,autocapitalize,autocorrect,autofocus,"
+                + "blur(),click(),contentEditable,dataset,dir,draggable,enterKeyHint,focus(),hidden,innerText,"
+                + "inputMode,isContentEditable,lang,nonce,offsetHeight,offsetLeft,offsetParent,offsetTop,"
+                + "offsetWidth,onabort,"
                 + "onanimationend,onanimationiteration,onanimationstart,"
                 + "onauxclick,onblur,oncancel,oncanplay,oncanplaythrough,onchange,onclick,onclose,oncontextmenu,"
                 + "oncopy,oncuechange,oncut,"
@@ -561,10 +562,11 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "onseeked,onseeking,onselect,onselectionchange,onselectstart,"
                 + "onstalled,onsubmit,onsuspend,"
                 + "ontimeupdate,ontoggle,ontransitioncancel,ontransitionend,ontransitionrun,ontransitionstart,"
-                + "onvolumechange,onwaiting,onwheel,outerText,style,tabIndex,title",
-            EDGE = "accessKey,autofocus,"
-                + "blur(),click(),contentEditable,dataset,dir,enterKeyHint,focus(),hidden,innerText,"
-                + "isContentEditable,lang,nonce,offsetHeight,offsetLeft,offsetParent,offsetTop,offsetWidth,onabort,"
+                + "onvolumechange,onwaiting,onwheel,outerText,spellcheck,style,tabIndex,title,translate",
+            EDGE = "accessKey,autocapitalize,autocorrect,autofocus,"
+                + "blur(),click(),contentEditable,dataset,dir,draggable,enterKeyHint,focus(),hidden,innerText,"
+                + "inputMode,isContentEditable,lang,nonce,offsetHeight,offsetLeft,offsetParent,offsetTop,"
+                + "offsetWidth,onabort,"
                 + "onanimationend,onanimationiteration,onanimationstart,"
                 + "onauxclick,onblur,oncancel,oncanplay,oncanplaythrough,onchange,onclick,onclose,oncontextmenu,"
                 + "oncopy,oncuechange,oncut,"
@@ -578,9 +580,10 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "onreset,onresize,onscroll,onscrollend,onseeked,onseeking,onselect,"
                 + "onselectionchange,onselectstart,onstalled,onsubmit,onsuspend,"
                 + "ontimeupdate,ontoggle,ontransitioncancel,ontransitionend,ontransitionrun,ontransitionstart,"
-                + "onvolumechange,onwaiting,onwheel,outerText,style,tabIndex,title",
-            FF = "accessKey,autofocus,blur(),click(),contentEditable,dataset,dir,enterKeyHint,focus(),"
-                + "hidden,innerText,isContentEditable,"
+                + "onvolumechange,onwaiting,onwheel,outerText,spellcheck,style,tabIndex,title,translate",
+            FF = "accessKey,autocapitalize,autocorrect,autofocus,blur(),click(),contentEditable,dataset,dir,"
+                + "draggable,enterKeyHint,focus(),"
+                + "hidden,innerText,inputMode,isContentEditable,"
                 + "lang,nonce,offsetHeight,offsetLeft,offsetParent,offsetTop,offsetWidth,onabort,"
                 + "onanimationcancel,onanimationend,onanimationiteration,onanimationstart,onblur,oncanplay,"
                 + "oncanplaythrough,onchange,onclick,onclose,oncontextmenu,"
@@ -596,9 +599,10 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "onselect,onselectionchange,onselectstart,"
                 + "onstalled,onsubmit,onsuspend,ontimeupdate,ontoggle,ontransitioncancel,ontransitionend,"
                 + "ontransitionrun,ontransitionstart,onvolumechange,onwaiting,outerText,spellcheck,style,"
-                + "tabIndex,title",
-            FF_ESR = "accessKey,autofocus,blur(),click(),contentEditable,dataset,dir,enterKeyHint,focus(),"
-                + "hidden,innerText,isContentEditable,"
+                + "tabIndex,title,translate",
+            FF_ESR = "accessKey,autocapitalize,autocorrect,autofocus,blur(),click(),contentEditable,dataset,dir,"
+                + "draggable,enterKeyHint,focus(),"
+                + "hidden,innerText,inputMode,isContentEditable,"
                 + "lang,nonce,offsetHeight,offsetLeft,offsetParent,offsetTop,offsetWidth,onabort,"
                 + "onanimationcancel,onanimationend,onanimationiteration,onanimationstart,onblur,oncanplay,"
                 + "oncanplaythrough,onchange,onclick,onclose,oncontextmenu,"
@@ -614,7 +618,7 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "onselect,onselectionchange,onselectstart,"
                 + "onstalled,onsubmit,onsuspend,ontimeupdate,ontoggle,ontransitioncancel,ontransitionend,"
                 + "ontransitionrun,ontransitionstart,onvolumechange,onwaiting,outerText,spellcheck,style,"
-                + "tabIndex,title")
+                + "tabIndex,title,translate")
     public void htmlElement() throws Exception {
         testString("", "unknown, element");
     }

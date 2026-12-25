@@ -15,6 +15,7 @@
 package org.htmlunit.javascript.host.html;
 
 import static org.htmlunit.BrowserVersionFeatures.HTMLELEMENT_LOADING_AUTO;
+import static org.htmlunit.BrowserVersionFeatures.HTMLELEMENT_SPELLCHECK_EDITABLE_ONLY;
 import static org.htmlunit.html.DisabledElement.ATTRIBUTE_DISABLED;
 import static org.htmlunit.html.DomElement.isAttributeDefined;
 import static org.htmlunit.javascript.configuration.SupportedBrowser.CHROME;
@@ -43,6 +44,7 @@ import org.htmlunit.html.DomText;
 import org.htmlunit.html.HtmlAbbreviated;
 import org.htmlunit.html.HtmlAcronym;
 import org.htmlunit.html.HtmlAddress;
+import org.htmlunit.html.HtmlAnchor;
 import org.htmlunit.html.HtmlArticle;
 import org.htmlunit.html.HtmlAside;
 import org.htmlunit.html.HtmlBaseFont;
@@ -51,6 +53,7 @@ import org.htmlunit.html.HtmlBidirectionalOverride;
 import org.htmlunit.html.HtmlBig;
 import org.htmlunit.html.HtmlBold;
 import org.htmlunit.html.HtmlBreak;
+import org.htmlunit.html.HtmlButton;
 import org.htmlunit.html.HtmlCenter;
 import org.htmlunit.html.HtmlCitation;
 import org.htmlunit.html.HtmlCode;
@@ -60,12 +63,15 @@ import org.htmlunit.html.HtmlDefinitionTerm;
 import org.htmlunit.html.HtmlDivision;
 import org.htmlunit.html.HtmlElement;
 import org.htmlunit.html.HtmlEmphasis;
+import org.htmlunit.html.HtmlFieldSet;
 import org.htmlunit.html.HtmlFigure;
 import org.htmlunit.html.HtmlFigureCaption;
 import org.htmlunit.html.HtmlFooter;
 import org.htmlunit.html.HtmlForm;
 import org.htmlunit.html.HtmlHeader;
 import org.htmlunit.html.HtmlHeadingGroup;
+import org.htmlunit.html.HtmlImage;
+import org.htmlunit.html.HtmlInput;
 import org.htmlunit.html.HtmlItalic;
 import org.htmlunit.html.HtmlKeyboard;
 import org.htmlunit.html.HtmlLayer;
@@ -77,7 +83,9 @@ import org.htmlunit.html.HtmlNoEmbed;
 import org.htmlunit.html.HtmlNoFrames;
 import org.htmlunit.html.HtmlNoLayer;
 import org.htmlunit.html.HtmlNoScript;
+import org.htmlunit.html.HtmlOutput;
 import org.htmlunit.html.HtmlPage;
+import org.htmlunit.html.HtmlPasswordInput;
 import org.htmlunit.html.HtmlPlainText;
 import org.htmlunit.html.HtmlRb;
 import org.htmlunit.html.HtmlRp;
@@ -87,6 +95,7 @@ import org.htmlunit.html.HtmlRuby;
 import org.htmlunit.html.HtmlS;
 import org.htmlunit.html.HtmlSample;
 import org.htmlunit.html.HtmlSection;
+import org.htmlunit.html.HtmlSelect;
 import org.htmlunit.html.HtmlSmall;
 import org.htmlunit.html.HtmlStrike;
 import org.htmlunit.html.HtmlStrong;
@@ -94,6 +103,7 @@ import org.htmlunit.html.HtmlSubscript;
 import org.htmlunit.html.HtmlSummary;
 import org.htmlunit.html.HtmlSuperscript;
 import org.htmlunit.html.HtmlTeletype;
+import org.htmlunit.html.HtmlTextArea;
 import org.htmlunit.html.HtmlUnderlined;
 import org.htmlunit.html.HtmlVariable;
 import org.htmlunit.html.HtmlWordBreak;
@@ -686,21 +696,208 @@ public class HTMLElement extends Element {
     }
 
     /**
-     * Returns the {@code spellcheck} property.
-     * @return the {@code spellcheck} property
+     * Returns the {@code autocapitalize} property.
+     *
+     * @return the normalized keyword; the form controls are using the value of the form if there is no attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/autocapitalize">MDN Documentation</a>
      */
-    @JsxGetter({FF, FF_ESR})
+    @JsxGetter
+    public String getAutocapitalize() {
+        HtmlElement element = getDomNodeOrDie();
+        if (element.getAttributeDirect("autocapitalize").isEmpty() && isAutocapitalizeInherited()) {
+            element = element.getEnclosingForm();
+            if (element == null) {
+                return "";
+            }
+        }
+
+        return switch (element.getAttributeDirect("autocapitalize").toLowerCase(Locale.ROOT)) {
+            case "" -> "";
+            case "none", "off" -> "none";
+            case "words" -> "words";
+            case "characters" -> "characters";
+            default -> "sentences";
+        };
+    }
+
+    /**
+     * Sets the {@code autocapitalize} property.
+     *
+     * @param autocapitalize the new value
+     */
+    @JsxSetter
+    public void setAutocapitalize(final String autocapitalize) {
+        getDomNodeOrDie().setAttribute("autocapitalize", autocapitalize);
+    }
+
+    private boolean isAutocapitalizeInherited() {
+        final HtmlElement element = getDomNodeOrDie();
+        return element instanceof HtmlInput
+                || element instanceof HtmlTextArea
+                || element instanceof HtmlSelect
+                || element instanceof HtmlButton
+                || element instanceof HtmlFieldSet
+                || element instanceof HtmlOutput;
+    }
+
+    /**
+     * Returns the {@code autocorrect} property.
+     *
+     * @return {@code false} if the auto correction is disabled
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/autocorrect">MDN Documentation</a>
+     */
+    @JsxGetter
+    public boolean isAutocorrect() {
+        HtmlElement element = getDomNodeOrDie();
+        if (element instanceof HtmlInput input) {
+            switch (input.getType()) {
+                case "email", "password", "url":
+                    return false;
+                default:
+            }
+        }
+
+        if (!element.hasAttribute("autocorrect") && isAutocapitalizeInherited()) {
+            element = element.getEnclosingForm();
+            if (element == null) {
+                return true;
+            }
+        }
+        return !"off".equalsIgnoreCase(element.getAttributeDirect("autocorrect"));
+    }
+
+    /**
+     * Sets the {@code autocorrect} property.
+     *
+     * @param autocorrect the new value
+     */
+    @JsxSetter
+    public void setAutocorrect(final boolean autocorrect) {
+        getDomNodeOrDie().setAttribute("autocorrect", autocorrect ? "on" : "off");
+    }
+
+    /**
+     * Returns the {@code draggable} property.
+     *
+     * @return the value of the attribute; without a valid value images and links are draggable
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/draggable">MDN Documentation</a>
+     */
+    @JsxGetter
+    public boolean isDraggable() {
+        final HtmlElement element = getDomNodeOrDie();
+        final String value = element.getAttributeDirect("draggable");
+        if ("true".equalsIgnoreCase(value)) {
+            return true;
+        }
+        if ("false".equalsIgnoreCase(value)) {
+            return false;
+        }
+        return element instanceof HtmlImage
+                || element instanceof HtmlAnchor && element.hasAttribute("href");
+    }
+
+    /**
+     * Sets the {@code draggable} property.
+     *
+     * @param draggable the new value
+     */
+    @JsxSetter
+    public void setDraggable(final boolean draggable) {
+        getDomNodeOrDie().setAttribute("draggable", Boolean.toString(draggable));
+    }
+
+    /**
+     * Returns the {@code inputMode} property.
+     *
+     * @return the normalized keyword
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/inputMode">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getInputMode() {
+        return getKeywordAttribute("inputmode", "", "",
+                "none", "text", "tel", "url", "email", "numeric", "decimal", "search");
+    }
+
+    /**
+     * Sets the {@code inputMode} property.
+     *
+     * @param inputMode the new value
+     */
+    @JsxSetter
+    public void setInputMode(final String inputMode) {
+        getDomNodeOrDie().setAttribute("inputmode", inputMode);
+    }
+
+    /**
+     * Returns the {@code spellcheck} property.
+     *
+     * @return the value of the attribute of this element or the closest ancestor having a valid value
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/spellcheck">MDN Documentation</a>
+     */
+    @JsxGetter
     public boolean isSpellcheck() {
-        return JavaScriptEngine.toBoolean(getDomNodeOrDie().getAttributeDirect("spellcheck"));
+        final HtmlElement element = getDomNodeOrDie();
+        final boolean editableOnly = getBrowserVersion().hasFeature(HTMLELEMENT_SPELLCHECK_EDITABLE_ONLY);
+        for (DomNode node = element; node instanceof DomElement ancestor; node = node.getParentNode()) {
+            if (ancestor.hasAttribute("spellcheck")) {
+                final String value = ancestor.getAttributeDirect("spellcheck");
+                if (value.isEmpty() || "true".equalsIgnoreCase(value)) {
+                    return true;
+                }
+                if ("false".equalsIgnoreCase(value)) {
+                    return false;
+                }
+            }
+
+            if (!editableOnly && element instanceof HtmlPasswordInput) {
+                // only the attribute of the element itself is relevant
+                return false;
+            }
+        }
+
+        return !editableOnly || element instanceof HtmlTextArea || isIsContentEditable();
     }
 
     /**
      * Sets the {@code spellcheck} property.
-     * @param spellcheck the {@code spellcheck} property
+     *
+     * @param spellcheck the new value
      */
-    @JsxSetter({FF, FF_ESR})
+    @JsxSetter
     public void setSpellcheck(final boolean spellcheck) {
         getDomNodeOrDie().setAttribute("spellcheck", Boolean.toString(spellcheck));
+    }
+
+    /**
+     * Returns the {@code translate} property.
+     *
+     * @return the value of the attribute of this element or the closest ancestor having a valid value
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/translate">MDN Documentation</a>
+     */
+    @JsxGetter
+    public boolean isTranslate() {
+        for (DomNode node = getDomNodeOrDie(); node instanceof DomElement ancestor; node = node.getParentNode()) {
+            if (ancestor.hasAttribute("translate")) {
+                final String value = ancestor.getAttributeDirect("translate");
+                if (value.isEmpty() || "yes".equalsIgnoreCase(value)) {
+                    return true;
+                }
+                if ("no".equalsIgnoreCase(value)) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Sets the {@code translate} property.
+     *
+     * @param translate the new value
+     */
+    @JsxSetter
+    public void setTranslate(final boolean translate) {
+        getDomNodeOrDie().setAttribute("translate", translate ? "yes" : "no");
     }
 
     /**
