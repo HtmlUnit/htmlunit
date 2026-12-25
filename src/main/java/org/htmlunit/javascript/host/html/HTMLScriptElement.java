@@ -257,4 +257,46 @@ public class HTMLScriptElement extends HTMLElement {
     public void setIntegrity(final String integrity) {
         getDomNodeOrDie().setAttribute("integrity", integrity);
     }
+
+    /**
+     * Returns the {@code defer} property.
+     *
+     * @return {@code true} if the {@code defer} attribute is available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLScriptElement/defer">MDN Documentation</a>
+     */
+    @JsxGetter
+    public boolean isDefer() {
+        return getDomNodeOrDie().hasAttribute("defer");
+    }
+
+    /**
+     * Sets the {@code defer} property.
+     *
+     * @param defer the new value
+     */
+    @JsxSetter
+    public void setDefer(final boolean defer) {
+        setBooleanAttribute("defer", defer);
+    }
+
+    /**
+     * Returns the {@code noModule} property.
+     *
+     * @return {@code true} if the {@code nomodule} attribute is available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLScriptElement/noModule">MDN Documentation</a>
+     */
+    @JsxGetter
+    public boolean isNoModule() {
+        return getDomNodeOrDie().hasAttribute("nomodule");
+    }
+
+    /**
+     * Sets the {@code noModule} property.
+     *
+     * @param noModule the new value
+     */
+    @JsxSetter
+    public void setNoModule(final boolean noModule) {
+        setBooleanAttribute("nomodule", noModule);
+    }
 }

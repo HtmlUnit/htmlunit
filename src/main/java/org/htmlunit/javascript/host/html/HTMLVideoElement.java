@@ -14,6 +14,9 @@
  */
 package org.htmlunit.javascript.host.html;
 
+import static org.htmlunit.javascript.configuration.SupportedBrowser.CHROME;
+import static org.htmlunit.javascript.configuration.SupportedBrowser.EDGE;
+
 import org.htmlunit.html.HtmlVideo;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
@@ -83,5 +86,26 @@ public class HTMLVideoElement extends HTMLMediaElement {
     @Override
     protected String getNodeNameCustomize() {
         return "VIDEO";
+    }
+
+    /**
+     * Returns the {@code playsInline} property.
+     *
+     * @return {@code true} if the {@code playsinline} attribute is available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLVideoElement/playsInline">MDN Documentation</a>
+     */
+    @JsxGetter({CHROME, EDGE})
+    public boolean isPlaysInline() {
+        return getDomNodeOrDie().hasAttribute("playsinline");
+    }
+
+    /**
+     * Sets the {@code playsInline} property.
+     *
+     * @param playsInline the new value
+     */
+    @JsxSetter({CHROME, EDGE})
+    public void setPlaysInline(final boolean playsInline) {
+        setBooleanAttribute("playsinline", playsInline);
     }
 }

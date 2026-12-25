@@ -359,4 +359,25 @@ public class HTMLIFrameElement extends HTMLElement {
     public void setScrolling(final String scrolling) {
         getDomNodeOrDie().setAttribute("scrolling", scrolling);
     }
+
+    /**
+     * Returns the {@code allowFullscreen} property.
+     *
+     * @return {@code true} if the {@code allowfullscreen} attribute is available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLIFrameElement/allowFullscreen">MDN Documentation</a>
+     */
+    @JsxGetter
+    public boolean isAllowFullscreen() {
+        return getDomNodeOrDie().hasAttribute("allowfullscreen");
+    }
+
+    /**
+     * Sets the {@code allowFullscreen} property.
+     *
+     * @param allowFullscreen the new value
+     */
+    @JsxSetter
+    public void setAllowFullscreen(final boolean allowFullscreen) {
+        setBooleanAttribute("allowfullscreen", allowFullscreen);
+    }
 }

@@ -302,4 +302,45 @@ public class HTMLVideoElementTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"playsInline: [false][true][true][true]", "[][null][][null][null][null]"},
+            FF = {"playsInline: [undefined][undefined][undefined][undefined]",
+                "[old][old][old][old][old][old]"},
+            FF_ESR = {"playsInline: [undefined][undefined][undefined][undefined]",
+                "[old][old][old][old][old][old]"})
+    public void booleanProperties() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    [['playsInline', 'playsinline']]\n"
+            + "    .forEach(p => {\n"
+            + "      var e = document.createElement('video');\n"
+            + "      var res = [e[p[0]]];\n"
+            + "      ['', 'true', 'false'].forEach(v => {\n"
+            + "        e.setAttribute(p[1], v);\n"
+            + "        res.push(e[p[0]]);\n"
+            + "      });\n"
+            + "      log(p[0] + ': ' + res.map(v => '[' + v + ']').join(''));\n"
+            + "\n"
+            + "      res = [];\n"
+            + "      [true, false, 'x', '', null, 0].forEach(v => {\n"
+            + "        e.setAttribute(p[1], 'old');\n"
+            + "        e[p[0]] = v;\n"
+            + "        res.push(e.getAttribute(p[1]));\n"
+            + "      });\n"
+            + "      log(res.map(v => '[' + v + ']').join(''));\n"
+            + "    });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

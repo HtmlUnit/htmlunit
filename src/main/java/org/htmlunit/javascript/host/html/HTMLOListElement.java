@@ -81,4 +81,46 @@ public class HTMLOListElement extends HTMLElement {
             getDomNodeOrDie().removeAttribute("compact");
         }
     }
+
+    /**
+     * Returns the {@code reversed} property.
+     *
+     * @return {@code true} if the {@code reversed} attribute is available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLOListElement/reversed">MDN Documentation</a>
+     */
+    @JsxGetter
+    public boolean isReversed() {
+        return getDomNodeOrDie().hasAttribute("reversed");
+    }
+
+    /**
+     * Sets the {@code reversed} property.
+     *
+     * @param reversed the new value
+     */
+    @JsxSetter
+    public void setReversed(final boolean reversed) {
+        setBooleanAttribute("reversed", reversed);
+    }
+
+    /**
+     * Returns the {@code start} property.
+     *
+     * @return the number or 1 if there is no valid value
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLOListElement/start">MDN Documentation</a>
+     */
+    @JsxGetter
+    public int getStart() {
+        return getIntAttribute("start", 1);
+    }
+
+    /**
+     * Sets the {@code start} property.
+     *
+     * @param start the new value
+     */
+    @JsxSetter
+    public void setStart(final int start) {
+        getDomNodeOrDie().setAttribute("start", Integer.toString(start));
+    }
 }

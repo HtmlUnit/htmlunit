@@ -330,4 +330,67 @@ public class HTMLImageElement extends HTMLElement {
     public void setUseMap(final String useMap) {
         getDomNodeOrDie().setAttribute("usemap", useMap);
     }
+
+    /**
+     * Returns the {@code isMap} property.
+     *
+     * @return {@code true} if the {@code ismap} attribute is available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement/isMap">MDN Documentation</a>
+     */
+    @JsxGetter
+    public boolean isIsMap() {
+        return getDomNodeOrDie().hasAttribute("ismap");
+    }
+
+    /**
+     * Sets the {@code isMap} property.
+     *
+     * @param isMap the new value
+     */
+    @JsxSetter
+    public void setIsMap(final boolean isMap) {
+        setBooleanAttribute("ismap", isMap);
+    }
+
+    /**
+     * Returns the {@code hspace} property.
+     *
+     * @return the number or 0 if there is no valid value
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement/hspace">MDN Documentation</a>
+     */
+    @JsxGetter
+    public int getHspace() {
+        return getUnsignedIntAttribute("hspace", 0);
+    }
+
+    /**
+     * Sets the {@code hspace} property.
+     *
+     * @param hspace the new value
+     */
+    @JsxSetter
+    public void setHspace(final int hspace) {
+        getDomNodeOrDie().setAttribute("hspace", Integer.toString(Math.max(hspace, 0)));
+    }
+
+    /**
+     * Returns the {@code vspace} property.
+     *
+     * @return the number or 0 if there is no valid value
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement/vspace">MDN Documentation</a>
+     */
+    @JsxGetter
+    public int getVspace() {
+        return getUnsignedIntAttribute("vspace", 0);
+    }
+
+    /**
+     * Sets the {@code vspace} property.
+     *
+     * @param vspace the new value
+     */
+    @JsxSetter
+    public void setVspace(final int vspace) {
+        getDomNodeOrDie().setAttribute("vspace", Integer.toString(Math.max(vspace, 0)));
+    }
 }

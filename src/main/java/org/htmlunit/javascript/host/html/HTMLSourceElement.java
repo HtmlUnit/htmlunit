@@ -134,4 +134,46 @@ public class HTMLSourceElement extends HTMLElement {
     public void setType(final String type) {
         getDomNodeOrDie().setAttribute("type", type);
     }
+
+    /**
+     * Returns the {@code height} property.
+     *
+     * @return the number or 0 if there is no valid value
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLSourceElement/height">MDN Documentation</a>
+     */
+    @JsxGetter
+    public int getHeight() {
+        return getUnsignedIntAttribute("height", 0);
+    }
+
+    /**
+     * Sets the {@code height} property.
+     *
+     * @param height the new value
+     */
+    @JsxSetter
+    public void setHeight(final int height) {
+        getDomNodeOrDie().setAttribute("height", Integer.toString(Math.max(height, 0)));
+    }
+
+    /**
+     * Returns the {@code width} property.
+     *
+     * @return the number or 0 if there is no valid value
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLSourceElement/width">MDN Documentation</a>
+     */
+    @JsxGetter
+    public int getWidth() {
+        return getUnsignedIntAttribute("width", 0);
+    }
+
+    /**
+     * Sets the {@code width} property.
+     *
+     * @param width the new value
+     */
+    @JsxSetter
+    public void setWidth(final int width) {
+        getDomNodeOrDie().setAttribute("width", Integer.toString(Math.max(width, 0)));
+    }
 }

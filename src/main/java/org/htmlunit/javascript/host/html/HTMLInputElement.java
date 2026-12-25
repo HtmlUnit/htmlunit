@@ -1195,4 +1195,46 @@ public class HTMLInputElement extends HTMLElement {
     public void setUseMap(final String useMap) {
         getDomNodeOrDie().setAttribute("usemap", useMap);
     }
+
+    /**
+     * Returns the {@code multiple} property.
+     *
+     * @return {@code true} if the {@code multiple} attribute is available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLInputElement/multiple">MDN Documentation</a>
+     */
+    @JsxGetter
+    public boolean isMultiple() {
+        return getDomNodeOrDie().hasAttribute("multiple");
+    }
+
+    /**
+     * Sets the {@code multiple} property.
+     *
+     * @param multiple the new value
+     */
+    @JsxSetter
+    public void setMultiple(final boolean multiple) {
+        setBooleanAttribute("multiple", multiple);
+    }
+
+    /**
+     * Returns the {@code webkitdirectory} property.
+     *
+     * @return {@code true} if the {@code webkitdirectory} attribute is available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLInputElement/webkitdirectory">MDN Documentation</a>
+     */
+    @JsxGetter
+    public boolean isWebkitdirectory() {
+        return getDomNodeOrDie().hasAttribute("webkitdirectory");
+    }
+
+    /**
+     * Sets the {@code webkitdirectory} property.
+     *
+     * @param webkitdirectory the new value
+     */
+    @JsxSetter
+    public void setWebkitdirectory(final boolean webkitdirectory) {
+        setBooleanAttribute("webkitdirectory", webkitdirectory);
+    }
 }

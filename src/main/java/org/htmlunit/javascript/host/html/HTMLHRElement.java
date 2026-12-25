@@ -122,4 +122,25 @@ public class HTMLHRElement extends HTMLElement {
     public void setSize(final String size) {
         getDomNodeOrDie().setAttribute("size", size);
     }
+
+    /**
+     * Returns the {@code noShade} property.
+     *
+     * @return {@code true} if the {@code noshade} attribute is available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLHRElement/noShade">MDN Documentation</a>
+     */
+    @JsxGetter
+    public boolean isNoShade() {
+        return getDomNodeOrDie().hasAttribute("noshade");
+    }
+
+    /**
+     * Sets the {@code noShade} property.
+     *
+     * @param noShade the new value
+     */
+    @JsxSetter
+    public void setNoShade(final boolean noShade) {
+        setBooleanAttribute("noshade", noShade);
+    }
 }

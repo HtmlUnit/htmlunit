@@ -156,4 +156,78 @@ public class HTMLOListElementTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"reversed: [false][true][true][true]", "[][null][][null][null][null]"})
+    public void booleanProperties() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    [['reversed', 'reversed']]\n"
+            + "    .forEach(p => {\n"
+            + "      var e = document.createElement('ol');\n"
+            + "      var res = [e[p[0]]];\n"
+            + "      ['', 'true', 'false'].forEach(v => {\n"
+            + "        e.setAttribute(p[1], v);\n"
+            + "        res.push(e[p[0]]);\n"
+            + "      });\n"
+            + "      log(p[0] + ': ' + res.map(v => '[' + v + ']').join(''));\n"
+            + "\n"
+            + "      res = [];\n"
+            + "      [true, false, 'x', '', null, 0].forEach(v => {\n"
+            + "        e.setAttribute(p[1], 'old');\n"
+            + "        e[p[0]] = v;\n"
+            + "        res.push(e.getAttribute(p[1]));\n"
+            + "      });\n"
+            + "      log(res.map(v => '[' + v + ']').join(''));\n"
+            + "    });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"start: [1][1][1][7][8][9][10][-7][7][50][1]", "[7][-7][7][0][0][0]"})
+    public void numberProperties() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    [['start', 'start']]\n"
+            + "    .forEach(p => {\n"
+            + "      var e = document.createElement('ol');\n"
+            + "      var res = [e[p[0]]];\n"
+            + "      ['', 'abc', '7', ' 8', '+9', '10px', '-7', '7.9', '50%', '99999999999'].forEach(v => {\n"
+            + "        e.setAttribute(p[1], v);\n"
+            + "        res.push(e[p[0]]);\n"
+            + "      });\n"
+            + "      log(p[0] + ': ' + res.map(v => '[' + v + ']').join(''));\n"
+            + "\n"
+            + "      res = [];\n"
+            + "      [7, -7, 7.9, 'x', null, NaN].forEach(v => {\n"
+            + "        e.setAttribute(p[1], 'old');\n"
+            + "        e[p[0]] = v;\n"
+            + "        res.push(e.getAttribute(p[1]));\n"
+            + "      });\n"
+            + "      log(res.map(v => '[' + v + ']').join(''));\n"
+            + "    });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

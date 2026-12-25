@@ -216,4 +216,25 @@ public class HTMLFrameElement extends HTMLElement {
     public void setScrolling(final String scrolling) {
         getDomNodeOrDie().setAttribute("scrolling", scrolling);
     }
+
+    /**
+     * Returns the {@code noResize} property.
+     *
+     * @return {@code true} if the {@code noresize} attribute is available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLFrameElement/noResize">MDN Documentation</a>
+     */
+    @JsxGetter
+    public boolean isNoResize() {
+        return getDomNodeOrDie().hasAttribute("noresize");
+    }
+
+    /**
+     * Sets the {@code noResize} property.
+     *
+     * @param noResize the new value
+     */
+    @JsxSetter
+    public void setNoResize(final boolean noResize) {
+        setBooleanAttribute("noresize", noResize);
+    }
 }

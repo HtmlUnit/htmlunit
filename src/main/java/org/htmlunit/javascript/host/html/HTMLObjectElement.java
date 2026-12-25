@@ -393,4 +393,67 @@ public class HTMLObjectElement extends HTMLElement {
     public void setUseMap(final String useMap) {
         getDomNodeOrDie().setAttribute("usemap", useMap);
     }
+
+    /**
+     * Returns the {@code declare} property.
+     *
+     * @return {@code true} if the {@code declare} attribute is available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLObjectElement/declare">MDN Documentation</a>
+     */
+    @JsxGetter
+    public boolean isDeclare() {
+        return getDomNodeOrDie().hasAttribute("declare");
+    }
+
+    /**
+     * Sets the {@code declare} property.
+     *
+     * @param declare the new value
+     */
+    @JsxSetter
+    public void setDeclare(final boolean declare) {
+        setBooleanAttribute("declare", declare);
+    }
+
+    /**
+     * Returns the {@code hspace} property.
+     *
+     * @return the number or 0 if there is no valid value
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLObjectElement/hspace">MDN Documentation</a>
+     */
+    @JsxGetter
+    public int getHspace() {
+        return getUnsignedIntAttribute("hspace", 0);
+    }
+
+    /**
+     * Sets the {@code hspace} property.
+     *
+     * @param hspace the new value
+     */
+    @JsxSetter
+    public void setHspace(final int hspace) {
+        getDomNodeOrDie().setAttribute("hspace", Integer.toString(Math.max(hspace, 0)));
+    }
+
+    /**
+     * Returns the {@code vspace} property.
+     *
+     * @return the number or 0 if there is no valid value
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLObjectElement/vspace">MDN Documentation</a>
+     */
+    @JsxGetter
+    public int getVspace() {
+        return getUnsignedIntAttribute("vspace", 0);
+    }
+
+    /**
+     * Sets the {@code vspace} property.
+     *
+     * @param vspace the new value
+     */
+    @JsxSetter
+    public void setVspace(final int vspace) {
+        getDomNodeOrDie().setAttribute("vspace", Integer.toString(Math.max(vspace, 0)));
+    }
 }

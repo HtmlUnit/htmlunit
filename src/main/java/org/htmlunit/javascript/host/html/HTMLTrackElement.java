@@ -111,4 +111,25 @@ public class HTMLTrackElement extends HTMLElement {
     public void setSrclang(final String srclang) {
         getDomNodeOrDie().setAttribute("srclang", srclang);
     }
+
+    /**
+     * Returns the {@code default} property.
+     *
+     * @return {@code true} if the {@code default} attribute is available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLTrackElement/default">MDN Documentation</a>
+     */
+    @JsxGetter
+    public boolean isDefault() {
+        return getDomNodeOrDie().hasAttribute("default");
+    }
+
+    /**
+     * Sets the {@code default} property.
+     *
+     * @param defaultValue the new value
+     */
+    @JsxSetter
+    public void setDefault(final boolean defaultValue) {
+        setBooleanAttribute("default", defaultValue);
+    }
 }

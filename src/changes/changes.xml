@@ -9,6 +9,10 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="add" dev="rbri">
+                Missing boolean and number properties of many elements implemented (e.g. script.defer, script.noModule,
+                input.multiple, iframe.allowFullscreen, ol.start, li.value, or img.hspace).
+            </action>
+            <action type="add" dev="rbri">
                 Missing string properties of many elements implemented (e.g. script.integrity, link.media, img.srcset, img.sizes,
                 input.pattern, iframe.allow, area.target, button.formTarget, or slot.name).
             </action>

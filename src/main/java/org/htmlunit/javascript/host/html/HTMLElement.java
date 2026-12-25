@@ -27,6 +27,8 @@ import java.lang.reflect.Method;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.htmlunit.SgmlPage;
 import org.htmlunit.corejs.javascript.Function;
@@ -188,6 +190,9 @@ import org.htmlunit.util.StringUtils;
 @JsxClass(domClass = HtmlMain.class)
 @JsxClass(domClass = HtmlVariable.class)
 public class HTMLElement extends Element {
+
+    /** The rules for parsing integers; everything after the digits is ignored. */
+    private static final Pattern INTEGER_PATTERN = Pattern.compile("[ \\t\\n\\f\\r]*([+-]?[0-9]+)");
 
     private static final Class<?>[] METHOD_PARAMS_OBJECT = {Object.class};
     private static final Set<String> ENTER_KEY_HINT_VALUES = new HashSet<>();
@@ -728,6 +733,54 @@ public class HTMLElement extends Element {
     @JsxSetter
     public void setNonce(final String nonce) {
         getDomNodeOrDie().setNonce(nonce);
+    }
+
+    /**
+     * Sets or removes a boolean attribute.
+     *
+     * @param name the name of the attribute
+     * @param value {@code true} to set the attribute, {@code false} to remove it
+     */
+    protected void setBooleanAttribute(final String name, final boolean value) {
+        if (value) {
+            getDomNodeOrDie().setAttribute(name, "");
+        }
+        else {
+            getDomNodeOrDie().removeAttribute(name);
+        }
+    }
+
+    /**
+     * Returns the value of an attribute as number.
+     *
+     * @param name the name of the attribute
+     * @param defaultValue the value to be used if there is no valid number
+     * @return the number
+     * @see <a href="https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#signed-integers">HTML Standard</a>
+     */
+    protected int getIntAttribute(final String name, final int defaultValue) {
+        final Matcher matcher = INTEGER_PATTERN.matcher(getDomNodeOrDie().getAttributeDirect(name));
+        if (matcher.lookingAt()) {
+            try {
+                return Integer.parseInt(matcher.group(1));
+            }
+            catch (final NumberFormatException ignored) {
+                // out of range
+            }
+        }
+        return defaultValue;
+    }
+
+    /**
+     * Returns the value of an attribute as non-negative number.
+     *
+     * @param name the name of the attribute
+     * @param defaultValue the value to be used if there is no valid number
+     * @return the number
+     */
+    protected int getUnsignedIntAttribute(final String name, final int defaultValue) {
+        final int value = getIntAttribute(name, defaultValue);
+        return value < 0 ? defaultValue : value;
     }
 
     /**

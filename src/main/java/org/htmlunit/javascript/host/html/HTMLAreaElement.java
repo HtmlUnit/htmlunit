@@ -599,4 +599,25 @@ public class HTMLAreaElement extends HTMLElement {
     public void setTarget(final String target) {
         getDomNodeOrDie().setAttribute("target", target);
     }
+
+    /**
+     * Returns the {@code noHref} property.
+     *
+     * @return {@code true} if the {@code nohref} attribute is available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLAreaElement/noHref">MDN Documentation</a>
+     */
+    @JsxGetter
+    public boolean isNoHref() {
+        return getDomNodeOrDie().hasAttribute("nohref");
+    }
+
+    /**
+     * Sets the {@code noHref} property.
+     *
+     * @param noHref the new value
+     */
+    @JsxSetter
+    public void setNoHref(final boolean noHref) {
+        setBooleanAttribute("nohref", noHref);
+    }
 }

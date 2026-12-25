@@ -1428,13 +1428,13 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "protocol,referrerPolicy,rel,relList,search,shape,target,type,"
                 + "username")
     @HtmlUnitNYI(
-            CHROME = "alt,coords,download,hash,host,hostname,href,origin,password,pathname,ping,port,protocol,"
+            CHROME = "alt,coords,download,hash,host,hostname,href,noHref,origin,password,pathname,ping,port,protocol,"
                 + "rel,relList,search,shape,target,username",
-            EDGE = "alt,coords,download,hash,host,hostname,href,origin,password,pathname,ping,port,protocol,"
+            EDGE = "alt,coords,download,hash,host,hostname,href,noHref,origin,password,pathname,ping,port,protocol,"
                 + "rel,relList,search,shape,target,username",
-            FF = "alt,coords,download,hash,host,hostname,href,origin,password,pathname,ping,port,protocol,"
+            FF = "alt,coords,download,hash,host,hostname,href,noHref,origin,password,pathname,ping,port,protocol,"
                 + "rel,relList,search,shape,target,type,username",
-            FF_ESR = "alt,coords,download,hash,host,hostname,href,origin,password,pathname,ping,port,protocol,"
+            FF_ESR = "alt,coords,download,hash,host,hostname,href,noHref,origin,password,pathname,ping,port,protocol,"
                 + "rel,relList,search,shape,target,type,username")
     public void area() throws Exception {
         test("area");
@@ -2027,10 +2027,10 @@ public class ElementPropertiesTest extends WebDriverTestCase {
     @Alerts("contentDocument,contentWindow,frameBorder,longDesc,marginHeight,marginWidth,"
                 + "name,noResize,scrolling,"
                 + "src")
-    @HtmlUnitNYI(CHROME = "contentDocument,contentWindow,frameBorder,marginHeight,marginWidth,name,scrolling,src",
-            EDGE = "contentDocument,contentWindow,frameBorder,marginHeight,marginWidth,name,scrolling,src",
-            FF_ESR = "contentDocument,contentWindow,frameBorder,marginHeight,marginWidth,name,scrolling,src",
-            FF = "contentDocument,contentWindow,frameBorder,marginHeight,marginWidth,name,scrolling,src")
+    @HtmlUnitNYI(CHROME = "contentDocument,contentWindow,frameBorder,marginHeight,marginWidth,name,noResize,scrolling,src",
+            EDGE = "contentDocument,contentWindow,frameBorder,marginHeight,marginWidth,name,noResize,scrolling,src",
+            FF_ESR = "contentDocument,contentWindow,frameBorder,marginHeight,marginWidth,name,noResize,scrolling,src",
+            FF = "contentDocument,contentWindow,frameBorder,marginHeight,marginWidth,name,noResize,scrolling,src")
     public void frame() throws Exception {
         test("frame");
     }
@@ -2167,10 +2167,6 @@ public class ElementPropertiesTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("align,color,noShade,size,width")
-    @HtmlUnitNYI(CHROME = "align,color,size,width",
-            EDGE = "align,color,size,width",
-            FF_ESR = "align,color,size,width",
-            FF = "align,color,size,width")
     public void hr() throws Exception {
         test("hr");
     }
@@ -2204,13 +2200,17 @@ public class ElementPropertiesTest extends WebDriverTestCase {
             FF_ESR = "align,allow,allowFullscreen,contentDocument,contentWindow,frameBorder,getSVGDocument(),height,"
                 + "loading,longDesc,marginHeight,marginWidth,name,referrerPolicy,sandbox,scrolling,src,srcdoc,"
                 + "width")
-    @HtmlUnitNYI(CHROME = "align,allow,contentDocument,contentWindow,frameBorder,height,marginHeight,marginWidth,name,"
+    @HtmlUnitNYI(CHROME = "align,allow,allowFullscreen,contentDocument,contentWindow,frameBorder,height,marginHeight,"
+                + "marginWidth,name,"
                 + "sandbox,scrolling,src,srcdoc,width",
-            EDGE = "align,allow,contentDocument,contentWindow,frameBorder,height,marginHeight,marginWidth,name,"
+            EDGE = "align,allow,allowFullscreen,contentDocument,contentWindow,frameBorder,height,marginHeight,"
+                + "marginWidth,name,"
                 + "sandbox,scrolling,src,srcdoc,width",
-            FF_ESR = "align,allow,contentDocument,contentWindow,frameBorder,height,marginHeight,marginWidth,name,"
+            FF_ESR = "align,allow,allowFullscreen,contentDocument,contentWindow,frameBorder,height,marginHeight,"
+                + "marginWidth,name,"
                 + "sandbox,scrolling,src,srcdoc,width",
-            FF = "align,allow,contentDocument,contentWindow,frameBorder,height,marginHeight,marginWidth,name,"
+            FF = "align,allow,allowFullscreen,contentDocument,contentWindow,frameBorder,height,marginHeight,"
+                + "marginWidth,name,"
                 + "sandbox,scrolling,src,srcdoc,width")
     public void iframe() throws Exception {
         test("iframe");
@@ -2247,10 +2247,14 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "isMap,loading,longDesc,lowsrc,name,naturalHeight,naturalWidth,referrerPolicy,sizes,src,srcset,"
                 + "useMap,vspace,width,x,"
                 + "y")
-    @HtmlUnitNYI(CHROME = "align,alt,border,complete,height,name,naturalHeight,naturalWidth,sizes,src,srcset,useMap,width",
-            EDGE = "align,alt,border,complete,height,name,naturalHeight,naturalWidth,sizes,src,srcset,useMap,width",
-            FF_ESR = "align,alt,border,complete,height,name,naturalHeight,naturalWidth,sizes,src,srcset,useMap,width",
-            FF = "align,alt,border,complete,height,name,naturalHeight,naturalWidth,sizes,src,srcset,useMap,width")
+    @HtmlUnitNYI(CHROME = "align,alt,border,complete,height,hspace,isMap,name,naturalHeight,naturalWidth,sizes,src,"
+                + "srcset,useMap,vspace,width",
+            EDGE = "align,alt,border,complete,height,hspace,isMap,name,naturalHeight,naturalWidth,sizes,src,srcset,"
+                + "useMap,vspace,width",
+            FF_ESR = "align,alt,border,complete,height,hspace,isMap,name,naturalHeight,naturalWidth,sizes,src,"
+                + "srcset,useMap,vspace,width",
+            FF = "align,alt,border,complete,height,hspace,isMap,name,naturalHeight,naturalWidth,sizes,src,srcset,"
+                + "useMap,vspace,width")
     public void img() throws Exception {
         test("img");
     }
@@ -2370,10 +2374,6 @@ public class ElementPropertiesTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("type,value")
-    @HtmlUnitNYI(CHROME = "type",
-            EDGE = "type",
-            FF_ESR = "type",
-            FF = "type")
     public void li() throws Exception {
         test("li");
     }
@@ -2614,18 +2614,22 @@ public class ElementPropertiesTest extends WebDriverTestCase {
             FF_ESR = "align,archive,border,checkValidity(),code,codeBase,codeType,contentDocument,contentWindow,data,"
                 + "declare,form,getSVGDocument(),height,hspace,name,reportValidity(),setCustomValidity(),standby,"
                 + "type,useMap,validationMessage,validity,vspace,width,willValidate")
-    @HtmlUnitNYI(CHROME = "align,archive,border,checkValidity(),code,codeType,data,form,height,name,reportValidity(),"
+    @HtmlUnitNYI(CHROME = "align,archive,border,checkValidity(),code,codeType,data,declare,form,height,hspace,name,"
+                + "reportValidity(),"
                 + "setCustomValidity(),"
-                    + "standby,type,useMap,validationMessage,validity,width,willValidate",
-            EDGE = "align,archive,border,checkValidity(),code,codeType,data,form,height,name,reportValidity(),"
+                    + "standby,type,useMap,validationMessage,validity,vspace,width,willValidate",
+            EDGE = "align,archive,border,checkValidity(),code,codeType,data,declare,form,height,hspace,name,"
+                + "reportValidity(),"
                 + "setCustomValidity(),"
-                    + "standby,type,useMap,validationMessage,validity,width,willValidate",
-            FF_ESR = "align,archive,border,checkValidity(),code,codeType,data,form,height,name,reportValidity(),"
+                    + "standby,type,useMap,validationMessage,validity,vspace,width,willValidate",
+            FF_ESR = "align,archive,border,checkValidity(),code,codeType,data,declare,form,height,hspace,name,"
+                + "reportValidity(),"
                 + "setCustomValidity(),"
-                    + "standby,type,useMap,validationMessage,validity,width,willValidate",
-            FF = "align,archive,border,checkValidity(),code,codeType,data,form,height,name,reportValidity(),"
+                    + "standby,type,useMap,validationMessage,validity,vspace,width,willValidate",
+            FF = "align,archive,border,checkValidity(),code,codeType,data,declare,form,height,hspace,name,"
+                + "reportValidity(),"
                 + "setCustomValidity(),"
-                    + "standby,type,useMap,validationMessage,validity,width,willValidate")
+                    + "standby,type,useMap,validationMessage,validity,vspace,width,willValidate")
     public void object() throws Exception {
         test("object");
     }
@@ -2637,10 +2641,6 @@ public class ElementPropertiesTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("compact,reversed,start,type")
-    @HtmlUnitNYI(CHROME = "compact,type",
-            EDGE = "compact,type",
-            FF_ESR = "compact,type",
-            FF = "compact,type")
     public void ol() throws Exception {
         test("ol");
     }
@@ -2883,10 +2883,10 @@ public class ElementPropertiesTest extends WebDriverTestCase {
             FF_ESR = "async,charset,crossOrigin,defer,event,fetchPriority,htmlFor,integrity,noModule,referrerPolicy,"
                 + "src,text,"
                 + "type")
-    @HtmlUnitNYI(CHROME = "async,charset,event,htmlFor,integrity,src,text,type",
-            EDGE = "async,charset,event,htmlFor,integrity,src,text,type",
-            FF_ESR = "async,charset,event,htmlFor,integrity,src,text,type",
-            FF = "async,charset,event,htmlFor,integrity,src,text,type")
+    @HtmlUnitNYI(CHROME = "async,charset,defer,event,htmlFor,integrity,noModule,src,text,type",
+            EDGE = "async,charset,defer,event,htmlFor,integrity,noModule,src,text,type",
+            FF_ESR = "async,charset,defer,event,htmlFor,integrity,noModule,src,text,type",
+            FF = "async,charset,defer,event,htmlFor,integrity,noModule,src,text,type")
     public void script() throws Exception {
         test("script");
     }
@@ -2976,10 +2976,10 @@ public class ElementPropertiesTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("height,media,sizes,src,srcset,type,width")
-    @HtmlUnitNYI(CHROME = "media,sizes,srcset,type",
-            EDGE = "media,sizes,srcset,type",
-            FF_ESR = "media,sizes,srcset,type",
-            FF = "media,sizes,srcset,type")
+    @HtmlUnitNYI(CHROME = "height,media,sizes,srcset,type,width",
+            EDGE = "height,media,sizes,srcset,type,width",
+            FF_ESR = "height,media,sizes,srcset,type,width",
+            FF = "height,media,sizes,srcset,type,width")
     public void source() throws Exception {
         test("source");
     }
@@ -3266,10 +3266,10 @@ public class ElementPropertiesTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("default,ERROR,kind,label,LOADED,LOADING,NONE,readyState,src,srclang,track")
-    @HtmlUnitNYI(CHROME = "ERROR,label,LOADED,LOADING,NONE,srclang",
-            EDGE = "ERROR,label,LOADED,LOADING,NONE,srclang",
-            FF_ESR = "ERROR,label,LOADED,LOADING,NONE,srclang",
-            FF = "ERROR,label,LOADED,LOADING,NONE,srclang")
+    @HtmlUnitNYI(CHROME = "default,ERROR,label,LOADED,LOADING,NONE,srclang",
+            EDGE = "default,ERROR,label,LOADED,LOADING,NONE,srclang",
+            FF_ESR = "default,ERROR,label,LOADED,LOADING,NONE,srclang",
+            FF = "default,ERROR,label,LOADED,LOADING,NONE,srclang")
     public void track() throws Exception {
         test("track");
     }
@@ -3364,11 +3364,11 @@ public class ElementPropertiesTest extends WebDriverTestCase {
     @HtmlUnitNYI(CHROME = "canPlayType(),currentSrc,"
                 + "HAVE_CURRENT_DATA,HAVE_ENOUGH_DATA,HAVE_FUTURE_DATA,HAVE_METADATA,HAVE_NOTHING,"
                 + "height,load(),NETWORK_EMPTY,NETWORK_IDLE,NETWORK_LOADING,NETWORK_NO_SOURCE,pause(),"
-                + "play(),src,width",
+                + "play(),playsInline,src,width",
             EDGE = "canPlayType(),currentSrc,"
                 + "HAVE_CURRENT_DATA,HAVE_ENOUGH_DATA,HAVE_FUTURE_DATA,HAVE_METADATA,HAVE_NOTHING,"
                 + "height,load(),NETWORK_EMPTY,NETWORK_IDLE,NETWORK_LOADING,NETWORK_NO_SOURCE,pause(),"
-                + "play(),src,width",
+                + "play(),playsInline,src,width",
             FF_ESR = "canPlayType(),currentSrc,"
                 + "HAVE_CURRENT_DATA,HAVE_ENOUGH_DATA,HAVE_FUTURE_DATA,HAVE_METADATA,HAVE_NOTHING,"
                 + "height,load(),NETWORK_EMPTY,NETWORK_IDLE,NETWORK_LOADING,NETWORK_NO_SOURCE,pause(),"
@@ -3443,43 +3443,47 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "willValidate")
     @HtmlUnitNYI(CHROME = "accept,align,alt,autocomplete,checked,checkValidity(),defaultChecked,defaultValue,"
                 + "dirName,disabled,files,form,formNoValidate,"
-                + "formTarget,height,indeterminate,labels,list,max,maxLength,min,minLength,name,pattern,placeholder,"
+                + "formTarget,height,indeterminate,labels,list,max,maxLength,min,minLength,multiple,name,pattern,"
+                + "placeholder,"
                 + "readOnly,"
                 + "reportValidity(),"
                 + "required,select(),selectionDirection,selectionEnd,selectionStart,setCustomValidity(),"
                 + "setRangeText(),setSelectionRange(),"
                 + "size,src,step,stepDown(),stepUp(),type,useMap,validationMessage,validity,value,valueAsDate,"
-                + "valueAsNumber,width,willValidate",
+                + "valueAsNumber,webkitdirectory,width,willValidate",
             EDGE = "accept,align,alt,autocomplete,checked,checkValidity(),defaultChecked,defaultValue,"
                 + "dirName,disabled,files,form,formNoValidate,"
-                + "formTarget,height,indeterminate,labels,list,max,maxLength,min,minLength,name,pattern,placeholder,"
+                + "formTarget,height,indeterminate,labels,list,max,maxLength,min,minLength,multiple,name,pattern,"
+                + "placeholder,"
                 + "readOnly,"
                 + "reportValidity(),"
                 + "required,select(),selectionDirection,selectionEnd,selectionStart,setCustomValidity(),"
                 + "setRangeText(),setSelectionRange(),"
                 + "size,src,step,stepDown(),stepUp(),type,useMap,validationMessage,validity,value,valueAsDate,"
-                + "valueAsNumber,width,willValidate",
+                + "valueAsNumber,webkitdirectory,width,willValidate",
             FF_ESR = "accept,align,alt,autocomplete,checked,checkValidity(),defaultChecked,defaultValue,dirName,"
                 + "disabled,"
                 + "files,form,formNoValidate,"
-                + "formTarget,height,indeterminate,labels,list,max,maxLength,min,minLength,name,pattern,placeholder,"
+                + "formTarget,height,indeterminate,labels,list,max,maxLength,min,minLength,multiple,name,pattern,"
+                + "placeholder,"
                 + "readOnly,"
                 + "reportValidity(),"
                 + "required,select(),selectionDirection,selectionEnd,selectionStart,setCustomValidity(),"
                 + "setRangeText(),setSelectionRange(),"
                 + "size,src,step,stepDown(),stepUp(),textLength,type,useMap,validationMessage,validity,value,"
                 + "valueAsDate,"
-                + "valueAsNumber,width,willValidate",
+                + "valueAsNumber,webkitdirectory,width,willValidate",
             FF = "accept,align,alt,autocomplete,checked,checkValidity(),defaultChecked,defaultValue,dirName,disabled,"
                 + "files,form,formNoValidate,"
-                + "formTarget,height,indeterminate,labels,list,max,maxLength,min,minLength,name,pattern,placeholder,"
+                + "formTarget,height,indeterminate,labels,list,max,maxLength,min,minLength,multiple,name,pattern,"
+                + "placeholder,"
                 + "readOnly,"
                 + "reportValidity(),"
                 + "required,select(),selectionDirection,selectionEnd,selectionStart,setCustomValidity(),"
                 + "setRangeText(),setSelectionRange(),"
                 + "size,src,step,stepDown(),stepUp(),textLength,type,useMap,validationMessage,validity,value,"
                 + "valueAsDate,"
-                + "valueAsNumber,width,willValidate")
+                + "valueAsNumber,webkitdirectory,width,willValidate")
     public void input() throws Exception {
         test("input");
     }
@@ -3534,10 +3538,10 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "shadowRootSlotAssignment",
             FF_ESR = "content,shadowRootClonable,shadowRootDelegatesFocus,shadowRootMode,shadowRootSerializable,"
                 + "shadowRootSlotAssignment")
-    @HtmlUnitNYI(CHROME = "content",
-            EDGE = "content",
-            FF = "content",
-            FF_ESR = "content")
+    @HtmlUnitNYI(CHROME = "content,shadowRootClonable,shadowRootDelegatesFocus,shadowRootSerializable",
+            EDGE = "content,shadowRootClonable,shadowRootDelegatesFocus,shadowRootSerializable",
+            FF = "content,shadowRootClonable,shadowRootDelegatesFocus,shadowRootSerializable",
+            FF_ESR = "content,shadowRootClonable,shadowRootDelegatesFocus,shadowRootSerializable")
     public void template() throws Exception {
         test("template");
     }

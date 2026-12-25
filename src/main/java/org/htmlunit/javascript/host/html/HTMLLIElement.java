@@ -15,6 +15,7 @@
 package org.htmlunit.javascript.host.html;
 
 import org.htmlunit.html.HtmlListItem;
+import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxGetter;
@@ -56,5 +57,28 @@ public class HTMLLIElement extends HTMLElement {
     @JsxSetter
     public void setType(final String type) {
         getDomNodeOrDie().setAttribute("type", type);
+    }
+
+    /**
+     * Returns the {@code value} property.
+     *
+     * @return the number or 0 if there is no valid value
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLLIElement/value">MDN Documentation</a>
+     */
+    @Override
+    @JsxGetter
+    public Object getValue() {
+        return Integer.valueOf(getIntAttribute("value", 0));
+    }
+
+    /**
+     * Sets the {@code value} property.
+     *
+     * @param value the new value
+     */
+    @Override
+    @JsxSetter
+    public void setValue(final Object value) {
+        getDomNodeOrDie().setAttribute("value", Integer.toString(JavaScriptEngine.toInt32(value)));
     }
 }

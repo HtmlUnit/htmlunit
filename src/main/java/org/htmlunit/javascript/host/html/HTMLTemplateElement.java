@@ -18,6 +18,7 @@ import org.htmlunit.html.HtmlTemplate;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxGetter;
+import org.htmlunit.javascript.configuration.JsxSetter;
 import org.htmlunit.javascript.host.dom.DocumentFragment;
 
 /**
@@ -54,5 +55,68 @@ public class HTMLTemplateElement extends HTMLElement {
             content_ = result;
         }
         return content_;
+    }
+
+    /**
+     * Returns the {@code shadowRootClonable} property.
+     *
+     * @return {@code true} if the {@code shadowrootclonable} attribute is available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLTemplateElement/shadowRootClonable">MDN Documentation</a>
+     */
+    @JsxGetter
+    public boolean isShadowRootClonable() {
+        return getDomNodeOrDie().hasAttribute("shadowrootclonable");
+    }
+
+    /**
+     * Sets the {@code shadowRootClonable} property.
+     *
+     * @param shadowRootClonable the new value
+     */
+    @JsxSetter
+    public void setShadowRootClonable(final boolean shadowRootClonable) {
+        setBooleanAttribute("shadowrootclonable", shadowRootClonable);
+    }
+
+    /**
+     * Returns the {@code shadowRootDelegatesFocus} property.
+     *
+     * @return {@code true} if the {@code shadowrootdelegatesfocus} attribute is available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLTemplateElement/shadowRootDelegatesFocus">MDN Documentation</a>
+     */
+    @JsxGetter
+    public boolean isShadowRootDelegatesFocus() {
+        return getDomNodeOrDie().hasAttribute("shadowrootdelegatesfocus");
+    }
+
+    /**
+     * Sets the {@code shadowRootDelegatesFocus} property.
+     *
+     * @param shadowRootDelegatesFocus the new value
+     */
+    @JsxSetter
+    public void setShadowRootDelegatesFocus(final boolean shadowRootDelegatesFocus) {
+        setBooleanAttribute("shadowrootdelegatesfocus", shadowRootDelegatesFocus);
+    }
+
+    /**
+     * Returns the {@code shadowRootSerializable} property.
+     *
+     * @return {@code true} if the {@code shadowrootserializable} attribute is available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLTemplateElement/shadowRootSerializable">MDN Documentation</a>
+     */
+    @JsxGetter
+    public boolean isShadowRootSerializable() {
+        return getDomNodeOrDie().hasAttribute("shadowrootserializable");
+    }
+
+    /**
+     * Sets the {@code shadowRootSerializable} property.
+     *
+     * @param shadowRootSerializable the new value
+     */
+    @JsxSetter
+    public void setShadowRootSerializable(final boolean shadowRootSerializable) {
+        setBooleanAttribute("shadowrootserializable", shadowRootSerializable);
     }
 }
