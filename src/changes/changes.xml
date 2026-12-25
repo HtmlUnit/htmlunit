@@ -8,6 +8,9 @@
 
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
+            <action type="add" dev="rbri">
+                WheelEvent.deltaX/Y/Z, deltaMode, and wheelDelta/wheelDeltaX/wheelDeltaY implemented.
+            </action>
             <action type="fix" dev="rbri">
                 MouseEvent.pageX/Y are based on clientX/Y; UIEvent.detail is read from the UIEventInit.
             </action>

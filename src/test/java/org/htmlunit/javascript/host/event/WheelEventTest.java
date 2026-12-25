@@ -226,10 +226,6 @@ public class WheelEventTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("TypeError")
-    @HtmlUnitNYI(CHROME = {"[object WheelEvent]", "wheel", "false", "false", "false"},
-                EDGE = {"[object WheelEvent]", "wheel", "false", "false", "false"},
-                FF = {"[object WheelEvent]", "wheel", "false", "false", "false"},
-                FF_ESR = {"[object WheelEvent]", "wheel", "false", "false", "false"})
     public void create_ctorAllDetailsWrongData() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"
@@ -287,6 +283,111 @@ public class WheelEventTest extends WebDriverTestCase {
             + "    }\n"
             + "  </script>\n"
             + "</head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"0,0,0,0", "1.5,-2,3,1", "12.5,0,0,0,7"})
+    public void delta() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function dump(e) {\n"
+            + "    log([e.deltaX, e.deltaY, e.deltaZ, e.deltaMode]);\n"
+            + "    log([e.wheelDelta, e.wheelDeltaX, e.wheelDeltaY]);\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    var e = new WheelEvent('wheel');\n"
+            + "    log([e.deltaX, e.deltaY, e.deltaZ, e.deltaMode]);\n"
+            + "    e = new WheelEvent('wheel', { deltaX: 1.5, deltaY: -2, deltaZ: 3, deltaMode: WheelEvent.DOM_DELTA_LINE });\n"
+            + "    log([e.deltaX, e.deltaY, e.deltaZ, e.deltaMode]);\n"
+            + "    e = new WheelEvent('wheel', { deltaX: '12.5', deltaY: null, deltaZ: undefined, clientX: 7 });\n"
+            + "    log([e.deltaX, e.deltaY, e.deltaZ, e.deltaMode, e.clientX]);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"TypeError", "TypeError", "TypeError"})
+    public void deltaNotFinite() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    [NaN, Infinity, 'abc'].forEach(v => {\n"
+            + "      try { log(new WheelEvent('wheel', { deltaY: v })); } catch(e) { logEx(e) }\n"
+            + "    });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"0,0,0,0", "0,0,0", "0,100,0,0", "100,0,100", "100,0,0,0", "100,100,0"},
+            FF = {"0,0,0,0", "0,0,0", "0,100,0,0", "-300,0,-300", "100,0,0,0", "-300,-300,0"},
+            FF_ESR = {"0,0,0,0", "0,0,0", "0,100,0,0", "-300,0,-300", "100,0,0,0", "-300,-300,0"})
+    public void wheelDelta() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function dump(e) {\n"
+            + "    log([e.deltaX, e.deltaY, e.deltaZ, e.deltaMode]);\n"
+            + "    log([e.wheelDelta, e.wheelDeltaX, e.wheelDeltaY]);\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    dump(new WheelEvent('wheel'));\n"
+            + "    dump(new WheelEvent('wheel', { deltaY: 100 }));\n"
+            + "    dump(new WheelEvent('wheel', { deltaX: 100 }));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"-120,240,0,0", "-240,120,-240"},
+            FF = {"0,0,0,0", "0,0,0"},
+            FF_ESR = {"0,0,0,0", "0,0,0"})
+    public void wheelDeltaInit() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function dump(e) {\n"
+            + "    log([e.deltaX, e.deltaY, e.deltaZ, e.deltaMode]);\n"
+            + "    log([e.wheelDelta, e.wheelDeltaX, e.wheelDeltaY]);\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    dump(new WheelEvent('wheel', { wheelDeltaX: 120, wheelDeltaY: -240 }));\n"
+            + "  }\n"
+            + "</script></head>\n"
             + "<body onload='test()'>\n"
             + "</body>\n"
             + "</html>";

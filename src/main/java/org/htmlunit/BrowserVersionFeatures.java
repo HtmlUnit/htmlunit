@@ -149,6 +149,10 @@ public enum BrowserVersionFeatures {
     @BrowserFeature({CHROME, EDGE})
     EVENT_TOUCH_LISTENER_PASSIVE_BY_DEFAULT,
 
+    /** The WheelEventInit supports the deprecated {@code wheelDeltaX} and {@code wheelDeltaY}. */
+    @BrowserFeature({CHROME, EDGE})
+    EVENT_WHEEL_INIT_WHEEL_DELTA,
+
     /** Form elements are able to refer to the for by using the form attribute. */
     @BrowserFeature({CHROME, EDGE})
     FORM_IGNORE_REL_NOREFERRER,

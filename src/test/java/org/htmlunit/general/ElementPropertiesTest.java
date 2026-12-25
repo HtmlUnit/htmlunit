@@ -5952,25 +5952,29 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "y")
     @HtmlUnitNYI(
             CHROME = "altKey,AT_TARGET,bubbles,BUBBLING_PHASE,button,buttons,cancelable,cancelBubble,CAPTURING_PHASE,"
-                + "clientX,clientY,composed,composedPath(),ctrlKey,currentTarget,defaultPrevented,detail,"
+                + "clientX,clientY,composed,composedPath(),ctrlKey,currentTarget,defaultPrevented,deltaMode,deltaX,"
+                + "deltaY,deltaZ,detail,"
                 + "DOM_DELTA_LINE,"
                 + "DOM_DELTA_PAGE,DOM_DELTA_PIXEL,eventPhase,"
                 + "fromElement,getModifierState(),initEvent(),initMouseEvent(),initUIEvent(),isTrusted,"
                 + "layerX,layerY,metaKey,movementX,movementY,NONE,offsetX,offsetY,pageX,pageY,preventDefault(),"
                 + "relatedTarget,returnValue,screenX,screenY,shiftKey,srcElement,"
-                + "stopImmediatePropagation(),stopPropagation(),target,timeStamp,toElement,type,view,which,x,y",
+                + "stopImmediatePropagation(),stopPropagation(),target,timeStamp,toElement,type,view,wheelDelta,"
+                + "wheelDeltaX,wheelDeltaY,which,x,y",
             EDGE = "altKey,AT_TARGET,bubbles,BUBBLING_PHASE,button,buttons,cancelable,cancelBubble,CAPTURING_PHASE,"
-                + "clientX,clientY,composed,composedPath(),ctrlKey,currentTarget,defaultPrevented,detail,"
+                + "clientX,clientY,composed,composedPath(),ctrlKey,currentTarget,defaultPrevented,deltaMode,deltaX,"
+                + "deltaY,deltaZ,detail,"
                 + "DOM_DELTA_LINE,"
                 + "DOM_DELTA_PAGE,DOM_DELTA_PIXEL,eventPhase,"
                 + "fromElement,getModifierState(),initEvent(),initMouseEvent(),initUIEvent(),isTrusted,"
                 + "layerX,layerY,metaKey,movementX,movementY,NONE,offsetX,offsetY,pageX,pageY,preventDefault(),"
                 + "relatedTarget,returnValue,screenX,screenY,shiftKey,srcElement,"
-                + "stopImmediatePropagation(),stopPropagation(),target,timeStamp,toElement,type,view,which,x,y",
+                + "stopImmediatePropagation(),stopPropagation(),target,timeStamp,toElement,type,view,wheelDelta,"
+                + "wheelDeltaX,wheelDeltaY,which,x,y",
             FF = "ALT_MASK,altKey,AT_TARGET,bubbles,BUBBLING_PHASE,button,buttons,cancelable,cancelBubble,"
                 + "CAPTURING_PHASE,"
                 + "clientX,clientY,composed,composedPath(),CONTROL_MASK,ctrlKey,currentTarget,defaultPrevented,"
-                + "detail,DOM_DELTA_LINE,"
+                + "deltaMode,deltaX,deltaY,deltaZ,detail,DOM_DELTA_LINE,"
                 + "DOM_DELTA_PAGE,DOM_DELTA_PIXEL,eventPhase,"
                 + "getModifierState(),initEvent(),initMouseEvent(),initUIEvent(),isTrusted,layerX,layerY,META_MASK,"
                 + "metaKey,movementX,movementY,MOZ_SOURCE_CURSOR,MOZ_SOURCE_ERASER,MOZ_SOURCE_KEYBOARD,"
@@ -5978,11 +5982,11 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "MOZ_SOURCE_TOUCH,MOZ_SOURCE_UNKNOWN,NONE,offsetX,offsetY,pageX,pageY,preventDefault(),"
                 + "relatedTarget,returnValue,screenX,screenY,"
                 + "SCROLL_PAGE_DOWN,SCROLL_PAGE_UP,SHIFT_MASK,shiftKey,srcElement,stopImmediatePropagation(),"
-                + "stopPropagation(),target,timeStamp,type,view,which,x,y",
+                + "stopPropagation(),target,timeStamp,type,view,wheelDelta,wheelDeltaX,wheelDeltaY,which,x,y",
             FF_ESR = "ALT_MASK,altKey,AT_TARGET,bubbles,BUBBLING_PHASE,button,buttons,cancelable,cancelBubble,"
                 + "CAPTURING_PHASE,"
                 + "clientX,clientY,composed,composedPath(),CONTROL_MASK,ctrlKey,currentTarget,defaultPrevented,"
-                + "detail,DOM_DELTA_LINE,"
+                + "deltaMode,deltaX,deltaY,deltaZ,detail,DOM_DELTA_LINE,"
                 + "DOM_DELTA_PAGE,DOM_DELTA_PIXEL,eventPhase,"
                 + "getModifierState(),initEvent(),initMouseEvent(),initUIEvent(),isTrusted,layerX,layerY,META_MASK,"
                 + "metaKey,movementX,movementY,MOZ_SOURCE_CURSOR,MOZ_SOURCE_ERASER,MOZ_SOURCE_KEYBOARD,"
@@ -5990,7 +5994,7 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "MOZ_SOURCE_TOUCH,MOZ_SOURCE_UNKNOWN,NONE,offsetX,offsetY,pageX,pageY,preventDefault(),"
                 + "relatedTarget,returnValue,screenX,screenY,"
                 + "SCROLL_PAGE_DOWN,SCROLL_PAGE_UP,SHIFT_MASK,shiftKey,srcElement,stopImmediatePropagation(),"
-                + "stopPropagation(),target,timeStamp,type,view,which,x,y")
+                + "stopPropagation(),target,timeStamp,type,view,wheelDelta,wheelDeltaX,wheelDeltaY,which,x,y")
     public void wheelEvent() throws Exception {
         testString("", "new WheelEvent('wheel')");
     }

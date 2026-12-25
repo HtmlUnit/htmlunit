@@ -14,10 +14,14 @@
  */
 package org.htmlunit.javascript.host.event;
 
+import static org.htmlunit.BrowserVersionFeatures.EVENT_WHEEL_INIT_WHEEL_DELTA;
+
 import org.htmlunit.corejs.javascript.ScriptableObject;
+import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstant;
 import org.htmlunit.javascript.configuration.JsxConstructor;
+import org.htmlunit.javascript.configuration.JsxGetter;
 
 /**
  * A JavaScript object for {@code WheelEvent}.
@@ -38,6 +42,13 @@ public class WheelEvent extends MouseEvent {
     @JsxConstant
     public static final int DOM_DELTA_PAGE = 2;
 
+    private double deltaX_;
+    private double deltaY_;
+    private double deltaZ_;
+    private int deltaMode_ = DOM_DELTA_PIXEL;
+    private int wheelDeltaX_;
+    private int wheelDeltaY_;
+
     /**
      * JavaScript constructor.
      *
@@ -48,5 +59,131 @@ public class WheelEvent extends MouseEvent {
     @JsxConstructor
     public void jsConstructor(final String type, final ScriptableObject details) {
         super.jsConstructor(type, details);
+
+        if (details == null || JavaScriptEngine.isUndefined(details)) {
+            return;
+        }
+
+        deltaX_ = readDelta(details, "deltaX");
+        deltaY_ = readDelta(details, "deltaY");
+        deltaZ_ = readDelta(details, "deltaZ");
+
+        final Object deltaMode = ScriptableObject.getProperty(details, "deltaMode");
+        if (!isMissingOrUndefined(deltaMode)) {
+            deltaMode_ = JavaScriptEngine.toInt32(deltaMode);
+        }
+
+        if (getBrowserVersion().hasFeature(EVENT_WHEEL_INIT_WHEEL_DELTA)) {
+            // the deprecated wheelDelta is part of the init dictionary also;
+            // blink does not change the sign if only the delta is provided
+            wheelDeltaX_ = (int) deltaX_;
+            wheelDeltaY_ = (int) deltaY_;
+
+            final Object wheelDeltaX = ScriptableObject.getProperty(details, "wheelDeltaX");
+            if (!isMissingOrUndefined(wheelDeltaX) && JavaScriptEngine.toInt32(wheelDeltaX) != 0) {
+                wheelDeltaX_ = JavaScriptEngine.toInt32(wheelDeltaX);
+                deltaX_ = -wheelDeltaX_;
+            }
+
+            final Object wheelDeltaY = ScriptableObject.getProperty(details, "wheelDeltaY");
+            if (!isMissingOrUndefined(wheelDeltaY) && JavaScriptEngine.toInt32(wheelDeltaY) != 0) {
+                wheelDeltaY_ = JavaScriptEngine.toInt32(wheelDeltaY);
+                deltaY_ = -wheelDeltaY_;
+            }
+        }
+        else {
+            wheelDeltaX_ = (int) -Math.round(deltaX_ * 3);
+            wheelDeltaY_ = (int) -Math.round(deltaY_ * 3);
+        }
+    }
+
+    private static double readDelta(final ScriptableObject details, final String name) {
+        final Object value = ScriptableObject.getProperty(details, name);
+        if (isMissingOrUndefined(value)) {
+            return 0;
+        }
+        final double delta = JavaScriptEngine.toNumber(value);
+        if (!Double.isFinite(delta)) {
+            throw JavaScriptEngine.typeError("Failed to construct 'WheelEvent': Failed to read the '" + name
+                    + "' property from 'WheelEventInit': The provided double value is non-finite.");
+        }
+        return delta;
+    }
+
+    /**
+     * Returns the horizontal scroll amount in the {@code deltaMode} unit.
+     *
+     * @return the value of the property
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/WheelEvent/deltaX">MDN Documentation</a>
+     */
+    @JsxGetter
+    public double getDeltaX() {
+        return deltaX_;
+    }
+
+    /**
+     * Returns the vertical scroll amount in the {@code deltaMode} unit.
+     *
+     * @return the value of the property
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/WheelEvent/deltaY">MDN Documentation</a>
+     */
+    @JsxGetter
+    public double getDeltaY() {
+        return deltaY_;
+    }
+
+    /**
+     * Returns the scroll amount for the z-axis in the {@code deltaMode} unit.
+     *
+     * @return the value of the property
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/WheelEvent/deltaZ">MDN Documentation</a>
+     */
+    @JsxGetter
+    public double getDeltaZ() {
+        return deltaZ_;
+    }
+
+    /**
+     * Returns the unit of the delta values.
+     *
+     * @return the value of the property
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/WheelEvent/deltaMode">MDN Documentation</a>
+     */
+    @JsxGetter
+    public int getDeltaMode() {
+        return deltaMode_;
+    }
+
+    /**
+     * Returns the scroll amount (deprecated); the vertical one if both are available.
+     *
+     * @return the value of the property
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/WheelEvent/wheelDelta">MDN Documentation</a>
+     */
+    @JsxGetter
+    public int getWheelDelta() {
+        return wheelDeltaY_ == 0 ? wheelDeltaX_ : wheelDeltaY_;
+    }
+
+    /**
+     * Returns the horizontal scroll amount (deprecated).
+     *
+     * @return the value of the property
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/WheelEvent/wheelDeltaX">MDN Documentation</a>
+     */
+    @JsxGetter
+    public int getWheelDeltaX() {
+        return wheelDeltaX_;
+    }
+
+    /**
+     * Returns the vertical scroll amount (deprecated).
+     *
+     * @return the value of the property
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/WheelEvent/wheelDeltaY">MDN Documentation</a>
+     */
+    @JsxGetter
+    public int getWheelDeltaY() {
+        return wheelDeltaY_;
     }
 }
