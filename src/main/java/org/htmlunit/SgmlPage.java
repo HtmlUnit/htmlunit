@@ -262,7 +262,9 @@ public abstract class SgmlPage extends DomNode implements Page, Document {
             final boolean cdataSections = domConfig_.is(DomConfiguration.CDATA_SECTIONS);
             if (!comments || !cdataSections) {
                 final List<DomNode> nodes = new ArrayList<>();
-                getDescendants().forEach(nodes::add);
+                for (final DomNode node : getDescendants()) {
+                    nodes.add(node);
+                }
                 for (final DomNode node : nodes) {
                     if (!comments && node instanceof DomComment) {
                         node.remove();

@@ -16,6 +16,7 @@ package org.htmlunit.javascript.host.html;
 
 import org.htmlunit.html.HtmlListItem;
 import org.htmlunit.javascript.JavaScriptEngine;
+import org.htmlunit.javascript.configuration.JsxAnyReturnType;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxGetter;
@@ -67,6 +68,7 @@ public class HTMLLIElement extends HTMLElement {
      */
     @Override
     @JsxGetter
+    @JsxAnyReturnType
     public Object getValue() {
         return Integer.valueOf(getIntAttribute("value", 0));
     }

@@ -902,7 +902,7 @@ public class Node extends EventTarget {
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Node/isConnected">MDN Documentation</a>
      */
     @JsxGetter(propertyName = "isConnected")
-    public boolean isIsConnected() {
+    public boolean isConnected_js() {
         final DomNode node = getDomNodeOrDie();
         if (node instanceof DomAttr) {
             // an attribute is never part of the tree
