@@ -28,8 +28,10 @@ import java.util.TimeZone;
 
 import org.htmlunit.BrowserVersion;
 import org.htmlunit.SimpleWebTestCase;
+import org.htmlunit.corejs.javascript.EcmaError;
 import org.htmlunit.corejs.javascript.Undefined;
 import org.htmlunit.javascript.JavaScriptEngine;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -47,6 +49,111 @@ public class ProxyAutoConfigTest extends SimpleWebTestCase {
     public void shExpMatch() {
         assertTrue(ProxyAutoConfig.shExpMatch("http://home.netscape.com/people/ari/index.html", "*/ari/*"));
         assertFalse(ProxyAutoConfig.shExpMatch("http://home.netscape.com/people/montulli/index.html", "*/ari/*"));
+    }
+
+    /**
+     * Test case.
+     */
+    @Test
+    public void shExpMatchWildcards() {
+        assertTrue(ProxyAutoConfig.shExpMatch("aXb", "a?b"));
+        assertFalse(ProxyAutoConfig.shExpMatch("ab", "a?b"));
+        assertTrue(ProxyAutoConfig.shExpMatch("", "*"));
+        assertTrue(ProxyAutoConfig.shExpMatch("www.a.com", "*.a.com"));
+        assertFalse(ProxyAutoConfig.shExpMatch("wwwXa.com", "www.a.com"));
+        assertFalse(ProxyAutoConfig.shExpMatch("xhttp://a", "http://*"));
+        assertFalse(ProxyAutoConfig.shExpMatch("A.com", "a.com"));
+    }
+
+    /**
+     * The browsers do not escape the parentheses (verified with Chrome 158), see issue #1237.
+     */
+    @Test
+    public void shExpMatchParentheses() {
+        assertFalse(ProxyAutoConfig.shExpMatch("foo(1).com", "foo(1).com"));
+        assertTrue(ProxyAutoConfig.shExpMatch("foo1.com", "foo(1).com"));
+    }
+
+    /**
+     * PAC files are using this to check for more than one domain (verified with Chrome 158).
+     */
+    @Test
+    public void shExpMatchAlternatives() {
+        assertTrue(ProxyAutoConfig.shExpMatch("www.a.com", "(*.a.com|*.b.com)"));
+        assertTrue(ProxyAutoConfig.shExpMatch("www.b.com", "(*.a.com|*.b.com)"));
+        assertFalse(ProxyAutoConfig.shExpMatch("www.c.com", "(*.a.com|*.b.com)"));
+    }
+
+    /**
+     * Without the parentheses '^' and '$' are only part of the first/last one (verified with Chrome 158).
+     */
+    @Test
+    public void shExpMatchAlternativesWithoutParentheses() {
+        assertTrue(ProxyAutoConfig.shExpMatch("foo", "foo|bar"));
+        assertTrue(ProxyAutoConfig.shExpMatch("fooxxx", "foo|bar"));
+        assertTrue(ProxyAutoConfig.shExpMatch("xxxbar", "foo|bar"));
+        assertFalse(ProxyAutoConfig.shExpMatch("xfoox", "foo|bar"));
+    }
+
+    /**
+     * Test case (verified with Chrome 158).
+     */
+    @Test
+    public void shExpMatchOtherRegexCharacters() {
+        assertFalse(ProxyAutoConfig.shExpMatch("a+b", "a+b"));
+        assertTrue(ProxyAutoConfig.shExpMatch("aab", "a+b"));
+        assertFalse(ProxyAutoConfig.shExpMatch("a[1]", "a[1]"));
+        assertTrue(ProxyAutoConfig.shExpMatch("a1", "a[1]"));
+        assertFalse(ProxyAutoConfig.shExpMatch("a$b", "a$b"));
+        assertFalse(ProxyAutoConfig.shExpMatch("a^b", "a^b"));
+    }
+
+    /**
+     * The javascript regex engine is used (verified with Chrome 158); the java engine has different results.
+     */
+    @Test
+    public void shExpMatchJavaScriptRegex() {
+        assertTrue(ProxyAutoConfig.shExpMatch("a{x}", "a{x}"));
+        assertFalse(ProxyAutoConfig.shExpMatch("ax", "a{x}"));
+        assertFalse(ProxyAutoConfig.shExpMatch("a{2}", "a{2}"));
+        assertTrue(ProxyAutoConfig.shExpMatch("aa", "a{2}"));
+        assertTrue(ProxyAutoConfig.shExpMatch("b", "[a&&b]"));
+        assertTrue(ProxyAutoConfig.shExpMatch("&", "[a&&b]"));
+        assertTrue(ProxyAutoConfig.shExpMatch("[", "[[a]"));
+        assertFalse(ProxyAutoConfig.shExpMatch("a\n", "a"));
+        assertFalse(ProxyAutoConfig.shExpMatch("a\nb", "a*b"));
+        assertTrue(ProxyAutoConfig.shExpMatch("a\u0085b", "a*b"));
+    }
+
+    /**
+     * Invalid patterns throw a javascript SyntaxError (verified with Chrome 158).
+     */
+    @Test
+    public void shExpMatchInvalidPattern() {
+        for (final String pattern : new String[] {"foo(", "foo)", "a*+", "a++"}) {
+            final EcmaError error = Assertions.assertThrows(EcmaError.class,
+                    () -> ProxyAutoConfig.shExpMatch("foo", pattern), pattern);
+            assertEquals("SyntaxError", error.getName());
+        }
+    }
+
+    /**
+     * Test case.
+     * @throws MalformedURLException if an error occurs
+     */
+    @Test
+    public void shExpMatchInvalidPatternScript() throws MalformedURLException {
+        final String content = "function FindProxyForURL(url, host) {\n"
+                + "  try {\n"
+                + "    return shExpMatch(host, 'foo(') ? 'PROXY a:1' : 'PROXY b:1';\n"
+                + "  } catch(e) {\n"
+                + "    return e instanceof Error ? e.name : 'no Error';\n"
+                + "  }\n"
+                + "}";
+
+        final String value = JavaScriptEngine.evaluateProxyAutoConfig(BrowserVersion.CHROME,
+                                            content, new URL("https://www.mozilla.org"));
+        assertEquals("SyntaxError", value);
     }
 
     /**

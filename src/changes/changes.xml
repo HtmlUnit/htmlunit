@@ -8,6 +8,11 @@
 
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
+            <action type="fix" dev="rbri" issue="#1237">
+                ProxyAutoConfig: shExpMatch() uses the javascript regular expressions instead of the java ones and
+                handles patterns with alternatives (e.g. foo|bar) like the browsers. All the
+                characters except '.', '*', and '?' are still used as part of a regular expression (same as in browsers).
+            </action>
             <action type="fix" dev="rbri">
                 Range: setStart() behind the end and setEnd() before the start (same for the ...Before() and ...After()
                 methods) collapse the range; selectNodeContents() for a text or comment node selects the whole text;

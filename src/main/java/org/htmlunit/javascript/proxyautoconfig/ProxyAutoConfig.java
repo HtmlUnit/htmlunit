@@ -27,6 +27,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
+import org.htmlunit.corejs.javascript.Context;
+import org.htmlunit.corejs.javascript.Scriptable;
+import org.htmlunit.corejs.javascript.ScriptableObject;
+import org.htmlunit.corejs.javascript.TopLevel;
 import org.htmlunit.javascript.HtmlUnitScriptable;
 import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.javascript.configuration.JsxClass;
@@ -50,6 +54,20 @@ public final class ProxyAutoConfig extends HtmlUnitScriptable {
     private static final List<String> WEEKDAYS = List.of("SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT");
     private static final List<String> MONTHS = List.of("JAN", "FEB", "MAR", "APR", "MAY", "JUN",
                                                         "JUL", "AUG", "SEP", "OCT", "NOV", "DEC");
+
+    /**
+     * The (sealed) scope for the regular expressions; created when needed and shared because
+     * creating a scope for every call is expensive.
+     */
+    private static final class RegExpScope {
+        private static final TopLevel SCOPE = create();
+
+        private static TopLevel create() {
+            try (Context cx = Context.enter()) {
+                return cx.initSafeStandardObjects(new TopLevel(), true);
+            }
+        }
+    }
 
     private ProxyAutoConfig() {
         super();
@@ -166,6 +184,12 @@ public final class ProxyAutoConfig extends HtmlUnitScriptable {
 
     /**
      * Matches the specified string against a shell expression, not regular expression.
+     * <p>
+     * There is no formal specification. Like in the browsers only '.', '*', and '?' are translated, all the
+     * other characters are used as part of a (javascript) regular expression. Therefore "(*.a.com|*.b.com)" is
+     * a working pattern (and used by existing PAC files), but "foo(1).com" does not match "foo(1).com".
+     * An invalid regular expression (e.g. "foo(") throws a (javascript) SyntaxError.
+     * </p>
      * @param str a string to match
      * @param shexp the shell expression
      * @return if the string matches
@@ -173,7 +197,11 @@ public final class ProxyAutoConfig extends HtmlUnitScriptable {
     @JsxFunction
     public static boolean shExpMatch(final String str, final String shexp) {
         final String regexp = shexp.replace(".", "\\.").replace("*", ".*").replace("?", ".");
-        return str.matches(regexp);
+        try (Context cx = Context.enter()) {
+            final Scriptable jsRegexp = cx.newObject(RegExpScope.SCOPE, "RegExp", new Object[] {"^" + regexp + "$"});
+            return JavaScriptEngine.toBoolean(
+                    ScriptableObject.callMethod(cx, jsRegexp, "test", new Object[] {str}));
+        }
     }
 
     /**
