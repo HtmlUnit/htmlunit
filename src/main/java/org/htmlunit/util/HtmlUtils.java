@@ -107,6 +107,9 @@ public final class HtmlUtils {
     }
 
     /**
+     * Parses the string using the 'rules for parsing integers'.
+     *
+     * @param value the string to parse; may be {@code null}
      * @return the number (numbers out of the int range are not precise, but always out of the range)
      *         or {@link #ERROR}
      */
