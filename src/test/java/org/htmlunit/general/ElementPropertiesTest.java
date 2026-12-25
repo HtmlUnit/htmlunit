@@ -3390,28 +3390,32 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "reportValidity(),"
                 + "required,select(),selectionDirection,selectionEnd,selectionStart,setCustomValidity(),"
                 + "setRangeText(),setSelectionRange(),"
-                + "size,src,step,type,validationMessage,validity,value,width,willValidate",
+                + "size,src,step,stepDown(),stepUp(),type,validationMessage,validity,value,valueAsDate,"
+                + "valueAsNumber,width,willValidate",
             EDGE = "accept,align,alt,autocomplete,checked,checkValidity(),defaultChecked,defaultValue,"
                 + "disabled,files,form,formNoValidate,"
                 + "height,indeterminate,labels,list,max,maxLength,min,minLength,name,placeholder,readOnly,"
                 + "reportValidity(),"
                 + "required,select(),selectionDirection,selectionEnd,selectionStart,setCustomValidity(),"
                 + "setRangeText(),setSelectionRange(),"
-                + "size,src,step,type,validationMessage,validity,value,width,willValidate",
+                + "size,src,step,stepDown(),stepUp(),type,validationMessage,validity,value,valueAsDate,"
+                + "valueAsNumber,width,willValidate",
             FF_ESR = "accept,align,alt,autocomplete,checked,checkValidity(),defaultChecked,defaultValue,disabled,"
                 + "files,form,formNoValidate,"
                 + "height,indeterminate,labels,list,max,maxLength,min,minLength,name,placeholder,readOnly,"
                 + "reportValidity(),"
                 + "required,select(),selectionDirection,selectionEnd,selectionStart,setCustomValidity(),"
                 + "setRangeText(),setSelectionRange(),"
-                + "size,src,step,textLength,type,validationMessage,validity,value,width,willValidate",
+                + "size,src,step,stepDown(),stepUp(),textLength,type,validationMessage,validity,value,valueAsDate,"
+                + "valueAsNumber,width,willValidate",
             FF = "accept,align,alt,autocomplete,checked,checkValidity(),defaultChecked,defaultValue,disabled,"
                 + "files,form,formNoValidate,"
                 + "height,indeterminate,labels,list,max,maxLength,min,minLength,name,placeholder,readOnly,"
                 + "reportValidity(),"
                 + "required,select(),selectionDirection,selectionEnd,selectionStart,setCustomValidity(),"
                 + "setRangeText(),setSelectionRange(),"
-                + "size,src,step,textLength,type,validationMessage,validity,value,width,willValidate")
+                + "size,src,step,stepDown(),stepUp(),textLength,type,validationMessage,validity,value,valueAsDate,"
+                + "valueAsNumber,width,willValidate")
     public void input() throws Exception {
         test("input");
     }

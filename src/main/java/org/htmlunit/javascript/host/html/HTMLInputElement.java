@@ -19,6 +19,7 @@ import static org.htmlunit.javascript.configuration.SupportedBrowser.FF;
 import static org.htmlunit.javascript.configuration.SupportedBrowser.FF_ESR;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 
 import org.htmlunit.corejs.javascript.Context;
 import org.htmlunit.corejs.javascript.Function;
@@ -843,6 +844,133 @@ public class HTMLInputElement extends HTMLElement {
             return dataList.getScriptableObject();
         }
         return null;
+    }
+
+    /**
+     * Returns the value as number.
+     *
+     * @return the number or {@code NaN} if there is no valid value or this type of input has no numeric value
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLInputElement/valueAsNumber">MDN Documentation</a>
+     */
+    @JsxGetter
+    public double getValueAsNumber() {
+        final InputValueConverter converter = InputValueConverter.forType(getType());
+        final BigDecimal value = converter == null ? null : converter.parse(getValue());
+        return value == null ? Double.NaN : value.doubleValue();
+    }
+
+    /**
+     * Sets the value from the given number.
+     *
+     * @param newValue the number, {@code NaN} clears the value
+     */
+    @JsxSetter
+    public void setValueAsNumber(final double newValue) {
+        final String prefix = "Failed to set the 'valueAsNumber' property on 'HTMLInputElement': ";
+        if (Double.isInfinite(newValue)) {
+            throw JavaScriptEngine.typeError(prefix + "The value provided is infinite.");
+        }
+
+        final InputValueConverter converter = InputValueConverter.forType(getType());
+        if (converter == null) {
+            throw JavaScriptEngine.asJavaScriptException(
+                    getWindow(),
+                    prefix + "This input element does not support Number values.",
+                    DOMException.INVALID_STATE_ERR);
+        }
+        setValue(Double.isNaN(newValue) ? "" : converter.format(BigDecimal.valueOf(newValue)));
+    }
+
+    /**
+     * Returns the value as date.
+     *
+     * @return the date or {@code null} if there is no valid value or this type of input has no date value
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLInputElement/valueAsDate">MDN Documentation</a>
+     */
+    @JsxGetter
+    public Scriptable getValueAsDate() {
+        final InputValueConverter converter = InputValueConverter.forType(getType());
+        if (converter == null || !converter.isDateSupported()) {
+            return null;
+        }
+        final BigDecimal value = converter.parse(getValue());
+        if (value == null) {
+            return null;
+        }
+        return JavaScriptEngine.newObject(getParentScope(), "Date",
+                new Object[] {Double.valueOf(converter.toDateMillis(value))});
+    }
+
+    /**
+     * Sets the value from the given date.
+     *
+     * @param newValue the date, {@code null} clears the value
+     */
+    @JsxSetter
+    public void setValueAsDate(final Object newValue) {
+        final String prefix = "Failed to set the 'valueAsDate' property on 'HTMLInputElement': ";
+        double millis = Double.NaN;
+        if (newValue != null && !JavaScriptEngine.isUndefined(newValue)) {
+            if (!(newValue instanceof Scriptable date) || !"Date".equals(date.getClassName())) {
+                throw JavaScriptEngine.typeError(prefix + "Failed to convert value to 'object'.");
+            }
+            millis = JavaScriptEngine.toNumber(date);
+        }
+
+        final InputValueConverter converter = InputValueConverter.forType(getType());
+        if (converter == null || !converter.isDateSupported()) {
+            throw JavaScriptEngine.asJavaScriptException(
+                    getWindow(),
+                    prefix + "This input element does not support Date values.",
+                    DOMException.INVALID_STATE_ERR);
+        }
+        setValue(Double.isNaN(millis) ? "" : converter.format(converter.fromDateMillis((long) millis)));
+    }
+
+    /**
+     * Increments the value by the given number of steps.
+     *
+     * @param count the number of steps (default 1)
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLInputElement/stepUp">MDN Documentation</a>
+     */
+    @JsxFunction
+    public void stepUp(final Object count) {
+        step("stepUp", JavaScriptEngine.isUndefined(count) ? 1 : JavaScriptEngine.toInt32(count));
+    }
+
+    /**
+     * Decrements the value by the given number of steps.
+     *
+     * @param count the number of steps (default 1)
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLInputElement/stepDown">MDN Documentation</a>
+     */
+    @JsxFunction
+    public void stepDown(final Object count) {
+        step("stepDown", JavaScriptEngine.isUndefined(count) ? -1 : -JavaScriptEngine.toInt32(count));
+    }
+
+    private void step(final String method, final int count) {
+        final InputValueConverter converter = InputValueConverter.forType(getType());
+        final String step = getStep().trim();
+
+        String problem = null;
+        if (converter == null) {
+            problem = "This form element is not steppable.";
+        }
+        else if ("any".equalsIgnoreCase(step)) {
+            problem = "This form element does not have an allowed value step.";
+        }
+        if (problem != null) {
+            throw JavaScriptEngine.asJavaScriptException(
+                    getWindow(),
+                    "Failed to execute '" + method + "' on 'HTMLInputElement': " + problem,
+                    DOMException.INVALID_STATE_ERR);
+        }
+
+        final String newValue = converter.step(getValue(), getMin(), getMax(), step, getDefaultValue(), count);
+        if (newValue != null) {
+            setValue(newValue);
+        }
     }
 
     /**

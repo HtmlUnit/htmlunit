@@ -16,7 +16,10 @@ package org.htmlunit.html;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeFormatterBuilder;
 import java.time.format.DateTimeParseException;
+import java.time.temporal.ChronoField;
+import java.util.Locale;
 import java.util.Map;
 
 import org.htmlunit.BrowserVersion;
@@ -33,7 +36,14 @@ import org.htmlunit.util.StringUtils;
  */
 public class HtmlDateTimeLocalInput extends HtmlInput implements LabelableElement {
 
-    private static final DateTimeFormatter FORMATTER_ = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
+    private static final DateTimeFormatter FORMATTER_ =
+            new DateTimeFormatterBuilder()
+                    .appendPattern("yyyy-MM-dd'T'HH:mm")
+                    .optionalStart()
+                    .appendPattern(":ss")
+                    .optionalStart()
+                    .appendFraction(ChronoField.NANO_OF_SECOND, 1, 3, true)
+                    .toFormatter(Locale.ROOT);
 
     /**
      * Creates an instance.

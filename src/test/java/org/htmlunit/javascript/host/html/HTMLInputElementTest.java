@@ -4631,4 +4631,614 @@ public class HTMLInputElementTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"number 12.5", "number -3", "number 1000", "number NaN", "range 20", "range 50",
+                "date 1582934400000", "date -62135596800000", "date NaN", "time 37200000", "time 37230500",
+                "datetime-local 1582971600000", "datetime-local 1582971630000", "text NaN", "hidden NaN",
+                "checkbox NaN", "color NaN"})
+    public void valueAsNumber() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function create(type, value, attributes) {\n"
+            + "    var i = document.createElement('input');\n"
+            + "    i.type = type;\n"
+            + "    for (var a in attributes) { i.setAttribute(a, attributes[a]); }\n"
+            + "    i.value = value;\n"
+            + "    return i;\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    [['number', '12.5'], ['number', '-3'], ['number', '1e3'], ['number', ''], ['range', '20'], ['range', ''],\n"
+            + "     ['date', '2020-02-29'], ['date', '0001-01-01'], ['date', ''], ['time', '10:20'], ['time', '10:20:30.5'],\n"
+            + "     ['datetime-local', '2020-02-29T10:20'], ['datetime-local', '2020-02-29T10:20:30'],\n"
+            + "     ['text', '12'], ['hidden', '12'], ['checkbox', '12'], ['color', '#000000']]\n"
+            + "    .forEach(t => log(t[0] + ' ' + create(t[0], t[1]).valueAsNumber));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"601", "-12", "NaN", "1609113600000", "1577664000000", "NaN"},
+            FF = {"NaN", "NaN", "NaN", "NaN", "NaN", "NaN"},
+            FF_ESR = {"NaN", "NaN", "NaN", "NaN", "NaN", "NaN"})
+    public void valueAsNumberMonthWeek() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function create(type, value, attributes) {\n"
+            + "    var i = document.createElement('input');\n"
+            + "    i.type = type;\n"
+            + "    for (var a in attributes) { i.setAttribute(a, attributes[a]); }\n"
+            + "    i.value = value;\n"
+            + "    return i;\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    [['month', '2020-02'], ['month', '1969-01'], ['month', ''], ['week', '2020-W53'], ['week', '2020-W01'], ['week', '']]\n"
+            + "    .forEach(t => log(create(t[0], t[1]).valueAsNumber));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"number 1614834367089", "number 25", "number -1", "number ", "range 100", "range 25",
+                "range 0", "range 50", "date 2021-03-04", "date 1970-01-01", "date 1969-12-31", "date ",
+                "time 05:06:07.089", "time 00:00:00.025", "time 23:59:59.999", "time ",
+                "datetime-local 2021-03-04T05:06:07.089", "datetime-local 1970-01-01T00:00:00.025",
+                "datetime-local 1969-12-31T23:59:59.999", "datetime-local "})
+    public void valueAsNumberSet() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function create(type, value, attributes) {\n"
+            + "    var i = document.createElement('input');\n"
+            + "    i.type = type;\n"
+            + "    for (var a in attributes) { i.setAttribute(a, attributes[a]); }\n"
+            + "    i.value = value;\n"
+            + "    return i;\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    ['number', 'range', 'date', 'time', 'datetime-local'].forEach(t => {\n"
+            + "      [1614834367089, 25, -1, NaN].forEach(n => {\n"
+            + "        var i = create(t, '');\n"
+            + "        i.valueAsNumber = n;\n"
+            + "        log(t + ' ' + i.value);\n"
+            + "      });\n"
+            + "    });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"month 2020-02", "month 1969-12", "month ", "month ", "week 2021-W09", "week 1970-W01",
+                "week 1970-W01", "week "},
+            FF = {"InvalidStateError/DOMException", "InvalidStateError/DOMException",
+                "InvalidStateError/DOMException", "InvalidStateError/DOMException",
+                "InvalidStateError/DOMException", "InvalidStateError/DOMException",
+                "InvalidStateError/DOMException", "InvalidStateError/DOMException"},
+            FF_ESR = {"InvalidStateError/DOMException", "InvalidStateError/DOMException",
+                "InvalidStateError/DOMException", "InvalidStateError/DOMException",
+                "InvalidStateError/DOMException", "InvalidStateError/DOMException",
+                "InvalidStateError/DOMException", "InvalidStateError/DOMException"})
+    public void valueAsNumberSetMonthWeek() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function create(type, value, attributes) {\n"
+            + "    var i = document.createElement('input');\n"
+            + "    i.type = type;\n"
+            + "    for (var a in attributes) { i.setAttribute(a, attributes[a]); }\n"
+            + "    i.value = value;\n"
+            + "    return i;\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    [['month', 601], ['month', -1], ['month', NaN], ['month', 1614834367089],\n"
+            + "     ['week', 1614834367089], ['week', 0], ['week', -1], ['week', NaN]].forEach(t => {\n"
+            + "      try {\n"
+            + "        var i = create(t[0], '');\n"
+            + "        i.valueAsNumber = t[1];\n"
+            + "        log(t[0] + ' ' + i.value);\n"
+            + "      } catch(e) { logEx(e) }\n"
+            + "    });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"TypeError", "1", "TypeError", "1", "TypeError", "1", "InvalidStateError/DOMException",
+                "1", "InvalidStateError/DOMException", "1", "InvalidStateError/DOMException", "1"})
+    public void valueAsNumberSetErrors() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function create(type, value, attributes) {\n"
+            + "    var i = document.createElement('input');\n"
+            + "    i.type = type;\n"
+            + "    for (var a in attributes) { i.setAttribute(a, attributes[a]); }\n"
+            + "    i.value = value;\n"
+            + "    return i;\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    [['number', Infinity], ['number', -Infinity], ['text', Infinity], ['text', 1], ['text', NaN], ['checkbox', 1]]\n"
+            + "    .forEach(t => {\n"
+            + "      var i = create(t[0], '1');\n"
+            + "      try { i.valueAsNumber = t[1]; } catch(e) { logEx(e) }\n"
+            + "      log(i.value);\n"
+            + "    });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"date 2020-02-29T00:00:00.000Z", "date null", "time 1970-01-01T10:20:00.000Z",
+                "time 1970-01-01T10:20:30.500Z", "number null", "range null", "datetime-local null",
+                "text null"})
+    public void valueAsDate() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function create(type, value, attributes) {\n"
+            + "    var i = document.createElement('input');\n"
+            + "    i.type = type;\n"
+            + "    for (var a in attributes) { i.setAttribute(a, attributes[a]); }\n"
+            + "    i.value = value;\n"
+            + "    return i;\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    [['date', '2020-02-29'], ['date', ''], ['time', '10:20'], ['time', '10:20:30.5'],\n"
+            + "     ['number', '12'], ['range', '12'], ['datetime-local', '2020-02-29T10:20'], ['text', '2020-02-29']]\n"
+            + "    .forEach(t => {\n"
+            + "      var d = create(t[0], t[1]).valueAsDate;\n"
+            + "      log(t[0] + ' ' + (d instanceof Date ? d.toISOString() : d));\n"
+            + "    });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"2020-02-01T00:00:00.000Z", "2020-12-28T00:00:00.000Z", "2019-12-30T00:00:00.000Z"},
+            FF = {"null", "null", "null"},
+            FF_ESR = {"null", "null", "null"})
+    public void valueAsDateMonthWeek() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function create(type, value, attributes) {\n"
+            + "    var i = document.createElement('input');\n"
+            + "    i.type = type;\n"
+            + "    for (var a in attributes) { i.setAttribute(a, attributes[a]); }\n"
+            + "    i.value = value;\n"
+            + "    return i;\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    [['month', '2020-02'], ['week', '2020-W53'], ['week', '2020-W01']].forEach(t => {\n"
+            + "      var d = create(t[0], t[1]).valueAsDate;\n"
+            + "      log(d === null ? 'null' : d.toISOString());\n"
+            + "    });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"date 2021-03-04", "date ", "date ", "date ", "time 05:06:07.089", "time ", "time ",
+                "time "})
+    public void valueAsDateSet() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function create(type, value, attributes) {\n"
+            + "    var i = document.createElement('input');\n"
+            + "    i.type = type;\n"
+            + "    for (var a in attributes) { i.setAttribute(a, attributes[a]); }\n"
+            + "    i.value = value;\n"
+            + "    return i;\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    ['date', 'time'].forEach(t => {\n"
+            + "      [new Date(1614834367089), null, new Date(NaN), undefined].forEach(d => {\n"
+            + "        var i = create(t, t == 'date' ? '2000-01-01' : '01:01');\n"
+            + "        i.valueAsDate = d;\n"
+            + "        log(t + ' ' + i.value);\n"
+            + "      });\n"
+            + "    });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"month 2021-03", "month ", "week 2021-W09", "week "},
+            FF = {"InvalidStateError/DOMException", "InvalidStateError/DOMException",
+                "InvalidStateError/DOMException", "InvalidStateError/DOMException"},
+            FF_ESR = {"InvalidStateError/DOMException", "InvalidStateError/DOMException",
+                "InvalidStateError/DOMException", "InvalidStateError/DOMException"})
+    public void valueAsDateSetMonthWeek() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function create(type, value, attributes) {\n"
+            + "    var i = document.createElement('input');\n"
+            + "    i.type = type;\n"
+            + "    for (var a in attributes) { i.setAttribute(a, attributes[a]); }\n"
+            + "    i.value = value;\n"
+            + "    return i;\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    ['month', 'week'].forEach(t => {\n"
+            + "      [new Date(1614834367089), null].forEach(d => {\n"
+            + "        try {\n"
+            + "          var i = create(t, '');\n"
+            + "          i.valueAsDate = d;\n"
+            + "          log(t + ' ' + i.value);\n"
+            + "        } catch(e) { logEx(e) }\n"
+            + "      });\n"
+            + "    });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"TypeError", "TypeError", "TypeError", "InvalidStateError/DOMException",
+                "InvalidStateError/DOMException", "InvalidStateError/DOMException", "TypeError"})
+    public void valueAsDateSetErrors() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function create(type, value, attributes) {\n"
+            + "    var i = document.createElement('input');\n"
+            + "    i.type = type;\n"
+            + "    for (var a in attributes) { i.setAttribute(a, attributes[a]); }\n"
+            + "    i.value = value;\n"
+            + "    return i;\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    [['date', 'x'], ['date', 5], ['date', {}], ['number', new Date(0)], ['number', null],\n"
+            + "     ['datetime-local', new Date(0)], ['text', 'x']]\n"
+            + "    .forEach(t => {\n"
+            + "      try { create(t[0], '').valueAsDate = t[1]; log('ok'); } catch(e) { logEx(e) }\n"
+            + "    });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"[5] {} 1 = 6", "[5] {} 3 = 8", "[5] {} -7 = -2", "[5] {} 0 = 5", "[] {} 1 = 1",
+                "[0.1] {step:0.1} 2 = 0.3", "[5] {step:x} 1 = 6", "[5] {step:-3} 1 = 6",
+                "[5] {step:0} 1 = 6", "[5.5] {} 1 = 6", "[5.5] {} 3 = 8", "[5.5] {} -1 = 5",
+                "[5] {step:2} 1 = 6", "[4] {step:3,min:1} 2 = 10", "[3] {step:5,value:1} 1 = 6"})
+    public void stepUpDownNumber() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function create(type, value, attributes) {\n"
+            + "    var i = document.createElement('input');\n"
+            + "    i.type = type;\n"
+            + "    for (var a in attributes) { i.setAttribute(a, attributes[a]); }\n"
+            + "    i.value = value;\n"
+            + "    return i;\n"
+            + "  }\n"
+            + "  function step(value, attributes, n) {\n"
+            + "    var i = create('number', value, attributes);\n"
+            + "    if (n < 0) { i.stepDown(-n); } else { i.stepUp(n); }\n"
+            + "    log('[' + value + '] ' + JSON.stringify(attributes).replaceAll('\"', '') + ' ' + n + ' = ' + i.value);\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    step('5', {}, 1);\n"
+            + "    step('5', {}, 3);\n"
+            + "    step('5', {}, -7);\n"
+            + "    step('5', {}, 0);\n"
+            + "    step('', {}, 1);\n"
+            + "    step('0.1', { step: '0.1' }, 2);\n"
+            + "    step('5', { step: 'x' }, 1);\n"
+            + "    step('5', { step: '-3' }, 1);\n"
+            + "    step('5', { step: '0' }, 1);\n"
+            + "    // not matching the step\n"
+            + "    step('5.5', {}, 1);\n"
+            + "    step('5.5', {}, 3);\n"
+            + "    step('5.5', {}, -1);\n"
+            + "    step('5', { step: '2' }, 1);\n"
+            + "    step('4', { step: '3', min: '1' }, 2);\n"
+            + "    step('3', { step: '5', value: '1' }, 1);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"[5] {max:6} 3 = 6", "[6] {max:6} 1 = 6", "[7] {max:6} 1 = 7", "[7] {max:6} -1 = 6",
+                "[0] {min:2} 1 = 2", "[0] {min:2} -1 = 0", "[] {min:2} 1 = 2",
+                "[] {min:10,step:4,max:11} 1 = 10", "[5] {min:0,step:4,max:10} 9 = 8",
+                "[5] {min:10,max:1} 1 = 5"})
+    public void stepUpDownMinMax() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function create(type, value, attributes) {\n"
+            + "    var i = document.createElement('input');\n"
+            + "    i.type = type;\n"
+            + "    for (var a in attributes) { i.setAttribute(a, attributes[a]); }\n"
+            + "    i.value = value;\n"
+            + "    return i;\n"
+            + "  }\n"
+            + "  function step(value, attributes, n) {\n"
+            + "    var i = create('number', value, attributes);\n"
+            + "    if (n < 0) { i.stepDown(-n); } else { i.stepUp(n); }\n"
+            + "    log('[' + value + '] ' + JSON.stringify(attributes).replaceAll('\"', '') + ' ' + n + ' = ' + i.value);\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    step('5', { max: '6' }, 3);\n"
+            + "    step('6', { max: '6' }, 1);\n"
+            + "    step('7', { max: '6' }, 1);\n"
+            + "    step('7', { max: '6' }, -1);\n"
+            + "    step('0', { min: '2' }, 1);\n"
+            + "    step('0', { min: '2' }, -1);\n"
+            + "    step('', { min: '2' }, 1);\n"
+            + "    step('', { min: '10', step: '4', max: '11' }, 1);\n"
+            + "    step('5', { min: '0', step: '4', max: '10' }, 9);\n"
+            + "    step('5', { min: '10', max: '1' }, 1);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"range [50] 5 = 55", "range [99] 5 = 100", "range [1] -5 = 0",
+                "date [2020-02-28] 2 = 2020-03-01", "date [2020-02-28] 1 = 2020-03-05",
+                "date [] 1 = 1970-01-02", "time [10:20] 1 = 10:21", "time [10:20] -30 = 09:50",
+                "time [23:59] 1 = 23:59", "time [10:20] 5 = 10:20:05", "time [10:20] 60 = 10:21:00",
+                "time [10:20] 1 = 10:20:00.500", "datetime-local [2020-02-28T23:59] 1 = 2020-02-29T00:00"})
+    public void stepUpDownOtherTypes() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function create(type, value, attributes) {\n"
+            + "    var i = document.createElement('input');\n"
+            + "    i.type = type;\n"
+            + "    for (var a in attributes) { i.setAttribute(a, attributes[a]); }\n"
+            + "    i.value = value;\n"
+            + "    return i;\n"
+            + "  }\n"
+            + "  function step(type, value, attributes, n) {\n"
+            + "    var i = create(type, value, attributes);\n"
+            + "    if (n < 0) { i.stepDown(-n); } else { i.stepUp(n); }\n"
+            + "    log(type + ' [' + value + '] ' + n + ' = ' + i.value);\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    step('range', '50', {}, 5);\n"
+            + "    step('range', '99', {}, 5);\n"
+            + "    step('range', '1', {}, -5);\n"
+            + "    step('date', '2020-02-28', {}, 2);\n"
+            + "    step('date', '2020-02-28', { step: '7' }, 1);\n"
+            + "    step('date', '', {}, 1);\n"
+            + "    step('time', '10:20', {}, 1);\n"
+            + "    step('time', '10:20', {}, -30);\n"
+            + "    step('time', '23:59', {}, 1);\n"
+            + "    step('time', '10:20', { step: '1' }, 5);\n"
+            + "    step('time', '10:20', { step: '1' }, 60);\n"
+            + "    step('time', '10:20', { step: '0.5' }, 1);\n"
+            + "    step('datetime-local', '2020-02-28T23:59', {}, 1);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"month [2020-11] 3 = 2021-02", "week [2020-W52] 2 = 2021-W01", "week [] 1 = 1970-W02"},
+            FF = {"InvalidStateError/DOMException", "InvalidStateError/DOMException",
+                "InvalidStateError/DOMException"},
+            FF_ESR = {"InvalidStateError/DOMException", "InvalidStateError/DOMException",
+                "InvalidStateError/DOMException"})
+    public void stepUpDownMonthWeek() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function create(type, value, attributes) {\n"
+            + "    var i = document.createElement('input');\n"
+            + "    i.type = type;\n"
+            + "    for (var a in attributes) { i.setAttribute(a, attributes[a]); }\n"
+            + "    i.value = value;\n"
+            + "    return i;\n"
+            + "  }\n"
+            + "  function step(type, value, n) {\n"
+            + "    try {\n"
+            + "      var i = create(type, value, {});\n"
+            + "      i.stepUp(n);\n"
+            + "      log(type + ' [' + value + '] ' + n + ' = ' + i.value);\n"
+            + "    } catch(e) { logEx(e) }\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    step('month', '2020-11', 3);\n"
+            + "    step('week', '2020-W52', 2);\n"
+            + "    step('week', '', 1);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"6", "7", "9", "10", "9", "10", "0 null"})
+    public void stepUpDownArguments() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function create(type, value, attributes) {\n"
+            + "    var i = document.createElement('input');\n"
+            + "    i.type = type;\n"
+            + "    for (var a in attributes) { i.setAttribute(a, attributes[a]); }\n"
+            + "    i.value = value;\n"
+            + "    return i;\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    var i = create('number', '5', { readonly: '', disabled: '' });\n"
+            + "    var events = 0;\n"
+            + "    i.addEventListener('input', () => events++);\n"
+            + "    i.addEventListener('change', () => events++);\n"
+            + "    i.stepUp();\n"
+            + "    log(i.value);\n"
+            + "    i.stepUp(undefined);\n"
+            + "    log(i.value);\n"
+            + "    i.stepUp('2');\n"
+            + "    log(i.value);\n"
+            + "    i.stepUp(1.9);\n"
+            + "    log(i.value);\n"
+            + "    i.stepDown();\n"
+            + "    log(i.value);\n"
+            + "    i.stepDown(-1);\n"
+            + "    log(i.value);\n"
+            + "    log(events + ' ' + i.getAttribute('value'));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"InvalidStateError/DOMException", "InvalidStateError/DOMException", "5",
+                "InvalidStateError/DOMException", "InvalidStateError/DOMException", "5",
+                "InvalidStateError/DOMException", "InvalidStateError/DOMException", "2020-02-28",
+                "InvalidStateError/DOMException", "InvalidStateError/DOMException", "5",
+                "InvalidStateError/DOMException", "InvalidStateError/DOMException", "5"})
+    public void stepUpDownErrors() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function create(type, value, attributes) {\n"
+            + "    var i = document.createElement('input');\n"
+            + "    i.type = type;\n"
+            + "    for (var a in attributes) { i.setAttribute(a, attributes[a]); }\n"
+            + "    i.value = value;\n"
+            + "    return i;\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    [['number', '5', { step: 'any' }], ['range', '5', { step: 'any' }], ['date', '2020-02-28', { step: 'any' }],\n"
+            + "     ['text', '5', {}], ['checkbox', '5', {}]].forEach(t => {\n"
+            + "      var i = create(t[0], t[1], t[2]);\n"
+            + "      try { i.stepUp(); log('ok'); } catch(e) { logEx(e) }\n"
+            + "      try { i.stepDown(); log('ok'); } catch(e) { logEx(e) }\n"
+            + "      log(i.value);\n"
+            + "    });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }
