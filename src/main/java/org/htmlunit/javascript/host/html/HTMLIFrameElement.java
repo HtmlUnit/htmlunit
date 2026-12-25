@@ -252,4 +252,111 @@ public class HTMLIFrameElement extends HTMLElement {
     public void onRefresh() {
         isAttachedToPageDuringOnload_ = false;
     }
+
+    /**
+     * Returns the {@code allow} property.
+     *
+     * @return the value of the {@code allow} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLIFrameElement/allow">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getAllow() {
+        return getDomNodeOrDie().getAttributeDirect("allow");
+    }
+
+    /**
+     * Sets the {@code allow} property.
+     *
+     * @param allow the new value
+     */
+    @JsxSetter
+    public void setAllow(final String allow) {
+        getDomNodeOrDie().setAttribute("allow", allow);
+    }
+
+    /**
+     * Returns the {@code frameBorder} property.
+     *
+     * @return the value of the {@code frameborder} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLIFrameElement/frameBorder">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getFrameBorder() {
+        return getDomNodeOrDie().getAttributeDirect("frameborder");
+    }
+
+    /**
+     * Sets the {@code frameBorder} property.
+     *
+     * @param frameBorder the new value
+     */
+    @JsxSetter
+    public void setFrameBorder(final String frameBorder) {
+        getDomNodeOrDie().setAttribute("frameborder", frameBorder);
+    }
+
+    /**
+     * Returns the {@code marginHeight} property.
+     *
+     * @return the value of the {@code marginheight} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLIFrameElement/marginHeight">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getMarginHeight() {
+        return getDomNodeOrDie().getAttributeDirect("marginheight");
+    }
+
+    /**
+     * Sets the {@code marginHeight} property.
+     *
+     * @param marginHeight the new value
+     */
+    @JsxSetter
+    public void setMarginHeight(final Object marginHeight) {
+        getDomNodeOrDie().setAttribute("marginheight",
+                marginHeight == null ? "" : JavaScriptEngine.toString(marginHeight));
+    }
+
+    /**
+     * Returns the {@code marginWidth} property.
+     *
+     * @return the value of the {@code marginwidth} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLIFrameElement/marginWidth">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getMarginWidth() {
+        return getDomNodeOrDie().getAttributeDirect("marginwidth");
+    }
+
+    /**
+     * Sets the {@code marginWidth} property.
+     *
+     * @param marginWidth the new value
+     */
+    @JsxSetter
+    public void setMarginWidth(final Object marginWidth) {
+        getDomNodeOrDie().setAttribute("marginwidth",
+                marginWidth == null ? "" : JavaScriptEngine.toString(marginWidth));
+    }
+
+    /**
+     * Returns the {@code scrolling} property.
+     *
+     * @return the value of the {@code scrolling} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLIFrameElement/scrolling">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getScrolling() {
+        return getDomNodeOrDie().getAttributeDirect("scrolling");
+    }
+
+    /**
+     * Sets the {@code scrolling} property.
+     *
+     * @param scrolling the new value
+     */
+    @JsxSetter
+    public void setScrolling(final String scrolling) {
+        getDomNodeOrDie().setAttribute("scrolling", scrolling);
+    }
 }

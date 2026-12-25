@@ -268,4 +268,66 @@ public class HTMLImageElement extends HTMLElement {
         getDomNodeOrDie().setAttribute(DomElement.NAME_ATTRIBUTE, name);
     }
 
+    /**
+     * Returns the {@code sizes} property.
+     *
+     * @return the value of the {@code sizes} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement/sizes">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getSizes() {
+        return getDomNodeOrDie().getAttributeDirect("sizes");
+    }
+
+    /**
+     * Sets the {@code sizes} property.
+     *
+     * @param sizes the new value
+     */
+    @JsxSetter
+    public void setSizes(final String sizes) {
+        getDomNodeOrDie().setAttribute("sizes", sizes);
+    }
+
+    /**
+     * Returns the {@code srcset} property.
+     *
+     * @return the value of the {@code srcset} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement/srcset">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getSrcset() {
+        return getDomNodeOrDie().getAttributeDirect("srcset");
+    }
+
+    /**
+     * Sets the {@code srcset} property.
+     *
+     * @param srcset the new value
+     */
+    @JsxSetter
+    public void setSrcset(final String srcset) {
+        getDomNodeOrDie().setAttribute("srcset", srcset);
+    }
+
+    /**
+     * Returns the {@code useMap} property.
+     *
+     * @return the value of the {@code usemap} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement/useMap">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getUseMap() {
+        return getDomNodeOrDie().getAttributeDirect("usemap");
+    }
+
+    /**
+     * Sets the {@code useMap} property.
+     *
+     * @param useMap the new value
+     */
+    @JsxSetter
+    public void setUseMap(final String useMap) {
+        getDomNodeOrDie().setAttribute("usemap", useMap);
+    }
 }

@@ -17,6 +17,8 @@ package org.htmlunit.javascript.host.html;
 import org.htmlunit.html.HtmlSlot;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
+import org.htmlunit.javascript.configuration.JsxGetter;
+import org.htmlunit.javascript.configuration.JsxSetter;
 
 /**
  * A JavaScript object for {@code HTMLSlotElement}.
@@ -36,5 +38,28 @@ public class HTMLSlotElement extends HTMLElement {
     @JsxConstructor
     public void jsConstructor() {
         super.jsConstructor();
+    }
+
+    /**
+     * Returns the {@code name} property.
+     *
+     * @return the value of the {@code name} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLSlotElement/name">MDN Documentation</a>
+     */
+    @Override
+    @JsxGetter
+    public String getName() {
+        return getDomNodeOrDie().getAttributeDirect("name");
+    }
+
+    /**
+     * Sets the {@code name} property.
+     *
+     * @param name the new value
+     */
+    @Override
+    @JsxSetter
+    public void setName(final String name) {
+        getDomNodeOrDie().setAttribute("name", name);
     }
 }

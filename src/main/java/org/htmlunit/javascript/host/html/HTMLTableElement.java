@@ -534,4 +534,25 @@ public class HTMLTableElement extends HTMLElement {
         return parent != null
                 && parent.getParentNode() == getDomNodeOrDie();
     }
+
+    /**
+     * Returns the {@code frame} property.
+     *
+     * @return the value of the {@code frame} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLTableElement/frame">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getFrame() {
+        return getDomNodeOrDie().getAttributeDirect("frame");
+    }
+
+    /**
+     * Sets the {@code frame} property.
+     *
+     * @param frame the new value
+     */
+    @JsxSetter
+    public void setFrame(final String frame) {
+        getDomNodeOrDie().setAttribute("frame", frame);
+    }
 }

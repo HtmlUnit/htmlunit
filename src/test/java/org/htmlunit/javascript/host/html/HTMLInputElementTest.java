@@ -5287,4 +5287,41 @@ public class HTMLInputElementTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"dirName: [][][aBc][ x ]", "[new][][null][undefined][7]", "formTarget: [][][aBc][ x ]",
+                "[new][][null][undefined][7]", "pattern: [][][aBc][ x ]", "[new][][null][undefined][7]",
+                "useMap: [][][aBc][ x ]", "[new][][null][undefined][7]"})
+    public void stringProperties() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    [['dirName', 'dirname'], ['formTarget', 'formtarget'], ['pattern', 'pattern'],\n"
+            + "      ['useMap', 'usemap']]\n"
+            + "    .forEach(p => {\n"
+            + "      var e = document.createElement('input');\n"
+            + "      var res = [e[p[0]]];\n"
+            + "      ['', 'aBc', ' x '].forEach(v => { e.setAttribute(p[1], v); res.push(e[p[0]]); });\n"
+            + "      log(p[0] + ': ' + res.map(v => '[' + v + ']').join(''));\n"
+            + "\n"
+            + "      res = [];\n"
+            + "      ['new', '', null, undefined, 7].forEach(v => {\n"
+            + "        e.setAttribute(p[1], 'old');\n"
+            + "        e[p[0]] = v;\n"
+            + "        res.push(e.getAttribute(p[1]));\n"
+            + "      });\n"
+            + "      log(res.map(v => '[' + v + ']').join(''));\n"
+            + "    });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

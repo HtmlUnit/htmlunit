@@ -1527,4 +1527,39 @@ public class HTMLImageElementTest extends WebDriverTestCase {
         driver.findElement(By.id("myId")).click();
         verifyTextArea2(driver, getExpectedAlerts());
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"sizes: [][][aBc][ x ]", "[new][][null][undefined][7]", "srcset: [][][aBc][ x ]",
+                "[new][][null][undefined][7]", "useMap: [][][aBc][ x ]", "[new][][null][undefined][7]"})
+    public void stringProperties() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    [['sizes', 'sizes'], ['srcset', 'srcset'], ['useMap', 'usemap']]\n"
+            + "    .forEach(p => {\n"
+            + "      var e = document.createElement('img');\n"
+            + "      var res = [e[p[0]]];\n"
+            + "      ['', 'aBc', ' x '].forEach(v => { e.setAttribute(p[1], v); res.push(e[p[0]]); });\n"
+            + "      log(p[0] + ': ' + res.map(v => '[' + v + ']').join(''));\n"
+            + "\n"
+            + "      res = [];\n"
+            + "      ['new', '', null, undefined, 7].forEach(v => {\n"
+            + "        e.setAttribute(p[1], 'old');\n"
+            + "        e[p[0]] = v;\n"
+            + "        res.push(e.getAttribute(p[1]));\n"
+            + "      });\n"
+            + "      log(res.map(v => '[' + v + ']').join(''));\n"
+            + "    });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

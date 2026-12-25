@@ -798,4 +798,41 @@ public class HTMLFrameElement2Test extends WebDriverTestCase {
         loadPageVerifyTitle2(html);
         assertEquals(2, getMockWebConnection().getRequestCount());
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"frameBorder: [][][aBc][ x ]", "[new][][null][undefined][7]",
+                "marginHeight: [][][aBc][ x ]", "[new][][][undefined][7]", "marginWidth: [][][aBc][ x ]",
+                "[new][][][undefined][7]", "scrolling: [][][aBc][ x ]", "[new][][null][undefined][7]"})
+    public void stringProperties() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    [['frameBorder', 'frameborder'], ['marginHeight', 'marginheight'],\n"
+            + "      ['marginWidth', 'marginwidth'], ['scrolling', 'scrolling']]\n"
+            + "    .forEach(p => {\n"
+            + "      var e = document.createElement('frame');\n"
+            + "      var res = [e[p[0]]];\n"
+            + "      ['', 'aBc', ' x '].forEach(v => { e.setAttribute(p[1], v); res.push(e[p[0]]); });\n"
+            + "      log(p[0] + ': ' + res.map(v => '[' + v + ']').join(''));\n"
+            + "\n"
+            + "      res = [];\n"
+            + "      ['new', '', null, undefined, 7].forEach(v => {\n"
+            + "        e.setAttribute(p[1], 'old');\n"
+            + "        e[p[0]] = v;\n"
+            + "        res.push(e.getAttribute(p[1]));\n"
+            + "      });\n"
+            + "      log(res.map(v => '[' + v + ']').join(''));\n"
+            + "    });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

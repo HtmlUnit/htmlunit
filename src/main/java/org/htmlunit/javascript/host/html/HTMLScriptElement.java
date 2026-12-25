@@ -173,4 +173,88 @@ public class HTMLScriptElement extends HTMLElement {
             getDomNodeOrDie().removeAttribute("async");
         }
     }
+
+    /**
+     * Returns the {@code charset} property.
+     *
+     * @return the value of the {@code charset} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLScriptElement/charset">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getCharset() {
+        return getDomNodeOrDie().getAttributeDirect("charset");
+    }
+
+    /**
+     * Sets the {@code charset} property.
+     *
+     * @param charset the new value
+     */
+    @JsxSetter
+    public void setCharset(final String charset) {
+        getDomNodeOrDie().setAttribute("charset", charset);
+    }
+
+    /**
+     * Returns the {@code event} property.
+     *
+     * @return the value of the {@code event} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLScriptElement/event">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getEvent() {
+        return getDomNodeOrDie().getAttributeDirect("event");
+    }
+
+    /**
+     * Sets the {@code event} property.
+     *
+     * @param event the new value
+     */
+    @JsxSetter
+    public void setEvent(final String event) {
+        getDomNodeOrDie().setAttribute("event", event);
+    }
+
+    /**
+     * Returns the {@code htmlFor} property.
+     *
+     * @return the value of the {@code for} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLScriptElement/htmlFor">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getHtmlFor() {
+        return getDomNodeOrDie().getAttributeDirect("for");
+    }
+
+    /**
+     * Sets the {@code htmlFor} property.
+     *
+     * @param htmlFor the new value
+     */
+    @JsxSetter
+    public void setHtmlFor(final String htmlFor) {
+        getDomNodeOrDie().setAttribute("for", htmlFor);
+    }
+
+    /**
+     * Returns the {@code integrity} property.
+     *
+     * @return the value of the {@code integrity} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLScriptElement/integrity">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getIntegrity() {
+        return getDomNodeOrDie().getAttributeDirect("integrity");
+    }
+
+    /**
+     * Sets the {@code integrity} property.
+     *
+     * @param integrity the new value
+     */
+    @JsxSetter
+    public void setIntegrity(final String integrity) {
+        getDomNodeOrDie().setAttribute("integrity", integrity);
+    }
 }

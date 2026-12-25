@@ -1111,4 +1111,88 @@ public class HTMLInputElement extends HTMLElement {
 
         return super.getClientRects();
     }
+
+    /**
+     * Returns the {@code dirName} property.
+     *
+     * @return the value of the {@code dirname} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLInputElement/dirName">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getDirName() {
+        return getDomNodeOrDie().getAttributeDirect("dirname");
+    }
+
+    /**
+     * Sets the {@code dirName} property.
+     *
+     * @param dirName the new value
+     */
+    @JsxSetter
+    public void setDirName(final String dirName) {
+        getDomNodeOrDie().setAttribute("dirname", dirName);
+    }
+
+    /**
+     * Returns the {@code formTarget} property.
+     *
+     * @return the value of the {@code formtarget} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLInputElement/formTarget">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getFormTarget() {
+        return getDomNodeOrDie().getAttributeDirect("formtarget");
+    }
+
+    /**
+     * Sets the {@code formTarget} property.
+     *
+     * @param formTarget the new value
+     */
+    @JsxSetter
+    public void setFormTarget(final String formTarget) {
+        getDomNodeOrDie().setAttribute("formtarget", formTarget);
+    }
+
+    /**
+     * Returns the {@code pattern} property.
+     *
+     * @return the value of the {@code pattern} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLInputElement/pattern">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getPattern() {
+        return getDomNodeOrDie().getAttributeDirect("pattern");
+    }
+
+    /**
+     * Sets the {@code pattern} property.
+     *
+     * @param pattern the new value
+     */
+    @JsxSetter
+    public void setPattern(final String pattern) {
+        getDomNodeOrDie().setAttribute("pattern", pattern);
+    }
+
+    /**
+     * Returns the {@code useMap} property.
+     *
+     * @return the value of the {@code usemap} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLInputElement/useMap">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getUseMap() {
+        return getDomNodeOrDie().getAttributeDirect("usemap");
+    }
+
+    /**
+     * Sets the {@code useMap} property.
+     *
+     * @param useMap the new value
+     */
+    @JsxSetter
+    public void setUseMap(final String useMap) {
+        getDomNodeOrDie().setAttribute("usemap", useMap);
+    }
 }

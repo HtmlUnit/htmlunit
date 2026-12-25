@@ -220,4 +220,151 @@ public class HTMLLinkElement extends HTMLElement {
     public void setDisabled(final boolean disabled) {
         super.setDisabled(disabled);
     }
+
+    /**
+     * Returns the {@code charset} property.
+     *
+     * @return the value of the {@code charset} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLLinkElement/charset">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getCharset() {
+        return getDomNodeOrDie().getAttributeDirect("charset");
+    }
+
+    /**
+     * Sets the {@code charset} property.
+     *
+     * @param charset the new value
+     */
+    @JsxSetter
+    public void setCharset(final String charset) {
+        getDomNodeOrDie().setAttribute("charset", charset);
+    }
+
+    /**
+     * Returns the {@code hreflang} property.
+     *
+     * @return the value of the {@code hreflang} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLLinkElement/hreflang">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getHreflang() {
+        return getDomNodeOrDie().getAttributeDirect("hreflang");
+    }
+
+    /**
+     * Sets the {@code hreflang} property.
+     *
+     * @param hreflang the new value
+     */
+    @JsxSetter
+    public void setHreflang(final String hreflang) {
+        getDomNodeOrDie().setAttribute("hreflang", hreflang);
+    }
+
+    /**
+     * Returns the {@code imageSizes} property.
+     *
+     * @return the value of the {@code imagesizes} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLLinkElement/imageSizes">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getImageSizes() {
+        return getDomNodeOrDie().getAttributeDirect("imagesizes");
+    }
+
+    /**
+     * Sets the {@code imageSizes} property.
+     *
+     * @param imageSizes the new value
+     */
+    @JsxSetter
+    public void setImageSizes(final String imageSizes) {
+        getDomNodeOrDie().setAttribute("imagesizes", imageSizes);
+    }
+
+    /**
+     * Returns the {@code imageSrcset} property.
+     *
+     * @return the value of the {@code imagesrcset} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLLinkElement/imageSrcset">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getImageSrcset() {
+        return getDomNodeOrDie().getAttributeDirect("imagesrcset");
+    }
+
+    /**
+     * Sets the {@code imageSrcset} property.
+     *
+     * @param imageSrcset the new value
+     */
+    @JsxSetter
+    public void setImageSrcset(final String imageSrcset) {
+        getDomNodeOrDie().setAttribute("imagesrcset", imageSrcset);
+    }
+
+    /**
+     * Returns the {@code integrity} property.
+     *
+     * @return the value of the {@code integrity} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLLinkElement/integrity">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getIntegrity() {
+        return getDomNodeOrDie().getAttributeDirect("integrity");
+    }
+
+    /**
+     * Sets the {@code integrity} property.
+     *
+     * @param integrity the new value
+     */
+    @JsxSetter
+    public void setIntegrity(final String integrity) {
+        getDomNodeOrDie().setAttribute("integrity", integrity);
+    }
+
+    /**
+     * Returns the {@code media} property.
+     *
+     * @return the value of the {@code media} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLLinkElement/media">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getMedia() {
+        return getDomNodeOrDie().getAttributeDirect("media");
+    }
+
+    /**
+     * Sets the {@code media} property.
+     *
+     * @param media the new value
+     */
+    @JsxSetter
+    public void setMedia(final String media) {
+        getDomNodeOrDie().setAttribute("media", media);
+    }
+
+    /**
+     * Returns the {@code target} property.
+     *
+     * @return the value of the {@code target} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLLinkElement/target">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getTarget() {
+        return getDomNodeOrDie().getAttributeDirect("target");
+    }
+
+    /**
+     * Sets the {@code target} property.
+     *
+     * @param target the new value
+     */
+    @JsxSetter
+    public void setTarget(final String target) {
+        getDomNodeOrDie().setAttribute("target", target);
+    }
 }

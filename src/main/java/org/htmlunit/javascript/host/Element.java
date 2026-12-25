@@ -2927,4 +2927,25 @@ public class Element extends Node {
     public void setRole(final Object role) {
         setNullableAttribute("role", role);
     }
+
+    /**
+     * Returns the {@code slot} property.
+     *
+     * @return the value of the {@code slot} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/slot">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getSlot() {
+        return getDomNodeOrDie().getAttributeDirect("slot");
+    }
+
+    /**
+     * Sets the {@code slot} property.
+     *
+     * @param slot the new value
+     */
+    @JsxSetter
+    public void setSlot(final String slot) {
+        getDomNodeOrDie().setAttribute("slot", slot);
+    }
 }

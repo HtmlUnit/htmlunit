@@ -17,6 +17,8 @@ package org.htmlunit.javascript.host.html;
 import org.htmlunit.html.HtmlSource;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
+import org.htmlunit.javascript.configuration.JsxGetter;
+import org.htmlunit.javascript.configuration.JsxSetter;
 
 /**
  * The JavaScript object {@code HTMLSourceElement}.
@@ -47,5 +49,89 @@ public class HTMLSourceElement extends HTMLElement {
     @Override
     protected boolean isEndTagForbidden() {
         return true;
+    }
+
+    /**
+     * Returns the {@code media} property.
+     *
+     * @return the value of the {@code media} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLSourceElement/media">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getMedia() {
+        return getDomNodeOrDie().getAttributeDirect("media");
+    }
+
+    /**
+     * Sets the {@code media} property.
+     *
+     * @param media the new value
+     */
+    @JsxSetter
+    public void setMedia(final String media) {
+        getDomNodeOrDie().setAttribute("media", media);
+    }
+
+    /**
+     * Returns the {@code sizes} property.
+     *
+     * @return the value of the {@code sizes} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLSourceElement/sizes">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getSizes() {
+        return getDomNodeOrDie().getAttributeDirect("sizes");
+    }
+
+    /**
+     * Sets the {@code sizes} property.
+     *
+     * @param sizes the new value
+     */
+    @JsxSetter
+    public void setSizes(final String sizes) {
+        getDomNodeOrDie().setAttribute("sizes", sizes);
+    }
+
+    /**
+     * Returns the {@code srcset} property.
+     *
+     * @return the value of the {@code srcset} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLSourceElement/srcset">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getSrcset() {
+        return getDomNodeOrDie().getAttributeDirect("srcset");
+    }
+
+    /**
+     * Sets the {@code srcset} property.
+     *
+     * @param srcset the new value
+     */
+    @JsxSetter
+    public void setSrcset(final String srcset) {
+        getDomNodeOrDie().setAttribute("srcset", srcset);
+    }
+
+    /**
+     * Returns the {@code type} property.
+     *
+     * @return the value of the {@code type} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLSourceElement/type">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getType() {
+        return getDomNodeOrDie().getAttributeDirect("type");
+    }
+
+    /**
+     * Sets the {@code type} property.
+     *
+     * @param type the new value
+     */
+    @JsxSetter
+    public void setType(final String type) {
+        getDomNodeOrDie().setAttribute("type", type);
     }
 }

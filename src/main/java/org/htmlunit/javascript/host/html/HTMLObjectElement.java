@@ -267,4 +267,130 @@ public class HTMLObjectElement extends HTMLElement {
     public HtmlObject getDomNodeOrDie() {
         return (HtmlObject) super.getDomNodeOrDie();
     }
+
+    /**
+     * Returns the {@code archive} property.
+     *
+     * @return the value of the {@code archive} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLObjectElement/archive">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getArchive() {
+        return getDomNodeOrDie().getAttributeDirect("archive");
+    }
+
+    /**
+     * Sets the {@code archive} property.
+     *
+     * @param archive the new value
+     */
+    @JsxSetter
+    public void setArchive(final String archive) {
+        getDomNodeOrDie().setAttribute("archive", archive);
+    }
+
+    /**
+     * Returns the {@code code} property.
+     *
+     * @return the value of the {@code code} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLObjectElement/code">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getCode() {
+        return getDomNodeOrDie().getAttributeDirect("code");
+    }
+
+    /**
+     * Sets the {@code code} property.
+     *
+     * @param code the new value
+     */
+    @JsxSetter
+    public void setCode(final String code) {
+        getDomNodeOrDie().setAttribute("code", code);
+    }
+
+    /**
+     * Returns the {@code codeType} property.
+     *
+     * @return the value of the {@code codetype} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLObjectElement/codeType">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getCodeType() {
+        return getDomNodeOrDie().getAttributeDirect("codetype");
+    }
+
+    /**
+     * Sets the {@code codeType} property.
+     *
+     * @param codeType the new value
+     */
+    @JsxSetter
+    public void setCodeType(final String codeType) {
+        getDomNodeOrDie().setAttribute("codetype", codeType);
+    }
+
+    /**
+     * Returns the {@code standby} property.
+     *
+     * @return the value of the {@code standby} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLObjectElement/standby">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getStandby() {
+        return getDomNodeOrDie().getAttributeDirect("standby");
+    }
+
+    /**
+     * Sets the {@code standby} property.
+     *
+     * @param standby the new value
+     */
+    @JsxSetter
+    public void setStandby(final String standby) {
+        getDomNodeOrDie().setAttribute("standby", standby);
+    }
+
+    /**
+     * Returns the {@code type} property.
+     *
+     * @return the value of the {@code type} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLObjectElement/type">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getType() {
+        return getDomNodeOrDie().getAttributeDirect("type");
+    }
+
+    /**
+     * Sets the {@code type} property.
+     *
+     * @param type the new value
+     */
+    @JsxSetter
+    public void setType(final String type) {
+        getDomNodeOrDie().setAttribute("type", type);
+    }
+
+    /**
+     * Returns the {@code useMap} property.
+     *
+     * @return the value of the {@code usemap} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLObjectElement/useMap">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getUseMap() {
+        return getDomNodeOrDie().getAttributeDirect("usemap");
+    }
+
+    /**
+     * Sets the {@code useMap} property.
+     *
+     * @param useMap the new value
+     */
+    @JsxSetter
+    public void setUseMap(final String useMap) {
+        getDomNodeOrDie().setAttribute("usemap", useMap);
+    }
 }

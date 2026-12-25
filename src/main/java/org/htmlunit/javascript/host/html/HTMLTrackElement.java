@@ -20,6 +20,8 @@ import org.htmlunit.html.HtmlTrack;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstant;
 import org.htmlunit.javascript.configuration.JsxConstructor;
+import org.htmlunit.javascript.configuration.JsxGetter;
+import org.htmlunit.javascript.configuration.JsxSetter;
 
 /**
  * The JavaScript object {@code HTMLTrackElement}.
@@ -66,5 +68,47 @@ public class HTMLTrackElement extends HTMLElement {
             return true;
         }
         return super.isEndTagForbidden();
+    }
+
+    /**
+     * Returns the {@code label} property.
+     *
+     * @return the value of the {@code label} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLTrackElement/label">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getLabel() {
+        return getDomNodeOrDie().getAttributeDirect("label");
+    }
+
+    /**
+     * Sets the {@code label} property.
+     *
+     * @param label the new value
+     */
+    @JsxSetter
+    public void setLabel(final String label) {
+        getDomNodeOrDie().setAttribute("label", label);
+    }
+
+    /**
+     * Returns the {@code srclang} property.
+     *
+     * @return the value of the {@code srclang} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLTrackElement/srclang">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getSrclang() {
+        return getDomNodeOrDie().getAttributeDirect("srclang");
+    }
+
+    /**
+     * Sets the {@code srclang} property.
+     *
+     * @param srclang the new value
+     */
+    @JsxSetter
+    public void setSrclang(final String srclang) {
+        getDomNodeOrDie().setAttribute("srclang", srclang);
     }
 }

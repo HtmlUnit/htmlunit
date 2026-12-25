@@ -626,4 +626,25 @@ public class HTMLFormElement extends HTMLElement implements Function {
     public void setNoValidate(final boolean value) {
         getHtmlForm().setNoValidate(value);
     }
+
+    /**
+     * Returns the {@code acceptCharset} property.
+     *
+     * @return the value of the {@code accept-charset} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLFormElement/acceptCharset">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getAcceptCharset() {
+        return getDomNodeOrDie().getAttributeDirect("accept-charset");
+    }
+
+    /**
+     * Sets the {@code acceptCharset} property.
+     *
+     * @param acceptCharset the new value
+     */
+    @JsxSetter
+    public void setAcceptCharset(final String acceptCharset) {
+        getDomNodeOrDie().setAttribute("accept-charset", acceptCharset);
+    }
 }

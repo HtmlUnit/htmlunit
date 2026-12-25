@@ -515,4 +515,46 @@ public class HTMLTextAreaElement extends HTMLElement {
     public void setCustomValidity(final String message) {
         getDomNodeOrDie().setCustomValidity(message);
     }
+
+    /**
+     * Returns the {@code dirName} property.
+     *
+     * @return the value of the {@code dirname} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLTextAreaElement/dirName">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getDirName() {
+        return getDomNodeOrDie().getAttributeDirect("dirname");
+    }
+
+    /**
+     * Sets the {@code dirName} property.
+     *
+     * @param dirName the new value
+     */
+    @JsxSetter
+    public void setDirName(final String dirName) {
+        getDomNodeOrDie().setAttribute("dirname", dirName);
+    }
+
+    /**
+     * Returns the {@code wrap} property.
+     *
+     * @return the value of the {@code wrap} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLTextAreaElement/wrap">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getWrap() {
+        return getDomNodeOrDie().getAttributeDirect("wrap");
+    }
+
+    /**
+     * Sets the {@code wrap} property.
+     *
+     * @param wrap the new value
+     */
+    @JsxSetter
+    public void setWrap(final String wrap) {
+        getDomNodeOrDie().setAttribute("wrap", wrap);
+    }
 }

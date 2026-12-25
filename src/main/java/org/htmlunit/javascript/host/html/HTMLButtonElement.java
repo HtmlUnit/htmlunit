@@ -225,4 +225,25 @@ public class HTMLButtonElement extends HTMLElement {
     public void setFormNoValidate(final boolean value) {
         getDomNodeOrDie().setFormNoValidate(value);
     }
+
+    /**
+     * Returns the {@code formTarget} property.
+     *
+     * @return the value of the {@code formtarget} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLButtonElement/formTarget">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getFormTarget() {
+        return getDomNodeOrDie().getAttributeDirect("formtarget");
+    }
+
+    /**
+     * Sets the {@code formTarget} property.
+     *
+     * @param formTarget the new value
+     */
+    @JsxSetter
+    public void setFormTarget(final String formTarget) {
+        getDomNodeOrDie().setAttribute("formtarget", formTarget);
+    }
 }

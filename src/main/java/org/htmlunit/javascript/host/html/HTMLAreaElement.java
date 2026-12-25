@@ -515,4 +515,88 @@ public class HTMLAreaElement extends HTMLElement {
     private void setUrl(final URL url) {
         getDomNodeOrDie().setAttribute("href", url.toString());
     }
+
+    /**
+     * Returns the {@code download} property.
+     *
+     * @return the value of the {@code download} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLAreaElement/download">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getDownload() {
+        return getDomNodeOrDie().getAttributeDirect("download");
+    }
+
+    /**
+     * Sets the {@code download} property.
+     *
+     * @param download the new value
+     */
+    @JsxSetter
+    public void setDownload(final String download) {
+        getDomNodeOrDie().setAttribute("download", download);
+    }
+
+    /**
+     * Returns the {@code ping} property.
+     *
+     * @return the value of the {@code ping} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLAreaElement/ping">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getPing() {
+        return getDomNodeOrDie().getAttributeDirect("ping");
+    }
+
+    /**
+     * Sets the {@code ping} property.
+     *
+     * @param ping the new value
+     */
+    @JsxSetter
+    public void setPing(final String ping) {
+        getDomNodeOrDie().setAttribute("ping", ping);
+    }
+
+    /**
+     * Returns the {@code shape} property.
+     *
+     * @return the value of the {@code shape} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLAreaElement/shape">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getShape() {
+        return getDomNodeOrDie().getAttributeDirect("shape");
+    }
+
+    /**
+     * Sets the {@code shape} property.
+     *
+     * @param shape the new value
+     */
+    @JsxSetter
+    public void setShape(final String shape) {
+        getDomNodeOrDie().setAttribute("shape", shape);
+    }
+
+    /**
+     * Returns the {@code target} property.
+     *
+     * @return the value of the {@code target} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLAreaElement/target">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getTarget() {
+        return getDomNodeOrDie().getAttributeDirect("target");
+    }
+
+    /**
+     * Sets the {@code target} property.
+     *
+     * @param target the new value
+     */
+    @JsxSetter
+    public void setTarget(final String target) {
+        getDomNodeOrDie().setAttribute("target", target);
+    }
 }

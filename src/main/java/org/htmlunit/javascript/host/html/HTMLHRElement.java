@@ -102,4 +102,24 @@ public class HTMLHRElement extends HTMLElement {
         getDomNodeOrDie().setAttribute("color", color);
     }
 
+    /**
+     * Returns the {@code size} property.
+     *
+     * @return the value of the {@code size} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLHRElement/size">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getSize() {
+        return getDomNodeOrDie().getAttributeDirect("size");
+    }
+
+    /**
+     * Sets the {@code size} property.
+     *
+     * @param size the new value
+     */
+    @JsxSetter
+    public void setSize(final String size) {
+        getDomNodeOrDie().setAttribute("size", size);
+    }
 }
