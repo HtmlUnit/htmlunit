@@ -56,6 +56,8 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.apache.hc.client5.http.ClientProtocolException;
+import org.apache.hc.client5.http.DnsResolver;
+import org.apache.hc.client5.http.SchemePortResolver;
 import org.apache.hc.client5.http.auth.AuthCache;
 import org.apache.hc.client5.http.auth.AuthScheme;
 import org.apache.hc.client5.http.auth.AuthSchemeFactory;
@@ -92,8 +94,10 @@ import org.apache.hc.client5.http.impl.auth.BasicAuthCache;
 import org.apache.hc.client5.http.impl.auth.BasicScheme;
 import org.apache.hc.client5.http.impl.auth.BasicSchemeFactory;
 import org.apache.hc.client5.http.impl.auth.DigestSchemeFactory;
+import org.apache.hc.client5.http.impl.nio.DefaultAsyncClientConnectionOperator;
 import org.apache.hc.client5.http.impl.nio.PoolingAsyncClientConnectionManagerBuilder;
 import org.apache.hc.client5.http.impl.routing.DefaultRoutePlanner;
+import org.apache.hc.client5.http.nio.AsyncClientConnectionOperator;
 import org.apache.hc.client5.http.protocol.HttpClientContext;
 import org.apache.hc.core5.concurrent.FutureCallback;
 import org.apache.hc.core5.http.ClassicHttpResponse;
@@ -111,6 +115,7 @@ import org.apache.hc.core5.http.HttpResponseInterceptor;
 import org.apache.hc.core5.http.Method;
 import org.apache.hc.core5.http.NoHttpResponseException;
 import org.apache.hc.core5.http.ProtocolVersion;
+import org.apache.hc.core5.http.URIScheme;
 import org.apache.hc.core5.http.config.Lookup;
 import org.apache.hc.core5.http.config.RegistryBuilder;
 import org.apache.hc.core5.http.io.entity.BasicHttpEntity;
@@ -123,6 +128,7 @@ import org.apache.hc.core5.http.nio.CapacityChannel;
 import org.apache.hc.core5.http.nio.DataStreamChannel;
 import org.apache.hc.core5.http.nio.entity.AsyncEntityProducerWrapper;
 import org.apache.hc.core5.http.nio.entity.BasicAsyncEntityProducer;
+import org.apache.hc.core5.http.nio.ssl.TlsStrategy;
 import org.apache.hc.core5.http.nio.support.BasicRequestProducer;
 import org.apache.hc.core5.http.nio.support.classic.SharedInputBuffer;
 import org.apache.hc.core5.http.protocol.HttpContext;
@@ -753,8 +759,12 @@ public class HttpWebConnection implements WebConnection {
             connectionConfig.setTimeToLive(TimeValue.ofMilliseconds(connectionTimeToLive));
         }
 
+        final boolean isSocksProxy = webRequest.isSocksProxy() && webRequest.getProxyHost() != null;
+        final PoolingAsyncClientConnectionManagerBuilder connectionManagerBuilder = isSocksProxy
+                ? new SocksConnectionManagerBuilder() : PoolingAsyncClientConnectionManagerBuilder.create();
+
         // the connection manager is closed by the client
-        builder.setConnectionManager(PoolingAsyncClientConnectionManagerBuilder.create()
+        builder.setConnectionManager(connectionManagerBuilder
                     .setTlsStrategy(HtmlUnitTlsStrategy.build(options))
                     .setDefaultTlsConfig(TlsConfig.custom()
                                             .setVersionPolicy(HttpVersionPolicy.NEGOTIATE)
@@ -772,7 +782,7 @@ public class HttpWebConnection implements WebConnection {
         final IOReactorConfig.Builder ioReactorConfig = IOReactorConfig.custom()
                 .setSelectInterval(TimeValue.ofMilliseconds(100))
                 .setIoThreadCount(1);
-        if (webRequest.isSocksProxy() && webRequest.getProxyHost() != null) {
+        if (isSocksProxy) {
             ioReactorConfig.setSocksProxyAddress(
                     new InetSocketAddress(webRequest.getProxyHost(), webRequest.getProxyPort()));
 
@@ -1779,6 +1789,9 @@ public class HttpWebConnection implements WebConnection {
      * Like the socket timeout, this is the max time without any activity. It is started when the
      * request is sent, the time to connect is limited by the connect timeout.
      * </p>
+     * <p>
+     * It is also used for connecting to a SOCKS proxy (see {@link SocksConnectionManagerBuilder}).
+     * </p>
      */
     private static final class InactivityTimeout {
         private final int millis_;
@@ -1842,6 +1855,45 @@ public class HttpWebConnection implements WebConnection {
          */
         SocketTimeoutException createException() {
             return new SocketTimeoutException(Timeout.ofMilliseconds(millis_).toString());
+        }
+    }
+
+    /**
+     * Applies the timeout of the request to the connect using a SOCKS proxy. The connect timeout of HttpCore (5.5.1)
+     * ends with the connection to the proxy; the time for the communication with the proxy is only limited by
+     * {@link IOReactorConfig#getSoTimeout()}, but this one is the same for all the requests of a client.
+     */
+    private static final class SocksConnectionManagerBuilder extends PoolingAsyncClientConnectionManagerBuilder {
+
+        SocksConnectionManagerBuilder() {
+            super();
+        }
+
+        @Override
+        protected AsyncClientConnectionOperator createConnectionOperator(final TlsStrategy tlsStrategy,
+                final SchemePortResolver schemePortResolver, final DnsResolver dnsResolver,
+                final boolean happyEyeballsEnabled, final TimeValue connectionAttemptDelay) {
+            final Lookup<TlsStrategy> tlsStrategyLookup = RegistryBuilder.<TlsStrategy>create()
+                    .register(URIScheme.HTTPS.getId(), tlsStrategy)
+                    .build();
+            return new DefaultAsyncClientConnectionOperator(tlsStrategyLookup, schemePortResolver, dnsResolver,
+                    happyEyeballsEnabled, connectionAttemptDelay) {
+
+                @Override
+                protected void onBeforeSocketConnect(final HttpContext httpContext, final HttpHost endpointHost) {
+                    if (httpContext.getAttribute(REQUEST_STATE) instanceof RequestState state) {
+                        state.inactivityTimeout_.start();
+                    }
+                }
+
+                @Override
+                protected void onAfterSocketConnect(final HttpContext httpContext, final HttpHost endpointHost) {
+                    if (httpContext.getAttribute(REQUEST_STATE) instanceof RequestState state) {
+                        // the TLS handshake has its own timeout
+                        state.inactivityTimeout_.stop();
+                    }
+                }
+            };
         }
     }
 
