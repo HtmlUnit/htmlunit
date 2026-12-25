@@ -438,4 +438,373 @@ public class HTMLAudioElementTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"autoplay boolean false",
+             "controls boolean false",
+             "loop boolean false",
+             "muted boolean false",
+             "defaultMuted boolean false",
+             "preload string metadata",
+             "crossOrigin object null",
+             "volume number 1",
+             "playbackRate number 1",
+             "defaultPlaybackRate number 1",
+             "preservesPitch boolean true",
+             "currentTime number 0",
+             "duration number NaN",
+             "paused boolean true",
+             "ended boolean false",
+             "seeking boolean false",
+             "error object null",
+             "networkState number 0",
+             "readyState number 0"})
+    public void defaultValues() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var elem = document.createElement('audio');\n"
+            + "  ['autoplay', 'controls', 'loop', 'muted', 'defaultMuted', 'preload', 'crossOrigin',\n"
+            + "   'volume', 'playbackRate', 'defaultPlaybackRate', 'preservesPitch', 'currentTime', 'duration',\n"
+            + "   'paused', 'ended', 'seeking', 'error', 'networkState', 'readyState'].forEach(function(prop) {\n"
+            + "    log(prop + ' ' + typeof elem[prop] + ' ' + elem[prop]);\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"false",
+             "true",
+             "false",
+             "true",
+             "false",
+             "true",
+             "false",
+             "true",
+             "false",
+             "true",
+             "false",
+             "true",
+             "false",
+             "true",
+             "false",
+             "true"})
+    public void booleanAttributes() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test(prop, attribute) {\n"
+            + "    var elem = document.createElement('audio');\n"
+            + "    log(elem[prop]);\n"
+            + "    elem.setAttribute(attribute, 'false');\n"
+            + "    log(elem[prop]);\n"
+            + "    elem[prop] = false;\n"
+            + "    log(elem.hasAttribute(attribute));\n"
+            + "    elem[prop] = 1;\n"
+            + "    log(elem.hasAttribute(attribute));\n"
+            + "  }\n"
+            + "  test('autoplay', 'autoplay');\n"
+            + "  test('controls', 'controls');\n"
+            + "  test('loop', 'loop');\n"
+            + "  test('defaultMuted', 'muted');\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true", "false", "true", "true", "false", "false", "true", "false", "false"})
+    public void muted() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var div = document.createElement('div');\n"
+            + "  div.innerHTML = '<audio muted></audio>';\n"
+            + "  var elem = div.firstChild;\n"
+            + "  log(elem.muted);\n"
+            + "  elem.muted = false;\n"
+            + "  log(elem.muted);\n"
+            + "  log(elem.hasAttribute('muted'));\n"
+            + "  // the attribute is used if the element is created\n"
+            + "  log(elem.cloneNode().muted);\n"
+            + "\n"
+            + "  elem = document.createElement('audio');\n"
+            + "  log(elem.muted);\n"
+            + "  elem.setAttribute('muted', '');\n"
+            + "  log(elem.muted);\n"
+            + "  elem.muted = true;\n"
+            + "  elem.defaultMuted = false;\n"
+            + "  log(elem.muted);\n"
+            + "  log(elem.hasAttribute('muted'));\n"
+            + "  elem.muted = false;\n"
+            + "  log(elem.muted);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"metadata", "auto", "none", "metadata", "auto", "metadata"})
+    public void preloadParse() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var elem = document.createElement('audio');\n"
+            + "  log(elem.preload);\n"
+            + "  ['', 'NONE', 'metadata', 'auto', 'x'].forEach(function(value) {\n"
+            + "    elem.setAttribute('preload', value);\n"
+            + "    log(elem.preload);\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"null", "anonymous", "anonymous", "use-credentials", "null", "false"})
+    public void crossOriginParse() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var elem = document.createElement('audio');\n"
+            + "  log(elem.crossOrigin);\n"
+            + "  ['', 'x', 'use-credentials', null].forEach(function(value) {\n"
+            + "    elem.crossOrigin = value;\n"
+            + "    log(elem.crossOrigin);\n"
+            + "  });\n"
+            + "  log(elem.hasAttribute('crossorigin'));\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"0.5",
+             "0",
+             "1",
+             "0.25",
+             "0",
+             "IndexSizeError 0.7",
+             "IndexSizeError 0.7",
+             "TypeError 0.7",
+             "TypeError 0.7"})
+    public void volume() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  [0.5, 0, 1, '0.25', null, -0.1, 1.1, 'x', NaN].forEach(function(value) {\n"
+            + "    var elem = document.createElement('audio');\n"
+            + "    elem.volume = 0.7;\n"
+            + "    try {\n"
+            + "      elem.volume = value;\n"
+            + "      log(elem.volume);\n"
+            + "    } catch(e) { log(e.name + ' ' + elem.volume); }\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"2", "0", "0.5", "0", "TypeError 1", "2", "0", "0.5", "0", "TypeError 1"})
+    public void playbackRate() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  ['playbackRate', 'defaultPlaybackRate'].forEach(function(prop) {\n"
+            + "    [2, 0, 0.5, null, 'x'].forEach(function(value) {\n"
+            + "      var elem = document.createElement('audio');\n"
+            + "      try {\n"
+            + "        elem[prop] = value;\n"
+            + "        log(elem[prop]);\n"
+            + "      } catch(e) { log(e.name + ' ' + elem[prop]); }\n"
+            + "    });\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"NotSupportedError 1", "NotSupportedError 1", "NotSupportedError 1", "1", "1", "1"})
+    public void playbackRateOutOfRange() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  ['playbackRate', 'defaultPlaybackRate'].forEach(function(prop) {\n"
+            + "    [-1, 100, 0.01].forEach(function(value) {\n"
+            + "      var elem = document.createElement('audio');\n"
+            + "      try {\n"
+            + "        elem[prop] = value;\n"
+            + "        log(elem[prop]);\n"
+            + "      } catch(e) { log(e.name + ' ' + elem[prop]); }\n"
+            + "    });\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1.5", "TypeError 1.5"})
+    public void currentTime() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var elem = document.createElement('audio');\n"
+            + "  elem.currentTime = 1.5;\n"
+            + "  log(elem.currentTime);\n"
+            + "  try {\n"
+            + "    elem.currentTime = 'x';\n"
+            + "    log(elem.currentTime);\n"
+            + "  } catch(e) { log(e.name + ' ' + elem.currentTime); }\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true", "NaN", "false", "null", "0"})
+    public void readOnlyProperties() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var elem = document.createElement('audio');\n"
+            + "  elem.paused = false;\n"
+            + "  elem.duration = 5;\n"
+            + "  elem.ended = true;\n"
+            + "  elem.error = 1;\n"
+            + "  elem.readyState = 4;\n"
+            + "  log(elem.paused);\n"
+            + "  log(elem.duration);\n"
+            + "  log(elem.ended);\n"
+            + "  log(elem.error);\n"
+            + "  log(elem.readyState);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"0", "3", "0", "true"})
+    public void networkState() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var elem = document.createElement('audio');\n"
+            + "  log(elem.networkState);\n"
+            + "  elem.src = 'x.mp4';\n"
+            + "  log(elem.networkState);\n"
+            + "  log(elem.readyState);\n"
+            + "  log(elem.paused);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"[object TimeRanges]",
+             "0",
+             "IndexSizeError",
+             "IndexSizeError",
+             "[object TimeRanges]",
+             "0",
+             "IndexSizeError",
+             "IndexSizeError",
+             "[object TimeRanges]",
+             "0",
+             "IndexSizeError",
+             "IndexSizeError"})
+    public void timeRanges() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var elem = document.createElement('audio');\n"
+            + "  ['buffered', 'played', 'seekable'].forEach(function(prop) {\n"
+            + "    var ranges = elem[prop];\n"
+            + "    log(Object.prototype.toString.call(ranges));\n"
+            + "    log(ranges.length);\n"
+            + "    try { log(ranges.start(0)); } catch(e) { log(e.name); }\n"
+            + "    try { log(ranges.end(0)); } catch(e) { log(e.name); }\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"eager", "lazy", "eager", "false", "true"},
+            FF = {"undefined", "LAZY", "x", "undefined", "false"},
+            FF_ESR = {"undefined", "LAZY", "x", "undefined", "false"})
+    public void loadingAndRemotePlayback() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var elem = document.createElement('audio');\n"
+            + "  log(elem.loading);\n"
+            + "  ['LAZY', 'x'].forEach(function(value) {\n"
+            + "    elem.loading = value;\n"
+            + "    log(elem.loading);\n"
+            + "  });\n"
+            + "  log(elem.disableRemotePlayback);\n"
+            + "  elem.disableRemotePlayback = true;\n"
+            + "  log(elem.hasAttribute('disableremoteplayback'));\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

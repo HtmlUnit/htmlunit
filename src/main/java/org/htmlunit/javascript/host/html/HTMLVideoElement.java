@@ -127,4 +127,47 @@ public class HTMLVideoElement extends HTMLMediaElement {
     public void setPoster(final String poster) {
         getDomNodeOrDie().setAttribute("poster", poster);
     }
+
+    /**
+     * Returns the {@code videoWidth} property.
+     *
+     * @return always 0 because HtmlUnit does not load media data
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLVideoElement/videoWidth">MDN Documentation</a>
+     */
+    @JsxGetter
+    public int getVideoWidth() {
+        return 0;
+    }
+
+    /**
+     * Returns the {@code videoHeight} property.
+     *
+     * @return always 0 because HtmlUnit does not load media data
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLVideoElement/videoHeight">MDN Documentation</a>
+     */
+    @JsxGetter
+    public int getVideoHeight() {
+        return 0;
+    }
+
+    /**
+     * Returns the {@code disablePictureInPicture} property.
+     *
+     * @return {@code true} if the {@code disablepictureinpicture} attribute is available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLVideoElement/disablePictureInPicture">MDN Documentation</a>
+     */
+    @JsxGetter
+    public boolean isDisablePictureInPicture() {
+        return getDomNodeOrDie().hasAttribute("disablepictureinpicture");
+    }
+
+    /**
+     * Sets the {@code disablePictureInPicture} property.
+     *
+     * @param disablePictureInPicture the new value
+     */
+    @JsxSetter
+    public void setDisablePictureInPicture(final boolean disablePictureInPicture) {
+        setBooleanAttribute("disablepictureinpicture", disablePictureInPicture);
+    }
 }

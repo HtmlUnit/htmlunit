@@ -34,6 +34,7 @@ public abstract class HtmlMedia extends HtmlElement {
 
     private boolean childrenChecked_;
     private String checkedSrc_;
+    private boolean muted_;
 
     /**
      * Creates an instance.
@@ -45,6 +46,37 @@ public abstract class HtmlMedia extends HtmlElement {
     HtmlMedia(final String qualifiedName, final SgmlPage page,
             final Map<String, DomAttr> attributes) {
         super(qualifiedName, page, attributes);
+        muted_ = hasAttribute("muted");
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public DomNode cloneNode(final boolean deep) {
+        final HtmlMedia clone = (HtmlMedia) super.cloneNode(deep);
+        clone.muted_ = clone.hasAttribute("muted");
+        return clone;
+    }
+
+    /**
+     * Returns whether the audio is muted. The {@code muted} attribute is used only as default
+     * if the element is created; later changes of the attribute are ignored.
+     *
+     * @return {@code true} if muted
+     * @see <a href="https://html.spec.whatwg.org/multipage/media.html#dom-media-muted">HTML Standard</a>
+     */
+    public boolean isMuted() {
+        return muted_;
+    }
+
+    /**
+     * Mutes or unmutes the audio; the {@code muted} attribute is not changed.
+     *
+     * @param muted {@code true} to mute
+     */
+    public void setMuted(final boolean muted) {
+        muted_ = muted;
     }
 
     /**

@@ -1514,18 +1514,26 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "onwaitingforkey,pause(),paused,play(),playbackRate,played,preload,preservesPitch,readyState,"
                 + "seekable,seeking,setMediaKeys(),setSinkId(),sinkId,src,srcObject,textTracks,"
                 + "volume")
-    @HtmlUnitNYI(CHROME = "canPlayType(),currentSrc,"
-                + "HAVE_CURRENT_DATA,HAVE_ENOUGH_DATA,HAVE_FUTURE_DATA,HAVE_METADATA,HAVE_NOTHING,"
-                + "load(),NETWORK_EMPTY,NETWORK_IDLE,NETWORK_LOADING,NETWORK_NO_SOURCE,pause(),play(),src",
-            EDGE = "canPlayType(),currentSrc,"
-                + "HAVE_CURRENT_DATA,HAVE_ENOUGH_DATA,HAVE_FUTURE_DATA,HAVE_METADATA,HAVE_NOTHING,"
-                + "load(),NETWORK_EMPTY,NETWORK_IDLE,NETWORK_LOADING,NETWORK_NO_SOURCE,pause(),play(),src",
-            FF_ESR = "canPlayType(),currentSrc,"
-                + "HAVE_CURRENT_DATA,HAVE_ENOUGH_DATA,HAVE_FUTURE_DATA,HAVE_METADATA,HAVE_NOTHING,"
-                + "load(),NETWORK_EMPTY,NETWORK_IDLE,NETWORK_LOADING,NETWORK_NO_SOURCE,pause(),play(),src",
-            FF = "canPlayType(),currentSrc,"
-                + "HAVE_CURRENT_DATA,HAVE_ENOUGH_DATA,HAVE_FUTURE_DATA,HAVE_METADATA,HAVE_NOTHING,"
-                + "load(),NETWORK_EMPTY,NETWORK_IDLE,NETWORK_LOADING,NETWORK_NO_SOURCE,pause(),play(),src")
+    @HtmlUnitNYI(CHROME = "autoplay,buffered,canPlayType(),controls,crossOrigin,currentSrc,currentTime,defaultMuted,"
+                + "defaultPlaybackRate,disableRemotePlayback,duration,ended,error,HAVE_CURRENT_DATA,"
+                + "HAVE_ENOUGH_DATA,HAVE_FUTURE_DATA,HAVE_METADATA,HAVE_NOTHING,load(),loading,loop,muted,"
+                + "NETWORK_EMPTY,NETWORK_IDLE,NETWORK_LOADING,NETWORK_NO_SOURCE,networkState,pause(),paused,"
+                + "play(),playbackRate,played,preload,preservesPitch,readyState,seekable,seeking,src,volume",
+            EDGE = "autoplay,buffered,canPlayType(),controls,crossOrigin,currentSrc,currentTime,defaultMuted,"
+                + "defaultPlaybackRate,disableRemotePlayback,duration,ended,error,HAVE_CURRENT_DATA,"
+                + "HAVE_ENOUGH_DATA,HAVE_FUTURE_DATA,HAVE_METADATA,HAVE_NOTHING,load(),loading,loop,muted,"
+                + "NETWORK_EMPTY,NETWORK_IDLE,NETWORK_LOADING,NETWORK_NO_SOURCE,networkState,pause(),paused,"
+                + "play(),playbackRate,played,preload,preservesPitch,readyState,seekable,seeking,src,volume",
+            FF = "autoplay,buffered,canPlayType(),controls,crossOrigin,currentSrc,currentTime,defaultMuted,"
+                + "defaultPlaybackRate,duration,ended,error,HAVE_CURRENT_DATA,HAVE_ENOUGH_DATA,"
+                + "HAVE_FUTURE_DATA,HAVE_METADATA,HAVE_NOTHING,load(),loop,muted,NETWORK_EMPTY,NETWORK_IDLE,"
+                + "NETWORK_LOADING,NETWORK_NO_SOURCE,networkState,pause(),paused,play(),playbackRate,played,"
+                + "preload,preservesPitch,readyState,seekable,seeking,src,volume",
+            FF_ESR = "autoplay,buffered,canPlayType(),controls,crossOrigin,currentSrc,currentTime,defaultMuted,"
+                + "defaultPlaybackRate,duration,ended,error,HAVE_CURRENT_DATA,HAVE_ENOUGH_DATA,"
+                + "HAVE_FUTURE_DATA,HAVE_METADATA,HAVE_NOTHING,load(),loop,muted,NETWORK_EMPTY,NETWORK_IDLE,"
+                + "NETWORK_LOADING,NETWORK_NO_SOURCE,networkState,pause(),paused,play(),playbackRate,played,"
+                + "preload,preservesPitch,readyState,seekable,seeking,src,volume")
     public void audio() throws Exception {
         test("audio");
     }
@@ -3364,22 +3372,30 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "requestPictureInPicture(),requestVideoFrameCallback(),seekable,seeking,setMediaKeys(),"
                 + "setSinkId(),sinkId,src,srcObject,textTracks,videoHeight,videoWidth,volume,"
                 + "width")
-    @HtmlUnitNYI(CHROME = "canPlayType(),currentSrc,"
-                + "HAVE_CURRENT_DATA,HAVE_ENOUGH_DATA,HAVE_FUTURE_DATA,HAVE_METADATA,HAVE_NOTHING,"
-                + "height,load(),NETWORK_EMPTY,NETWORK_IDLE,NETWORK_LOADING,NETWORK_NO_SOURCE,pause(),"
-                + "play(),playsInline,poster,src,width",
-            EDGE = "canPlayType(),currentSrc,"
-                + "HAVE_CURRENT_DATA,HAVE_ENOUGH_DATA,HAVE_FUTURE_DATA,HAVE_METADATA,HAVE_NOTHING,"
-                + "height,load(),NETWORK_EMPTY,NETWORK_IDLE,NETWORK_LOADING,NETWORK_NO_SOURCE,pause(),"
-                + "play(),playsInline,poster,src,width",
-            FF_ESR = "canPlayType(),currentSrc,"
-                + "HAVE_CURRENT_DATA,HAVE_ENOUGH_DATA,HAVE_FUTURE_DATA,HAVE_METADATA,HAVE_NOTHING,"
-                + "height,load(),NETWORK_EMPTY,NETWORK_IDLE,NETWORK_LOADING,NETWORK_NO_SOURCE,pause(),"
-                + "play(),poster,src,width",
-            FF = "canPlayType(),currentSrc,"
-                + "HAVE_CURRENT_DATA,HAVE_ENOUGH_DATA,HAVE_FUTURE_DATA,HAVE_METADATA,HAVE_NOTHING,"
-                + "height,load(),NETWORK_EMPTY,NETWORK_IDLE,NETWORK_LOADING,NETWORK_NO_SOURCE,pause(),"
-                + "play(),poster,src,width")
+    @HtmlUnitNYI(CHROME = "autoplay,buffered,canPlayType(),controls,crossOrigin,currentSrc,currentTime,defaultMuted,"
+                + "defaultPlaybackRate,disablePictureInPicture,disableRemotePlayback,duration,ended,error,"
+                + "HAVE_CURRENT_DATA,HAVE_ENOUGH_DATA,HAVE_FUTURE_DATA,HAVE_METADATA,HAVE_NOTHING,height,"
+                + "load(),loading,loop,muted,NETWORK_EMPTY,NETWORK_IDLE,NETWORK_LOADING,NETWORK_NO_SOURCE,"
+                + "networkState,pause(),paused,play(),playbackRate,played,playsInline,poster,preload,"
+                + "preservesPitch,readyState,seekable,seeking,src,videoHeight,videoWidth,volume,width",
+            EDGE = "autoplay,buffered,canPlayType(),controls,crossOrigin,currentSrc,currentTime,defaultMuted,"
+                + "defaultPlaybackRate,disablePictureInPicture,disableRemotePlayback,duration,ended,error,"
+                + "HAVE_CURRENT_DATA,HAVE_ENOUGH_DATA,HAVE_FUTURE_DATA,HAVE_METADATA,HAVE_NOTHING,height,"
+                + "load(),loading,loop,muted,NETWORK_EMPTY,NETWORK_IDLE,NETWORK_LOADING,NETWORK_NO_SOURCE,"
+                + "networkState,pause(),paused,play(),playbackRate,played,playsInline,poster,preload,"
+                + "preservesPitch,readyState,seekable,seeking,src,videoHeight,videoWidth,volume,width",
+            FF = "autoplay,buffered,canPlayType(),controls,crossOrigin,currentSrc,currentTime,defaultMuted,"
+                + "defaultPlaybackRate,disablePictureInPicture,duration,ended,error,HAVE_CURRENT_DATA,"
+                + "HAVE_ENOUGH_DATA,HAVE_FUTURE_DATA,HAVE_METADATA,HAVE_NOTHING,height,load(),loop,muted,"
+                + "NETWORK_EMPTY,NETWORK_IDLE,NETWORK_LOADING,NETWORK_NO_SOURCE,networkState,pause(),paused,"
+                + "play(),playbackRate,played,poster,preload,preservesPitch,readyState,seekable,seeking,src,"
+                + "videoHeight,videoWidth,volume,width",
+            FF_ESR = "autoplay,buffered,canPlayType(),controls,crossOrigin,currentSrc,currentTime,defaultMuted,"
+                + "defaultPlaybackRate,disablePictureInPicture,duration,ended,error,HAVE_CURRENT_DATA,"
+                + "HAVE_ENOUGH_DATA,HAVE_FUTURE_DATA,HAVE_METADATA,HAVE_NOTHING,height,load(),loop,muted,"
+                + "NETWORK_EMPTY,NETWORK_IDLE,NETWORK_LOADING,NETWORK_NO_SOURCE,networkState,pause(),paused,"
+                + "play(),playbackRate,played,poster,preload,preservesPitch,readyState,seekable,seeking,src,"
+                + "videoHeight,videoWidth,volume,width")
     public void video() throws Exception {
         test("video");
     }

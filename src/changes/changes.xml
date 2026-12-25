@@ -8,6 +8,12 @@
 
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
+            <action type="add" dev="rbri">
+                audio and video: the properties autoplay, controls, loop, muted, defaultMuted, preload, crossOrigin,
+                volume, playbackRate, defaultPlaybackRate, preservesPitch, currentTime, duration, paused, ended,
+                seeking, error, networkState, readyState, buffered, played, and seekable added; videoWidth,
+                videoHeight, and disablePictureInPicture for video.
+            </action>
             <action type="fix" dev="rbri">
                 font.size, marquee.width, and marquee.height are strings.
             </action>

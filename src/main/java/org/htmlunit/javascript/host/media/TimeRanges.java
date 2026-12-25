@@ -15,8 +15,12 @@
 package org.htmlunit.javascript.host.media;
 
 import org.htmlunit.javascript.HtmlUnitScriptable;
+import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
+import org.htmlunit.javascript.configuration.JsxFunction;
+import org.htmlunit.javascript.configuration.JsxGetter;
+import org.htmlunit.javascript.host.dom.DOMException;
 
 /**
  * A JavaScript object for {@code TimeRanges}.
@@ -33,5 +37,44 @@ public class TimeRanges extends HtmlUnitScriptable {
     @JsxConstructor
     public void jsConstructor() {
         // nothing to do
+    }
+
+    /**
+     * Returns the number of time ranges.
+     *
+     * @return always 0 because HtmlUnit does not load media data
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/TimeRanges/length">MDN Documentation</a>
+     */
+    @JsxGetter
+    public int getLength() {
+        return 0;
+    }
+
+    /**
+     * Returns the start time of the given range.
+     *
+     * @param index the index of the range
+     * @return never returns because there are no ranges
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/TimeRanges/start">MDN Documentation</a>
+     */
+    @JsxFunction
+    public double start(final int index) {
+        throw JavaScriptEngine.asJavaScriptException(this,
+                "The index provided (" + index + ") is greater than or equal to the maximum bound (0).",
+                DOMException.INDEX_SIZE_ERR);
+    }
+
+    /**
+     * Returns the end time of the given range.
+     *
+     * @param index the index of the range
+     * @return never returns because there are no ranges
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/TimeRanges/end">MDN Documentation</a>
+     */
+    @JsxFunction
+    public double end(final int index) {
+        throw JavaScriptEngine.asJavaScriptException(this,
+                "The index provided (" + index + ") is greater than or equal to the maximum bound (0).",
+                DOMException.INDEX_SIZE_ERR);
     }
 }

@@ -14,6 +14,9 @@
  */
 package org.htmlunit.javascript.host.html;
 
+import static org.htmlunit.javascript.configuration.SupportedBrowser.CHROME;
+import static org.htmlunit.javascript.configuration.SupportedBrowser.EDGE;
+
 import org.htmlunit.corejs.javascript.Context;
 import org.htmlunit.corejs.javascript.Function;
 import org.htmlunit.corejs.javascript.NativePromise;
@@ -29,6 +32,8 @@ import org.htmlunit.javascript.configuration.JsxGetter;
 import org.htmlunit.javascript.configuration.JsxSetter;
 import org.htmlunit.javascript.host.dom.DOMException;
 import org.htmlunit.javascript.host.dom.Node;
+import org.htmlunit.javascript.host.media.MediaError;
+import org.htmlunit.javascript.host.media.TimeRanges;
 
 /**
  * The JavaScript object {@code HTMLMediaElement}.
@@ -89,6 +94,15 @@ public class HTMLMediaElement extends HTMLElement {
     /** There is no source. */
     @JsxConstant
     public static final int NETWORK_NO_SOURCE = 3;
+
+    private static final double MIN_PLAYBACK_RATE = 0.0625;
+    private static final double MAX_PLAYBACK_RATE = 16;
+
+    private double volume_ = 1;
+    private double playbackRate_ = 1;
+    private double defaultPlaybackRate_ = 1;
+    private double currentTime_;
+    private boolean preservesPitch_ = true;
 
     /**
      * JavaScript constructor.
@@ -220,5 +234,427 @@ public class HTMLMediaElement extends HTMLElement {
     public String getCurrentSrc() {
         final HtmlMedia media = (HtmlMedia) getDomNodeOrDie();
         return media.getCurrentSrc();
+    }
+
+    /**
+     * Returns the {@code autoplay} property.
+     *
+     * @return {@code true} if the {@code autoplay} attribute is available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/autoplay">MDN Documentation</a>
+     */
+    @JsxGetter
+    public boolean isAutoplay() {
+        return getDomNodeOrDie().hasAttribute("autoplay");
+    }
+
+    /**
+     * Sets the {@code autoplay} property.
+     *
+     * @param autoplay the new value
+     */
+    @JsxSetter
+    public void setAutoplay(final boolean autoplay) {
+        setBooleanAttribute("autoplay", autoplay);
+    }
+
+    /**
+     * Returns the {@code controls} property.
+     *
+     * @return {@code true} if the {@code controls} attribute is available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/controls">MDN Documentation</a>
+     */
+    @JsxGetter
+    public boolean isControls() {
+        return getDomNodeOrDie().hasAttribute("controls");
+    }
+
+    /**
+     * Sets the {@code controls} property.
+     *
+     * @param controls the new value
+     */
+    @JsxSetter
+    public void setControls(final boolean controls) {
+        setBooleanAttribute("controls", controls);
+    }
+
+    /**
+     * Returns the {@code loop} property.
+     *
+     * @return {@code true} if the {@code loop} attribute is available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/loop">MDN Documentation</a>
+     */
+    @JsxGetter
+    public boolean isLoop() {
+        return getDomNodeOrDie().hasAttribute("loop");
+    }
+
+    /**
+     * Sets the {@code loop} property.
+     *
+     * @param loop the new value
+     */
+    @JsxSetter
+    public void setLoop(final boolean loop) {
+        setBooleanAttribute("loop", loop);
+    }
+
+    /**
+     * Returns the {@code defaultMuted} property.
+     *
+     * @return {@code true} if the {@code muted} attribute is available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/defaultMuted">MDN Documentation</a>
+     */
+    @JsxGetter
+    public boolean isDefaultMuted() {
+        return getDomNodeOrDie().hasAttribute("muted");
+    }
+
+    /**
+     * Sets the {@code defaultMuted} property.
+     *
+     * @param defaultMuted the new value
+     */
+    @JsxSetter
+    public void setDefaultMuted(final boolean defaultMuted) {
+        setBooleanAttribute("muted", defaultMuted);
+    }
+
+    /**
+     * Returns the {@code muted} property.
+     *
+     * @return {@code true} if the audio is muted
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/muted">MDN Documentation</a>
+     */
+    @JsxGetter
+    public boolean isMuted() {
+        return ((HtmlMedia) getDomNodeOrDie()).isMuted();
+    }
+
+    /**
+     * Sets the {@code muted} property.
+     *
+     * @param muted the new value; this does not change the {@code muted} attribute
+     */
+    @JsxSetter
+    public void setMuted(final boolean muted) {
+        ((HtmlMedia) getDomNodeOrDie()).setMuted(muted);
+    }
+
+    /**
+     * Returns the {@code preload} property.
+     *
+     * @return the normalized keyword
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/preload">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getPreload() {
+        final String preload = getKeywordAttribute("preload", "metadata", "metadata", "none", "metadata", "auto", "");
+        return preload.isEmpty() ? "auto" : preload;
+    }
+
+    /**
+     * Sets the {@code preload} property.
+     *
+     * @param preload the new value
+     */
+    @JsxSetter
+    public void setPreload(final String preload) {
+        getDomNodeOrDie().setAttribute("preload", preload);
+    }
+
+    /**
+     * Returns the {@code crossOrigin} property.
+     *
+     * @return the normalized keyword or {@code null}
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/crossOrigin">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getCrossOrigin() {
+        return getCrossOriginAttribute();
+    }
+
+    /**
+     * Sets the {@code crossOrigin} property.
+     *
+     * @param crossOrigin the new value; {@code null} removes the attribute
+     */
+    @JsxSetter
+    public void setCrossOrigin(final Object crossOrigin) {
+        setNullableAttribute("crossorigin", crossOrigin);
+    }
+
+    /**
+     * Returns the {@code volume} property.
+     *
+     * @return the volume between 0 and 1
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/volume">MDN Documentation</a>
+     */
+    @JsxGetter
+    public double getVolume() {
+        return volume_;
+    }
+
+    /**
+     * Sets the {@code volume} property.
+     *
+     * @param volume the new value; an {@code IndexSizeError} is thrown if this is not between 0 and 1
+     */
+    @JsxSetter
+    public void setVolume(final Object volume) {
+        final double newVolume = toFiniteDouble(volume);
+        if (newVolume < 0 || newVolume > 1) {
+            throw JavaScriptEngine.asJavaScriptException(this,
+                    "The volume provided (" + newVolume + ") is outside the range [0, 1].",
+                    DOMException.INDEX_SIZE_ERR);
+        }
+        volume_ = newVolume;
+    }
+
+    /**
+     * Returns the {@code playbackRate} property.
+     *
+     * @return the current rate
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/playbackRate">MDN Documentation</a>
+     */
+    @JsxGetter
+    public double getPlaybackRate() {
+        return playbackRate_;
+    }
+
+    /**
+     * Sets the {@code playbackRate} property.
+     *
+     * @param playbackRate the new value; a {@code NotSupportedError} is thrown if the rate is not supported
+     */
+    @JsxSetter
+    public void setPlaybackRate(final Object playbackRate) {
+        final double newRate = toFiniteDouble(playbackRate);
+        if (newRate != 0 && (newRate < MIN_PLAYBACK_RATE || newRate > MAX_PLAYBACK_RATE)) {
+            throw JavaScriptEngine.asJavaScriptException(this,
+                    "The provided playback rate (" + newRate + ") is not in the supported playback range.",
+                    DOMException.NOT_SUPPORTED_ERR);
+        }
+        playbackRate_ = newRate;
+    }
+
+    /**
+     * Returns the {@code defaultPlaybackRate} property.
+     *
+     * @return the default rate
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/defaultPlaybackRate">MDN Documentation</a>
+     */
+    @JsxGetter
+    public double getDefaultPlaybackRate() {
+        return defaultPlaybackRate_;
+    }
+
+    /**
+     * Sets the {@code defaultPlaybackRate} property.
+     *
+     * @param defaultPlaybackRate the new value
+     */
+    @JsxSetter
+    public void setDefaultPlaybackRate(final Object defaultPlaybackRate) {
+        final double newRate = toFiniteDouble(defaultPlaybackRate);
+        // not supported values are ignored
+        if (newRate == 0 || newRate >= MIN_PLAYBACK_RATE && newRate <= MAX_PLAYBACK_RATE) {
+            defaultPlaybackRate_ = newRate;
+        }
+    }
+
+    /**
+     * Returns the {@code preservesPitch} property.
+     *
+     * @return {@code true} if the pitch is preserved
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/preservesPitch">MDN Documentation</a>
+     */
+    @JsxGetter
+    public boolean isPreservesPitch() {
+        return preservesPitch_;
+    }
+
+    /**
+     * Sets the {@code preservesPitch} property.
+     *
+     * @param preservesPitch the new value
+     */
+    @JsxSetter
+    public void setPreservesPitch(final boolean preservesPitch) {
+        preservesPitch_ = preservesPitch;
+    }
+
+    /**
+     * Returns the {@code currentTime} property.
+     *
+     * @return the (default) playback start position in seconds
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/currentTime">MDN Documentation</a>
+     */
+    @JsxGetter
+    public double getCurrentTime() {
+        return currentTime_;
+    }
+
+    /**
+     * Sets the {@code currentTime} property.
+     *
+     * @param currentTime the new value
+     */
+    @JsxSetter
+    public void setCurrentTime(final Object currentTime) {
+        currentTime_ = toFiniteDouble(currentTime);
+    }
+
+    /**
+     * Returns the {@code duration} property.
+     *
+     * @return always {@code NaN} because HtmlUnit does not load media data
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/duration">MDN Documentation</a>
+     */
+    @JsxGetter
+    public double getDuration() {
+        return Double.NaN;
+    }
+
+    /**
+     * Returns the {@code paused} property.
+     *
+     * @return always {@code true} because HtmlUnit does not support media playback
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/paused">MDN Documentation</a>
+     */
+    @JsxGetter
+    public boolean isPaused() {
+        return true;
+    }
+
+    /**
+     * Returns the {@code ended} property.
+     *
+     * @return always {@code false} because HtmlUnit does not support media playback
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/ended">MDN Documentation</a>
+     */
+    @JsxGetter
+    public boolean isEnded() {
+        return false;
+    }
+
+    /**
+     * Returns the {@code seeking} property.
+     *
+     * @return always {@code false} because HtmlUnit does not support media playback
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/seeking">MDN Documentation</a>
+     */
+    @JsxGetter
+    public boolean isSeeking() {
+        return false;
+    }
+
+    /**
+     * Returns the {@code error} property.
+     *
+     * @return always {@code null} because HtmlUnit does not load media data
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/error">MDN Documentation</a>
+     */
+    @JsxGetter
+    public MediaError getError() {
+        return null;
+    }
+
+    /**
+     * Returns the {@code networkState} property.
+     *
+     * @return {@link #NETWORK_EMPTY} without {@code src} attribute, otherwise {@link #NETWORK_NO_SOURCE}
+     *         because HtmlUnit does not load media data
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/networkState">MDN Documentation</a>
+     */
+    @JsxGetter
+    public int getNetworkState() {
+        return getDomNodeOrDie().hasAttribute("src") ? NETWORK_NO_SOURCE : NETWORK_EMPTY;
+    }
+
+    /**
+     * Returns the {@code readyState} property.
+     *
+     * @return always {@link #HAVE_NOTHING} because HtmlUnit does not load media data
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/readyState">MDN Documentation</a>
+     */
+    @JsxGetter
+    public int getReadyState() {
+        return HAVE_NOTHING;
+    }
+
+    /**
+     * Returns the {@code buffered} property.
+     *
+     * @return always empty ranges because HtmlUnit does not load media data
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/buffered">MDN Documentation</a>
+     */
+    @JsxGetter
+    public TimeRanges getBuffered() {
+        return initHostObject(new TimeRanges());
+    }
+
+    /**
+     * Returns the {@code played} property.
+     *
+     * @return always empty ranges because HtmlUnit does not load media data
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/played">MDN Documentation</a>
+     */
+    @JsxGetter
+    public TimeRanges getPlayed() {
+        return initHostObject(new TimeRanges());
+    }
+
+    /**
+     * Returns the {@code seekable} property.
+     *
+     * @return always empty ranges because HtmlUnit does not load media data
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/seekable">MDN Documentation</a>
+     */
+    @JsxGetter
+    public TimeRanges getSeekable() {
+        return initHostObject(new TimeRanges());
+    }
+
+    /**
+     * Returns the {@code disableRemotePlayback} property.
+     *
+     * @return {@code true} if the {@code disableremoteplayback} attribute is available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/disableRemotePlayback">MDN Documentation</a>
+     */
+    @JsxGetter({CHROME, EDGE})
+    public boolean isDisableRemotePlayback() {
+        return getDomNodeOrDie().hasAttribute("disableremoteplayback");
+    }
+
+    /**
+     * Sets the {@code disableRemotePlayback} property.
+     *
+     * @param disableRemotePlayback the new value
+     */
+    @JsxSetter({CHROME, EDGE})
+    public void setDisableRemotePlayback(final boolean disableRemotePlayback) {
+        setBooleanAttribute("disableremoteplayback", disableRemotePlayback);
+    }
+
+    /**
+     * Returns the {@code loading} property.
+     *
+     * @return the normalized keyword
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/loading">MDN Documentation</a>
+     */
+    @JsxGetter({CHROME, EDGE})
+    public String getLoading() {
+        return getKeywordAttribute("loading", "eager", "eager", "lazy");
+    }
+
+    /**
+     * Sets the {@code loading} property.
+     *
+     * @param loading the new value
+     */
+    @JsxSetter({CHROME, EDGE})
+    public void setLoading(final String loading) {
+        getDomNodeOrDie().setAttribute("loading", loading);
     }
 }

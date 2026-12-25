@@ -15574,10 +15574,14 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onleavepictureinpicture[GSCE],poster[GSCE],requestPictureInPicture(),requestVideoFrameCallback(),"
                 + "videoHeight[GCE],videoWidth[GCE],"
                 + "width[GSCE]")
-    @HtmlUnitNYI(CHROME = "constructor(),height[GSCE],playsInline[GSCE],poster[GSCE],width[GSCE]",
-            EDGE = "constructor(),height[GSCE],playsInline[GSCE],poster[GSCE],width[GSCE]",
-            FF_ESR = "constructor(),height[GSCE],poster[GSCE],width[GSCE]",
-            FF = "constructor(),height[GSCE],poster[GSCE],width[GSCE]")
+    @HtmlUnitNYI(CHROME = "constructor(),disablePictureInPicture[GSCE],height[GSCE],playsInline[GSCE],poster[GSCE],"
+                + "videoHeight[GCE],videoWidth[GCE],width[GSCE]",
+            EDGE = "constructor(),disablePictureInPicture[GSCE],height[GSCE],playsInline[GSCE],poster[GSCE],"
+                + "videoHeight[GCE],videoWidth[GCE],width[GSCE]",
+            FF = "constructor(),disablePictureInPicture[GSCE],height[GSCE],poster[GSCE],videoHeight[GCE],"
+                + "videoWidth[GCE],width[GSCE]",
+            FF_ESR = "constructor(),disablePictureInPicture[GSCE],height[GSCE],poster[GSCE],videoHeight[GCE],"
+                + "videoWidth[GCE],width[GSCE]")
     public void video() throws Exception {
         test("video");
     }
