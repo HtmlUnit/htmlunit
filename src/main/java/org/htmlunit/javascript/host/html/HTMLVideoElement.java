@@ -60,8 +60,7 @@ public class HTMLVideoElement extends HTMLMediaElement {
      */
     @JsxSetter
     public void setWidth(final int width) {
-        // values greater than 2147483647 are negative here
-        getDomNodeOrDie().setAttribute("width", Integer.toString(Math.max(0, width)));
+        setUnsignedIntAttribute("width", width, 0);
     }
 
     /**
@@ -79,8 +78,7 @@ public class HTMLVideoElement extends HTMLMediaElement {
      */
     @JsxSetter
     public void setHeight(final int height) {
-        // values greater than 2147483647 are negative here
-        getDomNodeOrDie().setAttribute("height", Integer.toString(Math.max(0, height)));
+        setUnsignedIntAttribute("height", height, 0);
     }
 
     @Override

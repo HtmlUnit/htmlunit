@@ -183,17 +183,8 @@ public class HTMLTableCellElement extends HTMLElement {
      * @param colSpan the value of the {@code colSpan} attribute
      */
     @JsxSetter
-    public void setColSpan(final String colSpan) {
-        try {
-            final int i = (int) Double.parseDouble(colSpan);
-            if (i <= 0) {
-                throw new NumberFormatException(colSpan);
-            }
-            getDomNodeOrDie().setAttribute("colSpan", Integer.toString(i));
-        }
-        catch (final NumberFormatException e) {
-            getDomNodeOrDie().setAttribute("colSpan", "1");
-        }
+    public void setColSpan(final int colSpan) {
+        setUnsignedIntAttribute("colspan", colSpan, 1);
     }
 
     /**
@@ -210,21 +201,8 @@ public class HTMLTableCellElement extends HTMLElement {
      * @param rowSpan the value of the {@code rowSpan} attribute
      */
     @JsxSetter
-    public void setRowSpan(final String rowSpan) {
-        try {
-            final int i = (int) Double.parseDouble(rowSpan);
-            if (i < 0) {
-                getDomNodeOrDie().setAttribute("rowSpan", "1");
-                return;
-            }
-            if (i == 0) {
-                throw new NumberFormatException(rowSpan);
-            }
-            getDomNodeOrDie().setAttribute("rowSpan", Integer.toString(i));
-        }
-        catch (final NumberFormatException e) {
-            getDomNodeOrDie().setAttribute("rowSpan", "0");
-        }
+    public void setRowSpan(final int rowSpan) {
+        setUnsignedIntAttribute("rowspan", rowSpan, 1);
     }
 
     /**

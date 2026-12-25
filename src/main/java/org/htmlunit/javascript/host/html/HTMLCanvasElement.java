@@ -69,8 +69,7 @@ public class HTMLCanvasElement extends HTMLElement {
      */
     @JsxSetter
     public void setWidth(final int width) {
-        // values greater than 2147483647 are negative here
-        getDomNodeOrDie().setAttribute("width", Integer.toString(width < 0 ? 300 : width));
+        setUnsignedIntAttribute("width", width, 300);
     }
 
     /**
@@ -88,8 +87,7 @@ public class HTMLCanvasElement extends HTMLElement {
      */
     @JsxSetter
     public void setHeight(final int height) {
-        // values greater than 2147483647 are negative here
-        getDomNodeOrDie().setAttribute("height", Integer.toString(height < 0 ? 150 : height));
+        setUnsignedIntAttribute("height", height, 150);
     }
 
     /**

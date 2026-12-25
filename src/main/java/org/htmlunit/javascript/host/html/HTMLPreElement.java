@@ -59,7 +59,7 @@ public class HTMLPreElement extends HTMLElement {
      * @param width the {@code width} property value
      */
     @JsxSetter(propertyName = "width")
-    public void setWidth_js(final String width) {
-        getDomNodeOrDie().setAttribute("width", width);
+    public void setWidth_js(final int width) {
+        getDomNodeOrDie().setAttribute("width", Integer.toString(width));
     }
 }

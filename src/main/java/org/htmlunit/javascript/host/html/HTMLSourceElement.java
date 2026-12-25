@@ -153,7 +153,7 @@ public class HTMLSourceElement extends HTMLElement {
      */
     @JsxSetter
     public void setHeight(final int height) {
-        getDomNodeOrDie().setAttribute("height", Integer.toString(Math.max(height, 0)));
+        setUnsignedIntAttribute("height", height, 0);
     }
 
     /**
@@ -174,7 +174,7 @@ public class HTMLSourceElement extends HTMLElement {
      */
     @JsxSetter
     public void setWidth(final int width) {
-        getDomNodeOrDie().setAttribute("width", Integer.toString(Math.max(width, 0)));
+        setUnsignedIntAttribute("width", width, 0);
     }
 
     /**

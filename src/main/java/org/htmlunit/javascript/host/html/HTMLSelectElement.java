@@ -354,8 +354,8 @@ public class HTMLSelectElement extends HTMLElement {
      * @param size the {@code size} attribute value
      */
     @JsxSetter
-    public void setSize(final String size) {
-        getDomNodeOrDie().setAttribute("size", size);
+    public void setSize(final int size) {
+        setUnsignedIntAttribute("size", size, 0);
     }
 
     /**

@@ -433,7 +433,7 @@ public class HTMLObjectElement extends HTMLElement {
      */
     @JsxSetter
     public void setHspace(final int hspace) {
-        getDomNodeOrDie().setAttribute("hspace", Integer.toString(Math.max(hspace, 0)));
+        setUnsignedIntAttribute("hspace", hspace, 0);
     }
 
     /**
@@ -454,7 +454,7 @@ public class HTMLObjectElement extends HTMLElement {
      */
     @JsxSetter
     public void setVspace(final int vspace) {
-        getDomNodeOrDie().setAttribute("vspace", Integer.toString(Math.max(vspace, 0)));
+        setUnsignedIntAttribute("vspace", vspace, 0);
     }
 
     /**

@@ -25,7 +25,6 @@ import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxFunction;
 import org.htmlunit.javascript.configuration.JsxGetter;
 import org.htmlunit.javascript.configuration.JsxSetter;
-import org.htmlunit.javascript.host.dom.DOMException;
 import org.htmlunit.javascript.host.dom.NodeList;
 import org.htmlunit.util.HtmlUtils;
 
@@ -118,18 +117,8 @@ public class HTMLTextAreaElement extends HTMLElement {
      * @param cols the number of columns in this text area
      */
     @JsxSetter
-    public void setCols(final String cols) {
-        try {
-            final int i = Float.valueOf(cols).intValue();
-            if (i < 0) {
-                getDomNodeOrDie().setAttribute("cols", null);
-                return;
-            }
-            getDomNodeOrDie().setAttribute("cols", Integer.toString(i));
-        }
-        catch (final NumberFormatException e) {
-            getDomNodeOrDie().setAttribute("cols", "20");
-        }
+    public void setCols(final int cols) {
+        setPositiveIntAttribute("cols", cols, 20);
     }
 
     /**
@@ -146,18 +135,8 @@ public class HTMLTextAreaElement extends HTMLElement {
      * @param rows the number of rows in this text area
      */
     @JsxSetter
-    public void setRows(final String rows) {
-        try {
-            final int i = Float.valueOf(rows).intValue();
-            if (i < 0) {
-                getDomNodeOrDie().setAttribute("rows", null);
-                return;
-            }
-            getDomNodeOrDie().setAttribute("rows", Integer.toString(i));
-        }
-        catch (final NumberFormatException e) {
-            getDomNodeOrDie().setAttribute("rows", "2");
-        }
+    public void setRows(final int rows) {
+        setPositiveIntAttribute("rows", rows, 2);
     }
 
     /**
@@ -321,20 +300,8 @@ public class HTMLTextAreaElement extends HTMLElement {
      * @param maxLength maximum number of characters in this text area
      */
     @JsxSetter
-    public void setMaxLength(final String maxLength) {
-        try {
-            final int i = Integer.parseInt(maxLength);
-
-            if (i < 0) {
-                throw JavaScriptEngine.asJavaScriptException(getWindow(),
-                        "New value for maxLength '" + maxLength + "' is smaller than zero.",
-                        DOMException.INDEX_SIZE_ERR);
-            }
-            getDomNodeOrDie().setAttribute("maxLength", maxLength);
-        }
-        catch (final NumberFormatException e) {
-            getDomNodeOrDie().setAttribute("maxLength", "0");
-        }
+    public void setMaxLength(final int maxLength) {
+        setNonNegativeIntAttribute("maxlength", maxLength);
     }
 
     /**
@@ -351,19 +318,8 @@ public class HTMLTextAreaElement extends HTMLElement {
      * @param minLength minimum number of characters in this text area
      */
     @JsxSetter
-    public void setMinLength(final String minLength) {
-        try {
-            final int i = Integer.parseInt(minLength);
-
-            if (i < 0) {
-                throw JavaScriptEngine.throwAsScriptRuntimeEx(
-                    new NumberFormatException("New value for minLength '" + minLength + "' is smaller than zero."));
-            }
-            getDomNodeOrDie().setAttribute("minLength", minLength);
-        }
-        catch (final NumberFormatException e) {
-            getDomNodeOrDie().setAttribute("minLength", "0");
-        }
+    public void setMinLength(final int minLength) {
+        setNonNegativeIntAttribute("minlength", minLength);
     }
 
     /**

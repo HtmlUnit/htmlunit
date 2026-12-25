@@ -1100,6 +1100,46 @@ public class HTMLElement extends Element {
     }
 
     /**
+     * Sets the value of an attribute reflected as non-negative number.
+     *
+     * @param name the name of the attribute
+     * @param value the new value; numbers greater than 2147483647 are negative here
+     * @param defaultValue the value used if the new one is out of range
+     * @see <a href="https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#reflecting-content-attributes-in-idl-attributes">HTML Standard</a>
+     */
+    protected void setUnsignedIntAttribute(final String name, final int value, final int defaultValue) {
+        getDomNodeOrDie().setAttribute(name, Integer.toString(value < 0 ? defaultValue : value));
+    }
+
+    /**
+     * Sets the value of an attribute 'limited to only positive numbers with fallback'.
+     *
+     * @param name the name of the attribute
+     * @param value the new value; numbers greater than 2147483647 are negative here
+     * @param defaultValue the value used if the new one is zero or out of range
+     * @see <a href="https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#limited-to-only-positive-numbers-with-fallback">HTML Standard</a>
+     */
+    protected void setPositiveIntAttribute(final String name, final int value, final int defaultValue) {
+        setUnsignedIntAttribute(name, value == 0 ? defaultValue : value, defaultValue);
+    }
+
+    /**
+     * Sets the value of an attribute 'limited to only non-negative numbers'.
+     *
+     * @param name the name of the attribute
+     * @param value the new value; an {@code IndexSizeError} is thrown if this is negative
+     * @see <a href="https://html.spec.whatwg.org/multipage/common-dom-interfaces.html#limited-to-only-non-negative-numbers">HTML Standard</a>
+     */
+    protected void setNonNegativeIntAttribute(final String name, final int value) {
+        if (value < 0) {
+            throw JavaScriptEngine.asJavaScriptException(this,
+                    "The value provided for '" + name + "' (" + value + ") is negative.",
+                    DOMException.INDEX_SIZE_ERR);
+        }
+        getDomNodeOrDie().setAttribute(name, Integer.toString(value));
+    }
+
+    /**
      * Returns the value of an attribute limited to known (case-insensitive) keywords.
      *
      * @param name the name of the attribute

@@ -337,7 +337,7 @@ public class HTMLInputElement extends HTMLElement {
      */
     @JsxSetter
     public void setMaxLength(final int length) {
-        getDomNodeOrDie().setMaxLength(length);
+        setNonNegativeIntAttribute("maxlength", length);
     }
 
     /**
@@ -356,7 +356,7 @@ public class HTMLInputElement extends HTMLElement {
      */
     @JsxSetter
     public void setMinLength(final int length) {
-        getDomNodeOrDie().setMinLength(length);
+        setNonNegativeIntAttribute("minlength", length);
     }
 
     /**
@@ -684,8 +684,13 @@ public class HTMLInputElement extends HTMLElement {
      * @param size the new {@code size} value
      */
     @JsxSetter
-    public void setSize(final String size) {
-        getDomNodeOrDie().setSize(size);
+    public void setSize(final int size) {
+        if (size == 0) {
+            throw JavaScriptEngine.asJavaScriptException(this,
+                    "The value provided for 'size' is 0, which is an invalid size.",
+                    DOMException.INDEX_SIZE_ERR);
+        }
+        setPositiveIntAttribute("size", size, 20);
     }
 
     /**
@@ -770,7 +775,7 @@ public class HTMLInputElement extends HTMLElement {
      */
     @JsxSetter
     public void setWidth(final int width) {
-        getDomNodeOrDie().setAttribute("width", Integer.toString(width));
+        setUnsignedIntAttribute("width", width, 0);
     }
 
     /**
@@ -788,7 +793,7 @@ public class HTMLInputElement extends HTMLElement {
      */
     @JsxSetter
     public void setHeight(final int height) {
-        getDomNodeOrDie().setAttribute("height", Integer.toString(height));
+        setUnsignedIntAttribute("height", height, 0);
     }
 
     /**

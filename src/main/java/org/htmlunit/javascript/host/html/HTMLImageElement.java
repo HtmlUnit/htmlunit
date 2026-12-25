@@ -178,8 +178,8 @@ public class HTMLImageElement extends HTMLElement {
      * @param width the value of the {@code width} property
      */
     @JsxSetter
-    public void setWidth(final String width) {
-        getDomNodeOrDie().setAttribute("width", width);
+    public void setWidth(final int width) {
+        setUnsignedIntAttribute("width", width, 0);
     }
 
     /**
@@ -197,8 +197,8 @@ public class HTMLImageElement extends HTMLElement {
      * @param height the value of the {@code height} property
      */
     @JsxSetter
-    public void setHeight(final String height) {
-        getDomNodeOrDie().setAttribute("height", height);
+    public void setHeight(final int height) {
+        setUnsignedIntAttribute("height", height, 0);
     }
 
     /**
@@ -370,7 +370,7 @@ public class HTMLImageElement extends HTMLElement {
      */
     @JsxSetter
     public void setHspace(final int hspace) {
-        getDomNodeOrDie().setAttribute("hspace", Integer.toString(Math.max(hspace, 0)));
+        setUnsignedIntAttribute("hspace", hspace, 0);
     }
 
     /**
@@ -391,7 +391,7 @@ public class HTMLImageElement extends HTMLElement {
      */
     @JsxSetter
     public void setVspace(final int vspace) {
-        getDomNodeOrDie().setAttribute("vspace", Integer.toString(Math.max(vspace, 0)));
+        setUnsignedIntAttribute("vspace", vspace, 0);
     }
 
     /**

@@ -9,6 +9,11 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                The setters of all number properties (e.g. cols, rows, maxLength, minLength, size, colSpan, rowSpan,
+                span, and the width of pre, img, and input) convert the value like browsers do; values out of range
+                are replaced by the default or an IndexSizeError is thrown.
+            </action>
+            <action type="fix" dev="rbri">
                 Input type range: invalid values of min, max, step, and value (e.g. 'NaN' or 'Infinity') are ignored
                 and no longer result in the value 'NaN'; an invalid value is replaced by the default value and
                 step='any' is supported.

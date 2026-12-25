@@ -3178,4 +3178,39 @@ public class HTMLTextAreaElementTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"5 20 20 3 20 7 7 20 20 20 1",
+             "5 2 2 3 2 7 7 2 2 2 1",
+             "5 0 IndexSizeError3 3 IndexSizeError3 7 7 0 0 0 1",
+             "5 0 IndexSizeError3 3 IndexSizeError3 7 7 0 0 0 1"})
+    public void setNumbers() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test(name, property) {\n"
+            + "    var values = [5, 0, -1, 3.7, 2147483648, '7', ' 7 ', 'abc', null, undefined, true];\n"
+            + "    log(values.map(function(value) {\n"
+            + "      var elem = document.createElement(name);\n"
+            + "      elem.setAttribute(property, '3');\n"
+            + "      try {\n"
+            + "        elem[property] = value;\n"
+            + "        return elem.getAttribute(property);\n"
+            + "      } catch(e) {\n"
+            + "        return e.name + (e instanceof DOMException ? '' : '!') + elem.getAttribute(property);\n"
+            + "      }\n"
+            + "    }).join(' '));\n"
+            + "  }\n"
+            + "  test('textarea', 'cols');\n"
+            + "  test('textarea', 'rows');\n"
+            + "  test('textarea', 'maxLength');\n"
+            + "  test('textarea', 'minLength');\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

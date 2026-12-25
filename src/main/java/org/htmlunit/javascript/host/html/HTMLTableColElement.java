@@ -62,13 +62,8 @@ public class HTMLTableColElement extends HTMLElement {
      * @param span the value of the {@code span} property
      */
     @JsxSetter
-    public void setSpan(final Object span) {
-        final double d = JavaScriptEngine.toNumber(span);
-        int i = (int) d;
-        if (i < 1) {
-            i = 1;
-        }
-        getDomNodeOrDie().setAttribute("span", Integer.toString(i));
+    public void setSpan(final int span) {
+        setUnsignedIntAttribute("span", span, 1);
     }
 
     /**
