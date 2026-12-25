@@ -493,7 +493,9 @@ public class HTMLAreaElementTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"8081", "http://example.com:8081/p?q#h"})
+    @Alerts(DEFAULT = {"8081", "http://example.com:8081/p?q#h"},
+            FF = {"8080", "http://example.com:8080/p?q#h"},
+            FF_ESR = {"8080", "http://example.com:8080/p?q#h"})
     public void setPortLeadingDigits() throws Exception {
         setProperty("port", "http://example.com:8080/p?q#h", "8081abc");
     }

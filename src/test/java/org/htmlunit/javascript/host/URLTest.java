@@ -1511,7 +1511,9 @@ public class URLTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"8081", "http://example.com:8081/p?q#h"})
+    @Alerts(DEFAULT = {"8081", "http://example.com:8081/p?q#h"},
+            FF = {"8080", "http://example.com:8080/p?q#h"},
+            FF_ESR = {"8080", "http://example.com:8080/p?q#h"})
     public void portLeadingDigits() throws Exception {
         setPort("http://example.com:8080/p?q#h", "8081abc");
     }
@@ -1529,7 +1531,9 @@ public class URLTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"", "http://example.com/p?q#h"})
+    @Alerts(DEFAULT = {"", "http://example.com/p?q#h"},
+            FF = {"8080", "http://example.com:8080/p?q#h"},
+            FF_ESR = {"8080", "http://example.com:8080/p?q#h"})
     public void portLeadingDigitsDefault() throws Exception {
         setPort("http://example.com:8080/p?q#h", "80abc");
     }
@@ -1646,7 +1650,9 @@ public class URLTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts("http://example.org:81/p?q#h")
+    @Alerts(DEFAULT = "http://example.org:81/p?q#h",
+            FF = "http://example.org:8080/p?q#h",
+            FF_ESR = "http://example.org:8080/p?q#h")
     public void hostLeadingDigitsPort() throws Exception {
         setHost("http://example.com:8080/p?q#h", "example.org:81abc");
     }
@@ -1814,15 +1820,12 @@ public class URLTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"http://1.2.0.3/",
-             "http://127.0.0.1/",
-             "http://0.0.1.0/",
-             "http://1.2.3.4/",
-             "http://255.255.255.255/",
-             "http://0.0.0.0/",
-             "http://a.0x1g/",
-             "http://1../",
-             "http://127.0.0.1/"})
+    @Alerts(DEFAULT = {"http://1.2.0.3/", "http://127.0.0.1/", "http://0.0.1.0/", "http://1.2.3.4/", "http://255.255.255.255/",
+                       "http://0.0.0.0/", "http://a.0x1g/", "http://1../", "http://127.0.0.1/"},
+            FF = {"http://1.2.0.3/", "http://127.0.0.1/", "http://0.0.1.0/", "http://1.2.3.4/", "http://255.255.255.255/",
+                  "TypeError", "http://a.0x1g/", "http://1../", "http://127.0.0.1/"},
+            FF_ESR = {"http://1.2.0.3/", "http://127.0.0.1/", "http://0.0.1.0/", "http://1.2.3.4/", "http://255.255.255.255/",
+                      "TypeError", "http://a.0x1g/", "http://1../", "http://127.0.0.1/"})
     public void ctorHostIPv4() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><body>\n"
@@ -1985,18 +1988,15 @@ public class URLTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"http://a.b/a%20b/%C3%BC?%C3%A4%20b#%C3%BC%20c",
-             "http://a.b/y/z",
-             "http://a.b/y",
-             "http://a.b/",
-             "http://a.b/x/",
-             "http://a.b/",
-             "http://a.b/x/y",
-             "http://a.b/p%q",
-             "http://a.b/a+b,c!$&()*~",
-             "http://a.b/?x",
-             "http://a.b/#x",
-             "file:///y"})
+    @Alerts(DEFAULT = {"http://a.b/a%20b/%C3%BC?%C3%A4%20b#%C3%BC%20c", "http://a.b/y/z", "http://a.b/y",
+                       "http://a.b/", "http://a.b/x/", "http://a.b/", "http://a.b/x/y", "http://a.b/p%q",
+                       "http://a.b/a+b,c!$&()*~", "http://a.b/?x","http://a.b/#x", "file://x/y"},
+            FF = {"http://a.b/a%20b/%C3%BC?%C3%A4%20b#%C3%BC%20c", "http://a.b/y/z", "http://a.b/y",
+                  "http://a.b/", "http://a.b/x/", "http://a.b/", "http://a.b/x/y", "http://a.b/p%q",
+                  "http://a.b/a+b,c!$&()*~", "http://a.b/?x","http://a.b/#x", "file:///y"},
+            FF_ESR = {"http://a.b/a%20b/%C3%BC?%C3%A4%20b#%C3%BC%20c", "http://a.b/y/z", "http://a.b/y",
+                      "http://a.b/", "http://a.b/x/", "http://a.b/", "http://a.b/x/y", "http://a.b/p%q",
+                      "http://a.b/a+b,c!$&()*~", "http://a.b/?x","http://a.b/#x", "file:///y"})
     public void ctorPath() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><body>\n"
@@ -2050,18 +2050,12 @@ public class URLTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"TypeError",
-             "TypeError",
-             "TypeError",
-             "mailto:y#x",
-             "http://a.b/p/q?x",
-             "http://a.b/p?q",
-             "http://u:p@a.b/x",
-             "https://c.d/e",
-             "http://a.b/p/x",
-             "http://x/",
-             "c:d",
-             "http://a.b/x/y"})
+    @Alerts(DEFAULT = {"TypeError", "TypeError", "TypeError", "mailto:y#x", "http://a.b/p/q?x", "http://a.b/p?q",
+                       "http://u:p@a.b/x", "https://c.d/e", "http://a.b/p/x", "http://x/", "file:///C:/d", "http://a.b/x/y"},
+            FF = {"TypeError", "TypeError", "TypeError", "mailto:y#x", "http://a.b/p/q?x", "http://a.b/p?q",
+                  "http://u:p@a.b/x", "https://c.d/e", "http://a.b/p/x", "http://x/", "c:d", "http://a.b/x/y"},
+            FF_ESR = {"TypeError", "TypeError", "TypeError", "mailto:y#x", "http://a.b/p/q?x", "http://a.b/p?q",
+                      "http://u:p@a.b/x", "https://c.d/e", "http://a.b/p/x", "http://x/", "c:d", "http://a.b/x/y"})
     public void ctorBase() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><body>\n"

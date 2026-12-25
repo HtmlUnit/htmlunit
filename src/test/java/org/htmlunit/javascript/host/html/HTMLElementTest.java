@@ -8284,7 +8284,7 @@ public class HTMLElementTest extends WebDriverTestCase {
                   "TypeError: Element.moveBefore: Argument 2 is not an object.",
                   "HierarchyRequestError: Element.moveBefore: Different root node.",
                   "TypeError: Document.moveBefore: At least 2 arguments required, but only 1 passed",
-                  "TypeError: DocumentFragment.moveBefore: At least 2 arguments required, but only 1 passed§"},
+                  "TypeError: DocumentFragment.moveBefore: At least 2 arguments required, but only 1 passed"},
             FF_ESR = {"TypeError: Element.moveBefore: At least 2 arguments required, but only 0 passed",
                       "TypeError: Element.moveBefore: At least 2 arguments required, but only 1 passed",
                       "TypeError: Element.moveBefore: Argument 1 is not an object.",
