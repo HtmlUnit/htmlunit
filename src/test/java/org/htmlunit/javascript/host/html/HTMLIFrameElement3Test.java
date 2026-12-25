@@ -1626,4 +1626,40 @@ public class HTMLIFrameElement3Test extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"",
+             "http://a.b/x%20y",
+             "http://a:b:c",
+             "mailto:x",
+             "http://a.b/",
+             "§§URL§§x",
+             "",
+             "http://a.b/x%20y",
+             "http://a:b:c",
+             "mailto:x",
+             "http://a.b/",
+             "§§URL§§x"})
+    public void srcAbsolute() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  ['iframe', 'frame'].forEach(function(name) {\n"
+            + "    var elem = document.createElement(name);\n"
+            + "    log(elem.src);\n"
+            + "    elem.setAttribute('src', 'http://A.b/x y'); log(elem.src);\n"
+            + "    elem.setAttribute('src', 'http://a:b:c'); log(elem.src);\n"
+            + "    elem.setAttribute('src', 'mailto:x'); log(elem.src);\n"
+            + "    elem.setAttribute('src', ' http://a.b/ '); log(elem.src);\n"
+            + "    elem.setAttribute('src', 'x'); log(elem.src);\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        expandExpectedAlertsVariables(URL_FIRST);
+        loadPageVerifyTitle2(html);
+    }
 }

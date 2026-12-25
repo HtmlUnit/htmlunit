@@ -555,7 +555,7 @@ public class HTMLInputElement extends HTMLElement {
      */
     @JsxGetter
     public String getSrc() {
-        return getDomNodeOrDie().getSrc();
+        return getUrlAttribute("src");
     }
 
     /**

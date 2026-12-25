@@ -357,8 +357,21 @@ public final class UrlUtils {
      * @see <a href="https://url.spec.whatwg.org/#string-utf-8-percent-encode">URL Standard - UTF-8 percent-encode</a>
      */
     private static String percentEncode(final String value, final String encodeSet) {
+        return percentEncode(value, encodeSet, UTF_8);
+    }
+
+    /**
+     * Percent-encodes control chars, everything outside of ASCII, and the given chars.
+     *
+     * @param value the string to encode
+     * @param encodeSet the (ASCII) chars to encode
+     * @param charset the charset used to encode the non ASCII chars
+     * @return the encoded string
+     * @see #percentEncode(String, String)
+     */
+    private static String percentEncode(final String value, final String encodeSet, final Charset charset) {
         final StringBuilder result = new StringBuilder(value.length());
-        for (final byte b : StringUtils.toUsvString(value).getBytes(UTF_8)) {
+        for (final byte b : StringUtils.toUsvString(value).getBytes(charset)) {
             // the bytes of non ASCII chars are negative
             if (b >= ' ' && b != 0x7F && encodeSet.indexOf(b) == -1) {
                 result.append((char) b);
@@ -387,7 +400,7 @@ public final class UrlUtils {
         if (query == null) {
             return null;
         }
-        return percentEncode(removeTabAndNewline(query), QUERY_ENCODE_SET);
+        return percentEncode(removeTabAndNewline(query), QUERY_ENCODE_SET, UTF_8);
     }
 
     /**
@@ -789,6 +802,20 @@ public final class UrlUtils {
      * @see <a href="https://url.spec.whatwg.org/#concept-basic-url-parser">URL Standard - basic URL parser</a>
      */
     public static URL parseAbsoluteUrl(final String url) throws MalformedURLException {
+        return parseAbsoluteUrl(url, UTF_8);
+    }
+
+    /**
+     * Creates a URL from the given absolute URL string like the URL parser of the URL Standard.
+     *
+     * @param url the absolute URL string
+     * @param queryCharset the charset used to percent-encode the query (for urls from a document
+     *        this is the encoding of the document)
+     * @return the URL
+     * @throws MalformedURLException if this is not a valid absolute URL
+     * @see #parseAbsoluteUrl(String)
+     */
+    public static URL parseAbsoluteUrl(final String url, final Charset queryCharset) throws MalformedURLException {
         String spec = removeIgnoredCharacters(url);
         final String givenScheme = getScheme(spec);
         if (givenScheme == null) {
@@ -810,7 +837,7 @@ public final class UrlUtils {
         String query = "";
         pos = spec.indexOf('?');
         if (pos > -1) {
-            query = "?" + encodeQuery(spec.substring(pos + 1));
+            query = "?" + percentEncode(spec.substring(pos + 1), QUERY_ENCODE_SET, queryCharset);
             spec = spec.substring(0, pos);
         }
 

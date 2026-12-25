@@ -80,4 +80,41 @@ public class HTMLBaseElementTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"§§URL§§",
+             "http://a.b/x%20y",
+             "http://a:b:c",
+             "mailto:x",
+             "http://a.b/",
+             "§§URL§§x",
+             "§§URL§§",
+             "§§URL§§x"})
+    public void hrefAbsolute() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head></head><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  ['base'].forEach(function(name) {\n"
+            + "    var elem = document.createElement(name);\n"
+            + "    log(elem.href);\n"
+            + "    elem.setAttribute('href', 'http://A.b/x y'); log(elem.href);\n"
+            + "    elem.setAttribute('href', 'http://a:b:c'); log(elem.href);\n"
+            + "    elem.setAttribute('href', 'mailto:x'); log(elem.href);\n"
+            + "    elem.setAttribute('href', ' http://a.b/ '); log(elem.href);\n"
+            + "    elem.setAttribute('href', 'x'); log(elem.href);\n"
+            + "    elem.setAttribute('href', ''); log(elem.href);\n"
+            + "  });\n"
+            + "  var base = document.createElement('base');\n"
+            + "  base.href = 'x';\n"
+            + "  document.head.appendChild(base);\n"
+            + "  log(base.href);\n"
+            + "</script></body></html>";
+
+        expandExpectedAlertsVariables(URL_FIRST);
+        loadPageVerifyTitle2(html);
+    }
 }

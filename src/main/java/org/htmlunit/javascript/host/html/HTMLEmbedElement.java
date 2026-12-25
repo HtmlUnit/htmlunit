@@ -14,14 +14,8 @@
  */
 package org.htmlunit.javascript.host.html;
 
-import static org.htmlunit.html.DomElement.isAttributeDefined;
-
-import java.net.MalformedURLException;
-import java.net.URL;
-
 import org.htmlunit.html.DomElement;
 import org.htmlunit.html.HtmlEmbed;
-import org.htmlunit.html.HtmlPage;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxGetter;
@@ -108,19 +102,7 @@ public class HTMLEmbedElement extends HTMLElement {
      */
     @JsxGetter
     public String getSrc() {
-        final HtmlEmbed embed = (HtmlEmbed) getDomNodeOrDie();
-        String src = embed.getAttributeDirect("src");
-        if (!isAttributeDefined(src)) {
-            return src;
-        }
-        try {
-            final URL expandedSrc = ((HtmlPage) embed.getPage()).getFullyQualifiedUrl(src);
-            src = expandedSrc.toString();
-        }
-        catch (final MalformedURLException ignored) {
-            // ignore
-        }
-        return src;
+        return getUrlAttribute("src");
     }
 
     /**

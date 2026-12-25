@@ -14,19 +14,14 @@
  */
 package org.htmlunit.javascript.host.html;
 
-import static org.htmlunit.html.DomElement.isAttributeDefined;
 import static org.htmlunit.javascript.configuration.SupportedBrowser.CHROME;
 import static org.htmlunit.javascript.configuration.SupportedBrowser.EDGE;
 import static org.htmlunit.javascript.configuration.SupportedBrowser.FF;
-
-import java.net.MalformedURLException;
-import java.net.URL;
 
 import org.htmlunit.html.DomElement;
 import org.htmlunit.html.DomNode;
 import org.htmlunit.html.DomText;
 import org.htmlunit.html.HtmlElement;
-import org.htmlunit.html.HtmlPage;
 import org.htmlunit.html.HtmlScript;
 import org.htmlunit.html.ScriptElement;
 import org.htmlunit.html.ScriptElementSupport;
@@ -69,19 +64,7 @@ public class HTMLScriptElement extends HTMLElement {
      */
     @JsxGetter
     public String getSrc() {
-        final HtmlScript tmpScript = (HtmlScript) getDomNodeOrDie();
-        String src = tmpScript.getSrcAttribute();
-        if (!isAttributeDefined(src)) {
-            return src;
-        }
-        try {
-            final URL expandedSrc = ((HtmlPage) tmpScript.getPage()).getFullyQualifiedUrl(src);
-            src = expandedSrc.toString();
-        }
-        catch (final MalformedURLException ignored) {
-            // ignore
-        }
-        return src;
+        return getUrlAttribute("src");
     }
 
     /**

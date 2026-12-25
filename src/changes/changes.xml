@@ -8,6 +8,11 @@
 
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
+            <action type="fix" dev="rbri">
+                The properties blockquote.cite, q.cite, del.cite, ins.cite, iframe.src, frame.src, and base.href
+                return the absolute url; an invalid url is returned unchanged and no longer ends in an exception for
+                img.src and audio/video.src.
+            </action>
             <action type="add" dev="rbri">
                 URL.canParse() and URL.parse() added.
             </action>

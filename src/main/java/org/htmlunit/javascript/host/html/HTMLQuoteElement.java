@@ -49,7 +49,7 @@ public class HTMLQuoteElement extends HTMLElement {
      */
     @JsxGetter
     public String getCite() {
-        return getDomNodeOrDie().getAttributeDirect("cite");
+        return getUrlAttribute("cite");
     }
 
     /**

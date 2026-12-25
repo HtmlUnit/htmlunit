@@ -196,8 +196,7 @@ public class HTMLMediaElement extends HTMLElement {
      */
     @JsxGetter
     public String getSrc() {
-        final HtmlMedia media = (HtmlMedia) getDomNodeOrDie();
-        return media.getSrc();
+        return getUrlAttribute("src");
     }
 
     /**

@@ -48,7 +48,7 @@ public class HTMLModElement extends HTMLElement {
      */
     @JsxGetter
     public String getCite() {
-        return getDomNodeOrDie().getAttributeDirect("cite");
+        return getUrlAttribute("cite");
     }
 
     /**

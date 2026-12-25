@@ -47,4 +47,52 @@ public class HTMLQuoteElementTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"",
+             "http://a.b/x%20y",
+             "http://a:b:c",
+             "mailto:x",
+             "http://a.b/",
+             "§§URL§§x",
+             "",
+             "http://a.b/x%20y",
+             "http://a:b:c",
+             "mailto:x",
+             "http://a.b/",
+             "§§URL§§x",
+             "",
+             "http://a.b/x%20y",
+             "http://a:b:c",
+             "mailto:x",
+             "http://a.b/",
+             "§§URL§§x",
+             "",
+             "http://a.b/x%20y",
+             "http://a:b:c",
+             "mailto:x",
+             "http://a.b/",
+             "§§URL§§x"})
+    public void citeAbsolute() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  ['blockquote', 'q', 'del', 'ins'].forEach(function(name) {\n"
+            + "    var elem = document.createElement(name);\n"
+            + "    log(elem.cite);\n"
+            + "    elem.setAttribute('cite', 'http://A.b/x y'); log(elem.cite);\n"
+            + "    elem.setAttribute('cite', 'http://a:b:c'); log(elem.cite);\n"
+            + "    elem.setAttribute('cite', 'mailto:x'); log(elem.cite);\n"
+            + "    elem.setAttribute('cite', ' http://a.b/ '); log(elem.cite);\n"
+            + "    elem.setAttribute('cite', 'x'); log(elem.cite);\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        expandExpectedAlertsVariables(URL_FIRST);
+        loadPageVerifyTitle2(html);
+    }
 }

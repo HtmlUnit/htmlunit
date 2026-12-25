@@ -14,9 +14,12 @@
  */
 package org.htmlunit.javascript.host.html;
 
-import static org.htmlunit.html.DomElement.isAttributeDefined;
+import java.net.MalformedURLException;
 
+import org.htmlunit.WebClient;
 import org.htmlunit.html.HtmlBase;
+import org.htmlunit.html.HtmlElement;
+import org.htmlunit.html.HtmlPage;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxGetter;
@@ -48,9 +51,16 @@ public class HTMLBaseElement extends HTMLElement {
      */
     @JsxGetter
     public String getHref() {
-        final String href = getDomNodeOrDie().getAttributeDirect("href");
-        if (!isAttributeDefined(href)) {
-            return getWindow().getLocation().getHref();
+        // resolved against the url of the document and not against the base url
+        final HtmlElement base = getDomNodeOrDie();
+        final String href = base.getAttributeDirect("href");
+        if (base.getPage() instanceof HtmlPage page) {
+            try {
+                return serializeUrl(page, WebClient.expandUrl(page.getUrl(), href.trim()));
+            }
+            catch (final MalformedURLException ignored) {
+                // return the value
+            }
         }
         return href;
     }

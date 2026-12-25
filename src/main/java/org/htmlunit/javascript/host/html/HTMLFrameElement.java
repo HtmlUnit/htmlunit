@@ -56,7 +56,7 @@ public class HTMLFrameElement extends HTMLElement {
      */
     @JsxGetter
     public String getSrc() {
-        return getFrame().getSrcAttribute();
+        return getUrlAttribute("src");
     }
 
     /**

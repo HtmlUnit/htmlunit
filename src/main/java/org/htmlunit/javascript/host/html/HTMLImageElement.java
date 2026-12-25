@@ -92,8 +92,7 @@ public class HTMLImageElement extends HTMLElement {
      */
     @JsxGetter
     public String getSrc() {
-        final HtmlImage img = (HtmlImage) getDomNodeOrDie();
-        return img.getSrc();
+        return getUrlAttribute("src");
     }
 
     /**

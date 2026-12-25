@@ -27,6 +27,7 @@ import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.net.MalformedURLException;
+import java.net.URL;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
@@ -1212,13 +1213,25 @@ public class HTMLElement extends Element {
         final String value = element.getAttributeDirect(name);
         if (element.getPage() instanceof HtmlPage page) {
             try {
-                return UrlUtils.serialize(page.getFullyQualifiedUrl(value.trim()));
+                return serializeUrl(page, page.getFullyQualifiedUrl(value.trim()));
             }
             catch (final MalformedURLException ignored) {
                 // return the value
             }
         }
         return value;
+    }
+
+    /**
+     * Returns the normalized (e.g. lower case host, percent-encoded path) string of the url.
+     *
+     * @param page the page; the query is encoded with the charset of the page
+     * @param url the absolute url
+     * @return the normalized url string
+     * @throws MalformedURLException if the url is not valid
+     */
+    static String serializeUrl(final HtmlPage page, final URL url) throws MalformedURLException {
+        return UrlUtils.serialize(UrlUtils.parseAbsoluteUrl(url.toExternalForm(), page.getCharset()));
     }
 
     /**
