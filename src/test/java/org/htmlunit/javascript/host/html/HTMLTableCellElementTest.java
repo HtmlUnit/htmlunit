@@ -917,4 +917,30 @@ public class HTMLTableCellElementTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"[][][row][col][rowgroup][colgroup][][]", "[row][]"})
+    public void scopeParse() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function parse(tag, attribute, property, values) {\n"
+            + "    log(values.map(function(value) {\n"
+            + "      var elem = document.createElement(tag);\n"
+            + "      if (value !== null) {\n"
+            + "        elem.setAttribute(attribute, value);\n"
+            + "      }\n"
+            + "      return '[' + elem[property] + ']';\n"
+            + "    }).join(''));\n"
+            + "  }\n"
+            + "  parse('th', 'scope', 'scope', [null, '', 'ROW', 'col', 'rowgroup', 'ColGroup', 'auto', 'x']);\n"
+            + "  parse('td', 'scope', 'scope', ['ROW', 'x']);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

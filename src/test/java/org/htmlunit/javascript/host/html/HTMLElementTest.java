@@ -9879,4 +9879,145 @@ public class HTMLElementTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("[][][ltr][rtl][auto][]")
+    public void dirParse() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function parse(tag, attribute, property, values) {\n"
+            + "    log(values.map(function(value) {\n"
+            + "      var elem = document.createElement(tag);\n"
+            + "      if (value !== null) {\n"
+            + "        elem.setAttribute(attribute, value);\n"
+            + "      }\n"
+            + "      return '[' + elem[property] + ']';\n"
+            + "    }).join(''));\n"
+            + "  }\n"
+            + "  parse('div', 'dir', 'dir', [null, '', 'LTR', 'rtl', 'Auto', 'x']);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"rtl", "RTL", "", "x"})
+    public void dirSet() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var div = document.createElement('div');\n"
+            + "  ['RTL', 'x'].forEach(function(value) {\n"
+            + "    div.dir = value;\n"
+            + "    log(div.dir);\n"
+            + "    log(div.getAttribute('dir'));\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"[inherit][true][true][false][plaintext-only][inherit][inherit]",
+             "[false][true][true][false][true][false]"})
+    public void contentEditableParse() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function parse(tag, attribute, property, values) {\n"
+            + "    log(values.map(function(value) {\n"
+            + "      var elem = document.createElement(tag);\n"
+            + "      if (value !== null) {\n"
+            + "        elem.setAttribute(attribute, value);\n"
+            + "      }\n"
+            + "      return '[' + elem[property] + ']';\n"
+            + "    }).join(''));\n"
+            + "  }\n"
+            + "  parse('div', 'contenteditable', 'contentEditable',\n"
+            + "        [null, '', 'TRUE', 'False', 'plaintext-ONLY', 'x', 'inherit']);\n"
+            + "  parse('div', 'contenteditable', 'isContentEditable',\n"
+            + "        [null, '', 'TRUE', 'False', 'plaintext-ONLY', 'x']);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true", "false", "plaintext-only", "null", "true"})
+    public void contentEditableSet() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var div = document.createElement('div');\n"
+            + "  ['TRUE', 'false', 'plaintext-only', 'Inherit', true].forEach(function(value) {\n"
+            + "    div.contentEditable = value;\n"
+            + "    log(div.getAttribute('contenteditable'));\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"SyntaxError/DOMException", "SyntaxError/DOMException", "null"})
+    public void contentEditableSetInvalid() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var div = document.createElement('div');\n"
+            + "  ['', 'x'].forEach(function(value) {\n"
+            + "    try {\n"
+            + "      div.contentEditable = value;\n"
+            + "      log('no exception');\n"
+            + "    } catch(e) { logEx(e); }\n"
+            + "  });\n"
+            + "  log(div.getAttribute('contenteditable'));\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"inherit", "true", "false"})
+    public void contentEditableInvalidInherited() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var div = document.createElement('div');\n"
+            + "  div.innerHTML = '<p contenteditable=\"x\">text</p>';\n"
+            + "  div.contentEditable = 'true';\n"
+            + "  var p = div.firstChild;\n"
+            + "  log(p.contentEditable);\n"
+            + "  log(p.isContentEditable);\n"
+            + "  p.contentEditable = 'false';\n"
+            + "  log(p.isContentEditable);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

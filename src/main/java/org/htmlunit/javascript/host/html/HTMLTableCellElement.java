@@ -334,7 +334,7 @@ public class HTMLTableCellElement extends HTMLElement {
      */
     @JsxGetter
     public String getScope() {
-        return getDomNodeOrDie().getAttributeDirect("scope");
+        return getKeywordAttribute("scope", "", "", "row", "col", "rowgroup", "colgroup");
     }
 
     /**

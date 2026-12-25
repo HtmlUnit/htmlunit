@@ -4400,4 +4400,77 @@ public class HTMLFormElementTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("[get][get][get][post][dialog][get][get]")
+    public void methodParse() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function parse(tag, attribute, property, values) {\n"
+            + "    log(values.map(function(value) {\n"
+            + "      var elem = document.createElement(tag);\n"
+            + "      if (value !== null) {\n"
+            + "        elem.setAttribute(attribute, value);\n"
+            + "      }\n"
+            + "      return '[' + elem[property] + ']';\n"
+            + "    }).join(''));\n"
+            + "  }\n"
+            + "  parse('form', 'method', 'method', [null, '', 'get', 'POST', 'Dialog', 'x', ' post']);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"post", "POST", "get", "abc", "get", ""})
+    public void methodSet() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var form = document.createElement('form');\n"
+            + "  ['POST', 'abc', ''].forEach(function(value) {\n"
+            + "    form.method = value;\n"
+            + "    log(form.method);\n"
+            + "    log(form.getAttribute('method'));\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"[application/x-www-form-urlencoded][application/x-www-form-urlencoded][text/plain][multipart/form-data][application/x-www-form-urlencoded]",
+             "[application/x-www-form-urlencoded][text/plain]"})
+    public void enctypeParse() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function parse(tag, attribute, property, values) {\n"
+            + "    log(values.map(function(value) {\n"
+            + "      var elem = document.createElement(tag);\n"
+            + "      if (value !== null) {\n"
+            + "        elem.setAttribute(attribute, value);\n"
+            + "      }\n"
+            + "      return '[' + elem[property] + ']';\n"
+            + "    }).join(''));\n"
+            + "  }\n"
+            + "  parse('form', 'enctype', 'enctype', [null, '', 'TEXT/PLAIN', 'multipart/form-data', 'x']);\n"
+            + "  parse('form', 'enctype', 'encoding', [null, 'Text/plain']);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

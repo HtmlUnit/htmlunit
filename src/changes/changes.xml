@@ -9,6 +9,11 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                The properties form.method, form.enctype, dir, scope, and contentEditable return the normalized value
+                (e.g. form.method returns 'get' if there is no or an invalid attribute); contentEditable throws a
+                SyntaxError for invalid values.
+            </action>
+            <action type="fix" dev="rbri">
                 Storage and DOMStringMap (dataset) support numeric names; dataset ignores names with a dash
                 followed by a lower case letter.
             </action>

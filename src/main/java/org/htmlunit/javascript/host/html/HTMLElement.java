@@ -1200,7 +1200,7 @@ public class HTMLElement extends Element {
      */
     @JsxGetter
     public String getDir() {
-        return getDomNodeOrDie().getAttributeDirect("dir");
+        return getKeywordAttribute("dir", "", "", "ltr", "rtl", "auto");
     }
 
     /**
@@ -1599,23 +1599,32 @@ public class HTMLElement extends Element {
      */
     @JsxGetter
     public String getContentEditable() {
-        final String attribute = getDomNodeOrDie().getAttribute("contentEditable");
-        if (!isAttributeDefined(attribute)) {
-            return "inherit";
-        }
-        if (attribute.isEmpty()) {
-            return "true";
-        }
-        return attribute;
+        final String value = getKeywordAttribute("contenteditable", "inherit", "inherit",
+                "", "true", "false", "plaintext-only");
+        return value.isEmpty() ? "true" : value;
     }
 
     /**
-     * Sets the {@code contentEditable} property.
+     * Sets the {@code contentEditable} property; 'inherit' removes the attribute.
      * @param contentEditable the {@code contentEditable} property to set
      */
     @JsxSetter
     public void setContentEditable(final String contentEditable) {
-        getDomNodeOrDie().setAttribute("contentEditable", contentEditable);
+        final String value = contentEditable.toLowerCase(Locale.ROOT);
+        switch (value) {
+            case "inherit":
+                getDomNodeOrDie().removeAttribute("contenteditable");
+                break;
+            case "true":
+            case "false":
+            case "plaintext-only":
+                getDomNodeOrDie().setAttribute("contenteditable", value);
+                break;
+            default:
+                throw JavaScriptEngine.asJavaScriptException(this,
+                        "The value provided ('" + contentEditable + "') is not one of 'true', 'false', "
+                                + "'plaintext-only', or 'inherit'.", DOMException.SYNTAX_ERR);
+        }
     }
 
     /**

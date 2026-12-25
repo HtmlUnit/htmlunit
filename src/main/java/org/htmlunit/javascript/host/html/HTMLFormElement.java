@@ -195,7 +195,7 @@ public class HTMLFormElement extends HTMLElement implements Function {
      */
     @JsxGetter
     public String getMethod() {
-        return getHtmlForm().getMethodAttribute();
+        return getKeywordAttribute("method", "get", "get", "get", "post", "dialog");
     }
 
     /**
@@ -273,13 +273,9 @@ public class HTMLFormElement extends HTMLElement implements Function {
      */
     @JsxGetter
     public String getEnctype() {
-        final String encoding = getHtmlForm().getEnctypeAttribute();
-        if (!FormEncodingType.URL_ENCODED.getName().equals(encoding)
-                && !FormEncodingType.MULTIPART.getName().equals(encoding)
-                && !MimeType.TEXT_PLAIN.equals(encoding)) {
-            return FormEncodingType.URL_ENCODED.getName();
-        }
-        return encoding;
+        final String defaultValue = FormEncodingType.URL_ENCODED.getName();
+        return getKeywordAttribute("enctype", defaultValue, defaultValue,
+                defaultValue, FormEncodingType.MULTIPART.getName(), MimeType.TEXT_PLAIN);
     }
 
     /**
