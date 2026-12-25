@@ -1423,10 +1423,6 @@ public class CSSColorTest extends WebDriverTestCase {
      */
     @Test
     @Alerts({"green", "rgb(0, 128, 0)"})
-    @HtmlUnitNYI(CHROME = {"GREEN", "rgb(0, 128, 0)"},
-            EDGE = {"GREEN", "rgb(0, 128, 0)"},
-            FF = {"GREEN", "rgb(0, 128, 0)"},
-            FF_ESR = {"GREEN", "rgb(0, 128, 0)"})
     public void namedUpperCase() throws Exception {
         color("GREEN");
     }
@@ -1450,10 +1446,6 @@ public class CSSColorTest extends WebDriverTestCase {
      */
     @Test
     @Alerts({"currentcolor", "rgb(0, 0, 0)"})
-    @HtmlUnitNYI(CHROME = {"currentColor", "currentcolor"},
-            EDGE = {"currentColor", "currentcolor"},
-            FF = {"currentColor", "currentcolor"},
-            FF_ESR = {"currentColor", "currentcolor"})
     public void currentColor() throws Exception {
         color("currentColor");
     }

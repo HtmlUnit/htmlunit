@@ -22,7 +22,6 @@ import org.htmlunit.BrowserVersionFeatures;
 import org.htmlunit.css.StyleAttributes.Definition;
 import org.htmlunit.cssparser.dom.AbstractCSSRuleImpl;
 import org.htmlunit.html.DomElement;
-import org.htmlunit.util.StringUtils;
 
 /**
  * A css StyleDeclaration backed by a {@link DomElement}.
@@ -76,7 +75,7 @@ public class ElementCssStyleDeclaration extends AbstractCssStyleDeclaration {
      */
     @Override
     public String getCssText() {
-        return domElement_.getAttributeDirect("style");
+        return CssDeclarations.toCssText(getStyleMap(), getBrowserVersion());
     }
 
     /**
@@ -86,11 +85,7 @@ public class ElementCssStyleDeclaration extends AbstractCssStyleDeclaration {
     public String getStyleAttribute(final String name) {
         final StyleElement element = getStyleElement(name);
         if (element != null && element.getValue() != null) {
-            final String value = element.getValue();
-            if (!value.contains("url")) {
-                return StringUtils.toRootLowerCase(value);
-            }
-            return value;
+            return normalizeCase(element.getName(), element.getValue());
         }
         return "";
     }
@@ -108,7 +103,7 @@ public class ElementCssStyleDeclaration extends AbstractCssStyleDeclaration {
      */
     @Override
     public void setCssText(final String value) {
-        domElement_.setCssomStyleAttribute(value);
+        domElement_.setStyleCssText(value);
     }
 
     /**

@@ -14,7 +14,7 @@
  */
 package org.htmlunit.css;
 
-import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 
 import org.htmlunit.BrowserVersion;
@@ -22,7 +22,9 @@ import org.htmlunit.BrowserVersionFeatures;
 import org.htmlunit.css.StyleAttributes.Definition;
 import org.htmlunit.cssparser.dom.AbstractCSSRuleImpl;
 import org.htmlunit.cssparser.dom.CSSStyleDeclarationImpl;
+import org.htmlunit.cssparser.dom.Property;
 import org.htmlunit.cssparser.parser.selector.SelectorSpecificity;
+import org.htmlunit.util.StringUtils;
 
 /**
  * A css StyleDeclaration backed by a {@link CSSStyleDeclarationImpl}.
@@ -64,7 +66,8 @@ public class WrappedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      */
     @Override
     public String getStylePriority(final String name) {
-        return cssStyleDeclarationImpl_.getPropertyPriority(name);
+        final StyleElement element = getStyleElement(name);
+        return element == null ? "" : element.getPriority();
     }
 
     /**
@@ -72,11 +75,7 @@ public class WrappedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      */
     @Override
     public String getCssText() {
-        final String text = cssStyleDeclarationImpl_.getCssText();
-        if (cssStyleDeclarationImpl_.getLength() > 0) {
-            return text + ";";
-        }
-        return text;
+        return CssDeclarations.toCssText(getStyleMap(), browserVersion_);
     }
 
     /**
@@ -84,7 +83,8 @@ public class WrappedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      */
     @Override
     public String getStyleAttribute(final String name) {
-        return cssStyleDeclarationImpl_.getPropertyValue(name);
+        final StyleElement element = getStyleElement(name);
+        return element == null ? "" : normalizeCase(element.getName(), element.getValue());
     }
 
     /**
@@ -108,7 +108,37 @@ public class WrappedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      */
     @Override
     public void setStyleAttribute(final String name, final String newValue, final String important) {
-        cssStyleDeclarationImpl_.setProperty(name, newValue, important);
+        if (StringUtils.isBlank(newValue)) {
+            removeStyleAttribute(name);
+            return;
+        }
+
+        // the parser validates (and normalizes) the value
+        final CSSStyleDeclarationImpl parsed = new CSSStyleDeclarationImpl(null);
+        parsed.setProperty(name, newValue, important);
+        final String value = parsed.getPropertyValue(name);
+        if (value.isEmpty()) {
+            return;
+        }
+
+        final Map<String, StyleElement> styleMap = getStyleMap();
+        if (CssDeclarations.set(styleMap, name, value, important, browserVersion_, false)) {
+            update(styleMap);
+        }
+    }
+
+    /**
+     * Replaces all the declarations of the rule.
+     * @param styleMap the new declarations
+     */
+    private void update(final Map<String, StyleElement> styleMap) {
+        final CSSStyleDeclarationImpl updated = new CSSStyleDeclarationImpl(null);
+        for (final StyleElement element : CssDeclarations.collapse(styleMap, browserVersion_)) {
+            updated.setProperty(element.getName(), element.getValue(), element.getPriority());
+        }
+        final List<Property> properties = cssStyleDeclarationImpl_.getProperties();
+        properties.clear();
+        properties.addAll(updated.getProperties());
     }
 
     /**
@@ -116,7 +146,13 @@ public class WrappedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      */
     @Override
     public String removeStyleAttribute(final String name) {
-        return cssStyleDeclarationImpl_.removeProperty(name);
+        final Map<String, StyleElement> styleMap = getStyleMap();
+        final String value = CssDeclarations.remove(styleMap, name, browserVersion_);
+        if (value == null) {
+            return "";
+        }
+        update(styleMap);
+        return value;
     }
 
     /**
@@ -124,7 +160,7 @@ public class WrappedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      */
     @Override
     public int getLength() {
-        return cssStyleDeclarationImpl_.getProperties().size();
+        return getStyleMap().size();
     }
 
     /**
@@ -132,7 +168,10 @@ public class WrappedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      */
     @Override
     public String item(final int index) {
-        return cssStyleDeclarationImpl_.getProperties().get(index).toString();
+        if (index < 0) {
+            return "";
+        }
+        return getStyleMap().keySet().stream().skip(index).findFirst().orElse("");
     }
 
     /**
@@ -148,12 +187,7 @@ public class WrappedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      */
     @Override
     public StyleElement getStyleElement(final String name) {
-        final String value = cssStyleDeclarationImpl_.getPropertyValue(name);
-        if (value.isEmpty()) {
-            return null;
-        }
-        final String priority = cssStyleDeclarationImpl_.getPropertyPriority(name);
-        return new StyleElement(name, value, priority, SelectorSpecificity.FROM_STYLE_ATTRIBUTE);
+        return CssDeclarations.get(getStyleMap(), name, browserVersion_);
     }
 
     /**
@@ -161,7 +195,7 @@ public class WrappedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      */
     @Override
     public StyleElement getStyleElementCaseInSensitive(final String name) {
-        return null;
+        return getStyleElement(name);
     }
 
     /**
@@ -169,7 +203,9 @@ public class WrappedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      */
     @Override
     public Map<String, StyleElement> getStyleMap() {
-        return Collections.emptyMap();
+        // the wrapped declaration contains the unchanged shorthands and might be changed by others
+        return CssDeclarations.parse(cssStyleDeclarationImpl_.getProperties(),
+                SelectorSpecificity.FROM_STYLE_ATTRIBUTE, browserVersion_, false);
     }
 
     /**

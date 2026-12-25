@@ -560,14 +560,18 @@ public class CSSPageRuleTest extends WebDriverTestCase {
                       "string margin-right",
                       "string margin-bottom",
                       "string margin-left"})
-    @HtmlUnitNYI(CHROME = {"[object CSSStyleDeclaration]", "[object CSSStyleDeclaration]",
-                           "1", "[object CSSPageRule]", "margin: 1cm;", "string margin: 1cm"},
-            EDGE = {"[object CSSStyleDeclaration]", "[object CSSStyleDeclaration]",
-                    "1", "[object CSSPageRule]", "margin: 1cm;", "string margin: 1cm"},
-            FF = {"[object CSSStyleDeclaration]", "[object CSSStyleDeclaration]",
-                  "1", "[object CSSPageRule]", "margin: 1cm;", "string margin: 1cm"},
-            FF_ESR = {"[object CSSStyleDeclaration]", "[object CSSStyleDeclaration]",
-                      "1", "[object CSSPageRule]", "margin: 1cm;", "string margin: 1cm"})
+    @HtmlUnitNYI(FF = {"[object CSSStyleDeclaration]", "[object CSSStyleDeclaration]", "4", "[object CSSPageRule]",
+                       "margin: 1cm;",
+                       "string margin-top",
+                       "string margin-right",
+                       "string margin-bottom",
+                       "string margin-left"},
+            FF_ESR = {"[object CSSStyleDeclaration]", "[object CSSStyleDeclaration]", "4", "[object CSSPageRule]",
+                      "margin: 1cm;",
+                      "string margin-top",
+                      "string margin-right",
+                      "string margin-bottom",
+                      "string margin-left"})
     // FIXME FF returns CSSStyleProperties vs. default returns CSSStyleDeclaration :(
     public void style() throws Exception {
         final String html = DOCTYPE_HTML

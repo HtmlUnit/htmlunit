@@ -203,10 +203,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"red", "none", "repeat", "0% 0%", "scroll"})
-    @HtmlUnitNYI(CHROME = {"rEd", "none", "repeat", "0% 0%", "scroll"},
-            EDGE = {"rEd", "none", "repeat", "0% 0%", "scroll"},
-            FF = {"rEd", "none", "repeat", "0% 0%", "scroll"},
-            FF_ESR = {"rEd", "none", "repeat", "0% 0%", "scroll"})
     public void backgroundCssColorRed() throws Exception {
         backgroundCss("rEd");
     }
@@ -551,10 +547,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"normal", "normal", "normal", "14px", "normal", "sans-serif"})
-    @HtmlUnitNYI(CHROME = {"", "", "", "", "", ""},
-            EDGE = {"", "", "", "", "", ""},
-            FF = {"", "", "", "", "", ""},
-            FF_ESR = {"", "", "", "", "", ""})
     public void fontSizeAndFamily() throws Exception {
         font("14pX sAns-serif");
     }
@@ -566,10 +558,8 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
     @Alerts(DEFAULT = {"normal", "normal", "normal", "14px", "normal", "\"Gill Sans Extrabold\""},
             FF = {"normal", "normal", "normal", "14px", "normal", "Gill Sans Extrabold"},
             FF_ESR = {"normal", "normal", "normal", "14px", "normal", "Gill Sans Extrabold"})
-    @HtmlUnitNYI(CHROME = {"", "", "", "", "", ""},
-            EDGE = {"", "", "", "", "", ""},
-            FF = {"", "", "", "", "", ""},
-            FF_ESR = {"", "", "", "", "", ""})
+    @HtmlUnitNYI(CHROME = {"normal", "normal", "normal", "14px", "normal", "Gill Sans Extrabold"},
+            EDGE = {"normal", "normal", "normal", "14px", "normal", "Gill Sans Extrabold"})
     public void fontFamilyWithSpaces() throws Exception {
         font("14pX Gill Sans Extrabold");
     }
@@ -580,10 +570,7 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
     @Test
     @Alerts(DEFAULT = {"normal", "normal", "normal", "14px", "normal", "\"Gill Sans Extrabold\""},
             FF = {"normal", "normal", "normal", "14px", "normal", "Gill Sans Extrabold"})
-    @HtmlUnitNYI(CHROME = {"", "", "", "", "", ""},
-            EDGE = {"", "", "", "", "", ""},
-            FF = {"", "", "", "", "", ""},
-            FF_ESR = {"", "", "", "", "", ""})
+    @HtmlUnitNYI(FF = {"normal", "normal", "normal", "14px", "normal", "\"Gill Sans Extrabold\""})
     public void fontFamilyQuoted() throws Exception {
         font("14pX \"Gill Sans Extrabold\"");
     }
@@ -594,10 +581,7 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
     @Test
     @Alerts(DEFAULT = {"normal", "normal", "normal", "14px", "normal", "\"Gill Sans Extrabold\", serif"},
             FF = {"normal", "normal", "normal", "14px", "normal", "Gill Sans Extrabold, serif"})
-    @HtmlUnitNYI(CHROME = {"", "", "", "", "", ""},
-            EDGE = {"", "", "", "", "", ""},
-            FF = {"", "", "", "", "", ""},
-            FF_ESR = {"", "", "", "", "", ""})
+    @HtmlUnitNYI(FF = {"normal", "normal", "normal", "14px", "normal", "\"Gill Sans Extrabold\", serif"})
     public void fontFamilyMultiple() throws Exception {
         font("14pX \"Gill Sans Extrabold\", serif");
     }
@@ -607,10 +591,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"normal", "normal", "normal", "14%", "normal", "sans-serif"})
-    @HtmlUnitNYI(CHROME = {"", "", "", "", "", ""},
-            EDGE = {"", "", "", "", "", ""},
-            FF = {"", "", "", "", "", ""},
-            FF_ESR = {"", "", "", "", "", ""})
     public void fontSizePercent() throws Exception {
         font("14.0% sAns-serif");
     }
@@ -620,10 +600,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"italic", "normal", "normal", "14px", "normal", "sans-serif"})
-    @HtmlUnitNYI(CHROME = {"", "", "", "", "", ""},
-            EDGE = {"", "", "", "", "", ""},
-            FF = {"", "", "", "", "", ""},
-            FF_ESR = {"", "", "", "", "", ""})
     public void fontStyle() throws Exception {
         font("iTalic 14pX sAns-serif");
     }
@@ -633,10 +609,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"oblique 10deg", "normal", "normal", "14px", "normal", "sans-serif"})
-    @HtmlUnitNYI(CHROME = {"", "", "", "", "", ""},
-            EDGE = {"", "", "", "", "", ""},
-            FF = {"", "", "", "", "", ""},
-            FF_ESR = {"", "", "", "", "", ""})
     public void fontStyleWithDegree() throws Exception {
         font("oBlique 10deg 14pX sAns-serif");
     }
@@ -646,10 +618,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"normal", "small-caps", "normal", "14px", "normal", "sans-serif"})
-    @HtmlUnitNYI(CHROME = {"", "", "", "", "", ""},
-            EDGE = {"", "", "", "", "", ""},
-            FF = {"", "", "", "", "", ""},
-            FF_ESR = {"", "", "", "", "", ""})
     public void fontVariant() throws Exception {
         font("sMall-caps 14pX sAns-serif");
     }
@@ -659,10 +627,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"normal", "normal", "bold", "14px", "normal", "sans-serif"})
-    @HtmlUnitNYI(CHROME = {"", "", "", "", "", ""},
-            EDGE = {"", "", "", "", "", ""},
-            FF = {"", "", "", "", "", ""},
-            FF_ESR = {"", "", "", "", "", ""})
     public void fontWeight() throws Exception {
         font("bOld 14pX sAns-serif");
     }
@@ -672,10 +636,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"normal", "normal", "800", "14px", "normal", "sans-serif"})
-    @HtmlUnitNYI(CHROME = {"", "", "", "", "", ""},
-            EDGE = {"", "", "", "", "", ""},
-            FF = {"", "", "", "", "", ""},
-            FF_ESR = {"", "", "", "", "", ""})
     public void fontWeightNumber() throws Exception {
         font("800 14pX sAns-serif");
     }
@@ -685,10 +645,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"normal", "normal", "normal", "14px", "18em", "sans-serif"})
-    @HtmlUnitNYI(CHROME = {"", "", "", "", "", ""},
-            EDGE = {"", "", "", "", "", ""},
-            FF = {"", "", "", "", "", ""},
-            FF_ESR = {"", "", "", "", "", ""})
     public void fontLineHeight() throws Exception {
         font("14pX/18eM sAns-serif");
     }
@@ -698,10 +654,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"normal", "normal", "normal", "14px", "18%", "sans-serif"})
-    @HtmlUnitNYI(CHROME = {"", "", "", "", "", ""},
-            EDGE = {"", "", "", "", "", ""},
-            FF = {"", "", "", "", "", ""},
-            FF_ESR = {"", "", "", "", "", ""})
     public void fontLineHeightPercent() throws Exception {
         font("14pX/18.0% sAns-serif");
     }
@@ -711,10 +663,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"italic", "small-caps", "bold", "14px", "18em", "sans-serif"})
-    @HtmlUnitNYI(CHROME = {"", "", "", "", "", ""},
-            EDGE = {"", "", "", "", "", ""},
-            FF = {"", "", "", "", "", ""},
-            FF_ESR = {"", "", "", "", "", ""})
     public void fontAll() throws Exception {
         font("iTalic sMall-caps bOld 14pX/18eM sAns-serif");
     }
@@ -724,10 +672,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"normal", "normal", "normal", "14px", "normal", "sans-serif", "none", "normal"})
-    @HtmlUnitNYI(CHROME = {"", "", "", "", "", "", "0.5", ""},
-            EDGE = {"", "", "", "", "", "", "0.5", ""},
-            FF = {"", "", "", "", "", "", "0.5", ""},
-            FF_ESR = {"", "", "", "", "", "", "0.5", ""})
     public void fontSizeAdjustBefore() throws Exception {
         font("14pX sAns-serif", "font-size-adjust: 0.5");
     }
@@ -737,10 +681,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"normal", "normal", "normal", "14px", "normal", "sans-serif", "0.5", "normal"})
-    @HtmlUnitNYI(CHROME = {"", "", "", "", "", "", "0.5", ""},
-            EDGE = {"", "", "", "", "", "", "0.5", ""},
-            FF = {"", "", "", "", "", "", "0.5", ""},
-            FF_ESR = {"", "", "", "", "", "", "0.5", ""})
     public void fontSizeAdjustAfter() throws Exception {
         font("14pX sAns-serif; font-size-adjust: 0.5", "");
     }
@@ -750,10 +690,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"normal", "normal", "normal", "14px", "normal", "sans-serif", "none", "normal"})
-    @HtmlUnitNYI(CHROME = {"", "", "", "", "", "", "", "expanded"},
-            EDGE = {"", "", "", "", "", "", "", "expanded"},
-            FF = {"", "", "", "", "", "", "", "expanded"},
-            FF_ESR = {"", "", "", "", "", "", "", "expanded"})
     public void fontStretchBefore() throws Exception {
         font("14pX sAns-serif", "font-stretch: expanded");
     }
@@ -763,10 +699,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"normal", "normal", "normal", "14px", "normal", "sans-serif", "none", "expanded"})
-    @HtmlUnitNYI(CHROME = {"", "", "", "", "", "", "", "expanded"},
-            EDGE = {"", "", "", "", "", "", "", "expanded"},
-            FF = {"", "", "", "", "", "", "", "expanded"},
-            FF_ESR = {"", "", "", "", "", "", "", "expanded"})
     public void fontStretchAfter() throws Exception {
         font("14pX sAns-serif; font-stretch: expanded", "");
     }
@@ -854,10 +786,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"normal", "normal", "normal", "14px", "normal", "sans-serif"})
-    @HtmlUnitNYI(CHROME = {"", "", "", "", "", ""},
-            EDGE = {"", "", "", "", "", ""},
-            FF = {"", "", "", "", "", ""},
-            FF_ESR = {"", "", "", "", "", ""})
     public void fontCssSizeAndFamily() throws Exception {
         fontCss("14pX sAns-serif");
     }
@@ -869,10 +797,8 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
     @Alerts(DEFAULT = {"normal", "normal", "normal", "14px", "normal", "\"Gill Sans Extrabold\""},
             FF = {"normal", "normal", "normal", "14px", "normal", "Gill Sans Extrabold"},
             FF_ESR = {"normal", "normal", "normal", "14px", "normal", "Gill Sans Extrabold"})
-    @HtmlUnitNYI(CHROME = {"", "", "", "", "", ""},
-            EDGE = {"", "", "", "", "", ""},
-            FF = {"", "", "", "", "", ""},
-            FF_ESR = {"", "", "", "", "", ""})
+    @HtmlUnitNYI(CHROME = {"normal", "normal", "normal", "14px", "normal", "Gill Sans Extrabold"},
+            EDGE = {"normal", "normal", "normal", "14px", "normal", "Gill Sans Extrabold"})
     public void fontCssFamilyWithSpaces() throws Exception {
         fontCss("14pX Gill Sans Extrabold");
     }
@@ -883,10 +809,7 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
     @Test
     @Alerts(DEFAULT = {"normal", "normal", "normal", "14px", "normal", "\"Gill Sans Extrabold\""},
             FF = {"normal", "normal", "normal", "14px", "normal", "Gill Sans Extrabold"})
-    @HtmlUnitNYI(CHROME = {"", "", "", "", "", ""},
-            EDGE = {"", "", "", "", "", ""},
-            FF = {"", "", "", "", "", ""},
-            FF_ESR = {"", "", "", "", "", ""})
+    @HtmlUnitNYI(FF = {"normal", "normal", "normal", "14px", "normal", "\"Gill Sans Extrabold\""})
     public void fontCssFamilyQuoted() throws Exception {
         fontCss("14pX \"Gill Sans Extrabold\"");
     }
@@ -897,10 +820,7 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
     @Test
     @Alerts(DEFAULT = {"normal", "normal", "normal", "14px", "normal", "\"Gill Sans Extrabold\", serif"},
             FF = {"normal", "normal", "normal", "14px", "normal", "Gill Sans Extrabold, serif"})
-    @HtmlUnitNYI(CHROME = {"", "", "", "", "", ""},
-            EDGE = {"", "", "", "", "", ""},
-            FF = {"", "", "", "", "", ""},
-            FF_ESR = {"", "", "", "", "", ""})
+    @HtmlUnitNYI(FF = {"normal", "normal", "normal", "14px", "normal", "\"Gill Sans Extrabold\", serif"})
     public void fontCssFamilyMultiple() throws Exception {
         fontCss("14pX \"Gill Sans Extrabold\", serif");
     }
@@ -910,10 +830,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"normal", "normal", "normal", "14%", "normal", "sans-serif"})
-    @HtmlUnitNYI(CHROME = {"", "", "", "", "", ""},
-            EDGE = {"", "", "", "", "", ""},
-            FF = {"", "", "", "", "", ""},
-            FF_ESR = {"", "", "", "", "", ""})
     public void fontCssSizePercent() throws Exception {
         fontCss("14.0% sAns-serif");
     }
@@ -923,10 +839,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"italic", "normal", "normal", "14px", "normal", "sans-serif"})
-    @HtmlUnitNYI(CHROME = {"", "", "", "", "", ""},
-            EDGE = {"", "", "", "", "", ""},
-            FF = {"", "", "", "", "", ""},
-            FF_ESR = {"", "", "", "", "", ""})
     public void fontCssStyle() throws Exception {
         fontCss("iTalic 14pX sAns-serif");
     }
@@ -936,10 +848,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"oblique 10deg", "normal", "normal", "14px", "normal", "sans-serif"})
-    @HtmlUnitNYI(CHROME = {"", "", "", "", "", ""},
-            EDGE = {"", "", "", "", "", ""},
-            FF = {"", "", "", "", "", ""},
-            FF_ESR = {"", "", "", "", "", ""})
     public void fontCssStyleWithDegree() throws Exception {
         fontCss("oBlique 10deg 14pX sAns-serif");
     }
@@ -949,10 +857,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"normal", "small-caps", "normal", "14px", "normal", "sans-serif"})
-    @HtmlUnitNYI(CHROME = {"", "", "", "", "", ""},
-            EDGE = {"", "", "", "", "", ""},
-            FF = {"", "", "", "", "", ""},
-            FF_ESR = {"", "", "", "", "", ""})
     public void fontCssVariant() throws Exception {
         fontCss("sMall-caps 14pX sAns-serif");
     }
@@ -962,10 +866,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"normal", "normal", "bold", "14px", "normal", "sans-serif"})
-    @HtmlUnitNYI(CHROME = {"", "", "", "", "", ""},
-            EDGE = {"", "", "", "", "", ""},
-            FF = {"", "", "", "", "", ""},
-            FF_ESR = {"", "", "", "", "", ""})
     public void fontCssWeight() throws Exception {
         fontCss("bOld 14pX sAns-serif");
     }
@@ -975,10 +875,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"normal", "normal", "800", "14px", "normal", "sans-serif"})
-    @HtmlUnitNYI(CHROME = {"", "", "", "", "", ""},
-            EDGE = {"", "", "", "", "", ""},
-            FF = {"", "", "", "", "", ""},
-            FF_ESR = {"", "", "", "", "", ""})
     public void fontCssWeightNumber() throws Exception {
         fontCss("800 14pX sAns-serif");
     }
@@ -988,10 +884,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"normal", "normal", "normal", "14px", "18em", "sans-serif"})
-    @HtmlUnitNYI(CHROME = {"", "", "", "", "", ""},
-            EDGE = {"", "", "", "", "", ""},
-            FF = {"", "", "", "", "", ""},
-            FF_ESR = {"", "", "", "", "", ""})
     public void fontCssLineHeight() throws Exception {
         fontCss("14pX/18eM sAns-serif");
     }
@@ -1001,10 +893,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"normal", "normal", "normal", "14px", "18%", "sans-serif"})
-    @HtmlUnitNYI(CHROME = {"", "", "", "", "", ""},
-            EDGE = {"", "", "", "", "", ""},
-            FF = {"", "", "", "", "", ""},
-            FF_ESR = {"", "", "", "", "", ""})
     public void fontCssLineHeightPercent() throws Exception {
         fontCss("14pX/18.0% sAns-serif");
     }
@@ -1014,10 +902,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"italic", "small-caps", "bold", "14px", "18em", "sans-serif"})
-    @HtmlUnitNYI(CHROME = {"", "", "", "", "", ""},
-            EDGE = {"", "", "", "", "", ""},
-            FF = {"", "", "", "", "", ""},
-            FF_ESR = {"", "", "", "", "", ""})
     public void fontCssAll() throws Exception {
         fontCss("iTalic sMall-caps bOld 14pX/18eM sAns-serif");
     }
@@ -1027,10 +911,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"normal", "normal", "normal", "14px", "normal", "sans-serif", "none", "normal"})
-    @HtmlUnitNYI(CHROME = {"", "", "", "", "", "", "0.5", ""},
-            EDGE = {"", "", "", "", "", "", "0.5", ""},
-            FF = {"", "", "", "", "", "", "0.5", ""},
-            FF_ESR = {"", "", "", "", "", "", "0.5", ""})
     public void fontCssSizeAdjustBefore() throws Exception {
         fontCss("14pX sAns-serif", "font-size-adjust: 0.5");
     }
@@ -1040,10 +920,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"normal", "normal", "normal", "14px", "normal", "sans-serif", "0.5", "normal"})
-    @HtmlUnitNYI(CHROME = {"", "", "", "", "", "", "0.5", ""},
-            EDGE = {"", "", "", "", "", "", "0.5", ""},
-            FF = {"", "", "", "", "", "", "0.5", ""},
-            FF_ESR = {"", "", "", "", "", "", "0.5", ""})
     public void fontCssSizeAdjustAfter() throws Exception {
         fontCss("14pX sAns-serif; font-size-adjust: 0.5", "");
     }
@@ -1053,10 +929,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"normal", "normal", "normal", "14px", "normal", "sans-serif", "none", "normal"})
-    @HtmlUnitNYI(CHROME = {"", "", "", "", "", "", "", "expanded"},
-            EDGE = {"", "", "", "", "", "", "", "expanded"},
-            FF = {"", "", "", "", "", "", "", "expanded"},
-            FF_ESR = {"", "", "", "", "", "", "", "expanded"})
     public void fontCssStretchBefore() throws Exception {
         fontCss("14pX sAns-serif", "font-stretch: expanded");
     }
@@ -1066,10 +938,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"normal", "normal", "normal", "14px", "normal", "sans-serif", "none", "expanded"})
-    @HtmlUnitNYI(CHROME = {"", "", "", "", "", "", "", "expanded"},
-            EDGE = {"", "", "", "", "", "", "", "expanded"},
-            FF = {"", "", "", "", "", "", "", "expanded"},
-            FF_ESR = {"", "", "", "", "", "", "", "expanded"})
     public void fontCssStretchAfter() throws Exception {
         fontCss("14pX sAns-serif; font-stretch: expanded", "");
     }
@@ -1171,10 +1039,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"normal", "normal", "400", "14px", "normal", "sans-serif"})
-    @HtmlUnitNYI(CHROME = {"normal", "normal", "400", "16px", "normal", "\"Times New Roman\""},
-            EDGE = {"normal", "normal", "400", "16px", "normal", "\"Times New Roman\""},
-            FF = {"normal", "normal", "400", "16px", "normal", "serif"},
-            FF_ESR = {"normal", "normal", "400", "16px", "normal", "serif"})
     public void fontComputedSizeAndFamily() throws Exception {
         fontComputed("14pX sAns-serif");
     }
@@ -1186,10 +1050,8 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
     @Alerts(DEFAULT = {"normal", "normal", "400", "14px", "normal", "\"Gill Sans Extrabold\""},
             FF = {"normal", "normal", "400", "14px", "normal", "Gill Sans Extrabold"},
             FF_ESR = {"normal", "normal", "400", "14px", "normal", "Gill Sans Extrabold"})
-    @HtmlUnitNYI(CHROME = {"normal", "normal", "400", "16px", "normal", "\"Times New Roman\""},
-            EDGE = {"normal", "normal", "400", "16px", "normal", "\"Times New Roman\""},
-            FF = {"normal", "normal", "400", "16px", "normal", "serif"},
-            FF_ESR = {"normal", "normal", "400", "16px", "normal", "serif"})
+    @HtmlUnitNYI(CHROME = {"normal", "normal", "400", "14px", "normal", "Gill Sans Extrabold"},
+            EDGE = {"normal", "normal", "400", "14px", "normal", "Gill Sans Extrabold"})
     public void fontComputedFamilyWithSpaces() throws Exception {
         fontComputed("14pX Gill Sans Extrabold");
     }
@@ -1200,10 +1062,7 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
     @Test
     @Alerts(DEFAULT = {"normal", "normal", "400", "14px", "normal", "\"Gill Sans Extrabold\""},
             FF = {"normal", "normal", "400", "14px", "normal", "Gill Sans Extrabold"})
-    @HtmlUnitNYI(CHROME = {"normal", "normal", "400", "16px", "normal", "\"Times New Roman\""},
-            EDGE = {"normal", "normal", "400", "16px", "normal", "\"Times New Roman\""},
-            FF = {"normal", "normal", "400", "16px", "normal", "serif"},
-            FF_ESR = {"normal", "normal", "400", "16px", "normal", "serif"})
+    @HtmlUnitNYI(FF = {"normal", "normal", "400", "14px", "normal", "\"Gill Sans Extrabold\""})
     public void fontComputedFamilyQuoted() throws Exception {
         fontComputed("14pX \"Gill Sans Extrabold\"");
     }
@@ -1214,10 +1073,7 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
     @Test
     @Alerts(DEFAULT = {"normal", "normal", "400", "14px", "normal", "\"Gill Sans Extrabold\", serif"},
             FF = {"normal", "normal", "400", "14px", "normal", "Gill Sans Extrabold, serif"})
-    @HtmlUnitNYI(CHROME = {"normal", "normal", "400", "16px", "normal", "\"Times New Roman\""},
-            EDGE = {"normal", "normal", "400", "16px", "normal", "\"Times New Roman\""},
-            FF = {"normal", "normal", "400", "16px", "normal", "serif"},
-            FF_ESR = {"normal", "normal", "400", "16px", "normal", "serif"})
+    @HtmlUnitNYI(FF = {"normal", "normal", "400", "14px", "normal", "\"Gill Sans Extrabold\", serif"})
     public void fontComputedFamilyMultiple() throws Exception {
         fontComputed("14pX \"Gill Sans Extrabold\", serif");
     }
@@ -1229,10 +1085,9 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
     @Alerts(DEFAULT = {"normal", "normal", "400", "6px", "normal", "sans-serif"},
             FF = {"normal", "normal", "400", "2.23333px", "normal", "sans-serif"},
             FF_ESR = {"normal", "normal", "400", "2.24px", "normal", "sans-serif"})
-    @HtmlUnitNYI(CHROME = {"normal", "normal", "400", "16px", "normal", "\"Times New Roman\""},
-            EDGE = {"normal", "normal", "400", "16px", "normal", "\"Times New Roman\""},
-            FF = {"normal", "normal", "400", "16px", "normal", "serif"},
-            FF_ESR = {"normal", "normal", "400", "16px", "normal", "serif"})
+    @HtmlUnitNYI(CHROME = {"normal", "normal", "400", "2.24px", "normal", "sans-serif"},
+            EDGE = {"normal", "normal", "400", "2.24px", "normal", "sans-serif"},
+            FF = {"normal", "normal", "400", "2.24px", "normal", "sans-serif"})
     public void fontComputedSizePercent() throws Exception {
         fontComputed("14.0% sAns-serif");
     }
@@ -1242,10 +1097,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"italic", "normal", "400", "14px", "normal", "sans-serif"})
-    @HtmlUnitNYI(CHROME = {"normal", "normal", "400", "16px", "normal", "\"Times New Roman\""},
-            EDGE = {"normal", "normal", "400", "16px", "normal", "\"Times New Roman\""},
-            FF = {"normal", "normal", "400", "16px", "normal", "serif"},
-            FF_ESR = {"normal", "normal", "400", "16px", "normal", "serif"})
     public void fontComputedStyle() throws Exception {
         fontComputed("iTalic 14pX sAns-serif");
     }
@@ -1255,10 +1106,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"oblique 10deg", "normal", "400", "14px", "normal", "sans-serif"})
-    @HtmlUnitNYI(CHROME = {"normal", "normal", "400", "16px", "normal", "\"Times New Roman\""},
-            EDGE = {"normal", "normal", "400", "16px", "normal", "\"Times New Roman\""},
-            FF = {"normal", "normal", "400", "16px", "normal", "serif"},
-            FF_ESR = {"normal", "normal", "400", "16px", "normal", "serif"})
     public void fontComputedStyleWithDegree() throws Exception {
         fontComputed("oBlique 10deg 14pX sAns-serif");
     }
@@ -1268,10 +1115,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"normal", "small-caps", "400", "14px", "normal", "sans-serif"})
-    @HtmlUnitNYI(CHROME = {"normal", "normal", "400", "16px", "normal", "\"Times New Roman\""},
-            EDGE = {"normal", "normal", "400", "16px", "normal", "\"Times New Roman\""},
-            FF = {"normal", "normal", "400", "16px", "normal", "serif"},
-            FF_ESR = {"normal", "normal", "400", "16px", "normal", "serif"})
     public void fontComputedVariant() throws Exception {
         fontComputed("sMall-caps 14pX sAns-serif");
     }
@@ -1281,10 +1124,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"normal", "normal", "700", "14px", "normal", "sans-serif"})
-    @HtmlUnitNYI(CHROME = {"normal", "normal", "400", "16px", "normal", "\"Times New Roman\""},
-            EDGE = {"normal", "normal", "400", "16px", "normal", "\"Times New Roman\""},
-            FF = {"normal", "normal", "400", "16px", "normal", "serif"},
-            FF_ESR = {"normal", "normal", "400", "16px", "normal", "serif"})
     public void fontComputedWeight() throws Exception {
         fontComputed("bOld 14pX sAns-serif");
     }
@@ -1294,10 +1133,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"normal", "normal", "800", "14px", "normal", "sans-serif"})
-    @HtmlUnitNYI(CHROME = {"normal", "normal", "400", "16px", "normal", "\"Times New Roman\""},
-            EDGE = {"normal", "normal", "400", "16px", "normal", "\"Times New Roman\""},
-            FF = {"normal", "normal", "400", "16px", "normal", "serif"},
-            FF_ESR = {"normal", "normal", "400", "16px", "normal", "serif"})
     public void fontComputedWeightNumber() throws Exception {
         fontComputed("800 14pX sAns-serif");
     }
@@ -1307,10 +1142,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"normal", "normal", "400", "14px", "252px", "sans-serif"})
-    @HtmlUnitNYI(CHROME = {"normal", "normal", "400", "16px", "normal", "\"Times New Roman\""},
-            EDGE = {"normal", "normal", "400", "16px", "normal", "\"Times New Roman\""},
-            FF = {"normal", "normal", "400", "16px", "normal", "serif"},
-            FF_ESR = {"normal", "normal", "400", "16px", "normal", "serif"})
     public void fontComputedLineHeight() throws Exception {
         fontComputed("14pX/18eM sAns-serif");
     }
@@ -1322,10 +1153,8 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
     @Alerts(DEFAULT = {"normal", "normal", "400", "14px", "2.52px", "sans-serif"},
             FF = {"normal", "normal", "400", "14px", "2.51667px", "sans-serif"},
             FF_ESR = {"normal", "normal", "400", "14px", "2.51667px", "sans-serif"})
-    @HtmlUnitNYI(CHROME = {"normal", "normal", "400", "16px", "normal", "\"Times New Roman\""},
-            EDGE = {"normal", "normal", "400", "16px", "normal", "\"Times New Roman\""},
-            FF = {"normal", "normal", "400", "16px", "normal", "serif"},
-            FF_ESR = {"normal", "normal", "400", "16px", "normal", "serif"})
+    @HtmlUnitNYI(FF = {"normal", "normal", "400", "14px", "2.52px", "sans-serif"},
+            FF_ESR = {"normal", "normal", "400", "14px", "2.52px", "sans-serif"})
     public void fontComputedLineHeightPercent() throws Exception {
         fontComputed("14pX/18.0% sAns-serif");
     }
@@ -1335,10 +1164,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"italic", "small-caps", "700", "14px", "252px", "sans-serif"})
-    @HtmlUnitNYI(CHROME = {"normal", "normal", "400", "16px", "normal", "\"Times New Roman\""},
-            EDGE = {"normal", "normal", "400", "16px", "normal", "\"Times New Roman\""},
-            FF = {"normal", "normal", "400", "16px", "normal", "serif"},
-            FF_ESR = {"normal", "normal", "400", "16px", "normal", "serif"})
     public void fontComputedAll() throws Exception {
         fontComputed("iTalic sMall-caps bOld 14pX/18eM sAns-serif");
     }
@@ -1348,10 +1173,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"normal", "normal", "400", "14px", "normal", "sans-serif", "none", "100%"})
-    @HtmlUnitNYI(CHROME = {"normal", "normal", "400", "16px", "normal", "\"Times New Roman\"", "0.5", "100%"},
-            EDGE = {"normal", "normal", "400", "16px", "normal", "\"Times New Roman\"", "0.5", "100%"},
-            FF = {"normal", "normal", "400", "16px", "normal", "serif", "0.5", "100%"},
-            FF_ESR = {"normal", "normal", "400", "16px", "normal", "serif", "0.5", "100%"})
     public void fontComputedSizeAdjustBefore() throws Exception {
         fontComputed("14pX sAns-serif", "font-size-adjust: 0.5");
     }
@@ -1361,10 +1182,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"normal", "normal", "400", "14px", "normal", "sans-serif", "0.5", "100%"})
-    @HtmlUnitNYI(CHROME = {"normal", "normal", "400", "16px", "normal", "\"Times New Roman\"", "0.5", "100%"},
-            EDGE = {"normal", "normal", "400", "16px", "normal", "\"Times New Roman\"", "0.5", "100%"},
-            FF = {"normal", "normal", "400", "16px", "normal", "serif", "0.5", "100%"},
-            FF_ESR = {"normal", "normal", "400", "16px", "normal", "serif", "0.5", "100%"})
     public void fontComputedSizeAdjustAfter() throws Exception {
         fontComputed("14pX sAns-serif; font-size-adjust: 0.5", "");
     }
@@ -1374,10 +1191,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"normal", "normal", "400", "14px", "normal", "sans-serif", "none", "100%"})
-    @HtmlUnitNYI(CHROME = {"normal", "normal", "400", "16px", "normal", "\"Times New Roman\"", "none", "expanded"},
-            EDGE = {"normal", "normal", "400", "16px", "normal", "\"Times New Roman\"", "none", "expanded"},
-            FF = {"normal", "normal", "400", "16px", "normal", "serif", "none", "expanded"},
-            FF_ESR = {"normal", "normal", "400", "16px", "normal", "serif", "none", "expanded"})
     public void fontComputedStretchBefore() throws Exception {
         fontComputed("14pX sAns-serif", "font-stretch: expanded");
     }
@@ -1387,10 +1200,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"normal", "normal", "400", "14px", "normal", "sans-serif", "none", "125%"})
-    @HtmlUnitNYI(CHROME = {"normal", "normal", "400", "16px", "normal", "\"Times New Roman\"", "none", "expanded"},
-            EDGE = {"normal", "normal", "400", "16px", "normal", "\"Times New Roman\"", "none", "expanded"},
-            FF = {"normal", "normal", "400", "16px", "normal", "serif", "none", "expanded"},
-            FF_ESR = {"normal", "normal", "400", "16px", "normal", "serif", "none", "expanded"})
     public void fontComputedStretchAfter() throws Exception {
         fontComputed("14pX sAns-serif; font-stretch: expanded", "");
     }
@@ -1460,10 +1269,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
     @Test
     @Alerts({"thin", "thin", "thin", "thin", "none", "none", "none", "none",
              "currentcolor", "currentcolor", "currentcolor", "currentcolor"})
-    @HtmlUnitNYI(CHROME = {"thin", "thin", "thin", "thin", "", "", "", "", "", "", "", ""},
-            EDGE = {"thin", "thin", "thin", "thin", "", "", "", "", "", "", "", ""},
-            FF = {"thin", "thin", "thin", "thin", "", "", "", "", "", "", "", ""},
-            FF_ESR = {"thin", "thin", "thin", "thin", "", "", "", "", "", "", "", ""})
     public void borderWidth() throws Exception {
         border("tHin");
     }
@@ -1474,10 +1279,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
     @Test
     @Alerts({"2px", "2px", "2px", "2px", "none", "none", "none", "none",
              "currentcolor", "currentcolor", "currentcolor", "currentcolor"})
-    @HtmlUnitNYI(CHROME = {"2px", "2px", "2px", "2px", "", "", "", "", "", "", "", ""},
-            EDGE = {"2px", "2px", "2px", "2px", "", "", "", "", "", "", "", ""},
-            FF = {"2px", "2px", "2px", "2px", "", "", "", "", "", "", "", ""},
-            FF_ESR = {"2px", "2px", "2px", "2px", "", "", "", "", "", "", "", ""})
     public void borderWidthNumber() throws Exception {
         border("2pX");
     }
@@ -1488,10 +1289,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
     @Test
     @Alerts({"medium", "medium", "medium", "medium", "solid", "solid", "solid", "solid",
              "currentcolor", "currentcolor", "currentcolor", "currentcolor"})
-    @HtmlUnitNYI(CHROME = {"", "", "", "", "solid", "solid", "solid", "solid", "", "", "", ""},
-            EDGE = {"", "", "", "", "solid", "solid", "solid", "solid", "", "", "", ""},
-            FF = {"", "", "", "", "solid", "solid", "solid", "solid", "", "", "", ""},
-            FF_ESR = {"", "", "", "", "solid", "solid", "solid", "solid", "", "", "", ""})
     public void borderStyle() throws Exception {
         border("sOlid");
     }
@@ -1502,10 +1299,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
     @Test
     @Alerts({"thin", "thin", "thin", "thin", "solid", "solid", "solid", "solid",
              "currentcolor", "currentcolor", "currentcolor", "currentcolor"})
-    @HtmlUnitNYI(CHROME = {"thin", "thin", "thin", "thin", "solid", "solid", "solid", "solid", "", "", "", ""},
-            EDGE = {"thin", "thin", "thin", "thin", "solid", "solid", "solid", "solid", "", "", "", ""},
-            FF = {"thin", "thin", "thin", "thin", "solid", "solid", "solid", "solid", "", "", "", ""},
-            FF_ESR = {"thin", "thin", "thin", "thin", "solid", "solid", "solid", "solid", "", "", "", ""})
     public void borderWidthAndStyle() throws Exception {
         border("tHin sOlid");
     }
@@ -1516,10 +1309,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
     @Test
     @Alerts({"2px", "2px", "2px", "2px", "solid", "solid", "solid", "solid",
              "currentcolor", "currentcolor", "currentcolor", "currentcolor"})
-    @HtmlUnitNYI(CHROME = {"2px", "2px", "2px", "2px", "solid", "solid", "solid", "solid", "", "", "", ""},
-            EDGE = {"2px", "2px", "2px", "2px", "solid", "solid", "solid", "solid", "", "", "", ""},
-            FF = {"2px", "2px", "2px", "2px", "solid", "solid", "solid", "solid", "", "", "", ""},
-            FF_ESR = {"2px", "2px", "2px", "2px", "solid", "solid", "solid", "solid", "", "", "", ""})
     public void borderWidthNumberAndStyle() throws Exception {
         border("2pX sOlid");
     }
@@ -1530,10 +1319,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
     @Test
     @Alerts({"medium", "medium", "medium", "medium", "none", "none", "none", "none",
              "red", "red", "red", "red"})
-    @HtmlUnitNYI(CHROME = {"", "", "", "", "", "", "", "", "red", "red", "red", "red"},
-            EDGE = {"", "", "", "", "", "", "", "", "red", "red", "red", "red"},
-            FF = {"", "", "", "", "", "", "", "", "red", "red", "red", "red"},
-            FF_ESR = {"", "", "", "", "", "", "", "", "red", "red", "red", "red"})
     public void borderColor() throws Exception {
         border("rEd");
     }
@@ -1544,14 +1329,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
     @Test
     @Alerts({"medium", "medium", "medium", "medium", "none", "none", "none", "none",
              "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)"})
-    @HtmlUnitNYI(CHROME = {"", "", "", "", "", "", "", "",
-                           "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)"},
-            EDGE = {"", "", "", "", "", "", "", "",
-                    "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)"},
-            FF = {"", "", "", "", "", "", "", "",
-                  "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)"},
-            FF_ESR = {"", "", "", "", "", "", "", "",
-                      "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)"})
     public void borderColorHex() throws Exception {
         border("#fFccdd");
     }
@@ -1562,14 +1339,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
     @Test
     @Alerts({"medium", "medium", "medium", "medium", "none", "none", "none", "none",
              "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)"})
-    @HtmlUnitNYI(CHROME = {"", "", "", "", "", "", "", "",
-                           "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)"},
-            EDGE = {"", "", "", "", "", "", "", "",
-                    "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)"},
-            FF = {"", "", "", "", "", "", "", "",
-                  "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)"},
-            FF_ESR = {"", "", "", "", "", "", "", "",
-                      "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)"})
     public void borderColorHexShort() throws Exception {
         border("#fCd");
     }
@@ -1580,14 +1349,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
     @Test
     @Alerts({"medium", "medium", "medium", "medium", "none", "none", "none", "none",
              "rgb(20, 40, 60)", "rgb(20, 40, 60)", "rgb(20, 40, 60)", "rgb(20, 40, 60)"})
-    @HtmlUnitNYI(CHROME = {"", "", "", "", "", "", "", "",
-                           "rgb(20, 40, 60)", "rgb(20, 40, 60)", "rgb(20, 40, 60)", "rgb(20, 40, 60)"},
-            EDGE = {"", "", "", "", "", "", "", "",
-                    "rgb(20, 40, 60)", "rgb(20, 40, 60)", "rgb(20, 40, 60)", "rgb(20, 40, 60)"},
-            FF = {"", "", "", "", "", "", "", "",
-                  "rgb(20, 40, 60)", "rgb(20, 40, 60)", "rgb(20, 40, 60)", "rgb(20, 40, 60)"},
-            FF_ESR = {"", "", "", "", "", "", "", "",
-                      "rgb(20, 40, 60)", "rgb(20, 40, 60)", "rgb(20, 40, 60)", "rgb(20, 40, 60)"})
     public void borderColorRgb() throws Exception {
         border("rGb(20, 40, 60)");
     }
@@ -1645,10 +1406,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
     @Test
     @Alerts({"thin", "thin", "thin", "thin", "none", "none", "none", "none",
              "currentcolor", "currentcolor", "currentcolor", "currentcolor"})
-    @HtmlUnitNYI(CHROME = {"tHin", "tHin", "tHin", "tHin", "", "", "", "", "", "", "", ""},
-            EDGE = {"tHin", "tHin", "tHin", "tHin", "", "", "", "", "", "", "", ""},
-            FF = {"tHin", "tHin", "tHin", "tHin", "", "", "", "", "", "", "", ""},
-            FF_ESR = {"tHin", "tHin", "tHin", "tHin", "", "", "", "", "", "", "", ""})
     public void borderCssWidth() throws Exception {
         borderCss("tHin");
     }
@@ -1659,10 +1416,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
     @Test
     @Alerts({"2px", "2px", "2px", "2px", "none", "none", "none", "none",
              "currentcolor", "currentcolor", "currentcolor", "currentcolor"})
-    @HtmlUnitNYI(CHROME = {"2px", "2px", "2px", "2px", "", "", "", "", "", "", "", ""},
-            EDGE = {"2px", "2px", "2px", "2px", "", "", "", "", "", "", "", ""},
-            FF = {"2px", "2px", "2px", "2px", "", "", "", "", "", "", "", ""},
-            FF_ESR = {"2px", "2px", "2px", "2px", "", "", "", "", "", "", "", ""})
     public void borderCssWidthNumber() throws Exception {
         borderCss("2pX");
     }
@@ -1673,10 +1426,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
     @Test
     @Alerts({"medium", "medium", "medium", "medium", "solid", "solid", "solid", "solid",
              "currentcolor", "currentcolor", "currentcolor", "currentcolor"})
-    @HtmlUnitNYI(CHROME = {"", "", "", "", "sOlid", "sOlid", "sOlid", "sOlid", "", "", "", ""},
-            EDGE = {"", "", "", "", "sOlid", "sOlid", "sOlid", "sOlid", "", "", "", ""},
-            FF = {"", "", "", "", "sOlid", "sOlid", "sOlid", "sOlid", "", "", "", ""},
-            FF_ESR = {"", "", "", "", "sOlid", "sOlid", "sOlid", "sOlid", "", "", "", ""})
     public void borderCssStyle() throws Exception {
         borderCss("sOlid");
     }
@@ -1687,10 +1436,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
     @Test
     @Alerts({"thin", "thin", "thin", "thin", "solid", "solid", "solid", "solid",
              "currentcolor", "currentcolor", "currentcolor", "currentcolor"})
-    @HtmlUnitNYI(CHROME = {"tHin", "tHin", "tHin", "tHin", "sOlid", "sOlid", "sOlid", "sOlid", "", "", "", ""},
-            EDGE = {"tHin", "tHin", "tHin", "tHin", "sOlid", "sOlid", "sOlid", "sOlid", "", "", "", ""},
-            FF = {"tHin", "tHin", "tHin", "tHin", "sOlid", "sOlid", "sOlid", "sOlid", "", "", "", ""},
-            FF_ESR = {"tHin", "tHin", "tHin", "tHin", "sOlid", "sOlid", "sOlid", "sOlid", "", "", "", ""})
     public void borderCssWidthAndStyle() throws Exception {
         borderCss("tHin sOlid");
     }
@@ -1701,10 +1446,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
     @Test
     @Alerts({"2px", "2px", "2px", "2px", "solid", "solid", "solid", "solid",
              "currentcolor", "currentcolor", "currentcolor", "currentcolor"})
-    @HtmlUnitNYI(CHROME = {"2px", "2px", "2px", "2px", "sOlid", "sOlid", "sOlid", "sOlid", "", "", "", ""},
-            EDGE = {"2px", "2px", "2px", "2px", "sOlid", "sOlid", "sOlid", "sOlid", "", "", "", ""},
-            FF = {"2px", "2px", "2px", "2px", "sOlid", "sOlid", "sOlid", "sOlid", "", "", "", ""},
-            FF_ESR = {"2px", "2px", "2px", "2px", "sOlid", "sOlid", "sOlid", "sOlid", "", "", "", ""})
     public void borderCssWidthNumberAndStyle() throws Exception {
         borderCss("2pX sOlid");
     }
@@ -1715,10 +1456,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
     @Test
     @Alerts({"medium", "medium", "medium", "medium", "none", "none", "none", "none",
              "red", "red", "red", "red"})
-    @HtmlUnitNYI(CHROME = {"", "", "", "", "", "", "", "", "rEd", "rEd", "rEd", "rEd"},
-            EDGE = {"", "", "", "", "", "", "", "", "rEd", "rEd", "rEd", "rEd"},
-            FF = {"", "", "", "", "", "", "", "", "rEd", "rEd", "rEd", "rEd"},
-            FF_ESR = {"", "", "", "", "", "", "", "", "rEd", "rEd", "rEd", "rEd"})
     public void borderCssColor() throws Exception {
         borderCss("rEd");
     }
@@ -1729,14 +1466,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
     @Test
     @Alerts({"medium", "medium", "medium", "medium", "none", "none", "none", "none",
              "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)"})
-    @HtmlUnitNYI(CHROME = {"", "", "", "", "", "", "", "",
-                           "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)"},
-            EDGE = {"", "", "", "", "", "", "", "",
-                    "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)"},
-            FF = {"", "", "", "", "", "", "", "",
-                  "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)"},
-            FF_ESR = {"", "", "", "", "", "", "", "",
-                      "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)"})
     public void borderCssColorHex() throws Exception {
         borderCss("#fFccdd");
     }
@@ -1747,14 +1476,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
     @Test
     @Alerts({"medium", "medium", "medium", "medium", "none", "none", "none", "none",
              "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)"})
-    @HtmlUnitNYI(CHROME = {"", "", "", "", "", "", "", "",
-                           "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)"},
-            EDGE = {"", "", "", "", "", "", "", "",
-                    "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)"},
-            FF = {"", "", "", "", "", "", "", "",
-                  "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)"},
-            FF_ESR = {"", "", "", "", "", "", "", "",
-                      "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)"})
     public void borderCssColorHexShort() throws Exception {
         borderCss("#fCd");
     }
@@ -1765,14 +1486,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
     @Test
     @Alerts({"medium", "medium", "medium", "medium", "none", "none", "none", "none",
              "rgb(20, 40, 60)", "rgb(20, 40, 60)", "rgb(20, 40, 60)", "rgb(20, 40, 60)"})
-    @HtmlUnitNYI(CHROME = {"", "", "", "", "", "", "", "",
-                           "rgb(20, 40, 60)", "rgb(20, 40, 60)", "rgb(20, 40, 60)", "rgb(20, 40, 60)"},
-            EDGE = {"", "", "", "", "", "", "", "",
-                    "rgb(20, 40, 60)", "rgb(20, 40, 60)", "rgb(20, 40, 60)", "rgb(20, 40, 60)"},
-            FF = {"", "", "", "", "", "", "", "",
-                  "rgb(20, 40, 60)", "rgb(20, 40, 60)", "rgb(20, 40, 60)", "rgb(20, 40, 60)"},
-            FF_ESR = {"", "", "", "", "", "", "", "",
-                      "rgb(20, 40, 60)", "rgb(20, 40, 60)", "rgb(20, 40, 60)", "rgb(20, 40, 60)"})
     public void borderCssColorRgb() throws Exception {
         borderCss("rGb(20, 40, 60)");
     }
@@ -1783,14 +1496,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
     @Test
     @Alerts({"thin", "thin", "thin", "thin", "solid", "solid", "solid", "solid",
              "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)"})
-    @HtmlUnitNYI(CHROME = {"tHin", "tHin", "tHin", "tHin", "sOlid", "sOlid", "sOlid", "sOlid",
-                           "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)"},
-            EDGE = {"tHin", "tHin", "tHin", "tHin", "sOlid", "sOlid", "sOlid", "sOlid",
-                    "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)"},
-            FF = {"tHin", "tHin", "tHin", "tHin", "sOlid", "sOlid", "sOlid", "sOlid",
-                  "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)"},
-            FF_ESR = {"tHin", "tHin", "tHin", "tHin", "sOlid", "sOlid", "sOlid", "sOlid",
-                      "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)"})
     public void borderCssAll() throws Exception {
         borderCss("tHin sOlid #fFccdd");
     }
@@ -1852,14 +1557,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
     @Test
     @Alerts({"0px", "0px", "0px", "0px", "none", "none", "none", "none",
              "rgb(0, 0, 0)", "rgb(0, 0, 0)", "rgb(0, 0, 0)", "rgb(0, 0, 0)"})
-    @HtmlUnitNYI(CHROME = {"2px", "2px", "2px", "2px", "none", "none", "none", "none",
-                           "rgb(0, 0, 0)", "rgb(0, 0, 0)", "rgb(0, 0, 0)", "rgb(0, 0, 0)"},
-            EDGE = {"2px", "2px", "2px", "2px", "none", "none", "none", "none",
-                    "rgb(0, 0, 0)", "rgb(0, 0, 0)", "rgb(0, 0, 0)", "rgb(0, 0, 0)"},
-            FF = {"2px", "2px", "2px", "2px", "none", "none", "none", "none",
-                  "rgb(0, 0, 0)", "rgb(0, 0, 0)", "rgb(0, 0, 0)", "rgb(0, 0, 0)"},
-            FF_ESR = {"2px", "2px", "2px", "2px", "none", "none", "none", "none",
-                      "rgb(0, 0, 0)", "rgb(0, 0, 0)", "rgb(0, 0, 0)", "rgb(0, 0, 0)"})
     public void borderComputedWidthNumber() throws Exception {
         borderComputed("2pX");
     }
@@ -1870,14 +1567,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
     @Test
     @Alerts({"3px", "3px", "3px", "3px", "solid", "solid", "solid", "solid",
              "rgb(0, 0, 0)", "rgb(0, 0, 0)", "rgb(0, 0, 0)", "rgb(0, 0, 0)"})
-    @HtmlUnitNYI(CHROME = {"0px", "0px", "0px", "0px", "solid", "solid", "solid", "solid",
-                           "rgb(0, 0, 0)", "rgb(0, 0, 0)", "rgb(0, 0, 0)", "rgb(0, 0, 0)"},
-            EDGE = {"0px", "0px", "0px", "0px", "solid", "solid", "solid", "solid",
-                    "rgb(0, 0, 0)", "rgb(0, 0, 0)", "rgb(0, 0, 0)", "rgb(0, 0, 0)"},
-            FF = {"0px", "0px", "0px", "0px", "solid", "solid", "solid", "solid",
-                  "rgb(0, 0, 0)", "rgb(0, 0, 0)", "rgb(0, 0, 0)", "rgb(0, 0, 0)"},
-            FF_ESR = {"0px", "0px", "0px", "0px", "solid", "solid", "solid", "solid",
-                      "rgb(0, 0, 0)", "rgb(0, 0, 0)", "rgb(0, 0, 0)", "rgb(0, 0, 0)"})
     public void borderComputedStyle() throws Exception {
         borderComputed("sOlid");
     }
@@ -1888,14 +1577,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
     @Test
     @Alerts({"1px", "1px", "1px", "1px", "solid", "solid", "solid", "solid",
              "rgb(0, 0, 0)", "rgb(0, 0, 0)", "rgb(0, 0, 0)", "rgb(0, 0, 0)"})
-    @HtmlUnitNYI(CHROME = {"0px", "0px", "0px", "0px", "solid", "solid", "solid", "solid",
-                           "rgb(0, 0, 0)", "rgb(0, 0, 0)", "rgb(0, 0, 0)", "rgb(0, 0, 0)"},
-            EDGE = {"0px", "0px", "0px", "0px", "solid", "solid", "solid", "solid",
-                    "rgb(0, 0, 0)", "rgb(0, 0, 0)", "rgb(0, 0, 0)", "rgb(0, 0, 0)"},
-            FF = {"0px", "0px", "0px", "0px", "solid", "solid", "solid", "solid",
-                  "rgb(0, 0, 0)", "rgb(0, 0, 0)", "rgb(0, 0, 0)", "rgb(0, 0, 0)"},
-            FF_ESR = {"0px", "0px", "0px", "0px", "solid", "solid", "solid", "solid",
-                      "rgb(0, 0, 0)", "rgb(0, 0, 0)", "rgb(0, 0, 0)", "rgb(0, 0, 0)"})
     public void borderComputedWidthAndStyle() throws Exception {
         borderComputed("tHin sOlid");
     }
@@ -1916,10 +1597,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
     @Test
     @Alerts({"0px", "0px", "0px", "0px", "none", "none", "none", "none",
              "rgb(255, 0, 0)", "rgb(255, 0, 0)", "rgb(255, 0, 0)", "rgb(255, 0, 0)"})
-    @HtmlUnitNYI(CHROME = {"0px", "0px", "0px", "0px", "none", "none", "none", "none", "red", "red", "red", "red"},
-            EDGE = {"0px", "0px", "0px", "0px", "none", "none", "none", "none", "red", "red", "red", "red"},
-            FF = {"0px", "0px", "0px", "0px", "none", "none", "none", "none", "red", "red", "red", "red"},
-            FF_ESR = {"0px", "0px", "0px", "0px", "none", "none", "none", "none", "red", "red", "red", "red"})
     public void borderComputedColor() throws Exception {
         borderComputed("rEd");
     }
@@ -1960,14 +1637,6 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
     @Test
     @Alerts({"1px", "1px", "1px", "1px", "solid", "solid", "solid", "solid",
              "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)"})
-    @HtmlUnitNYI(CHROME = {"0px", "0px", "0px", "0px", "solid", "solid", "solid", "solid",
-                           "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)"},
-            EDGE = {"0px", "0px", "0px", "0px", "solid", "solid", "solid", "solid",
-                    "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)"},
-            FF = {"0px", "0px", "0px", "0px", "solid", "solid", "solid", "solid",
-                  "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)"},
-            FF_ESR = {"0px", "0px", "0px", "0px", "solid", "solid", "solid", "solid",
-                      "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)", "rgb(255, 204, 221)"})
     public void borderComputedAll() throws Exception {
         borderComputed("tHin sOlid #fFccdd");
     }

@@ -31,6 +31,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -183,6 +184,9 @@ public class CssStyleSheet implements Serializable {
     private final String uri_;
 
     private boolean enabled_ = true;
+
+    /** Cache for the split declarations of the rules. */
+    private transient Map<CSSStyleDeclarationImpl, CssRuleDeclarations> declarations_;
 
     /**
      * Set of CSS2 pseudo class names.
@@ -1709,9 +1713,23 @@ public class CssStyleSheet implements Serializable {
         final List<CSSStyleSheetImpl.SelectorEntry> matchingRules =
                 selects(getRuleIndex(), browser, element, pseudoElement, scope, false);
         for (final CSSStyleSheetImpl.SelectorEntry entry : matchingRules) {
-            final CSSStyleDeclarationImpl dec = entry.getRule().getStyle();
-            style.applyStyleFromSelector(dec, entry.getSelector());
+            style.applyStyle(getDeclarations(entry.getRule().getStyle(), browser, element),
+                                entry.getSelector().getSelectorSpecificity());
         }
+    }
+
+    private List<StyleElement> getDeclarations(final CSSStyleDeclarationImpl declaration,
+                final BrowserVersion browserVersion, final DomElement element) {
+        if (declarations_ == null) {
+            declarations_ = new IdentityHashMap<>();
+        }
+        CssRuleDeclarations declarations = declarations_.get(declaration);
+        if (declarations == null || !declarations.isUpToDate(declaration)) {
+            final boolean quirks = element.getPage() instanceof HtmlPage page && page.isQuirksMode();
+            declarations = new CssRuleDeclarations(declaration, browserVersion, quirks);
+            declarations_.put(declaration, declarations);
+        }
+        return declarations.getElements();
     }
 
     private CSSStyleSheetImpl.CSSStyleSheetRuleIndex getRuleIndex() {
@@ -1724,6 +1742,7 @@ public class CssStyleSheet implements Serializable {
             index(index, ruleList, new HashSet<>());
 
             styleSheet.setRuleIndex(index);
+            declarations_ = null;
         }
         return index;
     }

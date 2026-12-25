@@ -21,11 +21,9 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Objects;
@@ -38,10 +36,10 @@ import org.htmlunit.ScriptResult;
 import org.htmlunit.SgmlPage;
 import org.htmlunit.WebClient;
 import org.htmlunit.css.ComputedCssStyleDeclaration;
+import org.htmlunit.css.CssDeclarations;
 import org.htmlunit.css.CssStyleSheet;
 import org.htmlunit.css.StyleElement;
 import org.htmlunit.cssparser.dom.CSSStyleDeclarationImpl;
-import org.htmlunit.cssparser.dom.Property;
 import org.htmlunit.cssparser.parser.CSSException;
 import org.htmlunit.cssparser.parser.selector.Selector;
 import org.htmlunit.cssparser.parser.selector.SelectorList;
@@ -126,9 +124,6 @@ public class DomElement extends DomNamespaceNode implements Element {
     // true while the CSSOM writes the style attribute (not checked by the Content-Security-Policy)
     private boolean writingCssomStyle_;
     private LinkedHashMap<String, StyleElement> styleMap_;
-
-    private static final Comparator<StyleElement> STYLE_ELEMENT_COMPARATOR =
-            (first, second) -> StyleElement.compareToByImportanceAndSpecificity(first, second);
 
     /**
      * Whether the Mouse is currently over this element or not.
@@ -274,17 +269,9 @@ public class DomElement extends DomNamespaceNode implements Element {
         }
 
         final Map<String, StyleElement> styleMap = getStyleMap();
-        final StyleElement old = styleMap.get(name);
-        final StyleElement element;
-        if (old == null) {
-            element = new StyleElement(name, value, priority, SelectorSpecificity.FROM_STYLE_ATTRIBUTE);
+        if (CssDeclarations.set(styleMap, name, value, priority, getBrowserVersion(), isQuirksMode())) {
+            writeStyleToElement(styleMap);
         }
-        else {
-            element = new StyleElement(name, value, priority,
-                    SelectorSpecificity.FROM_STYLE_ATTRIBUTE, old.getIndex());
-        }
-        styleMap.put(name, element);
-        writeStyleToElement(styleMap);
     }
 
     /**
@@ -296,13 +283,12 @@ public class DomElement extends DomNamespaceNode implements Element {
      */
     public String removeStyleAttribute(final String name) {
         final Map<String, StyleElement> styleMap = getStyleMap();
-        final StyleElement value = styleMap.get(name);
+        final String value = CssDeclarations.remove(styleMap, name, getBrowserVersion());
         if (value == null) {
             return "";
         }
-        styleMap.remove(name);
         writeStyleToElement(styleMap);
-        return value.getValue();
+        return value;
     }
 
     /**
@@ -314,11 +300,7 @@ public class DomElement extends DomNamespaceNode implements Element {
      * @return the StyleElement or null if not found
      */
     public StyleElement getStyleElement(final String name) {
-        final Map<String, StyleElement> map = getStyleMap();
-        if (map != null) {
-            return map.get(name);
-        }
-        return null;
+        return CssDeclarations.get(getStyleMap(), name, getBrowserVersion());
     }
 
     /**
@@ -331,15 +313,16 @@ public class DomElement extends DomNamespaceNode implements Element {
      * @return the StyleElement or null if not found
      */
     public StyleElement getStyleElementCaseInSensitive(final String name) {
-        final Map<String, StyleElement> map = getStyleMap();
-        if (map != null) {
-            for (final Map.Entry<String, StyleElement> entry : map.entrySet()) {
-                if (entry.getKey().equalsIgnoreCase(name)) {
-                    return entry.getValue();
-                }
-            }
-        }
-        return null;
+        // the names of the properties are always case-insensitive
+        return getStyleElement(name);
+    }
+
+    private BrowserVersion getBrowserVersion() {
+        return getPage().getWebClient().getBrowserVersion();
+    }
+
+    private boolean isQuirksMode() {
+        return getPage() instanceof HtmlPage page && page.isQuirksMode();
     }
 
     /**
@@ -347,6 +330,9 @@ public class DomElement extends DomNamespaceNode implements Element {
      *
      * Returns a sorted map containing style elements, keyed on style element name. We use a
      * {@link LinkedHashMap} map so that results are deterministic and are thus testable.
+     * <p>
+     * The map contains only longhand properties; shorthands (e.g. {@code border}) are split like in
+     * real browsers. Use {@link #getStyleElement(String)} to get the value of a shorthand.
      *
      * @return a sorted map containing style elements, keyed on style element name
      */
@@ -358,39 +344,45 @@ public class DomElement extends DomNamespaceNode implements Element {
             return styleMap_;
         }
 
-        final LinkedHashMap<String, StyleElement> styleMap = new LinkedHashMap<>();
         if (!isAttributeDefined(styleAttribute) || styleAttribute.isEmpty()
                 || styleAttribute.equals(blockedStyleAttribute_)) {
-            styleMap_ = styleMap;
+            styleMap_ = new LinkedHashMap<>();
             styleString_ = styleAttribute;
             return styleMap_;
         }
 
+        styleMap_ = parseStyle(styleAttribute);
+        styleString_ = styleAttribute;
+        return styleMap_;
+    }
+
+    private LinkedHashMap<String, StyleElement> parseStyle(final String style) {
         final CSSStyleDeclarationImpl cssStyle = new CSSStyleDeclarationImpl(null);
         try {
             // use the configured cssErrorHandler here to do the same error handling during
             // parsing of inline styles like for external css
-            cssStyle.setCssText(styleAttribute, getPage().getWebClient().getCssErrorHandler());
+            cssStyle.setCssText(style, getPage().getWebClient().getCssErrorHandler());
         }
         catch (final Exception e) {
             if (LOG.isErrorEnabled()) {
-                LOG.error("Error while parsing style value '" + styleAttribute + "'", e);
+                LOG.error("Error while parsing style value '" + style + "'", e);
             }
         }
 
-        for (final Property prop : cssStyle.getProperties()) {
-            final String key = prop.getName().toLowerCase(Locale.ROOT);
-            final StyleElement element = new StyleElement(key,
-                    prop.getValue().getCssText(),
-                    prop.isImportant() ? StyleElement.PRIORITY_IMPORTANT : "",
-                    SelectorSpecificity.FROM_STYLE_ATTRIBUTE);
-            styleMap.put(key, element);
-        }
+        return CssDeclarations.parse(cssStyle.getProperties(),
+                SelectorSpecificity.FROM_STYLE_ATTRIBUTE, getBrowserVersion(), isQuirksMode());
+    }
 
-        styleMap_ = styleMap;
-        styleString_ = styleAttribute;
-        // styleString_ = cssStyle.getCssText();
-        return styleMap_;
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Replaces the style attribute (element.style.cssText = '...'). Like in the browsers, the attribute
+     * contains the normalized text.
+     *
+     * @param cssText the new declarations
+     */
+    public void setStyleCssText(final String cssText) {
+        writeStyleToElement(parseStyle(cssText));
     }
 
     /**
@@ -772,30 +764,7 @@ public class DomElement extends DomNamespaceNode implements Element {
      * @param styleMap the styles
      */
     public void writeStyleToElement(final Map<String, StyleElement> styleMap) {
-        if (styleMap.isEmpty()) {
-            setCssomStyleAttribute("");
-            return;
-        }
-
-        final List<StyleElement> styleElements = new ArrayList<>(styleMap.values());
-        styleElements.sort(STYLE_ELEMENT_COMPARATOR);
-
-        final StringBuilder builder = new StringBuilder(styleElements.size() * 32);
-        for (final StyleElement e : styleElements) {
-            if (builder.length() > 0) {
-                builder.append(' ');
-            }
-            builder.append(e.getName())
-                   .append(": ")
-                   .append(e.getValue());
-
-            final String prio = e.getPriority();
-            if (StringUtils.isNotBlank(prio)) {
-                builder.append(" !").append(prio);
-            }
-            builder.append(';');
-        }
-        setCssomStyleAttribute(builder.toString());
+        setCssomStyleAttribute(CssDeclarations.toCssText(styleMap, getBrowserVersion()));
     }
 
     /**

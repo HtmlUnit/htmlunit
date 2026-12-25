@@ -99,10 +99,6 @@ public class CSSStyleDeclarationTest extends WebDriverTestCase {
      */
     @Test
     @Alerts({"background-color: rgb(255, 255, 255);", "background-color: rgb(255, 255, 255);"})
-    @HtmlUnitNYI(CHROME = {"background-color: rgb(255, 255, 255);", "background-color:#FFFFFF;"},
-            EDGE = {"background-color: rgb(255, 255, 255);", "background-color:#FFFFFF;"},
-            FF = {"background-color: rgb(255, 255, 255);", "background-color:#FFFFFF;"},
-            FF_ESR = {"background-color: rgb(255, 255, 255);", "background-color:#FFFFFF;"})
     // FIXME hex colors are not transformed to rgb for direct styles
     public void cssText() throws Exception {
         final String html = DOCTYPE_HTML
@@ -169,14 +165,6 @@ public class CSSStyleDeclarationTest extends WebDriverTestCase {
     @Test
     @Alerts({"background-color: rgb(255, 255, 255); color: red;",
              "background-color: rgb(255, 255, 255); color: red;"})
-    @HtmlUnitNYI(CHROME = {"background-color: rgb(255, 255, 255); color: red;",
-                           "background-color: #FFFFFF;color: red;"},
-            EDGE = {"background-color: rgb(255, 255, 255); color: red;",
-                    "background-color: #FFFFFF;color: red;"},
-            FF = {"background-color: rgb(255, 255, 255); color: red;",
-                  "background-color: #FFFFFF;color: red;"},
-            FF_ESR = {"background-color: rgb(255, 255, 255); color: red;",
-                      "background-color: #FFFFFF;color: red;"})
     // FIXME hex colors are not transformed to rgb for direct styles
     // FIXME add more properties to check formating rules (color handling, spaces,
     //       case-sensitivity, margin, padding, border, font, background, urls, ...)
@@ -212,10 +200,6 @@ public class CSSStyleDeclarationTest extends WebDriverTestCase {
      */
     @Test
     @Alerts({"color: rgb(0, 0, 0);", "color: rgb(0, 0, 0);"})
-    @HtmlUnitNYI(CHROME = {"color: rgb(0, 0, 0);", "color:#000000;"},
-            EDGE = {"color: rgb(0, 0, 0);", "color:#000000;"},
-            FF = {"color: rgb(0, 0, 0);", "color:#000000;"},
-            FF_ESR = {"color: rgb(0, 0, 0);", "color:#000000;"})
     // FIXME hex colors are not transformed to rgb for direct styles
     public void cssTextSet() throws Exception {
         final String html = DOCTYPE_HTML
@@ -343,10 +327,6 @@ public class CSSStyleDeclarationTest extends WebDriverTestCase {
      */
     @Test
     @Alerts({"", ""})
-    @HtmlUnitNYI(CHROME = {"", "abc"},
-            EDGE = {"", "abc"},
-            FF = {"", "abc"},
-            FF_ESR = {"", "abc"})
     public void cssTextSetInvalid() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><body>\n"
@@ -3654,15 +3634,6 @@ public class CSSStyleDeclarationTest extends WebDriverTestCase {
     @Test
     @Alerts({"url(\"img.png\")", "url(\"img.png\")", "url(\"img.png\")", "url(\"\")",
              "url(\"\")", "url(\"img.png\")", "url(\"img.png\")", "", ""})
-    @HtmlUnitNYI(
-            CHROME = {"url(\"img.png\")", "url(\"img.png\")", "url(\"img.png\")", "url(\"\")",
-                      "url(\"\")", "", "url(\"img.png\")", "", ""},
-            EDGE = {"url(\"img.png\")", "url(\"img.png\")", "url(\"img.png\")", "url(\"\")",
-                    "url(\"\")", "", "url(\"img.png\")", "", ""},
-            FF = {"url(\"img.png\")", "url(\"img.png\")", "url(\"img.png\")", "url(\"\")",
-                  "url(\"\")", "", "url(\"img.png\")", "", ""},
-            FF_ESR = {"url(\"img.png\")", "url(\"img.png\")", "url(\"img.png\")", "url(\"\")",
-                      "url(\"\")", "", "url(\"img.png\")", "", ""})
     public void backgroundImageFromBackground() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"
@@ -3768,10 +3739,6 @@ public class CSSStyleDeclarationTest extends WebDriverTestCase {
     @Test
     @Timeout(60)
     @Alerts({"url(\"\")", "", ""})
-    @HtmlUnitNYI(CHROME = {"", "", ""},
-            EDGE = {"", "", ""},
-            FF = {"", "", ""},
-            FF_ESR = {"", "", ""})
     public void backgroundImageFromBackgroundLongValue() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"
@@ -3800,11 +3767,6 @@ public class CSSStyleDeclarationTest extends WebDriverTestCase {
      */
     @Test
     @Alerts({"10px 20px", ""})
-    @HtmlUnitNYI(
-            CHROME = {"10px 20px", "10px 20px"},
-            EDGE = {"10px 20px", "10px 20px"},
-            FF = {"10px 20px", "10px 20px"},
-            FF_ESR = {"10px 20px", "10px 20px"})
     public void backgroundPositionFromBackgroundLongValue() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"

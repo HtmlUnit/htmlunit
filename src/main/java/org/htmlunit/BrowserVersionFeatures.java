@@ -96,6 +96,10 @@ public enum BrowserVersionFeatures {
     @BrowserFeature({FF, FF_ESR})
     CSS_BACKGROUND_RGBA,
 
+    /** The computed value of some css shorthands (e.g. border or outline) contains also the initial values. */
+    @BrowserFeature({CHROME, EDGE})
+    CSS_COMPUTED_SHORTHAND_FULL,
+
     /** Is display style 'block'. */
     @BrowserFeature({FF, FF_ESR})
     CSS_DISPLAY_BLOCK,

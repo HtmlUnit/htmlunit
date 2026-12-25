@@ -3057,6 +3057,10 @@ public class HtmlPage extends SgmlPage {
      * @return true for {@code quirks mode}, false for {@code standards mode}
      */
     public boolean isQuirksMode() {
+        if (!getWebClient().isJavaScriptEngineEnabled()) {
+            // the mode is calculated by the document
+            return false;
+        }
         return "BackCompat".equals(((HTMLDocument) getScriptableObject()).getCompatMode());
     }
 

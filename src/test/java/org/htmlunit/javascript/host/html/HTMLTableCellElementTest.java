@@ -608,10 +608,10 @@ public class HTMLTableCellElementTest extends WebDriverTestCase {
      */
     @Test
     @Alerts({"84,42", "84,42", "100,42", "82,36", "88,36", "90,36"})
-    @HtmlUnitNYI(CHROME = {"84,30", "80,30", "100,30", "82,30", "80,30", "90,30"},
-            EDGE = {"84,30", "80,30", "100,30", "82,30", "80,30", "90,30"},
-            FF = {"84,30", "80,30", "100,30", "82,30", "80,30", "90,30"},
-            FF_ESR = {"84,30", "80,30", "100,30", "82,30", "80,30", "90,30"})
+    @HtmlUnitNYI(CHROME = {"84,30", "84,30", "100,30", "82,30", "82,30", "90,30"},
+            EDGE = {"84,30", "84,30", "100,30", "82,30", "82,30", "90,30"},
+            FF = {"84,30", "84,30", "100,30", "82,30", "82,30", "90,30"},
+            FF_ESR = {"84,30", "84,30", "100,30", "82,30", "82,30", "90,30"})
     public void cellWidthHeightWithBorderCollapseCellsInRow() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><body><table id='t'><tr>\n"

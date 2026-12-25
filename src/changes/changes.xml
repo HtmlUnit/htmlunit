@@ -8,6 +8,28 @@
 
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
+            <action type="add" dev="rbri">
+                CSS shorthand properties (e.g. border, margin, font, background, flex, grid, transition or animation)
+                are now supported like in the browsers. A shorthand is always split into the longhands and the
+                value of a shorthand is constructed from the longhands (style attribute, rules and computed styles).
+                The order of the declarations, the priority, omitted values, invalid values and
+                the CSS-wide keywords are respected; 'all', the page-break-* properties and the alias names
+                (e.g. -webkit-border-radius or grid-gap) are supported also.
+            </action>
+            <action type="fix" dev="rbri">
+                CSSStyleDeclaration: length, item(), cssText and the properties are now working for the style of
+                css rules in the same way as for the style attribute.
+                Setting cssText stores the normalized text in the style attribute.
+            </action>
+            <action type="add" dev="rbri">
+                Computed style: the flow relative properties (e.g. margin-inline or padding-block) are mapped
+                to the physical ones and var()/env() are replaced if they are used as part of a shorthand.
+            </action>
+            <action type="fix" dev="rbri">
+                Computed style: the width of a border without a style is zero, 'thin', 'medium' and 'thick' are
+                converted to pixels; font-weight, font-stretch and line-height are returning the computed value.
+                The specificity is now respected also for !important declarations.
+            </action>
             <action type="fix" dev="rbri">
                 CSS: wrong attribute names for some properties fixed (borderInlineWidth, descentOverride,
                 fontSynthesisPosition, fontSynthesisSmallCaps, fontSynthesisStyle, fontSynthesisWeight,

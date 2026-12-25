@@ -18,7 +18,6 @@ import java.nio.charset.StandardCharsets;
 
 import org.htmlunit.WebDriverTestCase;
 import org.htmlunit.junit.annotation.Alerts;
-import org.htmlunit.junit.annotation.HtmlUnitNYI;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.WebDriver;
@@ -1808,15 +1807,6 @@ public class OuterHtmlSerializationTest extends WebDriverTestCase {
     @Test
     @Alerts({"<div style=\"color: red; margin: 0px; background: url(&quot;x.png&quot;);\"></div>",
              "color: red; margin: 0px; background: url(\"x.png\");"})
-    @HtmlUnitNYI(
-            CHROME = {"<div style=\"COLOR: Red;margin:0 ; background : URL(x.png)\"></div>",
-                      "COLOR: Red;margin:0 ; background : URL(x.png)"},
-            EDGE = {"<div style=\"COLOR: Red;margin:0 ; background : URL(x.png)\"></div>",
-                    "COLOR: Red;margin:0 ; background : URL(x.png)"},
-            FF = {"<div style=\"COLOR: Red;margin:0 ; background : URL(x.png)\"></div>",
-                  "COLOR: Red;margin:0 ; background : URL(x.png)"},
-            FF_ESR = {"<div style=\"COLOR: Red;margin:0 ; background : URL(x.png)\"></div>",
-                      "COLOR: Red;margin:0 ; background : URL(x.png)"})
     public void attrStyleCssText_outerHtml() throws Exception {
         htmlScript("var d = document.createElement('div');\n"
                 + "d.style.cssText = 'COLOR: Red;margin:0  ;  background : URL(x.png)';\n"

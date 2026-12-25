@@ -572,9 +572,7 @@ public class CSSStyleRuleTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("p::before { content: \"x\"; }")
-    @HtmlUnitNYI(CHROME = "p::BEFORE { content: \"x\"; }",
-            EDGE = "p::BEFORE { content: \"x\"; }",
-            FF = "p::BEFORE { content: \"x\"; }",
+    @HtmlUnitNYI(FF = "p::BEFORE { content: \"x\"; }",
             FF_ESR = "p::BEFORE { content: \"x\"; }")
     public void pseudoElementUpperCaseCssText() throws Exception {
         final String css = "p::BEFORE { content: 'x'; }";

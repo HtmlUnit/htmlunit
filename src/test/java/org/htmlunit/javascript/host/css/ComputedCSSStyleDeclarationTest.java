@@ -2969,10 +2969,6 @@ public class ComputedCSSStyleDeclarationTest extends WebDriverTestCase {
      */
     @Test
     @Alerts({"8px", "0", "16"})
-    @HtmlUnitNYI(CHROME = {"0px", "0", "16"},
-            EDGE = {"0px", "0", "16"},
-            FF = {"0px", "0", "16"},
-            FF_ESR = {"0px", "0", "16"})
     public void bodyOffsetWidth() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"

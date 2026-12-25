@@ -18,7 +18,6 @@ import java.nio.charset.StandardCharsets;
 
 import org.htmlunit.WebDriverTestCase;
 import org.htmlunit.junit.annotation.Alerts;
-import org.htmlunit.junit.annotation.HtmlUnitNYI;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.WebDriver;
@@ -1842,11 +1841,6 @@ public class InnerHtmlSerializationTest extends WebDriverTestCase {
      */
     @Test
     @Alerts({"", "color: red; margin: 0px; background: url(\"x.png\");"})
-    @HtmlUnitNYI(
-            CHROME = {"", "COLOR: Red;margin:0 ; background : URL(x.png)"},
-            EDGE = {"", "COLOR: Red;margin:0 ; background : URL(x.png)"},
-            FF = {"", "COLOR: Red;margin:0 ; background : URL(x.png)"},
-            FF_ESR = {"", "COLOR: Red;margin:0 ; background : URL(x.png)"})
     public void attrStyleCssText_innerHtml() throws Exception {
         htmlScript("var d = document.createElement('div');\n"
                 + "d.style.cssText = 'COLOR: Red;margin:0  ;  background : URL(x.png)';\n"

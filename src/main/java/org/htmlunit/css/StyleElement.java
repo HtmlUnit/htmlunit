@@ -74,7 +74,25 @@ public class StyleElement implements Serializable {
      */
     public StyleElement(final String name, final String value, final String priority,
             final SelectorSpecificity specificity) {
-        this(name, value, priority, specificity, ELEMENT_INDEX.incrementAndGet());
+        this(name, value, priority, specificity, nextIndex());
+    }
+
+    /**
+     * Returns the next index; shared by all the longhands set by one shorthand.
+     * @return the next index
+     */
+    static long nextIndex() {
+        return ELEMENT_INDEX.incrementAndGet();
+    }
+
+    /**
+     * Creates a copy.
+     * @param specificity the specificity of the rule providing this style information
+     * @param index the style element's index
+     * @return the new element
+     */
+    StyleElement copy(final SelectorSpecificity specificity, final long index) {
+        return new StyleElement(name_, value_, priority_, specificity, index);
     }
 
     /**

@@ -16,11 +16,10 @@ package org.htmlunit.javascript.host.css;
 
 import org.htmlunit.WebDriverTestCase;
 import org.htmlunit.junit.annotation.Alerts;
-import org.htmlunit.junit.annotation.HtmlUnitNYI;
 import org.junit.jupiter.api.Test;
 
 /**
- * Tests for {@link ComputedFont}.
+ * Tests for the font properties of the computed style.
  *
  * @author Ahmed Ashour
  * @author Ronald Brill
@@ -113,12 +112,6 @@ public class ComputedFontTest extends WebDriverTestCase {
              "normal", "normal",
              "oblique 15px arial, sans-serif", "oblique 15px arial, sans-serif",
              "oblique", "oblique"})
-    @HtmlUnitNYI(CHROME = {"", "16px \"Times New Roman\"", "", "normal", "",
-                           "16px \"Times New Roman\"", "oblique", "oblique"},
-            EDGE = {"", "16px \"Times New Roman\"", "", "normal", "",
-                    "16px \"Times New Roman\"", "oblique", "oblique"},
-            FF = {"", "16px serif", "", "normal", "", "16px serif", "oblique", "oblique"},
-            FF_ESR = {"", "16px serif", "", "normal", "", "16px serif", "oblique", "oblique"})
     public void fontStyle() throws Exception {
         font("15px arial, sans-serif", "fontStyle", "oblique");
     }
@@ -182,12 +175,6 @@ public class ComputedFontTest extends WebDriverTestCase {
                        "", "\"Times New Roman\"", "", "16px abc", "abc", "abc"},
             FF = {"", "16px serif", "", "serif", "", "16px abc", "abc", "abc"},
             FF_ESR = {"", "16px serif", "", "serif", "", "16px abc", "abc", "abc"})
-    @HtmlUnitNYI(CHROME = {"", "16px \"Times New Roman\"",
-                           "", "\"Times New Roman\"", "", "16px \"Times New Roman\"", "abc", "abc"},
-            EDGE = {"", "16px \"Times New Roman\"",
-                    "", "\"Times New Roman\"", "", "16px \"Times New Roman\"", "abc", "abc"},
-            FF = {"", "16px serif", "", "serif", "", "16px serif", "abc", "abc"},
-            FF_ESR = {"", "16px serif", "", "serif", "", "16px serif", "abc", "abc"})
     public void minimalFontFamilyReversed() throws Exception {
         font("xyz 1px", "fontFamily", "abc");
     }
@@ -208,10 +195,6 @@ public class ComputedFontTest extends WebDriverTestCase {
     @Test
     @Alerts({"1px / 2px xyz", "1px / 2px xyz",
              "2px", "2px", "1px xyz", "1px xyz", "normal", "normal"})
-    @HtmlUnitNYI(CHROME = {"2px xyz", "2px xyz", "", "normal", "2px xyz", "2px xyz", "normal", "normal"},
-            EDGE = {"2px xyz", "2px xyz", "", "normal", "2px xyz", "2px xyz", "normal", "normal"},
-            FF = {"2px xyz", "2px xyz", "", "normal", "2px xyz", "2px xyz", "normal", "normal"},
-            FF_ESR = {"2px xyz", "2px xyz", "", "normal", "2px xyz", "2px xyz", "normal", "normal"})
     public void minimalLineHeightSpace() throws Exception {
         font("1px / 2px xyz", "lineHeight", "normal");
     }
@@ -222,12 +205,6 @@ public class ComputedFontTest extends WebDriverTestCase {
     @Test
     @Alerts({"1px / 2px xyz", "1px / 2px xyz",
              "2px", "2px", "1px xyz", "1px xyz", "normal", "normal"})
-    @HtmlUnitNYI(CHROME = {"2px xyz", "2px xyz",
-                           "", "normal", "2px xyz", "2px xyz", "normal", "normal"},
-            EDGE = {"2px xyz", "2px xyz",
-                    "", "normal", "2px xyz", "2px xyz", "normal", "normal"},
-            FF = {"2px xyz", "2px xyz", "", "normal", "2px xyz", "2px xyz", "normal", "normal"},
-            FF_ESR = {"2px xyz", "2px xyz", "", "normal", "2px xyz", "2px xyz", "normal", "normal"})
     public void minimalLineHeightSpace2() throws Exception {
         font("1px/ 2px xyz", "lineHeight", "normal");
     }
@@ -238,12 +215,6 @@ public class ComputedFontTest extends WebDriverTestCase {
     @Test
     @Alerts({"1px / 2px xyz", "1px / 2px xyz",
              "2px", "2px", "1px xyz", "1px xyz", "normal", "normal"})
-    @HtmlUnitNYI(CHROME = {"", "16px \"Times New Roman\"", "", "normal",
-                           "", "16px \"Times New Roman\"", "normal", "normal"},
-            EDGE = {"", "16px \"Times New Roman\"", "", "normal",
-                    "", "16px \"Times New Roman\"", "normal", "normal"},
-            FF = {"", "16px serif", "", "normal", "", "16px serif", "normal", "normal"},
-            FF_ESR = {"", "16px serif", "", "normal", "", "16px serif", "normal", "normal"})
     public void minimalLineHeightSpace3() throws Exception {
         font("1px /2px xyz", "lineHeight", "normal");
     }
@@ -254,12 +225,6 @@ public class ComputedFontTest extends WebDriverTestCase {
     @Test
     @Alerts({"1px / 2px xyz", "1px / 2px xyz",
              "2px", "2px", "1px xyz", "1px xyz", "normal", "normal"})
-    @HtmlUnitNYI(CHROME = {"", "16px \"Times New Roman\"", "", "normal",
-                           "", "16px \"Times New Roman\"", "normal", "normal"},
-            EDGE = {"", "16px \"Times New Roman\"", "", "normal",
-                    "", "16px \"Times New Roman\"", "normal", "normal"},
-            FF = {"", "16px serif", "", "normal", "", "16px serif", "normal", "normal"},
-            FF_ESR = {"", "16px serif", "", "normal", "", "16px serif", "normal", "normal"})
     public void minimalLineHeightSpace4() throws Exception {
         font("1px  /2px xyz", "lineHeight", "normal");
     }

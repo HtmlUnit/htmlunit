@@ -780,7 +780,6 @@ public class CSSStyleDeclaration extends HtmlUnitScriptable {
     @JsxSetter
     public void setFontSize(final Object fontSize) {
         setStyleLengthAttribute(Definition.FONT_SIZE.getAttributeName(), fontSize, "", false, true, FONT_SIZES);
-        updateFont(getFont(), false);
     }
 
     /**
@@ -802,7 +801,6 @@ public class CSSStyleDeclaration extends HtmlUnitScriptable {
     @JsxSetter
     public void setLineHeight(final String lineHeight) {
         setStyleAttribute(Definition.LINE_HEIGHT.getAttributeName(), lineHeight);
-        updateFont(getFont(), false);
     }
 
     /**
@@ -824,28 +822,6 @@ public class CSSStyleDeclaration extends HtmlUnitScriptable {
     @JsxSetter
     public void setFontFamily(final String fontFamily) {
         setStyleAttribute(Definition.FONT_FAMILY.getAttributeName(), fontFamily);
-        updateFont(getFont(), false);
-    }
-
-    private void updateFont(final String font, final boolean force) {
-        final BrowserVersion browserVersion = getBrowserVersion();
-        final String[] details = ComputedFont.getDetails(font);
-        if (details != null || force) {
-            final StringBuilder newFont = new StringBuilder();
-            newFont.append(getFontSize());
-            String lineHeight = getLineHeight();
-            final String defaultLineHeight = Definition.LINE_HEIGHT.getDefaultComputedValue(browserVersion);
-            if (lineHeight.isEmpty()) {
-                lineHeight = defaultLineHeight;
-            }
-
-            if (!lineHeight.equals(defaultLineHeight)) {
-                newFont.append('/').append(lineHeight);
-            }
-
-            newFont.append(' ').append(getFontFamily());
-            setStyleAttribute(Definition.FONT.getAttributeName(), newFont.toString());
-        }
     }
 
     /**
@@ -866,16 +842,7 @@ public class CSSStyleDeclaration extends HtmlUnitScriptable {
      */
     @JsxSetter
     public void setFont(final String font) {
-        final String[] details = ComputedFont.getDetails(font);
-        if (details != null) {
-            setStyleAttribute(Definition.FONT_FAMILY.getAttributeName(), details[ComputedFont.FONT_FAMILY_INDEX]);
-            final String fontSize = details[ComputedFont.FONT_SIZE_INDEX];
-            if (details[ComputedFont.LINE_HEIGHT_INDEX] != null) {
-                setStyleAttribute(Definition.LINE_HEIGHT.getAttributeName(), details[ComputedFont.LINE_HEIGHT_INDEX]);
-            }
-            setStyleAttribute(Definition.FONT_SIZE.getAttributeName(), fontSize);
-            updateFont(font, true);
-        }
+        setStyleAttribute(Definition.FONT.getAttributeName(), font);
     }
 
     /**
@@ -1265,7 +1232,7 @@ public class CSSStyleDeclaration extends HtmlUnitScriptable {
             }
         }
 
-        if (getDomNodeOrNull() != null) { // check if prototype or not
+        if (styleDeclaration_ != null) { // check if prototype or not
             final Definition style = StyleAttributes.getDefinition(name, getBrowserVersion());
             if (style != null) {
                 final String stringValue = JavaScriptEngine.toString(value);
@@ -1925,28 +1892,6 @@ public class CSSStyleDeclaration extends HtmlUnitScriptable {
     @JsxFunction
     public String removeProperty(final Object name) {
         return removeStyleAttribute(JavaScriptEngine.toString(name));
-    }
-
-    /**
-     * Returns if the specified token is a length.
-     * @param token the token to check
-     * @return whether the token is a length or not
-     */
-    static boolean isLength(final String token) {
-        if (token.endsWith("em") || token.endsWith("ex") || token.endsWith("px") || token.endsWith("in")
-            || token.endsWith("cm") || token.endsWith("mm") || token.endsWith("pt") || token.endsWith("pc")
-            || token.endsWith("%")) {
-
-            final int unitLength = token.endsWith("%") ? 1 : 2;
-            try {
-                Double.parseDouble(token.substring(0, token.length() - unitLength));
-                return true;
-            }
-            catch (final NumberFormatException ignored) {
-                // ignore
-            }
-        }
-        return false;
     }
 
     /**

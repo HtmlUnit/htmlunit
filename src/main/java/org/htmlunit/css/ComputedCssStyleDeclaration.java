@@ -14,6 +14,7 @@
  */
 package org.htmlunit.css;
 
+import static org.htmlunit.BrowserVersionFeatures.CSS_COMPUTED_SHORTHAND_FULL;
 import static org.htmlunit.BrowserVersionFeatures.JS_CLIENTHEIGHT_INPUT_17;
 import static org.htmlunit.BrowserVersionFeatures.JS_CLIENTHEIGHT_INPUT_18;
 import static org.htmlunit.BrowserVersionFeatures.JS_CLIENTHEIGHT_RADIO_CHECKBOX_14;
@@ -39,15 +40,16 @@ import static org.htmlunit.css.CssStyleSheet.UNSET;
 
 import java.math.BigDecimal;
 import java.math.MathContext;
+import java.net.URL;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.SortedMap;
-import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -59,7 +61,6 @@ import org.htmlunit.WebWindow;
 import org.htmlunit.css.StyleAttributes.Definition;
 import org.htmlunit.cssparser.dom.AbstractCSSRuleImpl;
 import org.htmlunit.cssparser.dom.CSSStyleDeclarationImpl;
-import org.htmlunit.cssparser.dom.Property;
 import org.htmlunit.cssparser.parser.selector.Selector;
 import org.htmlunit.cssparser.parser.selector.SelectorSpecificity;
 import org.htmlunit.html.BaseFrameElement;
@@ -158,6 +159,7 @@ import org.htmlunit.html.HtmlWordBreak;
 import org.htmlunit.html.serializer.HtmlSerializerVisibleText;
 import org.htmlunit.platform.Platform;
 import org.htmlunit.util.StringUtils;
+import org.htmlunit.util.UrlUtils;
 
 /**
  * An object for a CSSStyleDeclaration, which is computed.
@@ -184,25 +186,48 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
         Definition.DIRECTION,
         Definition.EMPTY_CELLS,
         Definition.FONT_FAMILY,
+        Definition.FONT_FEATURE_SETTINGS,
+        Definition.FONT_KERNING,
+        Definition.FONT_LANGUAGE_OVERRIDE,
+        Definition.FONT_OPTICAL_SIZING,
         Definition.FONT_SIZE,
+        Definition.FONT_SIZE_ADJUST,
+        Definition.FONT_STRETCH,
         Definition.FONT_STYLE,
-        Definition.FONT_VARIANT,
+        Definition.FONT_SYNTHESIS_POSITION,
+        Definition.FONT_SYNTHESIS_SMALL_CAPS,
+        Definition.FONT_SYNTHESIS_STYLE,
+        Definition.FONT_SYNTHESIS_WEIGHT,
+        Definition.FONT_VARIANT_ALTERNATES,
+        Definition.FONT_VARIANT_CAPS,
+        Definition.FONT_VARIANT_EAST_ASIAN,
+        Definition.FONT_VARIANT_EMOJI,
+        Definition.FONT_VARIANT_LIGATURES,
+        Definition.FONT_VARIANT_NUMERIC,
+        Definition.FONT_VARIANT_POSITION,
+        Definition.FONT_VARIATION_SETTING,
         Definition.FONT_WEIGHT,
-        Definition.FONT,
+        Definition.FONT_WIDTH,
         Definition.LETTER_SPACING,
         Definition.LINE_HEIGHT,
         Definition.LIST_STYLE_IMAGE,
         Definition.LIST_STYLE_POSITION,
         Definition.LIST_STYLE_TYPE,
-        Definition.LIST_STYLE,
+        Definition.MARKER_END,
+        Definition.MARKER_MID,
+        Definition.MARKER_START,
         Definition.ORPHANS,
         Definition.QUOTES,
         Definition.SPEAK,
         Definition.TEXT_ALIGN,
+        Definition.TEXT_EMPHASIS_COLOR,
+        Definition.TEXT_EMPHASIS_STYLE,
         Definition.TEXT_INDENT,
         Definition.TEXT_TRANSFORM,
+        Definition.TEXT_WRAP_MODE,
+        Definition.TEXT_WRAP_STYLE,
         Definition.VISIBILITY,
-        Definition.WHITE_SPACE,
+        Definition.WHITE_SPACE_COLLAPSE,
         Definition.WIDOWS,
         Definition.WORD_SPACING);
 
@@ -215,8 +240,16 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      */
     private static final Map<String, String> INITIAL_VALUES = Map.ofEntries(
         Map.entry("background-color", "rgba(0, 0, 0, 0)"),
+        Map.entry("border-bottom-color", "currentcolor"),
+        Map.entry("border-bottom-width", "medium"),
         Map.entry("border-collapse", "separate"),
+        Map.entry("border-left-color", "currentcolor"),
+        Map.entry("border-left-width", "medium"),
+        Map.entry("border-right-color", "currentcolor"),
+        Map.entry("border-right-width", "medium"),
         Map.entry("border-spacing", "0px 0px"),
+        Map.entry("border-top-color", "currentcolor"),
+        Map.entry("border-top-width", "medium"),
         Map.entry("bottom", AUTO),
         Map.entry("box-sizing", "content-box"),
         Map.entry("caption-side", "top"),
@@ -228,7 +261,6 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
         Map.entry("float", NONE),
         Map.entry("font-size", "16px"),
         Map.entry("font-style", "normal"),
-        Map.entry("font-variant", "normal"),
         Map.entry("font-weight", "400"),
         Map.entry("height", ""),
         Map.entry("left", AUTO),
@@ -245,7 +277,6 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
         Map.entry("max-width", NONE),
         Map.entry("opacity", "1"),
         Map.entry("orphans", "2"),
-        Map.entry("overflow", "visible"),
         Map.entry("padding-bottom", "0px"),
         Map.entry("padding-left", "0px"),
         Map.entry("padding-right", "0px"),
@@ -258,7 +289,6 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
         Map.entry("text-transform", NONE),
         Map.entry("top", AUTO),
         Map.entry("visibility", "visible"),
-        Map.entry("white-space", "normal"),
         Map.entry("widows", "2"),
         Map.entry("width", ""),
         Map.entry("word-spacing", "0px"),
@@ -394,11 +424,8 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
     /** The computed, cached vertical border (top + bottom) of the element to which this computed style belongs. */
     private int cachedBorderVertical_ = Integer.MIN_VALUE;
 
-    /**
-     * Local modifications maintained here rather than in the element. We use a sorted
-     * map so that results are deterministic and thus easily testable.
-     */
-    private final SortedMap<String, StyleElement> localModifications_ = new TreeMap<>();
+    /** Local modifications (longhands only) maintained here rather than in the element. */
+    private final Map<String, StyleElement> localModifications_ = new HashMap<>();
 
     /** The default (user agent) style elements; required to support 'revert'. */
     private final Map<String, StyleElement> uaDefaults_ = new HashMap<>();
@@ -437,16 +464,12 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      */
     @Override
     public String getStyleAttribute(final String name) {
-        final StyleElement element = getStyleElement(name);
-        if (element != null && element.getValue() != null) {
-            final String value = element.getValue();
-            if (!"content".equals(name)
-                    && !value.contains("url")) {
-                return StringUtils.toRootLowerCase(value);
-            }
-            return value;
+        final CssShorthands shorthands = CssShorthands.of(getBrowserVersion());
+        final String realName = shorthands.getName(name);
+        if (shorthands.isShorthand(realName)) {
+            return getShorthand(shorthands.getDefinition(realName), realName, shorthands, false);
         }
-        return "";
+        return getLonghandValue(realName, shorthands);
     }
 
     /**
@@ -454,7 +477,13 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      */
     @Override
     public String getStyleAttribute(final Definition definition, final boolean getDefaultValueIfEmpty) {
-        final BrowserVersion browserVersion = getDomElement().getPage().getWebClient().getBrowserVersion();
+        final BrowserVersion browserVersion = getBrowserVersion();
+        final CssShorthands shorthands = CssShorthands.of(browserVersion);
+        final String name = shorthands.getName(definition.getAttributeName());
+        if (shorthands.isShorthand(name)) {
+            return getShorthand(definition, name, shorthands, getDefaultValueIfEmpty);
+        }
+
         final boolean isDefInheritable = INHERITABLE_DEFINITIONS.contains(definition);
 
         // to make the fuzzer happy the recursion was removed
@@ -465,7 +494,240 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
                                             browserVersion, isDefInheritable, queue);
         }
 
+        switch (definition) {
+            case FONT_WEIGHT:
+            case FONT_WEIGHT_:
+                return toComputedFontWeight(value);
+            case FONT_STRETCH:
+            case FONT_STRETCH_:
+            case FONT_WIDTH:
+            case FONT_WIDTH_:
+                return CssShorthand.Font.toComputedStretch(value);
+            default:
+                return value;
+        }
+    }
+
+    private Definition getDefinition(final String name) {
+        return CssShorthands.of(getBrowserVersion()).getDefinition(name);
+    }
+
+    /**
+     * Constructs the computed value of a shorthand out of the computed values of the longhands.
+     *
+     * @param definition the definition of the shorthand
+     * @param name the name of the shorthand
+     * @param shorthands the shorthands
+     * @param getDefaultValueIfEmpty whether to return the default computed value if none of the longhands is assigned
+     * @return the computed value
+     */
+    private String getShorthand(final Definition definition, final String name, final CssShorthands shorthands,
+                final boolean getDefaultValueIfEmpty) {
+        if (!getDomElement().isAttachedToPage()) {
+            return EMPTY_FINAL;
+        }
+
+        for (final String longhand : shorthands.getLonghands(name)) {
+            if (!getStyleAttribute(shorthands.getDefinition(longhand), false).isEmpty()) {
+                return shorthands.serialize(name, this::getComputedLonghand, true);
+            }
+        }
+        return getDefaultValueIfEmpty ? definition.getDefaultComputedValue(getBrowserVersion()) : "";
+    }
+
+    /**
+     * Returns the computed value of a longhand.
+     *
+     * @param name the name of the property
+     * @return the value or the default value
+     */
+    @SuppressWarnings("PMD.NcssCount")
+    private String getComputedLonghand(final String name) {
+        switch (name) {
+            case "background-color":
+                return getBackgroundColor();
+            case "background-image":
+                return getBackgroundImage();
+            case "border-bottom-color":
+                return getBorderBottomColor();
+            case "border-bottom-style":
+                return getBorderBottomStyle();
+            case "border-bottom-width":
+                return getBorderBottomWidth();
+            case "border-left-color":
+                return getBorderLeftColor();
+            case "border-left-style":
+                return getBorderLeftStyle();
+            case "border-left-width":
+                return getBorderLeftWidth();
+            case "border-right-color":
+                return getBorderRightColor();
+            case "border-right-style":
+                return getBorderRightStyle();
+            case "border-right-width":
+                return getBorderRightWidth();
+            case "border-top-color":
+                return getBorderTopColor();
+            case "border-top-style":
+                return getBorderTopStyle();
+            case "border-top-width":
+                return getBorderTopWidth();
+            case "bottom":
+                return getBottom();
+            case "font-family":
+                return getFontFamily();
+            case "font-size":
+                return getFontSize();
+            case "left":
+                return getLeft();
+            case "line-height":
+                return getLineHeight();
+            case "margin-bottom":
+                return getMarginBottom();
+            case "margin-left":
+                return getMarginLeft();
+            case "margin-right":
+                return getMarginRight();
+            case "margin-top":
+                return getMarginTop();
+            case "outline-width":
+                return getOutlineWidth();
+            case "padding-bottom":
+                return getPaddingBottom();
+            case "padding-left":
+                return getPaddingLeft();
+            case "padding-right":
+                return getPaddingRight();
+            case "padding-top":
+                return getPaddingTop();
+            case "right":
+                return getRight();
+            case "text-decoration-color":
+                // only part of the shorthand if this is not the current color
+                final String color = getStyleAttribute(Definition.TEXT_DECORATION_COLOR, false);
+                return color.isEmpty() || CssShorthand.CURRENTCOLOR.equals(color)
+                            ? CssShorthand.CURRENTCOLOR : toComputedColor(color);
+            case "top":
+                return getTop();
+            default:
+        }
+
+        final String value = getStyleAttribute(getDefinition(name), true);
+        if (name.endsWith("-color")) {
+            return toComputedColor(value);
+        }
+        if (name.endsWith("-width") && name.startsWith("border-")
+                || "column-rule-width".equals(name) || "row-rule-width".equals(name)) {
+            return toComputedLineWidth(value);
+        }
+        if (name.contains("-position-x") || name.contains("-position-y")) {
+            return toComputedPosition(value);
+        }
         return value;
+    }
+
+    private String toComputedFontWeight(final String value) {
+        switch (value) {
+            case "normal":
+                return "400";
+            case "bold":
+                return "700";
+            case "bolder":
+            case "lighter":
+                break;
+            default:
+                return value;
+        }
+
+        // relative to the parent; the declaration might be inherited
+        final Deque<Boolean> bolder = new ArrayDeque<>();
+        int weight = 400;
+        ComputedCssStyleDeclaration decl = this;
+        while (decl != null) {
+            final String specified = decl.getStyleAttribute(Definition.FONT_WEIGHT.getAttributeName());
+            if ("bold".equals(specified)) {
+                weight = 700;
+                break;
+            }
+            if (!specified.isEmpty() && Character.isDigit(specified.charAt(0))) {
+                weight = (int) Double.parseDouble(specified);
+                break;
+            }
+            if ("bolder".equals(specified) || "lighter".equals(specified)) {
+                bolder.push("bolder".equals(specified));
+            }
+            else if (!specified.isEmpty()) {
+                break;
+            }
+            decl = decl.getParentComputedStyle();
+        }
+        for (final boolean isBolder : bolder) {
+            if (isBolder) {
+                weight = weight < 350 ? 400 : weight < 550 ? 700 : Math.max(weight, 900);
+            }
+            else {
+                weight = weight < 100 ? weight : weight < 550 ? 100 : weight < 750 ? 400 : 700;
+            }
+        }
+        return Integer.toString(weight);
+    }
+
+    private String toComputedColor(final String value) {
+        if ("currentcolor".equalsIgnoreCase(value)) {
+            return getColor();
+        }
+        if ("transparent".equalsIgnoreCase(value)) {
+            return "rgba(0, 0, 0, 0)";
+        }
+        return CssColors.toRGBColor(value);
+    }
+
+    private static String toComputedLineWidth(final String value) {
+        switch (value) {
+            case "thin":
+                return "1px";
+            case "medium":
+                return "3px";
+            case "thick":
+                return "5px";
+            default:
+                return value;
+        }
+    }
+
+    /**
+     * Converts the keywords of the horizontal or the vertical part of a background position.
+     *
+     * @param value the value (one part for every layer)
+     * @return the value without keywords
+     */
+    private static String toComputedPosition(final String value) {
+        final StringBuilder sb = new StringBuilder();
+        for (final String layer : CssTokens.splitLayers(value)) {
+            if (sb.length() > 0) {
+                sb.append(", ");
+            }
+            final int blank = layer.indexOf(' ');
+            final String keyword = blank == -1 ? layer : layer.substring(0, blank);
+            final String offset = blank == -1 ? null : layer.substring(blank + 1);
+            switch (keyword) {
+                case "left":
+                case "top":
+                    sb.append(offset == null ? "0%" : offset);
+                    break;
+                case "center":
+                    sb.append("50%");
+                    break;
+                case "right":
+                case "bottom":
+                    sb.append(offset == null ? "100%" : "calc(100% - " + offset + ")");
+                    break;
+                default:
+                    sb.append(layer);
+                    break;
+            }
+        }
+        return sb.toString();
     }
 
     /**
@@ -489,7 +751,8 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
             return EMPTY_FINAL;
         }
 
-        String value = decl.getStyleAttribute(definition.getAttributeName());
+        final CssShorthands shorthands = CssShorthands.of(browserVersion);
+        String value = decl.getLonghandValue(shorthands.getName(definition.getAttributeName()), shorthands);
         if (value.isEmpty()) {
             final DomNode parent = domElem.getParentNode();
             if (isDefInheritable && parent instanceof DomElement element) {
@@ -644,23 +907,100 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      */
     @Override
     public StyleElement getStyleElement(final String name) {
-        final StyleElement element = getCascadedStyleElement(name);
+        final CssShorthands shorthands = CssShorthands.of(getBrowserVersion());
+        final String realName = shorthands.getName(name);
+        if (shorthands.isShorthand(realName)) {
+            return CssDeclarations.get(elementStyleDeclaration_.getStyleMap(), realName, getBrowserVersion());
+        }
+        return getLonghand(realName, shorthands);
+    }
+
+    private StyleElement getLonghand(final String name, final CssShorthands shorthands) {
+        final String physicalName = getPhysicalName(name);
+        final StyleElement element = getCascadedStyleElement(physicalName, shorthands);
         if (element == null || getCssWideKeyword(element.getValue()) == null) {
             return element;
         }
-        return resolveCssWideKeyword(name, element);
+        return resolveCssWideKeyword(physicalName, element);
+    }
+
+    private String getLonghandValue(final String name, final CssShorthands shorthands) {
+        final StyleElement element = getLonghand(name, shorthands);
+        if (element != null && element.getValue() != null) {
+            return normalizeCase(element.getName(), element.getValue());
+        }
+        return "";
+    }
+
+    /**
+     * Returns the name of the property storing the value; flow relative properties
+     * (e.g. {@code margin-inline-start}) are replaced.
+     *
+     * @param name the name of the property
+     * @return the name
+     */
+    private String getPhysicalName(final String name) {
+        final CssLogicalProperties.Physical physical = CssLogicalProperties.getPhysical(name);
+        if (physical == null) {
+            return name;
+        }
+        return isRtl() ? physical.rtl() : physical.ltr();
+    }
+
+    private boolean isRtl() {
+        return "rtl".equalsIgnoreCase(getStyleAttribute(Definition.DIRECTION, true));
     }
 
     /**
      * Returns the cascaded style element (inline style, style sheets and defaults) for the given name;
      * CSS-wide keywords are not resolved.
-     * @param name the name of the style attribute
+     * @param name the name of the (physical) longhand
+     * @param shorthands the shorthands
      * @return the cascaded style element or {@code null}
      */
-    private StyleElement getCascadedStyleElement(final String name) {
-        final StyleElement existent = elementStyleDeclaration_.getStyleElement(name);
-        final StyleElement localStyleMod = localModifications_.get(name);
+    private StyleElement getCascadedStyleElement(final String name, final CssShorthands shorthands) {
+        final Map<String, StyleElement> inline = elementStyleDeclaration_.getStyleMap();
+        StyleElement existent = inline.isEmpty() ? null : CssDeclarations.getLonghand(inline, name, shorthands);
+        StyleElement localStyleMod = getLocalModification(name);
 
+        final CssLogicalProperties.Logical logical = CssLogicalProperties.getLogical(name);
+        if (logical != null) {
+            // the flow relative property (e.g. margin-inline-start) is another name for the same value
+            if (inline.containsKey(logical.ltr()) || inline.containsKey(logical.rtl())
+                    || localModifications_.containsKey(logical.ltr())
+                    || localModifications_.containsKey(logical.rtl())) {
+                final String logicalName = isRtl() ? logical.rtl() : logical.ltr();
+                existent = max(existent, inline.get(logicalName));
+                localStyleMod = max(localStyleMod, localModifications_.get(logicalName));
+            }
+        }
+
+        final StyleElement cascaded = cascade(existent, localStyleMod);
+        if (cascaded instanceof PendingStyleElement pending) {
+            return resolve(pending);
+        }
+        return cascaded;
+    }
+
+    private static StyleElement max(final StyleElement first, final StyleElement second) {
+        return StyleElement.compareToByImportanceAndSpecificity(first, second) < 0 ? second : first;
+    }
+
+    /**
+     * Returns the style element defined by the style sheets (or the default one) for the given name.
+     * @param name the name of the style attribute
+     * @return the style element or {@code null}
+     */
+    private StyleElement getLocalModification(final String name) {
+        final StyleElement element = localModifications_.get(name);
+        final StyleElement all = localModifications_.get(CssShorthands.ALL);
+        if (all != null && CssDeclarations.isPartOfAll(name)) {
+            return max(element, all);
+        }
+        return element;
+    }
+
+    private static StyleElement cascade(final StyleElement existent, final StyleElement localStyleMod) {
         // the style attribute is like an own layer above the style sheets;
         // 'revert-layer' there rolls back to the value from the style sheets
         if (existent != null && REVERT_LAYER.equals(getCssWideKeyword(existent.getValue()))) {
@@ -693,6 +1033,55 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
     }
 
     /**
+     * Splits a shorthand having a value with functions like {@code var()}; done at computed value time because
+     * the values of the custom properties are not available before.
+     *
+     * @param pending the style element
+     * @return the style element with the value of the longhand
+     */
+    private StyleElement resolve(final PendingStyleElement pending) {
+        String value = null;
+        if (CssShorthand.Font.isSystemFont(pending.getShorthandValue())) {
+            value = CssShorthand.Font.getSystemFontValue(pending.getName(), hasFeature(CSS_COMPUTED_SHORTHAND_FULL));
+        }
+        else {
+            final String text = new CssVariables(this::getCustomProperty).substitute(pending.getShorthandValue());
+            if (text != null) {
+                value = CssShorthands.of(getBrowserVersion())
+                            .expand(pending.getShorthand(), text, false).get(pending.getName());
+            }
+        }
+        // invalid at computed-value time is the same as 'unset'
+        return new StyleElement(pending.getName(), value == null ? UNSET : value,
+                pending.getPriority(), pending.getSpecificity(), pending.getIndex());
+    }
+
+    /**
+     * Returns the value of a custom property; these ones are inherited.
+     *
+     * @param name the name of the custom property ({@code --name})
+     * @return the value or {@code null} if there is no value
+     */
+    private String getCustomProperty(final String name) {
+        ComputedCssStyleDeclaration decl = this;
+        while (decl != null) {
+            final StyleElement element = cascade(decl.elementStyleDeclaration_.getStyleMap().get(name),
+                                                    decl.localModifications_.get(name));
+            if (element != null) {
+                final String keyword = getCssWideKeyword(element.getValue());
+                if (keyword == null) {
+                    return element.getValue();
+                }
+                if (INITIAL.equals(keyword)) {
+                    return null;
+                }
+            }
+            decl = decl.getParentComputedStyle();
+        }
+        return null;
+    }
+
+    /**
      * Resolves the CSS-wide keywords ({@code inherit}, {@code initial}, {@code unset},
      * {@code revert} and {@code revert-layer}).
      * Walks up the tree in a loop (no recursion) as long as the value is inherited.
@@ -706,6 +1095,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
             return element;
         }
 
+        final CssShorthands shorthands = CssShorthands.of(getBrowserVersion());
         final boolean inherited = INHERITED_PROPERTY_NAMES.contains(name);
         ComputedCssStyleDeclaration decl = this;
         StyleElement current = element;
@@ -718,7 +1108,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
                     if (decl == null) {
                         return null;
                     }
-                    current = decl.getCascadedStyleElement(name);
+                    current = decl.getCascadedStyleElement(name, shorthands);
                     continue;
                 }
                 return withValue(element, decl.getUnspecifiedValue(name));
@@ -756,7 +1146,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
                 return withValue(element, getInitialValue(name));
             }
             decl = parent;
-            current = decl.getCascadedStyleElement(name);
+            current = decl.getCascadedStyleElement(name, shorthands);
         }
     }
 
@@ -788,10 +1178,9 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
             return value.isEmpty() ? null : value;
         }
 
-        final BrowserVersion browserVersion = getBrowserVersion();
-        final Definition definition = StyleAttributes.getDefinition(StringUtils.cssCamelize(name), browserVersion);
+        final Definition definition = getDefinition(name);
         if (definition != null) {
-            final String value = definition.getDefaultComputedValue(browserVersion);
+            final String value = definition.getDefaultComputedValue(getBrowserVersion());
             if (!StringUtils.isEmptyOrNull(value)) {
                 return value;
             }
@@ -862,7 +1251,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
         if (StringUtils.isEmptyOrNull(value)) {
             return Definition.BACKGROUND_COLOR.getDefaultComputedValue(getBrowserVersion());
         }
-        return CssColors.toRGBColor(value);
+        return toComputedColor(value);
     }
 
     /**
@@ -870,7 +1259,20 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      */
     @Override
     public String getBackgroundImage() {
-        return defaultIfEmpty(super.getBackgroundImage(), Definition.BACKGROUND_IMAGE);
+        final String image = defaultIfEmpty(super.getBackgroundImage(), Definition.BACKGROUND_IMAGE);
+        if (!image.startsWith("url(\"") || !image.endsWith("\")") || image.indexOf('"', 5) != image.length() - 2) {
+            return image;
+        }
+        try {
+            final HtmlPage page = getDomElement().getHtmlPageOrNull();
+            // like the browsers: the url is resolved and encoded (e.g. 'img .png' -> 'img%20.png')
+            final URL url = UrlUtils.encodeUrl(
+                    page.getFullyQualifiedUrl(image.substring(5, image.length() - 2)), page.getCharset());
+            return "url(\"" + url + "\")";
+        }
+        catch (final Exception ignored) {
+            return image;
+        }
     }
 
     /**
@@ -879,7 +1281,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      */
     @Override
     public String getBackgroundPosition() {
-        return defaultIfEmpty(super.getBackgroundPosition(), Definition.BACKGROUND_POSITION);
+        return getStyleAttribute(Definition.BACKGROUND_POSITION, true);
     }
 
     /**
@@ -927,7 +1329,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      */
     @Override
     public String getBorderBottomColor() {
-        return defaultIfEmpty(super.getBorderBottomColor(), Definition.BORDER_BOTTOM_COLOR);
+        return getBorderColor(super.getBorderBottomColor());
     }
 
     /**
@@ -935,7 +1337,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      */
     @Override
     public String getBorderBottomStyle() {
-        return defaultIfEmpty(super.getBorderBottomStyle(), Definition.BORDER_BOTTOM_STYLE);
+        return defaultIfEmpty(super.getBorderBottomStyle(), NONE, null);
     }
 
     /**
@@ -943,7 +1345,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      */
     @Override
     public String getBorderBottomWidth() {
-        return pixelString(defaultIfEmpty(super.getBorderBottomWidth(), Definition.BORDER_BOTTOM_WIDTH));
+        return getBorderWidth(super.getBorderBottomWidth(), getBorderBottomStyle());
     }
 
     /**
@@ -951,7 +1353,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      */
     @Override
     public String getBorderLeftColor() {
-        return defaultIfEmpty(super.getBorderLeftColor(), Definition.BORDER_LEFT_COLOR);
+        return getBorderColor(super.getBorderLeftColor());
     }
 
     /**
@@ -959,7 +1361,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      */
     @Override
     public String getBorderLeftStyle() {
-        return defaultIfEmpty(super.getBorderLeftStyle(), Definition.BORDER_LEFT_STYLE);
+        return defaultIfEmpty(super.getBorderLeftStyle(), NONE, null);
     }
 
     /**
@@ -967,7 +1369,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      */
     @Override
     public String getBorderLeftWidth() {
-        return pixelString(defaultIfEmpty(super.getBorderLeftWidth(), "0px", null));
+        return getBorderWidth(super.getBorderLeftWidth(), getBorderLeftStyle());
     }
 
     /**
@@ -975,7 +1377,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      */
     @Override
     public String getBorderRightColor() {
-        return defaultIfEmpty(super.getBorderRightColor(), "rgb(0, 0, 0)", null);
+        return getBorderColor(super.getBorderRightColor());
     }
 
     /**
@@ -991,7 +1393,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      */
     @Override
     public String getBorderRightWidth() {
-        return pixelString(defaultIfEmpty(super.getBorderRightWidth(), "0px", null));
+        return getBorderWidth(super.getBorderRightWidth(), getBorderRightStyle());
     }
 
     /**
@@ -999,7 +1401,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      */
     @Override
     public String getBorderTopColor() {
-        return defaultIfEmpty(super.getBorderTopColor(), "rgb(0, 0, 0)", null);
+        return getBorderColor(super.getBorderTopColor());
     }
 
     /**
@@ -1015,7 +1417,25 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      */
     @Override
     public String getBorderTopWidth() {
-        return pixelString(defaultIfEmpty(super.getBorderTopWidth(), "0px", null));
+        return getBorderWidth(super.getBorderTopWidth(), getBorderTopStyle());
+    }
+
+    private String getBorderColor(final String color) {
+        if (!getDomElement().isAttachedToPage()) {
+            return EMPTY_FINAL;
+        }
+        return color.isEmpty() ? getColor() : toComputedColor(color);
+    }
+
+    private String getBorderWidth(final String width, final String style) {
+        if (!getDomElement().isAttachedToPage()) {
+            return EMPTY_FINAL;
+        }
+        // there is no border without a style
+        if (NONE.equals(style) || "hidden".equals(style)) {
+            return "0px";
+        }
+        return pixelString(toComputedLineWidth(width.isEmpty() ? "medium" : width));
     }
 
     /**
@@ -1031,7 +1451,13 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      */
     @Override
     public String getColor() {
-        final String value = getStyleAttribute(Definition.COLOR, "rgb(0, 0, 0)", null);
+        ComputedCssStyleDeclaration decl = this;
+        String value = decl.getStyleAttribute(Definition.COLOR, "rgb(0, 0, 0)", null);
+        while (CssShorthand.CURRENTCOLOR.equals(value)) {
+            // the current color is the color of the parent
+            decl = decl.getParentComputedStyle();
+            value = decl == null ? "rgb(0, 0, 0)" : decl.getStyleAttribute(Definition.COLOR, "rgb(0, 0, 0)", null);
+        }
         return CssColors.toRGBColor(value);
     }
 
@@ -1156,7 +1582,8 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      * @return the specified font size or {@code null}
      */
     private String getSpecifiedFontSize() {
-        final StyleElement element = getCascadedStyleElement(Definition.FONT_SIZE.getAttributeName());
+        final StyleElement element = getCascadedStyleElement(Definition.FONT_SIZE.getAttributeName(),
+                                                                CssShorthands.of(getBrowserVersion()));
         if (element == null || element.getValue() == null) {
             return null;
         }
@@ -1260,7 +1687,27 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      */
     @Override
     public String getLineHeight() {
-        return defaultIfEmpty(super.getLineHeight(), Definition.LINE_HEIGHT);
+        if (!getDomElement().isAttachedToPage()) {
+            return EMPTY_FINAL;
+        }
+
+        ComputedCssStyleDeclaration decl = this;
+        while (decl != null) {
+            final String value = decl.getStyleAttribute(Definition.LINE_HEIGHT.getAttributeName());
+            if (!value.isEmpty()) {
+                if (CssTokens.isPlainNumber(value)) {
+                    // the number is inherited and not the result
+                    return toPixelString(Double.parseDouble(value) * getFontSizeInPixels());
+                }
+                final Matcher matcher = FONT_SIZE_RELATIVE.matcher(value);
+                if (matcher.matches()) {
+                    return toPixelString(decl.applyRelativeFontSize(value, decl.getFontSizeInPixels()));
+                }
+                return value;
+            }
+            decl = decl.getParentComputedStyle();
+        }
+        return Definition.LINE_HEIGHT.getDefaultComputedValue(getBrowserVersion());
     }
 
     /**
@@ -2689,30 +3136,13 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      */
     private boolean isScrollable(final DomElement element, final boolean horizontal, final boolean ignoreSize) {
         final boolean scrollable;
-
-        String overflow;
         if (horizontal) {
-            overflow = getStyleAttribute(Definition.OVERFLOW_X_, false);
-            if (StringUtils.isEmptyOrNull(overflow)) {
-                overflow = getStyleAttribute(Definition.OVERFLOW_X, false);
-            }
-            // fall back to default
-            if (StringUtils.isEmptyOrNull(overflow)) {
-                overflow = getStyleAttribute(Definition.OVERFLOW, true);
-            }
+            final String overflow = getStyleAttribute(Definition.OVERFLOW_X, true);
             scrollable = (element instanceof HtmlBody || SCROLL.equals(overflow) || AUTO.equals(overflow))
                 && (ignoreSize || getContentWidth() > getCalculatedWidth(element));
         }
         else {
-            overflow = getStyleAttribute(Definition.OVERFLOW_Y_, false);
-            if (StringUtils.isEmptyOrNull(overflow)) {
-                overflow = getStyleAttribute(Definition.OVERFLOW_Y, false);
-            }
-            // fall back to default
-            if (StringUtils.isEmptyOrNull(overflow)) {
-                overflow = getStyleAttribute(Definition.OVERFLOW, true);
-            }
-
+            final String overflow = getStyleAttribute(Definition.OVERFLOW_Y, true);
             scrollable = (element instanceof HtmlBody || SCROLL.equals(overflow) || AUTO.equals(overflow))
                 && (ignoreSize || getContentHeight() > calculateIntrinsicHeight(element));
         }
@@ -2990,30 +3420,26 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      * @param selector the selector determining that the style applies to this element
      */
     public void applyStyleFromSelector(final CSSStyleDeclarationImpl declaration, final Selector selector) {
-        final SelectorSpecificity specificity = selector.getSelectorSpecificity();
-        for (final Property prop : declaration.getProperties()) {
-            final String name = prop.getName();
-            final String value = declaration.getPropertyValue(name);
-            final String priority = declaration.getPropertyPriority(name);
-            applyLocalStyleAttribute(name, value, priority, specificity);
-        }
+        final boolean quirks = getDomElement().getPage() instanceof HtmlPage page && page.isQuirksMode();
+        applyStyle(new CssRuleDeclarations(declaration, getBrowserVersion(), quirks).getElements(),
+                    selector.getSelectorSpecificity());
     }
 
-    private void applyLocalStyleAttribute(final String name, final String newValue, final String priority,
-            final SelectorSpecificity specificity) {
-        if (!StyleElement.PRIORITY_IMPORTANT.equals(priority)) {
-            final StyleElement existingElement = localModifications_.get(name);
-            if (existingElement != null) {
-                if (existingElement.isImportant()) {
-                    return; // can't override a !important rule by a normal rule. Ignore it!
-                }
-                else if (specificity.compareTo(existingElement.getSpecificity()) < 0) {
-                    return; // can't override a rule with a rule having higher specificity
-                }
+    /**
+     * Applies the (already split) declarations of a rule.
+     *
+     * @param declarations the declarations
+     * @param specificity the specificity of the selector
+     */
+    void applyStyle(final List<StyleElement> declarations, final SelectorSpecificity specificity) {
+        for (final StyleElement declaration : declarations) {
+            final StyleElement element = declaration.copy(specificity, StyleElement.nextIndex());
+            final StyleElement old = localModifications_.get(element.getName());
+            // can't override a !important rule by a normal rule or a rule having a higher specificity
+            if (old == null || StyleElement.compareToByImportanceAndSpecificity(old, element) <= 0) {
+                localModifications_.put(element.getName(), element);
             }
         }
-        final StyleElement element = new StyleElement(name, newValue, priority, specificity);
-        localModifications_.put(name, element);
     }
 
     /**

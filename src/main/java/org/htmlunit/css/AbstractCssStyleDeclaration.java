@@ -14,33 +14,22 @@
  */
 package org.htmlunit.css;
 
-import static org.htmlunit.BrowserVersionFeatures.CSS_BACKGROUND_RGBA;
-import static org.htmlunit.css.CssStyleSheet.FIXED;
 import static org.htmlunit.css.CssStyleSheet.INHERIT;
 import static org.htmlunit.css.CssStyleSheet.INITIAL;
-import static org.htmlunit.css.CssStyleSheet.NONE;
-import static org.htmlunit.css.CssStyleSheet.REPEAT;
 import static org.htmlunit.css.CssStyleSheet.REVERT;
 import static org.htmlunit.css.CssStyleSheet.REVERT_LAYER;
-import static org.htmlunit.css.CssStyleSheet.SCROLL;
 import static org.htmlunit.css.CssStyleSheet.UNSET;
 
 import java.io.Serializable;
-import java.net.URL;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import java.util.Set;
 
 import org.htmlunit.BrowserVersion;
 import org.htmlunit.BrowserVersionFeatures;
 import org.htmlunit.css.StyleAttributes.Definition;
 import org.htmlunit.cssparser.dom.AbstractCSSRuleImpl;
-import org.htmlunit.html.DomElement;
-import org.htmlunit.html.HtmlPage;
-import org.htmlunit.html.impl.Color;
 import org.htmlunit.util.StringUtils;
-import org.htmlunit.util.UrlUtils;
 
 /**
  * A css StyleDeclaration.
@@ -59,18 +48,17 @@ import org.htmlunit.util.UrlUtils;
  */
 public abstract class AbstractCssStyleDeclaration implements Serializable {
 
-    // the lookbehind and the possessive quantifiers avoid the (quadratic) backtracking
-    // for long sequences of digits; a match never starts inside of a number
     /** The CSS-wide keywords. */
     private static final String[] CSS_WIDE_KEYWORDS = {INHERIT, INITIAL, UNSET, REVERT, REVERT_LAYER};
 
-    private static final Pattern POSITION_PATTERN =
-            Pattern.compile("(?<!\\d)(\\d++\\s*+(%|px|cm|mm|in|pt|pc|em|ex))\\s*+"
-                    + "(\\d++\\s*+(%|px|cm|mm|in|pt|pc|em|ex)|top|bottom|center)");
-    private static final Pattern POSITION_PATTERN2 =
-            Pattern.compile("(left|right|center)\\s*(\\d+\\s*(%|px|cm|mm|in|pt|pc|em|ex)|top|bottom|center)");
-    private static final Pattern POSITION_PATTERN3 =
-            Pattern.compile("(top|bottom|center)\\s*(\\d+\\s*(%|px|cm|mm|in|pt|pc|em|ex)|left|right|center)");
+    /** The properties with user defined names or strings as value (including the shorthands). */
+    private static final Set<String> CASE_SENSITIVE_PROPERTIES = Set.of(
+            "animation", "animation-name", "container", "container-name", "content",
+            "counter-increment", "counter-reset", "counter-set", "filter", "font", "font-family",
+            "font-feature-settings", "font-variation-settings", "grid", "grid-area", "grid-column", "grid-column-end", "grid-column-start",
+            "grid-row", "grid-row-end", "grid-row-start", "grid-template", "grid-template-areas",
+            "grid-template-columns", "grid-template-rows", "list-style", "list-style-type", "quotes",
+            "view-transition-name");
 
     /**
      * Returns the priority of the named style attribute, or an empty string if it is not found.
@@ -104,6 +92,21 @@ public abstract class AbstractCssStyleDeclaration implements Serializable {
     public abstract String getStyleAttribute(Definition definition, boolean getDefaultValueIfEmpty);
 
     /**
+     * Determines the value of the first definition; shorthands are always split into the longhands
+     * therefore the second definition is not required anymore.
+     *
+     * @param definition1 the definition of the longhand
+     * @param definition2 the definition of the shorthand (ignored)
+     * @return the value, empty if it is not found
+     *
+     * @deprecated as of version 5.11.0; use {@link #getStyleAttribute(Definition, boolean)} instead
+     */
+    @Deprecated
+    public String getStyleAttribute(final Definition definition1, final Definition definition2) {
+        return getStyleAttribute(definition1, false);
+    }
+
+    /**
      * Indicates if the browser this is associated with has the feature.
      * @param property the property name
      * @return {@code false} if this browser doesn't have this feature
@@ -116,85 +119,6 @@ public abstract class AbstractCssStyleDeclaration implements Serializable {
      * @return the {@link BrowserVersion}
      */
     public abstract BrowserVersion getBrowserVersion();
-
-    /**
-     * <p>Returns the value of one of the two named style attributes. If both attributes exist,
-     * the value of the attribute that was declared last is returned. If only one of the
-     * attributes exists, its value is returned. If neither attribute exists, an empty string
-     * is returned.</p>
-     *
-     * <p>The second named attribute may be shorthand for the actual desired property.
-     * The following formats are possible:</p>
-     * <ol>
-     *   <li><code>top right bottom left</code>: All values are explicit.</li>
-     *   <li><code>top right bottom</code>: Left is implicitly the same as right.</li>
-     *   <li><code>top right</code>: Left is implicitly the same as right, bottom is implicitly the same as top.</li>
-     *   <li><code>top</code>: Left, bottom and right are implicitly the same as top.</li>
-     * </ol>
-     *
-     * @param definition1 the name of the first style attribute
-     * @param definition2 the name of the second style attribute
-     * @return the value of one of the two named style attributes
-     */
-    public String getStyleAttribute(final Definition definition1, final Definition definition2) {
-        final StyleElement element1 = getStyleElement(definition1.getAttributeName());
-        final StyleElement element2 = getStyleElement(definition2.getAttributeName());
-
-        if (element2 == null) {
-            if (element1 == null) {
-                return "";
-            }
-            return element1.getValue();
-        }
-        if (element1 != null) {
-            if (StyleElement.compareToByImportanceAndSpecificity(element1, element2) > 0) {
-                return element1.getValue();
-            }
-        }
-
-        final String[] values = StringUtils.splitAtJavaWhitespace(element2.getValue());
-        if (definition1.name().contains("TOP")) {
-            if (values.length > 0) {
-                return values[0];
-            }
-            return "";
-        }
-        else if (definition1.name().contains("RIGHT")) {
-            if (values.length > 1) {
-                return values[1];
-            }
-            else if (values.length > 0) {
-                return values[0];
-            }
-            return "";
-        }
-        else if (definition1.name().contains("BOTTOM")) {
-            if (values.length > 2) {
-                return values[2];
-            }
-            else if (values.length > 0) {
-                return values[0];
-            }
-            return "";
-        }
-        else if (definition1.name().contains("LEFT")) {
-            if (values.length > 3) {
-                return values[3];
-            }
-            else if (values.length > 1) {
-                return values[1];
-            }
-            else if (values.length > 0) {
-                return values[0];
-            }
-            else {
-                return "";
-            }
-        }
-        else {
-            throw new IllegalStateException("Unsupported definition: " + definition1);
-        }
-    }
 
     /**
      * Sets the actual text of the style.
@@ -278,20 +202,7 @@ public abstract class AbstractCssStyleDeclaration implements Serializable {
      * @return the style attribute
      */
     public String getBackgroundAttachment() {
-        String value = getStyleAttribute(Definition.BACKGROUND_ATTACHMENT, false);
-        if (StringUtils.isBlank(value)) {
-            final String bg = getStyleAttribute(Definition.BACKGROUND, true);
-            if (StringUtils.isNotBlank(bg)) {
-                value = findAttachment(bg);
-                if (value == null) {
-                    return SCROLL; // default if shorthand is used
-                }
-                return value;
-            }
-            return "";
-        }
-
-        return value;
+        return getStyleAttribute(Definition.BACKGROUND_ATTACHMENT, false);
     }
 
     /**
@@ -299,25 +210,7 @@ public abstract class AbstractCssStyleDeclaration implements Serializable {
      * @return the style attribute
      */
     public String getBackgroundColor() {
-        String value = getStyleAttribute(Definition.BACKGROUND_COLOR, false);
-        if (StringUtils.isBlank(value)) {
-            final String bg = getStyleAttribute(Definition.BACKGROUND, false);
-            if (StringUtils.isBlank(bg)) {
-                return "";
-            }
-            value = findColor(bg);
-            if (value == null) {
-                if (isComputed() || hasFeature(CSS_BACKGROUND_RGBA)) {
-                    return "rgba(0, 0, 0, 0)";
-                }
-                return "transparent"; // default if shorthand is used
-            }
-            return value;
-        }
-        if (StringUtils.isBlank(value)) {
-            return "";
-        }
-        return value;
+        return getStyleAttribute(Definition.BACKGROUND_COLOR, false);
     }
 
     /**
@@ -325,33 +218,7 @@ public abstract class AbstractCssStyleDeclaration implements Serializable {
      * @return the style attribute
      */
     public String getBackgroundImage() {
-        String value = getStyleAttribute(Definition.BACKGROUND_IMAGE, false);
-        if (StringUtils.isBlank(value)) {
-            final String bg = getStyleAttribute(Definition.BACKGROUND, false);
-            if (StringUtils.isNotBlank(bg)) {
-                value = findImageUrl(bg);
-                if (value == null) {
-                    return NONE;
-                }
-                if (isComputed()) {
-                    try {
-                        value = value.substring(5, value.length() - 2);
-                        final DomElement domElement = ((ComputedCssStyleDeclaration) this).getDomElement();
-                        final HtmlPage page = domElement.getHtmlPageOrNull();
-                        // like the browsers: the url is resolved and encoded (e.g. 'img .png' -> 'img%20.png')
-                        final URL url = UrlUtils.encodeUrl(page.getFullyQualifiedUrl(value), page.getCharset());
-                        return "url(\"" + url + "\")";
-                    }
-                    catch (final Exception ignored) {
-                        // ignore
-                    }
-                }
-                return value;
-            }
-            return "";
-        }
-
-        return value;
+        return getStyleAttribute(Definition.BACKGROUND_IMAGE, false);
     }
 
     /**
@@ -359,60 +226,7 @@ public abstract class AbstractCssStyleDeclaration implements Serializable {
      * @return the style attribute
      */
     public String getBackgroundPosition() {
-        String value = getStyleAttribute(Definition.BACKGROUND_POSITION, false);
-        if (value == null) {
-            return null;
-        }
-        if (StringUtils.isBlank(value)) {
-            final String bg = getStyleAttribute(Definition.BACKGROUND, false);
-            if (bg == null) {
-                return null;
-            }
-            if (StringUtils.isNotBlank(bg)) {
-                value = findPosition(bg);
-                if (value == null) {
-                    return "0% 0%";
-                }
-                if (isComputed()) {
-                    final String[] values = StringUtils.splitAtBlank(value);
-                    switch (values[0]) {
-                        case "left":
-                            values[0] = "0%";
-                            break;
-
-                        case "center":
-                            values[0] = "50%";
-                            break;
-
-                        case "right":
-                            values[0] = "100%";
-                            break;
-
-                        default:
-                    }
-                    switch (values[1]) {
-                        case "top":
-                            values[1] = "0%";
-                            break;
-
-                        case "center":
-                            values[1] = "50%";
-                            break;
-
-                        case "bottom":
-                            values[1] = "100%";
-                            break;
-
-                        default:
-                    }
-                    value = values[0] + ' ' + values[1];
-                }
-                return value;
-            }
-            return "";
-        }
-
-        return value;
+        return getStyleAttribute(Definition.BACKGROUND_POSITION, false);
     }
 
     /**
@@ -420,20 +234,7 @@ public abstract class AbstractCssStyleDeclaration implements Serializable {
      * @return the style attribute
      */
     public String getBackgroundRepeat() {
-        String value = getStyleAttribute(Definition.BACKGROUND_REPEAT, false);
-        if (StringUtils.isBlank(value)) {
-            final String bg = getStyleAttribute(Definition.BACKGROUND, false);
-            if (StringUtils.isNotBlank(bg)) {
-                value = findRepeat(bg);
-                if (value == null) {
-                    return REPEAT; // default if shorthand is used
-                }
-                return value;
-            }
-            return "";
-        }
-
-        return value;
+        return getStyleAttribute(Definition.BACKGROUND_REPEAT, false);
     }
 
     /**
@@ -449,17 +250,7 @@ public abstract class AbstractCssStyleDeclaration implements Serializable {
      * @return the style attribute
      */
     public String getBorderBottomColor() {
-        String value = getStyleAttribute(Definition.BORDER_BOTTOM_COLOR, false);
-        if (value.isEmpty()) {
-            value = findColor(getStyleAttribute(Definition.BORDER_BOTTOM, false));
-            if (value == null) {
-                value = findColor(getStyleAttribute(Definition.BORDER, false));
-            }
-            if (value == null) {
-                value = "";
-            }
-        }
-        return value;
+        return getStyleAttribute(Definition.BORDER_BOTTOM_COLOR, false);
     }
 
     /**
@@ -467,17 +258,7 @@ public abstract class AbstractCssStyleDeclaration implements Serializable {
      * @return the style attribute
      */
     public String getBorderBottomStyle() {
-        String value = getStyleAttribute(Definition.BORDER_BOTTOM_STYLE, false);
-        if (value.isEmpty()) {
-            value = findBorderStyle(getStyleAttribute(Definition.BORDER_BOTTOM, false));
-            if (value == null) {
-                value = findBorderStyle(getStyleAttribute(Definition.BORDER, false));
-            }
-            if (value == null) {
-                value = "";
-            }
-        }
-        return value;
+        return getStyleAttribute(Definition.BORDER_BOTTOM_STYLE, false);
     }
 
     /**
@@ -485,7 +266,7 @@ public abstract class AbstractCssStyleDeclaration implements Serializable {
      * @return the style attribute
      */
     public String getBorderBottomWidth() {
-        return getBorderWidth(Definition.BORDER_BOTTOM_WIDTH, Definition.BORDER_BOTTOM);
+        return getStyleAttribute(Definition.BORDER_BOTTOM_WIDTH, false);
     }
 
     /**
@@ -493,17 +274,7 @@ public abstract class AbstractCssStyleDeclaration implements Serializable {
      * @return the style attribute
      */
     public String getBorderLeftColor() {
-        String value = getStyleAttribute(Definition.BORDER_LEFT_COLOR, false);
-        if (value.isEmpty()) {
-            value = findColor(getStyleAttribute(Definition.BORDER_LEFT, false));
-            if (value == null) {
-                value = findColor(getStyleAttribute(Definition.BORDER, false));
-            }
-            if (value == null) {
-                value = "";
-            }
-        }
-        return value;
+        return getStyleAttribute(Definition.BORDER_LEFT_COLOR, false);
     }
 
     /**
@@ -511,17 +282,7 @@ public abstract class AbstractCssStyleDeclaration implements Serializable {
      * @return the style attribute
      */
     public String getBorderLeftStyle() {
-        String value = getStyleAttribute(Definition.BORDER_LEFT_STYLE, false);
-        if (value.isEmpty()) {
-            value = findBorderStyle(getStyleAttribute(Definition.BORDER_LEFT, false));
-            if (value == null) {
-                value = findBorderStyle(getStyleAttribute(Definition.BORDER, false));
-            }
-            if (value == null) {
-                value = "";
-            }
-        }
-        return value;
+        return getStyleAttribute(Definition.BORDER_LEFT_STYLE, false);
     }
 
     /**
@@ -529,49 +290,7 @@ public abstract class AbstractCssStyleDeclaration implements Serializable {
      * @return the style attribute
      */
     public String getBorderLeftWidth() {
-        return getBorderWidth(Definition.BORDER_LEFT_WIDTH, Definition.BORDER_LEFT);
-    }
-
-    /**
-     * Gets the border width for the specified side.
-     * @param borderSideWidth the border side width Definition
-     * @param borderSide the border side Definition
-     * @return the width, "" if not defined
-     */
-    private String getBorderWidth(final Definition borderSideWidth, final Definition borderSide) {
-        String value = getStyleAttribute(borderSideWidth, false);
-        if (value.isEmpty()) {
-            value = findBorderWidth(getStyleAttribute(borderSide, false));
-            if (value == null) {
-                final String borderWidth = getStyleAttribute(Definition.BORDER_WIDTH, false);
-                if (!StringUtils.isEmptyOrNull(borderWidth)) {
-                    final String[] values = StringUtils.splitAtJavaWhitespace(borderWidth);
-                    int index = values.length;
-                    if (borderSideWidth.name().contains("TOP")) {
-                        index = 0;
-                    }
-                    else if (borderSideWidth.name().contains("RIGHT")) {
-                        index = 1;
-                    }
-                    else if (borderSideWidth.name().contains("BOTTOM")) {
-                        index = 2;
-                    }
-                    else if (borderSideWidth.name().contains("LEFT")) {
-                        index = 3;
-                    }
-                    if (index < values.length) {
-                        value = values[index];
-                    }
-                }
-            }
-            if (value == null) {
-                value = findBorderWidth(getStyleAttribute(Definition.BORDER, false));
-            }
-            if (value == null) {
-                value = "";
-            }
-        }
-        return value;
+        return getStyleAttribute(Definition.BORDER_LEFT_WIDTH, false);
     }
 
     /**
@@ -579,17 +298,7 @@ public abstract class AbstractCssStyleDeclaration implements Serializable {
      * @return the style attribute
      */
     public String getBorderRightColor() {
-        String value = getStyleAttribute(Definition.BORDER_RIGHT_COLOR, false);
-        if (value.isEmpty()) {
-            value = findColor(getStyleAttribute(Definition.BORDER_RIGHT, false));
-            if (value == null) {
-                value = findColor(getStyleAttribute(Definition.BORDER, false));
-            }
-            if (value == null) {
-                value = "";
-            }
-        }
-        return value;
+        return getStyleAttribute(Definition.BORDER_RIGHT_COLOR, false);
     }
 
     /**
@@ -597,17 +306,7 @@ public abstract class AbstractCssStyleDeclaration implements Serializable {
      * @return the style attribute
      */
     public String getBorderRightStyle() {
-        String value = getStyleAttribute(Definition.BORDER_RIGHT_STYLE, false);
-        if (value.isEmpty()) {
-            value = findBorderStyle(getStyleAttribute(Definition.BORDER_RIGHT, false));
-            if (value == null) {
-                value = findBorderStyle(getStyleAttribute(Definition.BORDER, false));
-            }
-            if (value == null) {
-                value = "";
-            }
-        }
-        return value;
+        return getStyleAttribute(Definition.BORDER_RIGHT_STYLE, false);
     }
 
     /**
@@ -615,7 +314,7 @@ public abstract class AbstractCssStyleDeclaration implements Serializable {
      * @return the style attribute
      */
     public String getBorderRightWidth() {
-        return getBorderWidth(Definition.BORDER_RIGHT_WIDTH, Definition.BORDER_RIGHT);
+        return getStyleAttribute(Definition.BORDER_RIGHT_WIDTH, false);
     }
 
     /**
@@ -631,17 +330,7 @@ public abstract class AbstractCssStyleDeclaration implements Serializable {
      * @return the style attribute
      */
     public String getBorderTopColor() {
-        String value = getStyleAttribute(Definition.BORDER_TOP_COLOR, false);
-        if (value.isEmpty()) {
-            value = findColor(getStyleAttribute(Definition.BORDER_TOP, false));
-            if (value == null) {
-                value = findColor(getStyleAttribute(Definition.BORDER, false));
-            }
-            if (value == null) {
-                value = "";
-            }
-        }
-        return value;
+        return getStyleAttribute(Definition.BORDER_TOP_COLOR, false);
     }
 
     /**
@@ -649,17 +338,7 @@ public abstract class AbstractCssStyleDeclaration implements Serializable {
      * @return the style attribute
      */
     public String getBorderTopStyle() {
-        String value = getStyleAttribute(Definition.BORDER_TOP_STYLE, false);
-        if (value.isEmpty()) {
-            value = findBorderStyle(getStyleAttribute(Definition.BORDER_TOP, false));
-            if (value == null) {
-                value = findBorderStyle(getStyleAttribute(Definition.BORDER, false));
-            }
-            if (value == null) {
-                value = "";
-            }
-        }
-        return value;
+        return getStyleAttribute(Definition.BORDER_TOP_STYLE, false);
     }
 
     /**
@@ -667,7 +346,7 @@ public abstract class AbstractCssStyleDeclaration implements Serializable {
      * @return the style attribute
      */
     public String getBorderTopWidth() {
-        return getBorderWidth(Definition.BORDER_TOP_WIDTH, Definition.BORDER_TOP);
+        return getStyleAttribute(Definition.BORDER_TOP_WIDTH, false);
     }
 
     /**
@@ -776,7 +455,7 @@ public abstract class AbstractCssStyleDeclaration implements Serializable {
      * @return the style attribute
      */
     public String getMarginBottom() {
-        return getStyleAttribute(Definition.MARGIN_BOTTOM, Definition.MARGIN);
+        return getStyleAttribute(Definition.MARGIN_BOTTOM, false);
     }
 
     /**
@@ -785,7 +464,7 @@ public abstract class AbstractCssStyleDeclaration implements Serializable {
      * @return the style attribute
      */
     public String getMarginLeft() {
-        return getStyleAttribute(Definition.MARGIN_LEFT, Definition.MARGIN);
+        return getStyleAttribute(Definition.MARGIN_LEFT, false);
     }
 
     /**
@@ -794,7 +473,7 @@ public abstract class AbstractCssStyleDeclaration implements Serializable {
      * @return the style attribute
      */
     public String getMarginRight() {
-        return getStyleAttribute(Definition.MARGIN_RIGHT, Definition.MARGIN);
+        return getStyleAttribute(Definition.MARGIN_RIGHT, false);
     }
 
     /**
@@ -803,7 +482,7 @@ public abstract class AbstractCssStyleDeclaration implements Serializable {
      * @return the style attribute
      */
     public String getMarginTop() {
-        return getStyleAttribute(Definition.MARGIN_TOP, Definition.MARGIN);
+        return getStyleAttribute(Definition.MARGIN_TOP, false);
     }
 
     /**
@@ -914,7 +593,7 @@ public abstract class AbstractCssStyleDeclaration implements Serializable {
      * @return the style attribute {@code paddingBottom}
      */
     public String getPaddingBottom() {
-        return getStyleAttribute(Definition.PADDING_BOTTOM, Definition.PADDING);
+        return getStyleAttribute(Definition.PADDING_BOTTOM, false);
     }
 
     /**
@@ -923,7 +602,7 @@ public abstract class AbstractCssStyleDeclaration implements Serializable {
      * @return the style attribute {@code paddingLeft}
      */
     public String getPaddingLeft() {
-        return getStyleAttribute(Definition.PADDING_LEFT, Definition.PADDING);
+        return getStyleAttribute(Definition.PADDING_LEFT, false);
     }
 
     /**
@@ -932,7 +611,7 @@ public abstract class AbstractCssStyleDeclaration implements Serializable {
      * @return the style attribute {@code paddingRight}
      */
     public String getPaddingRight() {
-        return getStyleAttribute(Definition.PADDING_RIGHT, Definition.PADDING);
+        return getStyleAttribute(Definition.PADDING_RIGHT, false);
     }
 
     /**
@@ -941,7 +620,7 @@ public abstract class AbstractCssStyleDeclaration implements Serializable {
      * @return the style attribute {@code paddingTop}
      */
     public String getPaddingTop() {
-        return getStyleAttribute(Definition.PADDING_TOP, Definition.PADDING);
+        return getStyleAttribute(Definition.PADDING_TOP, false);
     }
 
     /**
@@ -1074,299 +753,18 @@ public abstract class AbstractCssStyleDeclaration implements Serializable {
     }
 
     /**
-     * Searches for any attachment notation in the specified text.
+     * Converts the value to lower case; the case is unchanged if the value contains an url, a string
+     * or user defined names.
      *
-     * @param text the string to search in
-     * @return the string of the attachment if found, null otherwise
+     * @param name the name of the property
+     * @param value the value
+     * @return the value
      */
-    private static String findAttachment(final String text) {
-        if (text.contains(SCROLL)) {
-            return SCROLL;
+    static String normalizeCase(final String name, final String value) {
+        if (value.contains("url") || value.indexOf('"') != -1
+                || CASE_SENSITIVE_PROPERTIES.contains(name) || name.startsWith("--")) {
+            return value;
         }
-        if (text.contains(FIXED)) {
-            return FIXED;
-        }
-        return null;
-    }
-
-    /**
-     * Searches for any color notation in the specified text.
-     *
-     * @param text the string to search in
-     * @return the string of the color if found, null otherwise
-     */
-    private static String findColor(final String text) {
-        Color tmpColor = StringUtils.findColorRGB(text);
-        if (tmpColor != null) {
-            return StringUtils.formatColor(tmpColor);
-        }
-
-        final String[] tokens = StringUtils.splitAtBlank(text);
-        for (final String token : tokens) {
-            if (CssColors.isColorKeyword(token)) {
-                return token;
-            }
-
-            tmpColor = StringUtils.asColorHexadecimal(token);
-            if (tmpColor != null) {
-                return StringUtils.formatColor(tmpColor);
-            }
-        }
-        return null;
-    }
-
-    /**
-     * Searches for any URL notation in the specified text.
-     *
-     * @param text the string to search in
-     * @return the string of the URL if found, null otherwise
-     */
-    private static String findImageUrl(final String text) {
-        // This was done using the regex 'url\(\s*["']?(.*?)["']?\s*\)' but
-        // this is vulnerable to catastrophic backtracking (e.g. 'url(' followed by many spaces).
-        // This implementation works in linear time and follows the css rules
-        // (https://www.w3.org/TR/css-syntax-3/#consume-url-token):
-        // a quoted url ends at the closing quote, a url without the closing parenthesis
-        // ends at the end of the text and a newline makes the url invalid.
-        final int length = text.length();
-
-        // the first ')' after the start of an unquoted url, the end of the url (without the trailing
-        // white space and quote) and the last newline inside the url;
-        // these values are shared by all 'url(' starts in front of the same ')'
-        int closing = -1;
-        int urlEnd = -1;
-        int newline = -1;
-
-        int start = text.indexOf("url(");
-        while (start != -1) {
-            int urlStart = start + 4;
-            while (urlStart < length && isCssWhitespace(text.charAt(urlStart))) {
-                urlStart++;
-            }
-
-            if (urlStart < length && isQuote(text.charAt(urlStart))) {
-                // quoted url (a css string); ends at the closing quote or at the end of the text
-                final char quote = text.charAt(urlStart);
-                urlStart++;
-                int end = urlStart;
-                while (end < length && text.charAt(end) != quote && !isCssNewline(text.charAt(end))) {
-                    if (text.charAt(end) == '\\') {
-                        // escaped char
-                        end++;
-                    }
-                    end++;
-                }
-                if (end >= length) {
-                    return "url(\"" + text.substring(urlStart, length) + "\")";
-                }
-                if (text.charAt(end) == quote) {
-                    int pos = end + 1;
-                    while (pos < length && isCssWhitespace(text.charAt(pos))) {
-                        pos++;
-                    }
-                    if (pos == length || text.charAt(pos) == ')') {
-                        return "url(\"" + text.substring(urlStart, end) + "\")";
-                    }
-                }
-
-                // invalid url (newline inside or something behind the string);
-                // the url can't start inside of the string
-                start = text.indexOf("url(", end);
-                continue;
-            }
-
-            if (closing < urlStart) {
-                closing = text.indexOf(')', urlStart);
-                if (closing == -1) {
-                    // the url ends at the end of the text
-                    closing = length;
-                }
-
-                urlEnd = closing;
-                while (urlEnd > urlStart && isCssWhitespace(text.charAt(urlEnd - 1))) {
-                    urlEnd--;
-                }
-                if (urlEnd > urlStart && isQuote(text.charAt(urlEnd - 1))) {
-                    urlEnd--;
-                }
-
-                newline = urlEnd - 1;
-                while (newline >= urlStart && !isCssNewline(text.charAt(newline))) {
-                    newline--;
-                }
-            }
-
-            // a newline inside of the url makes the url invalid
-            if (newline < urlStart) {
-                return "url(\"" + text.substring(urlStart, Math.max(urlEnd, urlStart)) + "\")";
-            }
-            start = text.indexOf("url(", start + 1);
-        }
-        return null;
-    }
-
-    /**
-     * Checks if the given char is a css white space (space, tab or newline).
-     *
-     * @param c the char to check
-     * @return true if the char is a css white space
-     * @see <a href="https://www.w3.org/TR/css-syntax-3/#whitespace">CSS Syntax - whitespace</a>
-     */
-    private static boolean isCssWhitespace(final char c) {
-        return c == ' ' || c == '\t' || isCssNewline(c);
-    }
-
-    /**
-     * Checks if the given char is a single or double quote.
-     *
-     * @param c the char to check
-     * @return true if the char is a quote
-     */
-    private static boolean isQuote(final char c) {
-        return c == '"' || c == '\'';
-    }
-
-    /**
-     * Checks if the given char is a css newline (line feed, carriage return or form feed).
-     *
-     * @param c the char to check
-     * @return true if the char is a css newline
-     * @see <a href="https://www.w3.org/TR/css-syntax-3/#newline">CSS Syntax - newline</a>
-     */
-    private static boolean isCssNewline(final char c) {
-        return c == '\n' || c == '\r' || c == '\f';
-    }
-
-    /**
-     * Searches for any position notation in the specified text.
-     *
-     * @param text the string to search in
-     * @return the string of the position if found, null otherwise
-     */
-    private static String findPosition(final String text) {
-        Matcher m = POSITION_PATTERN.matcher(text);
-        if (m.find()) {
-            return m.group(1) + " " + m.group(3);
-        }
-        m = POSITION_PATTERN2.matcher(text);
-        if (m.find()) {
-            return m.group(1) + " " + m.group(2);
-        }
-        m = POSITION_PATTERN3.matcher(text);
-        if (m.find()) {
-            return m.group(2) + " " + m.group(1);
-        }
-        return null;
-    }
-
-    /**
-     * Searches for any repeat notation in the specified text.
-     *
-     * @param text the string to search in
-     * @return the string of the repeat if found, null otherwise
-     */
-    private static String findRepeat(final String text) {
-        if (text.contains("repeat-x")) {
-            return "repeat-x";
-        }
-        if (text.contains("repeat-y")) {
-            return "repeat-y";
-        }
-        if (text.contains("no-repeat")) {
-            return "no-repeat";
-        }
-        if (text.contains(REPEAT)) {
-            return REPEAT;
-        }
-        return null;
-    }
-
-    /**
-     * Searches for a border style in the specified text.
-     *
-     * @param text the string to search in
-     * @return the border style if found, null otherwise
-     */
-    private static String findBorderStyle(final String text) {
-        for (final String token : StringUtils.splitAtBlank(text)) {
-            if (isBorderStyle(token)) {
-                return token;
-            }
-        }
-        return null;
-    }
-
-    /**
-     * Returns if the specified token is a border style.
-     *
-     * @param token the token to check
-     * @return whether the token is a border style or not
-     */
-    private static boolean isBorderStyle(final String token) {
-        return NONE.equalsIgnoreCase(token) || "hidden".equalsIgnoreCase(token)
-            || "dotted".equalsIgnoreCase(token) || "dashed".equalsIgnoreCase(token)
-            || "solid".equalsIgnoreCase(token) || "double".equalsIgnoreCase(token)
-            || "groove".equalsIgnoreCase(token) || "ridge".equalsIgnoreCase(token)
-            || "inset".equalsIgnoreCase(token) || "outset".equalsIgnoreCase(token);
-    }
-
-    /**
-     * Searches for a border width in the specified text.
-     *
-     * @param text the string to search in
-     * @return the border width if found, null otherwise
-     */
-    private static String findBorderWidth(final String text) {
-        for (final String token : StringUtils.splitAtBlank(text)) {
-            if (isBorderWidth(token)) {
-                return token;
-            }
-        }
-        return null;
-    }
-
-    /**
-     * Returns if the specified token is a border width.
-     *
-     * @param token the token to check
-     * @return whether the token is a border width or not
-     */
-    private static boolean isBorderWidth(final String token) {
-        return "thin".equalsIgnoreCase(token) || "medium".equalsIgnoreCase(token)
-            || "thick".equalsIgnoreCase(token) || isLength(token);
-    }
-
-    /**
-     * Returns if the specified token is a length.
-     *
-     * @param token the token to check
-     * @return whether the token is a length or not
-     */
-    static boolean isLength(final String token) {
-        if (token.endsWith("%")) {
-            try {
-                Double.parseDouble(token.substring(0, token.length() - 1));
-                return true;
-            }
-            catch (final NumberFormatException ignored) {
-                // ignore wrong values
-            }
-            return false;
-        }
-
-        if (token.endsWith("em") || token.endsWith("ex") || token.endsWith("px") || token.endsWith("in")
-            || token.endsWith("cm") || token.endsWith("mm") || token.endsWith("pt") || token.endsWith("pc")) {
-
-            try {
-                Double.parseDouble(token.substring(0, token.length() - 2));
-                return true;
-            }
-            catch (final NumberFormatException ignored) {
-                // ignore wrong values
-            }
-            return false;
-        }
-
-        return false;
+        return StringUtils.toRootLowerCase(value);
     }
 }

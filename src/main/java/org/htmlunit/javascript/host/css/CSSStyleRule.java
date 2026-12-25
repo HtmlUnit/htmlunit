@@ -68,6 +68,16 @@ public class CSSStyleRule extends CSSRule {
     }
 
     /**
+     * {@inheritDoc}
+     */
+    @Override
+    public String getCssText() {
+        // the declarations are normalized; the wrapped rule contains the source
+        final String declarations = getStyleDeclaration().getCssText();
+        return getSelectorText() + (declarations.isEmpty() ? " { }" : " { " + declarations + " }");
+    }
+
+    /**
      * Returns the textual representation of the selector for the rule set.
      * @return the textual representation of the selector for the rule set
      */
@@ -141,8 +151,10 @@ public class CSSStyleRule extends CSSRule {
      */
     @JsxGetter
     public CSSStyleDeclaration getStyle() {
-        final WrappedCssStyleDeclaration styleDeclaration
-                = new WrappedCssStyleDeclaration(((CSSStyleRuleImpl) getRule()).getStyle(), getBrowserVersion());
-        return new CSSStyleDeclaration(getParentStyleSheet(), styleDeclaration);
+        return new CSSStyleDeclaration(getParentStyleSheet(), getStyleDeclaration());
+    }
+
+    private WrappedCssStyleDeclaration getStyleDeclaration() {
+        return new WrappedCssStyleDeclaration(((CSSStyleRuleImpl) getRule()).getStyle(), getBrowserVersion());
     }
 }
