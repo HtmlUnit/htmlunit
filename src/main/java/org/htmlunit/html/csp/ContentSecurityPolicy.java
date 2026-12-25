@@ -15,8 +15,8 @@
 package org.htmlunit.html.csp;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
-import static org.htmlunit.BrowserVersionFeatures.CSP_META_SINGLE_POLICY;
 import static org.htmlunit.BrowserVersionFeatures.CSP_CONNECT_REDIRECT_VIOLATION_DELAYED;
+import static org.htmlunit.BrowserVersionFeatures.CSP_META_SINGLE_POLICY;
 import static org.htmlunit.BrowserVersionFeatures.CSP_NONCE_HIDING_ENFORCED_ONLY;
 import static org.htmlunit.BrowserVersionFeatures.CSP_NONCE_TRIMMED;
 import static org.htmlunit.BrowserVersionFeatures.CSP_REPORT_FIREFOX_FORMAT;

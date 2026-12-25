@@ -14,13 +14,13 @@
  */
 package org.htmlunit;
 
-import static org.htmlunit.http.HttpUtils.formatDate;
 import static org.htmlunit.HttpHeader.CACHE_CONTROL;
 import static org.htmlunit.HttpHeader.ETAG;
 import static org.htmlunit.HttpHeader.EXPIRES;
 import static org.htmlunit.HttpHeader.IF_MODIFIED_SINCE;
 import static org.htmlunit.HttpHeader.IF_NONE_MATCH;
 import static org.htmlunit.HttpHeader.LAST_MODIFIED;
+import static org.htmlunit.http.HttpUtils.formatDate;
 
 import java.net.URL;
 import java.nio.charset.StandardCharsets;

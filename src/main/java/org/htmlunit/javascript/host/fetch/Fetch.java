@@ -56,8 +56,8 @@ import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.javascript.background.BackgroundJavaScriptFactory;
 import org.htmlunit.javascript.background.JavaScriptJob;
 import org.htmlunit.javascript.host.Window;
-import org.htmlunit.javascript.host.worker.DedicatedWorkerGlobalScope;
 import org.htmlunit.javascript.host.abort.AbortSignal;
+import org.htmlunit.javascript.host.worker.DedicatedWorkerGlobalScope;
 import org.htmlunit.util.NameValuePair;
 import org.htmlunit.util.UrlUtils;
 
