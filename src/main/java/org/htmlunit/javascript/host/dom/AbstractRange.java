@@ -157,7 +157,7 @@ public class AbstractRange extends HtmlUnitScriptable {
      * @return the data of all text nodes inside this range
      */
     protected String getText() {
-        return getSimpleRange().cloneContents().getTextContent();
+        return getSimpleRange().getTextContent();
     }
 
     /**

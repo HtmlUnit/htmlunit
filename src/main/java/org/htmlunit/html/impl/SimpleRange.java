@@ -608,6 +608,73 @@ public class SimpleRange implements Serializable {
         return "";
     }
 
+    /**
+     * Returns the data of all the text nodes inside this range. In contrast to {@link #toString()} the text
+     * is not formatted.
+     *
+     * @return the data of all the text nodes inside this range
+     *
+     * @see <a href="https://dom.spec.whatwg.org/#dom-range-stringifier">DOM Standard, Range stringifier</a>
+     */
+    public String getTextContent() {
+        final DomNode ancestor = getCommonAncestorContainer();
+        if (ancestor == null) {
+            return "";
+        }
+
+        if (startContainer_ == endContainer_ && startContainer_ instanceof DomText text) {
+            return substring(text, startOffset_, endOffset_);
+        }
+
+        final DomNode first = startContainer_ instanceof DomText
+                                    ? startContainer_ : getNodeAt(startContainer_, startOffset_);
+        final DomNode last = endContainer_ instanceof DomText
+                                    ? endContainer_ : getNodeAt(endContainer_, endOffset_);
+
+        final StringBuilder builder = new StringBuilder();
+        boolean started = false;
+        for (final DomNode node : ancestor.getDescendants()) {
+            if (node == first) {
+                started = true;
+            }
+
+            if (node == last) {
+                if (started && node == endContainer_) {
+                    builder.append(substring((DomText) node, 0, endOffset_));
+                }
+                break;
+            }
+
+            if (started && node instanceof DomText text) {
+                builder.append(substring(text, node == startContainer_ ? startOffset_ : 0, Integer.MAX_VALUE));
+            }
+        }
+        return builder.toString();
+    }
+
+    /**
+     * Returns the first node (in document order) behind the given boundary point.
+     */
+    private static DomNode getNodeAt(final DomNode container, final int offset) {
+        DomNode node = container.getFirstChild();
+        for (int i = 0; i < offset && node != null; i++) {
+            node = node.getNextSibling();
+        }
+
+        // behind the last child
+        for (DomNode parent = container; node == null && parent != null; parent = parent.getParentNode()) {
+            node = parent.getNextSibling();
+        }
+        return node;
+    }
+
+    private static String substring(final DomText text, final int start, final int end) {
+        final String data = text.getData();
+        final int from = Math.max(start, 0);
+        final int to = Math.min(end, data.length());
+        return from < to ? data.substring(from, to) : "";
+    }
+
     private static boolean isOffsetChars(final DomNode node) {
         return node instanceof DomText || node instanceof SelectableTextInput;
     }

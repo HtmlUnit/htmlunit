@@ -872,6 +872,30 @@ public class SimpleRangeTest extends SimpleWebTestCase {
     }
 
     /**
+     * Reading the text must not clone the nodes, cloning an iframe creates a new web window.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void getTextContentIFrame() throws Exception {
+        final String html = DOCTYPE_HTML
+                + "<html><body><div id='d'> a <iframe></iframe><br>b</div></body></html>";
+        final HtmlPage page = loadPage(html);
+        final int windows = page.getWebClient().getWebWindows().size();
+
+        final SimpleRange range = new SimpleRange(page.getElementById("d"));
+        assertEquals(" a b", range.getTextContent());
+        assertEquals(windows, page.getWebClient().getWebWindows().size());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void getTextContentWithoutBoundaryPoints() throws Exception {
+        assertEquals("", new SimpleRange().getTextContent());
+    }
+
+    /**
      * A range spanning only Text nodes (no element boundaries split) must NOT
      * throw, even if it crosses text node boundaries -- the spec's partial-
      * containment check is explicitly relaxed for Text nodes.

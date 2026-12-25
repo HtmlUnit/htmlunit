@@ -817,6 +817,91 @@ public class RangeTest extends WebDriverTestCase {
     }
 
     /**
+     * A new range starts at the beginning of the document, the doctype is inside the range.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("abcHel")
+    public void toStringDoctype() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body><p>abc</p><div id='d'>Hello</div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var r = document.createRange();\n"
+            + "  r.setEnd(document.getElementById('d').firstChild, 3);\n"
+            + "  log(r);\n"
+            + "</script></body></html>";
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true", "true"})
+    public void toStringDocument() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body><div id='d'>Hello</div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var r = document.createRange();\n"
+            + "  r.selectNodeContents(document);\n"
+            + "  log(r.toString() === document.documentElement.textContent);\n"
+            + "  r.selectNode(document.documentElement);\n"
+            + "  log(r.toString() === document.documentElement.textContent);\n"
+            + "</script></body></html>";
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"area", "xarea", "y"})
+    public void toStringTextAreaContainer() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body><div id='d'>x<textarea>area</textarea>y</div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var d = document.getElementById('d');\n"
+            + "  var r = document.createRange();\n"
+            + "  r.selectNodeContents(d.childNodes[1]);\n"
+            + "  log(r);\n"
+            + "  r.setStart(d, 0);\n"
+            + "  log(r);\n"
+            + "  r.setStart(d.childNodes[1], 1);\n"
+            + "  r.setEnd(d, 3);\n"
+            + "  log(r);\n"
+            + "</script></body></html>";
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"", "wor", "llo big "})
+    public void toStringCommentContainer() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body><div id='d'>Hello <b>big</b> <!--comment-->world</div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var d = document.getElementById('d');\n"
+            + "  var comment = d.childNodes[3];\n"
+            + "  var r = document.createRange();\n"
+            + "  r.setStart(comment, 0);\n"
+            + "  r.setEnd(comment, 3);\n"
+            + "  log(r);\n"
+            + "  r.setEnd(d.lastChild, 3);\n"
+            + "  log(r);\n"
+            + "  r.setStart(d.firstChild, 2);\n"
+            + "  r.setEnd(comment, 3);\n"
+            + "  log(r);\n"
+            + "</script></body></html>";
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
      * Sets the start and the end to every position in the text of some snippets.
      * @throws Exception if the test fails
      */
