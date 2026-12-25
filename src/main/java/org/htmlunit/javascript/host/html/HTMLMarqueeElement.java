@@ -19,7 +19,6 @@ import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxGetter;
 import org.htmlunit.javascript.configuration.JsxSetter;
-import org.htmlunit.util.HtmlUtils;
 
 /**
  * The JavaScript object {@code HTMLMarqueeElement}.
@@ -46,8 +45,8 @@ public class HTMLMarqueeElement extends HTMLElement {
      * @return the {@code width} property
      */
     @JsxGetter
-    public int getWidth() {
-        return HtmlUtils.parseNonNegativeInteger(getDomNodeOrDie().getAttributeDirect("width"), 0);
+    public String getWidth() {
+        return getDomNodeOrDie().getAttributeDirect("width");
     }
 
     /**
@@ -55,8 +54,8 @@ public class HTMLMarqueeElement extends HTMLElement {
      * @param width the {@code width} property value
      */
     @JsxSetter
-    public void setWidth(final int width) {
-        getDomNodeOrDie().setAttribute("width", Integer.toString(width));
+    public void setWidth(final String width) {
+        getDomNodeOrDie().setAttribute("width", width);
     }
 
     /**
@@ -64,8 +63,8 @@ public class HTMLMarqueeElement extends HTMLElement {
      * @return the {@code height} property
      */
     @JsxGetter
-    public int getHeight() {
-        return HtmlUtils.parseNonNegativeInteger(getDomNodeOrDie().getAttributeDirect("height"), 0);
+    public String getHeight() {
+        return getDomNodeOrDie().getAttributeDirect("height");
     }
 
     /**
@@ -73,8 +72,8 @@ public class HTMLMarqueeElement extends HTMLElement {
      * @param height the {@code height} property value
      */
     @JsxSetter
-    public void setHeight(final int height) {
-        getDomNodeOrDie().setAttribute("height", Integer.toString(height));
+    public void setHeight(final String height) {
+        getDomNodeOrDie().setAttribute("height", height);
     }
 
     /**

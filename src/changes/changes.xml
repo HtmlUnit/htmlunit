@@ -9,6 +9,9 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                font.size, marquee.width, and marquee.height are strings.
+            </action>
+            <action type="fix" dev="rbri">
                 The properties blockquote.cite, q.cite, del.cite, ins.cite, iframe.src, frame.src, and base.href
                 return the absolute url; an invalid url is returned unchanged and no longer ends in an exception for
                 img.src and audio/video.src.

@@ -61,4 +61,50 @@ public class HTMLMarqueeElementTest extends WebDriverTestCase {
             + "</html>";
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"string", "", "5", "5", "50%", "50%", "abc", "abc", "null", "null"})
+    public void widthString() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var elem = document.createElement('marquee');\n"
+            + "  log(typeof elem.width);\n"
+            + "  log(elem.width);\n"
+            + "  ['5', '50%', 'abc', null].forEach(function(value) {\n"
+            + "    elem.width = value;\n"
+            + "    log(elem.getAttribute('width'));\n"
+            + "    log(elem.width);\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"string", "", "5", "5", "50%", "50%", "abc", "abc", "null", "null"})
+    public void heightString() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var elem = document.createElement('marquee');\n"
+            + "  log(typeof elem.height);\n"
+            + "  log(elem.height);\n"
+            + "  ['5', '50%', 'abc', null].forEach(function(value) {\n"
+            + "    elem.height = value;\n"
+            + "    log(elem.getAttribute('height'));\n"
+            + "    log(elem.height);\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

@@ -15,7 +15,6 @@
 package org.htmlunit.javascript.host.html;
 
 import org.htmlunit.html.HtmlFont;
-import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxGetter;
@@ -82,8 +81,8 @@ public class HTMLFontElement extends HTMLElement {
      * @return the {@code size} attribute
      */
     @JsxGetter
-    public int getSize() {
-        return (int) JavaScriptEngine.toNumber(getDomNodeOrDie().getAttributeDirect("size"));
+    public String getSize() {
+        return getDomNodeOrDie().getAttributeDirect("size");
     }
 
     /**
@@ -91,7 +90,7 @@ public class HTMLFontElement extends HTMLElement {
      * @param size the {@code size} attribute value
      */
     @JsxSetter
-    public void setSize(final int size) {
-        getDomNodeOrDie().setAttribute("size", JavaScriptEngine.toString(size));
+    public void setSize(final String size) {
+        getDomNodeOrDie().setAttribute("size", size);
     }
 }
