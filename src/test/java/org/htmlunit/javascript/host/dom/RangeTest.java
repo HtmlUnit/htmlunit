@@ -1203,6 +1203,205 @@ public class RangeTest extends WebDriverTestCase {
     }
 
     /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"#text 0 #text 5 false", "Hello"})
+    public void selectNodeContentsText() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body><div id='d'>Hello<b>big</b><!--comment--><i>world</i></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "function info(r) {\n"
+            + "  log(r.startContainer.nodeName + ' ' + r.startOffset + ' '\n"
+            + "      + r.endContainer.nodeName + ' ' + r.endOffset + ' ' + r.collapsed);\n"
+            + "}\n"
+            + "var d = document.getElementById('d');\n"
+            + "var r = document.createRange();\n"
+            + "r.selectNodeContents(d.firstChild);\n"
+            + "info(r);\n"
+            + "log(r);\n"
+            + "</script></body></html>";
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("#comment 0 #comment 7 false")
+    public void selectNodeContentsComment() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body><div id='d'>Hello<b>big</b><!--comment--><i>world</i></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "function info(r) {\n"
+            + "  log(r.startContainer.nodeName + ' ' + r.startOffset + ' '\n"
+            + "      + r.endContainer.nodeName + ' ' + r.endOffset + ' ' + r.collapsed);\n"
+            + "}\n"
+            + "var d = document.getElementById('d');\n"
+            + "var r = document.createRange();\n"
+            + "r.selectNodeContents(d.childNodes[2]);\n"
+            + "info(r);\n"
+            + "</script></body></html>";
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The range collapses to the new start.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"#text 3 #text 3 true", "I 0 I 0 true", "DIV 4 DIV 4 true", "DIV 3 DIV 3 true"})
+    public void setStartBehindEnd() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body><div id='d'>Hello<b>big</b><!--comment--><i>world</i></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "function info(r) {\n"
+            + "  log(r.startContainer.nodeName + ' ' + r.startOffset + ' '\n"
+            + "      + r.endContainer.nodeName + ' ' + r.endOffset + ' ' + r.collapsed);\n"
+            + "}\n"
+            + "var d = document.getElementById('d');\n"
+            + "var r = document.createRange();\n"
+            + "r.setEnd(d.firstChild, 1);\n"
+            + "r.setStart(d.firstChild, 3);\n"
+            + "info(r);\n"
+            + "r.setStart(d.lastChild, 0);\n"
+            + "info(r);\n"
+            + "r.setEnd(d.lastChild.firstChild, 2);\n"
+            + "r.setStart(d, 4);\n"
+            + "info(r);\n"
+            + "r.setStart(d, 0);\n"
+            + "r.setEnd(d.childNodes[1], 1);\n"
+            + "r.setStartBefore(d.lastChild);\n"
+            + "info(r);\n"
+            + "</script></body></html>";
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The range collapses to the new end.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"#text 1 #text 1 true", "DIV 0 DIV 0 true", "DIV 3 DIV 3 true", "DIV 1 DIV 1 true"})
+    public void setEndBeforeStart() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body><div id='d'>Hello<b>big</b><!--comment--><i>world</i></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "function info(r) {\n"
+            + "  log(r.startContainer.nodeName + ' ' + r.startOffset + ' '\n"
+            + "      + r.endContainer.nodeName + ' ' + r.endOffset + ' ' + r.collapsed);\n"
+            + "}\n"
+            + "var d = document.getElementById('d');\n"
+            + "var r = document.createRange();\n"
+            + "r.selectNodeContents(d);\n"
+            + "r.setStart(d.firstChild, 3);\n"
+            + "r.setEnd(d.firstChild, 1);\n"
+            + "info(r);\n"
+            + "r.setEnd(d, 0);\n"
+            + "info(r);\n"
+            + "r.setEnd(d, 4);\n"
+            + "r.setStart(d.lastChild.firstChild, 2);\n"
+            + "r.setEnd(d, 3);\n"
+            + "info(r);\n"
+            + "r.setEnd(d, 4);\n"
+            + "r.setStart(d.lastChild, 0);\n"
+            + "r.setEndAfter(d.firstChild);\n"
+            + "info(r);\n"
+            + "</script></body></html>";
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * One container is the ancestor of the other one, but the range is still valid.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"DIV 1 #text 2 false", "B 0 DIV 2 false"})
+    public void setStartInsideParentOfEnd() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body><div id='d'>Hello<b>big</b><!--comment--><i>world</i></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "function info(r) {\n"
+            + "  log(r.startContainer.nodeName + ' ' + r.startOffset + ' '\n"
+            + "      + r.endContainer.nodeName + ' ' + r.endOffset + ' ' + r.collapsed);\n"
+            + "}\n"
+            + "var d = document.getElementById('d');\n"
+            + "var r = document.createRange();\n"
+            + "r.setEnd(d.childNodes[1].firstChild, 2);\n"
+            + "r.setStart(d, 1);\n"
+            + "info(r);\n"
+            + "r.setEnd(d, 2);\n"
+            + "r.setStart(d.childNodes[1], 0);\n"
+            + "info(r);\n"
+            + "</script></body></html>";
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"#text 1 #text 1 true", "DIV 2 DIV 2 true"})
+    public void setStartDifferentTree() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body><div id='d'>Hello<b>big</b><!--comment--><i>world</i></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "function info(r) {\n"
+            + "  log(r.startContainer.nodeName + ' ' + r.startOffset + ' '\n"
+            + "      + r.endContainer.nodeName + ' ' + r.endOffset + ' ' + r.collapsed);\n"
+            + "}\n"
+            + "var d = document.getElementById('d');\n"
+            + "var r = document.createRange();\n"
+            + "r.selectNodeContents(d);\n"
+            + "r.setStart(document.createTextNode('abc'), 1);\n"
+            + "info(r);\n"
+            + "r.setEnd(d, 2);\n"
+            + "info(r);\n"
+            + "</script></body></html>";
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1 1 1 1", "-1 -1 -1 -1", "1 1 -1 -1"})
+    public void compareBoundaryPointsAncestor() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body><div id='d'>Hello<b>big</b><!--comment--><i>world</i></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "function info(r) {\n"
+            + "  log(r.startContainer.nodeName + ' ' + r.startOffset + ' '\n"
+            + "      + r.endContainer.nodeName + ' ' + r.endOffset + ' ' + r.collapsed);\n"
+            + "}\n"
+            + "var d = document.getElementById('d');\n"
+            + "var r = document.createRange();\n"
+            + "var r2 = document.createRange();\n"
+            + "function compare(a, b) {\n"
+            + "  log(a.compareBoundaryPoints(Range.START_TO_START, b) + ' ' + a.compareBoundaryPoints(Range.START_TO_END, b)\n"
+            + "      + ' ' + a.compareBoundaryPoints(Range.END_TO_END, b) + ' ' + a.compareBoundaryPoints(Range.END_TO_START, b));\n"
+            + "}\n"
+            + "r.setStart(d, 2);\n"
+            + "r.setEnd(d, 3);\n"
+            + "r2.selectNodeContents(d.childNodes[1].firstChild);\n"
+            + "compare(r, r2);\n"
+            + "compare(r2, r);\n"
+            + "r.setStart(d.childNodes[1], 0);\n"
+            + "r.setEnd(d.childNodes[1].firstChild, 3);\n"
+            + "r2.selectNodeContents(d);\n"
+            + "compare(r, r2);\n"
+            + "</script></body></html>";
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
      * @throws Exception if an error occurs
      */
     @Test

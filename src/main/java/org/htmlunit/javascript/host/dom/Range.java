@@ -22,6 +22,7 @@ import org.htmlunit.SgmlPage;
 import org.htmlunit.WebClient;
 import org.htmlunit.WebWindow;
 import org.htmlunit.css.ComputedCssStyleDeclaration;
+import org.htmlunit.html.DomCharacterData;
 import org.htmlunit.html.DomDocumentFragment;
 import org.htmlunit.html.DomElement;
 import org.htmlunit.html.DomNode;
@@ -112,8 +113,7 @@ public class Range extends AbstractRange {
         if (refNode == null) {
             throw JavaScriptEngine.reportRuntimeError("It is illegal to call Range.setStart() with a null node.");
         }
-        internSetStartContainer(refNode);
-        internSetStartOffset(offset);
+        internSetStart(refNode, offset);
     }
 
     /**
@@ -125,8 +125,7 @@ public class Range extends AbstractRange {
         if (refNode == null) {
             throw JavaScriptEngine.reportRuntimeError("It is illegal to call Range.setStartAfter() with a null node.");
         }
-        internSetStartContainer(refNode.getParent());
-        internSetStartOffset(getPositionInContainer(refNode) + 1);
+        internSetStart(refNode.getParent(), getPositionInContainer(refNode) + 1);
     }
 
     /**
@@ -138,8 +137,79 @@ public class Range extends AbstractRange {
         if (refNode == null) {
             throw JavaScriptEngine.reportRuntimeError("It is illegal to call Range.setStartBefore() with a null node.");
         }
-        internSetStartContainer(refNode.getParent());
-        internSetStartOffset(getPositionInContainer(refNode));
+        internSetStart(refNode.getParent(), getPositionInContainer(refNode));
+    }
+
+    /**
+     * Sets the start; the range is collapsed if the new start is behind the end (or in a different tree).
+     */
+    private void internSetStart(final Node container, final int offset) {
+        internSetStartContainer(container);
+        internSetStartOffset(offset);
+
+        if (!isStartBeforeOrEqualEnd()) {
+            internSetEndContainer(container);
+            internSetEndOffset(offset);
+        }
+    }
+
+    /**
+     * Sets the end; the range is collapsed if the new end is before the start (or in a different tree).
+     */
+    private void internSetEnd(final Node container, final int offset) {
+        internSetEndContainer(container);
+        internSetEndOffset(offset);
+
+        if (!isStartBeforeOrEqualEnd()) {
+            internSetStartContainer(container);
+            internSetStartOffset(offset);
+        }
+    }
+
+    private boolean isStartBeforeOrEqualEnd() {
+        final Node start = internGetStartContainer();
+        final Node end = internGetEndContainer();
+        return start != null && end != null
+                && getRoot(start) == getRoot(end)
+                && comparePositions(start, internGetStartOffset(), end, internGetEndOffset()) <= 0;
+    }
+
+    private static Node getRoot(final Node node) {
+        Node root = node;
+        for (Node parent = root.getParent(); parent != null; parent = root.getParent()) {
+            root = parent;
+        }
+        return root;
+    }
+
+    /**
+     * Compares two boundary points of the same tree.
+     * @return -1, 0, or 1 if the first point is before, equal to, or after the second one
+     *
+     * @see <a href="https://dom.spec.whatwg.org/#concept-range-bp-position">DOM Standard</a>
+     */
+    private static int comparePositions(final Node node, final int offset,
+            final Node otherNode, final int otherOffset) {
+        if (node == otherNode) {
+            return Integer.compare(offset, otherOffset);
+        }
+
+        final int position = node.compareDocumentPosition(otherNode);
+        if ((position & Node.DOCUMENT_POSITION_CONTAINED_BY) != 0) {
+            return getPositionInContainer(getChildContaining(node, otherNode)) < offset ? 1 : -1;
+        }
+        if ((position & Node.DOCUMENT_POSITION_CONTAINS) != 0) {
+            return getPositionInContainer(getChildContaining(otherNode, node)) < otherOffset ? -1 : 1;
+        }
+        return (position & Node.DOCUMENT_POSITION_PRECEDING) != 0 ? 1 : -1;
+    }
+
+    private static Node getChildContaining(final Node ancestor, final Node node) {
+        Node child = node;
+        while (child.getParent() != ancestor) {
+            child = child.getParent();
+        }
+        return child;
     }
 
     private static int getPositionInContainer(final Node refNode) {
@@ -162,8 +232,7 @@ public class Range extends AbstractRange {
         if (refNode == null) {
             throw JavaScriptEngine.reportRuntimeError("It is illegal to call Range.setEnd() with a null node.");
         }
-        internSetEndContainer(refNode);
-        internSetEndOffset(offset);
+        internSetEnd(refNode, offset);
     }
 
     /**
@@ -175,8 +244,7 @@ public class Range extends AbstractRange {
         if (refNode == null) {
             throw JavaScriptEngine.reportRuntimeError("It is illegal to call Range.setEndAfter() with a null node.");
         }
-        internSetEndContainer(refNode.getParent());
-        internSetEndOffset(getPositionInContainer(refNode) + 1);
+        internSetEnd(refNode.getParent(), getPositionInContainer(refNode) + 1);
     }
 
     /**
@@ -188,8 +256,7 @@ public class Range extends AbstractRange {
         if (refNode == null) {
             throw JavaScriptEngine.reportRuntimeError("It is illegal to call Range.setEndBefore() with a null node.");
         }
-        internSetEndContainer(refNode.getParent());
-        internSetEndOffset(getPositionInContainer(refNode));
+        internSetEnd(refNode.getParent(), getPositionInContainer(refNode));
     }
 
     /**
@@ -201,7 +268,12 @@ public class Range extends AbstractRange {
         internSetStartContainer(refNode);
         internSetStartOffset(0);
         internSetEndContainer(refNode);
-        internSetEndOffset(refNode.getChildNodes().getLength());
+        if (refNode.getDomNodeOrDie() instanceof DomCharacterData characterData) {
+            internSetEndOffset(characterData.getLength());
+        }
+        else {
+            internSetEndOffset(refNode.getChildNodes().getLength());
+        }
     }
 
     /**
@@ -306,16 +378,13 @@ public class Range extends AbstractRange {
     public int compareBoundaryPoints(final int how, final Range sourceRange) {
         final Node nodeForThis;
         final int offsetForThis;
-        final int containingModifier;
         if (START_TO_START == how || END_TO_START == how) {
             nodeForThis = internGetStartContainer();
             offsetForThis = internGetStartOffset();
-            containingModifier = 1;
         }
         else {
             nodeForThis = internGetEndContainer();
             offsetForThis = internGetEndOffset();
-            containingModifier = -1;
         }
 
         final Node nodeForOther;
@@ -329,26 +398,7 @@ public class Range extends AbstractRange {
             offsetForOther = sourceRange.internGetEndOffset();
         }
 
-        if (nodeForThis == nodeForOther) {
-            if (offsetForThis < offsetForOther) {
-                return -1;
-            }
-            else if (offsetForThis > offsetForOther) {
-                return 1;
-            }
-            return 0;
-        }
-
-        final byte nodeComparision = (byte) nodeForThis.compareDocumentPosition(nodeForOther);
-        if ((nodeComparision & Node.DOCUMENT_POSITION_CONTAINED_BY) != 0) {
-            return -1 * containingModifier;
-        }
-        else if ((nodeComparision & Node.DOCUMENT_POSITION_PRECEDING) != 0) {
-            return -1;
-        }
-
-        // TODO: handle other cases
-        return 1;
+        return comparePositions(nodeForThis, offsetForThis, nodeForOther, offsetForOther);
     }
 
     /**
