@@ -26,6 +26,7 @@ import org.htmlunit.SgmlPage;
 import org.htmlunit.WebAssert;
 import org.htmlunit.javascript.host.event.Event;
 import org.htmlunit.javascript.host.event.MouseEvent;
+import org.htmlunit.util.HtmlUtils;
 import org.htmlunit.util.NameValuePair;
 import org.htmlunit.util.StringUtils;
 import org.w3c.dom.Node;
@@ -68,28 +69,15 @@ public class HtmlSelect extends HtmlElement implements DisabledElement, Submitta
     }
 
     /**
-     * If we were given an invalid <code>size</code> attribute, normalize it.
-     * Then set a default selected option if none was specified and the size is 1 or less
+     * Set a default selected option if none was specified and the size is 1 or less
      * and this isn't a multiple selection input.
      * @param postponed unused in this implementation; kept to satisfy the overridden signature,
      *     see {@link org.htmlunit.javascript.PostponedAction}
      */
     @Override
     public void onAllChildrenAddedToPage(final boolean postponed) {
-        // Fix the size if necessary.
-        int size;
-        try {
-            size = Integer.parseInt(getSizeAttribute());
-            if (size < 0) {
-                size = 0;
-            }
-        }
-        catch (final NumberFormatException e) {
-            size = 0;
-        }
-
         // Set a default selected option if necessary.
-        if (getSelectedOptions().isEmpty() && size <= 1 && !isMultipleSelectEnabled()) {
+        if (getSelectedOptions().isEmpty() && getSize() <= 1 && !isMultipleSelectEnabled()) {
             final List<HtmlOption> options = getOptions();
             if (!options.isEmpty()) {
                 final HtmlOption first = options.get(0);
@@ -561,20 +549,7 @@ public class HtmlSelect extends HtmlElement implements DisabledElement, Submitta
      * @return the size or 0 if not defined or not convertable to int
      */
     public final int getSize() {
-        final String sizeAttribute = getSizeAttribute();
-        if (isAttributeDefined(sizeAttribute) && !sizeAttribute.isEmpty()) {
-            try {
-                final int size = Integer.parseInt(getSizeAttribute());
-                if (size < 0) {
-                    return 0;
-                }
-                return size;
-            }
-            catch (final NumberFormatException ignored) {
-                // silently ignore
-            }
-        }
-        return 0;
+        return HtmlUtils.parseNonNegativeInteger(getSizeAttribute(), 0);
     }
 
     /**

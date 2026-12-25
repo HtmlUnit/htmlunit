@@ -67,15 +67,42 @@ public class HTMLCanvasElement extends HTMLElement {
         return 300;
     }
 
+    /**
+     * Parses the value of a dimension attribute.
+     * @param value the attribute value
+     * @return the parsed value or null if there is no valid value (in the range 0 - 2147483647)
+     *
+     * @see <a href=
+     *     "https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#rules-for-parsing-non-negative-integers">
+     *     HTML Living Standard - Rules for parsing non-negative integers</a>
+     */
     static Integer getValue(final String value) {
-        int index = -1;
-        while (index + 1 < value.length() && Character.isDigit(value.charAt(index + 1))) {
+        final int length = value.length();
+        int index = 0;
+        while (index < length && " \t\n\f\r".indexOf(value.charAt(index)) != -1) {
             index++;
         }
-        if (index != -1) {
-            return Integer.parseInt(value.substring(0, index + 1));
+
+        boolean negative = false;
+        if (index < length && (value.charAt(index) == '-' || value.charAt(index) == '+')) {
+            negative = value.charAt(index) == '-';
+            index++;
         }
-        return null;
+
+        final int start = index;
+        long result = 0;
+        while (index < length && value.charAt(index) >= '0' && value.charAt(index) <= '9') {
+            result = result * 10 + value.charAt(index) - '0';
+            if (result > Integer.MAX_VALUE) {
+                return null;
+            }
+            index++;
+        }
+
+        if (index == start || negative && result != 0) {
+            return null;
+        }
+        return (int) result;
     }
 
     /**
@@ -84,7 +111,8 @@ public class HTMLCanvasElement extends HTMLElement {
      */
     @JsxSetter
     public void setWidth(final int width) {
-        getDomNodeOrDie().setAttribute("width", Integer.toString(width));
+        // values greater than 2147483647 are negative here
+        getDomNodeOrDie().setAttribute("width", Integer.toString(width < 0 ? 300 : width));
     }
 
     /**
@@ -107,7 +135,8 @@ public class HTMLCanvasElement extends HTMLElement {
      */
     @JsxSetter
     public void setHeight(final int height) {
-        getDomNodeOrDie().setAttribute("height", Integer.toString(height));
+        // values greater than 2147483647 are negative here
+        getDomNodeOrDie().setAttribute("height", Integer.toString(height < 0 ? 150 : height));
     }
 
     /**

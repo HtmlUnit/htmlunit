@@ -19,6 +19,7 @@ import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxGetter;
 import org.htmlunit.javascript.configuration.JsxSetter;
+import org.htmlunit.util.HtmlUtils;
 
 /**
  * The JavaScript object {@code HTMLVideoElement}.
@@ -47,12 +48,7 @@ public class HTMLVideoElement extends HTMLMediaElement {
      */
     @JsxGetter
     public int getWidth() {
-        final String value = getDomNodeOrDie().getAttributeDirect("width");
-        final Integer intValue = HTMLCanvasElement.getValue(value);
-        if (intValue != null) {
-            return intValue;
-        }
-        return 0;
+        return HtmlUtils.parseNonNegativeInteger(getDomNodeOrDie().getAttributeDirect("width"), 0);
     }
 
     /**
@@ -70,12 +66,7 @@ public class HTMLVideoElement extends HTMLMediaElement {
      */
     @JsxGetter
     public int getHeight() {
-        final String value = getDomNodeOrDie().getAttributeDirect("height");
-        final Integer intValue = HTMLCanvasElement.getValue(value);
-        if (intValue != null) {
-            return intValue;
-        }
-        return 0;
+        return HtmlUtils.parseNonNegativeInteger(getDomNodeOrDie().getAttributeDirect("height"), 0);
     }
 
     /**

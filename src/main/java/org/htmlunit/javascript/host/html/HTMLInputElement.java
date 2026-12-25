@@ -47,6 +47,7 @@ import org.htmlunit.javascript.host.dom.DOMException;
 import org.htmlunit.javascript.host.dom.NodeList;
 import org.htmlunit.javascript.host.event.Event;
 import org.htmlunit.javascript.host.file.FileList;
+import org.htmlunit.util.HtmlUtils;
 import org.htmlunit.util.StringUtils;
 
 /**
@@ -326,7 +327,7 @@ public class HTMLInputElement extends HTMLElement {
     @JsxGetter
     public int getMaxLength() {
         final String attrValue = getDomNodeOrDie().getAttribute("maxLength");
-        return StringUtils.toInt(attrValue, -1);
+        return HtmlUtils.parseNonNegativeInteger(attrValue, -1);
     }
 
     /**
@@ -345,7 +346,7 @@ public class HTMLInputElement extends HTMLElement {
     @JsxGetter
     public int getMinLength() {
         final String attrValue = getDomNodeOrDie().getAttribute("minLength");
-        return StringUtils.toInt(attrValue, -1);
+        return HtmlUtils.parseNonNegativeInteger(attrValue, -1);
     }
 
     /**
@@ -673,8 +674,8 @@ public class HTMLInputElement extends HTMLElement {
      * @return the {@code size} attribute
      */
     @JsxGetter
-    public String getSize() {
-        return getDomNodeOrDie().getSize();
+    public int getSize() {
+        return HtmlUtils.parsePositiveInteger(getDomNodeOrDie().getSize(), 20);
     }
 
     /**
@@ -759,12 +760,7 @@ public class HTMLInputElement extends HTMLElement {
      */
     @JsxGetter
     public int getWidth() {
-        final String value = getDomNodeOrDie().getAttributeDirect("width");
-        final Integer intValue = HTMLCanvasElement.getValue(value);
-        if (intValue != null) {
-            return intValue;
-        }
-        return 0;
+        return HtmlUtils.parseNonNegativeInteger(getDomNodeOrDie().getAttributeDirect("width"), 0);
     }
 
     /**
@@ -782,12 +778,7 @@ public class HTMLInputElement extends HTMLElement {
      */
     @JsxGetter
     public int getHeight() {
-        final String value = getDomNodeOrDie().getAttributeDirect("height");
-        final Integer intValue = HTMLCanvasElement.getValue(value);
-        if (intValue != null) {
-            return intValue;
-        }
-        return 0;
+        return HtmlUtils.parseNonNegativeInteger(getDomNodeOrDie().getAttributeDirect("height"), 0);
     }
 
     /**

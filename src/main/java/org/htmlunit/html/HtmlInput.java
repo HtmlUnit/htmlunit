@@ -36,6 +36,7 @@ import org.htmlunit.javascript.HtmlUnitContextFactory;
 import org.htmlunit.javascript.host.event.Event;
 import org.htmlunit.javascript.host.event.MouseEvent;
 import org.htmlunit.javascript.host.html.HTMLInputElement;
+import org.htmlunit.util.HtmlUtils;
 import org.htmlunit.util.NameValuePair;
 import org.htmlunit.util.StringUtils;
 import org.xml.sax.helpers.AttributesImpl;
@@ -247,17 +248,7 @@ public abstract class HtmlInput extends HtmlElement implements DisabledElement, 
      * @return the max length
      */
     protected int getMaxLength() {
-        final String maxLength = getMaxLengthAttribute();
-        if (maxLength.isEmpty()) {
-            return Integer.MAX_VALUE;
-        }
-
-        try {
-            return Integer.parseInt(maxLength.trim());
-        }
-        catch (final NumberFormatException e) {
-            return Integer.MAX_VALUE;
-        }
+        return HtmlUtils.parseNonNegativeInteger(getMaxLengthAttribute(), Integer.MAX_VALUE);
     }
 
     /**
@@ -277,17 +268,7 @@ public abstract class HtmlInput extends HtmlElement implements DisabledElement, 
      * @return the min length
      */
     protected int getMinLength() {
-        final String minLength = getMinLengthAttribute();
-        if (minLength.isEmpty()) {
-            return Integer.MIN_VALUE;
-        }
-
-        try {
-            return Integer.parseInt(minLength.trim());
-        }
-        catch (final NumberFormatException e) {
-            return Integer.MIN_VALUE;
-        }
+        return HtmlUtils.parseNonNegativeInteger(getMinLengthAttribute(), Integer.MIN_VALUE);
     }
 
     /**

@@ -27,6 +27,7 @@ import org.htmlunit.javascript.configuration.JsxGetter;
 import org.htmlunit.javascript.configuration.JsxSetter;
 import org.htmlunit.javascript.host.dom.DOMException;
 import org.htmlunit.javascript.host.dom.NodeList;
+import org.htmlunit.util.HtmlUtils;
 
 /**
  * The JavaScript object {@code HTMLTextAreaElement}.
@@ -109,13 +110,7 @@ public class HTMLTextAreaElement extends HTMLElement {
      */
     @JsxGetter
     public int getCols() {
-        final String s = getDomNodeOrDie().getAttributeDirect("cols");
-        try {
-            return Integer.parseInt(s);
-        }
-        catch (final NumberFormatException e) {
-            return 20;
-        }
+        return HtmlUtils.parsePositiveInteger(getDomNodeOrDie().getAttributeDirect("cols"), 20);
     }
 
     /**
@@ -143,13 +138,7 @@ public class HTMLTextAreaElement extends HTMLElement {
      */
     @JsxGetter
     public int getRows() {
-        final String s = getDomNodeOrDie().getAttributeDirect("rows");
-        try {
-            return Integer.parseInt(s);
-        }
-        catch (final NumberFormatException e) {
-            return 2;
-        }
+        return HtmlUtils.parsePositiveInteger(getDomNodeOrDie().getAttributeDirect("rows"), 2);
     }
 
     /**
@@ -324,14 +313,7 @@ public class HTMLTextAreaElement extends HTMLElement {
      */
     @JsxGetter
     public int getMaxLength() {
-        final String maxLength = getDomNodeOrDie().getAttribute("maxLength");
-
-        try {
-            return Integer.parseInt(maxLength);
-        }
-        catch (final NumberFormatException e) {
-            return -1;
-        }
+        return HtmlUtils.parseNonNegativeInteger(getDomNodeOrDie().getAttribute("maxLength"), -1);
     }
 
     /**
@@ -361,14 +343,7 @@ public class HTMLTextAreaElement extends HTMLElement {
      */
     @JsxGetter
     public int getMinLength() {
-        final String minLength = getDomNodeOrDie().getAttribute("minLength");
-
-        try {
-            return Integer.parseInt(minLength);
-        }
-        catch (final NumberFormatException e) {
-            return -1;
-        }
+        return HtmlUtils.parseNonNegativeInteger(getDomNodeOrDie().getAttribute("minLength"), -1);
     }
 
     /**

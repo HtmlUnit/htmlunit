@@ -21,6 +21,7 @@ import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxGetter;
 import org.htmlunit.javascript.configuration.JsxSetter;
+import org.htmlunit.util.HtmlUtils;
 
 /**
  * The JavaScript object {@code HTMLPreElement}.
@@ -50,12 +51,7 @@ public class HTMLPreElement extends HTMLElement {
      */
     @JsxGetter(propertyName = "width")
     public Integer getWidth_js() {
-        final String value = getDomNodeOrDie().getAttributeDirect("width");
-        final Integer intValue = HTMLCanvasElement.getValue(value);
-        if (intValue != null) {
-            return intValue;
-        }
-        return 0;
+        return HtmlUtils.parseInteger(getDomNodeOrDie().getAttributeDirect("width"), 0);
     }
 
     /**

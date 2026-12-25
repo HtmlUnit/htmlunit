@@ -377,4 +377,41 @@ public class HTMLTableColElementTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("5 5 5 1 1 5 5 1 1 1 1000 1000 1000")
+    public void parseSpanCol() throws Exception {
+        parseAttribute("col", "span", "span");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("5 5 5 1 1 5 5 1 1 1 1000 1000 1000")
+    public void parseSpanColgroup() throws Exception {
+        parseAttribute("colgroup", "span", "span");
+    }
+
+    private void parseAttribute(final String tag, final String attribute, final String property) throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var values = ['5', ' 5', '+5', '-5', '-0', '5px', '5.9', '1e3', '', 'abc',\n"
+            + "        '2147483647', '2147483648', '99999999999999999999999'];\n"
+            + "  var result = values.map(function(value) {\n"
+            + "    var elem = document.createElement('" + tag + "');\n"
+            + "    elem.setAttribute('" + attribute + "', value);\n"
+            + "    return elem." + property + ";\n"
+            + "  });\n"
+            + "  log(result.join(' '));\n"
+            + "</script>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

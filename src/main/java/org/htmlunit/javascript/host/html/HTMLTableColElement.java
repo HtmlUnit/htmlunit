@@ -21,6 +21,7 @@ import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxGetter;
 import org.htmlunit.javascript.configuration.JsxSetter;
+import org.htmlunit.util.HtmlUtils;
 
 /**
  * The JavaScript object {@code HTMLTableColElement}.
@@ -53,18 +54,7 @@ public class HTMLTableColElement extends HTMLElement {
      */
     @JsxGetter
     public int getSpan() {
-        final String span = getDomNodeOrDie().getAttributeDirect("span");
-        int i;
-        try {
-            i = Integer.parseInt(span);
-            if (i < 1) {
-                i = 1;
-            }
-        }
-        catch (final NumberFormatException e) {
-            i = 1;
-        }
-        return i;
+        return HtmlUtils.parseNonNegativeIntegerClamped(getDomNodeOrDie().getAttributeDirect("span"), 1, 1_000, 1);
     }
 
     /**

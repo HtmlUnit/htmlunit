@@ -17,7 +17,7 @@ package org.htmlunit.html;
 import java.util.Map;
 
 import org.htmlunit.SgmlPage;
-import org.htmlunit.util.StringUtils;
+import org.htmlunit.util.HtmlUtils;
 
 /**
  * An abstract cell that provides the implementation for HtmlTableDataCell and HtmlTableHeaderCell.
@@ -54,20 +54,7 @@ public abstract class HtmlTableCell extends HtmlElement {
      *         attribute was not specified or is invalid
      */
     public int getColumnSpan() {
-        final String spanString = StringUtils.replaceChars(getAttributeDirect("colspan"), "\r\n\t ", null);
-        if (spanString == null || spanString.isEmpty()) {
-            return 1;
-        }
-        try {
-            final int span = (int) Double.parseDouble(spanString);
-            if (span < 1) {
-                return 1;
-            }
-            return Math.min(span, 1_000);
-        }
-        catch (final NumberFormatException e) {
-            return 1;
-        }
+        return HtmlUtils.parseNonNegativeIntegerClamped(getAttributeDirect("colspan"), 1, 1_000, 1);
     }
 
     /**
@@ -77,24 +64,7 @@ public abstract class HtmlTableCell extends HtmlElement {
      *         attribute was not specified or is invalid
      */
     public int getRowSpan() {
-        final String spanString = StringUtils.replaceChars(getAttributeDirect("rowspan"), "\r\n\t ", null);
-        if (spanString == null || spanString.isEmpty()) {
-            return 1;
-        }
-        try {
-            final int span = (int) Double.parseDouble(spanString);
-            if (span < 0) {
-                return 1;
-            }
-            if (span < 1) {
-                return 0;
-            }
-
-            return Math.min(span, 65_534);
-        }
-        catch (final NumberFormatException e) {
-            return 1;
-        }
+        return HtmlUtils.parseNonNegativeIntegerClamped(getAttributeDirect("rowspan"), 0, 65_534, 1);
     }
 
     /**
