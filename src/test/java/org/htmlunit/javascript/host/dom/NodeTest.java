@@ -2079,4 +2079,111 @@ public class NodeTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true,true,true,true", "false,false", "true,true", "false,false", "true,0"})
+    public void isConnected() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var d = document.getElementById('d');\n"
+            + "    log([document.isConnected, document.doctype.isConnected, d.isConnected, d.firstChild.isConnected]);\n"
+            + "\n"
+            + "    var p = document.createElement('p');\n"
+            + "    var text = p.appendChild(document.createTextNode('p'));\n"
+            + "    log([p.isConnected, text.isConnected]);\n"
+            + "    d.appendChild(p);\n"
+            + "    log([p.isConnected, text.isConnected]);\n"
+            + "    p.remove();\n"
+            + "    log([p.isConnected, text.isConnected]);\n"
+            + "    d.innerHTML = '';\n"
+            + "    log([d.isConnected, d.childNodes.length]);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <div id='d'>text</div>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"false,false", "false,true", "false", "false"})
+    public void isConnectedFragmentAndAttribute() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var fragment = document.createDocumentFragment();\n"
+            + "    var p = fragment.appendChild(document.createElement('p'));\n"
+            + "    log([fragment.isConnected, p.isConnected]);\n"
+            + "    document.body.appendChild(fragment);\n"
+            + "    log([fragment.isConnected, p.isConnected]);\n"
+            + "\n"
+            + "    log(document.getElementById('d').getAttributeNode('id').isConnected);\n"
+            + "    log(document.createAttribute('foo').isConnected);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <div id='d'>text</div>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true,true", "true,true", "false"})
+    public void isConnectedOtherDocuments() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var doc = document.implementation.createHTMLDocument('title');\n"
+            + "    log([doc.isConnected, doc.body.isConnected]);\n"
+            + "    var xml = new DOMParser().parseFromString('<a><b/></a>', 'text/xml');\n"
+            + "    log([xml.isConnected, xml.documentElement.firstChild.isConnected]);\n"
+            + "    log(xml.createElement('c').isConnected);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"false", "true"})
+    public void isConnectedReadOnly() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var div = document.createElement('div');\n"
+            + "    div.isConnected = true;\n"
+            + "    log(div.isConnected);\n"
+            + "    log('isConnected' in Node.prototype);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

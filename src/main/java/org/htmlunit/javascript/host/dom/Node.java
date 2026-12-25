@@ -29,6 +29,7 @@ import org.htmlunit.corejs.javascript.Context;
 import org.htmlunit.corejs.javascript.Function;
 import org.htmlunit.corejs.javascript.Scriptable;
 import org.htmlunit.corejs.javascript.VarScope;
+import org.htmlunit.html.DomAttr;
 import org.htmlunit.html.DomDocumentFragment;
 import org.htmlunit.html.DomElement;
 import org.htmlunit.html.DomNode;
@@ -892,6 +893,27 @@ public class Node extends EventTarget {
             parent = parent.getParent();
         }
         return this;
+    }
+
+    /**
+     * Returns whether this node is part of a document.
+     *
+     * @return {@code true} if the root of the tree is a document
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Node/isConnected">MDN Documentation</a>
+     */
+    @JsxGetter(propertyName = "isConnected")
+    public boolean isIsConnected() {
+        final DomNode node = getDomNodeOrDie();
+        if (node instanceof DomAttr) {
+            // an attribute is never part of the tree
+            return false;
+        }
+
+        DomNode root = node;
+        while (root.getParentNode() != null) {
+            root = root.getParentNode();
+        }
+        return root instanceof SgmlPage;
     }
 
     /**
