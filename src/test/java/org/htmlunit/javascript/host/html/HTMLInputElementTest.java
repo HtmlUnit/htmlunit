@@ -4420,10 +4420,18 @@ public class HTMLInputElementTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"text true", "search true", "url true", "tel true", "email true", "number true",
-                "range true", "date true", "month true", "week true", "time true", "datetime-local true",
-                "color true", "hidden false", "password false", "checkbox false", "radio false",
-                "file false", "submit false", "image false", "reset false", "button false"})
+    @Alerts(DEFAULT = {"text true", "search true", "url true", "tel true", "email true", "number true",
+                       "range true", "date true", "month true", "week true", "time true", "datetime-local true",
+                       "color true", "hidden false", "password false", "checkbox false", "radio false",
+                       "file false", "submit false", "image false", "reset false", "button false"},
+            FF = {"text true", "search true", "url true", "tel true", "email true", "number true",
+                  "range true", "date true", "month true", "week true", "time true", "datetime-local true",
+                  "color true", "hidden true", "password true", "checkbox true", "radio true",
+                  "file true", "submit true", "image true", "reset true", "button true"},
+            FF_ESR = {"text true", "search true", "url true", "tel true", "email true", "number true",
+                      "range true", "date true", "month true", "week true", "time true", "datetime-local true",
+                      "color true", "hidden true", "password true", "checkbox true", "radio true",
+                      "file true", "submit true", "image true", "reset true", "button true"})
     public void listTypes() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"
@@ -5078,11 +5086,21 @@ public class HTMLInputElementTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"range [50] 5 = 55", "range [99] 5 = 100", "range [1] -5 = 0",
-                "date [2020-02-28] 2 = 2020-03-01", "date [2020-02-28] 1 = 2020-03-05",
-                "date [] 1 = 1970-01-02", "time [10:20] 1 = 10:21", "time [10:20] -30 = 09:50",
-                "time [23:59] 1 = 23:59", "time [10:20] 5 = 10:20:05", "time [10:20] 60 = 10:21:00",
-                "time [10:20] 1 = 10:20:00.500", "datetime-local [2020-02-28T23:59] 1 = 2020-02-29T00:00"})
+    @Alerts(DEFAULT = {"range [50] 5 = 55", "range [99] 5 = 100", "range [1] -5 = 0",
+                       "date [2020-02-28] 2 = 2020-03-01", "date [2020-02-28] 1 = 2020-03-05",
+                       "date [] 1 = 1970-01-02", "time [10:20] 1 = 10:21", "time [10:20] -30 = 09:50",
+                       "time [23:59] 1 = 23:59", "time [10:20] 5 = 10:20:05", "time [10:20] 60 = 10:21:00",
+                       "time [10:20] 1 = 10:20:00.500", "datetime-local [2020-02-28T23:59] 1 = 2020-02-29T00:00"},
+            FF = {"range [50] 5 = 55", "range [99] 5 = 100", "range [1] -5 = 0",
+                  "date [2020-02-28] 2 = 2020-03-01", "date [2020-02-28] 1 = 2020-03-05",
+                  "date [] 1 = 1970-01-02", "time [10:20] 1 = 10:21", "time [10:20] -30 = 09:50",
+                  "time [23:59] 1 = 00:00", "time [10:20] 5 = 10:20:05", "time [10:20] 60 = 10:21",
+                  "time [10:20] 1 = 10:20:00.500", "datetime-local [2020-02-28T23:59] 1 = 2020-02-29T00:00"},
+            FF_ESR = {"range [50] 5 = 55", "range [99] 5 = 100", "range [1] -5 = 0",
+                      "date [2020-02-28] 2 = 2020-03-01", "date [2020-02-28] 1 = 2020-03-05",
+                      "date [] 1 = 1970-01-02", "time [10:20] 1 = 10:21", "time [10:20] -30 = 09:50",
+                      "time [23:59] 1 = 00:00", "time [10:20] 5 = 10:20:05", "time [10:20] 60 = 10:21",
+                      "time [10:20] 1 = 10:20:00.500", "datetime-local [2020-02-28T23:59] 1 = 2020-02-29T00:00"})
     public void stepUpDownOtherTypes() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"
@@ -5367,10 +5385,18 @@ public class HTMLInputElementTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"formEnctype: [][application/x-www-form-urlencoded][application/x-www-form-urlencoded]",
-                "application/x-www-form-urlencoded", "multipart/form-data", "text/plain", "New", "null",
-                "formMethod: [][get][get]", "get", "post", "dialog", "New", "null",
-                "popoverTargetAction: [toggle][toggle][toggle]", "toggle", "show", "hide", "New", "null"})
+    @Alerts(DEFAULT = {"formEnctype: [][application/x-www-form-urlencoded][application/x-www-form-urlencoded]",
+                       "application/x-www-form-urlencoded", "multipart/form-data", "text/plain", "New", "null",
+                       "formMethod: [][get][get]", "get", "post", "dialog", "New", "null",
+                       "popoverTargetAction: [toggle][toggle][toggle]", "toggle", "show", "hide", "New", "null"},
+            FF = {"formEnctype: [][application/x-www-form-urlencoded][application/x-www-form-urlencoded]",
+                  "application/x-www-form-urlencoded", "multipart/form-data", "text/plain", "New", "null",
+                  "formMethod: [][get][get]", "get", "post", "dialog", "New", "null",
+                  "popoverTargetAction: [][toggle][toggle]", "toggle", "show", "hide", "New", "null"},
+            FF_ESR = {"formEnctype: [][application/x-www-form-urlencoded][application/x-www-form-urlencoded]",
+                      "application/x-www-form-urlencoded", "multipart/form-data", "text/plain", "New", "null",
+                      "formMethod: [][get][get]", "get", "post", "dialog", "New", "null",
+                      "popoverTargetAction: [][toggle][toggle]", "toggle", "show", "hide", "New", "null"})
     public void keywordProperties() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"
