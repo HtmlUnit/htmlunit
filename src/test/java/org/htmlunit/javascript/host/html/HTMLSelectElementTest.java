@@ -3487,4 +3487,115 @@ public class HTMLSelectElementTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"[object HTMLCollection]", "1 a", "2 c,e", "true", "e", "c", "undefined"})
+    public void selectedOptions() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function dump(options) {\n"
+            + "    log(options.length + ' ' + Array.from(options).map(o => o.text));\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    var s = document.getElementById('s');\n"
+            + "    var m = document.getElementById('m');\n"
+            + "    log(s.selectedOptions);\n"
+            + "    dump(s.selectedOptions);\n"
+            + "    dump(m.selectedOptions);\n"
+            + "    log(m.selectedOptions === m.selectedOptions);\n"
+            + "    log(m.selectedOptions[1].text);\n"
+            + "    log(m.selectedOptions.item(0).text);\n"
+            + "    log(m.selectedOptions[2]);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <select id='s'><option value='1' id='o1'>a</option><option value='2' name='n2'>b</option></select>\n"
+            + "  <select id='m' multiple>\n"
+            + "    <option selected>c</option><option>d</option><option selected>e</option>\n"
+            + "  </select>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1 a", "1 b", "1 a", "0 ", "2 c,e", "3 c,d,e", "2 d,e", "1 d", "0 "})
+    public void selectedOptionsLive() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function dump(options) {\n"
+            + "    log(options.length + ' ' + Array.from(options).map(o => o.text));\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    var single = document.getElementById('s').selectedOptions;\n"
+            + "    dump(single);\n"
+            + "    document.getElementById('s').selectedIndex = 1;\n"
+            + "    dump(single);\n"
+            + "    document.getElementById('s').value = '1';\n"
+            + "    dump(single);\n"
+            + "    document.getElementById('s').selectedIndex = -1;\n"
+            + "    dump(single);\n"
+            + "\n"
+            + "    var m = document.getElementById('m');\n"
+            + "    var multiple = m.selectedOptions;\n"
+            + "    dump(multiple);\n"
+            + "    m.options[1].selected = true;\n"
+            + "    dump(multiple);\n"
+            + "    m.options[0].selected = false;\n"
+            + "    dump(multiple);\n"
+            + "    m.options[2].remove();\n"
+            + "    dump(multiple);\n"
+            + "    m.selectedIndex = -1;\n"
+            + "    dump(multiple);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <select id='s'><option value='1' id='o1'>a</option><option value='2' name='n2'>b</option></select>\n"
+            + "  <select id='m' multiple>\n"
+            + "    <option selected>c</option><option>d</option><option selected>e</option>\n"
+            + "  </select>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"a", "b", "null", "null", "null"})
+    public void namedItem() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var s = document.getElementById('s');\n"
+            + "    log(s.namedItem('o1').text);\n"
+            + "    log(s.namedItem('n2').text);\n"
+            + "    log(s.namedItem('unknown'));\n"
+            + "    log(s.namedItem(''));\n"
+            + "    // only the options\n"
+            + "    log(s.namedItem('m'));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <select id='s'><option value='1' id='o1'>a</option><option value='2' name='n2'>b</option></select>\n"
+            + "  <select id='m' multiple>\n"
+            + "    <option selected>c</option><option>d</option><option selected>e</option>\n"
+            + "  </select>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

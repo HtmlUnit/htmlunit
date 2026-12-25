@@ -8,6 +8,9 @@
 
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
+            <action type="add" dev="rbri">
+                HTMLSelectElement.selectedOptions and HTMLSelectElement.namedItem() implemented.
+            </action>
             <action type="fix" dev="rbri">
                 Input type datetime-local accepts values with seconds.
             </action>

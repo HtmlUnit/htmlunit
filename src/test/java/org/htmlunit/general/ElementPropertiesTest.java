@@ -2856,17 +2856,17 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "options,reportValidity(),required,selectedIndex,selectedOptions,setCustomValidity(),showPicker(),"
                 + "size,type,validationMessage,validity,value,"
                 + "willValidate")
-    @HtmlUnitNYI(CHROME = "add(),checkValidity(),disabled,form,item(),labels,length,multiple,name,options,"
-                + "reportValidity(),required,selectedIndex,setCustomValidity(),size,type,"
+    @HtmlUnitNYI(CHROME = "add(),checkValidity(),disabled,form,item(),labels,length,multiple,name,namedItem(),options,"
+                + "reportValidity(),required,selectedIndex,selectedOptions,setCustomValidity(),size,type,"
                 + "validationMessage,validity,value,willValidate",
-            EDGE = "add(),checkValidity(),disabled,form,item(),labels,length,multiple,name,options,"
-                + "reportValidity(),required,selectedIndex,setCustomValidity(),size,type,"
+            EDGE = "add(),checkValidity(),disabled,form,item(),labels,length,multiple,name,namedItem(),options,"
+                + "reportValidity(),required,selectedIndex,selectedOptions,setCustomValidity(),size,type,"
                 + "validationMessage,validity,value,willValidate",
-            FF_ESR = "add(),checkValidity(),disabled,form,item(),labels,length,multiple,name,options,"
-                + "reportValidity(),required,selectedIndex,setCustomValidity(),size,type,"
+            FF_ESR = "add(),checkValidity(),disabled,form,item(),labels,length,multiple,name,namedItem(),options,"
+                + "reportValidity(),required,selectedIndex,selectedOptions,setCustomValidity(),size,type,"
                 + "validationMessage,validity,value,willValidate",
-            FF = "add(),checkValidity(),disabled,form,item(),labels,length,multiple,name,options,"
-                + "reportValidity(),required,selectedIndex,setCustomValidity(),size,type,"
+            FF = "add(),checkValidity(),disabled,form,item(),labels,length,multiple,name,namedItem(),options,"
+                + "reportValidity(),required,selectedIndex,selectedOptions,setCustomValidity(),size,type,"
                 + "validationMessage,validity,value,willValidate")
     public void select() throws Exception {
         test("select");

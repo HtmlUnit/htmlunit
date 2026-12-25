@@ -16,12 +16,15 @@ package org.htmlunit.javascript.host.html;
 
 import static org.htmlunit.BrowserVersionFeatures.JS_SELECT_REMOVE_IGNORE_IF_INDEX_OUTSIDE;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.htmlunit.corejs.javascript.Context;
 import org.htmlunit.corejs.javascript.Function;
 import org.htmlunit.corejs.javascript.Scriptable;
 import org.htmlunit.corejs.javascript.VarScope;
+import org.htmlunit.html.DomElement;
+import org.htmlunit.html.DomNode;
 import org.htmlunit.html.HtmlOption;
 import org.htmlunit.html.HtmlSelect;
 import org.htmlunit.javascript.JavaScriptEngine;
@@ -34,6 +37,7 @@ import org.htmlunit.javascript.configuration.JsxSetter;
 import org.htmlunit.javascript.configuration.JsxSymbol;
 import org.htmlunit.javascript.host.dom.Node;
 import org.htmlunit.javascript.host.dom.NodeList;
+import org.htmlunit.util.StringUtils;
 
 /**
  * The JavaScript object for {@link HtmlSelect}.
@@ -52,6 +56,9 @@ import org.htmlunit.javascript.host.dom.NodeList;
 public class HTMLSelectElement extends HTMLElement {
 
     private HTMLOptionsCollection optionsArray_;
+
+    /** "Live" collection; has to be a member to have equality (==) working. */
+    private HTMLCollection selectedOptions_;
 
     /** "Live" labels collection; has to be a member to have equality (==) working. */
     private NodeList labels_;
@@ -192,6 +199,40 @@ public class HTMLSelectElement extends HTMLElement {
             initialize();
         }
         return optionsArray_;
+    }
+
+    /**
+     * Returns the selected options.
+     *
+     * @return the live collection of the selected options
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLSelectElement/selectedOptions">MDN Documentation</a>
+     */
+    @JsxGetter
+    public HTMLCollection getSelectedOptions() {
+        if (selectedOptions_ == null) {
+            selectedOptions_ = new SelectedOptionsCollection(getDomNodeOrDie());
+        }
+        return selectedOptions_;
+    }
+
+    /**
+     * Returns the first option with the given id or name.
+     *
+     * @param name the id or name
+     * @return the option or {@code null}
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLSelectElement/namedItem">MDN Documentation</a>
+     */
+    @JsxFunction
+    public HTMLOptionElement namedItem(final String name) {
+        if (!StringUtils.isEmptyOrNull(name)) {
+            for (final HtmlOption option : getDomNodeOrDie().getOptions()) {
+                if (name.equals(option.getId())
+                        || name.equals(option.getAttributeDirect(DomElement.NAME_ATTRIBUTE))) {
+                    return option.getScriptableObject();
+                }
+            }
+        }
+        return null;
     }
 
     /**
@@ -479,5 +520,20 @@ public class HTMLSelectElement extends HTMLElement {
     @JsxSymbol
     public Scriptable iterator() {
         return getOptions().iterator();
+    }
+
+    /**
+     * The selection changes without any change of the dom tree, therefore the elements are not cached.
+     */
+    private static final class SelectedOptionsCollection extends HTMLCollection {
+
+        SelectedOptionsCollection(final HtmlSelect select) {
+            super(select, false);
+        }
+
+        @Override
+        public List<DomNode> getElements() {
+            return new ArrayList<>(((HtmlSelect) getDomNodeOrDie()).getSelectedOptions());
+        }
     }
 }

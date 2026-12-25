@@ -12032,20 +12032,24 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "showPicker(),size[GSCE],type[GCE],validationMessage[GCE],validity[GCE],value[GSCE],"
                 + "willValidate[GCE]")
     @HtmlUnitNYI(CHROME = "add(),checkValidity(),constructor(),disabled[GSCE],form[GCE],item(),"
-                + "labels[GCE],length[GSCE],multiple[GSCE],name[GSCE],options[GCE],remove(),reportValidity(),required[GSCE],"
-                + "selectedIndex[GSCE],setCustomValidity(),size[GSCE],type[GCE],"
+                + "labels[GCE],length[GSCE],multiple[GSCE],name[GSCE],namedItem(),options[GCE],remove(),"
+                + "reportValidity(),required[GSCE],"
+                + "selectedIndex[GSCE],selectedOptions[GCE],setCustomValidity(),size[GSCE],type[GCE],"
                 + "validationMessage[GCE],validity[GCE],value[GSCE],willValidate[GCE]",
             EDGE = "add(),checkValidity(),constructor(),disabled[GSCE],form[GCE],item(),"
-                + "labels[GCE],length[GSCE],multiple[GSCE],name[GSCE],options[GCE],remove(),reportValidity(),required[GSCE],"
-                + "selectedIndex[GSCE],setCustomValidity(),size[GSCE],type[GCE],"
+                + "labels[GCE],length[GSCE],multiple[GSCE],name[GSCE],namedItem(),options[GCE],remove(),"
+                + "reportValidity(),required[GSCE],"
+                + "selectedIndex[GSCE],selectedOptions[GCE],setCustomValidity(),size[GSCE],type[GCE],"
                 + "validationMessage[GCE],validity[GCE],value[GSCE],willValidate[GCE]",
             FF_ESR = "add(),checkValidity(),constructor(),disabled[GSCE],form[GCE],item(),"
-                + "labels[GCE],length[GSCE],multiple[GSCE],name[GSCE],options[GCE],remove(),reportValidity(),required[GSCE],"
-                + "selectedIndex[GSCE],setCustomValidity(),size[GSCE],type[GCE],"
+                + "labels[GCE],length[GSCE],multiple[GSCE],name[GSCE],namedItem(),options[GCE],remove(),"
+                + "reportValidity(),required[GSCE],"
+                + "selectedIndex[GSCE],selectedOptions[GCE],setCustomValidity(),size[GSCE],type[GCE],"
                 + "validationMessage[GCE],validity[GCE],value[GSCE],willValidate[GCE]",
             FF = "add(),checkValidity(),constructor(),disabled[GSCE],form[GCE],item(),"
-                + "labels[GCE],length[GSCE],multiple[GSCE],name[GSCE],options[GCE],remove(),reportValidity(),required[GSCE],"
-                + "selectedIndex[GSCE],setCustomValidity(),size[GSCE],type[GCE],"
+                + "labels[GCE],length[GSCE],multiple[GSCE],name[GSCE],namedItem(),options[GCE],remove(),"
+                + "reportValidity(),required[GSCE],"
+                + "selectedIndex[GSCE],selectedOptions[GCE],setCustomValidity(),size[GSCE],type[GCE],"
                 + "validationMessage[GCE],validity[GCE],value[GSCE],willValidate[GCE]")
     public void select() throws Exception {
         test("select");
