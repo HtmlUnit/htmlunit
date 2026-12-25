@@ -9,6 +9,10 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                The timeout for the TLS handshake was multiplied if the host has more than one address (e.g. localhost with
+                127.0.0.1 and ::1).
+            </action>
+            <action type="fix" dev="rbri">
                 location.search: one leading '?' of the new value is ignored; location.search = '?x=1' was sent as '??x=1'.
                 The value is encoded like in the browsers.
             </action>

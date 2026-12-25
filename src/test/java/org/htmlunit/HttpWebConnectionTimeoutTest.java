@@ -24,6 +24,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.InterruptedIOException;
 import java.io.OutputStream;
+import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.URL;
@@ -36,6 +37,17 @@ import java.util.concurrent.atomic.AtomicInteger;
 import javax.net.ssl.KeyManagerFactory;
 import javax.net.ssl.SSLContext;
 
+import org.apache.http.client.config.RequestConfig;
+import org.apache.http.client.methods.HttpGet;
+import org.apache.http.config.Registry;
+import org.apache.http.config.RegistryBuilder;
+import org.apache.http.conn.ConnectTimeoutException;
+import org.apache.http.conn.DnsResolver;
+import org.apache.http.conn.socket.ConnectionSocketFactory;
+import org.apache.http.impl.client.CloseableHttpClient;
+import org.apache.http.impl.client.HttpClientBuilder;
+import org.apache.http.impl.conn.PoolingHttpClientConnectionManager;
+import org.htmlunit.httpclient.HtmlUnitSSLConnectionSocketFactory;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -135,6 +147,40 @@ public class HttpWebConnectionTimeoutTest {
         }
         try (WebClient webClient = createWebClient(LONG_TIMEOUT)) {
             assertTimeout(webClient, url, TIMEOUT);
+        }
+    }
+
+    /**
+     * The TLS handshake is not answered and the host has more than one address (e.g. localhost is often
+     * 127.0.0.1 and ::1). The server is reachable, therefore the next address must not be used.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void httpsHandshakeManyAddresses() throws Exception {
+        final int port = startSilentServer();
+
+        final WebClientOptions options = new WebClientOptions();
+        options.setUseInsecureSSL(true);
+
+        final Registry<ConnectionSocketFactory> registry = RegistryBuilder.<ConnectionSocketFactory>create()
+                .register("https", HtmlUnitSSLConnectionSocketFactory.buildSSLSocketFactory(options))
+                .build();
+        final InetAddress address = InetAddress.getByName("127.0.0.1");
+        final DnsResolver dnsResolver = host -> new InetAddress[] {address, address};
+
+        final RequestConfig requestConfig = RequestConfig.custom()
+                .setConnectTimeout(TIMEOUT)
+                .setSocketTimeout(TIMEOUT)
+                .build();
+        try (CloseableHttpClient client = HttpClientBuilder.create()
+                .setConnectionManager(new PoolingHttpClientConnectionManager(registry, dnsResolver))
+                .setDefaultRequestConfig(requestConfig)
+                .build()) {
+            final long start = System.nanoTime();
+            assertThrows(ConnectTimeoutException.class,
+                    () -> client.execute(new HttpGet("https://htmlunit.test:" + port + "/")));
+            final long duration = (System.nanoTime() - start) / 1_000_000;
+            assertTrue(duration >= TIMEOUT - 100 && duration < MAX_DURATION, "timeout after " + duration + "ms");
         }
     }
 

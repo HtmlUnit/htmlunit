@@ -796,8 +796,8 @@ public class ArchitectureTest {
                             continue;
                         }
 
-                        final Set<String> calls = new HashSet<>(initCalls(codeUnit, 0));
-                        call.getTarget().resolveMember().ifPresent(ctor -> calls.addAll(initCalls(ctor, 0)));
+                        final Set<String> calls = new HashSet<>(initCalls(codeUnit));
+                        call.getTarget().resolveMember().ifPresent(ctor -> calls.addAll(initCalls(ctor)));
 
                         final List<String> missing = new ArrayList<>();
                         if (!calls.contains(SET_PROTOTYPE)) {
@@ -817,32 +817,36 @@ public class ArchitectureTest {
 
             /**
              * Collects the initialization methods called by the code unit,
-             * including the ones called by other HtmlUnit methods.
+             * including the ones called by other HtmlUnit methods (up to ten levels).
+             * This is a breadth-first search because the result must not depend on the order of the classes.
              */
-            private Set<String> initCalls(final JavaCodeUnit codeUnit, final int depth) {
-                Set<String> result = initCalls_.get(codeUnit);
-                if (result != null) {
-                    return result;
+            private Set<String> initCalls(final JavaCodeUnit codeUnit) {
+                final Set<String> cached = initCalls_.get(codeUnit);
+                if (cached != null) {
+                    return cached;
                 }
 
-                result = new HashSet<>();
-                // stores the (incomplete) result first to stop recursions
+                final Set<String> result = new HashSet<>();
+                final Set<JavaCodeUnit> visited = new HashSet<>(Set.of(codeUnit));
+                List<JavaCodeUnit> level = List.of(codeUnit);
+                for (int depth = 0; depth <= 10 && !level.isEmpty() && result.size() < 2; depth++) {
+                    final List<JavaCodeUnit> nextLevel = new ArrayList<>();
+                    for (final JavaCodeUnit current : level) {
+                        for (final JavaCall<?> call : current.getCallsFromSelf()) {
+                            final String name = call.getName();
+                            if (SET_PROTOTYPE.equals(name) || SET_PARENT_SCOPE.equals(name)) {
+                                result.add(name);
+                            }
+                            else if (call.getTargetOwner().getPackageName().startsWith("org.htmlunit")) {
+                                call.getTarget().resolveMember()
+                                    .filter(visited::add)
+                                    .ifPresent(nextLevel::add);
+                            }
+                        }
+                    }
+                    level = nextLevel;
+                }
                 initCalls_.put(codeUnit, result);
-                if (depth > 10) {
-                    return result;
-                }
-
-                for (final JavaCall<?> call : codeUnit.getCallsFromSelf()) {
-                    final String name = call.getName();
-                    if (SET_PROTOTYPE.equals(name) || SET_PARENT_SCOPE.equals(name)) {
-                        result.add(name);
-                    }
-                    else if (call.getTargetOwner().getPackageName().startsWith("org.htmlunit")) {
-                        final Set<String> calls = result;
-                        call.getTarget().resolveMember()
-                            .ifPresent(target -> calls.addAll(initCalls(target, depth + 1)));
-                    }
-                }
                 return result;
             }
         });

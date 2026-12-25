@@ -183,7 +183,7 @@ public final class HtmlUnitSSLConnectionSocketFactory extends SSLConnectionSocke
         // the TLS handshake is part of the connect
         SocksConnectionSocketFactory.applySocketTimeout(sock, context);
         try {
-            return super.connectSocket(connectTimeout, sock, host, remoteAddress, localAddress, context);
+            return connect(connectTimeout, sock, host, remoteAddress, localAddress, context);
         }
         catch (final IOException e) {
             if (useInsecureSSL_ && "handshake alert:  unrecognized_name".equals(e.getMessage())) {
@@ -191,7 +191,27 @@ public final class HtmlUnitSSLConnectionSocketFactory extends SSLConnectionSocke
 
                 final Socket retrySock = createSocket(context);
                 SocksConnectionSocketFactory.applySocketTimeout(retrySock, context);
-                return super.connectSocket(connectTimeout, retrySock, host, remoteAddress, localAddress, context);
+                return connect(connectTimeout, retrySock, host, remoteAddress, localAddress, context);
+            }
+            throw e;
+        }
+    }
+
+    /**
+     * HttpClient tries the next address of the host (e.g. localhost is often 127.0.0.1 and ::1) after every
+     * {@link SocketTimeoutException}. This is fine if there is no connection. But if the server
+     * accepted the connection and only the TLS handshake timed out, this would multiply the timeout.
+     */
+    private Socket connect(final int connectTimeout, final Socket socket, final HttpHost host,
+            final InetSocketAddress remoteAddress, final InetSocketAddress localAddress,
+            final HttpContext context) throws IOException {
+        try {
+            return super.connectSocket(connectTimeout, socket, host, remoteAddress, localAddress, context);
+        }
+        catch (final SocketTimeoutException e) {
+            // still true for a socket closed after the connect
+            if (socket.isConnected()) {
+                throw new ConnectTimeoutException(e, host, remoteAddress.getAddress());
             }
             throw e;
         }
