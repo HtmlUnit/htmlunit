@@ -14,6 +14,9 @@
  */
 package org.htmlunit.html;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.StringReader;
@@ -1337,5 +1340,41 @@ public class HtmlElementTest extends SimpleWebTestCase {
         final HtmlInput input = page.getFirstByXPath("//input");
         input.type(value);
         assertEquals(value, input.getValue());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void inert() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "  <input id='first'>\n"
+            + "  <div id='outer' inert>\n"
+            + "    <button id='inner' onclick='document.title += \"x\"'>button</button>\n"
+            + "  </div>\n"
+            + "</body></html>";
+
+        final HtmlPage page = loadPage(html);
+        final HtmlElement outer = page.getHtmlElementById("outer");
+        final HtmlElement inner = page.getHtmlElementById("inner");
+        final HtmlElement first = page.getHtmlElementById("first");
+
+        assertTrue(outer.isInert());
+        assertTrue(inner.isInert());
+        assertFalse(first.isInert());
+        assertEquals(1, page.getTabbableElements().size());
+
+        first.focus();
+        inner.click();
+        assertEquals("", page.getTitleText());
+        assertSame(first, page.getFocusedElement());
+
+        outer.removeAttribute("inert");
+        assertFalse(inner.isInert());
+        assertEquals(2, page.getTabbableElements().size());
+        inner.click();
+        assertEquals("x", page.getTitleText());
+        assertSame(inner, page.getFocusedElement());
     }
 }

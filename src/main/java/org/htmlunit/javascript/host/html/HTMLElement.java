@@ -901,6 +901,27 @@ public class HTMLElement extends Element {
     }
 
     /**
+     * Returns the {@code inert} property.
+     *
+     * @return {@code true} if the {@code inert} attribute is available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/inert">MDN Documentation</a>
+     */
+    @JsxGetter
+    public boolean isInert() {
+        return getDomNodeOrDie().hasAttribute("inert");
+    }
+
+    /**
+     * Sets the {@code inert} property.
+     *
+     * @param inert the new value
+     */
+    @JsxSetter
+    public void setInert(final boolean inert) {
+        setBooleanAttribute("inert", inert);
+    }
+
+    /**
      * Returns the {@code lang} property.
      * @return the {@code lang} property
      */

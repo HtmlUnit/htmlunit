@@ -9090,4 +9090,94 @@ public class HTMLElementTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"inert: [false][true][true][true]", "[][null][][null][null][null]"})
+    public void inertProperty() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    [['inert', 'inert']]\n"
+            + "    .forEach(p => {\n"
+            + "      var e = document.createElement('b');\n"
+            + "      var res = [e[p[0]]];\n"
+            + "      ['', 'true', 'false'].forEach(v => {\n"
+            + "        e.setAttribute(p[1], v);\n"
+            + "        res.push(e[p[0]]);\n"
+            + "      });\n"
+            + "      log(p[0] + ': ' + res.map(v => '[' + v + ']').join(''));\n"
+            + "\n"
+            + "      res = [];\n"
+            + "      [true, false, 'x', '', null, 0].forEach(v => {\n"
+            + "        e.setAttribute(p[1], 'old');\n"
+            + "        e[p[0]] = v;\n"
+            + "        res.push(e.getAttribute(p[1]));\n"
+            + "      });\n"
+            + "      log(res.map(v => '[' + v + ']').join(''));\n"
+            + "    });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"z", "false", "i"})
+    public void inertFocus() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var i = document.getElementById('i');\n"
+            + "    document.getElementById('z').focus();\n"
+            + "    i.focus();\n"
+            + "    log(document.activeElement.id);\n"
+            + "    log(i.inert);\n"
+            + "    document.getElementById('d').inert = false;\n"
+            + "    i.focus();\n"
+            + "    log(document.activeElement.id);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <input id='z'>\n"
+            + "  <div id='d' inert><button id='b'>b</button><input id='i'></div>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"click", "done"})
+    public void inertClickByScript() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    document.getElementById('b').addEventListener('click', () => log('click'));\n"
+            + "    document.getElementById('b').click();\n"
+            + "    log('done');\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <input id='z'>\n"
+            + "  <div id='d' inert><button id='b'>b</button><input id='i'></div>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

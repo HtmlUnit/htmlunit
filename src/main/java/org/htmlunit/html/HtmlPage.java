@@ -1125,6 +1125,7 @@ public class HtmlPage extends SgmlPage {
      *   <li>Elements that are disabled do not participate in the tabbing
      *   order.</li>
      *   <li>Hidden inputs do not participate in the tabbing order.</li>
+     *   <li>Inert elements do not participate in the tabbing order.</li>
      * </ol>
      * <p>
      * Additionally, the value of tabindex must be within 0 and 32767. Any
@@ -1143,7 +1144,7 @@ public class HtmlPage extends SgmlPage {
             final String tagName = element.getTagName();
             // hidden inputs are never tabbable
             if (TABBABLE_TAGS.contains(tagName) && !(element instanceof HtmlHiddenInput)) {
-                final boolean disabled = element.isDisabledElementAndDisabled();
+                final boolean disabled = element.isDisabledElementAndDisabled() || element.isInert();
                 if (!disabled && !HtmlElement.TAB_INDEX_OUT_OF_BOUNDS.equals(element.getTabIndex())) {
                     tabbableElements.add(element);
                 }

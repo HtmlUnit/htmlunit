@@ -1258,6 +1258,13 @@ public class DomElement extends DomNamespaceNode implements Element {
                 }
                 return (P) page;
             }
+
+            if (isInert()) {
+                if (LOG.isWarnEnabled()) {
+                    LOG.warn("Calling click() ignored because the target element '" + this + "' is inert.");
+                }
+                return (P) page;
+            }
         }
 
         synchronized (page.getScriptLock()) {
@@ -1320,6 +1327,21 @@ public class DomElement extends DomNamespaceNode implements Element {
 
             return (P) webClient.getCurrentWindow().getEnclosedPage();
         }
+    }
+
+    /**
+     * Returns whether the element is inert; this means the element itself or one of the ancestors has
+     * an {@code inert} attribute. Inert elements can't be focused or clicked by the user.
+     *
+     * @return {@code true} if the element is inert
+     */
+    public boolean isInert() {
+        for (DomNode node = this; node != null; node = node.getParentNode()) {
+            if (node instanceof HtmlElement element && element.hasAttribute("inert")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -1837,7 +1859,7 @@ public class DomElement extends DomNamespaceNode implements Element {
             return;
         }
 
-        if (!isDisplayed() || isDisabledElementAndDisabled()) {
+        if (!isDisplayed() || isDisabledElementAndDisabled() || isInert()) {
             return;
         }
 
