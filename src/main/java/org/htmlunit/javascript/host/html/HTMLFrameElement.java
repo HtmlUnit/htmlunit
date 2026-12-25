@@ -237,4 +237,25 @@ public class HTMLFrameElement extends HTMLElement {
     public void setNoResize(final boolean noResize) {
         setBooleanAttribute("noresize", noResize);
     }
+
+    /**
+     * Returns the {@code longDesc} property.
+     *
+     * @return the absolute url
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLFrameElement/longDesc">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getLongDesc() {
+        return getUrlAttribute("longdesc");
+    }
+
+    /**
+     * Sets the {@code longDesc} property.
+     *
+     * @param longDesc the new value
+     */
+    @JsxSetter
+    public void setLongDesc(final String longDesc) {
+        getDomNodeOrDie().setAttribute("longdesc", longDesc);
+    }
 }

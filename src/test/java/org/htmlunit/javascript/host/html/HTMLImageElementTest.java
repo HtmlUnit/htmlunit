@@ -1637,4 +1637,98 @@ public class HTMLImageElementTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"crossOrigin: [null][anonymous][anonymous]", "anonymous", "use-credentials", "New", "null",
+                "decoding: [auto][auto][auto]", "sync", "async", "auto", "New", "null",
+                "fetchPriority: [auto][auto][auto]", "high", "low", "auto", "New", "null",
+                "loading: [auto][auto][auto]", "lazy", "eager", "auto", "New", "null",
+                "referrerPolicy: [][][]", "no-referrer", "no-referrer-when-downgrade", "same-origin",
+                "origin", "strict-origin", "origin-when-cross-origin", "strict-origin-when-cross-origin",
+                "unsafe-url", "", "New", "null"},
+            FF = {"crossOrigin: [null][anonymous][anonymous]", "anonymous", "use-credentials", "New", "null",
+                "decoding: [auto][auto][auto]", "sync", "async", "auto", "New", "null",
+                "fetchPriority: [auto][auto][auto]", "high", "low", "auto", "New", "null",
+                "loading: [eager][eager][eager]", "lazy", "eager", "eager", "New", "null",
+                "referrerPolicy: [][][]", "no-referrer", "no-referrer-when-downgrade", "same-origin",
+                "origin", "strict-origin", "origin-when-cross-origin", "strict-origin-when-cross-origin",
+                "unsafe-url", "", "New", "null"},
+            FF_ESR = {"crossOrigin: [null][anonymous][anonymous]", "anonymous", "use-credentials", "New", "null",
+                "decoding: [auto][auto][auto]", "sync", "async", "auto", "New", "null",
+                "fetchPriority: [auto][auto][auto]", "high", "low", "auto", "New", "null",
+                "loading: [eager][eager][eager]", "lazy", "eager", "eager", "New", "null",
+                "referrerPolicy: [][][]", "no-referrer", "no-referrer-when-downgrade", "same-origin",
+                "origin", "strict-origin", "origin-when-cross-origin", "strict-origin-when-cross-origin",
+                "unsafe-url", "", "New", "null"})
+    public void keywordProperties() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var e = document.createElement('img');\n"
+            + "    [['crossOrigin', 'anonymous', 'use-credentials'],\n"
+            + "      ['decoding', 'sync', 'async', 'auto'],\n"
+            + "      ['fetchPriority', 'high', 'low', 'auto'],\n"
+            + "      ['loading', 'lazy', 'eager', 'auto'],\n"
+            + "      ['referrerPolicy', 'no-referrer', 'no-referrer-when-downgrade', 'same-origin', 'origin',\n"
+            + "          'strict-origin', 'origin-when-cross-origin', 'strict-origin-when-cross-origin',\n"
+            + "          'unsafe-url', 'never']]\n"
+            + "    .forEach(p => {\n"
+            + "      var res = [e[p[0]]];\n"
+            + "      ['', 'foo'].concat(p.slice(1)).forEach(v => {\n"
+            + "        e.setAttribute(p[0], v.toUpperCase());\n"
+            + "        res.push(e[p[0]]);\n"
+            + "      });\n"
+            + "      log(p[0] + ': ' + res.splice(0, 3).map(v => '[' + v + ']').join(''));\n"
+            + "      res.forEach(v => log(v));\n"
+            + "      e[p[0]] = 'New';\n"
+            + "      log(e.getAttribute(p[0]));\n"
+            + "      e[p[0]] = null;\n"
+            + "      log(e.getAttribute(p[0]));\n"
+            + "    });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"longDesc: [][~/][~/rel.html][~/x][https://htmlunit.org/b][~/?q]", "new.html ~/new.html",
+                "http://a:b:c/", "lowsrc: [][~/][~/rel.html][~/x][https://htmlunit.org/b][~/?q]",
+                "new.html ~/new.html", "http://a:b:c/"})
+    public void urlProperties() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    ['longDesc', 'lowsrc'].forEach(p => {\n"
+            + "      var e = document.createElement('img');\n"
+            + "      var res = [e[p]];\n"
+            + "      ['', 'rel.html', ' /x ', 'https://htmlunit.org/b', '?q'].forEach(v => {\n"
+            + "        e.setAttribute(p, v);\n"
+            + "        res.push(e[p]);\n"
+            + "      });\n"
+            + "      log(p + ': ' + res.map(v => '[' + String(v).replace(location.origin, '~') + ']').join(''));\n"
+            + "      e[p] = 'new.html';\n"
+            + "      log(e.getAttribute(p) + ' ' + e[p].replace(location.origin, '~'));\n"
+            + "      e[p] = 'http://a:b:c/';\n"
+            + "      log(e[p]);\n"
+            + "    });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

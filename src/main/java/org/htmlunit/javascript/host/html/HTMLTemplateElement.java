@@ -119,4 +119,25 @@ public class HTMLTemplateElement extends HTMLElement {
     public void setShadowRootSerializable(final boolean shadowRootSerializable) {
         setBooleanAttribute("shadowrootserializable", shadowRootSerializable);
     }
+
+    /**
+     * Returns the {@code shadowRootMode} property.
+     *
+     * @return the normalized keyword
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLTemplateElement/shadowRootMode">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getShadowRootMode() {
+        return getKeywordAttribute("shadowrootmode", "", "", "open", "closed");
+    }
+
+    /**
+     * Sets the {@code shadowRootMode} property.
+     *
+     * @param shadowRootMode the new value
+     */
+    @JsxSetter
+    public void setShadowRootMode(final String shadowRootMode) {
+        getDomNodeOrDie().setAttribute("shadowrootmode", shadowRootMode);
+    }
 }

@@ -620,4 +620,25 @@ public class HTMLAreaElement extends HTMLElement {
     public void setNoHref(final boolean noHref) {
         setBooleanAttribute("nohref", noHref);
     }
+
+    /**
+     * Returns the {@code referrerPolicy} property.
+     *
+     * @return the normalized keyword
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLAreaElement/referrerPolicy">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getReferrerPolicy() {
+        return getReferrerPolicyAttribute();
+    }
+
+    /**
+     * Sets the {@code referrerPolicy} property.
+     *
+     * @param referrerPolicy the new value
+     */
+    @JsxSetter
+    public void setReferrerPolicy(final String referrerPolicy) {
+        getDomNodeOrDie().setAttribute("referrerpolicy", referrerPolicy);
+    }
 }

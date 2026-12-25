@@ -982,4 +982,106 @@ public class HTMLButtonElementTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"formEnctype: [][application/x-www-form-urlencoded][application/x-www-form-urlencoded]",
+                "application/x-www-form-urlencoded", "multipart/form-data", "text/plain", "New", "null",
+                "formMethod: [][get][get]", "get", "post", "dialog", "New", "null",
+                "popoverTargetAction: [toggle][toggle][toggle]", "toggle", "show", "hide", "New", "null",
+                "command: [][][]", "toggle-popover", "show-popover", "hide-popover", "close",
+                "request-close", "show-modal", "--CUSTOM", "", "New", "null"})
+    public void keywordProperties() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var e = document.createElement('button');\n"
+            + "    [['formEnctype', 'application/x-www-form-urlencoded', 'multipart/form-data', 'text/plain'],\n"
+            + "      ['formMethod', 'get', 'post', 'dialog'],\n"
+            + "      ['popoverTargetAction', 'toggle', 'show', 'hide'],\n"
+            + "      ['command', 'toggle-popover', 'show-popover', 'hide-popover', 'close', 'request-close',\n"
+            + "          'show-modal', '--custom', '-x']]\n"
+            + "    .forEach(p => {\n"
+            + "      var res = [e[p[0]]];\n"
+            + "      ['', 'foo'].concat(p.slice(1)).forEach(v => {\n"
+            + "        e.setAttribute(p[0], v.toUpperCase());\n"
+            + "        res.push(e[p[0]]);\n"
+            + "      });\n"
+            + "      log(p[0] + ': ' + res.splice(0, 3).map(v => '[' + v + ']').join(''));\n"
+            + "      res.forEach(v => log(v));\n"
+            + "      e[p[0]] = 'New';\n"
+            + "      log(e.getAttribute(p[0]));\n"
+            + "      e[p[0]] = null;\n"
+            + "      log(e.getAttribute(p[0]));\n"
+            + "    });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"formAction: [~/][~/][~/rel.html][~/x][https://htmlunit.org/b][~/?q]",
+                "new.html ~/new.html", "http://a:b:c/"})
+    public void urlProperties() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    ['formAction'].forEach(p => {\n"
+            + "      var e = document.createElement('button');\n"
+            + "      var res = [e[p]];\n"
+            + "      ['', 'rel.html', ' /x ', 'https://htmlunit.org/b', '?q'].forEach(v => {\n"
+            + "        e.setAttribute(p, v);\n"
+            + "        res.push(e[p]);\n"
+            + "      });\n"
+            + "      log(p + ': ' + res.map(v => '[' + String(v).replace(location.origin, '~') + ']').join(''));\n"
+            + "      e[p] = 'new.html';\n"
+            + "      log(e.getAttribute(p) + ' ' + e[p].replace(location.origin, '~'));\n"
+            + "      e[p] = 'http://a:b:c/';\n"
+            + "      log(e[p]);\n"
+            + "    });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true", "true", "http://htmlunit.org/base/x"})
+    public void formActionBase() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    document.head.innerHTML += '<base href=\"http://htmlunit.org/base/\">';\n"
+            + "    var b = document.createElement('button');\n"
+            + "    log(b.formAction === location.href);\n"
+            + "    b.formAction = '';\n"
+            + "    log(b.formAction === location.href);\n"
+            + "    b.formAction = 'x';\n"
+            + "    log(b.formAction);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

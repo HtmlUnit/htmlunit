@@ -246,4 +246,116 @@ public class HTMLButtonElement extends HTMLElement {
     public void setFormTarget(final String formTarget) {
         getDomNodeOrDie().setAttribute("formtarget", formTarget);
     }
+
+    /**
+     * Returns the {@code command} property.
+     *
+     * @return the normalized keyword
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLButtonElement/command">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getCommand() {
+        final String command = getDomNodeOrDie().getAttributeDirect("command");
+        if (command.startsWith("--")) {
+            // custom command
+            return command;
+        }
+        return getKeywordAttribute("command", "", "",
+                "toggle-popover", "show-popover", "hide-popover", "close", "request-close", "show-modal");
+    }
+
+    /**
+     * Sets the {@code command} property.
+     *
+     * @param command the new value
+     */
+    @JsxSetter
+    public void setCommand(final String command) {
+        getDomNodeOrDie().setAttribute("command", command);
+    }
+
+    /**
+     * Returns the {@code formAction} property.
+     *
+     * @return the absolute url
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLButtonElement/formAction">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getFormAction() {
+        return getFormActionAttribute();
+    }
+
+    /**
+     * Sets the {@code formAction} property.
+     *
+     * @param formAction the new value
+     */
+    @JsxSetter
+    public void setFormAction(final String formAction) {
+        getDomNodeOrDie().setAttribute("formaction", formAction);
+    }
+
+    /**
+     * Returns the {@code formEnctype} property.
+     *
+     * @return the normalized keyword
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLButtonElement/formEnctype">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getFormEnctype() {
+        return getKeywordAttribute("formenctype", "", "application/x-www-form-urlencoded",
+                "multipart/form-data", "text/plain");
+    }
+
+    /**
+     * Sets the {@code formEnctype} property.
+     *
+     * @param formEnctype the new value
+     */
+    @JsxSetter
+    public void setFormEnctype(final String formEnctype) {
+        getDomNodeOrDie().setAttribute("formenctype", formEnctype);
+    }
+
+    /**
+     * Returns the {@code formMethod} property.
+     *
+     * @return the normalized keyword
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLButtonElement/formMethod">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getFormMethod() {
+        return getKeywordAttribute("formmethod", "", "get", "post", "dialog");
+    }
+
+    /**
+     * Sets the {@code formMethod} property.
+     *
+     * @param formMethod the new value
+     */
+    @JsxSetter
+    public void setFormMethod(final String formMethod) {
+        getDomNodeOrDie().setAttribute("formmethod", formMethod);
+    }
+
+    /**
+     * Returns the {@code popoverTargetAction} property.
+     *
+     * @return the normalized keyword
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLButtonElement/popoverTargetAction">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getPopoverTargetAction() {
+        return getKeywordAttribute("popovertargetaction", "toggle", "toggle", "show", "hide");
+    }
+
+    /**
+     * Sets the {@code popoverTargetAction} property.
+     *
+     * @param popoverTargetAction the new value
+     */
+    @JsxSetter
+    public void setPopoverTargetAction(final String popoverTargetAction) {
+        getDomNodeOrDie().setAttribute("popovertargetaction", popoverTargetAction);
+    }
 }

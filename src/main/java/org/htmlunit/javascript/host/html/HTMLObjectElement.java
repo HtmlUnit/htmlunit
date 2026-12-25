@@ -456,4 +456,25 @@ public class HTMLObjectElement extends HTMLElement {
     public void setVspace(final int vspace) {
         getDomNodeOrDie().setAttribute("vspace", Integer.toString(Math.max(vspace, 0)));
     }
+
+    /**
+     * Returns the {@code codeBase} property.
+     *
+     * @return the absolute url
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLObjectElement/codeBase">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getCodeBase() {
+        return getUrlAttribute("codebase");
+    }
+
+    /**
+     * Sets the {@code codeBase} property.
+     *
+     * @param codeBase the new value
+     */
+    @JsxSetter
+    public void setCodeBase(final String codeBase) {
+        getDomNodeOrDie().setAttribute("codebase", codeBase);
+    }
 }

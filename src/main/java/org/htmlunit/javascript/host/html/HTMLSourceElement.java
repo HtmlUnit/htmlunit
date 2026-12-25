@@ -176,4 +176,25 @@ public class HTMLSourceElement extends HTMLElement {
     public void setWidth(final int width) {
         getDomNodeOrDie().setAttribute("width", Integer.toString(Math.max(width, 0)));
     }
+
+    /**
+     * Returns the {@code src} property.
+     *
+     * @return the absolute url
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLSourceElement/src">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getSrc() {
+        return getUrlAttribute("src");
+    }
+
+    /**
+     * Sets the {@code src} property.
+     *
+     * @param src the new value
+     */
+    @JsxSetter
+    public void setSrc(final String src) {
+        getDomNodeOrDie().setAttribute("src", src);
+    }
 }

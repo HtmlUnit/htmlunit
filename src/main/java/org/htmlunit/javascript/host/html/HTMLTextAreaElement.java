@@ -557,4 +557,25 @@ public class HTMLTextAreaElement extends HTMLElement {
     public void setWrap(final String wrap) {
         getDomNodeOrDie().setAttribute("wrap", wrap);
     }
+
+    /**
+     * Returns the {@code autocomplete} property.
+     *
+     * @return the normalized keyword
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLTextAreaElement/autocomplete">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getAutocomplete() {
+        return AutofillDetails.normalize(getDomNodeOrDie().getAttributeDirect("autocomplete"));
+    }
+
+    /**
+     * Sets the {@code autocomplete} property.
+     *
+     * @param autocomplete the new value
+     */
+    @JsxSetter
+    public void setAutocomplete(final String autocomplete) {
+        getDomNodeOrDie().setAttribute("autocomplete", autocomplete);
+    }
 }

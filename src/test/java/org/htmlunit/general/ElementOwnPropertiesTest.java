@@ -2005,24 +2005,24 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
             CHROME = "alt[GSCE],constructor(),coords[GSCE],download[GSCE],hash[GSCE],host[GSCE],hostname[GSCE],"
                 + "href[GSCE],"
                 + "noHref[GSCE],origin[GCE],password[GSCE],pathname[GSCE],ping[GSCE],port[GSCE],protocol[GSCE],"
-                + "rel[GSCE],"
+                + "referrerPolicy[GSCE],rel[GSCE],"
                 + "relList[GCE],"
                 + "search[GSCE],shape[GSCE],target[GSCE],username[GSCE]",
             EDGE = "alt[GSCE],constructor(),coords[GSCE],download[GSCE],hash[GSCE],host[GSCE],hostname[GSCE],"
                 + "href[GSCE],"
                 + "noHref[GSCE],origin[GCE],password[GSCE],pathname[GSCE],ping[GSCE],port[GSCE],protocol[GSCE],"
-                + "rel[GSCE],"
+                + "referrerPolicy[GSCE],rel[GSCE],"
                 + "relList[GCE],"
                 + "search[GSCE],shape[GSCE],target[GSCE],username[GSCE]",
             FF = "alt[GSCE],constructor(),coords[GSCE],download[GSCE],hash[GSCE],host[GSCE],hostname[GSCE],href[GSCE],"
                 + "noHref[GSCE],origin[GCE],password[GSCE],pathname[GSCE],ping[GSCE],port[GSCE],protocol[GSCE],"
-                + "rel[GSCE],"
+                + "referrerPolicy[GSCE],rel[GSCE],"
                 + "relList[GCE],"
                 + "search[GSCE],shape[GSCE],target[GSCE],type[GSCE],username[GSCE]",
             FF_ESR = "alt[GSCE],constructor(),coords[GSCE],download[GSCE],hash[GSCE],host[GSCE],hostname[GSCE],"
                 + "href[GSCE],"
                 + "noHref[GSCE],origin[GCE],password[GSCE],pathname[GSCE],ping[GSCE],port[GSCE],protocol[GSCE],"
-                + "rel[GSCE],"
+                + "referrerPolicy[GSCE],rel[GSCE],"
                 + "relList[GCE],"
                 + "search[GSCE],shape[GSCE],target[GSCE],type[GSCE],username[GSCE]")
     public void area() throws Exception {
@@ -3787,17 +3787,25 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "labels[GCE],name[GSCE],popoverTargetAction[GSCE],popoverTargetElement[GSCE],reportValidity(),"
                 + "setCustomValidity(),type[GSCE],validationMessage[GCE],validity[GCE],value[GSCE],"
                 + "willValidate[GCE]")
-    @HtmlUnitNYI(CHROME = "checkValidity(),constructor(),disabled[GSCE],form[GCE],formNoValidate[GSCE],"
-                + "formTarget[GSCE],labels[GCE],name[GSCE],reportValidity(),setCustomValidity(),type[GSCE],"
+    @HtmlUnitNYI(CHROME = "checkValidity(),command[GSCE],constructor(),disabled[GSCE],form[GCE],formAction[GSCE],"
+                + "formEnctype[GSCE],formMethod[GSCE],formNoValidate[GSCE],"
+                + "formTarget[GSCE],labels[GCE],name[GSCE],popoverTargetAction[GSCE],reportValidity(),"
+                + "setCustomValidity(),type[GSCE],"
                 + "validationMessage[GCE],validity[GCE],value[GSCE],willValidate[GCE]",
-            EDGE = "checkValidity(),constructor(),disabled[GSCE],form[GCE],formNoValidate[GSCE],"
-                + "formTarget[GSCE],labels[GCE],name[GSCE],reportValidity(),setCustomValidity(),type[GSCE],"
+            EDGE = "checkValidity(),command[GSCE],constructor(),disabled[GSCE],form[GCE],formAction[GSCE],"
+                + "formEnctype[GSCE],formMethod[GSCE],formNoValidate[GSCE],"
+                + "formTarget[GSCE],labels[GCE],name[GSCE],popoverTargetAction[GSCE],reportValidity(),"
+                + "setCustomValidity(),type[GSCE],"
                 + "validationMessage[GCE],validity[GCE],value[GSCE],willValidate[GCE]",
-            FF_ESR = "checkValidity(),constructor(),disabled[GSCE],form[GCE],formNoValidate[GSCE],"
-                + "formTarget[GSCE],labels[GCE],name[GSCE],reportValidity(),setCustomValidity(),type[GSCE],"
+            FF_ESR = "checkValidity(),command[GSCE],constructor(),disabled[GSCE],form[GCE],formAction[GSCE],"
+                + "formEnctype[GSCE],formMethod[GSCE],formNoValidate[GSCE],"
+                + "formTarget[GSCE],labels[GCE],name[GSCE],popoverTargetAction[GSCE],reportValidity(),"
+                + "setCustomValidity(),type[GSCE],"
                 + "validationMessage[GCE],validity[GCE],value[GSCE],willValidate[GCE]",
-            FF = "checkValidity(),constructor(),disabled[GSCE],form[GCE],formNoValidate[GSCE],"
-                + "formTarget[GSCE],labels[GCE],name[GSCE],reportValidity(),setCustomValidity(),type[GSCE],"
+            FF = "checkValidity(),command[GSCE],constructor(),disabled[GSCE],form[GCE],formAction[GSCE],"
+                + "formEnctype[GSCE],formMethod[GSCE],formNoValidate[GSCE],"
+                + "formTarget[GSCE],labels[GCE],name[GSCE],popoverTargetAction[GSCE],reportValidity(),"
+                + "setCustomValidity(),type[GSCE],"
                 + "validationMessage[GCE],validity[GCE],value[GSCE],willValidate[GCE]")
     public void button() throws Exception {
         test("button");
@@ -5064,10 +5072,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
             FF = "close(),closedBy[GSCE],constructor(),open[GSCE],requestClose(),returnValue[GSCE],show(),showModal()",
             FF_ESR = "close(),closedBy[GSCE],constructor(),open[GSCE],requestClose(),returnValue[GSCE],show(),"
                 + "showModal()")
-    @HtmlUnitNYI(CHROME = "close(),constructor(),open[GSCE],returnValue[GSCE],show(),showModal()",
-            EDGE = "close(),constructor(),open[GSCE],returnValue[GSCE],show(),showModal()",
-            FF = "close(),constructor(),open[GSCE],returnValue[GSCE],show(),showModal()",
-            FF_ESR = "close(),constructor(),open[GSCE],returnValue[GSCE],show(),showModal()")
+    @HtmlUnitNYI(CHROME = "close(),closedBy[GSCE],constructor(),open[GSCE],returnValue[GSCE],show(),showModal()",
+            EDGE = "close(),closedBy[GSCE],constructor(),open[GSCE],returnValue[GSCE],show(),showModal()",
+            FF = "close(),closedBy[GSCE],constructor(),open[GSCE],returnValue[GSCE],show(),showModal()",
+            FF_ESR = "close(),closedBy[GSCE],constructor(),open[GSCE],returnValue[GSCE],show(),showModal()")
     public void dialog() throws Exception {
         test("dialog");
     }
@@ -6114,22 +6122,6 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "encoding[GSCE],enctype[GSCE],length[GCE],method[GSCE],name[GSCE],noValidate[GSCE],rel[GSCE],"
                 + "relList[GSCE],reportValidity(),requestSubmit(),reset(),submit(),"
                 + "target[GSCE]")
-    @HtmlUnitNYI(CHROME = "acceptCharset[GSCE],action[GSCE],checkValidity(),constructor(),elements[GCE],encoding[GSCE],"
-                + "enctype[GSCE],"
-                + "length[GCE],method[GSCE],name[GSCE],noValidate[GSCE],rel[GSCE],relList[GSCE],"
-                + "reportValidity(),requestSubmit(),reset(),submit(),target[GSCE]",
-            EDGE = "acceptCharset[GSCE],action[GSCE],checkValidity(),constructor(),elements[GCE],encoding[GSCE],"
-                + "enctype[GSCE],"
-                + "length[GCE],method[GSCE],name[GSCE],noValidate[GSCE],rel[GSCE],relList[GSCE],"
-                + "reportValidity(),requestSubmit(),reset(),submit(),target[GSCE]",
-            FF_ESR = "acceptCharset[GSCE],action[GSCE],checkValidity(),constructor(),elements[GCE],encoding[GSCE],"
-                + "enctype[GSCE],"
-                + "length[GCE],method[GSCE],name[GSCE],noValidate[GSCE],rel[GSCE],relList[GSCE],"
-                + "reportValidity(),requestSubmit(),reset(),submit(),target[GSCE]",
-            FF = "acceptCharset[GSCE],action[GSCE],checkValidity(),constructor(),elements[GCE],encoding[GSCE],"
-                + "enctype[GSCE],"
-                + "length[GCE],method[GSCE],name[GSCE],noValidate[GSCE],rel[GSCE],relList[GSCE],"
-                + "reportValidity(),requestSubmit(),reset(),submit(),target[GSCE]")
     public void form() throws Exception {
         test("form");
     }
@@ -6396,14 +6388,6 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
             FF_ESR = "constructor(),contentDocument[GCE],contentWindow[GCE],frameBorder[GSCE],longDesc[GSCE],"
                 + "marginHeight[GSCE],marginWidth[GSCE],name[GSCE],noResize[GSCE],scrolling[GSCE],"
                 + "src[GSCE]")
-    @HtmlUnitNYI(CHROME = "constructor(),contentDocument[GCE],contentWindow[GCE],frameBorder[GSCE],marginHeight[GSCE],"
-                + "marginWidth[GSCE],name[GSCE],noResize[GSCE],scrolling[GSCE],src[GSCE]",
-            EDGE = "constructor(),contentDocument[GCE],contentWindow[GCE],frameBorder[GSCE],marginHeight[GSCE],"
-                + "marginWidth[GSCE],name[GSCE],noResize[GSCE],scrolling[GSCE],src[GSCE]",
-            FF_ESR = "constructor(),contentDocument[GCE],contentWindow[GCE],frameBorder[GSCE],marginHeight[GSCE],"
-                + "marginWidth[GSCE],name[GSCE],noResize[GSCE],scrolling[GSCE],src[GSCE]",
-            FF = "constructor(),contentDocument[GCE],contentWindow[GCE],frameBorder[GSCE],marginHeight[GSCE],"
-                + "marginWidth[GSCE],name[GSCE],noResize[GSCE],scrolling[GSCE],src[GSCE]")
     public void frame() throws Exception {
         test("frame");
     }
@@ -7048,18 +7032,22 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "width[GSCE]")
     @HtmlUnitNYI(CHROME = "align[GSCE],allow[GSCE],allowFullscreen[GSCE],constructor(),contentDocument[GCE],"
                 + "contentWindow[GCE],"
-                + "frameBorder[GSCE],height[GSCE],marginHeight[GSCE],marginWidth[GSCE],name[GSCE],sandbox[GSCE],"
+                + "frameBorder[GSCE],height[GSCE],loading[GSCE],longDesc[GSCE],marginHeight[GSCE],marginWidth[GSCE],"
+                + "name[GSCE],referrerPolicy[GSCE],sandbox[GSCE],"
                 + "scrolling[GSCE],src[GSCE],srcdoc[GSCE],width[GSCE]",
             EDGE = "align[GSCE],allow[GSCE],allowFullscreen[GSCE],constructor(),contentDocument[GCE],"
                 + "contentWindow[GCE],"
-                + "frameBorder[GSCE],height[GSCE],marginHeight[GSCE],marginWidth[GSCE],name[GSCE],sandbox[GSCE],"
+                + "frameBorder[GSCE],height[GSCE],loading[GSCE],longDesc[GSCE],marginHeight[GSCE],marginWidth[GSCE],"
+                + "name[GSCE],referrerPolicy[GSCE],sandbox[GSCE],"
                 + "scrolling[GSCE],src[GSCE],srcdoc[GSCE],width[GSCE]",
             FF_ESR = "align[GSCE],allow[GSCE],allowFullscreen[GSCE],constructor(),contentDocument[GCE],"
                 + "contentWindow[GCE],"
-                + "frameBorder[GSCE],height[GSCE],marginHeight[GSCE],marginWidth[GSCE],name[GSCE],sandbox[GSCE],"
+                + "frameBorder[GSCE],height[GSCE],loading[GSCE],longDesc[GSCE],marginHeight[GSCE],marginWidth[GSCE],"
+                + "name[GSCE],referrerPolicy[GSCE],sandbox[GSCE],"
                 + "scrolling[GSCE],src[GSCE],srcdoc[GSCE],width[GSCE]",
             FF = "align[GSCE],allow[GSCE],allowFullscreen[GSCE],constructor(),contentDocument[GCE],contentWindow[GCE],"
-                + "frameBorder[GSCE],height[GSCE],marginHeight[GSCE],marginWidth[GSCE],name[GSCE],sandbox[GSCE],"
+                + "frameBorder[GSCE],height[GSCE],loading[GSCE],longDesc[GSCE],marginHeight[GSCE],marginWidth[GSCE],"
+                + "name[GSCE],referrerPolicy[GSCE],sandbox[GSCE],"
                 + "scrolling[GSCE],src[GSCE],srcdoc[GSCE],width[GSCE]")
     public void iframe() throws Exception {
         test("iframe");
@@ -7103,21 +7091,29 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "longDesc[GSCE],lowsrc[GSCE],name[GSCE],naturalHeight[GCE],naturalWidth[GCE],referrerPolicy[GSCE],"
                 + "sizes[GSCE],src[GSCE],srcset[GSCE],useMap[GSCE],vspace[GSCE],width[GSCE],x[GCE],"
                 + "y[GCE]")
-    @HtmlUnitNYI(CHROME = "align[GSCE],alt[GSCE],border[GSCE],complete[GCE],constructor(),height[GSCE],hspace[GSCE],"
-                + "isMap[GSCE],name[GSCE],"
-                + "naturalHeight[GCE],naturalWidth[GCE],sizes[GSCE],src[GSCE],srcset[GSCE],useMap[GSCE],"
+    @HtmlUnitNYI(CHROME = "align[GSCE],alt[GSCE],border[GSCE],complete[GCE],constructor(),crossOrigin[GSCE],"
+                + "decoding[GSCE],fetchPriority[GSCE],height[GSCE],hspace[GSCE],"
+                + "isMap[GSCE],loading[GSCE],longDesc[GSCE],lowsrc[GSCE],name[GSCE],"
+                + "naturalHeight[GCE],naturalWidth[GCE],referrerPolicy[GSCE],sizes[GSCE],src[GSCE],srcset[GSCE],"
+                + "useMap[GSCE],"
                 + "vspace[GSCE],width[GSCE]",
-            EDGE = "align[GSCE],alt[GSCE],border[GSCE],complete[GCE],constructor(),height[GSCE],hspace[GSCE],"
-                + "isMap[GSCE],name[GSCE],"
-                + "naturalHeight[GCE],naturalWidth[GCE],sizes[GSCE],src[GSCE],srcset[GSCE],useMap[GSCE],"
+            EDGE = "align[GSCE],alt[GSCE],border[GSCE],complete[GCE],constructor(),crossOrigin[GSCE],decoding[GSCE],"
+                + "fetchPriority[GSCE],height[GSCE],hspace[GSCE],"
+                + "isMap[GSCE],loading[GSCE],longDesc[GSCE],lowsrc[GSCE],name[GSCE],"
+                + "naturalHeight[GCE],naturalWidth[GCE],referrerPolicy[GSCE],sizes[GSCE],src[GSCE],srcset[GSCE],"
+                + "useMap[GSCE],"
                 + "vspace[GSCE],width[GSCE]",
-            FF = "align[GSCE],alt[GSCE],border[GSCE],complete[GCE],constructor(),height[GSCE],hspace[GSCE],"
-                + "isMap[GSCE],name[GSCE],"
-                + "naturalHeight[GCE],naturalWidth[GCE],sizes[GSCE],src[GSCE],srcset[GSCE],useMap[GSCE],"
+            FF = "align[GSCE],alt[GSCE],border[GSCE],complete[GCE],constructor(),crossOrigin[GSCE],decoding[GSCE],"
+                + "fetchPriority[GSCE],height[GSCE],hspace[GSCE],"
+                + "isMap[GSCE],loading[GSCE],longDesc[GSCE],lowsrc[GSCE],name[GSCE],"
+                + "naturalHeight[GCE],naturalWidth[GCE],referrerPolicy[GSCE],sizes[GSCE],src[GSCE],srcset[GSCE],"
+                + "useMap[GSCE],"
                 + "vspace[GSCE],width[GSCE]",
-            FF_ESR = "align[GSCE],alt[GSCE],border[GSCE],complete[GCE],constructor(),height[GSCE],hspace[GSCE],"
-                + "isMap[GSCE],name[GSCE],"
-                + "naturalHeight[GCE],naturalWidth[GCE],sizes[GSCE],src[GSCE],srcset[GSCE],useMap[GSCE],"
+            FF_ESR = "align[GSCE],alt[GSCE],border[GSCE],complete[GCE],constructor(),crossOrigin[GSCE],"
+                + "decoding[GSCE],fetchPriority[GSCE],height[GSCE],hspace[GSCE],"
+                + "isMap[GSCE],loading[GSCE],longDesc[GSCE],lowsrc[GSCE],name[GSCE],"
+                + "naturalHeight[GCE],naturalWidth[GCE],referrerPolicy[GSCE],sizes[GSCE],src[GSCE],srcset[GSCE],"
+                + "useMap[GSCE],"
                 + "vspace[GSCE],width[GSCE]")
     public void img() throws Exception {
         test("img");
@@ -7945,17 +7941,25 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "href[GSCE],hreflang[GSCE],imageSizes[GSCE],imageSrcset[GSCE],integrity[GSCE],media[GSCE],"
                 + "referrerPolicy[GSCE],rel[GSCE],relList[GSCE],rev[GSCE],sheet[GCE],sizes[GSCE],target[GSCE],"
                 + "type[GSCE]")
-    @HtmlUnitNYI(CHROME = "charset[GSCE],constructor(),disabled[GSCE],href[GSCE],hreflang[GSCE],imageSizes[GSCE],"
-                + "imageSrcset[GSCE],integrity[GSCE],media[GSCE],rel[GSCE],relList[GSCE],rev[GSCE],target[GSCE],"
+    @HtmlUnitNYI(CHROME = "as[GSCE],charset[GSCE],constructor(),crossOrigin[GSCE],disabled[GSCE],fetchPriority[GSCE],"
+                + "href[GSCE],hreflang[GSCE],imageSizes[GSCE],"
+                + "imageSrcset[GSCE],integrity[GSCE],media[GSCE],referrerPolicy[GSCE],rel[GSCE],relList[GSCE],"
+                + "rev[GSCE],target[GSCE],"
                 + "type[GSCE]",
-            EDGE = "charset[GSCE],constructor(),disabled[GSCE],href[GSCE],hreflang[GSCE],imageSizes[GSCE],"
-                + "imageSrcset[GSCE],integrity[GSCE],media[GSCE],rel[GSCE],relList[GSCE],rev[GSCE],target[GSCE],"
+            EDGE = "as[GSCE],charset[GSCE],constructor(),crossOrigin[GSCE],disabled[GSCE],fetchPriority[GSCE],"
+                + "href[GSCE],hreflang[GSCE],imageSizes[GSCE],"
+                + "imageSrcset[GSCE],integrity[GSCE],media[GSCE],referrerPolicy[GSCE],rel[GSCE],relList[GSCE],"
+                + "rev[GSCE],target[GSCE],"
                 + "type[GSCE]",
-            FF = "charset[GSCE],constructor(),disabled[GSCE],href[GSCE],hreflang[GSCE],imageSizes[GSCE],"
-                + "imageSrcset[GSCE],integrity[GSCE],media[GSCE],rel[GSCE],relList[GSCE],rev[GSCE],target[GSCE],"
+            FF = "as[GSCE],charset[GSCE],constructor(),crossOrigin[GSCE],disabled[GSCE],fetchPriority[GSCE],"
+                + "href[GSCE],hreflang[GSCE],imageSizes[GSCE],"
+                + "imageSrcset[GSCE],integrity[GSCE],media[GSCE],referrerPolicy[GSCE],rel[GSCE],relList[GSCE],"
+                + "rev[GSCE],target[GSCE],"
                 + "type[GSCE]",
-            FF_ESR = "charset[GSCE],constructor(),disabled[GSCE],href[GSCE],hreflang[GSCE],imageSizes[GSCE],"
-                + "imageSrcset[GSCE],integrity[GSCE],media[GSCE],rel[GSCE],relList[GSCE],rev[GSCE],target[GSCE],"
+            FF_ESR = "as[GSCE],charset[GSCE],constructor(),crossOrigin[GSCE],disabled[GSCE],fetchPriority[GSCE],"
+                + "href[GSCE],hreflang[GSCE],imageSizes[GSCE],"
+                + "imageSrcset[GSCE],integrity[GSCE],media[GSCE],referrerPolicy[GSCE],rel[GSCE],relList[GSCE],"
+                + "rev[GSCE],target[GSCE],"
                 + "type[GSCE]")
     public void link() throws Exception {
         test("link");
@@ -9851,22 +9855,24 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "standby[GSCE],type[GSCE],useMap[GSCE],validationMessage[GCE],validity[GCE],vspace[GSCE],"
                 + "width[GSCE],"
                 + "willValidate[GCE]")
-    @HtmlUnitNYI(CHROME = "align[GSCE],archive[GSCE],border[GSCE],checkValidity(),code[GSCE],codeType[GSCE],"
+    @HtmlUnitNYI(CHROME = "align[GSCE],archive[GSCE],border[GSCE],checkValidity(),code[GSCE],codeBase[GSCE],codeType[GSCE],"
                 + "constructor(),data[GSCE],declare[GSCE],form[GCE],height[GSCE],"
                 + "hspace[GSCE],name[GSCE],reportValidity(),setCustomValidity(),standby[GSCE],type[GSCE],useMap[GSCE],"
                 + "validationMessage[GCE],"
                 + "validity[GCE],vspace[GSCE],width[GSCE],willValidate[GCE]",
-            EDGE = "align[GSCE],archive[GSCE],border[GSCE],checkValidity(),code[GSCE],codeType[GSCE],constructor(),"
+            EDGE = "align[GSCE],archive[GSCE],border[GSCE],checkValidity(),code[GSCE],codeBase[GSCE],codeType[GSCE],"
+                + "constructor(),"
                 + "data[GSCE],declare[GSCE],form[GCE],height[GSCE],"
                 + "hspace[GSCE],name[GSCE],reportValidity(),setCustomValidity(),standby[GSCE],type[GSCE],useMap[GSCE],"
                 + "validationMessage[GCE],"
                 + "validity[GCE],vspace[GSCE],width[GSCE],willValidate[GCE]",
-            FF_ESR = "align[GSCE],archive[GSCE],border[GSCE],checkValidity(),code[GSCE],codeType[GSCE],"
+            FF_ESR = "align[GSCE],archive[GSCE],border[GSCE],checkValidity(),code[GSCE],codeBase[GSCE],codeType[GSCE],"
                 + "constructor(),data[GSCE],declare[GSCE],form[GCE],height[GSCE],"
                 + "hspace[GSCE],name[GSCE],reportValidity(),setCustomValidity(),standby[GSCE],type[GSCE],useMap[GSCE],"
                 + "validationMessage[GCE],"
                 + "validity[GCE],vspace[GSCE],width[GSCE],willValidate[GCE]",
-            FF = "align[GSCE],archive[GSCE],border[GSCE],checkValidity(),code[GSCE],codeType[GSCE],constructor(),"
+            FF = "align[GSCE],archive[GSCE],border[GSCE],checkValidity(),code[GSCE],codeBase[GSCE],codeType[GSCE],"
+                + "constructor(),"
                 + "data[GSCE],declare[GSCE],form[GCE],height[GSCE],"
                 + "hspace[GSCE],name[GSCE],reportValidity(),setCustomValidity(),standby[GSCE],type[GSCE],useMap[GSCE],"
                 + "validationMessage[GCE],"
@@ -11895,17 +11901,21 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "fetchPriority[GSCE],htmlFor[GSCE],innerText[GSCE],integrity[GSCE],noModule[GSCE],"
                 + "referrerPolicy[GSCE],src[GSCE],text[GSCE],textContent[GSCE],"
                 + "type[GSCE]")
-    @HtmlUnitNYI(CHROME = "async[GSCE],charset[GSCE],constructor(),defer[GSCE],event[GSCE],htmlFor[GSCE],"
-                + "integrity[GSCE],noModule[GSCE],src[GSCE],"
+    @HtmlUnitNYI(CHROME = "async[GSCE],charset[GSCE],constructor(),crossOrigin[GSCE],defer[GSCE],event[GSCE],"
+                + "fetchPriority[GSCE],htmlFor[GSCE],"
+                + "integrity[GSCE],noModule[GSCE],referrerPolicy[GSCE],src[GSCE],"
                 + "text[GSCE],type[GSCE]",
-            EDGE = "async[GSCE],charset[GSCE],constructor(),defer[GSCE],event[GSCE],htmlFor[GSCE],integrity[GSCE],"
-                + "noModule[GSCE],src[GSCE],"
+            EDGE = "async[GSCE],charset[GSCE],constructor(),crossOrigin[GSCE],defer[GSCE],event[GSCE],"
+                + "fetchPriority[GSCE],htmlFor[GSCE],integrity[GSCE],"
+                + "noModule[GSCE],referrerPolicy[GSCE],src[GSCE],"
                 + "text[GSCE],type[GSCE]",
-            FF = "async[GSCE],charset[GSCE],constructor(),defer[GSCE],event[GSCE],htmlFor[GSCE],integrity[GSCE],"
-                + "noModule[GSCE],src[GSCE],"
+            FF = "async[GSCE],charset[GSCE],constructor(),crossOrigin[GSCE],defer[GSCE],event[GSCE],"
+                + "fetchPriority[GSCE],htmlFor[GSCE],integrity[GSCE],"
+                + "noModule[GSCE],referrerPolicy[GSCE],src[GSCE],"
                 + "text[GSCE],type[GSCE]",
-            FF_ESR = "async[GSCE],charset[GSCE],constructor(),defer[GSCE],event[GSCE],htmlFor[GSCE],integrity[GSCE],"
-                + "noModule[GSCE],src[GSCE],"
+            FF_ESR = "async[GSCE],charset[GSCE],constructor(),crossOrigin[GSCE],defer[GSCE],event[GSCE],"
+                + "fetchPriority[GSCE],htmlFor[GSCE],integrity[GSCE],"
+                + "noModule[GSCE],referrerPolicy[GSCE],src[GSCE],"
                 + "text[GSCE],type[GSCE]")
     public void script() throws Exception {
         test("script");
@@ -12167,22 +12177,22 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "reportValidity(),required[GSCE],selectedIndex[GSCE],selectedOptions[GCE],setCustomValidity(),"
                 + "showPicker(),size[GSCE],type[GCE],validationMessage[GCE],validity[GCE],value[GSCE],"
                 + "willValidate[GCE]")
-    @HtmlUnitNYI(CHROME = "add(),checkValidity(),constructor(),disabled[GSCE],form[GCE],item(),"
+    @HtmlUnitNYI(CHROME = "add(),autocomplete[GSCE],checkValidity(),constructor(),disabled[GSCE],form[GCE],item(),"
                 + "labels[GCE],length[GSCE],multiple[GSCE],name[GSCE],namedItem(),options[GCE],remove(),"
                 + "reportValidity(),required[GSCE],"
                 + "selectedIndex[GSCE],selectedOptions[GCE],setCustomValidity(),size[GSCE],type[GCE],"
                 + "validationMessage[GCE],validity[GCE],value[GSCE],willValidate[GCE]",
-            EDGE = "add(),checkValidity(),constructor(),disabled[GSCE],form[GCE],item(),"
+            EDGE = "add(),autocomplete[GSCE],checkValidity(),constructor(),disabled[GSCE],form[GCE],item(),"
                 + "labels[GCE],length[GSCE],multiple[GSCE],name[GSCE],namedItem(),options[GCE],remove(),"
                 + "reportValidity(),required[GSCE],"
                 + "selectedIndex[GSCE],selectedOptions[GCE],setCustomValidity(),size[GSCE],type[GCE],"
                 + "validationMessage[GCE],validity[GCE],value[GSCE],willValidate[GCE]",
-            FF_ESR = "add(),checkValidity(),constructor(),disabled[GSCE],form[GCE],item(),"
+            FF_ESR = "add(),autocomplete[GSCE],checkValidity(),constructor(),disabled[GSCE],form[GCE],item(),"
                 + "labels[GCE],length[GSCE],multiple[GSCE],name[GSCE],namedItem(),options[GCE],remove(),"
                 + "reportValidity(),required[GSCE],"
                 + "selectedIndex[GSCE],selectedOptions[GCE],setCustomValidity(),size[GSCE],type[GCE],"
                 + "validationMessage[GCE],validity[GCE],value[GSCE],willValidate[GCE]",
-            FF = "add(),checkValidity(),constructor(),disabled[GSCE],form[GCE],item(),"
+            FF = "add(),autocomplete[GSCE],checkValidity(),constructor(),disabled[GSCE],form[GCE],item(),"
                 + "labels[GCE],length[GSCE],multiple[GSCE],name[GSCE],namedItem(),options[GCE],remove(),"
                 + "reportValidity(),required[GSCE],"
                 + "selectedIndex[GSCE],selectedOptions[GCE],setCustomValidity(),size[GSCE],type[GCE],"
@@ -12449,10 +12459,6 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
             EDGE = "constructor(),height[GSCE],media[GSCE],sizes[GSCE],src[GSCE],srcset[GSCE],type[GSCE],width[GSCE]",
             FF = "constructor(),height[GSCE],media[GSCE],sizes[GSCE],src[GSCE],srcset[GSCE],type[GSCE],width[GSCE]",
             FF_ESR = "constructor(),height[GSCE],media[GSCE],sizes[GSCE],src[GSCE],srcset[GSCE],type[GSCE],width[GSCE]")
-    @HtmlUnitNYI(CHROME = "constructor(),height[GSCE],media[GSCE],sizes[GSCE],srcset[GSCE],type[GSCE],width[GSCE]",
-            EDGE = "constructor(),height[GSCE],media[GSCE],sizes[GSCE],srcset[GSCE],type[GSCE],width[GSCE]",
-            FF_ESR = "constructor(),height[GSCE],media[GSCE],sizes[GSCE],srcset[GSCE],type[GSCE],width[GSCE]",
-            FF = "constructor(),height[GSCE],media[GSCE],sizes[GSCE],srcset[GSCE],type[GSCE],width[GSCE]")
     public void source() throws Exception {
         test("source");
     }
@@ -13817,7 +13823,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "setRangeText(),setSelectionRange(),textLength[GCE],type[GCE],validationMessage[GCE],"
                 + "validity[GCE],value[GSCE],willValidate[GCE],"
                 + "wrap[GSCE]")
-    @HtmlUnitNYI(CHROME = "checkValidity(),cols[GSCE],constructor(),defaultValue[GSCE],dirName[GSCE],disabled[GSCE],"
+    @HtmlUnitNYI(CHROME = "autocomplete[GSCE],checkValidity(),cols[GSCE],constructor(),defaultValue[GSCE],dirName[GSCE],"
+                + "disabled[GSCE],"
                 + "form[GCE],labels[GCE],"
                 + "maxLength[GSCE],minLength[GSCE],name[GSCE],placeholder[GSCE],readOnly[GSCE],"
                 + "reportValidity(),required[GSCE],"
@@ -13825,25 +13832,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "selectionStart[GSCE],setCustomValidity(),setRangeText(),setSelectionRange(),textLength[GCE],"
                 + "type[GCE],"
                 + "validationMessage[GCE],validity[GCE],value[GSCE],willValidate[GCE],wrap[GSCE]",
-            EDGE = "checkValidity(),cols[GSCE],constructor(),defaultValue[GSCE],dirName[GSCE],disabled[GSCE],"
+            EDGE = "autocomplete[GSCE],checkValidity(),cols[GSCE],constructor(),defaultValue[GSCE],dirName[GSCE],"
+                + "disabled[GSCE],"
                 + "form[GCE],labels[GCE],"
                 + "maxLength[GSCE],minLength[GSCE],name[GSCE],placeholder[GSCE],readOnly[GSCE],"
                 + "reportValidity(),required[GSCE],"
                 + "rows[GSCE],select(),selectionDirection[GSCE],selectionEnd[GSCE],"
-                + "selectionStart[GSCE],setCustomValidity(),setRangeText(),setSelectionRange(),textLength[GCE],"
-                + "type[GCE],"
-                + "validationMessage[GCE],validity[GCE],value[GSCE],willValidate[GCE],wrap[GSCE]",
-            FF_ESR = "checkValidity(),cols[GSCE],constructor(),defaultValue[GSCE],dirName[GSCE],disabled[GSCE],"
-                + "form[GCE],labels[GCE],maxLength[GSCE],minLength[GSCE],name[GSCE],"
-                + "placeholder[GSCE],readOnly[GSCE],"
-                + "reportValidity(),required[GSCE],rows[GSCE],select(),selectionDirection[GSCE],selectionEnd[GSCE],"
-                + "selectionStart[GSCE],setCustomValidity(),setRangeText(),setSelectionRange(),textLength[GCE],"
-                + "type[GCE],"
-                + "validationMessage[GCE],validity[GCE],value[GSCE],willValidate[GCE],wrap[GSCE]",
-            FF = "checkValidity(),cols[GSCE],constructor(),defaultValue[GSCE],dirName[GSCE],disabled[GSCE],"
-                + "form[GCE],labels[GCE],maxLength[GSCE],minLength[GSCE],name[GSCE],"
-                + "placeholder[GSCE],readOnly[GSCE],"
-                + "reportValidity(),required[GSCE],rows[GSCE],select(),selectionDirection[GSCE],selectionEnd[GSCE],"
                 + "selectionStart[GSCE],setCustomValidity(),setRangeText(),setSelectionRange(),textLength[GCE],"
                 + "type[GCE],"
                 + "validationMessage[GCE],validity[GCE],value[GSCE],willValidate[GCE],wrap[GSCE]")
@@ -14155,10 +14149,14 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
             FF_ESR = "constructor(),default[GSCE],ERROR[E],kind[GSCE],label[GSCE],LOADED[E],LOADING[E],NONE[E],"
                 + "readyState[GCE],src[GSCE],srclang[GSCE],"
                 + "track[GCE]")
-    @HtmlUnitNYI(CHROME = "constructor(),default[GSCE],ERROR[E],label[GSCE],LOADED[E],LOADING[E],NONE[E],srclang[GSCE]",
-            EDGE = "constructor(),default[GSCE],ERROR[E],label[GSCE],LOADED[E],LOADING[E],NONE[E],srclang[GSCE]",
-            FF_ESR = "constructor(),default[GSCE],ERROR[E],label[GSCE],LOADED[E],LOADING[E],NONE[E],srclang[GSCE]",
-            FF = "constructor(),default[GSCE],ERROR[E],label[GSCE],LOADED[E],LOADING[E],NONE[E],srclang[GSCE]")
+    @HtmlUnitNYI(CHROME = "constructor(),default[GSCE],ERROR[E],kind[GSCE],label[GSCE],LOADED[E],LOADING[E],NONE[E],"
+                + "src[GSCE],srclang[GSCE]",
+            EDGE = "constructor(),default[GSCE],ERROR[E],kind[GSCE],label[GSCE],LOADED[E],LOADING[E],NONE[E],"
+                + "src[GSCE],srclang[GSCE]",
+            FF_ESR = "constructor(),default[GSCE],ERROR[E],kind[GSCE],label[GSCE],LOADED[E],LOADING[E],NONE[E],"
+                + "src[GSCE],srclang[GSCE]",
+            FF = "constructor(),default[GSCE],ERROR[E],kind[GSCE],label[GSCE],LOADED[E],LOADING[E],NONE[E],"
+                + "src[GSCE],srclang[GSCE]")
     public void track() throws Exception {
         test("track");
     }
@@ -14666,10 +14664,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onleavepictureinpicture[GSCE],poster[GSCE],requestPictureInPicture(),requestVideoFrameCallback(),"
                 + "videoHeight[GCE],videoWidth[GCE],"
                 + "width[GSCE]")
-    @HtmlUnitNYI(CHROME = "constructor(),height[GSCE],playsInline[GSCE],width[GSCE]",
-            EDGE = "constructor(),height[GSCE],playsInline[GSCE],width[GSCE]",
-            FF_ESR = "constructor(),height[GSCE],width[GSCE]",
-            FF = "constructor(),height[GSCE],width[GSCE]")
+    @HtmlUnitNYI(CHROME = "constructor(),height[GSCE],playsInline[GSCE],poster[GSCE],width[GSCE]",
+            EDGE = "constructor(),height[GSCE],playsInline[GSCE],poster[GSCE],width[GSCE]",
+            FF_ESR = "constructor(),height[GSCE],poster[GSCE],width[GSCE]",
+            FF = "constructor(),height[GSCE],poster[GSCE],width[GSCE]")
     public void video() throws Exception {
         test("video");
     }
@@ -14975,10 +14973,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
     @HtmlUnitNYI(CHROME = "accept[GSCE],align[GSCE],alt[GSCE],autocomplete[GSCE],checked[GSCE],checkValidity(),"
                 + "constructor(),defaultChecked[GSCE],defaultValue[GSCE],dirName[GSCE],disabled[GSCE],files[GCE],"
                 + "form[GCE],"
-                + "formNoValidate[GSCE],formTarget[GSCE],height[GSCE],indeterminate[GSCE],labels[GCE],list[GCE],"
+                + "formAction[GSCE],formEnctype[GSCE],formMethod[GSCE],formNoValidate[GSCE],formTarget[GSCE],"
+                + "height[GSCE],indeterminate[GSCE],labels[GCE],list[GCE],"
                 + "max[GSCE],"
                 + "maxLength[GSCE],"
-                + "min[GSCE],minLength[GSCE],multiple[GSCE],name[GSCE],pattern[GSCE],placeholder[GSCE],readOnly[GSCE],"
+                + "min[GSCE],minLength[GSCE],multiple[GSCE],name[GSCE],pattern[GSCE],placeholder[GSCE],"
+                + "popoverTargetAction[GSCE],readOnly[GSCE],"
                 + "reportValidity(),"
                 + "required[GSCE],"
                 + "select(),selectionDirection[GSCE],selectionEnd[GSCE],selectionStart[GSCE],setCustomValidity(),"
@@ -14988,10 +14988,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
             EDGE = "accept[GSCE],align[GSCE],alt[GSCE],autocomplete[GSCE],checked[GSCE],checkValidity(),"
                 + "constructor(),defaultChecked[GSCE],defaultValue[GSCE],dirName[GSCE],disabled[GSCE],files[GCE],"
                 + "form[GCE],"
-                + "formNoValidate[GSCE],formTarget[GSCE],height[GSCE],indeterminate[GSCE],labels[GCE],list[GCE],"
+                + "formAction[GSCE],formEnctype[GSCE],formMethod[GSCE],formNoValidate[GSCE],formTarget[GSCE],"
+                + "height[GSCE],indeterminate[GSCE],labels[GCE],list[GCE],"
                 + "max[GSCE],"
                 + "maxLength[GSCE],"
-                + "min[GSCE],minLength[GSCE],multiple[GSCE],name[GSCE],pattern[GSCE],placeholder[GSCE],readOnly[GSCE],"
+                + "min[GSCE],minLength[GSCE],multiple[GSCE],name[GSCE],pattern[GSCE],placeholder[GSCE],"
+                + "popoverTargetAction[GSCE],readOnly[GSCE],"
                 + "reportValidity(),"
                 + "required[GSCE],"
                 + "select(),selectionDirection[GSCE],selectionEnd[GSCE],selectionStart[GSCE],setCustomValidity(),"
@@ -15001,10 +15003,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
             FF_ESR = "accept[GSCE],align[GSCE],alt[GSCE],autocomplete[GSCE],checked[GSCE],checkValidity(),"
                 + "constructor(),defaultChecked[GSCE],defaultValue[GSCE],dirName[GSCE],disabled[GSCE],files[GCE],"
                 + "form[GCE],"
-                + "formNoValidate[GSCE],formTarget[GSCE],height[GSCE],indeterminate[GSCE],labels[GCE],list[GCE],"
+                + "formAction[GSCE],formEnctype[GSCE],formMethod[GSCE],formNoValidate[GSCE],formTarget[GSCE],"
+                + "height[GSCE],indeterminate[GSCE],labels[GCE],list[GCE],"
                 + "max[GSCE],"
                 + "maxLength[GSCE],"
-                + "min[GSCE],minLength[GSCE],multiple[GSCE],name[GSCE],pattern[GSCE],placeholder[GSCE],readOnly[GSCE],"
+                + "min[GSCE],minLength[GSCE],multiple[GSCE],name[GSCE],pattern[GSCE],placeholder[GSCE],"
+                + "popoverTargetAction[GSCE],readOnly[GSCE],"
                 + "reportValidity(),"
                 + "required[GSCE],"
                 + "select(),selectionDirection[GSCE],selectionEnd[GSCE],selectionStart[GSCE],setCustomValidity(),"
@@ -15015,10 +15019,12 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
             FF = "accept[GSCE],align[GSCE],alt[GSCE],autocomplete[GSCE],checked[GSCE],checkValidity(),"
                 + "constructor(),defaultChecked[GSCE],defaultValue[GSCE],dirName[GSCE],disabled[GSCE],files[GCE],"
                 + "form[GCE],"
-                + "formNoValidate[GSCE],formTarget[GSCE],height[GSCE],indeterminate[GSCE],labels[GCE],list[GCE],"
+                + "formAction[GSCE],formEnctype[GSCE],formMethod[GSCE],formNoValidate[GSCE],formTarget[GSCE],"
+                + "height[GSCE],indeterminate[GSCE],labels[GCE],list[GCE],"
                 + "max[GSCE],"
                 + "maxLength[GSCE],"
-                + "min[GSCE],minLength[GSCE],multiple[GSCE],name[GSCE],pattern[GSCE],placeholder[GSCE],readOnly[GSCE],"
+                + "min[GSCE],minLength[GSCE],multiple[GSCE],name[GSCE],pattern[GSCE],placeholder[GSCE],"
+                + "popoverTargetAction[GSCE],readOnly[GSCE],"
                 + "reportValidity(),"
                 + "required[GSCE],"
                 + "select(),selectionDirection[GSCE],selectionEnd[GSCE],selectionStart[GSCE],setCustomValidity(),"
@@ -15093,13 +15099,13 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "shadowRootMode[GSCE],shadowRootSerializable[GSCE],"
                 + "shadowRootSlotAssignment[GSCE]")
     @HtmlUnitNYI(CHROME = "constructor(),content[GCE],shadowRootClonable[GSCE],shadowRootDelegatesFocus[GSCE],"
-                + "shadowRootSerializable[GSCE]",
+                + "shadowRootMode[GSCE],shadowRootSerializable[GSCE]",
             EDGE = "constructor(),content[GCE],shadowRootClonable[GSCE],shadowRootDelegatesFocus[GSCE],"
-                + "shadowRootSerializable[GSCE]",
+                + "shadowRootMode[GSCE],shadowRootSerializable[GSCE]",
             FF = "constructor(),content[GCE],shadowRootClonable[GSCE],shadowRootDelegatesFocus[GSCE],"
-                + "shadowRootSerializable[GSCE]",
+                + "shadowRootMode[GSCE],shadowRootSerializable[GSCE]",
             FF_ESR = "constructor(),content[GCE],shadowRootClonable[GSCE],shadowRootDelegatesFocus[GSCE],"
-                + "shadowRootSerializable[GSCE]")
+                + "shadowRootMode[GSCE],shadowRootSerializable[GSCE]")
     public void template() throws Exception {
         test("template");
     }

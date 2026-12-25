@@ -4366,4 +4366,38 @@ public class HTMLFormElementTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"autocomplete: [on][on][on]", "on", "off", "on", "New", "null"})
+    public void keywordProperties() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var e = document.createElement('form');\n"
+            + "    [['autocomplete', 'on', 'off', 'name']]\n"
+            + "    .forEach(p => {\n"
+            + "      var res = [e[p[0]]];\n"
+            + "      ['', 'foo'].concat(p.slice(1)).forEach(v => {\n"
+            + "        e.setAttribute(p[0], v.toUpperCase());\n"
+            + "        res.push(e[p[0]]);\n"
+            + "      });\n"
+            + "      log(p[0] + ': ' + res.splice(0, 3).map(v => '[' + v + ']').join(''));\n"
+            + "      res.forEach(v => log(v));\n"
+            + "      e[p[0]] = 'New';\n"
+            + "      log(e.getAttribute(p[0]));\n"
+            + "      e[p[0]] = null;\n"
+            + "      log(e.getAttribute(p[0]));\n"
+            + "    });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

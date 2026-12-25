@@ -1011,4 +1011,69 @@ public class HTMLDialogElementTest extends WebDriverTestCase {
         assertEquals(getExpectedAlerts()[4], driver.findElement(By.tagName("body")).getText().trim());
         assertEquals(Boolean.parseBoolean(getExpectedAlerts()[5]), driver.findElement(By.id("mydialog")).isDisplayed());
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"closedBy: [none][none][none]", "any", "closerequest", "none", "New", "null"})
+    public void keywordProperties() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var e = document.createElement('dialog');\n"
+            + "    [['closedBy', 'any', 'closerequest', 'none']]\n"
+            + "    .forEach(p => {\n"
+            + "      var res = [e[p[0]]];\n"
+            + "      ['', 'foo'].concat(p.slice(1)).forEach(v => {\n"
+            + "        e.setAttribute(p[0], v.toUpperCase());\n"
+            + "        res.push(e[p[0]]);\n"
+            + "      });\n"
+            + "      log(p[0] + ': ' + res.splice(0, 3).map(v => '[' + v + ']').join(''));\n"
+            + "      res.forEach(v => log(v));\n"
+            + "      e[p[0]] = 'New';\n"
+            + "      log(e.getAttribute(p[0]));\n"
+            + "      e[p[0]] = null;\n"
+            + "      log(e.getAttribute(p[0]));\n"
+            + "    });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"none", "none", "closerequest", "closerequest", "none"})
+    public void closedByModal() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var d = document.getElementById('d');\n"
+            + "    log(d.closedBy);\n"
+            + "    d.show();\n"
+            + "    log(d.closedBy);\n"
+            + "    d.close();\n"
+            + "    d.showModal();\n"
+            + "    log(d.closedBy);\n"
+            + "    d.closedBy = 'foo';\n"
+            + "    log(d.closedBy);\n"
+            + "    d.closedBy = 'none';\n"
+            + "    log(d.closedBy);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <dialog id='d'>dialog</dialog>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

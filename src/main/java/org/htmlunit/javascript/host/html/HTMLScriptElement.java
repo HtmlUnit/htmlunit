@@ -299,4 +299,67 @@ public class HTMLScriptElement extends HTMLElement {
     public void setNoModule(final boolean noModule) {
         setBooleanAttribute("nomodule", noModule);
     }
+
+    /**
+     * Returns the {@code crossOrigin} property.
+     *
+     * @return the normalized keyword
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLScriptElement/crossOrigin">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getCrossOrigin() {
+        return getCrossOriginAttribute();
+    }
+
+    /**
+     * Sets the {@code crossOrigin} property.
+     *
+     * @param crossOrigin the new value
+     */
+    @JsxSetter
+    public void setCrossOrigin(final Object crossOrigin) {
+        setNullableAttribute("crossorigin", crossOrigin);
+    }
+
+    /**
+     * Returns the {@code fetchPriority} property.
+     *
+     * @return the normalized keyword
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLScriptElement/fetchPriority">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getFetchPriority() {
+        return getKeywordAttribute("fetchpriority", "auto", "auto", "high", "low");
+    }
+
+    /**
+     * Sets the {@code fetchPriority} property.
+     *
+     * @param fetchPriority the new value
+     */
+    @JsxSetter
+    public void setFetchPriority(final String fetchPriority) {
+        getDomNodeOrDie().setAttribute("fetchpriority", fetchPriority);
+    }
+
+    /**
+     * Returns the {@code referrerPolicy} property.
+     *
+     * @return the normalized keyword
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLScriptElement/referrerPolicy">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getReferrerPolicy() {
+        return getReferrerPolicyAttribute();
+    }
+
+    /**
+     * Sets the {@code referrerPolicy} property.
+     *
+     * @param referrerPolicy the new value
+     */
+    @JsxSetter
+    public void setReferrerPolicy(final Object referrerPolicy) {
+        setNullableAttribute("referrerpolicy", referrerPolicy);
+    }
 }

@@ -536,4 +536,25 @@ public class HTMLSelectElement extends HTMLElement {
             return new ArrayList<>(((HtmlSelect) getDomNodeOrDie()).getSelectedOptions());
         }
     }
+
+    /**
+     * Returns the {@code autocomplete} property.
+     *
+     * @return the normalized keyword
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLSelectElement/autocomplete">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getAutocomplete() {
+        return AutofillDetails.normalize(getDomNodeOrDie().getAttributeDirect("autocomplete"));
+    }
+
+    /**
+     * Sets the {@code autocomplete} property.
+     *
+     * @param autocomplete the new value
+     */
+    @JsxSetter
+    public void setAutocomplete(final String autocomplete) {
+        getDomNodeOrDie().setAttribute("autocomplete", autocomplete);
+    }
 }

@@ -175,6 +175,10 @@ public enum BrowserVersionFeatures {
     @BrowserFeature({FF, FF_ESR})
     HTMLDOCUMENT_ELEMENTS_BY_NAME_EMPTY,
 
+    /** The default of the {@code loading} property is {@code auto} instead of {@code eager}. */
+    @BrowserFeature({CHROME, EDGE})
+    HTMLELEMENT_LOADING_AUTO,
+
     /** Removing the active element from the dom tree triggers the onblur event. */
     @BrowserFeature({CHROME, EDGE})
     HTMLELEMENT_REMOVE_ACTIVE_TRIGGERS_BLUR_EVENT,
@@ -206,6 +210,10 @@ public enum BrowserVersionFeatures {
     /** HTMLInputElement week type is supported. */
     @BrowserFeature({CHROME, EDGE})
     HTMLINPUT_TYPE_WEEK_SUPPORTED,
+
+    /** The {@code as} property of a link supports audio and video. */
+    @BrowserFeature({FF, FF_ESR})
+    HTMLLINK_AS_AUDIO_VIDEO,
 
     /** For a stylesheet link report an error if the response type is not text/css. */
     @BrowserFeature({FF, FF_ESR})

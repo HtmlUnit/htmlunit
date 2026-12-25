@@ -647,4 +647,25 @@ public class HTMLFormElement extends HTMLElement implements Function {
     public void setAcceptCharset(final String acceptCharset) {
         getDomNodeOrDie().setAttribute("accept-charset", acceptCharset);
     }
+
+    /**
+     * Returns the {@code autocomplete} property.
+     *
+     * @return the normalized keyword
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLFormElement/autocomplete">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getAutocomplete() {
+        return getKeywordAttribute("autocomplete", "on", "on", "off");
+    }
+
+    /**
+     * Sets the {@code autocomplete} property.
+     *
+     * @param autocomplete the new value
+     */
+    @JsxSetter
+    public void setAutocomplete(final String autocomplete) {
+        getDomNodeOrDie().setAttribute("autocomplete", autocomplete);
+    }
 }

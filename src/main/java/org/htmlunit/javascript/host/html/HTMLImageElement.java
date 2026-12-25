@@ -393,4 +393,151 @@ public class HTMLImageElement extends HTMLElement {
     public void setVspace(final int vspace) {
         getDomNodeOrDie().setAttribute("vspace", Integer.toString(Math.max(vspace, 0)));
     }
+
+    /**
+     * Returns the {@code crossOrigin} property.
+     *
+     * @return the normalized keyword
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement/crossOrigin">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getCrossOrigin() {
+        return getCrossOriginAttribute();
+    }
+
+    /**
+     * Sets the {@code crossOrigin} property.
+     *
+     * @param crossOrigin the new value
+     */
+    @JsxSetter
+    public void setCrossOrigin(final Object crossOrigin) {
+        setNullableAttribute("crossorigin", crossOrigin);
+    }
+
+    /**
+     * Returns the {@code decoding} property.
+     *
+     * @return the normalized keyword
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement/decoding">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getDecoding() {
+        return getKeywordAttribute("decoding", "auto", "auto", "sync", "async");
+    }
+
+    /**
+     * Sets the {@code decoding} property.
+     *
+     * @param decoding the new value
+     */
+    @JsxSetter
+    public void setDecoding(final String decoding) {
+        getDomNodeOrDie().setAttribute("decoding", decoding);
+    }
+
+    /**
+     * Returns the {@code fetchPriority} property.
+     *
+     * @return the normalized keyword
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement/fetchPriority">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getFetchPriority() {
+        return getKeywordAttribute("fetchpriority", "auto", "auto", "high", "low");
+    }
+
+    /**
+     * Sets the {@code fetchPriority} property.
+     *
+     * @param fetchPriority the new value
+     */
+    @JsxSetter
+    public void setFetchPriority(final String fetchPriority) {
+        getDomNodeOrDie().setAttribute("fetchpriority", fetchPriority);
+    }
+
+    /**
+     * Returns the {@code loading} property.
+     *
+     * @return the normalized keyword
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement/loading">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getLoading() {
+        return getLoadingAttribute();
+    }
+
+    /**
+     * Sets the {@code loading} property.
+     *
+     * @param loading the new value
+     */
+    @JsxSetter
+    public void setLoading(final String loading) {
+        getDomNodeOrDie().setAttribute("loading", loading);
+    }
+
+    /**
+     * Returns the {@code longDesc} property.
+     *
+     * @return the absolute url
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement/longDesc">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getLongDesc() {
+        return getUrlAttribute("longdesc");
+    }
+
+    /**
+     * Sets the {@code longDesc} property.
+     *
+     * @param longDesc the new value
+     */
+    @JsxSetter
+    public void setLongDesc(final String longDesc) {
+        getDomNodeOrDie().setAttribute("longdesc", longDesc);
+    }
+
+    /**
+     * Returns the {@code lowsrc} property.
+     *
+     * @return the absolute url
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement/lowsrc">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getLowsrc() {
+        return getUrlAttribute("lowsrc");
+    }
+
+    /**
+     * Sets the {@code lowsrc} property.
+     *
+     * @param lowsrc the new value
+     */
+    @JsxSetter
+    public void setLowsrc(final String lowsrc) {
+        getDomNodeOrDie().setAttribute("lowsrc", lowsrc);
+    }
+
+    /**
+     * Returns the {@code referrerPolicy} property.
+     *
+     * @return the normalized keyword
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement/referrerPolicy">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getReferrerPolicy() {
+        return getReferrerPolicyAttribute();
+    }
+
+    /**
+     * Sets the {@code referrerPolicy} property.
+     *
+     * @param referrerPolicy the new value
+     */
+    @JsxSetter
+    public void setReferrerPolicy(final String referrerPolicy) {
+        getDomNodeOrDie().setAttribute("referrerpolicy", referrerPolicy);
+    }
 }

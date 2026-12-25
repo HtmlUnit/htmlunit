@@ -128,4 +128,27 @@ public class HTMLDialogElement extends HTMLElement {
 
         ((HtmlDialog) getDomNodeOrDie()).setReturnValue(JavaScriptEngine.toString(newValue));
     }
+
+    /**
+     * Returns the {@code closedBy} property.
+     *
+     * @return the normalized keyword
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLDialogElement/closedBy">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getClosedBy() {
+        final HtmlDialog dialog = (HtmlDialog) getDomNodeOrDie();
+        final String defaultValue = dialog.isModal() ? "closerequest" : "none";
+        return getKeywordAttribute("closedby", defaultValue, defaultValue, "any", "closerequest", "none");
+    }
+
+    /**
+     * Sets the {@code closedBy} property.
+     *
+     * @param closedBy the new value
+     */
+    @JsxSetter
+    public void setClosedBy(final String closedBy) {
+        getDomNodeOrDie().setAttribute("closedby", closedBy);
+    }
 }

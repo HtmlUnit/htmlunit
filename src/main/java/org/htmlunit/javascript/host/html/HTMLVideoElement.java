@@ -108,4 +108,25 @@ public class HTMLVideoElement extends HTMLMediaElement {
     public void setPlaysInline(final boolean playsInline) {
         setBooleanAttribute("playsinline", playsInline);
     }
+
+    /**
+     * Returns the {@code poster} property.
+     *
+     * @return the absolute url
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLVideoElement/poster">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getPoster() {
+        return getUrlAttribute("poster");
+    }
+
+    /**
+     * Sets the {@code poster} property.
+     *
+     * @param poster the new value
+     */
+    @JsxSetter
+    public void setPoster(final String poster) {
+        getDomNodeOrDie().setAttribute("poster", poster);
+    }
 }

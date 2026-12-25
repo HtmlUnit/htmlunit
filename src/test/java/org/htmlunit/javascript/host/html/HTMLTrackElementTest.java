@@ -96,4 +96,72 @@ public class HTMLTrackElementTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"kind: [subtitles][metadata][metadata]", "subtitles", "captions", "descriptions",
+                "chapters", "metadata", "New", "null"})
+    public void keywordProperties() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var e = document.createElement('track');\n"
+            + "    [['kind', 'subtitles', 'captions', 'descriptions', 'chapters', 'metadata']]\n"
+            + "    .forEach(p => {\n"
+            + "      var res = [e[p[0]]];\n"
+            + "      ['', 'foo'].concat(p.slice(1)).forEach(v => {\n"
+            + "        e.setAttribute(p[0], v.toUpperCase());\n"
+            + "        res.push(e[p[0]]);\n"
+            + "      });\n"
+            + "      log(p[0] + ': ' + res.splice(0, 3).map(v => '[' + v + ']').join(''));\n"
+            + "      res.forEach(v => log(v));\n"
+            + "      e[p[0]] = 'New';\n"
+            + "      log(e.getAttribute(p[0]));\n"
+            + "      e[p[0]] = null;\n"
+            + "      log(e.getAttribute(p[0]));\n"
+            + "    });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"src: [][~/][~/rel.html][~/x][https://htmlunit.org/b][~/?q]", "new.html ~/new.html",
+                "http://a:b:c/"})
+    public void urlProperties() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    ['src'].forEach(p => {\n"
+            + "      var e = document.createElement('track');\n"
+            + "      var res = [e[p]];\n"
+            + "      ['', 'rel.html', ' /x ', 'https://htmlunit.org/b', '?q'].forEach(v => {\n"
+            + "        e.setAttribute(p, v);\n"
+            + "        res.push(e[p]);\n"
+            + "      });\n"
+            + "      log(p + ': ' + res.map(v => '[' + String(v).replace(location.origin, '~') + ']').join(''));\n"
+            + "      e[p] = 'new.html';\n"
+            + "      log(e.getAttribute(p) + ' ' + e[p].replace(location.origin, '~'));\n"
+            + "      e[p] = 'http://a:b:c/';\n"
+            + "      log(e[p]);\n"
+            + "    });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

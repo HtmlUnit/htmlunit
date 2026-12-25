@@ -380,4 +380,67 @@ public class HTMLIFrameElement extends HTMLElement {
     public void setAllowFullscreen(final boolean allowFullscreen) {
         setBooleanAttribute("allowfullscreen", allowFullscreen);
     }
+
+    /**
+     * Returns the {@code loading} property.
+     *
+     * @return the normalized keyword
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLIFrameElement/loading">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getLoading() {
+        return getLoadingAttribute();
+    }
+
+    /**
+     * Sets the {@code loading} property.
+     *
+     * @param loading the new value
+     */
+    @JsxSetter
+    public void setLoading(final String loading) {
+        getDomNodeOrDie().setAttribute("loading", loading);
+    }
+
+    /**
+     * Returns the {@code longDesc} property.
+     *
+     * @return the absolute url
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLIFrameElement/longDesc">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getLongDesc() {
+        return getUrlAttribute("longdesc");
+    }
+
+    /**
+     * Sets the {@code longDesc} property.
+     *
+     * @param longDesc the new value
+     */
+    @JsxSetter
+    public void setLongDesc(final String longDesc) {
+        getDomNodeOrDie().setAttribute("longdesc", longDesc);
+    }
+
+    /**
+     * Returns the {@code referrerPolicy} property.
+     *
+     * @return the normalized keyword
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLIFrameElement/referrerPolicy">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getReferrerPolicy() {
+        return getReferrerPolicyAttribute();
+    }
+
+    /**
+     * Sets the {@code referrerPolicy} property.
+     *
+     * @param referrerPolicy the new value
+     */
+    @JsxSetter
+    public void setReferrerPolicy(final String referrerPolicy) {
+        getDomNodeOrDie().setAttribute("referrerpolicy", referrerPolicy);
+    }
 }

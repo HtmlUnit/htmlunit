@@ -14,6 +14,8 @@
  */
 package org.htmlunit.javascript.host.html;
 
+import static org.htmlunit.BrowserVersionFeatures.HTMLLINK_AS_AUDIO_VIDEO;
+
 import java.net.MalformedURLException;
 
 import org.apache.commons.logging.Log;
@@ -366,5 +368,93 @@ public class HTMLLinkElement extends HTMLElement {
     @JsxSetter
     public void setTarget(final String target) {
         getDomNodeOrDie().setAttribute("target", target);
+    }
+
+    /**
+     * Returns the {@code as} property.
+     *
+     * @return the normalized keyword
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLLinkElement/as">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getAs() {
+        if (getBrowserVersion().hasFeature(HTMLLINK_AS_AUDIO_VIDEO)) {
+            return getKeywordAttribute("as", "", "",
+                    "audio", "fetch", "font", "image", "script", "style", "track", "video");
+        }
+        return getKeywordAttribute("as", "", "", "fetch", "font", "image", "script", "style", "track");
+    }
+
+    /**
+     * Sets the {@code as} property.
+     *
+     * @param as the new value
+     */
+    @JsxSetter
+    public void setAs(final String as) {
+        getDomNodeOrDie().setAttribute("as", as);
+    }
+
+    /**
+     * Returns the {@code crossOrigin} property.
+     *
+     * @return the normalized keyword
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLLinkElement/crossOrigin">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getCrossOrigin() {
+        return getCrossOriginAttribute();
+    }
+
+    /**
+     * Sets the {@code crossOrigin} property.
+     *
+     * @param crossOrigin the new value
+     */
+    @JsxSetter
+    public void setCrossOrigin(final Object crossOrigin) {
+        setNullableAttribute("crossorigin", crossOrigin);
+    }
+
+    /**
+     * Returns the {@code fetchPriority} property.
+     *
+     * @return the normalized keyword
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLLinkElement/fetchPriority">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getFetchPriority() {
+        return getKeywordAttribute("fetchpriority", "auto", "auto", "high", "low");
+    }
+
+    /**
+     * Sets the {@code fetchPriority} property.
+     *
+     * @param fetchPriority the new value
+     */
+    @JsxSetter
+    public void setFetchPriority(final String fetchPriority) {
+        getDomNodeOrDie().setAttribute("fetchpriority", fetchPriority);
+    }
+
+    /**
+     * Returns the {@code referrerPolicy} property.
+     *
+     * @return the normalized keyword
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLLinkElement/referrerPolicy">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getReferrerPolicy() {
+        return getReferrerPolicyAttribute();
+    }
+
+    /**
+     * Sets the {@code referrerPolicy} property.
+     *
+     * @param referrerPolicy the new value
+     */
+    @JsxSetter
+    public void setReferrerPolicy(final String referrerPolicy) {
+        getDomNodeOrDie().setAttribute("referrerpolicy", referrerPolicy);
     }
 }

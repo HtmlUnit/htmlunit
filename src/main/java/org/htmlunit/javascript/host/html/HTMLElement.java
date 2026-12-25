@@ -14,6 +14,7 @@
  */
 package org.htmlunit.javascript.host.html;
 
+import static org.htmlunit.BrowserVersionFeatures.HTMLELEMENT_LOADING_AUTO;
 import static org.htmlunit.html.DisabledElement.ATTRIBUTE_DISABLED;
 import static org.htmlunit.html.DomElement.isAttributeDefined;
 import static org.htmlunit.javascript.configuration.SupportedBrowser.CHROME;
@@ -24,6 +25,7 @@ import static org.htmlunit.javascript.configuration.SupportedBrowser.FF_ESR;
 import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.net.MalformedURLException;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
@@ -75,6 +77,7 @@ import org.htmlunit.html.HtmlNoEmbed;
 import org.htmlunit.html.HtmlNoFrames;
 import org.htmlunit.html.HtmlNoLayer;
 import org.htmlunit.html.HtmlNoScript;
+import org.htmlunit.html.HtmlPage;
 import org.htmlunit.html.HtmlPlainText;
 import org.htmlunit.html.HtmlRb;
 import org.htmlunit.html.HtmlRp;
@@ -114,6 +117,7 @@ import org.htmlunit.javascript.host.event.EventHandler;
 import org.htmlunit.javascript.host.event.MouseEvent;
 import org.htmlunit.util.ArrayUtils;
 import org.htmlunit.util.StringUtils;
+import org.htmlunit.util.UrlUtils;
 
 /**
  * The JavaScript object {@code HTMLElement} which is the base class for all HTML
@@ -781,6 +785,101 @@ public class HTMLElement extends Element {
     protected int getUnsignedIntAttribute(final String name, final int defaultValue) {
         final int value = getIntAttribute(name, defaultValue);
         return value < 0 ? defaultValue : value;
+    }
+
+    /**
+     * Returns the value of an attribute limited to known (case-insensitive) keywords.
+     *
+     * @param name the name of the attribute
+     * @param missingValue the value if there is no attribute
+     * @param invalidValue the value if the attribute is not one of the keywords
+     * @param keywords the known keywords (lowercase)
+     * @return the keyword
+     */
+    protected String getKeywordAttribute(final String name, final String missingValue, final String invalidValue,
+            final String... keywords) {
+        final HtmlElement element = getDomNodeOrDie();
+        if (!element.hasAttribute(name)) {
+            return missingValue;
+        }
+
+        final String value = element.getAttributeDirect(name).toLowerCase(Locale.ROOT);
+        for (final String keyword : keywords) {
+            if (keyword.equals(value)) {
+                return keyword;
+            }
+        }
+        return invalidValue;
+    }
+
+    /**
+     * Returns the normalized value of the {@code crossorigin} attribute.
+     *
+     * @return {@code anonymous}, {@code use-credentials}, or {@code null} if there is no such attribute
+     */
+    protected String getCrossOriginAttribute() {
+        return getKeywordAttribute("crossorigin", null, "anonymous", "use-credentials");
+    }
+
+    /**
+     * Returns the normalized value of the {@code referrerpolicy} attribute.
+     *
+     * @return the policy or an empty string
+     */
+    protected String getReferrerPolicyAttribute() {
+        return getKeywordAttribute("referrerpolicy", "", "",
+                "no-referrer", "no-referrer-when-downgrade", "same-origin", "origin", "strict-origin",
+                "origin-when-cross-origin", "strict-origin-when-cross-origin", "unsafe-url");
+    }
+
+    /**
+     * Returns the normalized value of the {@code loading} attribute.
+     *
+     * @return the keyword
+     */
+    protected String getLoadingAttribute() {
+        if (getBrowserVersion().hasFeature(HTMLELEMENT_LOADING_AUTO)) {
+            return getKeywordAttribute("loading", "auto", "auto", "lazy", "eager");
+        }
+        return getKeywordAttribute("loading", "eager", "eager", "lazy");
+    }
+
+    /**
+     * Returns the value of an attribute as absolute url.
+     *
+     * @param name the name of the attribute
+     * @return the absolute url, an empty string if there is no such attribute or
+     *         the unchanged value if this is not a valid url
+     */
+    protected String getUrlAttribute(final String name) {
+        final HtmlElement element = getDomNodeOrDie();
+        if (!element.hasAttribute(name)) {
+            return "";
+        }
+
+        final String value = element.getAttributeDirect(name);
+        if (element.getPage() instanceof HtmlPage page) {
+            try {
+                return UrlUtils.serialize(page.getFullyQualifiedUrl(value.trim()));
+            }
+            catch (final MalformedURLException ignored) {
+                // return the value
+            }
+        }
+        return value;
+    }
+
+    /**
+     * Returns the value of the {@code formaction} attribute as absolute url.
+     *
+     * @return the absolute url, the url of the document if the attribute is missing or empty
+     */
+    protected String getFormActionAttribute() {
+        final HtmlElement element = getDomNodeOrDie();
+        if (element.getAttributeDirect("formaction").isEmpty()) {
+            return UrlUtils.serialize(element.getPage().getUrl());
+        }
+        return getUrlAttribute("formaction");
     }
 
     /**

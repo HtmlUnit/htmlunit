@@ -132,4 +132,47 @@ public class HTMLTrackElement extends HTMLElement {
     public void setDefault(final boolean defaultValue) {
         setBooleanAttribute("default", defaultValue);
     }
+
+    /**
+     * Returns the {@code kind} property.
+     *
+     * @return the normalized keyword
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLTrackElement/kind">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getKind() {
+        return getKeywordAttribute("kind", "subtitles", "metadata",
+                "subtitles", "captions", "descriptions", "chapters");
+    }
+
+    /**
+     * Sets the {@code kind} property.
+     *
+     * @param kind the new value
+     */
+    @JsxSetter
+    public void setKind(final String kind) {
+        getDomNodeOrDie().setAttribute("kind", kind);
+    }
+
+    /**
+     * Returns the {@code src} property.
+     *
+     * @return the absolute url
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLTrackElement/src">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getSrc() {
+        return getUrlAttribute("src");
+    }
+
+    /**
+     * Sets the {@code src} property.
+     *
+     * @param src the new value
+     */
+    @JsxSetter
+    public void setSrc(final String src) {
+        getDomNodeOrDie().setAttribute("src", src);
+    }
 }

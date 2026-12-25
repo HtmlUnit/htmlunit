@@ -98,4 +98,37 @@ public class HTMLSourceElementTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"src: [][~/][~/rel.html][~/x][https://htmlunit.org/b][~/?q]", "new.html ~/new.html",
+                "http://a:b:c/"})
+    public void urlProperties() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    ['src'].forEach(p => {\n"
+            + "      var e = document.createElement('source');\n"
+            + "      var res = [e[p]];\n"
+            + "      ['', 'rel.html', ' /x ', 'https://htmlunit.org/b', '?q'].forEach(v => {\n"
+            + "        e.setAttribute(p, v);\n"
+            + "        res.push(e[p]);\n"
+            + "      });\n"
+            + "      log(p + ': ' + res.map(v => '[' + String(v).replace(location.origin, '~') + ']').join(''));\n"
+            + "      e[p] = 'new.html';\n"
+            + "      log(e.getAttribute(p) + ' ' + e[p].replace(location.origin, '~'));\n"
+            + "      e[p] = 'http://a:b:c/';\n"
+            + "      log(e[p]);\n"
+            + "    });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }
