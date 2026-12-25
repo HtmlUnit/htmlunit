@@ -8,6 +8,9 @@
 
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
+            <action type="add" dev="rbri">
+                Event.composedPath() implemented and Event.composed returns the correct value.
+            </action>
             <action type="update" dev="rbri">
                 Performance: the style attribute is no longer parsed again after every change done by
                 element.style; and the css parser is no longer used for style attributes with simple values only.

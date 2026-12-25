@@ -92,6 +92,8 @@ public class UIEvent extends Event {
      */
     public UIEvent(final DomNode domNode, final String type) {
         super(domNode, type);
+        // UI events fired by the browser are composed; scroll isn't
+        setComposed(!TYPE_SCROLL.equals(type));
     }
 
     /**
@@ -101,6 +103,7 @@ public class UIEvent extends Event {
      */
     public UIEvent(final EventTarget target, final String type) {
         super(target, type);
+        setComposed(!TYPE_SCROLL.equals(type));
     }
 
     /**

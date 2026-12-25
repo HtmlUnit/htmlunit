@@ -175,10 +175,6 @@ public class MediaQueryListEventTest extends WebDriverTestCase {
      */
     @Test
     @Alerts({"[object MediaQueryListEvent]", "change", "true", "true", "true"})
-    @HtmlUnitNYI(CHROME = {"[object MediaQueryListEvent]", "change", "true", "true", "false"},
-            EDGE = {"[object MediaQueryListEvent]", "change", "true", "true", "false"},
-            FF = {"[object MediaQueryListEvent]", "change", "true", "true", "false"},
-            FF_ESR = {"[object MediaQueryListEvent]", "change", "true", "true", "false"})
     public void create_ctorAllDetails() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"

@@ -177,8 +177,8 @@ public class MediaEncryptedEventTest extends WebDriverTestCase {
     @Alerts(DEFAULT = {"[object MediaEncryptedEvent]", "encrypted", "true", "true", "true"},
             FF = {"[object MediaEncryptedEvent]", "encrypted", "true", "true", "false"},
             FF_ESR = {"[object MediaEncryptedEvent]", "encrypted", "true", "true", "false"})
-    @HtmlUnitNYI(CHROME = {"[object MediaEncryptedEvent]", "encrypted", "true", "true", "false"},
-            EDGE = {"[object MediaEncryptedEvent]", "encrypted", "true", "true", "false"})
+    @HtmlUnitNYI(FF = {"[object MediaEncryptedEvent]", "encrypted", "true", "true", "true"},
+            FF_ESR = {"[object MediaEncryptedEvent]", "encrypted", "true", "true", "true"})
     public void create_ctorAllDetails() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"

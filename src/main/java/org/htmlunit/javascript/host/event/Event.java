@@ -18,6 +18,7 @@ import static org.htmlunit.javascript.configuration.SupportedBrowser.FF;
 import static org.htmlunit.javascript.configuration.SupportedBrowser.FF_ESR;
 
 import java.util.ArrayList;
+import java.util.List;
 
 import org.htmlunit.ScriptResult;
 import org.htmlunit.corejs.javascript.Context;
@@ -510,6 +511,12 @@ public class Event extends HtmlUnitScriptable {
      */
     private boolean isTrusted_ = true;
 
+    /** Whether or not the event crosses the boundary of a shadow tree. */
+    private boolean composed_;
+
+    /** The event targets this event is dispatched to; {@code null} if the event is not dispatched at the moment. */
+    private List<EventTarget> propagationPath_;
+
     /**
      * Creates a new event instance.
      *
@@ -518,6 +525,12 @@ public class Event extends HtmlUnitScriptable {
      */
     public Event(final DomNode domNode, final String type) {
         this(domNode.getScriptableObject(), type);
+
+        composed_ = TYPE_INPUT.equals(type)
+                || TYPE_FOCUS.equals(type)
+                || TYPE_BLUR.equals(type)
+                || TYPE_FOCUS_IN.equals(type)
+                || TYPE_FOCUS_OUT.equals(type);
         setDomNode(domNode, false);
     }
 
@@ -614,6 +627,7 @@ public class Event extends HtmlUnitScriptable {
         if (details != null && !JavaScriptEngine.isUndefined(details)) {
             bubbles = JavaScriptEngine.toBoolean(details.get("bubbles"));
             cancelable  = JavaScriptEngine.toBoolean(details.get("cancelable"));
+            composed_ = JavaScriptEngine.toBoolean(details.get("composed"));
         }
         initEvent(type, bubbles, cancelable);
     }
@@ -1089,7 +1103,40 @@ public class Event extends HtmlUnitScriptable {
      */
     @JsxGetter
     public boolean isComposed() {
-        return false;
+        return composed_;
+    }
+
+    /**
+     * Sets the composed flag.
+     *
+     * @param composed the new value
+     */
+    protected void setComposed(final boolean composed) {
+        composed_ = composed;
+    }
+
+    /**
+     * Returns the event targets this event is dispatched to; the first one is the innermost.
+     *
+     * @return a new array with the event targets; empty if the event is not dispatched at the moment
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Event/composedPath">MDN Documentation</a>
+     */
+    @JsxFunction
+    public Scriptable composedPath() {
+        if (propagationPath_ == null) {
+            return JavaScriptEngine.newArray(getParentScope(), 0);
+        }
+        return JavaScriptEngine.newArray(getParentScope(), propagationPath_.toArray());
+    }
+
+    /**
+     * Sets the event targets this event is dispatched to.
+     *
+     * @param propagationPath the event targets, starting with the innermost one;
+     *        {@code null} if the dispatching is done
+     */
+    void setPropagationPath(final List<EventTarget> propagationPath) {
+        propagationPath_ = propagationPath;
     }
 
     /**

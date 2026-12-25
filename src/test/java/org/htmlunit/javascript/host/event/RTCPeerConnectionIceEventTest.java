@@ -175,10 +175,6 @@ public class RTCPeerConnectionIceEventTest extends WebDriverTestCase {
      */
     @Test
     @Alerts({"[object RTCPeerConnectionIceEvent]", "icecandidate", "true", "true", "true"})
-    @HtmlUnitNYI(CHROME = {"[object RTCPeerConnectionIceEvent]", "icecandidate", "true", "true", "false"},
-            EDGE = {"[object RTCPeerConnectionIceEvent]", "icecandidate", "true", "true", "false"},
-            FF = {"[object RTCPeerConnectionIceEvent]", "icecandidate", "true", "true", "false"},
-            FF_ESR = {"[object RTCPeerConnectionIceEvent]", "icecandidate", "true", "true", "false"})
     public void create_ctorAllDetails() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"

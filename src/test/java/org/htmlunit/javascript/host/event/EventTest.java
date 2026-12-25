@@ -1726,4 +1726,233 @@ public class EventTest extends WebDriverTestCase {
 
         verifyAlerts(driver, getExpectedAlerts());
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true", "0", "btn,outer,BODY,HTML,document,window", "btn,outer,BODY,HTML,document,window",
+                "btn,outer,BODY,HTML,document,window", "0"})
+    public void composedPath() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function dump(path) {\n"
+            + "    log(path.map(t => t === window ? 'window' : t === document ? 'document' : t.id || t.nodeName).join(','));\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    var btn = document.getElementById('btn');\n"
+            + "    var event = new Event('foo', { bubbles: true });\n"
+            + "    log(Array.isArray(event.composedPath()));\n"
+            + "    log(event.composedPath().length);\n"
+            + "    btn.addEventListener('foo', e => dump(e.composedPath()));\n"
+            + "    document.getElementById('outer').addEventListener('foo', e => dump(e.composedPath()));\n"
+            + "    window.addEventListener('foo', e => dump(e.composedPath()));\n"
+            + "    btn.dispatchEvent(event);\n"
+            + "    log(event.composedPath().length);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <div id='outer'><button id='btn'>btn</button></div>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"btn,outer,BODY,HTML,document,window", "btn,outer,BODY,HTML,document,window",
+                "btn,outer,BODY,HTML,document"})
+    public void composedPathNotBubbling() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function dump(path) {\n"
+            + "    log(path.map(t => t === window ? 'window' : t === document ? 'document' : t.id || t.nodeName).join(','));\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    document.addEventListener('foo', e => dump(e.composedPath()), true);\n"
+            + "    document.getElementById('btn').addEventListener('foo', e => dump(e.composedPath()));\n"
+            + "    document.getElementById('btn').dispatchEvent(new Event('foo'));\n"
+            + "    // the load event does not reach the window\n"
+            + "    document.getElementById('btn').addEventListener('load', e => dump(e.composedPath()));\n"
+            + "    document.getElementById('btn').dispatchEvent(new Event('load'));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <div id='outer'><button id='btn'>btn</button></div>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"false", "btn,outer,BODY,HTML,document,window"})
+    public void composedPathIsNewArray() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function dump(path) {\n"
+            + "    log(path.map(t => t === window ? 'window' : t === document ? 'document' : t.id || t.nodeName).join(','));\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    var btn = document.getElementById('btn');\n"
+            + "    btn.addEventListener('foo', e => {\n"
+            + "      var path = e.composedPath();\n"
+            + "      path.length = 0;\n"
+            + "      log(path === e.composedPath());\n"
+            + "      dump(e.composedPath());\n"
+            + "    });\n"
+            + "    btn.dispatchEvent(new Event('foo'));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <div id='outer'><button id='btn'>btn</button></div>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"btn,outer,BODY,HTML,document,window", "btn"})
+    public void composedPathNodeMovedByHandler() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function dump(path) {\n"
+            + "    log(path.map(t => t === window ? 'window' : t === document ? 'document' : t.id || t.nodeName).join(','));\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    var btn = document.getElementById('btn');\n"
+            + "    btn.addEventListener('foo', e => { btn.remove(); dump(e.composedPath()); });\n"
+            + "    btn.dispatchEvent(new Event('foo', { bubbles: true }));\n"
+            + "    btn.dispatchEvent(new Event('foo', { bubbles: true }));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <div id='outer'><button id='btn'>btn</button></div>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "true", "SPAN,DIV"})
+    public void composedPathWithoutDocument() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var xhr = new XMLHttpRequest();\n"
+            + "    xhr.addEventListener('foo', e => { log(e.composedPath().length); log(e.composedPath()[0] === xhr); });\n"
+            + "    xhr.dispatchEvent(new Event('foo'));\n"
+            + "\n"
+            + "    var div = document.createElement('div');\n"
+            + "    var span = div.appendChild(document.createElement('span'));\n"
+            + "    span.addEventListener('foo', e => log(e.composedPath().map(t => t.nodeName)));\n"
+            + "    span.dispatchEvent(new Event('foo'));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"btn,outer,BODY,HTML,document,window", "0"})
+    public void composedPathStoppedPropagation() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function dump(path) {\n"
+            + "    log(path.map(t => t === window ? 'window' : t === document ? 'document' : t.id || t.nodeName).join(','));\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    var btn = document.getElementById('btn');\n"
+            + "    var event = new Event('foo', { bubbles: true });\n"
+            + "    btn.addEventListener('foo', e => { e.stopPropagation(); dump(e.composedPath()); });\n"
+            + "    btn.dispatchEvent(event);\n"
+            + "    log(event.composedPath().length);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <div id='outer'><button id='btn'>btn</button></div>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"false", "false", "false", "true", "true", "false", "true", "false"})
+    public void composedInit() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    log(new Event('foo').composed);\n"
+            + "    log(new Event('foo', {}).composed);\n"
+            + "    log(new Event('foo', { composed: false }).composed);\n"
+            + "    log(new Event('foo', { composed: true }).composed);\n"
+            + "    log(new Event('foo', { composed: 'x' }).composed);\n"
+            + "    log(new MouseEvent('click').composed);\n"
+            + "    log(new MouseEvent('click', { composed: true }).composed);\n"
+            + "    log(document.createEvent('MouseEvent').composed);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"focus true", "click true", "input true", "change false", "blur true"})
+    public void composedFiredByBrowser() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var check = document.getElementById('check');\n"
+            + "    ['focus', 'click', 'input', 'change', 'blur'].forEach(\n"
+            + "        t => check.addEventListener(t, e => log(t + ' ' + e.composed)));\n"
+            + "    check.focus();\n"
+            + "    check.click();\n"
+            + "    check.blur();\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <input type='checkbox' id='check'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

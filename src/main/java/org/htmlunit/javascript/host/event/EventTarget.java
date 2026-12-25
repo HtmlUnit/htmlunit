@@ -212,9 +212,11 @@ public class EventTarget extends HtmlUnitScriptable {
         }
         try {
             event.setEventPhase(Event.AT_TARGET);
+            event.setPropagationPath(List.of(this));
             eventListenersContainer.executeAtTargetListeners(event, args);
         }
         finally {
+            event.setPropagationPath(null);
             if (window != null) {
                 window.setCurrentEvent(previousEvent); // reset event
             }
@@ -282,6 +284,8 @@ public class EventTarget extends HtmlUnitScriptable {
                     propagationPath.add(window);
                 }
             }
+
+            event.setPropagationPath(propagationPath);
 
             // capturing phase
             event.setEventPhase(Event.CAPTURING_PHASE);
@@ -357,6 +361,7 @@ public class EventTarget extends HtmlUnitScriptable {
 
         }
         finally {
+            event.setPropagationPath(null);
             event.endFire();
             if (window != null) {
                 window.setCurrentEvent(previousEvent); // reset event
