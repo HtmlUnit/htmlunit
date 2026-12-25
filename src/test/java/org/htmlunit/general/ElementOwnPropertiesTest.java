@@ -1048,7 +1048,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkitanimationstart[GSCE],onwebkittransitionend[GSCE],onwheel[GSCE],open(),opener[GSCE],"
                 + "origin[GSCE],outerHeight[GSCE],outerWidth[GSCE],pageXOffset[GCE],pageYOffset[GCE],parent[GCE],"
                 + "performance[GSCE],PERSISTENT[E],postMessage(),print(),prompt(),queueMicrotask(),releaseEvents(),"
-                + "requestAnimationFrame(),resizeBy(),resizeTo(),screen[GCE],scroll(),scrollBy(),scrollTo(),"
+                + "requestAnimationFrame(),resizeBy(),resizeTo(),screen[GCE],screenLeft[GSCE],screenTop[GSCE],"
+                + "screenX[GSCE],screenY[GSCE],scroll(),scrollBy(),scrollTo(),"
                 + "scrollX[GCE],scrollY[GCE],self[GCE],sessionStorage[GCE],setInterval(),setTimeout(),"
                 + "speechSynthesis[GCE],status[GSCE],stop(),styleMedia[GCE],TEMPORARY[E],top[GCE],window[GCE]",
             EDGE = "alert(),atob(),blur(),btoa(),cancelAnimationFrame(),captureEvents(),clearInterval(),"
@@ -1080,7 +1081,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwebkitanimationstart[GSCE],onwebkittransitionend[GSCE],onwheel[GSCE],open(),opener[GSCE],"
                 + "origin[GSCE],outerHeight[GSCE],outerWidth[GSCE],pageXOffset[GCE],pageYOffset[GCE],parent[GCE],"
                 + "performance[GSCE],PERSISTENT[E],postMessage(),print(),prompt(),queueMicrotask(),releaseEvents(),"
-                + "requestAnimationFrame(),resizeBy(),resizeTo(),screen[GCE],scroll(),scrollBy(),scrollTo(),"
+                + "requestAnimationFrame(),resizeBy(),resizeTo(),screen[GCE],screenLeft[GSCE],screenTop[GSCE],"
+                + "screenX[GSCE],screenY[GSCE],scroll(),scrollBy(),scrollTo(),"
                 + "scrollX[GCE],scrollY[GCE],self[GCE],sessionStorage[GCE],setInterval(),setTimeout(),"
                 + "speechSynthesis[GCE],status[GSCE],stop(),styleMedia[GCE],TEMPORARY[E],top[GCE],window[GCE]",
             FF = "alert(),atob(),blur(),btoa(),cancelAnimationFrame(),captureEvents(),"
@@ -1108,7 +1110,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwaiting[GSCE],onwheel[GSCE],open(),opener[GSCE],origin[GSCE],outerHeight[GSCE],outerWidth[GSCE],"
                 + "pageXOffset[GCE],pageYOffset[GCE],parent[GCE],performance[GSCE],postMessage(),print(),prompt(),"
                 + "queueMicrotask(),"
-                + "releaseEvents(),requestAnimationFrame(),resizeBy(),resizeTo(),screen[GCE],scroll(),scrollBy(),"
+                + "releaseEvents(),requestAnimationFrame(),resizeBy(),resizeTo(),screen[GCE],screenLeft[GSCE],"
+                + "screenTop[GSCE],screenX[GSCE],screenY[GSCE],scroll(),scrollBy(),"
                 + "scrollByLines(),scrollByPages(),scrollTo(),scrollX[GCE],scrollY[GCE],self[GCE],sessionStorage[GCE],"
                 + "setInterval(),setTimeout(),status[GSCE],stop(),top[GCE],window[GCE]",
             FF_ESR = "alert(),atob(),blur(),btoa(),cancelAnimationFrame(),captureEvents(),"
@@ -1136,7 +1139,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "onwaiting[GSCE],onwheel[GSCE],open(),opener[GSCE],origin[GSCE],outerHeight[GSCE],outerWidth[GSCE],"
                 + "pageXOffset[GCE],pageYOffset[GCE],parent[GCE],performance[GSCE],postMessage(),print(),prompt(),"
                 + "queueMicrotask(),"
-                + "releaseEvents(),requestAnimationFrame(),resizeBy(),resizeTo(),screen[GCE],scroll(),scrollBy(),"
+                + "releaseEvents(),requestAnimationFrame(),resizeBy(),resizeTo(),screen[GCE],screenLeft[GSCE],"
+                + "screenTop[GSCE],screenX[GSCE],screenY[GSCE],scroll(),scrollBy(),"
                 + "scrollByLines(),scrollByPages(),scrollTo(),scrollX[GCE],scrollY[GCE],self[GCE],sessionStorage[GCE],"
                 + "setInterval(),setTimeout(),status[GSCE],stop(),top[GCE],window[GCE]")
     public void window() throws Exception {

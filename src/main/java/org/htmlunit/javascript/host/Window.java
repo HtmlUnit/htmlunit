@@ -208,6 +208,10 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
     private Navigator navigator_;
     private Object clientInformation_;
     // the value set by script (origin is replaceable)
+    private Object screenXShadow_;
+    private Object screenYShadow_;
+    private Object screenLeftShadow_;
+    private Object screenTopShadow_;
     private Object originShadow_;
     private WebWindow webWindow_;
     private WindowProxy windowProxy_;
@@ -1907,6 +1911,98 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
     @JsxSetter
     public void setInnerWidth(final int width) {
         getWebWindow().setInnerWidth(width);
+    }
+
+    /**
+     * Returns the {@code screenX} property, the horizontal position of the window on the screen.
+     *
+     * @return always 0 as long as the value is not replaced by a script
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/screenX">MDN Documentation</a>
+     */
+    @JsxGetter
+    @JsxAnyReturnType
+    public Object getScreenX() {
+        return screenXShadow_ == null ? Integer.valueOf(0) : screenXShadow_;
+    }
+
+    /**
+     * Sets the {@code screenX} property; like the browsers, this replaces the value
+     * (see https://webidl.spec.whatwg.org/#Replaceable).
+     *
+     * @param screenX the new value
+     */
+    @JsxSetter
+    public void setScreenX(final Object screenX) {
+        screenXShadow_ = screenX;
+    }
+
+    /**
+     * Returns the {@code screenY} property, the vertical position of the window on the screen.
+     *
+     * @return always 0 as long as the value is not replaced by a script
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/screenY">MDN Documentation</a>
+     */
+    @JsxGetter
+    @JsxAnyReturnType
+    public Object getScreenY() {
+        return screenYShadow_ == null ? Integer.valueOf(0) : screenYShadow_;
+    }
+
+    /**
+     * Sets the {@code screenY} property; like the browsers, this replaces the value
+     * (see https://webidl.spec.whatwg.org/#Replaceable).
+     *
+     * @param screenY the new value
+     */
+    @JsxSetter
+    public void setScreenY(final Object screenY) {
+        screenYShadow_ = screenY;
+    }
+
+    /**
+     * Returns the {@code screenLeft} property, the horizontal position of the window on the screen.
+     *
+     * @return always 0 as long as the value is not replaced by a script
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/screenLeft">MDN Documentation</a>
+     */
+    @JsxGetter
+    @JsxAnyReturnType
+    public Object getScreenLeft() {
+        return screenLeftShadow_ == null ? Integer.valueOf(0) : screenLeftShadow_;
+    }
+
+    /**
+     * Sets the {@code screenLeft} property; like the browsers, this replaces the value
+     * (see https://webidl.spec.whatwg.org/#Replaceable).
+     *
+     * @param screenLeft the new value
+     */
+    @JsxSetter
+    public void setScreenLeft(final Object screenLeft) {
+        screenLeftShadow_ = screenLeft;
+    }
+
+    /**
+     * Returns the {@code screenTop} property, the vertical position of the window on the screen.
+     *
+     * @return always 0 as long as the value is not replaced by a script
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/screenTop">MDN Documentation</a>
+     */
+    @JsxGetter
+    @JsxAnyReturnType
+    public Object getScreenTop() {
+        return screenTopShadow_ == null ? Integer.valueOf(0) : screenTopShadow_;
+    }
+
+    /**
+     * Sets the {@code screenTop} property; like the browsers, this replaces the value
+     * (see https://webidl.spec.whatwg.org/#Replaceable).
+     *
+     * @param screenTop the new value
+     */
+    @JsxSetter
+    public void setScreenTop(final Object screenTop) {
+        screenTopShadow_ = screenTop;
     }
 
     /**

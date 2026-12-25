@@ -2620,4 +2620,51 @@ public class Window3Test extends WebDriverTestCase {
         loadPage2(html);
         verifyTitle2(DEFAULT_WAIT_TIME, getWebDriver(), getExpectedAlerts());
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"number,number,number,number", "true", "true"})
+    public void screenPosition() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    log([typeof screenX, typeof screenY, typeof screenLeft, typeof screenTop]);\n"
+            + "    log(screenX === screenLeft);\n"
+            + "    log(screenY === screenTop);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"x", "x", "top", "number"})
+    public void screenPositionReplaceable() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var screenX = 'x';\n"
+            + "  function test() {\n"
+            + "    log(screenX);\n"
+            + "    log(window.screenX);\n"
+            + "    window.screenTop = 'top';\n"
+            + "    log(screenTop);\n"
+            + "    log(typeof screenLeft);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

@@ -9,6 +9,9 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="add" dev="rbri">
+                Window.screenX, screenY, screenLeft, and screenTop implemented.
+            </action>
+            <action type="add" dev="rbri">
                 HTMLOutputElement.value, defaultValue, and type implemented; a form reset resets the output elements.
             </action>
             <action type="add" dev="rbri">
