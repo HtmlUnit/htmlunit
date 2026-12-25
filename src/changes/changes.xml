@@ -8,6 +8,10 @@
 
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
+            <action type="fix" dev="Claniel">
+                Range.toString() returns the data of the text nodes inside the range; it no longer trims and collapses
+                the white space and no longer adds line breaks (e.g. for br or li) or tabs (for table cells).
+            </action>
             <action type="add" dev="rbri">
                 Window.screenX, screenY, screenLeft, and screenTop implemented.
             </action>

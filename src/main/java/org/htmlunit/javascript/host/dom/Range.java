@@ -50,6 +50,7 @@ import org.htmlunit.javascript.host.html.HTMLElement;
  * @author Daniel Gredler
  * @author James Phillpotts
  * @author Ronald Brill
+ * @author Claniel (github.com/Claniel)
  */
 @JsxClass
 public class Range extends AbstractRange {
@@ -435,7 +436,7 @@ public class Range extends AbstractRange {
     @JsxFunction(functionName = "toString")
     public String jsToString() {
         try {
-            return getSimpleRange().toString();
+            return getText();
         }
         catch (final IllegalStateException e) {
             throw JavaScriptEngine.reportRuntimeError(e.getMessage(), e);
