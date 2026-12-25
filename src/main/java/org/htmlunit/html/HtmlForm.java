@@ -465,6 +465,9 @@ public class HtmlForm extends HtmlElement {
             if (next instanceof SubmittableElement element) {
                 element.reset();
             }
+            else if (next instanceof HtmlOutput output) {
+                output.reset();
+            }
         }
 
         return sgmlPage;

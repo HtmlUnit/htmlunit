@@ -2607,14 +2607,14 @@ public class ElementPropertiesTest extends WebDriverTestCase {
     @Test
     @Alerts("checkValidity(),defaultValue,form,htmlFor,labels,name,reportValidity(),setCustomValidity(),type,"
                 + "validationMessage,validity,value,willValidate")
-    @HtmlUnitNYI(CHROME = "checkValidity(),form,labels,name,reportValidity(),setCustomValidity(),"
-                + "validationMessage,validity,willValidate",
-            EDGE = "checkValidity(),form,labels,name,reportValidity(),setCustomValidity(),"
-                + "validationMessage,validity,willValidate",
-            FF_ESR = "checkValidity(),form,labels,name,reportValidity(),setCustomValidity(),"
-                + "validationMessage,validity,willValidate",
-            FF = "checkValidity(),form,labels,name,reportValidity(),setCustomValidity(),"
-                + "validationMessage,validity,willValidate")
+    @HtmlUnitNYI(CHROME = "checkValidity(),defaultValue,form,labels,name,reportValidity(),setCustomValidity(),"
+                + "type,validationMessage,validity,value,willValidate",
+            EDGE = "checkValidity(),defaultValue,form,labels,name,reportValidity(),setCustomValidity(),"
+                + "type,validationMessage,validity,value,willValidate",
+            FF_ESR = "checkValidity(),defaultValue,form,labels,name,reportValidity(),setCustomValidity(),"
+                + "type,validationMessage,validity,value,willValidate",
+            FF = "checkValidity(),defaultValue,form,labels,name,reportValidity(),setCustomValidity(),"
+                + "type,validationMessage,validity,value,willValidate")
     public void output() throws Exception {
         test("output");
     }

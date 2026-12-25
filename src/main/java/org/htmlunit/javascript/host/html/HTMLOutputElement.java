@@ -17,6 +17,7 @@ package org.htmlunit.javascript.host.html;
 import org.htmlunit.html.DomElement;
 import org.htmlunit.html.HtmlForm;
 import org.htmlunit.html.HtmlOutput;
+import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxFunction;
@@ -80,6 +81,55 @@ public class HTMLOutputElement extends HTMLElement {
             return null;
         }
         return (HTMLFormElement) getScriptableFor(form);
+    }
+
+    /**
+     * Returns the type of this element.
+     *
+     * @return the string "output"
+     */
+    @JsxGetter
+    public String getType() {
+        return "output";
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @JsxGetter
+    @Override
+    public String getValue() {
+        return getDomNodeOrDie().getValue();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @JsxSetter
+    @Override
+    public void setValue(final Object newValue) {
+        getDomNodeOrDie().setValue(JavaScriptEngine.toString(newValue));
+    }
+
+    /**
+     * Returns the default value.
+     *
+     * @return the default value
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLOutputElement/defaultValue">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getDefaultValue() {
+        return getDomNodeOrDie().getDefaultValue();
+    }
+
+    /**
+     * Sets the default value.
+     *
+     * @param defaultValue the new default value
+     */
+    @JsxSetter
+    public void setDefaultValue(final String defaultValue) {
+        getDomNodeOrDie().setDefaultValue(defaultValue);
     }
 
     /**

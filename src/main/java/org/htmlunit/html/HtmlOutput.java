@@ -33,6 +33,9 @@ public class HtmlOutput extends HtmlElement implements LabelableElement, Validat
 
     private String customValidity_;
 
+    /** The default value if it differs from the content; {@code null} if the content is the default value. */
+    private String defaultValueOverride_;
+
     /**
      * Creates a new instance.
      *
@@ -51,6 +54,55 @@ public class HtmlOutput extends HtmlElement implements LabelableElement, Validat
     @Override
     public DisplayStyle getDefaultStyleDisplay() {
         return DisplayStyle.INLINE;
+    }
+
+    /**
+     * Returns the value, this is the text content.
+     *
+     * @return the value
+     */
+    public String getValue() {
+        return getTextContent();
+    }
+
+    /**
+     * Sets the value; the default value is not changed.
+     *
+     * @param value the new value
+     */
+    public void setValue(final String value) {
+        defaultValueOverride_ = getDefaultValue();
+        setTextContent(value);
+    }
+
+    /**
+     * Returns the default value.
+     *
+     * @return the default value
+     */
+    public String getDefaultValue() {
+        return defaultValueOverride_ == null ? getTextContent() : defaultValueOverride_;
+    }
+
+    /**
+     * Sets the default value; this changes the content also as long as there was no value set.
+     *
+     * @param defaultValue the new default value
+     */
+    public void setDefaultValue(final String defaultValue) {
+        if (defaultValueOverride_ == null) {
+            setTextContent(defaultValue);
+            return;
+        }
+        defaultValueOverride_ = defaultValue;
+    }
+
+    /**
+     * Resets the value to the default value.
+     */
+    public void reset() {
+        setTextContent(getDefaultValue());
+        defaultValueOverride_ = null;
     }
 
     /**

@@ -304,4 +304,91 @@ public class HTMLOutputElementTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"output,default,default", "new,default,new", "<b>x</b>,default,1", "null,default",
+                "text,default"})
+    public void value() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var o = document.getElementById('o');\n"
+            + "    log([o.type, o.value, o.defaultValue]);\n"
+            + "    o.value = 'new';\n"
+            + "    log([o.value, o.defaultValue, o.innerHTML]);\n"
+            + "    o.value = '<b>x</b>';\n"
+            + "    log([o.value, o.defaultValue, o.childNodes.length]);\n"
+            + "    o.value = null;\n"
+            + "    log([o.value, o.defaultValue]);\n"
+            + "    o.textContent = 'text';\n"
+            + "    log([o.value, o.defaultValue]);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <form id='f'><output id='o'>de<b>fault</b></output></form>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"d1,d1,d1", "v,d2,v"})
+    public void defaultValue() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var o = document.getElementById('o');\n"
+            + "    o.defaultValue = 'd1';\n"
+            + "    log([o.value, o.defaultValue, o.innerHTML]);\n"
+            + "    o.value = 'v';\n"
+            + "    o.defaultValue = 'd2';\n"
+            + "    log([o.value, o.defaultValue, o.innerHTML]);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <form id='f'><output id='o'>de<b>fault</b></output></form>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"default,default,default", "d,d", "text,text"})
+    public void reset() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var o = document.getElementById('o');\n"
+            + "    var f = document.getElementById('f');\n"
+            + "    o.value = 'v';\n"
+            + "    f.reset();\n"
+            + "    log([o.value, o.defaultValue, o.innerHTML]);\n"
+            + "    o.defaultValue = 'd';\n"
+            + "    log([o.value, o.defaultValue]);\n"
+            + "    o.textContent = 'text';\n"
+            + "    f.reset();\n"
+            + "    log([o.value, o.defaultValue]);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <form id='f'><output id='o'>de<b>fault</b></output></form>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

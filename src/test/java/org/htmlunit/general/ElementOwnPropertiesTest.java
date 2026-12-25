@@ -9823,14 +9823,18 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
             FF_ESR = "checkValidity(),constructor(),defaultValue[GSCE],form[GCE],htmlFor[GSCE],labels[GCE],name[GSCE],"
                 + "reportValidity(),setCustomValidity(),type[GCE],validationMessage[GCE],validity[GCE],value[GSCE],"
                 + "willValidate[GCE]")
-    @HtmlUnitNYI(CHROME = "checkValidity(),constructor(),form[GCE],labels[GCE],name[GSCE],reportValidity(),setCustomValidity(),"
-                + "validationMessage[GCE],validity[GCE],willValidate[GCE]",
-            EDGE = "checkValidity(),constructor(),form[GCE],labels[GCE],name[GSCE],reportValidity(),setCustomValidity(),"
-                + "validationMessage[GCE],validity[GCE],willValidate[GCE]",
-            FF_ESR = "checkValidity(),constructor(),form[GCE],labels[GCE],name[GSCE],reportValidity(),setCustomValidity(),"
-                + "validationMessage[GCE],validity[GCE],willValidate[GCE]",
-            FF = "checkValidity(),constructor(),form[GCE],labels[GCE],name[GSCE],reportValidity(),setCustomValidity(),"
-                + "validationMessage[GCE],validity[GCE],willValidate[GCE]")
+    @HtmlUnitNYI(CHROME = "checkValidity(),constructor(),defaultValue[GSCE],form[GCE],labels[GCE],name[GSCE],"
+                + "reportValidity(),setCustomValidity(),"
+                + "type[GCE],validationMessage[GCE],validity[GCE],value[GSCE],willValidate[GCE]",
+            EDGE = "checkValidity(),constructor(),defaultValue[GSCE],form[GCE],labels[GCE],name[GSCE],"
+                + "reportValidity(),setCustomValidity(),"
+                + "type[GCE],validationMessage[GCE],validity[GCE],value[GSCE],willValidate[GCE]",
+            FF_ESR = "checkValidity(),constructor(),defaultValue[GSCE],form[GCE],labels[GCE],name[GSCE],"
+                + "reportValidity(),setCustomValidity(),"
+                + "type[GCE],validationMessage[GCE],validity[GCE],value[GSCE],willValidate[GCE]",
+            FF = "checkValidity(),constructor(),defaultValue[GSCE],form[GCE],labels[GCE],name[GSCE],"
+                + "reportValidity(),setCustomValidity(),"
+                + "type[GCE],validationMessage[GCE],validity[GCE],value[GSCE],willValidate[GCE]")
     public void output() throws Exception {
         test("output");
     }
