@@ -107,29 +107,6 @@ final class HTMLHyperlinkElementUtils {
     }
 
     /**
-     * Returns a new URL with the {@code host} component set.
-     * Parses the host string for an optional {@code :port} suffix.
-     * @param url the current URL
-     * @param host the new host value (e.g. {@code "example.com:8080"})
-     * @return the new URL
-     * @throws MalformedURLException if an error occurs
-     */
-    static URL setHost(final URL url, final String host) throws MalformedURLException {
-        final String hostname;
-        final int port;
-        final int index = host.indexOf(':');
-        if (index != -1) {
-            hostname = host.substring(0, index);
-            port = Integer.parseInt(host.substring(index + 1));
-        }
-        else {
-            hostname = host;
-            port = -1;
-        }
-        return UrlUtils.getUrlWithNewHostAndPort(url, hostname, port);
-    }
-
-    /**
      * Returns a new URL with the {@code protocol} set, or {@code null}
      * if the protocol is invalid or should not be applied.
      * @param url the current URL

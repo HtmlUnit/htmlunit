@@ -607,19 +607,11 @@ public class Location extends HtmlUnitScriptable {
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Location/host">MDN Documentation</a>
      */
     public void setHost(final String host) throws Exception {
-        final String hostname;
-        final int port;
-        final int index = host.indexOf(':');
-        if (index == -1) {
-            hostname = host;
-            port = -1;
+        final URL url = getUrl();
+        if (host.isEmpty() || StringUtils.isEmptyOrNull(url.getHost())) {
+            return;
         }
-        else {
-            hostname = host.substring(0, index);
-            port = Integer.parseInt(host.substring(index + 1));
-        }
-        final URL url = UrlUtils.getUrlWithNewHostAndPort(getUrl(), hostname, port);
-        setUrl(url);
+        setUrl(UrlUtils.getUrlWithNewHostLikeSetter(url, host));
     }
 
     /**
@@ -668,7 +660,11 @@ public class Location extends HtmlUnitScriptable {
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Location/port">MDN Documentation</a>
      */
     public void setPort(final String port) throws Exception {
-        setUrl(UrlUtils.getUrlWithNewPort(getUrl(), Integer.parseInt(port)));
+        final URL url = getUrl();
+        if (StringUtils.isEmptyOrNull(url.getHost())) {
+            return;
+        }
+        setUrl(UrlUtils.getUrlWithNewPortLikeSetter(url, port));
     }
 
     /**

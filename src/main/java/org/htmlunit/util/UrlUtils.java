@@ -563,6 +563,130 @@ public final class UrlUtils {
     }
 
     /**
+     * Returns the URL with the port changed like the {@code port} setter of the URL Standard does it
+     * (e.g. for {@code URL.port}, {@code HTMLAnchorElement.port} and {@code location.port}).
+     * <ul>
+     * <li>An empty string removes the port.</li>
+     * <li>Only the leading digits are used; without leading digits or if the port is greater
+     * than 65535 the port is not changed.</li>
+     * <li>The default port of the scheme is removed.</li>
+     * <li>URLs without a host and file URLs have no port.</li>
+     * </ul>
+     *
+     * @param url the URL
+     * @param port the new port
+     * @return the new URL or the given URL if the port is not changed
+     * @see <a href="https://url.spec.whatwg.org/#dom-url-port">URL Standard - port setter</a>
+     */
+    public static URL getUrlWithNewPortLikeSetter(final URL url, final String port) {
+        if (StringUtils.isEmptyOrNull(url.getHost()) || FILE.equals(url.getProtocol())) {
+            return url;
+        }
+
+        try {
+            if (port.isEmpty()) {
+                return getUrlWithNewPort(url, -1);
+            }
+            return removeRedundantPort(getUrlWithNewPort(url, parsePort(removeTabAndNewline(port), url.getPort())));
+        }
+        catch (final MalformedURLException e) {
+            return url;
+        }
+    }
+
+    /**
+     * Returns the URL with the host and the (optional) port changed like the {@code host} setter of
+     * the URL Standard does it (e.g. for {@code URL.host}, {@code HTMLAnchorElement.host} and
+     * {@code location.host}).
+     * <ul>
+     * <li>The port is not changed if the value has no port or the port is not valid
+     * (see {@link #getUrlWithNewPortLikeSetter(URL, String)}).</li>
+     * <li>The URL is not changed if the value has no (valid) host or the URL has no host.</li>
+     * </ul>
+     *
+     * @param url the URL
+     * @param host the new host with an optional port (e.g. {@code "example.com:8080"})
+     * @return the new URL or the given URL if the host is not changed
+     * @see <a href="https://url.spec.whatwg.org/#dom-url-host">URL Standard - host setter</a>
+     */
+    public static URL getUrlWithNewHostLikeSetter(final URL url, final String host) {
+        final boolean isFile = FILE.equals(url.getProtocol());
+        if (StringUtils.isEmptyOrNull(url.getHost()) && !isFile) {
+            return url;
+        }
+
+        final String value = removeTabAndNewline(host);
+        int end = 0;
+        boolean insideBrackets = false;
+        while (end < value.length()) {
+            final char c = value.charAt(end);
+            if (c == '/' || c == '\\' || c == '?' || c == '#' || c == ':' && !insideBrackets) {
+                break;
+            }
+            if (c == ' ' || c == '@') {
+                return url;
+            }
+            if (c == '[') {
+                insideBrackets = true;
+            }
+            else if (c == ']') {
+                insideBrackets = false;
+            }
+            end++;
+        }
+        if (end == 0) {
+            return url;
+        }
+
+        int port = url.getPort();
+        if (!isFile && end < value.length() && value.charAt(end) == ':') {
+            port = parsePort(value.substring(end + 1), port);
+        }
+
+        try {
+            return removeRedundantPort(getUrlWithNewHostAndPort(url, normalizeIpNumber(value.substring(0, end)), port));
+        }
+        catch (final MalformedURLException e) {
+            return url;
+        }
+    }
+
+    /**
+     * Returns the number from the leading digits.
+     */
+    private static int parsePort(final String value, final int defaultValue) {
+        int port = 0;
+        int i = 0;
+        while (i < value.length() && value.charAt(i) >= '0' && value.charAt(i) <= '9') {
+            port = port * 10 + value.charAt(i) - '0';
+            if (port > 65_535) {
+                return defaultValue;
+            }
+            i++;
+        }
+        return i == 0 ? defaultValue : port;
+    }
+
+    /**
+     * Converts a host that is only a number into an ip address (e.g. 17 to 0.0.0.17).
+     */
+    private static String normalizeIpNumber(final String host) {
+        if (host.length() > 10 || !host.chars().allMatch(c -> c >= '0' && c <= '9')) {
+            return host;
+        }
+
+        final long ip = Long.parseLong(host);
+        if (ip > 0xFFFF_FFFFL) {
+            return host;
+        }
+        return (ip >> 24) + "." + (ip >> 16 & 0xFF) + "." + (ip >> 8 & 0xFF) + "." + (ip & 0xFF);
+    }
+
+    private static String removeTabAndNewline(final String value) {
+        return value.replace("\t", "").replace("\n", "").replace("\r", "");
+    }
+
+    /**
      * Serializes the URL like the URL Standard does it; different from {@link URL#toExternalForm()}
      * a file URL without host has an empty host ('file:///C:/a' and not 'file:/C:/a').
      *

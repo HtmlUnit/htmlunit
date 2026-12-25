@@ -2078,4 +2078,109 @@ public class Location2Test extends WebDriverTestCase {
         final WebDriver driver = loadPage2(html);
         verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
     }
+
+    /**
+     * The port is not changed, but the page is loaded again.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"§§URL§§second/", "loads 2"})
+    public void setPortInvalid() throws Exception {
+        expandExpectedAlertsVariables(URL_FIRST.toExternalForm(), PORT);
+        setFrameLocation("port", "abc");
+    }
+
+    /**
+     * The port is not changed, but the page is loaded again.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"§§URL§§second/", "loads 2"})
+    public void setPortOverflow() throws Exception {
+        expandExpectedAlertsVariables(URL_FIRST.toExternalForm(), PORT);
+        setFrameLocation("port", "99999");
+    }
+
+    /**
+     * Only the leading digits are used.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"§§URL§§second/", "loads 2"})
+    public void setPortLeadingDigits() throws Exception {
+        expandExpectedAlertsVariables(URL_FIRST.toExternalForm(), PORT);
+        setFrameLocation("port", PORT + "abc");
+    }
+
+    /**
+     * The port is not changed.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"http://127.0.0.1:§§PORT§§/second/", "loads 2"})
+    public void setHostInvalidPort() throws Exception {
+        expandExpectedAlertsVariables(URL_FIRST.toExternalForm(), PORT);
+        setFrameLocation("host", "127.0.0.1:abc");
+    }
+
+    /**
+     * The port is not changed.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"http://127.0.0.1:§§PORT§§/second/", "loads 2"})
+    public void setHostEmptyPort() throws Exception {
+        expandExpectedAlertsVariables(URL_FIRST.toExternalForm(), PORT);
+        setFrameLocation("host", "127.0.0.1:");
+    }
+
+    /**
+     * The port is not changed.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"http://127.0.0.1:§§PORT§§/second/", "loads 2"})
+    public void setHostKeepsPort() throws Exception {
+        expandExpectedAlertsVariables(URL_FIRST.toExternalForm(), PORT);
+        setFrameLocation("host", "127.0.0.1");
+    }
+
+    /**
+     * Nothing happens.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"§§URL§§second/", "loads 1"})
+    public void setHostEmpty() throws Exception {
+        expandExpectedAlertsVariables(URL_FIRST.toExternalForm(), PORT);
+        setFrameLocation("host", "");
+    }
+
+    /**
+     * Sets a property of the location of a frame; logs the url and the number of loads of the frame.
+     */
+    private void setFrameLocation(final String property, final String value) throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var loads = 0;\n"
+            + "  window.onmessage = function(e) {\n"
+            + "    loads++;\n"
+            + "    window.url = e.data;\n"
+            + "    if (loads == 1) {\n"
+            + "      try {\n"
+            + "        frames.f.location." + property + " = '" + value + "';\n"
+            + "      } catch(ex) { logEx(ex); }\n"
+            + "    }\n"
+            + "  };\n"
+            + "  setTimeout(function() { log(window.url); log('loads ' + loads); }, 800);\n"
+            + "</script></head><body>\n"
+            + "<iframe name='f' src='" + URL_SECOND + "'></iframe>\n"
+            + "</body></html>";
+        getMockWebConnection().setDefaultResponse(DOCTYPE_HTML
+            + "<html><body><script>parent.postMessage(location.href, '*');</script></body></html>");
+
+        final WebDriver driver = loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+    }
 }

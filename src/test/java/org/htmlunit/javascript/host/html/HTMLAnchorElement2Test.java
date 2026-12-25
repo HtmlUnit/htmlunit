@@ -1747,4 +1747,115 @@ public class HTMLAnchorElement2Test extends WebDriverTestCase {
 
         loadPageWithAlerts2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"8080", "http://example.com:8080/p?q#h"})
+    public void setPortInvalid() throws Exception {
+        setProperty("port", "http://example.com:8080/p?q#h", "abc");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"", "http://example.com/p?q#h"})
+    public void setPortEmpty() throws Exception {
+        setProperty("port", "http://example.com:8080/p?q#h", "");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"8081", "http://example.com:8081/p?q#h"})
+    public void setPortLeadingDigits() throws Exception {
+        setProperty("port", "http://example.com:8080/p?q#h", "8081abc");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"8080", "http://example.com:8080/p?q#h"})
+    public void setPortOverflow() throws Exception {
+        setProperty("port", "http://example.com:8080/p?q#h", "65536");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"example.org:8080", "http://example.org:8080/p?q#h"})
+    public void setHostInvalidPort() throws Exception {
+        setProperty("host", "http://example.com:8080/p?q#h", "example.org:abc");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"example.org:8080", "http://example.org:8080/p?q#h"})
+    public void setHostEmptyPort() throws Exception {
+        setProperty("host", "http://example.com:8080/p?q#h", "example.org:");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"example.org:8080", "http://example.org:8080/p?q#h"})
+    public void setHostWithoutPort() throws Exception {
+        setProperty("host", "http://example.com:8080/p?q#h", "example.org");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"example.org:81", "http://example.org:81/p?q#h"})
+    public void setHostLeadingDigitsPort() throws Exception {
+        setProperty("host", "http://example.com:8080/p?q#h", "example.org:81abc");
+    }
+
+    private void setProperty(final String property, final String url, final String value) throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  try {\n"
+            + "    var elem = document.createElement('a');\n"
+            + "    elem.href = '" + url + "';\n"
+            + "    elem." + property + " = '" + value + "';\n"
+            + "    log(elem." + property + ");\n"
+            + "    log(elem.getAttribute('href'));\n"
+            + "  } catch(e) { logEx(e); }\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"null", "null"})
+    public void setPortAndHostWithoutHref() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  try {\n"
+            + "    var elem = document.createElement('a');\n"
+            + "    elem.port = '81';\n"
+            + "    log(elem.getAttribute('href'));\n"
+            + "    elem.host = 'example.org:81';\n"
+            + "    log(elem.getAttribute('href'));\n"
+            + "  } catch(e) { logEx(e); }\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

@@ -1483,4 +1483,298 @@ public class URLTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"8080", "http://example.com:8080/p?q#h"})
+    public void portInvalid() throws Exception {
+        setPort("http://example.com:8080/p?q#h", "abc");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"", "http://example.com/p?q#h"})
+    public void portEmpty() throws Exception {
+        setPort("http://example.com:8080/p?q#h", "");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"0", "http://example.com:0/p?q#h"})
+    public void portZero() throws Exception {
+        setPort("http://example.com:8080/p?q#h", "0");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"8081", "http://example.com:8081/p?q#h"})
+    public void portLeadingDigits() throws Exception {
+        setPort("http://example.com:8080/p?q#h", "8081abc");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"90", "http://example.com:90/p?q#h"})
+    public void portLeadingZeros() throws Exception {
+        setPort("http://example.com:8080/p?q#h", "00090");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"", "http://example.com/p?q#h"})
+    public void portLeadingDigitsDefault() throws Exception {
+        setPort("http://example.com:8080/p?q#h", "80abc");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"8080", "http://example.com:8080/p?q#h"})
+    public void portNegative() throws Exception {
+        setPort("http://example.com:8080/p?q#h", "-1");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"8080", "http://example.com:8080/p?q#h"})
+    public void portLeadingSpace() throws Exception {
+        setPort("http://example.com:8080/p?q#h", " 81");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"81", "http://example.com:81/p?q#h"})
+    public void portTabAndNewline() throws Exception {
+        setPort("http://example.com:8080/p?q#h", "\\t8\\n1");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"65535", "http://example.com:65535/p?q#h"})
+    public void portMax() throws Exception {
+        setPort("http://example.com:8080/p?q#h", "65535");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"8080", "http://example.com:8080/p?q#h"})
+    public void portOverflow() throws Exception {
+        setPort("http://example.com:8080/p?q#h", "65536");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"8080", "http://example.com:8080/p?q#h"})
+    public void portOverflowInt() throws Exception {
+        setPort("http://example.com:8080/p?q#h", "99999999999");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"", "mailto:a@b.c"})
+    public void portNoHost() throws Exception {
+        setPort("mailto:a@b.c", "81");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"", "file:///tmp/a"})
+    public void portFile() throws Exception {
+        setPort("file:///tmp/a", "81");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("http://example.org:8080/p?q#h")
+    public void hostInvalidPort() throws Exception {
+        setHost("http://example.com:8080/p?q#h", "example.org:abc");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("http://example.org:8080/p?q#h")
+    public void hostEmptyPort() throws Exception {
+        setHost("http://example.com:8080/p?q#h", "example.org:");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("http://example.org:8080/p?q#h")
+    public void hostWithoutPort() throws Exception {
+        setHost("http://example.com:8080/p?q#h", "example.org");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("http://example.org:8080/p?q#h")
+    public void hostOverflowPort() throws Exception {
+        setHost("http://example.com:8080/p?q#h", "example.org:65536");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("http://example.org:81/p?q#h")
+    public void hostLeadingDigitsPort() throws Exception {
+        setHost("http://example.com:8080/p?q#h", "example.org:81abc");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("http://example.org/p?q#h")
+    public void hostDefaultPort() throws Exception {
+        setHost("http://example.com:8080/p?q#h", "example.org:80");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("http://example.org:81/p?q#h")
+    public void hostPath() throws Exception {
+        setHost("http://example.com:8080/p?q#h", "example.org:81/x");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("http://example.org:8080/p?q#h")
+    public void hostPathBeforePort() throws Exception {
+        setHost("http://example.com:8080/p?q#h", "example.org/x:81");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("http://example.com:8080/p?q#h")
+    public void hostEmpty() throws Exception {
+        setHost("http://example.com:8080/p?q#h", "");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("http://example.com:8080/p?q#h")
+    public void hostOnlyPort() throws Exception {
+        setHost("http://example.com:8080/p?q#h", ":81");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("http://[::1]:81/p?q#h")
+    public void hostIPv6() throws Exception {
+        setHost("http://example.com:8080/p?q#h", "[::1]:81");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("http://example.com:8080/p?q#h")
+    public void hostUserInfo() throws Exception {
+        setHost("http://example.com:8080/p?q#h", "user@example.org:81");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("mailto:a@b.c")
+    public void hostNoHost() throws Exception {
+        setHost("mailto:a@b.c", "example.org:81");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("example.com:0")
+    public void hostPortZero() throws Exception {
+        getHost("http://example.com:0/");
+    }
+
+    private void setPort(final String url, final String port) throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  try {\n"
+            + "    var u = new URL('" + url + "');\n"
+            + "    u.port = '" + port + "';\n"
+            + "    log(u.port);\n"
+            + "    log(u.href);\n"
+            + "  } catch(e) { logEx(e); }\n"
+            + "</script></head><body></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    private void setHost(final String url, final String host) throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  try {\n"
+            + "    var u = new URL('" + url + "');\n"
+            + "    u.host = '" + host + "';\n"
+            + "    log(u.href);\n"
+            + "  } catch(e) { logEx(e); }\n"
+            + "</script></head><body></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    private void getHost(final String url) throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  try {\n"
+            + "    var u = new URL('" + url + "');\n"
+            + "    log(u.host);\n"
+            + "  } catch(e) { logEx(e); }\n"
+            + "</script></head><body></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

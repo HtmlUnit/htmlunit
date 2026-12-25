@@ -177,7 +177,7 @@ public class URL extends HtmlUnitScriptable {
             return null;
         }
         final int port = url_.getPort();
-        return url_.getHost() + (port > 0 ? ":" + port : "");
+        return url_.getHost() + (port == -1 ? "" : ":" + port);
     }
 
     /**
@@ -192,49 +192,7 @@ public class URL extends HtmlUnitScriptable {
             return;
         }
 
-        String newHost = StringUtils.substringBefore(host, ':');
-        if (org.htmlunit.util.StringUtils.isEmptyOrNull(newHost)) {
-            return;
-        }
-
-        try {
-            int ip = Integer.parseInt(newHost);
-            final StringBuilder ipString = new StringBuilder();
-            ipString.insert(0, ip % 256);
-            ipString.insert(0, '.');
-
-            ip = ip / 256;
-            ipString.insert(0, ip % 256);
-            ipString.insert(0, '.');
-
-            ip = ip / 256;
-            ipString.insert(0, ip % 256);
-            ipString.insert(0, '.');
-            ip = ip / 256;
-            ipString.insert(0, ip % 256);
-
-            newHost = ipString.toString();
-        }
-        catch (final Exception expected) {
-            // back to string
-        }
-
-        url_ = UrlUtils.getUrlWithNewHost(url_, newHost);
-
-        final String newPort = StringUtils.substringAfter(host, ':');
-        if (org.htmlunit.util.StringUtils.isNotBlank(newHost)) {
-            try {
-                url_ = UrlUtils.getUrlWithNewHostAndPort(url_, newHost, Integer.parseInt(newPort));
-            }
-            catch (final Exception expected) {
-                // back to string
-            }
-        }
-        else {
-            url_ = UrlUtils.getUrlWithNewHost(url_, newHost);
-        }
-
-        url_ = UrlUtils.removeRedundantPort(url_);
+        url_ = UrlUtils.getUrlWithNewHostLikeSetter(url_, host);
     }
 
     /**
@@ -428,9 +386,8 @@ public class URL extends HtmlUnitScriptable {
         if (url_ == null) {
             return;
         }
-        final int portInt = port.isEmpty() ? -1 : Integer.parseInt(port);
-        url_ = UrlUtils.getUrlWithNewPort(url_, portInt);
-        url_ = UrlUtils.removeRedundantPort(url_);
+
+        url_ = UrlUtils.getUrlWithNewPortLikeSetter(url_, port);
     }
 
     /**

@@ -288,7 +288,16 @@ public class HTMLAreaElement extends HTMLElement {
      */
     @JsxSetter
     public void setHost(final String host) throws MalformedURLException {
-        setUrl(HTMLHyperlinkElementUtils.setHost(getUrl(), host));
+        try {
+            final URL url = getUrl();
+            final URL newUrl = UrlUtils.getUrlWithNewHostLikeSetter(url, host);
+            if (newUrl != url) {
+                setUrl(newUrl);
+            }
+        }
+        catch (final MalformedURLException ignored) {
+            // do nothing
+        }
     }
 
     /**
@@ -317,13 +326,11 @@ public class HTMLAreaElement extends HTMLElement {
      */
     @JsxSetter
     public void setPort(final String port) throws MalformedURLException {
-        final URL url = getUrl();
-        final int newPort = Integer.parseInt(port);
-        if (HTMLHyperlinkElementUtils.isDefaultPort(url.getProtocol(), newPort)) {
-            setUrl(UrlUtils.getUrlWithNewPort(url, -1));
+        try {
+            setUrl(UrlUtils.getUrlWithNewPortLikeSetter(getUrl(), port));
         }
-        else {
-            setUrl(UrlUtils.getUrlWithNewPort(url, newPort));
+        catch (final MalformedURLException ignored) {
+            // do nothing
         }
     }
 

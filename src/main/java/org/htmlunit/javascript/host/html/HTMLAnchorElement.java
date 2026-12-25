@@ -318,7 +318,20 @@ public class HTMLAnchorElement extends HTMLElement {
      */
     @JsxSetter
     public void setHost(final String host) throws MalformedURLException {
-        setUrl(HTMLHyperlinkElementUtils.setHost(getUrl(), host));
+        if (!isAttributeDefined(getDomNodeOrDie().getAttributeDirect("href"))) {
+            return;
+        }
+
+        try {
+            final URL url = getUrl();
+            final URL newUrl = UrlUtils.getUrlWithNewHostLikeSetter(url, host);
+            if (newUrl != url) {
+                setUrl(newUrl);
+            }
+        }
+        catch (final MalformedURLException ignored) {
+            // do nothing
+        }
     }
 
     /**
@@ -434,13 +447,15 @@ public class HTMLAnchorElement extends HTMLElement {
      */
     @JsxSetter
     public void setPort(final String port) throws MalformedURLException {
-        final URL url = getUrl();
-        final int newPort = Integer.parseInt(port);
-        if (HTMLHyperlinkElementUtils.isDefaultPort(url.getProtocol(), newPort)) {
-            setUrl(UrlUtils.getUrlWithNewPort(url, -1));
+        if (!isAttributeDefined(getDomNodeOrDie().getAttributeDirect("href"))) {
+            return;
         }
-        else {
-            setUrl(UrlUtils.getUrlWithNewPort(url, newPort));
+
+        try {
+            setUrl(UrlUtils.getUrlWithNewPortLikeSetter(getUrl(), port));
+        }
+        catch (final MalformedURLException ignored) {
+            // do nothing
         }
     }
 
