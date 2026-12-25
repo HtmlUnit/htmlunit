@@ -1465,4 +1465,76 @@ public class HtmlElementTest extends SimpleWebTestCase {
         assertTrue(pop.isPopoverOpen());
         assertEquals("button\npop", page.asNormalizedText());
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void getTabIndex() throws Exception {
+        getTabIndex("7", Short.valueOf((short) 7));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void getTabIndexTrailingCharacters() throws Exception {
+        getTabIndex(" +7px", Short.valueOf((short) 7));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void getTabIndexMax() throws Exception {
+        getTabIndex("32767", Short.valueOf(Short.MAX_VALUE));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void getTabIndexOutOfBounds() throws Exception {
+        getTabIndex("32768", HtmlElement.TAB_INDEX_OUT_OF_BOUNDS);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void getTabIndexNegative() throws Exception {
+        getTabIndex("-1", HtmlElement.TAB_INDEX_OUT_OF_BOUNDS);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void getTabIndexEmpty() throws Exception {
+        getTabIndex("", null);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void getTabIndexInvalid() throws Exception {
+        getTabIndex("abc", null);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void getTabIndexOverflow() throws Exception {
+        getTabIndex("3000000000", null);
+    }
+
+    private void getTabIndex(final String tabindex, final Short expected) throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body><div id='d' tabindex='" + tabindex + "'>div</div></body></html>";
+
+        final HtmlPage page = loadPage(html);
+        assertEquals(expected, page.getHtmlElementById("d").getTabIndex());
+    }
 }

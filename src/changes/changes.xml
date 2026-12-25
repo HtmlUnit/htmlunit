@@ -8,6 +8,12 @@
 
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
+            <action type="fix" dev="rbri">
+                HTMLElement.tabIndex: the attribute is parsed with the rules of the HTML spec and the default is -1 for all
+                elements that are not focusable (0 only for a, area, button, frame, iframe, input, object, select,
+                textarea, and the first summary of a details element). The same rules are used for
+                HtmlElement.getTabIndex() and the start number of an ordered list (asNormalizedText()).
+            </action>
             <action type="fix" dev="RhinoTeam">
                 core-js: Replace Symbol with SymbolKey.
             </action>

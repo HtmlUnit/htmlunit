@@ -9794,4 +9794,89 @@ public class HTMLElementTest extends WebDriverTestCase {
         final WebDriver driver = loadPage2(html);
         verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("5 5 5 -5 0 0 5 5 1 -1 -1 40000 2147483647 -1 -2147483648 -1 -1")
+    public void tabIndexDiv() throws Exception {
+        parseAttribute("div", "tabindex", "tabIndex");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("5 5 5 -5 0 0 5 5 1 0 0 40000 2147483647 0 -2147483648 0 0")
+    public void tabIndexInput() throws Exception {
+        parseAttribute("input", "tabindex", "tabIndex");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"a0 area0 button0 frame0 iframe0 input0 object0 select0 textarea0",
+             "div-1 details-1 embed-1 fieldset-1 form-1 img-1 label-1 option-1 span-1 summary-1"})
+    public void tabIndexDefault() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function tabIndex(names) {\n"
+            + "    log(names.map(function(name) {\n"
+            + "      return name + document.createElement(name).tabIndex;\n"
+            + "    }).join(' '));\n"
+            + "  }\n"
+            + "  tabIndex(['a', 'area', 'button', 'frame', 'iframe', 'input', 'object', 'select', 'textarea']);\n"
+            + "  tabIndex(['div', 'details', 'embed', 'fieldset', 'form', 'img', 'label', 'option', 'span', 'summary']);\n"
+            + "</script>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Only the first summary child of a details element is focusable.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"0", "-1", "-1", "-1"})
+    public void tabIndexSummary() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<details><p>p</p><summary id='s1'>1</summary><summary id='s2'>2</summary>"
+            + "<div><summary id='s3'>3</summary></div></details>\n"
+            + "<summary id='s4'>4</summary>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  log(document.getElementById('s1').tabIndex);\n"
+            + "  log(document.getElementById('s2').tabIndex);\n"
+            + "  log(document.getElementById('s3').tabIndex);\n"
+            + "  log(document.getElementById('s4').tabIndex);\n"
+            + "</script>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    private void parseAttribute(final String tag, final String attribute, final String property) throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var values = ['5', ' 5', '+5', '-5', '-0', '0', '5px', '5.9', '1e3', '', 'abc', '40000',\n"
+            + "        '2147483647', '2147483648', '-2147483648', '-2147483649', '99999999999999999999999'];\n"
+            + "  var result = values.map(function(value) {\n"
+            + "    var elem = document.createElement('" + tag + "');\n"
+            + "    elem.setAttribute('" + attribute + "', value);\n"
+            + "    return elem." + property + ";\n"
+            + "  });\n"
+            + "  log(result.join(' '));\n"
+            + "</script>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

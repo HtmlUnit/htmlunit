@@ -80,4 +80,54 @@ public class HtmlOrderedListTest extends SimpleWebTestCase {
                 + "</body>\r\n"
                 + "</html>", page.asXml());
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void asNormalizedTextStart() throws Exception {
+        asNormalizedTextStart("7", 7);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void asNormalizedTextStartNegative() throws Exception {
+        asNormalizedTextStart("-1", -1);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void asNormalizedTextStartTrailingCharacters() throws Exception {
+        asNormalizedTextStart(" 7.9", 7);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void asNormalizedTextStartInvalid() throws Exception {
+        asNormalizedTextStart("abc", 1);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void asNormalizedTextStartOverflow() throws Exception {
+        asNormalizedTextStart("3000000000", 1);
+    }
+
+    private void asNormalizedTextStart(final String start, final int first) throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<ol start='" + start + "'><li>a</li><li>b</li></ol>\n"
+            + "</body></html>";
+
+        final HtmlPage page = loadPage(html);
+        assertEquals(first + ". a\n" + (first + 1) + ". b", page.asNormalizedText());
+    }
 }

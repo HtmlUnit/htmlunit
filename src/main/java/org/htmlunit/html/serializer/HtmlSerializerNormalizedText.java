@@ -62,6 +62,7 @@ import org.htmlunit.html.HtmlTitle;
 import org.htmlunit.html.HtmlUnorderedList;
 import org.htmlunit.html.TableRowGroup;
 import org.htmlunit.html.serializer.HtmlSerializerNormalizedText.HtmlSerializerTextBuilder.Mode;
+import org.htmlunit.util.HtmlUtils;
 import org.htmlunit.util.StringUtils;
 
 /**
@@ -470,17 +471,7 @@ public class HtmlSerializerNormalizedText {
     protected void appendOrderedList(final HtmlSerializerTextBuilder builder, final HtmlOrderedList htmlOrderedList) {
         builder.appendBlockSeparator();
         boolean first = true;
-        int i = 1;
-
-        final String start = htmlOrderedList.getStartAttribute();
-        if (isAttributeDefined(start)) {
-            try {
-                i = (int) Math.round(Double.parseDouble(start));
-            }
-            catch (final Exception ignored) {
-                // ignore start with 1
-            }
-        }
+        int i = HtmlUtils.parseInteger(htmlOrderedList.getStartAttribute(), 1);
 
         for (final DomNode item : htmlOrderedList.getChildren()) {
             if (!first) {

@@ -44,6 +44,7 @@ import org.htmlunit.javascript.host.event.EventTarget;
 import org.htmlunit.javascript.host.event.InputEvent;
 import org.htmlunit.javascript.host.event.KeyboardEvent;
 import org.htmlunit.javascript.host.html.HTMLElement;
+import org.htmlunit.util.HtmlUtils;
 import org.htmlunit.util.StringUtils;
 import org.w3c.dom.Attr;
 import org.w3c.dom.CDATASection;
@@ -531,20 +532,15 @@ public abstract class HtmlElement extends DomElement {
      * @return this element's tab index
      */
     public Short getTabIndex() {
-        final String index = getAttributeDirect("tabindex");
-        if (index == null || index.isEmpty()) {
+        // Integer.MIN_VALUE is used as marker for an invalid value
+        final int index = HtmlUtils.parseInteger(getAttributeDirect("tabindex"), Integer.MIN_VALUE);
+        if (index == Integer.MIN_VALUE) {
             return null;
         }
-        try {
-            final long l = Long.parseLong(index);
-            if (l >= 0 && l <= Short.MAX_VALUE) {
-                return Short.valueOf((short) l);
-            }
-            return TAB_INDEX_OUT_OF_BOUNDS;
+        if (index >= 0 && index <= Short.MAX_VALUE) {
+            return Short.valueOf((short) index);
         }
-        catch (final NumberFormatException e) {
-            return null;
-        }
+        return TAB_INDEX_OUT_OF_BOUNDS;
     }
 
     /**

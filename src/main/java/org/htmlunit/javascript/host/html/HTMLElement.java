@@ -30,8 +30,6 @@ import java.net.MalformedURLException;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import org.htmlunit.SgmlPage;
 import org.htmlunit.corejs.javascript.Function;
@@ -39,6 +37,7 @@ import org.htmlunit.corejs.javascript.Scriptable;
 import org.htmlunit.corejs.javascript.ScriptableObject;
 import org.htmlunit.corejs.javascript.WithScope;
 import org.htmlunit.css.ComputedCssStyleDeclaration;
+import org.htmlunit.html.BaseFrameElement;
 import org.htmlunit.html.DomElement;
 import org.htmlunit.html.DomNode;
 import org.htmlunit.html.DomText;
@@ -46,6 +45,7 @@ import org.htmlunit.html.HtmlAbbreviated;
 import org.htmlunit.html.HtmlAcronym;
 import org.htmlunit.html.HtmlAddress;
 import org.htmlunit.html.HtmlAnchor;
+import org.htmlunit.html.HtmlArea;
 import org.htmlunit.html.HtmlArticle;
 import org.htmlunit.html.HtmlAside;
 import org.htmlunit.html.HtmlBaseFont;
@@ -61,6 +61,7 @@ import org.htmlunit.html.HtmlCode;
 import org.htmlunit.html.HtmlDefinition;
 import org.htmlunit.html.HtmlDefinitionDescription;
 import org.htmlunit.html.HtmlDefinitionTerm;
+import org.htmlunit.html.HtmlDetails;
 import org.htmlunit.html.HtmlDialog;
 import org.htmlunit.html.HtmlDivision;
 import org.htmlunit.html.HtmlElement;
@@ -85,6 +86,7 @@ import org.htmlunit.html.HtmlNoEmbed;
 import org.htmlunit.html.HtmlNoFrames;
 import org.htmlunit.html.HtmlNoLayer;
 import org.htmlunit.html.HtmlNoScript;
+import org.htmlunit.html.HtmlObject;
 import org.htmlunit.html.HtmlOutput;
 import org.htmlunit.html.HtmlPage;
 import org.htmlunit.html.HtmlPasswordInput;
@@ -129,6 +131,7 @@ import org.htmlunit.javascript.host.event.Event;
 import org.htmlunit.javascript.host.event.EventHandler;
 import org.htmlunit.javascript.host.event.MouseEvent;
 import org.htmlunit.util.ArrayUtils;
+import org.htmlunit.util.HtmlUtils;
 import org.htmlunit.util.StringUtils;
 import org.htmlunit.util.UrlUtils;
 
@@ -207,9 +210,6 @@ import org.htmlunit.util.UrlUtils;
 @JsxClass(domClass = HtmlMain.class)
 @JsxClass(domClass = HtmlVariable.class)
 public class HTMLElement extends Element {
-
-    /** The rules for parsing integers; everything after the digits is ignored. */
-    private static final Pattern INTEGER_PATTERN = Pattern.compile("[ \\t\\n\\f\\r]*([+-]?[0-9]+)");
 
     private static final Class<?>[] METHOD_PARAMS_OBJECT = {Object.class};
     private static final Set<String> ENTER_KEY_HINT_VALUES = new HashSet<>();
@@ -1085,16 +1085,7 @@ public class HTMLElement extends Element {
      * @see <a href="https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#signed-integers">HTML Standard</a>
      */
     protected int getIntAttribute(final String name, final int defaultValue) {
-        final Matcher matcher = INTEGER_PATTERN.matcher(getDomNodeOrDie().getAttributeDirect(name));
-        if (matcher.lookingAt()) {
-            try {
-                return Integer.parseInt(matcher.group(1));
-            }
-            catch (final NumberFormatException ignored) {
-                // out of range
-            }
-        }
-        return defaultValue;
+        return HtmlUtils.parseInteger(getDomNodeOrDie().getAttributeDirect(name), defaultValue);
     }
 
     /**
@@ -1105,8 +1096,7 @@ public class HTMLElement extends Element {
      * @return the number
      */
     protected int getUnsignedIntAttribute(final String name, final int defaultValue) {
-        final int value = getIntAttribute(name, defaultValue);
-        return value < 0 ? defaultValue : value;
+        return HtmlUtils.parseNonNegativeInteger(getDomNodeOrDie().getAttributeDirect(name), defaultValue);
     }
 
     /**
@@ -1228,7 +1218,37 @@ public class HTMLElement extends Element {
      */
     @JsxGetter
     public int getTabIndex() {
-        return (int) JavaScriptEngine.toNumber(getDomNodeOrDie().getAttributeDirect("tabindex"));
+        return getIntAttribute("tabindex", isFocusableByDefault() ? 0 : -1);
+    }
+
+    /**
+     * Returns whether this element is focusable without having a {@code tabindex} attribute.
+     *
+     * @return {@code true} if the default value of the {@code tabIndex} property is 0
+     * @see <a href="https://html.spec.whatwg.org/multipage/interaction.html#dom-tabindex">HTML Standard</a>
+     */
+    private boolean isFocusableByDefault() {
+        final HtmlElement element = getDomNodeOrDie();
+        if (element instanceof HtmlSummary) {
+            // only the first summary of the details
+            if (!(element.getParentNode() instanceof HtmlDetails)) {
+                return false;
+            }
+            DomNode sibling = element.getPreviousSibling();
+            while (sibling != null && !(sibling instanceof HtmlSummary)) {
+                sibling = sibling.getPreviousSibling();
+            }
+            return sibling == null;
+        }
+
+        return element instanceof HtmlAnchor
+                || element instanceof HtmlArea
+                || element instanceof HtmlButton
+                || element instanceof BaseFrameElement
+                || element instanceof HtmlInput
+                || element instanceof HtmlObject
+                || element instanceof HtmlSelect
+                || element instanceof HtmlTextArea;
     }
 
     /**

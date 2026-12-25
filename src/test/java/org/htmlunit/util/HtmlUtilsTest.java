@@ -35,6 +35,7 @@ public class HtmlUtilsTest {
         assertEquals(5, HtmlUtils.parseInteger("+5", 7));
         assertEquals(-5, HtmlUtils.parseInteger("-5", 7));
         assertEquals(0, HtmlUtils.parseInteger("-0", 7));
+        assertEquals(0, HtmlUtils.parseInteger("+0", 7));
         assertEquals(7, HtmlUtils.parseInteger("007", 7));
         assertEquals(12, HtmlUtils.parseInteger("0012", 7));
     }
@@ -67,7 +68,7 @@ public class HtmlUtilsTest {
         assertEquals(5, HtmlUtils.parseInteger("5 ", 7));
         assertEquals(5, HtmlUtils.parseInteger("5 6", 7));
         assertEquals(7, HtmlUtils.parseInteger("\u00a05", 7));
-        assertEquals(7, HtmlUtils.parseInteger("5", 7));
+        assertEquals(7, HtmlUtils.parseInteger("\u000b5", 7));
         assertEquals(7, HtmlUtils.parseInteger("\u20035", 7));
     }
 
@@ -99,11 +100,41 @@ public class HtmlUtilsTest {
     public void parseIntegerRange() {
         assertEquals(Integer.MAX_VALUE, HtmlUtils.parseInteger("2147483647", 7));
         assertEquals(7, HtmlUtils.parseInteger("2147483648", 7));
+        assertEquals(7, HtmlUtils.parseInteger("2147483649", 7));
+        assertEquals(7, HtmlUtils.parseInteger("4294967297", 7));
         assertEquals(Integer.MIN_VALUE, HtmlUtils.parseInteger("-2147483648", 7));
         assertEquals(7, HtmlUtils.parseInteger("-2147483649", 7));
         assertEquals(7, HtmlUtils.parseInteger("99999999999999999999999", 7));
         assertEquals(7, HtmlUtils.parseInteger("-99999999999999999999999", 7));
         assertEquals(5, HtmlUtils.parseInteger("00000000000000000000005", 7));
+    }
+
+    /**
+     * Test case.
+     */
+    @Test
+    public void parseIntegerManyDigits() {
+        final String digits = "18446744073709551617".repeat(100);
+        assertEquals(7, HtmlUtils.parseInteger(digits, 7));
+        assertEquals(7, HtmlUtils.parseInteger("-" + digits, 7));
+        assertEquals(7, HtmlUtils.parseNonNegativeInteger(digits, 7));
+        assertEquals(7, HtmlUtils.parsePositiveInteger(digits, 7));
+        assertEquals(1000, HtmlUtils.parseNonNegativeIntegerClamped(digits, 1, 1000, 7));
+        assertEquals(7, HtmlUtils.parseNonNegativeIntegerClamped("-" + digits, 1, 1000, 7));
+    }
+
+    /**
+     * The default value is returned as it is, there is no check.
+     */
+    @Test
+    public void defaultValueOutOfRange() {
+        assertEquals(Integer.MIN_VALUE, HtmlUtils.parseInteger("x", Integer.MIN_VALUE));
+        assertEquals(-1, HtmlUtils.parseNonNegativeInteger("x", -1));
+        assertEquals(-1, HtmlUtils.parseNonNegativeInteger("-5", -1));
+        assertEquals(0, HtmlUtils.parsePositiveInteger("x", 0));
+        assertEquals(0, HtmlUtils.parsePositiveInteger("0", 0));
+        assertEquals(-1, HtmlUtils.parsePositiveInteger("0", -1));
+        assertEquals(-1, HtmlUtils.parseNonNegativeIntegerClamped("x", 1, 1000, -1));
     }
 
     /**
@@ -204,6 +235,18 @@ public class HtmlUtilsTest {
         assertEquals(1000, HtmlUtils.parseNonNegativeIntegerClamped("1001", 1, 1000, 7));
         assertEquals(1000, HtmlUtils.parseNonNegativeIntegerClamped("2147483648", 1, 1000, 7));
         assertEquals(1000, HtmlUtils.parseNonNegativeIntegerClamped("99999999999999999999999", 1, 1000, 7));
+    }
+
+    /**
+     * The range of rowspan.
+     */
+    @Test
+    public void parseNonNegativeIntegerClampedMinZero() {
+        assertEquals(0, HtmlUtils.parseNonNegativeIntegerClamped("0", 0, 65_534, 1));
+        assertEquals(0, HtmlUtils.parseNonNegativeIntegerClamped("-0", 0, 65_534, 1));
+        assertEquals(1, HtmlUtils.parseNonNegativeIntegerClamped("-1", 0, 65_534, 1));
+        assertEquals(65_534, HtmlUtils.parseNonNegativeIntegerClamped("65534", 0, 65_534, 1));
+        assertEquals(65_534, HtmlUtils.parseNonNegativeIntegerClamped("65535", 0, 65_534, 1));
     }
 
     /**
