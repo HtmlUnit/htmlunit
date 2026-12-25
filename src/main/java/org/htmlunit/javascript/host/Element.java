@@ -104,6 +104,8 @@ import org.xml.sax.SAXException;
 @JsxClass(domClass = DomElement.class)
 public class Element extends Node {
 
+    private DOMTokenList part_;
+
     static final String POSITION_BEFORE_BEGIN = "beforebegin";
     static final String POSITION_AFTER_BEGIN = "afterbegin";
     static final String POSITION_BEFORE_END = "beforeend";
@@ -2947,5 +2949,29 @@ public class Element extends Node {
     @JsxSetter
     public void setSlot(final String slot) {
         getDomNodeOrDie().setAttribute("slot", slot);
+    }
+
+    /**
+     * Returns the {@code part} property.
+     *
+     * @return the live list with the tokens of the {@code part} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/part">MDN Documentation</a>
+     */
+    @JsxGetter
+    public DOMTokenList getPart() {
+        if (part_ == null) {
+            part_ = new DOMTokenList(this, "part");
+        }
+        return part_;
+    }
+
+    /**
+     * Sets the {@code part} property; like in the browsers this sets the attribute.
+     *
+     * @param part the new value
+     */
+    @JsxSetter
+    public void setPart(final Object part) {
+        getDomNodeOrDie().setAttribute("part", JavaScriptEngine.toString(part));
     }
 }

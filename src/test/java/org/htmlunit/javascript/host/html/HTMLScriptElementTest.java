@@ -1913,4 +1913,29 @@ public class HTMLScriptElementTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"true", "true", "false"},
+            FF_ESR = "undefined")
+    public void blockingSupports() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var e = document.createElement('script');\n"
+            + "    if (e.blocking === undefined) { log('undefined'); return; }\n"
+            + "    log(e.blocking.supports('render'));\n"
+            + "    log(e.blocking.supports('RENDER'));\n"
+            + "    log(e.blocking.supports('foo'));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

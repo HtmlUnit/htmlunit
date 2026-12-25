@@ -23,6 +23,7 @@ import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxFunction;
 import org.htmlunit.javascript.configuration.JsxGetter;
 import org.htmlunit.javascript.configuration.JsxSetter;
+import org.htmlunit.javascript.host.dom.DOMTokenList;
 import org.htmlunit.javascript.host.dom.NodeList;
 
 /**
@@ -35,6 +36,8 @@ import org.htmlunit.javascript.host.dom.NodeList;
  */
 @JsxClass(domClass = HtmlOutput.class)
 public class HTMLOutputElement extends HTMLElement {
+
+    private DOMTokenList htmlFor_;
 
     /** "Live" labels collection; has to be a member to have equality (==) working. */
     private NodeList labels_;
@@ -207,5 +210,29 @@ public class HTMLOutputElement extends HTMLElement {
     @Override
     public HtmlOutput getDomNodeOrDie() {
         return (HtmlOutput) super.getDomNodeOrDie();
+    }
+
+    /**
+     * Returns the {@code htmlFor} property.
+     *
+     * @return the live list with the tokens of the {@code for} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLOutputElement/htmlFor">MDN Documentation</a>
+     */
+    @JsxGetter
+    public DOMTokenList getHtmlFor() {
+        if (htmlFor_ == null) {
+            htmlFor_ = new DOMTokenList(this, "for");
+        }
+        return htmlFor_;
+    }
+
+    /**
+     * Sets the {@code htmlFor} property; like in the browsers this sets the attribute.
+     *
+     * @param htmlFor the new value
+     */
+    @JsxSetter
+    public void setHtmlFor(final Object htmlFor) {
+        getDomNodeOrDie().setAttribute("for", JavaScriptEngine.toString(htmlFor));
     }
 }

@@ -391,4 +391,35 @@ public class HTMLOutputElementTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"", "0", "2 b true", "true", "x y z 3", "y z new"})
+    public void htmlForTokenList() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var e = document.createElement('output');\n"
+            + "    log(e.htmlFor);\n"
+            + "    log(e.htmlFor.length);\n"
+            + "    e.setAttribute('for', 'a  b a');\n"
+            + "    var list = e.htmlFor;\n"
+            + "    log(list.length + ' ' + list[1] + ' ' + list.contains('b'));\n"
+            + "    log(list === e.htmlFor);\n"
+            + "    e.htmlFor = 'x y z';\n"
+            + "    log(e.getAttribute('for') + ' ' + list.length);\n"
+            + "    list.add('new');\n"
+            + "    list.remove('x');\n"
+            + "    log(e.getAttribute('for'));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

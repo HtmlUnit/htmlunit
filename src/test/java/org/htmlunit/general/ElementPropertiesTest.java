@@ -747,7 +747,7 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "id,innerHTML,insertAdjacentElement(),insertAdjacentHTML(),insertAdjacentText(),lastElementChild,"
                 + "localName,matches(),moveBefore(),namespaceURI,onbeforecopy,onbeforecut,onbeforepaste,"
                 + "onsearch,onwebkitfullscreenchange,onwebkitfullscreenerror,outerHTML,"
-                + "prefix,prepend(),"
+                + "part,prefix,prepend(),"
                 + "querySelector(),querySelectorAll(),"
                 + "removeAttribute(),removeAttributeNode(),removeAttributeNS(),replaceChildren(),"
                 + "role,scroll(),scrollBy(),scrollHeight,scrollIntoView(),"
@@ -770,7 +770,7 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "id,innerHTML,insertAdjacentElement(),insertAdjacentHTML(),insertAdjacentText(),lastElementChild,"
                 + "localName,matches(),moveBefore(),namespaceURI,onbeforecopy,onbeforecut,onbeforepaste,"
                 + "onsearch,onwebkitfullscreenchange,onwebkitfullscreenerror,outerHTML,"
-                + "prefix,prepend(),"
+                + "part,prefix,prepend(),"
                 + "querySelector(),querySelectorAll(),"
                 + "removeAttribute(),removeAttributeNode(),removeAttributeNS(),replaceChildren(),"
                 + "role,scroll(),scrollBy(),scrollHeight,scrollIntoView(),"
@@ -792,7 +792,7 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "hasAttributes(),id,innerHTML,insertAdjacentElement(),insertAdjacentHTML(),insertAdjacentText(),"
                 + "lastElementChild,localName,matches(),moveBefore(),"
                 + "mozMatchesSelector(),namespaceURI,outerHTML,"
-                + "prefix,prepend(),"
+                + "part,prefix,prepend(),"
                 + "querySelector(),querySelectorAll(),releaseCapture(),removeAttribute(),removeAttributeNode(),"
                 + "removeAttributeNS(),replaceChildren(),"
                 + "role,scroll(),scrollBy(),scrollHeight,scrollIntoView(),"
@@ -814,7 +814,7 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "hasAttributes(),id,innerHTML,insertAdjacentElement(),insertAdjacentHTML(),insertAdjacentText(),"
                 + "lastElementChild,localName,matches(),moveBefore(),"
                 + "mozMatchesSelector(),namespaceURI,outerHTML,"
-                + "prefix,prepend(),"
+                + "part,prefix,prepend(),"
                 + "querySelector(),querySelectorAll(),releaseCapture(),removeAttribute(),removeAttributeNode(),"
                 + "removeAttributeNS(),replaceChildren(),"
                 + "role,scroll(),scrollBy(),scrollHeight,scrollIntoView(),"
@@ -953,7 +953,7 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "hasAttribute(),hasAttributeNS(),hasAttributes(),id,innerHTML,"
                 + "insertAdjacentElement(),insertAdjacentHTML(),insertAdjacentText(),localName,matches(),"
                 + "namespaceURI,nextElementSibling,onbeforecopy,onbeforecut,onbeforepaste,"
-                + "onsearch,onwebkitfullscreenchange,onwebkitfullscreenerror,outerHTML,prefix,"
+                + "onsearch,onwebkitfullscreenchange,onwebkitfullscreenerror,outerHTML,part,prefix,"
                 + "previousElementSibling,remove(),removeAttribute(),removeAttributeNode(),removeAttributeNS(),"
                 + "replaceWith(),role,scroll(),scrollBy(),scrollHeight,scrollIntoView(),scrollIntoViewIfNeeded(),"
                 + "scrollLeft,scrollTo(),scrollTop,"
@@ -974,7 +974,7 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "hasAttribute(),hasAttributeNS(),hasAttributes(),id,innerHTML,"
                 + "insertAdjacentElement(),insertAdjacentHTML(),insertAdjacentText(),localName,matches(),"
                 + "namespaceURI,nextElementSibling,onbeforecopy,onbeforecut,onbeforepaste,"
-                + "onsearch,onwebkitfullscreenchange,onwebkitfullscreenerror,outerHTML,prefix,"
+                + "onsearch,onwebkitfullscreenchange,onwebkitfullscreenerror,outerHTML,part,prefix,"
                 + "previousElementSibling,remove(),removeAttribute(),removeAttributeNode(),removeAttributeNS(),"
                 + "replaceWith(),role,scroll(),scrollBy(),scrollHeight,scrollIntoView(),scrollIntoViewIfNeeded(),"
                 + "scrollLeft,scrollTo(),scrollTop,"
@@ -994,7 +994,7 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "getClientRects(),getElementsByClassName(),getElementsByTagName(),getElementsByTagNameNS(),getHTML(),"
                 + "hasAttribute(),hasAttributeNS(),hasAttributes(),id,innerHTML,insertAdjacentElement(),"
                 + "insertAdjacentHTML(),insertAdjacentText(),localName,matches(),mozMatchesSelector(),namespaceURI,"
-                + "nextElementSibling,outerHTML,prefix,previousElementSibling,releaseCapture(),remove(),"
+                + "nextElementSibling,outerHTML,part,prefix,previousElementSibling,releaseCapture(),remove(),"
                 + "removeAttribute(),removeAttributeNode(),removeAttributeNS(),replaceWith(),"
                 + "role,scroll(),scrollBy(),scrollHeight,"
                 + "scrollIntoView(),scrollLeft,scrollTo(),scrollTop,scrollWidth,setAttribute(),setAttributeNode(),"
@@ -1014,7 +1014,7 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "getClientRects(),getElementsByClassName(),getElementsByTagName(),getElementsByTagNameNS(),getHTML(),"
                 + "hasAttribute(),hasAttributeNS(),hasAttributes(),id,innerHTML,insertAdjacentElement(),"
                 + "insertAdjacentHTML(),insertAdjacentText(),localName,matches(),mozMatchesSelector(),namespaceURI,"
-                + "nextElementSibling,outerHTML,prefix,previousElementSibling,releaseCapture(),remove(),"
+                + "nextElementSibling,outerHTML,part,prefix,previousElementSibling,releaseCapture(),remove(),"
                 + "removeAttribute(),removeAttributeNode(),removeAttributeNS(),replaceWith(),"
                 + "role,scroll(),scrollBy(),scrollHeight,"
                 + "scrollIntoView(),scrollLeft,scrollTo(),scrollTop,scrollWidth,setAttribute(),setAttributeNode(),"
@@ -2395,16 +2395,19 @@ public class ElementPropertiesTest extends WebDriverTestCase {
             FF_ESR = "as,charset,crossOrigin,disabled,fetchPriority,href,hreflang,imageSizes,imageSrcset,integrity,"
                 + "media,referrerPolicy,rel,relList,rev,sheet,sizes,target,"
                 + "type")
-    @HtmlUnitNYI(CHROME = "as,charset,crossOrigin,disabled,fetchPriority,href,hreflang,imageSizes,imageSrcset,integrity,"
-                + "media,referrerPolicy,rel,relList,rev,target,"
+    @HtmlUnitNYI(CHROME = "as,blocking,charset,crossOrigin,disabled,fetchPriority,href,hreflang,imageSizes,imageSrcset,"
+                + "integrity,"
+                + "media,referrerPolicy,rel,relList,rev,sizes,target,"
                 + "type",
-            EDGE = "as,charset,crossOrigin,disabled,fetchPriority,href,hreflang,imageSizes,imageSrcset,integrity,"
-                + "media,referrerPolicy,rel,relList,rev,target,type",
+            EDGE = "as,blocking,charset,crossOrigin,disabled,fetchPriority,href,hreflang,imageSizes,imageSrcset,"
+                + "integrity,"
+                + "media,referrerPolicy,rel,relList,rev,sizes,target,type",
             FF_ESR = "as,charset,crossOrigin,disabled,fetchPriority,href,hreflang,imageSizes,imageSrcset,integrity,"
-                + "media,referrerPolicy,rel,relList,rev,target,"
+                + "media,referrerPolicy,rel,relList,rev,sizes,target,"
                 + "type",
-            FF = "as,charset,crossOrigin,disabled,fetchPriority,href,hreflang,imageSizes,imageSrcset,integrity,"
-                + "media,referrerPolicy,rel,relList,rev,target,type")
+            FF = "as,blocking,charset,crossOrigin,disabled,fetchPriority,href,hreflang,imageSizes,imageSrcset,"
+                + "integrity,"
+                + "media,referrerPolicy,rel,relList,rev,sizes,target,type")
     public void link() throws Exception {
         test("link");
     }
@@ -2680,14 +2683,6 @@ public class ElementPropertiesTest extends WebDriverTestCase {
     @Test
     @Alerts("checkValidity(),defaultValue,form,htmlFor,labels,name,reportValidity(),setCustomValidity(),type,"
                 + "validationMessage,validity,value,willValidate")
-    @HtmlUnitNYI(CHROME = "checkValidity(),defaultValue,form,labels,name,reportValidity(),setCustomValidity(),"
-                + "type,validationMessage,validity,value,willValidate",
-            EDGE = "checkValidity(),defaultValue,form,labels,name,reportValidity(),setCustomValidity(),"
-                + "type,validationMessage,validity,value,willValidate",
-            FF_ESR = "checkValidity(),defaultValue,form,labels,name,reportValidity(),setCustomValidity(),"
-                + "type,validationMessage,validity,value,willValidate",
-            FF = "checkValidity(),defaultValue,form,labels,name,reportValidity(),setCustomValidity(),"
-                + "type,validationMessage,validity,value,willValidate")
     public void output() throws Exception {
         test("output");
     }
@@ -2888,12 +2883,6 @@ public class ElementPropertiesTest extends WebDriverTestCase {
             FF_ESR = "async,charset,crossOrigin,defer,event,fetchPriority,htmlFor,integrity,noModule,referrerPolicy,"
                 + "src,text,"
                 + "type")
-    @HtmlUnitNYI(CHROME = "async,charset,crossOrigin,defer,event,fetchPriority,htmlFor,integrity,noModule,"
-                + "referrerPolicy,src,text,type",
-            EDGE = "async,charset,crossOrigin,defer,event,fetchPriority,htmlFor,integrity,noModule,referrerPolicy,"
-                + "src,text,type",
-            FF = "async,charset,crossOrigin,defer,event,fetchPriority,htmlFor,integrity,noModule,referrerPolicy,src,"
-                + "text,type")
     public void script() throws Exception {
         test("script");
     }

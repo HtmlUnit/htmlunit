@@ -3077,4 +3077,35 @@ public class ElementTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"", "0", "2 b true", "true", "x y z 3", "y z new"})
+    public void partTokenList() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var e = document.createElement('b');\n"
+            + "    log(e.part);\n"
+            + "    log(e.part.length);\n"
+            + "    e.setAttribute('part', 'a  b a');\n"
+            + "    var list = e.part;\n"
+            + "    log(list.length + ' ' + list[1] + ' ' + list.contains('b'));\n"
+            + "    log(list === e.part);\n"
+            + "    e.part = 'x y z';\n"
+            + "    log(e.getAttribute('part') + ' ' + list.length);\n"
+            + "    list.add('new');\n"
+            + "    list.remove('x');\n"
+            + "    log(e.getAttribute('part'));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

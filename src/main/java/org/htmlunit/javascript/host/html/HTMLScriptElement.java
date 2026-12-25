@@ -15,6 +15,9 @@
 package org.htmlunit.javascript.host.html;
 
 import static org.htmlunit.html.DomElement.isAttributeDefined;
+import static org.htmlunit.javascript.configuration.SupportedBrowser.CHROME;
+import static org.htmlunit.javascript.configuration.SupportedBrowser.EDGE;
+import static org.htmlunit.javascript.configuration.SupportedBrowser.FF;
 
 import java.net.MalformedURLException;
 import java.net.URL;
@@ -27,10 +30,12 @@ import org.htmlunit.html.HtmlPage;
 import org.htmlunit.html.HtmlScript;
 import org.htmlunit.html.ScriptElement;
 import org.htmlunit.html.ScriptElementSupport;
+import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxGetter;
 import org.htmlunit.javascript.configuration.JsxSetter;
+import org.htmlunit.javascript.host.dom.DOMTokenList;
 import org.htmlunit.javascript.host.dom.Node;
 
 /**
@@ -46,6 +51,8 @@ import org.htmlunit.javascript.host.dom.Node;
  */
 @JsxClass(domClass = HtmlScript.class)
 public class HTMLScriptElement extends HTMLElement {
+
+    private DOMTokenList blocking_;
 
     /**
      * JavaScript constructor.
@@ -361,5 +368,29 @@ public class HTMLScriptElement extends HTMLElement {
     @JsxSetter
     public void setReferrerPolicy(final Object referrerPolicy) {
         setNullableAttribute("referrerpolicy", referrerPolicy);
+    }
+
+    /**
+     * Returns the {@code blocking} property.
+     *
+     * @return the live list with the tokens of the {@code blocking} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLScriptElement/blocking">MDN Documentation</a>
+     */
+    @JsxGetter({CHROME, EDGE, FF})
+    public DOMTokenList getBlocking() {
+        if (blocking_ == null) {
+            blocking_ = new DOMTokenList(this, "blocking");
+        }
+        return blocking_;
+    }
+
+    /**
+     * Sets the {@code blocking} property; like in the browsers this sets the attribute.
+     *
+     * @param blocking the new value
+     */
+    @JsxSetter({CHROME, EDGE, FF})
+    public void setBlocking(final Object blocking) {
+        getDomNodeOrDie().setAttribute("blocking", JavaScriptEngine.toString(blocking));
     }
 }

@@ -15,6 +15,9 @@
 package org.htmlunit.javascript.host.html;
 
 import static org.htmlunit.BrowserVersionFeatures.HTMLLINK_AS_AUDIO_VIDEO;
+import static org.htmlunit.javascript.configuration.SupportedBrowser.CHROME;
+import static org.htmlunit.javascript.configuration.SupportedBrowser.EDGE;
+import static org.htmlunit.javascript.configuration.SupportedBrowser.FF;
 
 import java.net.MalformedURLException;
 
@@ -42,6 +45,9 @@ import org.htmlunit.javascript.host.dom.DOMTokenList;
  */
 @JsxClass(domClass = HtmlLink.class)
 public class HTMLLinkElement extends HTMLElement {
+
+    private DOMTokenList sizes_;
+    private DOMTokenList blocking_;
 
     private static final Log LOG = LogFactory.getLog(HTMLLinkElement.class);
 
@@ -456,5 +462,53 @@ public class HTMLLinkElement extends HTMLElement {
     @JsxSetter
     public void setReferrerPolicy(final String referrerPolicy) {
         getDomNodeOrDie().setAttribute("referrerpolicy", referrerPolicy);
+    }
+
+    /**
+     * Returns the {@code sizes} property.
+     *
+     * @return the live list with the tokens of the {@code sizes} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLLinkElement/sizes">MDN Documentation</a>
+     */
+    @JsxGetter
+    public DOMTokenList getSizes() {
+        if (sizes_ == null) {
+            sizes_ = new DOMTokenList(this, "sizes");
+        }
+        return sizes_;
+    }
+
+    /**
+     * Sets the {@code sizes} property; like in the browsers this sets the attribute.
+     *
+     * @param sizes the new value
+     */
+    @JsxSetter
+    public void setSizes(final Object sizes) {
+        getDomNodeOrDie().setAttribute("sizes", JavaScriptEngine.toString(sizes));
+    }
+
+    /**
+     * Returns the {@code blocking} property.
+     *
+     * @return the live list with the tokens of the {@code blocking} attribute
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLLinkElement/blocking">MDN Documentation</a>
+     */
+    @JsxGetter({CHROME, EDGE, FF})
+    public DOMTokenList getBlocking() {
+        if (blocking_ == null) {
+            blocking_ = new DOMTokenList(this, "blocking");
+        }
+        return blocking_;
+    }
+
+    /**
+     * Sets the {@code blocking} property; like in the browsers this sets the attribute.
+     *
+     * @param blocking the new value
+     */
+    @JsxSetter({CHROME, EDGE, FF})
+    public void setBlocking(final Object blocking) {
+        getDomNodeOrDie().setAttribute("blocking", JavaScriptEngine.toString(blocking));
     }
 }

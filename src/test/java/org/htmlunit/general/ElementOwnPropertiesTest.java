@@ -668,7 +668,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "matches(),moveBefore(),"
                 + "namespaceURI[GCE],nextElementSibling[GCE],onbeforecopy[GSCE],onbeforecut[GSCE],onbeforepaste[GSCE],"
                 + "onsearch[GSCE],onwebkitfullscreenchange[GSCE],onwebkitfullscreenerror[GSCE],outerHTML[GSCE],"
-                + "prefix[GCE],prepend(),previousElementSibling[GCE],querySelector(),querySelectorAll(),remove(),"
+                + "part[GSCE],prefix[GCE],prepend(),previousElementSibling[GCE],querySelector(),querySelectorAll(),"
+                + "remove(),"
                 + "removeAttribute(),removeAttributeNode(),removeAttributeNS(),replaceChildren(),replaceWith(),"
                 + "role[GSCE],scroll(),scrollBy(),scrollHeight[GCE],scrollIntoView(),scrollIntoViewIfNeeded(),"
                 + "scrollLeft[GSCE],scrollTo(),scrollTop[GSCE],"
@@ -696,7 +697,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "matches(),moveBefore(),"
                 + "namespaceURI[GCE],nextElementSibling[GCE],onbeforecopy[GSCE],onbeforecut[GSCE],onbeforepaste[GSCE],"
                 + "onsearch[GSCE],onwebkitfullscreenchange[GSCE],onwebkitfullscreenerror[GSCE],outerHTML[GSCE],"
-                + "prefix[GCE],prepend(),previousElementSibling[GCE],querySelector(),querySelectorAll(),remove(),"
+                + "part[GSCE],prefix[GCE],prepend(),previousElementSibling[GCE],querySelector(),querySelectorAll(),"
+                + "remove(),"
                 + "removeAttribute(),removeAttributeNode(),removeAttributeNS(),replaceChildren(),replaceWith(),"
                 + "role[GSCE],scroll(),scrollBy(),scrollHeight[GCE],scrollIntoView(),scrollIntoViewIfNeeded(),"
                 + "scrollLeft[GSCE],scrollTo(),scrollTop[GSCE],"
@@ -723,7 +725,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "id[GSCE],innerHTML[GSCE],insertAdjacentElement(),insertAdjacentHTML(),insertAdjacentText(),"
                 + "lastElementChild[GCE],localName[GCE],matches(),moveBefore(),"
                 + "mozMatchesSelector(),namespaceURI[GCE],"
-                + "nextElementSibling[GCE],outerHTML[GSCE],prefix[GCE],prepend(),previousElementSibling[GCE],"
+                + "nextElementSibling[GCE],outerHTML[GSCE],part[GSCE],prefix[GCE],prepend(),"
+                + "previousElementSibling[GCE],"
                 + "querySelector(),querySelectorAll(),releaseCapture(),remove(),removeAttribute(),"
                 + "removeAttributeNode(),removeAttributeNS(),replaceChildren(),replaceWith(),"
                 + "role[GSCE],scroll(),scrollBy(),scrollHeight[GCE],scrollIntoView(),scrollLeft[GSCE],scrollTo(),"
@@ -752,7 +755,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "id[GSCE],innerHTML[GSCE],insertAdjacentElement(),insertAdjacentHTML(),insertAdjacentText(),"
                 + "lastElementChild[GCE],localName[GCE],matches(),moveBefore(),"
                 + "mozMatchesSelector(),namespaceURI[GCE],"
-                + "nextElementSibling[GCE],outerHTML[GSCE],prefix[GCE],prepend(),previousElementSibling[GCE],"
+                + "nextElementSibling[GCE],outerHTML[GSCE],part[GSCE],prefix[GCE],prepend(),"
+                + "previousElementSibling[GCE],"
                 + "querySelector(),querySelectorAll(),releaseCapture(),remove(),removeAttribute(),"
                 + "removeAttributeNode(),removeAttributeNS(),replaceChildren(),replaceWith(),"
                 + "role[GSCE],scroll(),scrollBy(),scrollHeight[GCE],scrollIntoView(),scrollLeft[GSCE],scrollTo(),"
@@ -930,7 +934,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "hasAttributes(),id[GSCE],innerHTML[GSCE],insertAdjacentElement(),insertAdjacentHTML(),"
                 + "insertAdjacentText(),lastElementChild[GCE],localName[GCE],matches(),moveBefore(),namespaceURI[GCE],"
                 + "nextElementSibling[GCE],onbeforecopy[GSCE],onbeforecut[GSCE],onbeforepaste[GSCE],onsearch[GSCE],"
-                + "onwebkitfullscreenchange[GSCE],onwebkitfullscreenerror[GSCE],outerHTML[GSCE],prefix[GCE],prepend(),"
+                + "onwebkitfullscreenchange[GSCE],onwebkitfullscreenerror[GSCE],outerHTML[GSCE],part[GSCE],"
+                + "prefix[GCE],prepend(),"
                 + "previousElementSibling[GCE],querySelector(),querySelectorAll(),remove(),removeAttribute(),"
                 + "removeAttributeNode(),removeAttributeNS(),replaceChildren(),replaceWith(),"
                 + "role[GSCE],scroll(),scrollBy(),scrollHeight[GCE],"
@@ -959,7 +964,8 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "hasAttributes(),id[GSCE],innerHTML[GSCE],insertAdjacentElement(),insertAdjacentHTML(),"
                 + "insertAdjacentText(),lastElementChild[GCE],localName[GCE],matches(),moveBefore(),namespaceURI[GCE],"
                 + "nextElementSibling[GCE],onbeforecopy[GSCE],onbeforecut[GSCE],onbeforepaste[GSCE],onsearch[GSCE],"
-                + "onwebkitfullscreenchange[GSCE],onwebkitfullscreenerror[GSCE],outerHTML[GSCE],prefix[GCE],prepend(),"
+                + "onwebkitfullscreenchange[GSCE],onwebkitfullscreenerror[GSCE],outerHTML[GSCE],part[GSCE],"
+                + "prefix[GCE],prepend(),"
                 + "previousElementSibling[GCE],querySelector(),querySelectorAll(),remove(),removeAttribute(),"
                 + "removeAttributeNode(),removeAttributeNS(),replaceChildren(),replaceWith(),"
                 + "role[GSCE],scroll(),scrollBy(),scrollHeight[GCE],"
@@ -988,7 +994,7 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "insertAdjacentText(),lastElementChild[GCE],localName[GCE],"
                 + "matches(),moveBefore(),"
                 + "mozMatchesSelector(),namespaceURI[GCE],"
-                + "nextElementSibling[GCE],outerHTML[GSCE],prefix[GCE],prepend(),"
+                + "nextElementSibling[GCE],outerHTML[GSCE],part[GSCE],prefix[GCE],prepend(),"
                 + "previousElementSibling[GCE],querySelector(),querySelectorAll(),releaseCapture(),"
                 + "remove(),removeAttribute(),"
                 + "removeAttributeNode(),removeAttributeNS(),replaceChildren(),replaceWith(),"
@@ -1017,7 +1023,7 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "insertAdjacentText(),lastElementChild[GCE],localName[GCE],"
                 + "matches(),moveBefore(),"
                 + "mozMatchesSelector(),namespaceURI[GCE],"
-                + "nextElementSibling[GCE],outerHTML[GSCE],prefix[GCE],prepend(),"
+                + "nextElementSibling[GCE],outerHTML[GSCE],part[GSCE],prefix[GCE],prepend(),"
                 + "previousElementSibling[GCE],querySelector(),querySelectorAll(),releaseCapture(),"
                 + "remove(),removeAttribute(),"
                 + "removeAttributeNode(),removeAttributeNS(),replaceChildren(),replaceWith(),"
@@ -7941,25 +7947,28 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "href[GSCE],hreflang[GSCE],imageSizes[GSCE],imageSrcset[GSCE],integrity[GSCE],media[GSCE],"
                 + "referrerPolicy[GSCE],rel[GSCE],relList[GSCE],rev[GSCE],sheet[GCE],sizes[GSCE],target[GSCE],"
                 + "type[GSCE]")
-    @HtmlUnitNYI(CHROME = "as[GSCE],charset[GSCE],constructor(),crossOrigin[GSCE],disabled[GSCE],fetchPriority[GSCE],"
+    @HtmlUnitNYI(CHROME = "as[GSCE],blocking[GSCE],charset[GSCE],constructor(),crossOrigin[GSCE],disabled[GSCE],"
+                + "fetchPriority[GSCE],"
                 + "href[GSCE],hreflang[GSCE],imageSizes[GSCE],"
                 + "imageSrcset[GSCE],integrity[GSCE],media[GSCE],referrerPolicy[GSCE],rel[GSCE],relList[GSCE],"
-                + "rev[GSCE],target[GSCE],"
+                + "rev[GSCE],sizes[GSCE],target[GSCE],"
                 + "type[GSCE]",
-            EDGE = "as[GSCE],charset[GSCE],constructor(),crossOrigin[GSCE],disabled[GSCE],fetchPriority[GSCE],"
+            EDGE = "as[GSCE],blocking[GSCE],charset[GSCE],constructor(),crossOrigin[GSCE],disabled[GSCE],"
+                + "fetchPriority[GSCE],"
                 + "href[GSCE],hreflang[GSCE],imageSizes[GSCE],"
                 + "imageSrcset[GSCE],integrity[GSCE],media[GSCE],referrerPolicy[GSCE],rel[GSCE],relList[GSCE],"
-                + "rev[GSCE],target[GSCE],"
+                + "rev[GSCE],sizes[GSCE],target[GSCE],"
                 + "type[GSCE]",
-            FF = "as[GSCE],charset[GSCE],constructor(),crossOrigin[GSCE],disabled[GSCE],fetchPriority[GSCE],"
+            FF = "as[GSCE],blocking[GSCE],charset[GSCE],constructor(),crossOrigin[GSCE],disabled[GSCE],"
+                + "fetchPriority[GSCE],"
                 + "href[GSCE],hreflang[GSCE],imageSizes[GSCE],"
                 + "imageSrcset[GSCE],integrity[GSCE],media[GSCE],referrerPolicy[GSCE],rel[GSCE],relList[GSCE],"
-                + "rev[GSCE],target[GSCE],"
+                + "rev[GSCE],sizes[GSCE],target[GSCE],"
                 + "type[GSCE]",
             FF_ESR = "as[GSCE],charset[GSCE],constructor(),crossOrigin[GSCE],disabled[GSCE],fetchPriority[GSCE],"
                 + "href[GSCE],hreflang[GSCE],imageSizes[GSCE],"
                 + "imageSrcset[GSCE],integrity[GSCE],media[GSCE],referrerPolicy[GSCE],rel[GSCE],relList[GSCE],"
-                + "rev[GSCE],target[GSCE],"
+                + "rev[GSCE],sizes[GSCE],target[GSCE],"
                 + "type[GSCE]")
     public void link() throws Exception {
         test("link");
@@ -9953,18 +9962,6 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
             FF_ESR = "checkValidity(),constructor(),defaultValue[GSCE],form[GCE],htmlFor[GSCE],labels[GCE],name[GSCE],"
                 + "reportValidity(),setCustomValidity(),type[GCE],validationMessage[GCE],validity[GCE],value[GSCE],"
                 + "willValidate[GCE]")
-    @HtmlUnitNYI(CHROME = "checkValidity(),constructor(),defaultValue[GSCE],form[GCE],labels[GCE],name[GSCE],"
-                + "reportValidity(),setCustomValidity(),"
-                + "type[GCE],validationMessage[GCE],validity[GCE],value[GSCE],willValidate[GCE]",
-            EDGE = "checkValidity(),constructor(),defaultValue[GSCE],form[GCE],labels[GCE],name[GSCE],"
-                + "reportValidity(),setCustomValidity(),"
-                + "type[GCE],validationMessage[GCE],validity[GCE],value[GSCE],willValidate[GCE]",
-            FF_ESR = "checkValidity(),constructor(),defaultValue[GSCE],form[GCE],labels[GCE],name[GSCE],"
-                + "reportValidity(),setCustomValidity(),"
-                + "type[GCE],validationMessage[GCE],validity[GCE],value[GSCE],willValidate[GCE]",
-            FF = "checkValidity(),constructor(),defaultValue[GSCE],form[GCE],labels[GCE],name[GSCE],"
-                + "reportValidity(),setCustomValidity(),"
-                + "type[GCE],validationMessage[GCE],validity[GCE],value[GSCE],willValidate[GCE]")
     public void output() throws Exception {
         test("output");
     }
@@ -11901,15 +11898,16 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "fetchPriority[GSCE],htmlFor[GSCE],innerText[GSCE],integrity[GSCE],noModule[GSCE],"
                 + "referrerPolicy[GSCE],src[GSCE],text[GSCE],textContent[GSCE],"
                 + "type[GSCE]")
-    @HtmlUnitNYI(CHROME = "async[GSCE],charset[GSCE],constructor(),crossOrigin[GSCE],defer[GSCE],event[GSCE],"
+    @HtmlUnitNYI(CHROME = "async[GSCE],blocking[GSCE],charset[GSCE],constructor(),crossOrigin[GSCE],defer[GSCE],"
+                + "event[GSCE],"
                 + "fetchPriority[GSCE],htmlFor[GSCE],"
                 + "integrity[GSCE],noModule[GSCE],referrerPolicy[GSCE],src[GSCE],"
                 + "text[GSCE],type[GSCE]",
-            EDGE = "async[GSCE],charset[GSCE],constructor(),crossOrigin[GSCE],defer[GSCE],event[GSCE],"
+            EDGE = "async[GSCE],blocking[GSCE],charset[GSCE],constructor(),crossOrigin[GSCE],defer[GSCE],event[GSCE],"
                 + "fetchPriority[GSCE],htmlFor[GSCE],integrity[GSCE],"
                 + "noModule[GSCE],referrerPolicy[GSCE],src[GSCE],"
                 + "text[GSCE],type[GSCE]",
-            FF = "async[GSCE],charset[GSCE],constructor(),crossOrigin[GSCE],defer[GSCE],event[GSCE],"
+            FF = "async[GSCE],blocking[GSCE],charset[GSCE],constructor(),crossOrigin[GSCE],defer[GSCE],event[GSCE],"
                 + "fetchPriority[GSCE],htmlFor[GSCE],integrity[GSCE],"
                 + "noModule[GSCE],referrerPolicy[GSCE],src[GSCE],"
                 + "text[GSCE],type[GSCE]",

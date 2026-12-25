@@ -390,4 +390,60 @@ public class HTMLLinkElementTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"", "0", "2 b true", "true", "x y z 3", "y z new"})
+    public void sizesTokenList() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var e = document.createElement('link');\n"
+            + "    log(e.sizes);\n"
+            + "    log(e.sizes.length);\n"
+            + "    e.setAttribute('sizes', 'a  b a');\n"
+            + "    var list = e.sizes;\n"
+            + "    log(list.length + ' ' + list[1] + ' ' + list.contains('b'));\n"
+            + "    log(list === e.sizes);\n"
+            + "    e.sizes = 'x y z';\n"
+            + "    log(e.getAttribute('sizes') + ' ' + list.length);\n"
+            + "    list.add('new');\n"
+            + "    list.remove('x');\n"
+            + "    log(e.getAttribute('sizes'));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"true", "true", "false"},
+            FF_ESR = "undefined")
+    public void blockingSupports() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var e = document.createElement('link');\n"
+            + "    if (e.blocking === undefined) { log('undefined'); return; }\n"
+            + "    log(e.blocking.supports('render'));\n"
+            + "    log(e.blocking.supports('RENDER'));\n"
+            + "    log(e.blocking.supports('foo'));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

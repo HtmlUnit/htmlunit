@@ -8,6 +8,9 @@
 
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
+            <action type="add" dev="rbri">
+                Element.part, link.sizes, link.blocking, script.blocking, and output.htmlFor implemented.
+            </action>
             <action type="fix" dev="rbri">
                 The autocomplete property of input elements returns the normalized value.
             </action>
