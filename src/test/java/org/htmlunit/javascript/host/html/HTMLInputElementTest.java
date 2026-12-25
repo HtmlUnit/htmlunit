@@ -4267,4 +4267,182 @@ public class HTMLInputElementTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"false", "true false false", "true true", "false", "true", "true"})
+    public void indeterminate() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var c = document.getElementById('c');\n"
+            + "    log(c.indeterminate);\n"
+            + "    c.indeterminate = true;\n"
+            + "    log(c.indeterminate + ' ' + c.checked + ' ' + c.hasAttribute('indeterminate'));\n"
+            + "    c.checked = true;\n"
+            + "    log(c.indeterminate + ' ' + c.checked);\n"
+            + "    c.indeterminate = 0;\n"
+            + "    log(c.indeterminate);\n"
+            + "    c.indeterminate = 'x';\n"
+            + "    log(c.indeterminate);\n"
+            + "    log(c.cloneNode().indeterminate);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <input type='checkbox' id='c'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"click false true", "false true"})
+    public void indeterminateClick() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var c = document.getElementById('c');\n"
+            + "    c.addEventListener('click', e => log('click ' + c.indeterminate + ' ' + c.checked));\n"
+            + "    c.indeterminate = true;\n"
+            + "    c.click();\n"
+            + "    log(c.indeterminate + ' ' + c.checked);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <input type='checkbox' id='c'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"click false true", "true false", "click false true", "false false"})
+    public void indeterminateClickCanceled() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var c = document.getElementById('c');\n"
+            + "    c.addEventListener('click', e => { log('click ' + c.indeterminate + ' ' + c.checked); e.preventDefault(); });\n"
+            + "    c.indeterminate = true;\n"
+            + "    c.click();\n"
+            + "    log(c.indeterminate + ' ' + c.checked);\n"
+            + "    c.indeterminate = false;\n"
+            + "    c.click();\n"
+            + "    log(c.indeterminate + ' ' + c.checked);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <input type='checkbox' id='c'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"text true", "true"})
+    public void indeterminateOtherTypes() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var i = document.createElement('input');\n"
+            + "    i.indeterminate = true;\n"
+            + "    log(i.type + ' ' + i.indeterminate);\n"
+            + "    var c = document.getElementById('c');\n"
+            + "    c.indeterminate = true;\n"
+            + "    document.getElementById('f').reset();\n"
+            + "    log(c.indeterminate);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <form id='f'><input type='checkbox' id='c'></form>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"null", "[object HTMLDataListElement]", "true", "null", "null", "unknown", "null"})
+    public void list() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var i = document.getElementById('i');\n"
+            + "    var data = document.getElementById('data');\n"
+            + "    log(i.list);\n"
+            + "    i.setAttribute('list', 'data');\n"
+            + "    log(i.list);\n"
+            + "    log(i.list === data);\n"
+            + "    i.setAttribute('list', 'div');\n"
+            + "    log(i.list);\n"
+            + "    i.setAttribute('list', 'unknown');\n"
+            + "    log(i.list);\n"
+            + "    i.list = data;\n"
+            + "    log(i.getAttribute('list'));\n"
+            + "    var detached = document.createElement('input');\n"
+            + "    detached.setAttribute('list', 'data');\n"
+            + "    log(detached.list);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <input id='i'>\n"
+            + "  <datalist id='data'><option value='1'></datalist>\n"
+            + "  <div id='div'></div>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"text true", "search true", "url true", "tel true", "email true", "number true",
+                "range true", "date true", "month true", "week true", "time true", "datetime-local true",
+                "color true", "hidden false", "password false", "checkbox false", "radio false",
+                "file false", "submit false", "image false", "reset false", "button false"})
+    public void listTypes() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var i = document.getElementById('i');\n"
+            + "    ['text', 'search', 'url', 'tel', 'email', 'number', 'range', 'date', 'month', 'week', 'time', 'datetime-local',\n"
+            + "     'color', 'hidden', 'password', 'checkbox', 'radio', 'file', 'submit', 'image', 'reset', 'button'].forEach(t => {\n"
+            + "      i.type = t;\n"
+            + "      log(t + ' ' + (i.list !== null));\n"
+            + "    });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <input id='i' list='data'>\n"
+            + "  <datalist id='data'><option value='1'></datalist>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

@@ -4708,4 +4708,39 @@ public class CSSSelectorTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"r1,r2,p1", "c1,c2,r1,r2,p1", "c2,p1"})
+    public void indeterminate() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function dump() {\n"
+            + "    log(Array.from(document.querySelectorAll(':indeterminate')).map(e => e.id));\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    dump();\n"
+            + "    document.getElementById('c1').indeterminate = true;\n"
+            + "    document.getElementById('c2').indeterminate = true;\n"
+            + "    document.getElementById('t1').indeterminate = true;\n"
+            + "    document.getElementById('r3').indeterminate = true;\n"
+            + "    dump();\n"
+            + "    document.getElementById('c1').click();\n"
+            + "    document.getElementById('r1').click();\n"
+            + "    dump();\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <input type='checkbox' id='c1'><input type='checkbox' id='c2' checked><input id='t1'>\n"
+            + "  <form><input type='radio' name='r' id='r1'><input type='radio' name='r' id='r2'></form>\n"
+            + "  <form><input type='radio' name='r' id='r3'><input type='radio' name='r' id='r4' checked></form>\n"
+            + "  <progress id='p1'></progress><progress id='p2' value='0.5'></progress>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

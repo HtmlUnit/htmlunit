@@ -23,9 +23,11 @@ import java.io.IOException;
 import org.htmlunit.html.DomElement;
 import org.htmlunit.html.DomNode;
 import org.htmlunit.html.HtmlCheckBoxInput;
+import org.htmlunit.html.HtmlDataList;
 import org.htmlunit.html.HtmlFileInput;
 import org.htmlunit.html.HtmlInput;
 import org.htmlunit.html.HtmlNumberInput;
+import org.htmlunit.html.HtmlPage;
 import org.htmlunit.html.HtmlRadioButtonInput;
 import org.htmlunit.html.HtmlTextInput;
 import org.htmlunit.html.impl.SelectableTextInput;
@@ -714,6 +716,53 @@ public class HTMLInputElement extends HTMLElement {
     @JsxSetter
     public void setHeight(final int height) {
         getDomNodeOrDie().setAttribute("height", Integer.toString(height));
+    }
+
+    /**
+     * Returns the indeterminate state of the check box.
+     *
+     * @return the indeterminate state
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLInputElement/indeterminate">MDN Documentation</a>
+     */
+    @JsxGetter
+    public boolean isIndeterminate() {
+        return getDomNodeOrDie().isIndeterminate();
+    }
+
+    /**
+     * Sets the indeterminate state of the check box.
+     *
+     * @param indeterminate the new state
+     */
+    @JsxSetter
+    public void setIndeterminate(final boolean indeterminate) {
+        getDomNodeOrDie().setIndeterminate(indeterminate);
+    }
+
+    /**
+     * Returns the {@code datalist} element the {@code list} attribute points to.
+     *
+     * @return the element or {@code null} if there is no such datalist
+     *         or this type of input does not support suggestions
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLInputElement/list">MDN Documentation</a>
+     */
+    @JsxGetter
+    public HTMLDataListElement getList() {
+        final HtmlInput input = getDomNodeOrDie();
+        switch (getType()) {
+            case "hidden", "checkbox", "radio", "file", "submit", "image", "reset", "button", "password":
+                return null;
+            default:
+        }
+
+        final String listId = input.getAttributeDirect("list");
+        if (!org.htmlunit.util.StringUtils.isEmptyOrNull(listId)
+                && input.isAttachedToPage()
+                && input.getPage() instanceof HtmlPage page
+                && page.getElementById(listId) instanceof HtmlDataList dataList) {
+            return dataList.getScriptableObject();
+        }
+        return null;
     }
 
     /**

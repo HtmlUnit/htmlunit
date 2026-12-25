@@ -83,6 +83,8 @@ public abstract class HtmlInput extends HtmlElement implements DisabledElement, 
     private Object valueAtFocus_;
     private String customValidity_;
 
+    private boolean indeterminate_;
+
     /**
      * Creates an instance.
      *
@@ -547,6 +549,25 @@ public abstract class HtmlInput extends HtmlElement implements DisabledElement, 
      */
     public boolean isChecked() {
         return hasAttribute(ATTRIBUTE_CHECKED);
+    }
+
+    /**
+     * Returns the indeterminate state. This is only visible for the user of a check box, the
+     * state has no influence on the checked state or the submitted values.
+     *
+     * @return {@code true} if the state is indeterminate
+     */
+    public boolean isIndeterminate() {
+        return indeterminate_;
+    }
+
+    /**
+     * Sets the indeterminate state.
+     *
+     * @param indeterminate the new state
+     */
+    public void setIndeterminate(final boolean indeterminate) {
+        indeterminate_ = indeterminate;
     }
 
     /**

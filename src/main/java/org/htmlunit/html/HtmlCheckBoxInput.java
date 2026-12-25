@@ -47,6 +47,9 @@ public class HtmlCheckBoxInput extends HtmlInput implements LabelableElement {
     private boolean defaultCheckedState_;
     private boolean checkedState_;
 
+    /** The indeterminate state before the click; restored if the click is canceled. */
+    private boolean indeterminateBeforeClick_;
+
     /**
      * Creates an instance.
      * If no value is specified, it is set to "on" as browsers do
@@ -115,6 +118,8 @@ public class HtmlCheckBoxInput extends HtmlInput implements LabelableElement {
     @Override
     protected boolean doClickStateUpdate(final boolean shiftKey, final boolean ctrlKey) throws IOException {
         checkedState_ = !isChecked();
+        indeterminateBeforeClick_ = isIndeterminate();
+        setIndeterminate(false);
         super.doClickStateUpdate(shiftKey, ctrlKey);
         return true;
     }
@@ -142,6 +147,7 @@ public class HtmlCheckBoxInput extends HtmlInput implements LabelableElement {
     @Override
     protected void preventDefault() {
         checkedState_ = !checkedState_;
+        setIndeterminate(indeterminateBeforeClick_);
     }
 
     /**

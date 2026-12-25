@@ -102,6 +102,7 @@ import org.htmlunit.html.HtmlInput;
 import org.htmlunit.html.HtmlLink;
 import org.htmlunit.html.HtmlOption;
 import org.htmlunit.html.HtmlPage;
+import org.htmlunit.html.HtmlProgress;
 import org.htmlunit.html.HtmlRadioButtonInput;
 import org.htmlunit.html.HtmlStyle;
 import org.htmlunit.html.HtmlTextArea;
@@ -944,6 +945,40 @@ public class CssStyleSheet implements Serializable {
         return false;
     }
 
+    private static boolean isIndeterminate(final DomElement element) {
+        if (element instanceof HtmlCheckBoxInput checkBox) {
+            return checkBox.isIndeterminate();
+        }
+        if (element instanceof HtmlProgress) {
+            return !element.hasAttribute("value");
+        }
+        if (element instanceof HtmlRadioButtonInput radio) {
+            // no button of the group is checked
+            if (radio.isChecked()) {
+                return false;
+            }
+            final String name = radio.getNameAttribute();
+            if (StringUtils.isEmptyOrNull(name)) {
+                return true;
+            }
+
+            DomNode root = radio;
+            while (root.getParentNode() != null) {
+                root = root.getParentNode();
+            }
+            for (final DomNode node : root.getDescendants()) {
+                if (node instanceof HtmlRadioButtonInput other
+                        && other.isChecked()
+                        && name.equals(other.getNameAttribute())
+                        && other.getEnclosingForm() == radio.getEnclosingForm()) {
+                    return false;
+                }
+            }
+            return true;
+        }
+        return false;
+    }
+
     private static boolean selectsPseudoClass(
             final BrowserVersion browserVersion,
             final DomElement element,
@@ -988,6 +1023,9 @@ public class CssStyleSheet implements Serializable {
 
             case "scope":
                 return element == (scope == null ? element.getPage().getDocumentElement() : scope);
+
+            case "indeterminate":
+                return isIndeterminate(element);
 
             case "checked":
                 return (element instanceof HtmlCheckBoxInput hcbi && hcbi.isChecked())

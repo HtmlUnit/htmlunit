@@ -3380,22 +3380,26 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "willValidate")
     @HtmlUnitNYI(CHROME = "accept,align,alt,autocomplete,checked,checkValidity(),defaultChecked,defaultValue,"
                 + "disabled,files,form,formNoValidate,"
-                + "height,labels,max,maxLength,min,minLength,name,placeholder,readOnly,reportValidity(),"
+                + "height,indeterminate,labels,list,max,maxLength,min,minLength,name,placeholder,readOnly,"
+                + "reportValidity(),"
                 + "required,select(),selectionEnd,selectionStart,setCustomValidity(),setSelectionRange(),"
                 + "size,src,step,type,validationMessage,validity,value,width,willValidate",
             EDGE = "accept,align,alt,autocomplete,checked,checkValidity(),defaultChecked,defaultValue,"
                 + "disabled,files,form,formNoValidate,"
-                + "height,labels,max,maxLength,min,minLength,name,placeholder,readOnly,reportValidity(),"
+                + "height,indeterminate,labels,list,max,maxLength,min,minLength,name,placeholder,readOnly,"
+                + "reportValidity(),"
                 + "required,select(),selectionEnd,selectionStart,setCustomValidity(),setSelectionRange(),"
                 + "size,src,step,type,validationMessage,validity,value,width,willValidate",
             FF_ESR = "accept,align,alt,autocomplete,checked,checkValidity(),defaultChecked,defaultValue,disabled,"
                 + "files,form,formNoValidate,"
-                + "height,labels,max,maxLength,min,minLength,name,placeholder,readOnly,reportValidity(),"
+                + "height,indeterminate,labels,list,max,maxLength,min,minLength,name,placeholder,readOnly,"
+                + "reportValidity(),"
                 + "required,select(),selectionEnd,selectionStart,setCustomValidity(),setSelectionRange(),"
                 + "size,src,step,textLength,type,validationMessage,validity,value,width,willValidate",
             FF = "accept,align,alt,autocomplete,checked,checkValidity(),defaultChecked,defaultValue,disabled,"
                 + "files,form,formNoValidate,"
-                + "height,labels,max,maxLength,min,minLength,name,placeholder,readOnly,reportValidity(),"
+                + "height,indeterminate,labels,list,max,maxLength,min,minLength,name,placeholder,readOnly,"
+                + "reportValidity(),"
                 + "required,select(),selectionEnd,selectionStart,setCustomValidity(),setSelectionRange(),"
                 + "size,src,step,textLength,type,validationMessage,validity,value,width,willValidate")
     public void input() throws Exception {
