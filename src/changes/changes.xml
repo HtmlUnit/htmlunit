@@ -9,6 +9,11 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                Input type range: invalid values of min, max, step, and value (e.g. 'NaN' or 'Infinity') are ignored
+                and no longer result in the value 'NaN'; an invalid value is replaced by the default value and
+                step='any' is supported.
+            </action>
+            <action type="fix" dev="rbri">
                 The properties form.method, form.enctype, dir, scope, and contentEditable return the normalized value
                 (e.g. form.method returns 'get' if there is no or an invalid attribute); contentEditable throws a
                 SyntaxError for invalid values.

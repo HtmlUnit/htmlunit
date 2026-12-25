@@ -276,4 +276,60 @@ public class HtmlUtilsTest {
         assertEquals(7, HtmlUtils.parseNonNegativeIntegerClamped(".5", 1, 1000, 7));
         assertEquals(7, HtmlUtils.parseNonNegativeIntegerClamped("a5", 1, 1000, 7));
     }
+
+    /**
+     * Test case.
+     */
+    @Test
+    public void parseValidFloatingPointNumber() {
+        assertEquals(0.0, HtmlUtils.parseValidFloatingPointNumber("0", 7));
+        assertEquals(-0.0, HtmlUtils.parseValidFloatingPointNumber("-0", 7));
+        assertEquals(5.0, HtmlUtils.parseValidFloatingPointNumber("5", 7));
+        assertEquals(-5.25, HtmlUtils.parseValidFloatingPointNumber("-5.25", 7));
+        assertEquals(0.5, HtmlUtils.parseValidFloatingPointNumber(".5", 7));
+        assertEquals(-0.5, HtmlUtils.parseValidFloatingPointNumber("-.5", 7));
+        assertEquals(1000.0, HtmlUtils.parseValidFloatingPointNumber("1e3", 7));
+        assertEquals(1000.0, HtmlUtils.parseValidFloatingPointNumber("1E+3", 7));
+        assertEquals(0.15, HtmlUtils.parseValidFloatingPointNumber("1.5e-1", 7));
+        assertEquals(7.0, HtmlUtils.parseValidFloatingPointNumber("007", 7));
+    }
+
+    /**
+     * Test case.
+     */
+    @Test
+    public void parseValidFloatingPointNumberError() {
+        assertEquals(7.0, HtmlUtils.parseValidFloatingPointNumber(null, 7));
+        assertEquals(7.0, HtmlUtils.parseValidFloatingPointNumber("", 7));
+        assertEquals(7.0, HtmlUtils.parseValidFloatingPointNumber(" ", 7));
+        assertEquals(7.0, HtmlUtils.parseValidFloatingPointNumber("abc", 7));
+        assertEquals(7.0, HtmlUtils.parseValidFloatingPointNumber("+5", 7));
+        assertEquals(7.0, HtmlUtils.parseValidFloatingPointNumber(" 5", 7));
+        assertEquals(7.0, HtmlUtils.parseValidFloatingPointNumber("5 ", 7));
+        assertEquals(7.0, HtmlUtils.parseValidFloatingPointNumber("5.", 7));
+        assertEquals(7.0, HtmlUtils.parseValidFloatingPointNumber(".", 7));
+        assertEquals(7.0, HtmlUtils.parseValidFloatingPointNumber("-", 7));
+        assertEquals(7.0, HtmlUtils.parseValidFloatingPointNumber("1e", 7));
+        assertEquals(7.0, HtmlUtils.parseValidFloatingPointNumber("5px", 7));
+        assertEquals(7.0, HtmlUtils.parseValidFloatingPointNumber("5d", 7));
+        assertEquals(7.0, HtmlUtils.parseValidFloatingPointNumber("5f", 7));
+        assertEquals(7.0, HtmlUtils.parseValidFloatingPointNumber("0x1", 7));
+        assertEquals(7.0, HtmlUtils.parseValidFloatingPointNumber("0x1p3", 7));
+        assertEquals(7.0, HtmlUtils.parseValidFloatingPointNumber("NaN", 7));
+        assertEquals(7.0, HtmlUtils.parseValidFloatingPointNumber("Infinity", 7));
+        assertEquals(7.0, HtmlUtils.parseValidFloatingPointNumber("-Infinity", 7));
+        assertEquals(7.0, HtmlUtils.parseValidFloatingPointNumber("1_000", 7));
+        assertEquals(7.0, HtmlUtils.parseValidFloatingPointNumber("\u0663", 7));
+    }
+
+    /**
+     * Test case.
+     */
+    @Test
+    public void parseValidFloatingPointNumberRange() {
+        assertEquals(Double.MAX_VALUE, HtmlUtils.parseValidFloatingPointNumber("1.7976931348623157e308", 7));
+        assertEquals(7.0, HtmlUtils.parseValidFloatingPointNumber("1e309", 7));
+        assertEquals(7.0, HtmlUtils.parseValidFloatingPointNumber("-1e309", 7));
+        assertEquals(0.0, HtmlUtils.parseValidFloatingPointNumber("1e-999", 7));
+    }
 }

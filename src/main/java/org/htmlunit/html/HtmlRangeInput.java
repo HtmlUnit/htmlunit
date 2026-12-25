@@ -19,7 +19,7 @@ import java.math.RoundingMode;
 import java.util.Map;
 
 import org.htmlunit.SgmlPage;
-import org.htmlunit.util.StringUtils;
+import org.htmlunit.util.HtmlUtils;
 
 /**
  * Wrapper for the HTML element "input" where type is "range".
@@ -44,16 +44,7 @@ public class HtmlRangeInput extends HtmlInput implements LabelableElement {
 
         final String value = getValueAttribute();
         if (!isAttributeDefined(value)) {
-            final double min = getMinNumeric();
-            final double max = getMaxNumeric();
-            if (max < min) {
-                setValue(min);
-                unmarkValueDirty();
-                return;
-            }
-
-            final double val = min + ((max - min) / 2);
-            setValue(val);
+            setValue(getDefaultNumeric());
             unmarkValueDirty();
         }
         else {
@@ -69,16 +60,7 @@ public class HtmlRangeInput extends HtmlInput implements LabelableElement {
      *         {@code 0} if the attribute is not defined or cannot be parsed
      */
     public double getMinNumeric() {
-        final String min = getAttributeDirect("min");
-        if (!isAttributeDefined(min)) {
-            return 0;
-        }
-        try {
-            return Double.parseDouble(min);
-        }
-        catch (final NumberFormatException e) {
-            return 0;
-        }
+        return HtmlUtils.parseValidFloatingPointNumber(getAttributeDirect("min"), 0);
     }
 
     /**
@@ -88,35 +70,18 @@ public class HtmlRangeInput extends HtmlInput implements LabelableElement {
      *         {@code 100} if the attribute is not defined or cannot be parsed
      */
     public double getMaxNumeric() {
-        final String max = getAttributeDirect("max");
-        if (!isAttributeDefined(max)) {
-            return 100;
-        }
-        try {
-            return Double.parseDouble(max);
-        }
-        catch (final NumberFormatException e) {
-            return 100;
-        }
+        return HtmlUtils.parseValidFloatingPointNumber(getAttributeDirect("max"), 100);
     }
 
     /**
      * Returns the numeric value of the {@code step} attribute.
      *
      * @return the value of the {@code step} attribute as a {@code double}, or
-     *         {@code 1} if the attribute is not defined or cannot be parsed
+     *         {@code 1} if the attribute is not defined, cannot be parsed, or is not greater than zero
      */
     public double getStepNumeric() {
-        final String step = getAttributeDirect("step");
-        if (!isAttributeDefined(step)) {
-            return 1;
-        }
-        try {
-            return Double.parseDouble(step);
-        }
-        catch (final NumberFormatException e) {
-            return 1;
-        }
+        final double step = HtmlUtils.parseValidFloatingPointNumber(getAttributeDirect("step"), 1);
+        return step > 0 ? step : 1;
     }
 
     /**
@@ -132,21 +97,18 @@ public class HtmlRangeInput extends HtmlInput implements LabelableElement {
      */
     @Override
     public void setValue(final String newValue) {
-        try {
-            if (!StringUtils.isEmptyOrNull(newValue)) {
-                setValue(Double.parseDouble(newValue));
-            }
-            else {
-                final double min = getMinNumeric();
-                final double max = getMaxNumeric();
+        setValue(HtmlUtils.parseValidFloatingPointNumber(newValue, getDefaultNumeric()));
+    }
 
-                // place in the middle
-                setValue(min + ((max - min) / 2));
-            }
-        }
-        catch (final NumberFormatException ignored) {
-            // ignore
-        }
+    /**
+     * Returns the default value.
+     *
+     * @return the value used if there is no valid value: the middle between min and max (or min if max is less than min)
+     */
+    private double getDefaultNumeric() {
+        final double min = getMinNumeric();
+        final double max = getMaxNumeric();
+        return max < min ? min : min + (max - min) / 2;
     }
 
     private void setValue(final double newValue) {
@@ -159,21 +121,7 @@ public class HtmlRangeInput extends HtmlInput implements LabelableElement {
             return;
         }
 
-        try {
-            if (!org.htmlunit.util.StringUtils.isEmptyOrNull(attributeValue)) {
-                setRawValue(Double.parseDouble(attributeValue));
-            }
-            else {
-                final double min = getMinNumeric();
-                final double max = getMaxNumeric();
-
-                // place in the middle
-                setRawValue(min + ((max - min) / 2));
-            }
-        }
-        catch (final NumberFormatException ignored) {
-            // ignore
-        }
+        setRawValue(HtmlUtils.parseValidFloatingPointNumber(attributeValue, getDefaultNumeric()));
     }
 
     private void setRawValue(final double newValue) {
@@ -196,39 +144,28 @@ public class HtmlRangeInput extends HtmlInput implements LabelableElement {
         if (value > max) {
             value = max;
         }
-        else {
-            if (value < min) {
-                value = min;
-            }
+        // min is stronger than max
+        if (value < min) {
+            value = min;
         }
 
-        final double step = getStepNumeric();
-        if (Double.isFinite(value) && Double.isFinite(min) && Double.isFinite(step) && step > 0) {
-            // decimal arithmetic; with doubles step 0.1 results in values like 0.30000000000000004
-            // and the rounding of 0.25 to the step is wrong (0.2 instead of 0.3)
-            final BigDecimal decimalMin = BigDecimal.valueOf(min);
-            final BigDecimal decimalStep = BigDecimal.valueOf(step);
-            final BigDecimal diff = BigDecimal.valueOf(value).subtract(decimalMin);
-            // round to the nearest step (ties up); below min (max < min) truncate like before
-            final BigDecimal steps = diff.divide(decimalStep, 0,
-                    diff.signum() < 0 ? RoundingMode.DOWN : RoundingMode.HALF_UP);
-            BigDecimal result = decimalMin.add(decimalStep.multiply(steps));
-            if (Double.isFinite(max) && result.compareTo(BigDecimal.valueOf(max)) > 0 && steps.signum() > 0) {
-                // the largest value matching the step that is not greater than max
-                result = result.subtract(decimalStep);
-            }
-            return format(result.doubleValue());
+        if ("any".equalsIgnoreCase(getAttributeDirect("step"))) {
+            return format(value);
         }
 
-        value = value - min;
-        long fact = (long) (value / step);
-        final double rest = value % step;
-        if (rest >= step / 2) {
-            fact++;
+        // decimal arithmetic; with doubles step 0.1 results in values like 0.30000000000000004
+        // and the rounding of 0.25 to the step is wrong (0.2 instead of 0.3)
+        final BigDecimal decimalMin = BigDecimal.valueOf(min);
+        final BigDecimal decimalStep = BigDecimal.valueOf(getStepNumeric());
+        final BigDecimal diff = BigDecimal.valueOf(value).subtract(decimalMin);
+        // round to the nearest step (ties up)
+        final BigDecimal steps = diff.divide(decimalStep, 0, RoundingMode.HALF_UP);
+        BigDecimal result = decimalMin.add(decimalStep.multiply(steps));
+        if (result.compareTo(BigDecimal.valueOf(max)) > 0 && steps.signum() > 0) {
+            // the largest value matching the step that is not greater than max
+            result = result.subtract(decimalStep);
         }
-        value = min + step * fact;
-
-        return format(value);
+        return format(result.doubleValue());
     }
 
     /**

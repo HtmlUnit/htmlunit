@@ -14,6 +14,8 @@
  */
 package org.htmlunit.util;
 
+import java.util.regex.Pattern;
+
 /**
  * Implementation of the common microsyntaxes and algorithms of the HTML Standard.
  *
@@ -29,6 +31,9 @@ public final class HtmlUtils {
 
     /** All the values greater than this are out of the range of all the attributes, there is no need to be precise. */
     private static final long LIMIT = Integer.MAX_VALUE + 2L;
+
+    private static final Pattern FLOATING_POINT_PATTERN =
+            Pattern.compile("-?(?:[0-9]+(?:\\.[0-9]+)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?");
 
     /**
      * Disallow instantiation of this class.
@@ -104,6 +109,27 @@ public final class HtmlUtils {
             final int defaultValue) {
         final long result = parse(value);
         return result < 0 ? defaultValue : (int) Math.max(min, Math.min(max, result));
+    }
+
+    /**
+     * Parses a 'valid floating-point number'; in contrast to {@link Double#parseDouble(String)} white space, a leading
+     * '+', a trailing '.', the suffixes 'd' and 'f', hexadecimal numbers, 'NaN', and 'Infinity' are not valid.
+     * This is used for the values of number and range inputs.
+     *
+     * @param value the string to parse; may be {@code null}
+     * @param defaultValue the value to return if this is not a valid number or the number is out of
+     *        the {@code double} range
+     * @return the parsed number, or {@code defaultValue}
+     *
+     * @see <a href="https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#valid-floating-point-number">
+     *     HTML Standard - Valid floating-point number</a>
+     */
+    public static double parseValidFloatingPointNumber(final String value, final double defaultValue) {
+        if (value == null || !FLOATING_POINT_PATTERN.matcher(value).matches()) {
+            return defaultValue;
+        }
+        final double result = Double.parseDouble(value);
+        return Double.isInfinite(result) ? defaultValue : result;
     }
 
     /**

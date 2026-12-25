@@ -1121,4 +1121,152 @@ public class HtmlRangeInputTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("30.5 30 30 30.5 30 30 30 30 30 30 30 30 30 30 30 30.5 30.1")
+    public void rangeMinParse() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test(func) {\n"
+            + "    log(values.map(function(value) {\n"
+            + "      var input = document.createElement('input');\n"
+            + "      input.type = 'range';\n"
+            + "      func(input, value);\n"
+            + "      return input.value;\n"
+            + "    }).join(' '));\n"
+            + "  }\n"
+            + "  var values = ['0.5', ' 0.5', '+0.5', '.5', '5.', '-3', 'NaN', 'Infinity', '0.5d', '0x1', '1e999',\n"
+            + "        '', 'abc', '7', '1_0', '-.5', '1e-1'];\n"
+            + "  test(function(input, value) {\n"
+            + "    input.setAttribute('min', value);\n"
+            + "    input.value = '30.25';\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("0 30 30 0 30 0 30 30 30 30 30 30 30 7 30 0 0")
+    public void rangeMaxParse() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test(func) {\n"
+            + "    log(values.map(function(value) {\n"
+            + "      var input = document.createElement('input');\n"
+            + "      input.type = 'range';\n"
+            + "      func(input, value);\n"
+            + "      return input.value;\n"
+            + "    }).join(' '));\n"
+            + "  }\n"
+            + "  var values = ['0.5', ' 0.5', '+0.5', '.5', '5.', '-3', 'NaN', 'Infinity', '0.5d', '0x1', '1e999',\n"
+            + "        '', 'abc', '7', '1_0', '-.5', '1e-1'];\n"
+            + "  test(function(input, value) {\n"
+            + "    input.setAttribute('max', value);\n"
+            + "    input.value = '30.25';\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("30.5 30 30 30.5 30 30 30 30 30 30 30 30 30 28 30 30 30.3")
+    public void rangeStepParse() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test(func) {\n"
+            + "    log(values.map(function(value) {\n"
+            + "      var input = document.createElement('input');\n"
+            + "      input.type = 'range';\n"
+            + "      func(input, value);\n"
+            + "      return input.value;\n"
+            + "    }).join(' '));\n"
+            + "  }\n"
+            + "  var values = ['0.5', ' 0.5', '+0.5', '.5', '5.', '-3', 'NaN', 'Infinity', '0.5d', '0x1', '1e999',\n"
+            + "        '', 'abc', '7', '1_0', '-.5', '1e-1'];\n"
+            + "  test(function(input, value) {\n"
+            + "    input.setAttribute('step', value);\n"
+            + "    input.value = '30.25';\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("0.5 45 45 0.5 45 -3 45 45 45 45 45 45 45 7 45 -0.5 0.1")
+    public void rangeValueParse() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test(func) {\n"
+            + "    log(values.map(function(value) {\n"
+            + "      var input = document.createElement('input');\n"
+            + "      input.type = 'range';\n"
+            + "      func(input, value);\n"
+            + "      return input.value;\n"
+            + "    }).join(' '));\n"
+            + "  }\n"
+            + "  var values = ['0.5', ' 0.5', '+0.5', '.5', '5.', '-3', 'NaN', 'Infinity', '0.5d', '0x1', '1e999',\n"
+            + "        '', 'abc', '7', '1_0', '-.5', '1e-1'];\n"
+            + "  test(function(input, value) {\n"
+            + "    input.step = 'any';\n"
+            + "    input.min = '-10';\n"
+            + "    input.value = '20';\n"
+            + "    input.value = value;\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("0.5 45 45 0.5 45 -3 45 45 45 45 45 45 45 7 45 -0.5 0.1")
+    public void rangeValueAttributeParse() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test(func) {\n"
+            + "    log(values.map(function(value) {\n"
+            + "      var input = document.createElement('input');\n"
+            + "      input.type = 'range';\n"
+            + "      func(input, value);\n"
+            + "      return input.value;\n"
+            + "    }).join(' '));\n"
+            + "  }\n"
+            + "  var values = ['0.5', ' 0.5', '+0.5', '.5', '5.', '-3', 'NaN', 'Infinity', '0.5d', '0x1', '1e999',\n"
+            + "        '', 'abc', '7', '1_0', '-.5', '1e-1'];\n"
+            + "  test(function(input, value) {\n"
+            + "    input.step = 'any';\n"
+            + "    input.min = '-10';\n"
+            + "    input.setAttribute('value', value);\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }
