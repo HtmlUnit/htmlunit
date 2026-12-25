@@ -8,6 +8,16 @@
 
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
+            <action type="fix" dev="rbri">
+                Integer attributes are parsed with the rules of the HTML spec now (new class HtmlUtils); leading white
+                space, a leading '+', and trailing characters are ignored. This is used for maxlength and minlength,
+                size (input and select), cols and rows (textarea), colspan, rowspan, span, and width (pre).
+                HTMLInputElement.size returns a number, the default is 20.
+            </action>
+            <action type="fix" dev="rbri" issue="#1236">
+                HTMLCanvasElement/HTMLVideoElement width and height: values greater than 2147483647 are no longer an
+                error, the default is used; leading white space and a sign are supported by the attribute values.
+            </action>
             <action type="fix" dev="rbri" issue="#1235">
                 URL, Location, HTMLAnchorElement, and HTMLAreaElement: the port and the host setters are using the same
                 rules as the browsers now; an invalid port is ignored instead of throwing an exception, only the leading

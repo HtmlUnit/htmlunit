@@ -258,4 +258,48 @@ public class HTMLVideoElementTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"7 7", "2147483647 2147483647", "0 0", "0 0", "0 0"})
+    public void getDimension() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  ['7', '2147483647', '3000000000', '99999999999999999999999', '-1'].forEach(function(value) {\n"
+            + "    var elem = document.createElement('video');\n"
+            + "    elem.setAttribute('width', value);\n"
+            + "    elem.setAttribute('height', value);\n"
+            + "    log(elem.width + ' ' + elem.height);\n"
+            + "  });\n"
+            + "</script>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"7 7", "2147483647 2147483647", "0 0", "0 0"})
+    public void setDimension() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  [7, 2147483647, 3000000000, -1].forEach(function(value) {\n"
+            + "    var elem = document.createElement('video');\n"
+            + "    elem.width = value;\n"
+            + "    elem.height = value;\n"
+            + "    log(elem.getAttribute('width') + ' ' + elem.getAttribute('height'));\n"
+            + "  });\n"
+            + "</script>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

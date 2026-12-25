@@ -27,6 +27,7 @@ import org.htmlunit.javascript.configuration.JsxGetter;
 import org.htmlunit.javascript.configuration.JsxSetter;
 import org.htmlunit.javascript.host.canvas.CanvasRenderingContext2D;
 import org.htmlunit.javascript.host.dom.DOMException;
+import org.htmlunit.util.HtmlUtils;
 
 /**
  * The JavaScript object {@code HTMLCanvasElement}.
@@ -59,50 +60,7 @@ public class HTMLCanvasElement extends HTMLElement {
      */
     @JsxGetter
     public int getWidth() {
-        final String value = getDomNodeOrDie().getAttributeDirect("width");
-        final Integer intValue = getValue(value);
-        if (intValue != null) {
-            return intValue;
-        }
-        return 300;
-    }
-
-    /**
-     * Parses the value of a dimension attribute.
-     * @param value the attribute value
-     * @return the parsed value or null if there is no valid value (in the range 0 - 2147483647)
-     *
-     * @see <a href=
-     *     "https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#rules-for-parsing-non-negative-integers">
-     *     HTML Living Standard - Rules for parsing non-negative integers</a>
-     */
-    static Integer getValue(final String value) {
-        final int length = value.length();
-        int index = 0;
-        while (index < length && " \t\n\f\r".indexOf(value.charAt(index)) != -1) {
-            index++;
-        }
-
-        boolean negative = false;
-        if (index < length && (value.charAt(index) == '-' || value.charAt(index) == '+')) {
-            negative = value.charAt(index) == '-';
-            index++;
-        }
-
-        final int start = index;
-        long result = 0;
-        while (index < length && value.charAt(index) >= '0' && value.charAt(index) <= '9') {
-            result = result * 10 + value.charAt(index) - '0';
-            if (result > Integer.MAX_VALUE) {
-                return null;
-            }
-            index++;
-        }
-
-        if (index == start || negative && result != 0) {
-            return null;
-        }
-        return (int) result;
+        return HtmlUtils.parseNonNegativeInteger(getDomNodeOrDie().getAttributeDirect("width"), 300);
     }
 
     /**
@@ -121,12 +79,7 @@ public class HTMLCanvasElement extends HTMLElement {
      */
     @JsxGetter
     public int getHeight() {
-        final String value = getDomNodeOrDie().getAttributeDirect("height");
-        final Integer intValue = getValue(value);
-        if (intValue != null) {
-            return intValue;
-        }
-        return 150;
+        return HtmlUtils.parseNonNegativeInteger(getDomNodeOrDie().getAttributeDirect("height"), 150);
     }
 
     /**

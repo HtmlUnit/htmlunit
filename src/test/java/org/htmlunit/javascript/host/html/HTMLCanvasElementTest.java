@@ -316,6 +316,96 @@ public class HTMLCanvasElementTest extends WebDriverTestCase {
         getWidth("abb");
     }
 
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"2147483647", "2147483647"})
+    public void getWidthMax() throws Exception {
+        getWidth("2147483647");
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"300", "150"})
+    public void getWidthOverflowInt() throws Exception {
+        getWidth("2147483648");
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"300", "150"})
+    public void getWidthOverflowIntDigits() throws Exception {
+        getWidth("3000000000");
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"300", "150"})
+    public void getWidthOverflowLong() throws Exception {
+        getWidth("99999999999999999999999");
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"5", "5"})
+    public void getWidthPlus() throws Exception {
+        getWidth("+5");
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"300", "150"})
+    public void getWidthNegative() throws Exception {
+        getWidth("-5");
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"0", "0"})
+    public void getWidthNegativeZero() throws Exception {
+        getWidth("-0");
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"7", "7"})
+    public void getWidthWhitespace() throws Exception {
+        getWidth(" &#9;&#10;7 ");
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"300", "150"})
+    public void getWidthNonAsciiDigit() throws Exception {
+        getWidth("&#1635;");
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"300", "150"})
+    public void getWidthEmpty() throws Exception {
+        getWidth("");
+    }
+
     private void getWidth(final String value) throws Exception {
         final String html = DOCTYPE_HTML
             + "<html>\n"
@@ -333,6 +423,41 @@ public class HTMLCanvasElementTest extends WebDriverTestCase {
             + "  <canvas id='myId' width='" + value + "' height='" + value + "'></canvas>\n"
             + "  </body>\n"
             + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"2147483647-2147483647", "300-300", "300-300", "0-0", "300-300", "1-1"})
+    public void setWidth() throws Exception {
+        setDimension("width");
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"2147483647-2147483647", "150-150", "150-150", "0-0", "150-150", "1-1"})
+    public void setHeight() throws Exception {
+        setDimension("height");
+    }
+
+    private void setDimension(final String property) throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<canvas id='myId'></canvas>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var canvas = document.getElementById('myId');\n"
+            + "  [2147483647, 2147483648, 3000000000, 4294967296, -1, 1.9].forEach(function(value) {\n"
+            + "    canvas." + property + " = value;\n"
+            + "    log(canvas." + property + " + '-' + canvas.getAttribute('" + property + "'));\n"
+            + "  });\n"
+            + "</script>\n"
+            + "</body></html>";
 
         loadPageVerifyTitle2(html);
     }
