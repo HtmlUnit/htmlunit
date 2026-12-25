@@ -65,6 +65,9 @@ class JavaScriptJobManagerImpl implements JavaScriptJobManager {
 
     private transient JavaScriptJob currentlyRunningJob_;
 
+    /** The time {@link #currentlyRunningJob_} was scheduled for; a periodic job is already rescheduled. */
+    private transient long currentlyRunningJobExecutionTime_;
+
     /** A counter used to generate the IDs assigned to {@link JavaScriptJob}s. */
     private static final AtomicInteger NEXT_JOB_ID_ = new AtomicInteger(1);
 
@@ -83,22 +86,20 @@ class JavaScriptJobManagerImpl implements JavaScriptJobManager {
     /** {@inheritDoc} */
     @Override
     public synchronized int getJobCount() {
-        return scheduledJobsQ_.size() + (currentlyRunningJob_ != null ? 1 : 0);
+        return getJobCount(null);
     }
 
     /** {@inheritDoc} */
     @Override
     public synchronized int getJobCount(final JavaScriptJobFilter filter) {
-        if (filter == null) {
-            return scheduledJobsQ_.size() + (currentlyRunningJob_ != null ? 1 : 0);
-        }
-
         int count = 0;
-        if (currentlyRunningJob_ != null && filter.passes(currentlyRunningJob_)) {
+        // a running periodic job is also part of the queue (for the next run); don't count it twice
+        if (currentlyRunningJob_ != null && !scheduledJobsQ_.contains(currentlyRunningJob_)
+                && (filter == null || filter.passes(currentlyRunningJob_))) {
             count++;
         }
         for (final JavaScriptJob job : scheduledJobsQ_) {
-            if (filter.passes(job)) {
+            if (filter == null || filter.passes(job)) {
                 count++;
             }
         }
@@ -256,15 +257,7 @@ class JavaScriptJobManagerImpl implements JavaScriptJobManager {
 
         final long interval = Math.max(40, delayMillis);
         synchronized (this) {
-            JavaScriptJob earliestJob = getEarliestJob(filter);
-            boolean pending = earliestJob != null && earliestJob.getTargetExecutionTime() < latestExecutionTime;
-            pending = pending
-                    || (
-                            currentlyRunningJob_ != null
-                            && (filter == null || filter.passes(currentlyRunningJob_))
-                            && currentlyRunningJob_.getTargetExecutionTime() < latestExecutionTime
-                       );
-
+            boolean pending = hasPendingJob(latestExecutionTime, filter);
             while (pending && (end == -1 || now < end)) {
                 try {
                     final long waitTime = (end == -1)
@@ -283,14 +276,7 @@ class JavaScriptJobManagerImpl implements JavaScriptJobManager {
                     break;
                 }
 
-                earliestJob = getEarliestJob(filter);
-                pending = earliestJob != null && earliestJob.getTargetExecutionTime() < latestExecutionTime;
-                pending = pending
-                        || (
-                                currentlyRunningJob_ != null
-                                && (filter == null || filter.passes(currentlyRunningJob_))
-                                && currentlyRunningJob_.getTargetExecutionTime() < latestExecutionTime
-                           );
+                pending = hasPendingJob(latestExecutionTime, filter);
                 if (pending) {
                     now = System.currentTimeMillis();
                 }
@@ -303,6 +289,27 @@ class JavaScriptJobManagerImpl implements JavaScriptJobManager {
                 + latestExecutionTime + ", final job count is " + jobs);
         }
         return jobs;
+    }
+
+    /**
+     * Checks for a job, running or waiting in the queue, that is scheduled before the given time.
+     *
+     * @param latestExecutionTime the time
+     * @param filter the filter for the jobs to check; {@code null} for all jobs
+     * @return {@code true} if there is such a job
+     */
+    private boolean hasPendingJob(final long latestExecutionTime, final JavaScriptJobFilter filter) {
+        if (currentlyRunningJob_ != null && currentlyRunningJobExecutionTime_ < latestExecutionTime
+                && (filter == null || filter.passes(currentlyRunningJob_))) {
+            return true;
+        }
+        // the first job of the queue is not enough, jobs to be executed asap are in front of all others
+        for (final JavaScriptJob job : scheduledJobsQ_) {
+            if (job.getTargetExecutionTime() < latestExecutionTime && (filter == null || filter.passes(job))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** {@inheritDoc} */
@@ -409,12 +416,14 @@ class JavaScriptJobManagerImpl implements JavaScriptJobManager {
             return scheduledJobsQ_.peek();
         }
 
+        // the iterator of a PriorityQueue is not sorted
+        JavaScriptJob earliestJob = null;
         for (final JavaScriptJob job : scheduledJobsQ_) {
-            if (filter.passes(job)) {
-                return job;
+            if (filter.passes(job) && (earliestJob == null || job.compareTo(earliestJob) < 0)) {
+                earliestJob = job;
             }
         }
-        return null;
+        return earliestJob;
     }
 
     /**
@@ -437,10 +446,13 @@ class JavaScriptJobManagerImpl implements JavaScriptJobManager {
         final boolean debug = LOG.isDebugEnabled();
 
         synchronized (this) {
-            if (scheduledJobsQ_.remove(job)) {
-                currentlyRunningJob_ = job;
-                // no need to notify if processing is started
+            if (!scheduledJobsQ_.remove(job)) {
+                // removed in the meantime (e.g. clearInterval() or the page was replaced)
+                return false;
             }
+            currentlyRunningJob_ = job;
+            currentlyRunningJobExecutionTime_ = job.getTargetExecutionTime();
+            // no need to notify if processing is started
 
             // we have to do this inside the sync block because the removeJob() methods
             // only looks at the scheduledJobsQ_

@@ -15,7 +15,15 @@
 package org.htmlunit.javascript.background;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 import org.apache.commons.lang3.mutable.MutableInt;
 import org.htmlunit.Page;
@@ -345,5 +353,172 @@ public class JavaScriptJobManagerMinimalTest {
     public void waitForJobsStartingBefore_complexJobs() throws Exception {
         // the call waits until both job1 and job2 finish.
         waitForComplexJobs(WaitingMode.WAIT_STARTING_BEFORE, 0);
+    }
+
+    /**
+     * Stops all event loops; the jobs are executed only by calling {@code runSingleJob()}.
+     */
+    private void stopEventLoops() {
+        eventLoop_.shutdown();
+        client_.getJavaScriptEngine().prepareShutdown();
+    }
+
+    /**
+     * A running periodic job is already part of the queue again; it has to be counted only once.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    public void jobCount_runningPeriodicJob() throws Exception {
+        stopEventLoops();
+
+        final MutableInt count = new MutableInt(0);
+        final MutableInt countFiltered = new MutableInt(0);
+        final JavaScriptJob job = new BasicJavaScriptJob(0, Integer.valueOf(10_000)) {
+            @Override
+            public void run() {
+                count.setValue(manager_.getJobCount());
+                countFiltered.setValue(manager_.getJobCount(j -> true));
+            }
+        };
+        manager_.addJob(job, page_);
+        assertTrue(manager_.runSingleJob(job));
+        assertEquals(1, count.intValue());
+        assertEquals(1, countFiltered.intValue());
+        assertEquals(1, manager_.getJobCount());
+    }
+
+    /**
+     * A running job is counted until it is done.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    public void jobCount_runningJob() throws Exception {
+        stopEventLoops();
+
+        final MutableInt count = new MutableInt(0);
+        final JavaScriptJob job = new BasicJavaScriptJob() {
+            @Override
+            public void run() {
+                count.setValue(manager_.getJobCount());
+            }
+        };
+        manager_.addJob(job, page_);
+        assertTrue(manager_.runSingleJob(job));
+        assertEquals(1, count.intValue());
+        assertEquals(0, manager_.getJobCount());
+    }
+
+    /**
+     * The earliest job has to be returned, independent of the order the jobs are added.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    public void earliestJob_filter() throws Exception {
+        stopEventLoops();
+
+        final List<JavaScriptJob> jobs = new ArrayList<>();
+        for (final int delay : new int[] {1_000, 9_000, 2_000, 8_000, 7_000, 3_000, 4_000}) {
+            final JavaScriptJob job = new BasicJavaScriptJob(delay, null) {
+                @Override
+                public void run() {
+                    // nothing to do
+                }
+            };
+            manager_.addJob(job, page_);
+            jobs.add(job);
+        }
+
+        assertSame(jobs.get(0), manager_.getEarliestJob(j -> true));
+        assertSame(jobs.get(2), manager_.getEarliestJob(j -> j != jobs.get(0)));
+        // inside the queue the job with 7s is in front of the job with 3s
+        assertSame(jobs.get(5), manager_.getEarliestJob(j -> j != jobs.get(0) && j != jobs.get(2)));
+        assertNull(manager_.getEarliestJob(j -> false));
+    }
+
+    /**
+     * Jobs with a huge difference of the execution time.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    public void earliestJob_hugeDelay() throws Exception {
+        stopEventLoops();
+
+        final JavaScriptJob job1 = new BasicJavaScriptJob(Integer.MAX_VALUE, null) {
+            @Override
+            public void run() {
+                // nothing to do
+            }
+        };
+        job1.setTargetExecutionTime(job1.getTargetExecutionTime() + 10_000);
+        final JavaScriptJob job2 = new BasicJavaScriptJob(1, null) {
+            @Override
+            public void run() {
+                // nothing to do
+            }
+        };
+        manager_.addJob(job1, page_);
+        manager_.addJob(job2, page_);
+        assertSame(job2, manager_.getEarliestJob());
+    }
+
+    /**
+     * A job removed after it was selected for execution must not run; and a periodic one is not
+     * scheduled again.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    public void runSingleJob_removedInTheMeantime() throws Exception {
+        stopEventLoops();
+
+        final MutableInt count = new MutableInt(0);
+        final JavaScriptJob job = new BasicJavaScriptJob(0, Integer.valueOf(10_000)) {
+            private boolean removed_;
+
+            @Override
+            public long getTargetExecutionTime() {
+                // called by runSingleJob() before the job is taken from the queue
+                if (!removed_ && getId() != null) {
+                    removed_ = true;
+                    manager_.removeJob(getId());
+                }
+                return super.getTargetExecutionTime();
+            }
+
+            @Override
+            public void run() {
+                count.increment();
+            }
+        };
+        manager_.addJob(job, page_);
+        assertFalse(manager_.runSingleJob(job));
+        assertEquals(0, count.intValue());
+        assertEquals(0, manager_.getJobCount());
+    }
+
+    /**
+     * The wait has to include a due interval still running, also if the next run is after the given time.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    public void waitForJobsStartingBefore_runningPeriodicJob() throws Exception {
+        final CountDownLatch started = new CountDownLatch(1);
+        final MutableInt count = new MutableInt(0);
+        final JavaScriptJob job = new BasicJavaScriptJob(0, Integer.valueOf(100_000)) {
+            @Override
+            public void run() {
+                started.countDown();
+                try {
+                    Thread.sleep(500);
+                }
+                catch (final InterruptedException e) {
+                    return;
+                }
+                count.increment();
+            }
+        };
+        manager_.addJob(job, page_);
+        assertTrue(started.await(10, TimeUnit.SECONDS));
+        assertEquals(1, manager_.waitForJobsStartingBefore(50));
+        assertEquals(1, count.intValue());
     }
 }

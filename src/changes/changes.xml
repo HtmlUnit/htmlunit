@@ -8,6 +8,11 @@
 
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
+            <action type="fix" dev="rbri">
+                Background jobs: a running interval is counted only once, an interval removed at the moment it should
+                be started is no longer executed forever, and waitForBackgroundJavaScriptStartingBefore() waits for
+                all due jobs (also if a filter is used or an interval is still running).
+            </action>
             <action type="add" dev="rbri">
                 audio and video: the properties autoplay, controls, loop, muted, defaultMuted, preload, crossOrigin,
                 volume, playbackRate, defaultPlaybackRate, preservesPitch, currentTime, duration, paused, ended,

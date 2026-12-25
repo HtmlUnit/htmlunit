@@ -137,13 +137,8 @@ public abstract class BasicJavaScriptJob implements JavaScriptJob {
             return 1;
         }
 
-        final long span = targetExecutionTime_ - other.getTargetExecutionTime();
-
-        if (span == 0L) {
-            return id_ - other.getId();
-        }
-
-        return (int) span;
+        final int result = Long.compare(targetExecutionTime_, other.getTargetExecutionTime());
+        return result == 0 ? id_ - other.getId() : result;
     }
 
     /**
