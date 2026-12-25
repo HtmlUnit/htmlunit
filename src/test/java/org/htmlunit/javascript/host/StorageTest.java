@@ -721,4 +721,62 @@ public class StorageTest extends WebDriverTestCase {
         final WebDriver driver = loadPage2(html);
         verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true", "null", "true", "true", "function", "true", "0"})
+    public void deleteOperator() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    sessionStorage.clear();\n"
+            + "    sessionStorage.setItem('a', '1');\n"
+            + "    log(delete sessionStorage.a);\n"
+            + "    log(sessionStorage.getItem('a'));\n"
+            + "    log(delete sessionStorage.a);\n"
+            + "    log(delete sessionStorage.getItem);\n"
+            + "    log(typeof sessionStorage.getItem);\n"
+            + "    log(delete sessionStorage.length);\n"
+            + "    log(sessionStorage.length);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"five", "true", "seven 2", "true", "null undefined false", "true", "7"})
+    public void numericKeys() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    sessionStorage.clear();\n"
+            + "    sessionStorage.setItem('5', 'five');\n"
+            + "    log(sessionStorage[5]);\n"
+            + "    log(5 in sessionStorage);\n"
+            + "    sessionStorage[7] = 'seven';\n"
+            + "    log(sessionStorage.getItem('7') + ' ' + sessionStorage.length);\n"
+            + "    log(delete sessionStorage[5]);\n"
+            + "    log(sessionStorage.getItem('5') + ' ' + sessionStorage[5] + ' ' + (5 in sessionStorage));\n"
+            + "    log(delete sessionStorage[5]);\n"
+            + "    log(Object.keys(sessionStorage));\n"
+            + "    sessionStorage.clear();\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

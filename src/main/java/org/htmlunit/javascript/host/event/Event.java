@@ -1202,4 +1202,13 @@ public class Event extends HtmlUnitScriptable {
     protected static boolean isNullMissingOrUndefined(final Object value) {
         return value == null || value == Scriptable.NOT_FOUND || JavaScriptEngine.isUndefined(value);
     }
+
+    /**
+     * Overridden because isTrusted is 'LegacyUnforgeable'.
+     * {@inheritDoc}
+     */
+    @Override
+    protected boolean isPermanent(final String name) {
+        return "isTrusted".equals(name);
+    }
 }

@@ -520,4 +520,16 @@ public class AbstractList extends HtmlUnitScriptable implements ExternalArrayDat
     public int getArrayLength() {
         return getElements().size();
     }
+
+    /**
+     * Overridden because the elements of the list can't be deleted.
+     * {@inheritDoc}
+     */
+    @Override
+    public boolean delete(final int index) {
+        if (index >= 0 && index < getArrayLength()) {
+            return false;
+        }
+        return super.delete(index);
+    }
 }

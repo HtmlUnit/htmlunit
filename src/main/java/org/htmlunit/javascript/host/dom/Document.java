@@ -3887,4 +3887,13 @@ public class Document extends Node {
     public boolean contains(final Object element) {
         return getDocumentElement().contains(element);
     }
+
+    /**
+     * Overridden because the location is 'LegacyUnforgeable'.
+     * {@inheritDoc}
+     */
+    @Override
+    protected boolean isPermanent(final String name) {
+        return "location".equals(name);
+    }
 }

@@ -314,34 +314,58 @@ public class URLSearchParams extends HtmlUnitScriptable {
     }
 
     /**
-     * Deletes the given search parameter and all its associated values.
+     * Implementation of the JavaScript function {@code delete(name, value)}.
+     * This is not an implementation of {@link Scriptable#delete(String)}, that one is used by the
+     * {@code delete} operator and does not remove search parameters.
      *
-     * @param name the name of the parameter to delete
+     * @param context the context
+     * @param scope the scope
+     * @param thisObj this object
+     * @param args the arguments
+     * @param function the function
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams/delete">MDN Documentation</a>
      */
-    @JsxFunction
-    @Override
-    public boolean delete(final String name) {
-        final String usvName = org.htmlunit.util.StringUtils.toUsvString(name);
-        final List<NameValuePair> splitted = splitQuery();
-        splitted.removeIf(entry -> entry.getName().equals(usvName));
-
-        if (splitted.isEmpty()) {
-            try {
-                url_.setSearch((String) null);
-            }
-            catch (final MalformedURLException e) {
-                LOG.error(e.getMessage(), e);
-            }
-            return true;
+    @JsxFunction(functionName = "delete")
+    public static void jsDelete(final Context context, final VarScope scope,
+            final Scriptable thisObj, final Object[] args, final Function function) {
+        if (!(thisObj instanceof URLSearchParams params)) {
+            throw JavaScriptEngine.typeError("Illegal invocation");
+        }
+        if (args.length < 1) {
+            throw JavaScriptEngine.typeError("Failed to execute 'delete' on 'URLSearchParams': "
+                    + "1 argument required, but only 0 present.");
         }
 
+        final String value = args.length > 1 && !JavaScriptEngine.isUndefined(args[1])
+                ? JavaScriptEngine.toString(args[1]) : null;
+        params.deleteParameter(JavaScriptEngine.toString(args[0]), value);
+    }
+
+    /**
+     * Deletes the given search parameter.
+     *
+     * @param name the name of the parameter to delete
+     * @param value the value; {@code null} to delete all parameters with this name
+     */
+    private void deleteParameter(final String name, final String value) {
+        final String usvName = org.htmlunit.util.StringUtils.toUsvString(name);
+        final String usvValue = value == null ? null : org.htmlunit.util.StringUtils.toUsvString(value);
+
+        final List<NameValuePair> splitted = splitQuery();
+        splitted.removeIf(entry -> entry.getName().equals(usvName)
+                                    && (usvValue == null || usvValue.equals(entry.getValue())));
+
         try {
-            url_.setSearch(splitted);
+            if (splitted.isEmpty()) {
+                url_.setSearch((String) null);
+            }
+            else {
+                url_.setSearch(splitted);
+            }
         }
         catch (final MalformedURLException e) {
             LOG.error(e.getMessage(), e);
         }
-        return true;
     }
 
     /**

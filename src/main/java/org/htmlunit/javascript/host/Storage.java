@@ -169,6 +169,42 @@ public class Storage extends HtmlUnitScriptable {
     }
 
     /**
+     * Overridden because all the keys are strings.
+     * {@inheritDoc}
+     */
+    @Override
+    public Object get(final int index, final Scriptable start) {
+        return get(Integer.toString(index), start);
+    }
+
+    /**
+     * Overridden because all the keys are strings.
+     * {@inheritDoc}
+     */
+    @Override
+    public boolean has(final int index, final Scriptable start) {
+        return has(Integer.toString(index), start);
+    }
+
+    /**
+     * Overridden because all the keys are strings.
+     * {@inheritDoc}
+     */
+    @Override
+    public void put(final int index, final Scriptable start, final Object value) {
+        put(Integer.toString(index), start, value);
+    }
+
+    /**
+     * Overridden because all the keys are strings.
+     * {@inheritDoc}
+     */
+    @Override
+    public boolean delete(final int index) {
+        return delete(Integer.toString(index));
+    }
+
+    /**
      * Overridden to enumerate the stored items as own properties
      * (Object.keys(), Object.getOwnPropertyNames(), for...in, ...).
      * {@inheritDoc}

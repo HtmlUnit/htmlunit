@@ -1307,4 +1307,85 @@ public class URLSearchParamsTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"undefined", "undefined", "b=2", "undefined", "", "TypeError"})
+    public void deleteReturnValue() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var params = new URLSearchParams('a=1&b=2&a=3');\n"
+            + "    log(params.delete('a'));\n"
+            + "    log(params.delete('unknown'));\n"
+            + "    log(params);\n"
+            + "    log(params.delete('b'));\n"
+            + "    log(params);\n"
+            + "    try { params.delete(); log('ok'); } catch(e) { logEx(e) }\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"a=1&b=2&a=4", "a=1&b=2&a=4", "b=2&a=4", "b=2"})
+    public void deleteWithValue() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var params = new URLSearchParams('a=1&b=2&a=3&a=4');\n"
+            + "    params.delete('a', '3');\n"
+            + "    log(params);\n"
+            + "    params.delete('a', 'unknown');\n"
+            + "    log(params);\n"
+            + "    params.delete('a', 1);\n"
+            + "    log(params);\n"
+            + "    params.delete('a', undefined);\n"
+            + "    log(params);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true", "a=1&b=2", "true", "function", "true", "undefined"})
+    public void deleteOperator() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var params = new URLSearchParams('a=1&b=2');\n"
+            + "    log(delete params.a);\n"
+            + "    log(params);\n"
+            + "    log(delete params.get);\n"
+            + "    log(typeof params.get);\n"
+            + "    params.own = 'x';\n"
+            + "    log(delete params.own);\n"
+            + "    log(params.own);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

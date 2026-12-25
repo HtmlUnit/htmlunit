@@ -799,4 +799,13 @@ public class Location extends HtmlUnitScriptable {
     public String getOrigin() {
         return UrlUtils.serializeOrigin(getUrl());
     }
+
+    /**
+     * Overridden because valueOf() is 'LegacyUnforgeable'.
+     * {@inheritDoc}
+     */
+    @Override
+    protected boolean isPermanent(final String name) {
+        return "valueOf".equals(name);
+    }
 }

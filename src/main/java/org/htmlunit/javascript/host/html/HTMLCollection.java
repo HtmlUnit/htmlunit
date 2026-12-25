@@ -229,4 +229,13 @@ public class HTMLCollection extends AbstractList {
         }
         return null;
     }
+
+    /**
+     * Overridden because the named properties can't be deleted.
+     * {@inheritDoc}
+     */
+    @Override
+    protected boolean isPermanent(final String name) {
+        return getDomNodeOrNull() != null && getWithPreemption(name) != NOT_FOUND;
+    }
 }

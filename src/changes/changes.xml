@@ -9,6 +9,18 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                Storage and DOMStringMap (dataset) support numeric names; dataset ignores names with a dash
+                followed by a lower case letter.
+            </action>
+            <action type="fix" dev="rbri">
+                URLSearchParams.delete() supports the value argument and returns nothing; the JS delete operator
+                (delete params.name) no longer removes the parameter.
+            </action>
+            <action type="fix" dev="rbri">
+                JS delete operator: false (or a TypeError in strict mode) for the indexed and named properties of
+                the collections (e.g. nodeList[0] or document.forms.myForm) and for the unforgeable ones (e.g. window.location).
+            </action>
+            <action type="fix" dev="rbri">
                 The timeout for the TLS handshake was multiplied if the host has more than one address (e.g. localhost with
                 127.0.0.1 and ::1).
             </action>

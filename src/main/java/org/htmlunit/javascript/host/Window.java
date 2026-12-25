@@ -4246,4 +4246,16 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
         }
         return page != null && UrlUtils.isPotentiallyTrustworthy(page.getUrl());
     }
+
+    /**
+     * Overridden because some of the attributes are 'LegacyUnforgeable'.
+     * {@inheritDoc}
+     */
+    @Override
+    public boolean delete(final String name) {
+        return switch (name) {
+            case "document", "location", "top", "window" -> false;
+            default -> super.delete(name);
+        };
+    }
 }

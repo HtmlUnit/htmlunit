@@ -245,6 +245,52 @@ public class HtmlUnitScriptable extends ScriptableObject implements Cloneable {
         return -1;
     }
 
+    /**
+     * Overridden because the indexed properties provided by the object itself (e.g. the nodes of a node list)
+     * can't be deleted.
+     * {@inheritDoc}
+     */
+    @Override
+    public boolean delete(final int index) {
+        if (super.get(index, this) == NOT_FOUND) {
+            // not set by a script
+            final Object found = get(index, this);
+            if (found != null && found != NOT_FOUND && !JavaScriptEngine.isUndefined(found)) {
+                return false;
+            }
+        }
+        return super.delete(index);
+    }
+
+    /**
+     * Overridden to support {@link #isPermanent(String)}.
+     * {@inheritDoc}
+     */
+    @Override
+    public boolean delete(final String name) {
+        if (isPermanent(name) && super.get(name, this) == NOT_FOUND) {
+            return false;
+        }
+        return super.delete(name);
+    }
+
+    /**
+     * Returns whether the property is an own property of this object that can't be deleted by a script, but
+     * not stored like the other properties. This is the case for
+     * <ul>
+     *   <li>the named properties of the collections (e.g. {@code document.forms.myForm})</li>
+     *   <li>the 'LegacyUnforgeable' attributes (e.g. {@code document.location}); this implementation
+     *   defines them for the prototype</li>
+     * </ul>
+     * The default implementation returns {@code false}.
+     *
+     * @param name the name of the property
+     * @return true if the property can't be deleted
+     */
+    protected boolean isPermanent(final String name) {
+        return false;
+    }
+
     @Override
     public boolean has(final int index, final Scriptable start) {
         final Object found = get(index, start);

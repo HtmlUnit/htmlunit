@@ -384,4 +384,13 @@ public class NamedNodeMap extends HtmlUnitScriptable {
     public Scriptable iterator() {
         return JavaScriptEngine.newArrayIteratorTypeValues(getParentScope(), this);
     }
+
+    /**
+     * Overridden because the named properties can't be deleted.
+     * {@inheritDoc}
+     */
+    @Override
+    protected boolean isPermanent(final String name) {
+        return getNamedProperty(name) != null;
+    }
 }

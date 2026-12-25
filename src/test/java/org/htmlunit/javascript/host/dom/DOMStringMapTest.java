@@ -208,4 +208,87 @@ public class DOMStringMapTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true", "false undefined", "true", "true", "true", "function"})
+    public void deleteOperator() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var d = document.getElementById('d');\n"
+            + "    log(delete d.dataset.fooBar);\n"
+            + "    log(d.hasAttribute('data-foo-bar') + ' ' + d.dataset.fooBar);\n"
+            + "    log(delete d.dataset.fooBar);\n"
+            + "    log(delete d.dataset.unknown);\n"
+            + "    log(delete d.dataset.toString);\n"
+            + "    log(typeof d.dataset.toString);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "<div id='d' data-foo-bar='1' data-0='zero' data-x-y='2'>d</div>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"zero", "true", "one", "true", "false undefined"})
+    public void numericNames() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var d = document.getElementById('d');\n"
+            + "    log(d.dataset[0]);\n"
+            + "    log(0 in d.dataset);\n"
+            + "    d.dataset[1] = 'one';\n"
+            + "    log(d.getAttribute('data-1'));\n"
+            + "    log(delete d.dataset[0]);\n"
+            + "    log(d.hasAttribute('data-0') + ' ' + d.dataset[0]);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "<div id='d' data-foo-bar='1' data-0='zero' data-x-y='2'>d</div>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"undefined", "false", "true", "true", "SyntaxError/DOMException", "2", "one one"})
+    public void nameWithDash() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var d = document.getElementById('d');\n"
+            + "    log(d.dataset['x-y']);\n"
+            + "    log('x-y' in d.dataset);\n"
+            + "    log(delete d.dataset['x-y']);\n"
+            + "    log(d.hasAttribute('data-x-y'));\n"
+            + "    try { d.dataset['x-y'] = 'z'; log('ok'); } catch(e) { logEx(e) }\n"
+            + "    log(d.dataset.xY);\n"
+            + "    d.dataset['a-1'] = 'one';\n"
+            + "    log(d.getAttribute('data-a-1') + ' ' + d.dataset['a-1']);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "<div id='d' data-foo-bar='1' data-0='zero' data-x-y='2'>d</div>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

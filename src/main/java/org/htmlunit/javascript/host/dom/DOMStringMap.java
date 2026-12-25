@@ -75,7 +75,7 @@ public final class DOMStringMap extends HtmlUnitScriptable {
     @Override
     public Object get(final String name, final Scriptable start) {
         final HtmlElement e = (HtmlElement) getDomNodeOrNull();
-        if (e != null) {
+        if (e != null && isValidName(name)) {
             final String value = e.getAttribute(DATA_PREFIX + deCamelize(name));
             if (isAttributeDefined(value)) {
                 return value;
@@ -91,7 +91,7 @@ public final class DOMStringMap extends HtmlUnitScriptable {
     @Override
     public boolean has(final String name, final Scriptable start) {
         final HtmlElement e = (HtmlElement) getDomNodeOrNull();
-        if (e != null && e.hasAttribute(DATA_PREFIX + deCamelize(name))) {
+        if (e != null && isValidName(name) && e.hasAttribute(DATA_PREFIX + deCamelize(name))) {
             return true;
         }
         return super.has(name, start);
@@ -139,7 +139,7 @@ public final class DOMStringMap extends HtmlUnitScriptable {
         }
 
         final HtmlElement e = (HtmlElement) getDomNodeOrNull();
-        if (e != null && id instanceof CharSequence) {
+        if (e != null && id instanceof CharSequence && isValidName(id.toString())) {
             final String value = e.getAttribute(DATA_PREFIX + deCamelize(id.toString()));
             if (isAttributeDefined(value)) {
                 return ScriptableObject.buildDataDescriptor(value, ScriptableObject.EMPTY);
@@ -158,7 +158,13 @@ public final class DOMStringMap extends HtmlUnitScriptable {
             super.put(name, start, value);
         }
         else {
-            e.setAttribute("data-" + deCamelize(name), JavaScriptEngine.toString(value));
+            if (!isValidName(name)) {
+                throw JavaScriptEngine.asJavaScriptException(this,
+                        "Failed to set a named property '" + name + "' on 'DOMStringMap': '"
+                            + name + "' is not a valid property name.",
+                        DOMException.SYNTAX_ERR);
+            }
+            e.setAttribute(DATA_PREFIX + deCamelize(name), JavaScriptEngine.toString(value));
         }
     }
 
@@ -168,10 +174,60 @@ public final class DOMStringMap extends HtmlUnitScriptable {
     @Override
     public boolean delete(final String name) {
         final HtmlElement e = (HtmlElement) getDomNodeOrNull();
-        if (e == null) {
+        if (e == null || !isValidName(name)) {
             return super.delete(name);
         }
-        e.removeAttribute("data-" + deCamelize(name));
+        e.removeAttribute(DATA_PREFIX + deCamelize(name));
+        return true;
+    }
+
+    /**
+     * Overridden because all the keys are strings.
+     * {@inheritDoc}
+     */
+    @Override
+    public Object get(final int index, final Scriptable start) {
+        return get(Integer.toString(index), start);
+    }
+
+    /**
+     * Overridden because all the keys are strings.
+     * {@inheritDoc}
+     */
+    @Override
+    public boolean has(final int index, final Scriptable start) {
+        return has(Integer.toString(index), start);
+    }
+
+    /**
+     * Overridden because all the keys are strings.
+     * {@inheritDoc}
+     */
+    @Override
+    public void put(final int index, final Scriptable start, final Object value) {
+        put(Integer.toString(index), start, value);
+    }
+
+    /**
+     * Overridden because all the keys are strings.
+     * {@inheritDoc}
+     */
+    @Override
+    public boolean delete(final int index) {
+        return delete(Integer.toString(index));
+    }
+
+    /**
+     * Returns whether there might be an attribute for this name. A dash followed by a lower case letter
+     * is not possible, because this is always converted (data-x-y is xY).
+     */
+    private static boolean isValidName(final String name) {
+        for (int i = name.indexOf('-'); i >= 0 && i < name.length() - 1; i = name.indexOf('-', i + 1)) {
+            final char next = name.charAt(i + 1);
+            if (next >= 'a' && next <= 'z') {
+                return false;
+            }
+        }
         return true;
     }
 

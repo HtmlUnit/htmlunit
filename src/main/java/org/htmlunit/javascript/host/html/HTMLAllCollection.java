@@ -262,4 +262,13 @@ public class HTMLAllCollection extends AbstractList implements Callable {
     protected HTMLCollection create(final DomNode parentScope, final List<DomNode> initialElements) {
         return new HTMLCollection(parentScope, initialElements);
     }
+
+    /**
+     * Overridden because the named properties can't be deleted.
+     * {@inheritDoc}
+     */
+    @Override
+    protected boolean isPermanent(final String name) {
+        return getDomNodeOrNull() != null && getWithPreemption(name) != NOT_FOUND;
+    }
 }

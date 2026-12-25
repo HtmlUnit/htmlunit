@@ -354,4 +354,176 @@ public class HtmlUnitScriptable2Test extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"querySelectorAll false true TypeError true", "childNodes false true TypeError true",
+                "getElementsByTagName false true TypeError true", "forms false true TypeError true",
+                "all false true TypeError true", "styleSheets false true TypeError true",
+                "cssRules false true TypeError true", "form false true TypeError true",
+                "elements false true TypeError true", "radio false true TypeError true",
+                "select false true TypeError true", "options false true TypeError true",
+                "labels false true TypeError true", "attributes false true TypeError true",
+                "classList false true TypeError true", "style false true TypeError true",
+                "plugins false true TypeError true", "mimeTypes false true TypeError true",
+                "window false true TypeError true"})
+    public void deleteIndexedProperty() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var d = document.getElementById('d');\n"
+            + "    var f = document.getElementById('f');\n"
+            + "    var sel = document.getElementById('sel');\n"
+            + "    [ ['querySelectorAll', document.querySelectorAll('p')], ['childNodes', d.childNodes],\n"
+            + "      ['getElementsByTagName', document.getElementsByTagName('p')], ['forms', document.forms],\n"
+            + "      ['all', document.all], ['styleSheets', document.styleSheets], ['cssRules', document.styleSheets[0].cssRules],\n"
+            + "      ['form', f], ['elements', f.elements], ['radio', f.elements.r], ['select', sel], ['options', sel.options],\n"
+            + "      ['labels', document.getElementById('i').labels], ['attributes', d.attributes], ['classList', d.classList],\n"
+            + "      ['style', d.style], ['plugins', navigator.plugins], ['mimeTypes', navigator.mimeTypes], ['window', window]\n"
+            + "    ].forEach(o => {\n"
+            + "      var strict;\n"
+            + "      try { strict = (function() { 'use strict'; return delete o[1][0]; })(); } catch(e) { strict = e.name; }\n"
+            + "      log(o[0] + ' ' + delete o[1][0] + ' ' + (o[1][0] !== undefined) + ' ' + strict + ' ' + delete o[1][99]);\n"
+            + "    });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "<style>p { color: red }</style>\n"
+            + "<p id='p1'>p</p>\n"
+            + "<div id='d' class='a b' style='color: red'>x</div>\n"
+            + "<form id='f' name='f1'><label>l<input id='i' name='in'></label><input type='radio' name='r'><input type='radio' name='r'>\n"
+            + "<select id='sel'><option id='opt' selected>1</option></select></form>\n"
+            + "<iframe name='frm' src='about:blank'></iframe>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"p1 false true", "f1 false true", "p1 false true", "in false true", "opt false true",
+                "id false true", "PDF Viewer false true", "application/pdf false true", "p1 true true",
+                "in true true", "frm true true", "p1 true true", "TypeError"})
+    public void deleteNamedProperty() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var f = document.getElementById('f');\n"
+            + "    [ [document.getElementsByTagName('p'), 'p1'], [document.forms, 'f1'], [document.all, 'p1'],\n"
+            + "      [f.elements, 'in'], [document.getElementById('sel').options, 'opt'], [document.getElementById('d').attributes, 'id'],\n"
+            + "      [navigator.plugins, 'PDF Viewer'], [navigator.mimeTypes, 'application/pdf'],\n"
+            + "      [document.querySelectorAll('p'), 'p1'], [f, 'in'], [window, 'frm'], [window, 'p1']\n"
+            + "    ].forEach(o => log(o[1] + ' ' + delete o[0][o[1]] + ' ' + delete o[0].unknown));\n"
+            + "    try { (function() { 'use strict'; delete document.forms.f1; })(); log('ok'); } catch(e) { logEx(e) }\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "<style>p { color: red }</style>\n"
+            + "<p id='p1'>p</p>\n"
+            + "<div id='d' class='a b' style='color: red'>x</div>\n"
+            + "<form id='f' name='f1'><label>l<input id='i' name='in'></label><input type='radio' name='r'><input type='radio' name='r'>\n"
+            + "<select id='sel'><option id='opt' selected>1</option></select></form>\n"
+            + "<iframe name='frm' src='about:blank'></iframe>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true undefined true", "true undefined true", "true undefined true", "true undefined true",
+                "true undefined true", "true undefined true", "true undefined true", "true undefined true"})
+    public void deleteExpando() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    [document.querySelectorAll('p'), document.forms, document.getElementById('f'), window, document, location,\n"
+            + "     document.getElementById('d').classList, new Event('x')].forEach(o => {\n"
+            + "      o.expando = 1;\n"
+            + "      log(delete o.expando + ' ' + typeof o.expando + ' ' + delete o.expando);\n"
+            + "    });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "<style>p { color: red }</style>\n"
+            + "<p id='p1'>p</p>\n"
+            + "<div id='d' class='a b' style='color: red'>x</div>\n"
+            + "<form id='f' name='f1'><label>l<input id='i' name='in'></label><input type='radio' name='r'><input type='radio' name='r'>\n"
+            + "<select id='sel'><option id='opt' selected>1</option></select></form>\n"
+            + "<iframe name='frm' src='about:blank'></iframe>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true undefined", "true undefined"})
+    public void deleteIndexedExpando() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var d = document.createElement('div');\n"
+            + "    d[5] = 'x';\n"
+            + "    log(delete d[5] + ' ' + d[5]);\n"
+            + "    window[5] = 'x';\n"
+            + "    log(delete window[5] + ' ' + window[5]);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"document false", "location false", "top false", "window false", "self true",
+                "parent true", "declared false", "implicit true", "test false", "unknown true",
+                "NaN false", "location.href false", "location.hash false", "location.assign false",
+                "location.reload false", "location.toString false", "location.valueOf false",
+                "location.unknown true", "document.location false", "document.title true",
+                "event.isTrusted false", "event.type true", "TypeError"})
+    public void deleteUnforgeable() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var declared = 1;\n"
+            + "  implicit = 1;\n"
+            + "  function test() {\n"
+            + "    ['document', 'location', 'top', 'window', 'self', 'parent', 'declared', 'implicit', 'test', 'unknown', 'NaN']\n"
+            + "      .forEach(n => log(n + ' ' + delete window[n]));\n"
+            + "    ['href', 'hash', 'assign', 'reload', 'toString', 'valueOf', 'unknown']\n"
+            + "      .forEach(n => log('location.' + n + ' ' + delete location[n]));\n"
+            + "    log('document.location ' + delete document.location);\n"
+            + "    log('document.title ' + delete document.title);\n"
+            + "    log('event.isTrusted ' + delete new Event('x').isTrusted);\n"
+            + "    log('event.type ' + delete new Event('x').type);\n"
+            + "    try { (function() { 'use strict'; delete window.location; })(); log('ok'); } catch(e) { logEx(e) }\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }
