@@ -24,7 +24,11 @@ import org.apache.commons.lang3.StringUtils;
 import org.htmlunit.BrowserVersion;
 import org.htmlunit.Page;
 import org.htmlunit.WebWindow;
+import org.htmlunit.corejs.javascript.Context;
+import org.htmlunit.corejs.javascript.Function;
 import org.htmlunit.corejs.javascript.Scriptable;
+import org.htmlunit.corejs.javascript.ScriptableObject;
+import org.htmlunit.corejs.javascript.VarScope;
 import org.htmlunit.javascript.HtmlUnitScriptable;
 import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.javascript.configuration.JsxAnyReturnType;
@@ -68,7 +72,7 @@ public class URL extends HtmlUnitScriptable {
     @JsxConstructorAlias(alias = "webkitURL")
     public void jsConstructor(final String url, final Object base) {
         try {
-            url_ = parse(url, base);
+            setUrl(parse(url, base));
         }
         catch (final MalformedURLException e) {
             throw JavaScriptEngine.typeError(e.toString(), e);
@@ -84,18 +88,91 @@ public class URL extends HtmlUnitScriptable {
      * @throws MalformedURLException if the url or the base is not valid
      * @see <a href="https://url.spec.whatwg.org/#api-url-parser">URL Standard - API URL parser</a>
      */
-    private java.net.URL parse(final String url, final Object base) throws MalformedURLException {
-        java.net.URL result;
+    private static java.net.URL parse(final String url, final Object base) throws MalformedURLException {
         if (JavaScriptEngine.isUndefined(base)) {
-            result = UrlUtils.parseAbsoluteUrl(url);
+            return UrlUtils.parseAbsoluteUrl(url);
+        }
+        return UrlUtils.parseUrl(url, JavaScriptEngine.toString(base));
+    }
+
+    /**
+     * Sets the parsed url; in Firefox a file url has no host 'localhost'.
+     *
+     * @param url the parsed url
+     */
+    private void setUrl(final java.net.URL url) {
+        if ("file".equals(url.getProtocol()) && fileWithoutHost()) {
+            url_ = UrlUtils.removeLocalhostFromFileUrl(url);
         }
         else {
-            result = UrlUtils.parseUrl(url, JavaScriptEngine.toString(base));
+            url_ = url;
         }
-        if ("file".equals(result.getProtocol()) && fileWithoutHost()) {
-            result = UrlUtils.removeLocalhostFromFileUrl(result);
+    }
+
+    /**
+     * Checks if the given url string is valid.
+     *
+     * @param cx the current context
+     * @param scope the scope
+     * @param thisObj the scriptable this object
+     * @param args the arguments; the url and the optional base url
+     * @param funObj the function object
+     * @return {@code true} if the constructor accepts the arguments
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/URL/canParse_static">MDN Documentation</a>
+     */
+    @JsxStaticFunction
+    public static boolean canParse(final Context cx, final VarScope scope,
+            final Scriptable thisObj, final Object[] args, final Function funObj) {
+        return parseOrNull("canParse", args) != null;
+    }
+
+    /**
+     * Creates a {@link URL} object; in contrast to the constructor this does not throw an exception
+     * if the url is not valid.
+     *
+     * @param cx the current context
+     * @param scope the scope
+     * @param thisObj the scriptable this object
+     * @param args the arguments; the url and the optional base url
+     * @param funObj the function object
+     * @return the new {@link URL} or {@code null} if the url is not valid
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/URL/parse_static">MDN Documentation</a>
+     */
+    @JsxStaticFunction
+    public static URL parse(final Context cx, final VarScope scope,
+            final Scriptable thisObj, final Object[] args, final Function funObj) {
+        final java.net.URL parsedUrl = parseOrNull("parse", args);
+        if (parsedUrl == null) {
+            return null;
         }
-        return result;
+
+        final URL url = new URL();
+        url.setParentScope(scope);
+        url.setPrototype(ScriptableObject.getClassPrototype(scope, "URL"));
+        url.setUrl(parsedUrl);
+        return url;
+    }
+
+    /**
+     * Parses the arguments of the static functions.
+     *
+     * @param functionName the name of the calling function for the error message
+     * @param args the arguments; the url and the optional base url
+     * @return the parsed URL or {@code null} if the url is not valid
+     */
+    private static java.net.URL parseOrNull(final String functionName, final Object[] args) {
+        if (args.length == 0) {
+            throw JavaScriptEngine.typeError(
+                    "URL." + functionName + ": At least 1 argument required, but only 0 passed.");
+        }
+
+        final String url = JavaScriptEngine.toString(args[0]);
+        try {
+            return parse(url, args.length > 1 ? args[1] : JavaScriptEngine.UNDEFINED);
+        }
+        catch (final MalformedURLException e) {
+            return null;
+        }
     }
 
     /**
@@ -256,7 +333,7 @@ public class URL extends HtmlUnitScriptable {
         }
 
         try {
-            url_ = parse(href, JavaScriptEngine.UNDEFINED);
+            setUrl(parse(href, JavaScriptEngine.UNDEFINED));
         }
         catch (final MalformedURLException e) {
             throw JavaScriptEngine.typeError(e.toString(), e);

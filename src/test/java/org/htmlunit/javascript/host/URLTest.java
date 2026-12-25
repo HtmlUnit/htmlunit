@@ -2417,4 +2417,66 @@ public class URLTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true", "false", "true", "false", "true", "false", "true"})
+    public void canParse() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  log(URL.canParse('http://a.b'));\n"
+            + "  log(URL.canParse('/x'));\n"
+            + "  log(URL.canParse('/x', 'http://a.b'));\n"
+            + "  log(URL.canParse('/x', 'y'));\n"
+            + "  log(URL.canParse('mailto:x'));\n"
+            + "  log(URL.canParse('/x', undefined));\n"
+            + "  log(URL.canParse('', 'http://a.b'));\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "1", "TypeError", "TypeError"})
+    public void canParseNoArgument() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  log(URL.canParse.length);\n"
+            + "  log(URL.parse.length);\n"
+            + "  try { log(URL.canParse()); } catch(e) { logEx(e); }\n"
+            + "  try { log(URL.parse()); } catch(e) { logEx(e); }\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"http://a.b/x", "null", "http://a.b/x", "null", "true", "[object URL]"})
+    public void parse() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  log(URL.parse('http://A.b/x').href);\n"
+            + "  log(URL.parse('/x'));\n"
+            + "  log(URL.parse('/x', 'http://a.b/y').href);\n"
+            + "  log(URL.parse('/x', 'y'));\n"
+            + "  log(URL.parse('http://a.b') instanceof URL);\n"
+            + "  log(Object.prototype.toString.call(URL.parse('mailto:x')));\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }
