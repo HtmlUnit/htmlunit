@@ -93,7 +93,8 @@ public class MochaTenEightTwoScriptPreProcessorTest {
     private static String mochaSource() throws Exception {
         try (InputStream in = MochaTenEightTwoScriptPreProcessorTest.class.getClassLoader()
                 .getResourceAsStream("libraries/mocha/10.8.2/mocha.js")) {
-            return IOUtils.toString(in, UTF_8);
+            // the file might be checked out with windows line endings
+            return IOUtils.toString(in, UTF_8).replace("\r\n", "\n");
         }
     }
 }
