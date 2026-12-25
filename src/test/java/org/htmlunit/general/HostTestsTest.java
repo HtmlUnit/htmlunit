@@ -32,7 +32,7 @@ import org.junit.jupiter.api.Test;
  * Tests the general host tests have all JavaScript objects names defined in all the other tests.
  * <p>
  * This classes parses all the test code, searching for [object some_name], and ensures that
- * {@link HostClassNameTest} and {@link HostTypeOfTest} include those objects.
+ * {@link HostClassNameTest}, {@link HostTypeOfTest}, and {@link HostStaticPropertiesTest} include those objects.
  *
  * @author Ahmed Ashour
  * @author Ronald Brill
@@ -69,6 +69,7 @@ public class HostTestsTest {
 
         ensure(new File(testRoot, HostClassNameTest.class.getName().replace('.', '/') + ".java"), set);
         ensure(new File(testRoot, HostTypeOfTest.class.getName().replace('.', '/') + ".java"), set);
+        ensure(new File(testRoot, HostStaticPropertiesTest.class.getName().replace('.', '/') + ".java"), set);
     }
 
     private void collectionObjectNames(final File dir, final Set<String> set) throws IOException {

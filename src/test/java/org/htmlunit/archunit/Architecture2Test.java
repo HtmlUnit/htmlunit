@@ -74,6 +74,7 @@ public class Architecture2Test {
         compare(classes, "HostClassNameTest", "HostTypeOfTest");
         compare(classes, "HostClassNameTest", "DedicatedWorkerGlobalScopeClassNameTest");
         compare(classes, "HostClassNameTest", "DedicatedWorkerGlobalScopeTypeOfTest");
+        compare(classes, "HostClassNameTest", "HostStaticPropertiesTest");
     }
 
     /**
