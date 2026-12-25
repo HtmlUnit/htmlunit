@@ -347,6 +347,7 @@ public class DomElement extends DomNamespaceNode implements Element {
      * <p>
      * The map contains only longhand properties; shorthands (e.g. {@code border}) are split like in
      * real browsers. Use {@link #getStyleElement(String)} to get the value of a shorthand.
+     * </p>
      *
      * @return a sorted map containing style elements, keyed on style element name
      */

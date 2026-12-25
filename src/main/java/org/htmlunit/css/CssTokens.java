@@ -35,6 +35,7 @@ import org.htmlunit.util.StringUtils;
  * simple colors are using the {@code rgb(r, g, b)} notation. Functions (including the arguments)
  * and the grid line names ({@code [a b]}) are one token. The case of the identifiers
  * is unchanged, because this might be a name.
+ * </p>
  *
  * @author Ronald Brill
  */

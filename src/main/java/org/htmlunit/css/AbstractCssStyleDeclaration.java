@@ -55,7 +55,8 @@ public abstract class AbstractCssStyleDeclaration implements Serializable {
     private static final Set<String> CASE_SENSITIVE_PROPERTIES = Set.of(
             "animation", "animation-name", "container", "container-name", "content",
             "counter-increment", "counter-reset", "counter-set", "filter", "font", "font-family",
-            "font-feature-settings", "font-variation-settings", "grid", "grid-area", "grid-column", "grid-column-end", "grid-column-start",
+            "font-feature-settings", "font-variation-settings",
+            "grid", "grid-area", "grid-column", "grid-column-end", "grid-column-start",
             "grid-row", "grid-row-end", "grid-row-start", "grid-template", "grid-template-areas",
             "grid-template-columns", "grid-template-rows", "list-style", "list-style-type", "quotes",
             "view-transition-name");

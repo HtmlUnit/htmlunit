@@ -30,6 +30,7 @@ import java.util.function.UnaryOperator;
  * properties and how to construct the (shortest) value out of the values of the longhands.
  * <p>
  * The array with the values of the longhands always has the same order as {@link #getLonghands()}.
+ * </p>
  *
  * @author Ronald Brill
  */

@@ -65,9 +65,11 @@ import org.htmlunit.util.StringUtils;
  * <p>
  * Like in real browsers the shorthands are never stored; setting a shorthand sets all the longhands,
  * and the value of a shorthand is always constructed from the values of the longhands.
+ * </p>
  * <p>
  * The longhands are listed in the order defined by the specification; Firefox has a different order for some
  * of them. Longhands not supported by the browser (see {@link StyleAttributes}) are ignored.
+ * </p>
  *
  * @author Ronald Brill
  */

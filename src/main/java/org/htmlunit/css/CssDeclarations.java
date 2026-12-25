@@ -34,6 +34,7 @@ import org.htmlunit.cssparser.parser.selector.SelectorSpecificity;
  * A declaration block is a map with the {@link StyleElement}s of the longhand properties. Shorthands
  * (e.g. {@code border}) are never part of the map; they are split when they are added and constructed from
  * the longhands when they are requested.
+ * </p>
  *
  * @see <a href="https://drafts.csswg.org/cssom/#css-declaration-blocks">CSSOM - CSS Declaration Blocks</a>
  *
