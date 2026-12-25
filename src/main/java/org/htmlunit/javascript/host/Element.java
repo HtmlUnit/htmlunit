@@ -1978,4 +1978,953 @@ public class Element extends Node {
 
         Node.replaceChildren(context, thisObj, args, function);
     }
+
+    /**
+     * Returns the value of an attribute for the properties reflecting a missing attribute as {@code null}.
+     *
+     * @param name the name of the attribute
+     * @return the value or {@code null}
+     */
+    protected String getNullableAttribute(final String name) {
+        final DomElement element = getDomNodeOrDie();
+        return element.hasAttribute(name) ? element.getAttributeDirect(name) : null;
+    }
+
+    /**
+     * Sets the value of an attribute; {@code null} and {@code undefined} are removing the attribute.
+     *
+     * @param name the name of the attribute
+     * @param value the new value
+     */
+    protected void setNullableAttribute(final String name, final Object value) {
+        if (value == null || JavaScriptEngine.isUndefined(value)) {
+            getDomNodeOrDie().removeAttribute(name);
+            return;
+        }
+        getDomNodeOrDie().setAttribute(name, JavaScriptEngine.toString(value));
+    }
+
+    /**
+     * Returns the {@code ariaAtomic} property.
+     *
+     * @return the value of the {@code aria-atomic} attribute or {@code null} if not available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaAtomic">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getAriaAtomic() {
+        return getNullableAttribute("aria-atomic");
+    }
+
+    /**
+     * Sets the {@code ariaAtomic} property.
+     *
+     * @param ariaAtomic the new value
+     */
+    @JsxSetter
+    public void setAriaAtomic(final Object ariaAtomic) {
+        setNullableAttribute("aria-atomic", ariaAtomic);
+    }
+
+    /**
+     * Returns the {@code ariaAutoComplete} property.
+     *
+     * @return the value of the {@code aria-autocomplete} attribute or {@code null} if not available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaAutoComplete">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getAriaAutoComplete() {
+        return getNullableAttribute("aria-autocomplete");
+    }
+
+    /**
+     * Sets the {@code ariaAutoComplete} property.
+     *
+     * @param ariaAutoComplete the new value
+     */
+    @JsxSetter
+    public void setAriaAutoComplete(final Object ariaAutoComplete) {
+        setNullableAttribute("aria-autocomplete", ariaAutoComplete);
+    }
+
+    /**
+     * Returns the {@code ariaBrailleLabel} property.
+     *
+     * @return the value of the {@code aria-braillelabel} attribute or {@code null} if not available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaBrailleLabel">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getAriaBrailleLabel() {
+        return getNullableAttribute("aria-braillelabel");
+    }
+
+    /**
+     * Sets the {@code ariaBrailleLabel} property.
+     *
+     * @param ariaBrailleLabel the new value
+     */
+    @JsxSetter
+    public void setAriaBrailleLabel(final Object ariaBrailleLabel) {
+        setNullableAttribute("aria-braillelabel", ariaBrailleLabel);
+    }
+
+    /**
+     * Returns the {@code ariaBrailleRoleDescription} property.
+     *
+     * @return the value of the {@code aria-brailleroledescription} attribute or {@code null} if not available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaBrailleRoleDescription">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getAriaBrailleRoleDescription() {
+        return getNullableAttribute("aria-brailleroledescription");
+    }
+
+    /**
+     * Sets the {@code ariaBrailleRoleDescription} property.
+     *
+     * @param ariaBrailleRoleDescription the new value
+     */
+    @JsxSetter
+    public void setAriaBrailleRoleDescription(final Object ariaBrailleRoleDescription) {
+        setNullableAttribute("aria-brailleroledescription", ariaBrailleRoleDescription);
+    }
+
+    /**
+     * Returns the {@code ariaBusy} property.
+     *
+     * @return the value of the {@code aria-busy} attribute or {@code null} if not available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaBusy">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getAriaBusy() {
+        return getNullableAttribute("aria-busy");
+    }
+
+    /**
+     * Sets the {@code ariaBusy} property.
+     *
+     * @param ariaBusy the new value
+     */
+    @JsxSetter
+    public void setAriaBusy(final Object ariaBusy) {
+        setNullableAttribute("aria-busy", ariaBusy);
+    }
+
+    /**
+     * Returns the {@code ariaChecked} property.
+     *
+     * @return the value of the {@code aria-checked} attribute or {@code null} if not available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaChecked">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getAriaChecked() {
+        return getNullableAttribute("aria-checked");
+    }
+
+    /**
+     * Sets the {@code ariaChecked} property.
+     *
+     * @param ariaChecked the new value
+     */
+    @JsxSetter
+    public void setAriaChecked(final Object ariaChecked) {
+        setNullableAttribute("aria-checked", ariaChecked);
+    }
+
+    /**
+     * Returns the {@code ariaColCount} property.
+     *
+     * @return the value of the {@code aria-colcount} attribute or {@code null} if not available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaColCount">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getAriaColCount() {
+        return getNullableAttribute("aria-colcount");
+    }
+
+    /**
+     * Sets the {@code ariaColCount} property.
+     *
+     * @param ariaColCount the new value
+     */
+    @JsxSetter
+    public void setAriaColCount(final Object ariaColCount) {
+        setNullableAttribute("aria-colcount", ariaColCount);
+    }
+
+    /**
+     * Returns the {@code ariaColIndex} property.
+     *
+     * @return the value of the {@code aria-colindex} attribute or {@code null} if not available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaColIndex">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getAriaColIndex() {
+        return getNullableAttribute("aria-colindex");
+    }
+
+    /**
+     * Sets the {@code ariaColIndex} property.
+     *
+     * @param ariaColIndex the new value
+     */
+    @JsxSetter
+    public void setAriaColIndex(final Object ariaColIndex) {
+        setNullableAttribute("aria-colindex", ariaColIndex);
+    }
+
+    /**
+     * Returns the {@code ariaColIndexText} property.
+     *
+     * @return the value of the {@code aria-colindextext} attribute or {@code null} if not available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaColIndexText">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getAriaColIndexText() {
+        return getNullableAttribute("aria-colindextext");
+    }
+
+    /**
+     * Sets the {@code ariaColIndexText} property.
+     *
+     * @param ariaColIndexText the new value
+     */
+    @JsxSetter
+    public void setAriaColIndexText(final Object ariaColIndexText) {
+        setNullableAttribute("aria-colindextext", ariaColIndexText);
+    }
+
+    /**
+     * Returns the {@code ariaColSpan} property.
+     *
+     * @return the value of the {@code aria-colspan} attribute or {@code null} if not available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaColSpan">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getAriaColSpan() {
+        return getNullableAttribute("aria-colspan");
+    }
+
+    /**
+     * Sets the {@code ariaColSpan} property.
+     *
+     * @param ariaColSpan the new value
+     */
+    @JsxSetter
+    public void setAriaColSpan(final Object ariaColSpan) {
+        setNullableAttribute("aria-colspan", ariaColSpan);
+    }
+
+    /**
+     * Returns the {@code ariaCurrent} property.
+     *
+     * @return the value of the {@code aria-current} attribute or {@code null} if not available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaCurrent">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getAriaCurrent() {
+        return getNullableAttribute("aria-current");
+    }
+
+    /**
+     * Sets the {@code ariaCurrent} property.
+     *
+     * @param ariaCurrent the new value
+     */
+    @JsxSetter
+    public void setAriaCurrent(final Object ariaCurrent) {
+        setNullableAttribute("aria-current", ariaCurrent);
+    }
+
+    /**
+     * Returns the {@code ariaDescription} property.
+     *
+     * @return the value of the {@code aria-description} attribute or {@code null} if not available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaDescription">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getAriaDescription() {
+        return getNullableAttribute("aria-description");
+    }
+
+    /**
+     * Sets the {@code ariaDescription} property.
+     *
+     * @param ariaDescription the new value
+     */
+    @JsxSetter
+    public void setAriaDescription(final Object ariaDescription) {
+        setNullableAttribute("aria-description", ariaDescription);
+    }
+
+    /**
+     * Returns the {@code ariaDisabled} property.
+     *
+     * @return the value of the {@code aria-disabled} attribute or {@code null} if not available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaDisabled">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getAriaDisabled() {
+        return getNullableAttribute("aria-disabled");
+    }
+
+    /**
+     * Sets the {@code ariaDisabled} property.
+     *
+     * @param ariaDisabled the new value
+     */
+    @JsxSetter
+    public void setAriaDisabled(final Object ariaDisabled) {
+        setNullableAttribute("aria-disabled", ariaDisabled);
+    }
+
+    /**
+     * Returns the {@code ariaExpanded} property.
+     *
+     * @return the value of the {@code aria-expanded} attribute or {@code null} if not available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaExpanded">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getAriaExpanded() {
+        return getNullableAttribute("aria-expanded");
+    }
+
+    /**
+     * Sets the {@code ariaExpanded} property.
+     *
+     * @param ariaExpanded the new value
+     */
+    @JsxSetter
+    public void setAriaExpanded(final Object ariaExpanded) {
+        setNullableAttribute("aria-expanded", ariaExpanded);
+    }
+
+    /**
+     * Returns the {@code ariaHasPopup} property.
+     *
+     * @return the value of the {@code aria-haspopup} attribute or {@code null} if not available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaHasPopup">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getAriaHasPopup() {
+        return getNullableAttribute("aria-haspopup");
+    }
+
+    /**
+     * Sets the {@code ariaHasPopup} property.
+     *
+     * @param ariaHasPopup the new value
+     */
+    @JsxSetter
+    public void setAriaHasPopup(final Object ariaHasPopup) {
+        setNullableAttribute("aria-haspopup", ariaHasPopup);
+    }
+
+    /**
+     * Returns the {@code ariaHidden} property.
+     *
+     * @return the value of the {@code aria-hidden} attribute or {@code null} if not available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaHidden">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getAriaHidden() {
+        return getNullableAttribute("aria-hidden");
+    }
+
+    /**
+     * Sets the {@code ariaHidden} property.
+     *
+     * @param ariaHidden the new value
+     */
+    @JsxSetter
+    public void setAriaHidden(final Object ariaHidden) {
+        setNullableAttribute("aria-hidden", ariaHidden);
+    }
+
+    /**
+     * Returns the {@code ariaInvalid} property.
+     *
+     * @return the value of the {@code aria-invalid} attribute or {@code null} if not available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaInvalid">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getAriaInvalid() {
+        return getNullableAttribute("aria-invalid");
+    }
+
+    /**
+     * Sets the {@code ariaInvalid} property.
+     *
+     * @param ariaInvalid the new value
+     */
+    @JsxSetter
+    public void setAriaInvalid(final Object ariaInvalid) {
+        setNullableAttribute("aria-invalid", ariaInvalid);
+    }
+
+    /**
+     * Returns the {@code ariaKeyShortcuts} property.
+     *
+     * @return the value of the {@code aria-keyshortcuts} attribute or {@code null} if not available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaKeyShortcuts">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getAriaKeyShortcuts() {
+        return getNullableAttribute("aria-keyshortcuts");
+    }
+
+    /**
+     * Sets the {@code ariaKeyShortcuts} property.
+     *
+     * @param ariaKeyShortcuts the new value
+     */
+    @JsxSetter
+    public void setAriaKeyShortcuts(final Object ariaKeyShortcuts) {
+        setNullableAttribute("aria-keyshortcuts", ariaKeyShortcuts);
+    }
+
+    /**
+     * Returns the {@code ariaLabel} property.
+     *
+     * @return the value of the {@code aria-label} attribute or {@code null} if not available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaLabel">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getAriaLabel() {
+        return getNullableAttribute("aria-label");
+    }
+
+    /**
+     * Sets the {@code ariaLabel} property.
+     *
+     * @param ariaLabel the new value
+     */
+    @JsxSetter
+    public void setAriaLabel(final Object ariaLabel) {
+        setNullableAttribute("aria-label", ariaLabel);
+    }
+
+    /**
+     * Returns the {@code ariaLevel} property.
+     *
+     * @return the value of the {@code aria-level} attribute or {@code null} if not available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaLevel">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getAriaLevel() {
+        return getNullableAttribute("aria-level");
+    }
+
+    /**
+     * Sets the {@code ariaLevel} property.
+     *
+     * @param ariaLevel the new value
+     */
+    @JsxSetter
+    public void setAriaLevel(final Object ariaLevel) {
+        setNullableAttribute("aria-level", ariaLevel);
+    }
+
+    /**
+     * Returns the {@code ariaLive} property.
+     *
+     * @return the value of the {@code aria-live} attribute or {@code null} if not available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaLive">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getAriaLive() {
+        return getNullableAttribute("aria-live");
+    }
+
+    /**
+     * Sets the {@code ariaLive} property.
+     *
+     * @param ariaLive the new value
+     */
+    @JsxSetter
+    public void setAriaLive(final Object ariaLive) {
+        setNullableAttribute("aria-live", ariaLive);
+    }
+
+    /**
+     * Returns the {@code ariaModal} property.
+     *
+     * @return the value of the {@code aria-modal} attribute or {@code null} if not available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaModal">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getAriaModal() {
+        return getNullableAttribute("aria-modal");
+    }
+
+    /**
+     * Sets the {@code ariaModal} property.
+     *
+     * @param ariaModal the new value
+     */
+    @JsxSetter
+    public void setAriaModal(final Object ariaModal) {
+        setNullableAttribute("aria-modal", ariaModal);
+    }
+
+    /**
+     * Returns the {@code ariaMultiLine} property.
+     *
+     * @return the value of the {@code aria-multiline} attribute or {@code null} if not available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaMultiLine">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getAriaMultiLine() {
+        return getNullableAttribute("aria-multiline");
+    }
+
+    /**
+     * Sets the {@code ariaMultiLine} property.
+     *
+     * @param ariaMultiLine the new value
+     */
+    @JsxSetter
+    public void setAriaMultiLine(final Object ariaMultiLine) {
+        setNullableAttribute("aria-multiline", ariaMultiLine);
+    }
+
+    /**
+     * Returns the {@code ariaMultiSelectable} property.
+     *
+     * @return the value of the {@code aria-multiselectable} attribute or {@code null} if not available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaMultiSelectable">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getAriaMultiSelectable() {
+        return getNullableAttribute("aria-multiselectable");
+    }
+
+    /**
+     * Sets the {@code ariaMultiSelectable} property.
+     *
+     * @param ariaMultiSelectable the new value
+     */
+    @JsxSetter
+    public void setAriaMultiSelectable(final Object ariaMultiSelectable) {
+        setNullableAttribute("aria-multiselectable", ariaMultiSelectable);
+    }
+
+    /**
+     * Returns the {@code ariaOrientation} property.
+     *
+     * @return the value of the {@code aria-orientation} attribute or {@code null} if not available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaOrientation">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getAriaOrientation() {
+        return getNullableAttribute("aria-orientation");
+    }
+
+    /**
+     * Sets the {@code ariaOrientation} property.
+     *
+     * @param ariaOrientation the new value
+     */
+    @JsxSetter
+    public void setAriaOrientation(final Object ariaOrientation) {
+        setNullableAttribute("aria-orientation", ariaOrientation);
+    }
+
+    /**
+     * Returns the {@code ariaPlaceholder} property.
+     *
+     * @return the value of the {@code aria-placeholder} attribute or {@code null} if not available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaPlaceholder">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getAriaPlaceholder() {
+        return getNullableAttribute("aria-placeholder");
+    }
+
+    /**
+     * Sets the {@code ariaPlaceholder} property.
+     *
+     * @param ariaPlaceholder the new value
+     */
+    @JsxSetter
+    public void setAriaPlaceholder(final Object ariaPlaceholder) {
+        setNullableAttribute("aria-placeholder", ariaPlaceholder);
+    }
+
+    /**
+     * Returns the {@code ariaPosInSet} property.
+     *
+     * @return the value of the {@code aria-posinset} attribute or {@code null} if not available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaPosInSet">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getAriaPosInSet() {
+        return getNullableAttribute("aria-posinset");
+    }
+
+    /**
+     * Sets the {@code ariaPosInSet} property.
+     *
+     * @param ariaPosInSet the new value
+     */
+    @JsxSetter
+    public void setAriaPosInSet(final Object ariaPosInSet) {
+        setNullableAttribute("aria-posinset", ariaPosInSet);
+    }
+
+    /**
+     * Returns the {@code ariaPressed} property.
+     *
+     * @return the value of the {@code aria-pressed} attribute or {@code null} if not available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaPressed">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getAriaPressed() {
+        return getNullableAttribute("aria-pressed");
+    }
+
+    /**
+     * Sets the {@code ariaPressed} property.
+     *
+     * @param ariaPressed the new value
+     */
+    @JsxSetter
+    public void setAriaPressed(final Object ariaPressed) {
+        setNullableAttribute("aria-pressed", ariaPressed);
+    }
+
+    /**
+     * Returns the {@code ariaReadOnly} property.
+     *
+     * @return the value of the {@code aria-readonly} attribute or {@code null} if not available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaReadOnly">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getAriaReadOnly() {
+        return getNullableAttribute("aria-readonly");
+    }
+
+    /**
+     * Sets the {@code ariaReadOnly} property.
+     *
+     * @param ariaReadOnly the new value
+     */
+    @JsxSetter
+    public void setAriaReadOnly(final Object ariaReadOnly) {
+        setNullableAttribute("aria-readonly", ariaReadOnly);
+    }
+
+    /**
+     * Returns the {@code ariaRelevant} property.
+     *
+     * @return the value of the {@code aria-relevant} attribute or {@code null} if not available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaRelevant">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getAriaRelevant() {
+        return getNullableAttribute("aria-relevant");
+    }
+
+    /**
+     * Sets the {@code ariaRelevant} property.
+     *
+     * @param ariaRelevant the new value
+     */
+    @JsxSetter
+    public void setAriaRelevant(final Object ariaRelevant) {
+        setNullableAttribute("aria-relevant", ariaRelevant);
+    }
+
+    /**
+     * Returns the {@code ariaRequired} property.
+     *
+     * @return the value of the {@code aria-required} attribute or {@code null} if not available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaRequired">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getAriaRequired() {
+        return getNullableAttribute("aria-required");
+    }
+
+    /**
+     * Sets the {@code ariaRequired} property.
+     *
+     * @param ariaRequired the new value
+     */
+    @JsxSetter
+    public void setAriaRequired(final Object ariaRequired) {
+        setNullableAttribute("aria-required", ariaRequired);
+    }
+
+    /**
+     * Returns the {@code ariaRoleDescription} property.
+     *
+     * @return the value of the {@code aria-roledescription} attribute or {@code null} if not available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaRoleDescription">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getAriaRoleDescription() {
+        return getNullableAttribute("aria-roledescription");
+    }
+
+    /**
+     * Sets the {@code ariaRoleDescription} property.
+     *
+     * @param ariaRoleDescription the new value
+     */
+    @JsxSetter
+    public void setAriaRoleDescription(final Object ariaRoleDescription) {
+        setNullableAttribute("aria-roledescription", ariaRoleDescription);
+    }
+
+    /**
+     * Returns the {@code ariaRowCount} property.
+     *
+     * @return the value of the {@code aria-rowcount} attribute or {@code null} if not available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaRowCount">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getAriaRowCount() {
+        return getNullableAttribute("aria-rowcount");
+    }
+
+    /**
+     * Sets the {@code ariaRowCount} property.
+     *
+     * @param ariaRowCount the new value
+     */
+    @JsxSetter
+    public void setAriaRowCount(final Object ariaRowCount) {
+        setNullableAttribute("aria-rowcount", ariaRowCount);
+    }
+
+    /**
+     * Returns the {@code ariaRowIndex} property.
+     *
+     * @return the value of the {@code aria-rowindex} attribute or {@code null} if not available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaRowIndex">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getAriaRowIndex() {
+        return getNullableAttribute("aria-rowindex");
+    }
+
+    /**
+     * Sets the {@code ariaRowIndex} property.
+     *
+     * @param ariaRowIndex the new value
+     */
+    @JsxSetter
+    public void setAriaRowIndex(final Object ariaRowIndex) {
+        setNullableAttribute("aria-rowindex", ariaRowIndex);
+    }
+
+    /**
+     * Returns the {@code ariaRowIndexText} property.
+     *
+     * @return the value of the {@code aria-rowindextext} attribute or {@code null} if not available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaRowIndexText">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getAriaRowIndexText() {
+        return getNullableAttribute("aria-rowindextext");
+    }
+
+    /**
+     * Sets the {@code ariaRowIndexText} property.
+     *
+     * @param ariaRowIndexText the new value
+     */
+    @JsxSetter
+    public void setAriaRowIndexText(final Object ariaRowIndexText) {
+        setNullableAttribute("aria-rowindextext", ariaRowIndexText);
+    }
+
+    /**
+     * Returns the {@code ariaRowSpan} property.
+     *
+     * @return the value of the {@code aria-rowspan} attribute or {@code null} if not available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaRowSpan">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getAriaRowSpan() {
+        return getNullableAttribute("aria-rowspan");
+    }
+
+    /**
+     * Sets the {@code ariaRowSpan} property.
+     *
+     * @param ariaRowSpan the new value
+     */
+    @JsxSetter
+    public void setAriaRowSpan(final Object ariaRowSpan) {
+        setNullableAttribute("aria-rowspan", ariaRowSpan);
+    }
+
+    /**
+     * Returns the {@code ariaSelected} property.
+     *
+     * @return the value of the {@code aria-selected} attribute or {@code null} if not available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaSelected">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getAriaSelected() {
+        return getNullableAttribute("aria-selected");
+    }
+
+    /**
+     * Sets the {@code ariaSelected} property.
+     *
+     * @param ariaSelected the new value
+     */
+    @JsxSetter
+    public void setAriaSelected(final Object ariaSelected) {
+        setNullableAttribute("aria-selected", ariaSelected);
+    }
+
+    /**
+     * Returns the {@code ariaSetSize} property.
+     *
+     * @return the value of the {@code aria-setsize} attribute or {@code null} if not available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaSetSize">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getAriaSetSize() {
+        return getNullableAttribute("aria-setsize");
+    }
+
+    /**
+     * Sets the {@code ariaSetSize} property.
+     *
+     * @param ariaSetSize the new value
+     */
+    @JsxSetter
+    public void setAriaSetSize(final Object ariaSetSize) {
+        setNullableAttribute("aria-setsize", ariaSetSize);
+    }
+
+    /**
+     * Returns the {@code ariaSort} property.
+     *
+     * @return the value of the {@code aria-sort} attribute or {@code null} if not available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaSort">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getAriaSort() {
+        return getNullableAttribute("aria-sort");
+    }
+
+    /**
+     * Sets the {@code ariaSort} property.
+     *
+     * @param ariaSort the new value
+     */
+    @JsxSetter
+    public void setAriaSort(final Object ariaSort) {
+        setNullableAttribute("aria-sort", ariaSort);
+    }
+
+    /**
+     * Returns the {@code ariaValueMax} property.
+     *
+     * @return the value of the {@code aria-valuemax} attribute or {@code null} if not available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaValueMax">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getAriaValueMax() {
+        return getNullableAttribute("aria-valuemax");
+    }
+
+    /**
+     * Sets the {@code ariaValueMax} property.
+     *
+     * @param ariaValueMax the new value
+     */
+    @JsxSetter
+    public void setAriaValueMax(final Object ariaValueMax) {
+        setNullableAttribute("aria-valuemax", ariaValueMax);
+    }
+
+    /**
+     * Returns the {@code ariaValueMin} property.
+     *
+     * @return the value of the {@code aria-valuemin} attribute or {@code null} if not available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaValueMin">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getAriaValueMin() {
+        return getNullableAttribute("aria-valuemin");
+    }
+
+    /**
+     * Sets the {@code ariaValueMin} property.
+     *
+     * @param ariaValueMin the new value
+     */
+    @JsxSetter
+    public void setAriaValueMin(final Object ariaValueMin) {
+        setNullableAttribute("aria-valuemin", ariaValueMin);
+    }
+
+    /**
+     * Returns the {@code ariaValueNow} property.
+     *
+     * @return the value of the {@code aria-valuenow} attribute or {@code null} if not available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaValueNow">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getAriaValueNow() {
+        return getNullableAttribute("aria-valuenow");
+    }
+
+    /**
+     * Sets the {@code ariaValueNow} property.
+     *
+     * @param ariaValueNow the new value
+     */
+    @JsxSetter
+    public void setAriaValueNow(final Object ariaValueNow) {
+        setNullableAttribute("aria-valuenow", ariaValueNow);
+    }
+
+    /**
+     * Returns the {@code ariaValueText} property.
+     *
+     * @return the value of the {@code aria-valuetext} attribute or {@code null} if not available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaValueText">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getAriaValueText() {
+        return getNullableAttribute("aria-valuetext");
+    }
+
+    /**
+     * Sets the {@code ariaValueText} property.
+     *
+     * @param ariaValueText the new value
+     */
+    @JsxSetter
+    public void setAriaValueText(final Object ariaValueText) {
+        setNullableAttribute("aria-valuetext", ariaValueText);
+    }
+
+    /**
+     * Returns the {@code role} property.
+     *
+     * @return the value of the {@code role} attribute or {@code null} if not available
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/role">MDN Documentation</a>
+     */
+    @JsxGetter
+    public String getRole() {
+        return getNullableAttribute("role");
+    }
+
+    /**
+     * Sets the {@code role} property.
+     *
+     * @param role the new value
+     */
+    @JsxSetter
+    public void setRole(final Object role) {
+        setNullableAttribute("role", role);
+    }
 }

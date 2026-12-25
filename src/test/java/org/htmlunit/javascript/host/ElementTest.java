@@ -2859,4 +2859,188 @@ public class ElementTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"ariaAtomic ,aB,new,false", "ariaAutoComplete ,aB,new,false",
+                "ariaBrailleLabel ,aB,new,false", "ariaBrailleRoleDescription ,aB,new,false",
+                "ariaBusy ,aB,new,false", "ariaChecked ,aB,new,false", "ariaColCount ,aB,new,false",
+                "ariaColIndex ,aB,new,false", "ariaColIndexText ,aB,new,false",
+                "ariaColSpan ,aB,new,false", "ariaCurrent ,aB,new,false", "ariaDescription ,aB,new,false",
+                "ariaDisabled ,aB,new,false", "ariaExpanded ,aB,new,false", "ariaHasPopup ,aB,new,false"})
+    public void ariaReflection1() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    [['ariaAtomic', 'aria-atomic'], ['ariaAutoComplete', 'aria-autocomplete'],\n"
+            + "      ['ariaBrailleLabel', 'aria-braillelabel'],\n"
+            + "      ['ariaBrailleRoleDescription', 'aria-brailleroledescription'],\n"
+            + "      ['ariaBusy', 'aria-busy'], ['ariaChecked', 'aria-checked'],\n"
+            + "      ['ariaColCount', 'aria-colcount'], ['ariaColIndex', 'aria-colindex'],\n"
+            + "      ['ariaColIndexText', 'aria-colindextext'], ['ariaColSpan', 'aria-colspan'],\n"
+            + "      ['ariaCurrent', 'aria-current'], ['ariaDescription', 'aria-description'],\n"
+            + "      ['ariaDisabled', 'aria-disabled'], ['ariaExpanded', 'aria-expanded'],\n"
+            + "      ['ariaHasPopup', 'aria-haspopup']]\n"
+            + "    .forEach(p => {\n"
+            + "      var e = document.createElement('div');\n"
+            + "      var res = [e[p[0]]];\n"
+            + "      e.setAttribute(p[1], 'aB');\n"
+            + "      res.push(e[p[0]]);\n"
+            + "      e[p[0]] = 'new';\n"
+            + "      res.push(e.getAttribute(p[1]));\n"
+            + "      e[p[0]] = null;\n"
+            + "      res.push(e.hasAttribute(p[1]));\n"
+            + "      log(p[0] + ' ' + res);\n"
+            + "    });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"ariaHidden ,aB,new,false", "ariaInvalid ,aB,new,false", "ariaKeyShortcuts ,aB,new,false",
+                "ariaLabel ,aB,new,false", "ariaLevel ,aB,new,false", "ariaLive ,aB,new,false",
+                "ariaModal ,aB,new,false", "ariaMultiLine ,aB,new,false",
+                "ariaMultiSelectable ,aB,new,false", "ariaOrientation ,aB,new,false",
+                "ariaPlaceholder ,aB,new,false", "ariaPosInSet ,aB,new,false", "ariaPressed ,aB,new,false",
+                "ariaReadOnly ,aB,new,false", "ariaRelevant ,aB,new,false"})
+    public void ariaReflection2() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    [['ariaHidden', 'aria-hidden'], ['ariaInvalid', 'aria-invalid'],\n"
+            + "      ['ariaKeyShortcuts', 'aria-keyshortcuts'], ['ariaLabel', 'aria-label'],\n"
+            + "      ['ariaLevel', 'aria-level'], ['ariaLive', 'aria-live'], ['ariaModal', 'aria-modal'],\n"
+            + "      ['ariaMultiLine', 'aria-multiline'], ['ariaMultiSelectable', 'aria-multiselectable'],\n"
+            + "      ['ariaOrientation', 'aria-orientation'], ['ariaPlaceholder', 'aria-placeholder'],\n"
+            + "      ['ariaPosInSet', 'aria-posinset'], ['ariaPressed', 'aria-pressed'],\n"
+            + "      ['ariaReadOnly', 'aria-readonly'], ['ariaRelevant', 'aria-relevant']]\n"
+            + "    .forEach(p => {\n"
+            + "      var e = document.createElement('div');\n"
+            + "      var res = [e[p[0]]];\n"
+            + "      e.setAttribute(p[1], 'aB');\n"
+            + "      res.push(e[p[0]]);\n"
+            + "      e[p[0]] = 'new';\n"
+            + "      res.push(e.getAttribute(p[1]));\n"
+            + "      e[p[0]] = null;\n"
+            + "      res.push(e.hasAttribute(p[1]));\n"
+            + "      log(p[0] + ' ' + res);\n"
+            + "    });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"ariaRequired ,aB,new,false", "ariaRoleDescription ,aB,new,false",
+                "ariaRowCount ,aB,new,false", "ariaRowIndex ,aB,new,false",
+                "ariaRowIndexText ,aB,new,false", "ariaRowSpan ,aB,new,false",
+                "ariaSelected ,aB,new,false", "ariaSetSize ,aB,new,false", "ariaSort ,aB,new,false",
+                "ariaValueMax ,aB,new,false", "ariaValueMin ,aB,new,false", "ariaValueNow ,aB,new,false",
+                "ariaValueText ,aB,new,false", "role ,aB,new,false"})
+    public void ariaReflection3() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    [['ariaRequired', 'aria-required'], ['ariaRoleDescription', 'aria-roledescription'],\n"
+            + "      ['ariaRowCount', 'aria-rowcount'], ['ariaRowIndex', 'aria-rowindex'],\n"
+            + "      ['ariaRowIndexText', 'aria-rowindextext'], ['ariaRowSpan', 'aria-rowspan'],\n"
+            + "      ['ariaSelected', 'aria-selected'], ['ariaSetSize', 'aria-setsize'],\n"
+            + "      ['ariaSort', 'aria-sort'], ['ariaValueMax', 'aria-valuemax'],\n"
+            + "      ['ariaValueMin', 'aria-valuemin'], ['ariaValueNow', 'aria-valuenow'],\n"
+            + "      ['ariaValueText', 'aria-valuetext'], ['role', 'role']]\n"
+            + "    .forEach(p => {\n"
+            + "      var e = document.createElement('div');\n"
+            + "      var res = [e[p[0]]];\n"
+            + "      e.setAttribute(p[1], 'aB');\n"
+            + "      res.push(e[p[0]]);\n"
+            + "      e[p[0]] = 'new';\n"
+            + "      res.push(e.getAttribute(p[1]));\n"
+            + "      e[p[0]] = null;\n"
+            + "      res.push(e.hasAttribute(p[1]));\n"
+            + "      log(p[0] + ' ' + res);\n"
+            + "    });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"ariaHidden [] string true", "ariaHidden [x y] string true",
+                "ariaHidden [true] string true", "ariaHidden [0] string true",
+                "ariaHidden [null] object false", "ariaHidden [x] string true",
+                "ariaHidden [null] object false", "role [] string true", "role [x y] string true",
+                "role [true] string true", "role [0] string true", "role [null] object false",
+                "role [x] string true", "role [null] object false"})
+    public void ariaReflectionValues() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    ['ariaHidden', 'role'].forEach(p => {\n"
+            + "      var attr = p === 'role' ? p : 'aria-hidden';\n"
+            + "      var e = document.createElement('div');\n"
+            + "      ['', 'x y', true, 0, undefined, 'x', null].forEach(v => {\n"
+            + "        e[p] = v;\n"
+            + "        log(p + ' [' + e[p] + '] ' + typeof e[p] + ' ' + e.hasAttribute(attr));\n"
+            + "      });\n"
+            + "    });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"null null", "label img"})
+    public void ariaReflectionSvg() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var g = document.createElementNS('http://www.w3.org/2000/svg', 'g');\n"
+            + "    log(g.ariaLabel + ' ' + g.role);\n"
+            + "    g.ariaLabel = 'label';\n"
+            + "    g.role = 'img';\n"
+            + "    log(g.getAttribute('aria-label') + ' ' + g.getAttribute('role'));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }
