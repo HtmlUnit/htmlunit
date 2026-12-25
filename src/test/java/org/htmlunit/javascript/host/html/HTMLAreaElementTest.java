@@ -16,6 +16,7 @@ package org.htmlunit.javascript.host.html;
 
 import org.htmlunit.WebDriverTestCase;
 import org.htmlunit.junit.annotation.Alerts;
+import org.htmlunit.junit.annotation.HtmlUnitNYI;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -540,6 +541,8 @@ public class HTMLAreaElementTest extends WebDriverTestCase {
     @Alerts(DEFAULT = {"example.org:81", "http://example.org:81/p?q#h"},
             FF = {"example.org:8080", "http://example.org:8080/p?q#h"},
             FF_ESR = {"example.org:8080", "http://example.org:8080/p?q#h"})
+    @HtmlUnitNYI(FF = {"example.org:81", "http://example.org:81/p?q#h"},
+            FF_ESR = {"example.org:81", "http://example.org:81/p?q#h"})
     public void setHostLeadingDigitsPort() throws Exception {
         setProperty("host", "http://example.com:8080/p?q#h", "example.org:81abc");
     }

@@ -181,18 +181,22 @@ public class WebResponseTest extends WebServerTestCase {
         private static final String RESPONSE = DOCTYPE_HTML
                 + "<html><head><title>Foo</title></head><body>This is foo!</body></html>";
 
-        /**
-         * {@inheritDoc}
-         */
-        @Override
-        protected void doGet(final HttpServletRequest request, final HttpServletResponse response) throws IOException {
+        private static byte[] getEncodedResponse() throws IOException {
             final byte[] bytes = RESPONSE.getBytes(UTF_8);
             final ByteArrayOutputStream bos = new ByteArrayOutputStream();
             final GZIPOutputStream gout = new GZIPOutputStream(bos);
             gout.write(bytes);
             gout.finish();
 
-            final byte[] encoded = bos.toByteArray();
+            return bos.toByteArray();
+        }
+
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        protected void doGet(final HttpServletRequest request, final HttpServletResponse response) throws IOException {
+            final byte[] encoded = getEncodedResponse();
 
             response.setContentType(MimeType.TEXT_HTML);
             response.setCharacterEncoding(UTF_8.name());
@@ -219,7 +223,9 @@ public class WebResponseTest extends WebServerTestCase {
                 page.getWebResponse().getContentAsString(UTF_8));
 
         assertEquals("gzip", page.getWebResponse().getResponseHeaderValue("Content-Encoding"));
-        assertEquals("85", page.getWebResponse().getResponseHeaderValue(HttpHeader.CONTENT_LENGTH));
+        // the size of the compressed content depends on the zlib version of the jdk
+        assertEquals(Integer.toString(BinaryResponseHeadersServlet.getEncodedResponse().length),
+                page.getWebResponse().getResponseHeaderValue(HttpHeader.CONTENT_LENGTH));
     }
 
     /**

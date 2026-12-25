@@ -242,6 +242,31 @@ public class LocationTest extends SimpleWebTestCase {
     }
 
     /**
+     * An empty string removes the port (like the spec); Chrome and Edge are ignoring
+     * the empty string for location (but not for the other objects) and are loading the page again.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void setPortEmpty() throws Exception {
+        final WebClient webClient = getWebClient();
+        final MockWebConnection webConnection = new MockWebConnection();
+        final URL url = new URL("http://abc.com:88/index.html#bottom");
+        final URL url2 = new URL("http://abc.com/index.html#bottom");
+        final String html = DOCTYPE_HTML
+            + "<html><head><title>Test 1</title></head>\n"
+            + "<body onload='location.port=\"\"'>...</body></html>";
+        final String html2 = DOCTYPE_HTML
+                + "<html><head><title>Test 2</title></head><body>...</body></html>";
+        webConnection.setResponse(url, html);
+        webConnection.setResponse(url2, html2);
+        webClient.setWebConnection(webConnection);
+
+        final HtmlPage page = webClient.getPage(url);
+        assertEquals("Test 2", page.getTitleText());
+        assertEquals(url2.toExternalForm(), page.getUrl().toExternalForm());
+    }
+
+    /**
      * @throws Exception if the test fails
      */
     @Test

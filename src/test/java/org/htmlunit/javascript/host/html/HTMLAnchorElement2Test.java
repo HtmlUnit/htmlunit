@@ -1773,6 +1773,8 @@ public class HTMLAnchorElement2Test extends WebDriverTestCase {
     @Alerts(DEFAULT = {"8081", "http://example.com:8081/p?q#h"},
             FF = {"8080", "http://example.com:8080/p?q#h"},
             FF_ESR = {"8080", "http://example.com:8080/p?q#h"})
+    @HtmlUnitNYI(FF = {"8081", "http://example.com:8081/p?q#h"},
+            FF_ESR = {"8081", "http://example.com:8081/p?q#h"})
     public void setPortLeadingDigits() throws Exception {
         setProperty("port", "http://example.com:8080/p?q#h", "8081abc");
     }
@@ -1820,6 +1822,8 @@ public class HTMLAnchorElement2Test extends WebDriverTestCase {
     @Alerts(DEFAULT = {"example.org:81", "http://example.org:81/p?q#h"},
             FF = {"example.org:8080", "http://example.org:8080/p?q#h"},
             FF_ESR = {"example.org:8080", "http://example.org:8080/p?q#h"})
+    @HtmlUnitNYI(FF = {"example.org:81", "http://example.org:81/p?q#h"},
+            FF_ESR = {"example.org:81", "http://example.org:81/p?q#h"})
     public void setHostLeadingDigitsPort() throws Exception {
         setProperty("host", "http://example.com:8080/p?q#h", "example.org:81abc");
     }
