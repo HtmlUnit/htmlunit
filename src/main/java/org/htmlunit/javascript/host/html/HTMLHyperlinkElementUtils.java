@@ -28,6 +28,7 @@ import org.htmlunit.util.UrlUtils;
  *
  * @author Lai Quang Duong
  * @author Ronald Brill
+ * @author Daniil Pak
  */
 final class HTMLHyperlinkElementUtils {
 
@@ -115,18 +116,7 @@ final class HTMLHyperlinkElementUtils {
      * @throws MalformedURLException if an error occurs
      */
     static URL setHost(final URL url, final String host) throws MalformedURLException {
-        final String hostname;
-        final int port;
-        final int index = host.indexOf(':');
-        if (index != -1) {
-            hostname = host.substring(0, index);
-            port = Integer.parseInt(host.substring(index + 1));
-        }
-        else {
-            hostname = host;
-            port = -1;
-        }
-        return UrlUtils.getUrlWithNewHostAndPort(url, hostname, port);
+        return UrlUtils.getUrlWithNewHostLikeSetter(url, host);
     }
 
     /**

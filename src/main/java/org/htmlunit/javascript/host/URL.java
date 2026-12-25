@@ -47,6 +47,7 @@ import org.htmlunit.util.UrlUtils;
  * @author Ronald Brill
  * @author cd alexndr
  * @author Lai Quang Duong
+ * @author Daniil Pak
  *
  * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/URL">MDN Documentation</a>
  */
@@ -222,18 +223,9 @@ public class URL extends HtmlUnitScriptable {
         url_ = UrlUtils.getUrlWithNewHost(url_, newHost);
 
         final String newPort = StringUtils.substringAfter(host, ':');
-        if (org.htmlunit.util.StringUtils.isNotBlank(newHost)) {
-            try {
-                url_ = UrlUtils.getUrlWithNewHostAndPort(url_, newHost, Integer.parseInt(newPort));
-            }
-            catch (final Exception expected) {
-                // back to string
-            }
+        if (!newPort.isEmpty()) {
+            url_ = UrlUtils.getUrlWithNewPortLikeSetter(url_, newPort);
         }
-        else {
-            url_ = UrlUtils.getUrlWithNewHost(url_, newHost);
-        }
-
         url_ = UrlUtils.removeRedundantPort(url_);
     }
 
@@ -428,9 +420,7 @@ public class URL extends HtmlUnitScriptable {
         if (url_ == null) {
             return;
         }
-        final int portInt = port.isEmpty() ? -1 : Integer.parseInt(port);
-        url_ = UrlUtils.getUrlWithNewPort(url_, portInt);
-        url_ = UrlUtils.removeRedundantPort(url_);
+        url_ = UrlUtils.getUrlWithNewPortLikeSetter(url_, port);
     }
 
     /**

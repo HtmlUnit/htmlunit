@@ -32,6 +32,7 @@ import org.openqa.selenium.WebDriver;
  *
  * @author Ronald Brill
  * @author Lai Quang Duong
+ * @author Daniil Pak
  */
 public class URLTest extends WebDriverTestCase {
 
@@ -849,6 +850,74 @@ public class URLTest extends WebDriverTestCase {
                         + "<body onload='test()'>\n"
                         + "</body>\n"
                         + "</html>";
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"8080", "8080", "8080", "8080", "", "81", "1", "90", ""})
+    public void portInvalid() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    change('abc');\n"
+            + "    change('-1');\n"
+            + "    change(' 81');\n"
+            + "    change('65536');\n"
+            + "    change('');\n"
+            + "    change('81a');\n"
+            + "    change('1.5');\n"
+            + "    change('0090');\n"
+            + "    change('80');\n"
+            + "  }\n"
+            + "  function change(value) {\n"
+            + "    var u = new URL('http://example.com:8080/path?q#h');\n"
+            + "    u.port = value;\n"
+            + "    log(u.port);\n"
+            + "  }\n"
+            + "</script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"new.host:8080", "new.host:8080", "new.host:8080", "new.host:8080", "new.host:81", "new.host",
+             "example.com:8080", "example.com:8080"})
+    public void hostInvalidPort() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    change('new.host:abc');\n"
+            + "    change('new.host:');\n"
+            + "    change('new.host:65536');\n"
+            + "    change('new.host');\n"
+            + "    change('new.host:81a');\n"
+            + "    change('new.host:80');\n"
+            + "    change(':81');\n"
+            + "    change('');\n"
+            + "  }\n"
+            + "  function change(value) {\n"
+            + "    var u = new URL('http://example.com:8080/path?q#h');\n"
+            + "    u.host = value;\n"
+            + "    log(u.host);\n"
+            + "  }\n"
+            + "</script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>\n"
+            + "</body></html>";
+
         loadPageVerifyTitle2(html);
     }
 

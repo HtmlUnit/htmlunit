@@ -47,6 +47,7 @@ import org.htmlunit.protocol.javascript.JavaScriptURLConnection;
  * @author Hartmut Arlt
  * @author Vidya m
  * @author Felipe Rocha
+ * @author Daniil Pak
  */
 public final class UrlUtils {
 
@@ -633,6 +634,84 @@ public final class UrlUtils {
     public static URL getUrlWithNewPort(final URL u, final int newPort) throws MalformedURLException {
         return createNewUrl(u.getProtocol(), u.getUserInfo(), u.getHost(),
                             newPort, u.getPath(), u.getRef(), u.getQuery());
+    }
+
+    /**
+     * Returns the URL with the port changed like the {@code port} setter of the URL Standard does it
+     * (e.g. for {@code URL.port} and {@code HTMLAnchorElement.port}).
+     * Only the leading digits of the value are used. The port is not changed if there are none or if
+     * the number is greater than 65535. An empty value or the default port of the scheme removes the port.
+     *
+     * @param url the URL
+     * @param port the new port
+     * @return the new URL or the given URL if the port is not changed
+     * @throws MalformedURLException if there is a problem creating the new URL
+     * @see <a href="https://url.spec.whatwg.org/#dom-url-port">URL Standard - port setter</a>
+     */
+    public static URL getUrlWithNewPortLikeSetter(final URL url, final String port) throws MalformedURLException {
+        if (FILE.equals(url.getProtocol()) || StringUtils.isEmptyOrNull(url.getHost())) {
+            return url;
+        }
+
+        int newPort = -1;
+        if (!port.isEmpty()) {
+            newPort = parsePort(port);
+            if (newPort == -1) {
+                return url;
+            }
+        }
+        return removeRedundantPort(getUrlWithNewPort(url, newPort));
+    }
+
+    /**
+     * Returns the URL with the host and the port changed like the {@code host} setter of the URL Standard
+     * does it (e.g. for {@code HTMLAnchorElement.host} and {@code location.host}).
+     * The port is not changed if the value has none or an invalid one
+     * (see {@link #getUrlWithNewPortLikeSetter(URL, String)}).
+     *
+     * @param url the URL
+     * @param host the new host with an optional port (e.g. {@code "example.com:8080"})
+     * @return the new URL or the given URL if the host is empty
+     * @throws MalformedURLException if there is a problem creating the new URL
+     * @see <a href="https://url.spec.whatwg.org/#dom-url-host">URL Standard - host setter</a>
+     */
+    public static URL getUrlWithNewHostLikeSetter(final URL url, final String host) throws MalformedURLException {
+        // the address of an IPv6 host contains colons also
+        final int index = host.indexOf(':', host.lastIndexOf(']') + 1);
+        final String hostname = index == -1 ? host : host.substring(0, index);
+        if (hostname.isEmpty()) {
+            return url;
+        }
+
+        int port = index == -1 ? -1 : parsePort(host.substring(index + 1));
+        if (port == -1) {
+            port = url.getPort();
+        }
+        return removeRedundantPort(getUrlWithNewHostAndPort(url, hostname, port));
+    }
+
+    /**
+     * Parses the leading digits of the given port, tabs and line breaks are ignored.
+     *
+     * @param port the port
+     * @return the port or -1 if there are no leading digits or the number is greater than 65535
+     */
+    private static int parsePort(final String port) {
+        int result = -1;
+        for (int i = 0; i < port.length(); i++) {
+            final char c = port.charAt(i);
+            if (c == '\t' || c == '\n' || c == '\r') {
+                continue;
+            }
+            if (c < '0' || c > '9') {
+                break;
+            }
+            result = Math.max(result, 0) * 10 + c - '0';
+            if (result > 65_535) {
+                return -1;
+            }
+        }
+        return result;
     }
 
     /**

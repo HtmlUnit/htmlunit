@@ -37,6 +37,7 @@ import org.junit.jupiter.api.Test;
  * @author Ahmed Ashour
  * @author Ronald Brill
  * @author Lai Quang Duong
+ * @author Daniil Pak
  */
 public class LocationTest extends SimpleWebTestCase {
 
@@ -239,6 +240,96 @@ public class LocationTest extends SimpleWebTestCase {
         final HtmlPage page = webClient.getPage(url);
         assertEquals("Test 2", page.getTitleText());
         assertEquals(url2.toExternalForm(), page.getUrl().toExternalForm());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void setHostInvalidPort() throws Exception {
+        final URL url = new URL("http://abc.com:88/index.html");
+        final URL url2 = new URL("http://xyz.com:88/index.html");
+        final String html = DOCTYPE_HTML
+            + "<html><head><title>Test 1</title></head>\n"
+            + "<body onload='location.host=\"xyz.com:abc\"'>...</body></html>";
+        final String html2 = DOCTYPE_HTML
+                + "<html><head><title>Test 2</title></head><body>...</body></html>";
+
+        getMockWebConnection().setResponse(url, html);
+        getMockWebConnection().setResponse(url2, html2);
+
+        final HtmlPage page = getWebClientWithMockWebConnection().getPage(url);
+        assertEquals("Test 2", page.getTitleText());
+        assertEquals(url2.toExternalForm(), page.getUrl().toExternalForm());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void setHostKeepsPort() throws Exception {
+        final URL url = new URL("http://abc.com:88/index.html");
+        final URL url2 = new URL("http://xyz.com:88/index.html");
+        final String html = DOCTYPE_HTML
+            + "<html><head><title>Test 1</title></head>\n"
+            + "<body onload='location.host=\"xyz.com\"'>...</body></html>";
+        final String html2 = DOCTYPE_HTML
+                + "<html><head><title>Test 2</title></head><body>...</body></html>";
+
+        getMockWebConnection().setResponse(url, html);
+        getMockWebConnection().setResponse(url2, html2);
+
+        final HtmlPage page = getWebClientWithMockWebConnection().getPage(url);
+        assertEquals("Test 2", page.getTitleText());
+        assertEquals(url2.toExternalForm(), page.getUrl().toExternalForm());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void setPortInvalid() throws Exception {
+        final URL url = new URL("http://abc.com:88/index.html");
+        final String html = DOCTYPE_HTML
+            + "<html><head><title>Test 1</title></head>\n"
+            + "<body><script>\n"
+            // the same page may be loaded again
+            + "  if (window.name != 'done') {\n"
+            + "    window.name = 'done';\n"
+            + "    location.port = 'abc';\n"
+            + "  }\n"
+            + "  document.title = window.name + ' ' + location.port;\n"
+            + "</script></body></html>";
+
+        getMockWebConnection().setResponse(url, html);
+
+        final HtmlPage page = getWebClientWithMockWebConnection().getPage(url);
+        assertEquals("done 88", page.getTitleText());
+        assertEquals(url.toExternalForm(), page.getUrl().toExternalForm());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void setPortEmpty() throws Exception {
+        final URL url = new URL("http://abc.com:88/index.html");
+        final String html = DOCTYPE_HTML
+            + "<html><head><title>Test 1</title></head>\n"
+            + "<body><script>\n"
+            // the same page may be loaded again
+            + "  if (window.name != 'done') {\n"
+            + "    window.name = 'done';\n"
+            + "    location.port = '';\n"
+            + "  }\n"
+            + "  document.title = window.name + ' ' + location.port;\n"
+            + "</script></body></html>";
+
+        getMockWebConnection().setResponse(url, html);
+
+        final HtmlPage page = getWebClientWithMockWebConnection().getPage(url);
+        assertEquals("done 88", page.getTitleText());
+        assertEquals(url.toExternalForm(), page.getUrl().toExternalForm());
     }
 
     /**

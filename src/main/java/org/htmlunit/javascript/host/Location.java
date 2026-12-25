@@ -66,6 +66,7 @@ import org.htmlunit.util.UrlUtils;
  * @author Atsushi Nakagawa
  * @author Lai Quang Duong
  * @author Kanoko Yamamoto
+ * @author Daniil Pak
  *
  * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Location">MDN Documentation</a>
  */
@@ -607,19 +608,7 @@ public class Location extends HtmlUnitScriptable {
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Location/host">MDN Documentation</a>
      */
     public void setHost(final String host) throws Exception {
-        final String hostname;
-        final int port;
-        final int index = host.indexOf(':');
-        if (index == -1) {
-            hostname = host;
-            port = -1;
-        }
-        else {
-            hostname = host.substring(0, index);
-            port = Integer.parseInt(host.substring(index + 1));
-        }
-        final URL url = UrlUtils.getUrlWithNewHostAndPort(getUrl(), hostname, port);
-        setUrl(url);
+        setUrl(UrlUtils.getUrlWithNewHostLikeSetter(getUrl(), host));
     }
 
     /**
@@ -668,7 +657,13 @@ public class Location extends HtmlUnitScriptable {
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Location/port">MDN Documentation</a>
      */
     public void setPort(final String port) throws Exception {
-        setUrl(UrlUtils.getUrlWithNewPort(getUrl(), Integer.parseInt(port)));
+        final URL url = getUrl();
+        if (port.isEmpty()) {
+            // the URL Standard removes the port here, but Chrome keeps it (for location only)
+            setUrl(url);
+            return;
+        }
+        setUrl(UrlUtils.getUrlWithNewPortLikeSetter(url, port));
     }
 
     /**

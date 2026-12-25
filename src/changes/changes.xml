@@ -17,6 +17,10 @@
                 Range.toString() returns the data of the text nodes inside the range; it no longer trims and collapses
                 the white space and no longer adds line breaks (e.g. for br or li) or tabs (for table cells).
             </action>
+            <action type="fix" dev="rbri" issue="#1235" due-to="DaniilPak">
+                URL, HTMLAnchorElement, HTMLAreaElement, and Location: setting port or host with an empty or invalid port no longer
+                throws; a host without a port keeps the port.
+            </action>
             <action type="add" dev="rbri">
                 Window.screenX, screenY, screenLeft, and screenTop implemented.
             </action>

@@ -26,6 +26,7 @@ import org.junit.jupiter.api.Test;
  * @author Ronald Brill
  * @author Frank Danek
  * @author Lai Quang Duong
+ * @author Daniil Pak
  */
 public class HTMLAreaElementTest extends WebDriverTestCase {
 
@@ -367,6 +368,79 @@ public class HTMLAreaElementTest extends WebDriverTestCase {
             + "    <area id='a1' href='http://example.com:80/path' shape='rect' coords='0,0,1,1'/>\n"
             + "    <area id='a2' href='https://example.com:443/path' shape='rect' coords='0,0,1,1'/>\n"
             + "  </map>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"8080", "8080", "8080", "8080", "", "81", "1", "90", ""})
+    public void portInvalid() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    change('abc');\n"
+            + "    change('-1');\n"
+            + "    change(' 81');\n"
+            + "    change('65536');\n"
+            + "    change('');\n"
+            + "    change('81a');\n"
+            + "    change('1.5');\n"
+            + "    change('0090');\n"
+            + "    change('80');\n"
+            + "  }\n"
+            + "  function change(value) {\n"
+            + "    var a = document.getElementById('a1');\n"
+            + "    a.href = 'http://example.com:8080/path?q#h';\n"
+            + "    a.port = value;\n"
+            + "    log(a.port);\n"
+            + "  }\n"
+            + "</script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>\n"
+            + "  <map><area id='a1'></map>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"new.host:8080", "new.host:8080", "new.host:8080", "new.host:8080", "new.host:81", "new.host",
+             "[::1]:81", "example.com:8080", "example.com:8080"})
+    public void hostInvalidPort() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    change('new.host:abc');\n"
+            + "    change('new.host:');\n"
+            + "    change('new.host:65536');\n"
+            + "    change('new.host');\n"
+            + "    change('new.host:81a');\n"
+            + "    change('new.host:80');\n"
+            + "    change('[::1]:81');\n"
+            + "    change(':81');\n"
+            + "    change('');\n"
+            + "  }\n"
+            + "  function change(value) {\n"
+            + "    var a = document.getElementById('a1');\n"
+            + "    a.href = 'http://example.com:8080/path?q#h';\n"
+            + "    a.host = value;\n"
+            + "    log(a.host);\n"
+            + "  }\n"
+            + "</script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>\n"
+            + "  <map><area id='a1'></map>\n"
             + "</body></html>";
 
         loadPageVerifyTitle2(html);

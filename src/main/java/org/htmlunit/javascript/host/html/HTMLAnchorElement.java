@@ -56,6 +56,7 @@ import org.htmlunit.util.UrlUtils;
  * @author Daniel Gredler
  * @author Ronald Brill
  * @author Lai Quang Duong
+ * @author Daniil Pak
  *
  * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLAnchorElement">MDN Documentation</a>
  */
@@ -434,14 +435,7 @@ public class HTMLAnchorElement extends HTMLElement {
      */
     @JsxSetter
     public void setPort(final String port) throws MalformedURLException {
-        final URL url = getUrl();
-        final int newPort = Integer.parseInt(port);
-        if (HTMLHyperlinkElementUtils.isDefaultPort(url.getProtocol(), newPort)) {
-            setUrl(UrlUtils.getUrlWithNewPort(url, -1));
-        }
-        else {
-            setUrl(UrlUtils.getUrlWithNewPort(url, newPort));
-        }
+        setUrl(UrlUtils.getUrlWithNewPortLikeSetter(getUrl(), port));
     }
 
     /**

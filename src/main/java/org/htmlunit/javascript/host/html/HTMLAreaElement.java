@@ -42,6 +42,7 @@ import org.htmlunit.util.UrlUtils;
  * @author Ronald Brill
  * @author Frank Danek
  * @author Lai Quang Duong
+ * @author Daniil Pak
  *
  * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLAreaElement">MDN Documentation</a>
  */
@@ -317,14 +318,7 @@ public class HTMLAreaElement extends HTMLElement {
      */
     @JsxSetter
     public void setPort(final String port) throws MalformedURLException {
-        final URL url = getUrl();
-        final int newPort = Integer.parseInt(port);
-        if (HTMLHyperlinkElementUtils.isDefaultPort(url.getProtocol(), newPort)) {
-            setUrl(UrlUtils.getUrlWithNewPort(url, -1));
-        }
-        else {
-            setUrl(UrlUtils.getUrlWithNewPort(url, newPort));
-        }
+        setUrl(UrlUtils.getUrlWithNewPortLikeSetter(getUrl(), port));
     }
 
     /**
