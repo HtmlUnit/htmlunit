@@ -478,12 +478,13 @@ public class Location extends HtmlUnitScriptable {
     /**
      * Sets the search portion of the location URL (the portion following the {@code ?}).
      *
-     * @param search the new search portion of the location URL
+     * @param search the new search portion of the location URL; one leading '?' is ignored
      * @throws Exception if an error occurs
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Location/search">MDN Documentation</a>
      */
     public void setSearch(final String search) throws Exception {
-        setUrl(UrlUtils.getUrlWithNewQuery(getUrl(), search));
+        final String query = search.startsWith("?") ? search.substring(1) : search;
+        setUrl(UrlUtils.getUrlWithNewQuery(getUrl(), UrlUtils.encodeQuery(query)));
     }
 
     /**

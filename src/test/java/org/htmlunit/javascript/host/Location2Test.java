@@ -2146,6 +2146,94 @@ public class Location2Test extends WebDriverTestCase {
     }
 
     /**
+     * One leading question mark is ignored.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"§§URL§§second/?x=1", "loads 2"})
+    public void setSearch() throws Exception {
+        expandExpectedAlertsVariables(URL_FIRST.toExternalForm(), PORT);
+        setFrameLocation("search", "?x=1");
+    }
+
+    /**
+     * The question mark is added.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"§§URL§§second/?x=1", "loads 2"})
+    public void setSearchWithoutQuestionMark() throws Exception {
+        expandExpectedAlertsVariables(URL_FIRST.toExternalForm(), PORT);
+        setFrameLocation("search", "x=1");
+    }
+
+    /**
+     * Only one leading question mark is ignored.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"§§URL§§second/??x=1", "loads 2"})
+    public void setSearchTwoQuestionMarks() throws Exception {
+        expandExpectedAlertsVariables(URL_FIRST.toExternalForm(), PORT);
+        setFrameLocation("search", "??x=1");
+    }
+
+    /**
+     * The question mark is still there.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"§§URL§§second/?", "loads 2"})
+    public void setSearchEmpty() throws Exception {
+        expandExpectedAlertsVariables(URL_FIRST.toExternalForm(), PORT);
+        setFrameLocation("search", "");
+    }
+
+    /**
+     * The question mark is still there.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"§§URL§§second/?", "loads 2"})
+    public void setSearchOnlyQuestionMark() throws Exception {
+        expandExpectedAlertsVariables(URL_FIRST.toExternalForm(), PORT);
+        setFrameLocation("search", "?");
+    }
+
+    /**
+     * The hash sign is part of the search.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"§§URL§§second/?a%23b", "loads 2"})
+    public void setSearchHash() throws Exception {
+        expandExpectedAlertsVariables(URL_FIRST.toExternalForm(), PORT);
+        setFrameLocation("search", "?a#b");
+    }
+
+    /**
+     * Already encoded characters are not encoded again.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"§§URL§§second/?a=%20%C3%BC&b=1", "loads 2"})
+    public void setSearchEncoded() throws Exception {
+        expandExpectedAlertsVariables(URL_FIRST.toExternalForm(), PORT);
+        setFrameLocation("search", "?a=%20%C3%BC&b=1");
+    }
+
+    /**
+     * Test case.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"§§URL§§second/?a%20b", "loads 2"})
+    public void setSearchBlank() throws Exception {
+        expandExpectedAlertsVariables(URL_FIRST.toExternalForm(), PORT);
+        setFrameLocation("search", "?a b");
+    }
+
+    /**
      * Nothing happens.
      * @throws Exception if the test fails
      */
