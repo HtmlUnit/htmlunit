@@ -76,18 +76,35 @@ public class Architecture2Test {
         compare(classes, "HostClassNameTest", "DedicatedWorkerGlobalScopeTypeOfTest");
     }
 
-    private static void compare(final JavaClasses classes, final String oneName, final String anotherName) {
-        final Set<String> oneTests =
-                classes.get("org.htmlunit.general." + oneName).getAllMethods().stream()
-                    .filter(m -> m.tryGetAnnotationOfType("org.junit.Test").isPresent())
+    /**
+     * Returns the names of all test methods of the given class.
+     *
+     * @param classes all classes
+     * @param name the name of the test class (without the package)
+     * @return the names
+     */
+    private static Set<String> getTestNames(final JavaClasses classes, final String name) {
+        final Set<String> tests =
+                classes.get("org.htmlunit.general." + name).getAllMethods().stream()
+                    .filter(m -> m.isAnnotatedWith(Test.class))
                     .map(m -> m.getName())
                     .collect(Collectors.toSet());
 
-        final Set<String> anotherTests =
-                classes.get("org.htmlunit.general." + anotherName).getAllMethods().stream()
-                    .filter(m -> m.tryGetAnnotationOfType("org.junit.Test").isPresent())
-                    .map(m -> m.getName())
-                    .collect(Collectors.toSet());
+        // comparing nothing is always successful
+        Assertions.assertFalse(tests.isEmpty(), "No tests found in " + name + ".");
+        return tests;
+    }
+
+    /**
+     * Fails if the two test classes do not have the same test methods.
+     *
+     * @param classes all classes
+     * @param oneName the name of the first test class
+     * @param anotherName the name of the second test class
+     */
+    private static void compare(final JavaClasses classes, final String oneName, final String anotherName) {
+        final Set<String> oneTests = getTestNames(classes, oneName);
+        final Set<String> anotherTests = getTestNames(classes, anotherName);
 
         final Set<String> tmp = new HashSet<>(anotherTests);
         tmp.removeAll(oneTests);

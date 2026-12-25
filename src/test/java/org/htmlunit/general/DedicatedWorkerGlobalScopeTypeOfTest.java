@@ -1336,6 +1336,15 @@ public class DedicatedWorkerGlobalScopeTypeOfTest extends WebDriverTestCase {
     }
 
     /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("undefined")
+    public void cssStyleProperties() throws Exception {
+        test("CSSStyleProperties");
+    }
+
+    /**
      * Test {@link CSSStyleRule}.
      *
      * @throws Exception if an error occurs
@@ -4309,8 +4318,28 @@ public class DedicatedWorkerGlobalScopeTypeOfTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("function")
+    public void intl_Locale() throws Exception {
+        test("Intl.Locale");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("function")
     public void intl_NumberFormat() throws Exception {
         test("Intl.NumberFormat");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = "undefined",
+            CHROME = "function",
+            EDGE = "function")
+    public void intl_v8BreakIterator() throws Exception {
+        test("Intl.v8BreakIterator");
     }
 
     /**

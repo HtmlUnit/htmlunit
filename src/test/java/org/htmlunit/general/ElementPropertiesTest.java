@@ -10874,6 +10874,32 @@ public class ElementPropertiesTest extends WebDriverTestCase {
     }
 
     /**
+     * Test {@link org.htmlunit.javascript.host.ReadableStream}.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("cancel(),getReader(),locked,pipeThrough(),pipeTo(),tee(),values()")
+    @HtmlUnitNYI(CHROME = "cancel(),getReader(),locked",
+            EDGE = "cancel(),getReader(),locked",
+            FF = "cancel(),getReader(),locked",
+            FF_ESR = "cancel(),getReader(),locked")
+    public void readableStream() throws Exception {
+        testString("", "new ReadableStream()");
+    }
+
+    /**
+     * Test {@link org.htmlunit.javascript.host.ReadableStreamDefaultReader}.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("cancel(),closed,read(),releaseLock()")
+    public void readableStreamDefaultReader() throws Exception {
+        testString("", "new ReadableStream().getReader()");
+    }
+
+    /**
      * Test RadioNodeList.
      *
      * @throws Exception if the test fails
