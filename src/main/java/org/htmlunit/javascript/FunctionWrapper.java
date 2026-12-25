@@ -19,7 +19,7 @@ import java.io.Serializable;
 import org.htmlunit.corejs.javascript.Context;
 import org.htmlunit.corejs.javascript.Function;
 import org.htmlunit.corejs.javascript.Scriptable;
-import org.htmlunit.corejs.javascript.Symbol;
+import org.htmlunit.corejs.javascript.SymbolKey;
 import org.htmlunit.corejs.javascript.SymbolScriptable;
 import org.htmlunit.corejs.javascript.VarScope;
 
@@ -86,7 +86,7 @@ public class FunctionWrapper implements Function, SymbolScriptable, Serializable
      * {@inheritDoc}
      */
     @Override
-    public Object get(final Symbol key, final Scriptable start) {
+    public Object get(final SymbolKey key, final Scriptable start) {
         return ((SymbolScriptable) wrapped_).get(key, start);
     }
 
@@ -110,7 +110,7 @@ public class FunctionWrapper implements Function, SymbolScriptable, Serializable
      * {@inheritDoc}
      */
     @Override
-    public boolean has(final Symbol key, final Scriptable start) {
+    public boolean has(final SymbolKey key, final Scriptable start) {
         return ((SymbolScriptable) wrapped_).has(key, start);
     }
 
@@ -134,7 +134,7 @@ public class FunctionWrapper implements Function, SymbolScriptable, Serializable
      * {@inheritDoc}
      */
     @Override
-    public void put(final Symbol key, final Scriptable start, final Object value) {
+    public void put(final SymbolKey key, final Scriptable start, final Object value) {
         ((SymbolScriptable) wrapped_).put(key, wrapped_, value);
     }
 
@@ -142,24 +142,24 @@ public class FunctionWrapper implements Function, SymbolScriptable, Serializable
      * {@inheritDoc}
      */
     @Override
-    public void delete(final String name) {
-        wrapped_.delete(name);
+    public boolean delete(final String name) {
+        return wrapped_.delete(name);
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public void delete(final int index) {
-        wrapped_.delete(index);
+    public boolean delete(final int index) {
+        return wrapped_.delete(index);
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public void delete(final Symbol key) {
-        ((SymbolScriptable) wrapped_).delete(key);
+    public boolean delete(final SymbolKey key) {
+        return wrapped_.delete(key);
     }
 
     /**

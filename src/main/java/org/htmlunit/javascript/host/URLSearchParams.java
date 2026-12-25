@@ -320,7 +320,7 @@ public class URLSearchParams extends HtmlUnitScriptable {
      */
     @JsxFunction
     @Override
-    public void delete(final String name) {
+    public boolean delete(final String name) {
         final String usvName = org.htmlunit.util.StringUtils.toUsvString(name);
         final List<NameValuePair> splitted = splitQuery();
         splitted.removeIf(entry -> entry.getName().equals(usvName));
@@ -332,7 +332,7 @@ public class URLSearchParams extends HtmlUnitScriptable {
             catch (final MalformedURLException e) {
                 LOG.error(e.getMessage(), e);
             }
-            return;
+            return true;
         }
 
         try {
@@ -341,6 +341,7 @@ public class URLSearchParams extends HtmlUnitScriptable {
         catch (final MalformedURLException e) {
             LOG.error(e.getMessage(), e);
         }
+        return true;
     }
 
     /**

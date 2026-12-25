@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.htmlunit.corejs.javascript.ScriptableObject;
-import org.htmlunit.corejs.javascript.Symbol;
+import org.htmlunit.corejs.javascript.SymbolKey;
 import org.htmlunit.javascript.HtmlUnitScriptable;
 
 /**
@@ -36,8 +36,8 @@ import org.htmlunit.javascript.HtmlUnitScriptable;
  */
 public final class ClassConfiguration {
     private Map<String, PropertyInfo> propertyMap_;
-    private Map<Symbol, Method> symbolMap_;
-    private Map<Symbol, String> symbolConstantMap_;
+    private Map<SymbolKey, Method> symbolMap_;
+    private Map<SymbolKey, String> symbolConstantMap_;
     private Map<String, Method> functionMap_;
     private Map<String, PropertyInfo> staticPropertyMap_;
     private Map<String, Method> staticFunctionMap_;
@@ -154,7 +154,7 @@ public final class ClassConfiguration {
      * Returns the Map of entries for the defined symbols.
      * @return the map
      */
-    public Map<Symbol, Method> getSymbolMap() {
+    public Map<SymbolKey, Method> getSymbolMap() {
         return symbolMap_;
     }
 
@@ -162,7 +162,7 @@ public final class ClassConfiguration {
      * Returns the Map of entries for the defined symbols.
      * @return the map
      */
-    public Map<Symbol, String> getSymbolConstantMap() {
+    public Map<SymbolKey, String> getSymbolConstantMap() {
         return symbolConstantMap_;
     }
 
@@ -203,7 +203,7 @@ public final class ClassConfiguration {
      * @param symbol the symbol
      * @param method the method
      */
-    public void addSymbol(final Symbol symbol, final Method method) {
+    public void addSymbol(final SymbolKey symbol, final Method method) {
         if (symbolMap_ == null) {
             symbolMap_ = new HashMap<>();
         }
@@ -215,7 +215,7 @@ public final class ClassConfiguration {
      * @param symbol the symbol
      * @param value the method
      */
-    public void addSymbolConstant(final Symbol symbol, final String value) {
+    public void addSymbolConstant(final SymbolKey symbol, final String value) {
         if (symbolConstantMap_ == null) {
             symbolConstantMap_ = new HashMap<>();
         }

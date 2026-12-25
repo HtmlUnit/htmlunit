@@ -369,7 +369,7 @@ public class HTMLButtonElement extends HTMLElement {
      */
     @JsxGetter
     public HTMLElement getPopoverTargetElement() {
-        final HtmlElement target = ((HtmlButton) getDomNodeOrDie()).getPopoverTargetElement();
+        final HtmlElement target = getDomNodeOrDie().getPopoverTargetElement();
         return target == null ? null : target.getScriptableObject();
     }
 
@@ -389,6 +389,6 @@ public class HTMLButtonElement extends HTMLElement {
             }
             target = htmlElement.getDomNodeOrDie();
         }
-        ((HtmlButton) getDomNodeOrDie()).setPopoverTargetElement(target);
+        getDomNodeOrDie().setPopoverTargetElement(target);
     }
 }

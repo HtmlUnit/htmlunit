@@ -8,6 +8,27 @@
 
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
+            <action type="fix" dev="RhinoTeam">
+                core-js: Replace Symbol with SymbolKey.
+            </action>
+            <action type="fix" dev="RhinoTeam">
+                core-js: ArrayBuffer slice: convert start and end with ToIntegerOrInfinity.
+            </action>
+            <action type="fix" dev="RhinoTeam">
+                core-js: 'Scriptable.delete' api change.
+            </action>
+            <action type="fix" dev="rbri">
+                core-js: delete: support optional chaining.
+            </action>
+            <action type="fix" dev="RhinoTeam">
+                core-js: Don't make functions with a rest parameter direct-call targets.
+            </action>
+            <action type="fix" dev="RhinoTeam">
+                core-js: Stop forcing an activation for functions that use super.
+            </action>
+            <action type="fix" dev="rbri">
+                core-js: TypedArray.prototype.set: convert a primitive source with ToObject.
+            </action>
             <action type="add" dev="rbri">
                 ToggleEvent, HTMLElement.onbeforetoggle, and the events beforetoggle and toggle for popovers implemented.
             </action>

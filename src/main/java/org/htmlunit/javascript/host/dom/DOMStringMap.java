@@ -166,14 +166,13 @@ public final class DOMStringMap extends HtmlUnitScriptable {
      * {@inheritDoc}
      */
     @Override
-    public void delete(final String name) {
+    public boolean delete(final String name) {
         final HtmlElement e = (HtmlElement) getDomNodeOrNull();
         if (e == null) {
-            super.delete(name);
+            return super.delete(name);
         }
-        else {
-            e.removeAttribute("data-" + deCamelize(name));
-        }
+        e.removeAttribute("data-" + deCamelize(name));
+        return true;
     }
 
     /**

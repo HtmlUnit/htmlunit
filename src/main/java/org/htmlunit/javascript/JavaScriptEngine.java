@@ -59,7 +59,6 @@ import org.htmlunit.corejs.javascript.ScriptRuntime;
 import org.htmlunit.corejs.javascript.Scriptable;
 import org.htmlunit.corejs.javascript.ScriptableObject;
 import org.htmlunit.corejs.javascript.StackStyle;
-import org.htmlunit.corejs.javascript.Symbol;
 import org.htmlunit.corejs.javascript.SymbolKey;
 import org.htmlunit.corejs.javascript.TopLevel;
 import org.htmlunit.corejs.javascript.VarScope;
@@ -686,9 +685,9 @@ public class JavaScriptEngine implements AbstractJavaScriptEngine<Script> {
     }
 
     private static void configureSymbolConstants(final ClassConfiguration config, final ScriptableObject scriptable) {
-        final Map<Symbol, String> symbolConstantMap = config.getSymbolConstantMap();
+        final Map<SymbolKey, String> symbolConstantMap = config.getSymbolConstantMap();
         if (symbolConstantMap != null) {
-            for (final Entry<Symbol, String> symbolInfo : symbolConstantMap.entrySet()) {
+            for (final Entry<SymbolKey, String> symbolInfo : symbolConstantMap.entrySet()) {
                 scriptable.defineProperty(symbolInfo.getKey(), symbolInfo.getValue(), ScriptableObject.DONTENUM | ScriptableObject.READONLY);
             }
         }
@@ -696,10 +695,10 @@ public class JavaScriptEngine implements AbstractJavaScriptEngine<Script> {
 
     private static void configureSymbols(final ClassConfiguration config,
             final TopLevel scope, final ScriptableObject scriptable) {
-        final Map<Symbol, Method> symbolMap = config.getSymbolMap();
+        final Map<SymbolKey, Method> symbolMap = config.getSymbolMap();
         if (symbolMap != null) {
-            for (final Entry<Symbol, Method> symbolInfo : symbolMap.entrySet()) {
-                final Symbol symbol = symbolInfo.getKey();
+            for (final Entry<SymbolKey, Method> symbolInfo : symbolMap.entrySet()) {
+                final SymbolKey symbol = symbolInfo.getKey();
                 final Method method = symbolInfo.getValue();
                 final String methodName = method.getName();
 

@@ -34,7 +34,6 @@ import org.htmlunit.corejs.javascript.Function;
 import org.htmlunit.corejs.javascript.FunctionObject;
 import org.htmlunit.corejs.javascript.Scriptable;
 import org.htmlunit.corejs.javascript.ScriptableObject;
-import org.htmlunit.corejs.javascript.Symbol;
 import org.htmlunit.corejs.javascript.SymbolKey;
 import org.htmlunit.corejs.javascript.TopLevel;
 import org.htmlunit.corejs.javascript.VarScope;
@@ -200,7 +199,7 @@ public class Intl extends HtmlUnitScriptable {
         if (locales instanceof CharSequence || locales instanceof Locale) {
             languageTags.add(canonicalizeLanguageTag(toLanguageTag(locales)));
         }
-        else if (locales instanceof Scriptable scriptable && !(locales instanceof Symbol)) {
+        else if (locales instanceof Scriptable scriptable && !(locales instanceof SymbolKey)) {
             final int length = JavaScriptEngine.toArrayLength(JavaScriptEngine.lengthOfArrayLike(cx, scriptable));
             for (int i = 0; i < length; i++) {
                 final Object element = ScriptableObject.getProperty(scriptable, i);
@@ -208,7 +207,7 @@ public class Intl extends HtmlUnitScriptable {
                     continue;
                 }
                 if (!(element instanceof CharSequence)
-                        && (!(element instanceof Scriptable) || element instanceof Symbol)) {
+                        && (!(element instanceof Scriptable) || element instanceof SymbolKey)) {
                     throw JavaScriptEngine.typeError("Invalid element in locales argument");
                 }
                 languageTags.add(canonicalizeLanguageTag(toLanguageTag(element)));

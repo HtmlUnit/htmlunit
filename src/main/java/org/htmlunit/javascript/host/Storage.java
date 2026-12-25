@@ -160,12 +160,12 @@ public class Storage extends HtmlUnitScriptable {
      * {@inheritDoc}
      */
     @Override
-    public void delete(final String name) {
+    public boolean delete(final String name) {
         if (isItem(name) && !super.has(name, this)) {
             removeItem(name);
-            return;
+            return true;
         }
-        super.delete(name);
+        return super.delete(name);
     }
 
     /**
