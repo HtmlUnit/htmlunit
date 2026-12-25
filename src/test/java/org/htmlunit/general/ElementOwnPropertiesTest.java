@@ -19177,23 +19177,32 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "vendor[GCE],vendorSub[GCE],wakeLock[GCE],"
                 + "webdriver[GCE]")
     @HtmlUnitNYI(CHROME = "appCodeName[GCE],appName[GCE],appVersion[GCE],connection[GCE],constructor(),"
-                + "cookieEnabled[GCE],credentials[GCE],doNotTrack[GCE],geolocation[GCE],javaEnabled(),language[GCE],"
-                + "languages[GCE],mediaDevices[GCE],mimeTypes[GCE],onLine[GCE],pdfViewerEnabled[GCE],platform[GCE],"
-                + "plugins[GCE],product[GCE],productSub[GCE],sendBeacon(),userAgent[GCE],vendor[GCE],vendorSub[GCE]",
+                + "cookieEnabled[GCE],credentials[GCE],deviceMemory[GCE],doNotTrack[GCE],geolocation[GCE],"
+                + "hardwareConcurrency[GCE],javaEnabled(),language[GCE],"
+                + "languages[GCE],maxTouchPoints[GCE],mediaDevices[GCE],mimeTypes[GCE],onLine[GCE],"
+                + "pdfViewerEnabled[GCE],platform[GCE],"
+                + "plugins[GCE],product[GCE],productSub[GCE],sendBeacon(),userAgent[GCE],vendor[GCE],vendorSub[GCE],"
+                + "webdriver[GCE]",
             EDGE = "appCodeName[GCE],appName[GCE],appVersion[GCE],connection[GCE],constructor(),cookieEnabled[GCE],"
-                + "credentials[GCE],doNotTrack[GCE],geolocation[GCE],javaEnabled(),language[GCE],languages[GCE],"
-                + "mediaDevices[GCE],mimeTypes[GCE],onLine[GCE],pdfViewerEnabled[GCE],platform[GCE],plugins[GCE],"
-                + "product[GCE],productSub[GCE],sendBeacon(),userAgent[GCE],vendor[GCE],vendorSub[GCE]",
+                + "credentials[GCE],deviceMemory[GCE],doNotTrack[GCE],geolocation[GCE],hardwareConcurrency[GCE],"
+                + "javaEnabled(),language[GCE],languages[GCE],"
+                + "maxTouchPoints[GCE],mediaDevices[GCE],mimeTypes[GCE],onLine[GCE],pdfViewerEnabled[GCE],"
+                + "platform[GCE],plugins[GCE],"
+                + "product[GCE],productSub[GCE],sendBeacon(),userAgent[GCE],vendor[GCE],vendorSub[GCE],webdriver[GCE]",
             FF = "appCodeName[GCE],appName[GCE],appVersion[GCE],buildID[GCE],constructor(),cookieEnabled[GCE],"
-                + "credentials[GCE],doNotTrack[GCE],geolocation[GCE],javaEnabled(),language[GCE],languages[GCE],"
-                + "mediaDevices[GCE],mimeTypes[GCE],onLine[GCE],oscpu[GCE],pdfViewerEnabled[GCE],platform[GCE],"
+                + "credentials[GCE],doNotTrack[GCE],geolocation[GCE],hardwareConcurrency[GCE],javaEnabled(),"
+                + "language[GCE],languages[GCE],"
+                + "maxTouchPoints[GCE],mediaDevices[GCE],mimeTypes[GCE],onLine[GCE],oscpu[GCE],"
+                + "pdfViewerEnabled[GCE],platform[GCE],"
                 + "plugins[GCE],product[GCE],productSub[GCE],sendBeacon(),taintEnabled(),userAgent[GCE],vendor[GCE],"
-                + "vendorSub[GCE]",
+                + "vendorSub[GCE],webdriver[GCE]",
             FF_ESR = "appCodeName[GCE],appName[GCE],appVersion[GCE],buildID[GCE],constructor(),cookieEnabled[GCE],"
-                + "credentials[GCE],doNotTrack[GCE],geolocation[GCE],javaEnabled(),language[GCE],languages[GCE],"
-                + "mediaDevices[GCE],mimeTypes[GCE],onLine[GCE],oscpu[GCE],pdfViewerEnabled[GCE],platform[GCE],"
+                + "credentials[GCE],doNotTrack[GCE],geolocation[GCE],hardwareConcurrency[GCE],javaEnabled(),"
+                + "language[GCE],languages[GCE],"
+                + "maxTouchPoints[GCE],mediaDevices[GCE],mimeTypes[GCE],onLine[GCE],oscpu[GCE],"
+                + "pdfViewerEnabled[GCE],platform[GCE],"
                 + "plugins[GCE],product[GCE],productSub[GCE],sendBeacon(),taintEnabled(),userAgent[GCE],vendor[GCE],"
-                + "vendorSub[GCE]")
+                + "vendorSub[GCE],webdriver[GCE]")
     public void navigator() throws Exception {
         testString("", "navigator");
     }

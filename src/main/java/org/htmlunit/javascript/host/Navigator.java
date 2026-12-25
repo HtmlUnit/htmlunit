@@ -364,6 +364,50 @@ public class Navigator extends HtmlUnitScriptable {
     }
 
     /**
+     * Returns the {@code hardwareConcurrency} property.
+     *
+     * @return the number of logical processors; always 8
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Navigator/hardwareConcurrency">MDN Documentation</a>
+     */
+    @JsxGetter
+    public int getHardwareConcurrency() {
+        return 8;
+    }
+
+    /**
+     * Returns the {@code deviceMemory} property.
+     *
+     * @return the amount of memory in gigabyte; always 8
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Navigator/deviceMemory">MDN Documentation</a>
+     */
+    @JsxGetter({CHROME, EDGE})
+    public int getDeviceMemory() {
+        return 8;
+    }
+
+    /**
+     * Returns the {@code maxTouchPoints} property.
+     *
+     * @return the number of supported touch points; always 0
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Navigator/maxTouchPoints">MDN Documentation</a>
+     */
+    @JsxGetter
+    public int getMaxTouchPoints() {
+        return 0;
+    }
+
+    /**
+     * Returns the {@code webdriver} property.
+     *
+     * @return {@code false} like for a browser not controlled by automation
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Navigator/webdriver">MDN Documentation</a>
+     */
+    @JsxGetter
+    public boolean isWebdriver() {
+        return false;
+    }
+
+    /**
      * Returns the {@code buildID} property.
      *
      * @return the {@code buildID} property

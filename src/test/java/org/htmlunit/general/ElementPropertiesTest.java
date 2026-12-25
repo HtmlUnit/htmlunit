@@ -11004,18 +11004,23 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "requestMIDIAccess(),sendBeacon(),serial,serviceWorker,storage,taintEnabled(),userActivation,"
                 + "userAgent,vendor,vendorSub,wakeLock,"
                 + "webdriver")
-    @HtmlUnitNYI(CHROME = "appCodeName,appName,appVersion,connection,cookieEnabled,credentials,doNotTrack,"
-                + "geolocation,javaEnabled(),language,languages,mediaDevices,mimeTypes,onLine,pdfViewerEnabled,"
-                + "platform,plugins,product,productSub,sendBeacon(),userAgent,vendor,vendorSub",
-            EDGE = "appCodeName,appName,appVersion,connection,cookieEnabled,credentials,doNotTrack,geolocation,"
-                + "javaEnabled(),language,languages,mediaDevices,mimeTypes,onLine,pdfViewerEnabled,platform,plugins,"
-                + "product,productSub,sendBeacon(),userAgent,vendor,vendorSub",
+    @HtmlUnitNYI(CHROME = "appCodeName,appName,appVersion,connection,cookieEnabled,credentials,deviceMemory,doNotTrack,"
+                + "geolocation,hardwareConcurrency,javaEnabled(),language,languages,maxTouchPoints,mediaDevices,"
+                + "mimeTypes,onLine,pdfViewerEnabled,"
+                + "platform,plugins,product,productSub,sendBeacon(),userAgent,vendor,vendorSub,webdriver",
+            EDGE = "appCodeName,appName,appVersion,connection,cookieEnabled,credentials,deviceMemory,doNotTrack,"
+                + "geolocation,"
+                + "hardwareConcurrency,javaEnabled(),language,languages,maxTouchPoints,mediaDevices,mimeTypes,"
+                + "onLine,pdfViewerEnabled,platform,plugins,"
+                + "product,productSub,sendBeacon(),userAgent,vendor,vendorSub,webdriver",
             FF = "appCodeName,appName,appVersion,buildID,cookieEnabled,credentials,doNotTrack,geolocation,"
-                + "javaEnabled(),language,languages,mediaDevices,mimeTypes,onLine,oscpu,pdfViewerEnabled,platform,"
-                + "plugins,product,productSub,sendBeacon(),taintEnabled(),userAgent,vendor,vendorSub",
+                + "hardwareConcurrency,javaEnabled(),language,languages,maxTouchPoints,mediaDevices,mimeTypes,"
+                + "onLine,oscpu,pdfViewerEnabled,platform,"
+                + "plugins,product,productSub,sendBeacon(),taintEnabled(),userAgent,vendor,vendorSub,webdriver",
             FF_ESR = "appCodeName,appName,appVersion,buildID,cookieEnabled,credentials,doNotTrack,geolocation,"
-                + "javaEnabled(),language,languages,mediaDevices,mimeTypes,onLine,oscpu,pdfViewerEnabled,platform,"
-                + "plugins,product,productSub,sendBeacon(),taintEnabled(),userAgent,vendor,vendorSub")
+                + "hardwareConcurrency,javaEnabled(),language,languages,maxTouchPoints,mediaDevices,mimeTypes,"
+                + "onLine,oscpu,pdfViewerEnabled,platform,"
+                + "plugins,product,productSub,sendBeacon(),taintEnabled(),userAgent,vendor,vendorSub,webdriver")
     public void navigator() throws Exception {
         testString("", "navigator");
     }

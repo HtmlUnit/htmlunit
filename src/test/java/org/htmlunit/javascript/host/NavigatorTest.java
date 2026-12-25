@@ -802,4 +802,97 @@ public class NavigatorTest extends WebDriverTestCase {
         assertEquals(getExpectedAlerts()[1], "" + contentType);
         assertEquals("HtmlUnit", requestBody);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"number", "true"})
+    public void hardwareConcurrency() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    log(typeof navigator.hardwareConcurrency);\n"
+            + "    log(Number.isInteger(navigator.hardwareConcurrency) && navigator.hardwareConcurrency > 0);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"number", "true"},
+            FF = {"undefined", "false"},
+            FF_ESR = {"undefined", "false"})
+    public void deviceMemory() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    log(typeof navigator.deviceMemory);\n"
+            + "    log(navigator.deviceMemory > 0);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"number", "true"})
+    public void maxTouchPoints() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    log(typeof navigator.maxTouchPoints);\n"
+            + "    log(navigator.maxTouchPoints >= 0);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"boolean", "true", "true"})
+    @HtmlUnitNYI(CHROME = {"boolean", "false", "false"},
+            EDGE = {"boolean", "false", "false"},
+            FF = {"boolean", "false", "false"},
+            FF_ESR = {"boolean", "false", "false"})
+    public void webdriver() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    log(typeof navigator.webdriver);\n"
+            + "    // true because the browser is controlled by the test\n"
+            + "    log(navigator.webdriver);\n"
+            + "    navigator.webdriver = 'x';\n"
+            + "    log(navigator.webdriver);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }
