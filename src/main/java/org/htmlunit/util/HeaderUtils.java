@@ -37,6 +37,8 @@ public final class HeaderUtils {
     private static final String CACHE_CONTROL_S_MAXAGE = "s-maxage";
     private static final Pattern MAX_AGE_HEADER_PATTERN = Pattern.compile("^.*max-age=(\\d+).*$");
     private static final Pattern S_MAXAGE_HEADER_PATTERN = Pattern.compile("^.*s-maxage=(\\d+).*$");
+    // RFC 9111 1.2.2: the value to use for delta-seconds that are too large
+    private static final long MAX_DELTA_SECONDS = 2_147_483_648L;
 
     private HeaderUtils() {
         // utility class
@@ -169,7 +171,13 @@ public final class HeaderUtils {
         if (value != null) {
             final Matcher matcher = pattern.matcher(value);
             if (matcher.matches()) {
-                return Long.parseLong(matcher.group(1));
+                try {
+                    return Math.min(Long.parseLong(matcher.group(1)), MAX_DELTA_SECONDS);
+                }
+                catch (final NumberFormatException e) {
+                    // only digits, therefore the value does not fit into a long
+                    return MAX_DELTA_SECONDS;
+                }
             }
         }
 

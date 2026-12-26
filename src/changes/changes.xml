@@ -9,6 +9,10 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                Cache: too large max-age and s-maxage values no longer end in a NumberFormatException; they are
+                limited to 2147483648 seconds (RFC 9111).
+            </action>
+            <action type="fix" dev="rbri">
                 Background jobs: a running interval is counted only once, an interval removed at the moment it should
                 be started is no longer executed forever, and waitForBackgroundJavaScriptStartingBefore() waits for
                 all due jobs (also if a filter is used or an interval is still running).
