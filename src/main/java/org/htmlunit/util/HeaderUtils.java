@@ -142,9 +142,11 @@ public final class HeaderUtils {
 
     /**
      * Returns the value of the {@code s-maxage} directive, or {@code 0} if it is absent.
+     * Values greater than 2147483648 (2^31) are limited to 2147483648.
      *
      * @param response the {@link WebResponse} to check
-     * @return the value of the {@code s-maxage} directive, or {@code 0}
+     * @return the value of the {@code s-maxage} directive in seconds (at most 2147483648), or {@code 0}
+     * @see <a href="https://www.rfc-editor.org/rfc/rfc9111#section-1.2.2">RFC 9111 - Delta Seconds</a>
      */
     public static long sMaxage(final WebResponse response) {
         if (containsCacheControlValue(response, CACHE_CONTROL_S_MAXAGE)) {
@@ -155,9 +157,11 @@ public final class HeaderUtils {
 
     /**
      * Returns the value of the {@code max-age} directive, or {@code 0} if it is absent.
+     * Values greater than 2147483648 (2^31) are limited to 2147483648.
      *
      * @param response the {@link WebResponse} to check
-     * @return the value of the {@code max-age} directive, or {@code 0}
+     * @return the value of the {@code max-age} directive in seconds (at most 2147483648), or {@code 0}
+     * @see <a href="https://www.rfc-editor.org/rfc/rfc9111#section-1.2.2">RFC 9111 - Delta Seconds</a>
      */
     public static long maxAge(final WebResponse response) {
         if (containsCacheControlValue(response, CACHE_CONTROL_MAX_AGE)) {
@@ -167,6 +171,14 @@ public final class HeaderUtils {
         return 0;
     }
 
+    /**
+     * Returns the value of the directive matching the given pattern.
+     *
+     * @param response the {@link WebResponse} to check
+     * @param pattern the pattern for the whole header; the first group is the value
+     * @return the value of the directive in seconds (at most {@link #MAX_DELTA_SECONDS}),
+     *         or {@code 0} if there is no (valid) value
+     */
     private static long directiveValue(final WebResponse response, final Pattern pattern) {
         final String value = response.getResponseHeaderValue(HttpHeader.CACHE_CONTROL);
         if (value != null) {
