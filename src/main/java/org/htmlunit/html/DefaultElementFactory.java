@@ -736,6 +736,15 @@ public class DefaultElementFactory implements ElementFactory {
             return null;
         }
 
+        // Bound the linear lookups and duplicate checks on small attribute sets.
+        if (attributes instanceof XMLAttributesImpl impl && length <= 12
+                && page instanceof HtmlPage && !page.getWebClient().isJavaScriptEnabled()) {
+            final String[] pairs = copySimpleAttributes(impl);
+            if (pairs != null) {
+                return new NamedAttrNodeMapImpl(page, pairs);
+            }
+        }
+
         final Map<String, DomAttr> attributeMap = new OrderedFastHashMapWithLowercaseKeys<>(length);
 
         // small performance optimization if we know the attributes we can avoid some index lookups
@@ -785,6 +794,28 @@ public class DefaultElementFactory implements ElementFactory {
         }
 
         return attributeMap;
+    }
+
+    private static String[] copySimpleAttributes(final XMLAttributesImpl attributes) {
+        // The scanner reuses its attribute objects on the next tag.
+        final ArrayList<XMLAttributesImpl.Attribute> items = attributes.getAttributes();
+        final String[] pairs = new String[items.size() * 2];
+        for (int i = 0; i < items.size(); i++) {
+            final XMLAttributesImpl.Attribute item = items.get(i);
+            final QName name = item.getQName();
+            final String key = name.getRawname();
+            if ((name.getUri() != null && !name.getUri().isEmpty()) || key.indexOf(':') >= 0) {
+                return null;
+            }
+            for (int j = 0; j < i * 2; j += 2) {
+                if (key.equals(pairs[j])) {
+                    return null;
+                }
+            }
+            pairs[2 * i] = key;
+            pairs[2 * i + 1] = item.getValue();
+        }
+        return pairs;
     }
 
     private static HtmlElement createInputElement(final String qualifiedName, final SgmlPage page,
