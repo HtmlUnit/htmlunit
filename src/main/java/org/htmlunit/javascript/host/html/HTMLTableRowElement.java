@@ -183,10 +183,14 @@ public class HTMLTableRowElement extends HTMLElement {
 
         final HtmlTableRow htmlRow = (HtmlTableRow) getDomNodeOrDie();
 
+        final int cellCount = htmlRow.getCells().size();
         if (position == -1) {
-            position = htmlRow.getCells().size() - 1;
+            if (cellCount == 0) {
+                return;
+            }
+            position = cellCount - 1;
         }
-        final boolean indexValid = position >= -1 && position <= htmlRow.getCells().size();
+        final boolean indexValid = position >= 0 && position < cellCount;
         if (!indexValid) {
             throw JavaScriptEngine.asJavaScriptException(
                     getWindow(),
