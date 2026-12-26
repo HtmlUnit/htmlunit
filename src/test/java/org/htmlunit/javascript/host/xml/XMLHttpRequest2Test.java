@@ -1935,7 +1935,7 @@ public class XMLHttpRequest2Test extends WebDriverTestCase {
     }
 
     /**
-     * No progress event if there is no data.
+     * Only Firefox fires a progress event if there is no data (like described in the XHR standard).
      *
      * @throws Exception if the test fails
      */
@@ -1959,6 +1959,95 @@ public class XMLHttpRequest2Test extends WebDriverTestCase {
             + "<body onload='test()'></body></html>";
 
         getMockWebConnection().setResponse(URL_SECOND, "", MimeType.TEXT_PLAIN);
+        verifyTitle2(DEFAULT_WAIT_TIME, loadPage2(html), getExpectedAlerts());
+    }
+
+    /**
+     * If there is some data, the progress event is fired in state 3 (loading).
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"readystatechange 1", "loadstart 1", "readystatechange 2", "readystatechange 3", "progress 3",
+             "readystatechange 4", "load 4", "loadend 4"})
+    public void eventsWithReadyStateBody() throws Exception {
+        getMockWebConnection().setResponse(URL_SECOND, "x", MimeType.TEXT_PLAIN);
+        eventsWithReadyState("GET");
+    }
+
+    /**
+     * If there is no data, the progress event (Firefox) is fired before the state changes to 4 (done).
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"readystatechange 1", "loadstart 1", "readystatechange 2",
+                       "readystatechange 4", "load 4", "loadend 4"},
+            FF = {"readystatechange 1", "loadstart 1", "readystatechange 2", "progress 2",
+                  "readystatechange 4", "load 4", "loadend 4"},
+            FF_ESR = {"readystatechange 1", "loadstart 1", "readystatechange 2", "progress 2",
+                      "readystatechange 4", "load 4", "loadend 4"})
+    public void eventsWithReadyStateEmptyBody() throws Exception {
+        getMockWebConnection().setResponse(URL_SECOND, "", MimeType.TEXT_PLAIN);
+        eventsWithReadyState("GET");
+    }
+
+    /**
+     * If there is no data, the progress event (Firefox) is fired before the state changes to 4 (done).
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"readystatechange 1", "loadstart 1", "readystatechange 2",
+                       "readystatechange 4", "load 4", "loadend 4"},
+            FF = {"readystatechange 1", "loadstart 1", "readystatechange 2", "progress 2",
+                  "readystatechange 4", "load 4", "loadend 4"},
+            FF_ESR = {"readystatechange 1", "loadstart 1", "readystatechange 2", "progress 2",
+                      "readystatechange 4", "load 4", "loadend 4"})
+    public void eventsWithReadyStateNoContent() throws Exception {
+        getMockWebConnection().setResponse(URL_SECOND, "", 204, "No Content",
+                MimeType.TEXT_PLAIN, new ArrayList<>());
+        eventsWithReadyState("GET");
+    }
+
+    /**
+     * If there is no data, the progress event (Firefox) is fired before the state changes to 4 (done).
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"readystatechange 1", "loadstart 1", "readystatechange 2",
+                       "readystatechange 4", "load 4", "loadend 4"},
+            FF = {"readystatechange 1", "loadstart 1", "readystatechange 2", "progress 2",
+                  "readystatechange 4", "load 4", "loadend 4"},
+            FF_ESR = {"readystatechange 1", "loadstart 1", "readystatechange 2", "progress 2",
+                      "readystatechange 4", "load 4", "loadend 4"})
+    public void eventsWithReadyStateHead() throws Exception {
+        getMockWebConnection().setResponse(URL_SECOND, "x", MimeType.TEXT_PLAIN);
+        eventsWithReadyState("HEAD");
+    }
+
+    /**
+     * Sends an asynchronous request to {@code URL_SECOND} and logs all events together with the {@code readyState}.
+     *
+     * @param method the method of the request
+     * @throws Exception if the test fails
+     */
+    private void eventsWithReadyState(final String method) throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var xhr = new XMLHttpRequest();\n"
+            + "    ['readystatechange', 'loadstart', 'progress', 'load', 'error', 'loadend'].forEach(function(type) {\n"
+            + "      xhr.addEventListener(type, function() { log(type + ' ' + xhr.readyState); });\n"
+            + "    });\n"
+            + "    xhr.open('" + method + "', '" + URL_SECOND + "', true);\n"
+            + "    xhr.send();\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'></body></html>";
+
         verifyTitle2(DEFAULT_WAIT_TIME, loadPage2(html), getExpectedAlerts());
     }
 

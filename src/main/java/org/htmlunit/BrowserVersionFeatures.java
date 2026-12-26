@@ -671,6 +671,10 @@ public enum BrowserVersionFeatures {
     @BrowserFeature({CHROME, EDGE})
     XHR_PREFLIGHT_CORS,
 
+    /** An asynchronous XMLHttpRequest fires a progress event also if the response has no data. */
+    @BrowserFeature({FF, FF_ESR})
+    XHR_PROGRESS_EVENT_WITHOUT_DATA,
+
     /** If state unsent the response text is empty even if the response type is wrong. */
     @BrowserFeature({FF, FF_ESR})
     XHR_RESPONSE_TEXT_EMPTY_UNSENT,

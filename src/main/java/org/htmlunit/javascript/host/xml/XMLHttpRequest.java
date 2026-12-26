@@ -17,6 +17,7 @@ package org.htmlunit.javascript.host.xml;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.htmlunit.BrowserVersionFeatures.XHR_HANDLE_SYNC_NETWORK_ERRORS;
 import static org.htmlunit.BrowserVersionFeatures.XHR_LOAD_ALWAYS_AFTER_DONE;
+import static org.htmlunit.BrowserVersionFeatures.XHR_PROGRESS_EVENT_WITHOUT_DATA;
 import static org.htmlunit.BrowserVersionFeatures.XHR_RESPONSE_TEXT_EMPTY_UNSENT;
 import static org.htmlunit.BrowserVersionFeatures.XHR_SEND_NETWORK_ERROR_IF_ABORTED;
 import static org.htmlunit.javascript.configuration.SupportedBrowser.CHROME;
@@ -1077,6 +1078,9 @@ public class XMLHttpRequest extends XMLHttpRequestEventTarget {
                     if (hasResponseBody) {
                         setState(LOADING);
                         fireJavascriptEvent(Event.TYPE_READY_STATE_CHANGE);
+                    }
+                    // fired before the state is changed to done
+                    if (hasResponseBody || browserVersion.hasFeature(XHR_PROGRESS_EVENT_WITHOUT_DATA)) {
                         fireJavascriptEvent(Event.TYPE_PROGRESS);
                     }
                 }
