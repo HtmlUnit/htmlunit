@@ -93,22 +93,8 @@ public class CharacterData extends Node {
      */
     @JsxFunction
     public void deleteData(final int offset, final int count) {
-        if (offset < 0) {
-            throw JavaScriptEngine.asJavaScriptException(
-                    getWindow(),
-                    "Provided offset: " + offset + " is less than zero.",
-                    DOMException.INDEX_SIZE_ERR);
-        }
-
-        final DomCharacterData domCharacterData = getDomCharacterDataOrDie();
-        if (offset > domCharacterData.getLength()) {
-            throw JavaScriptEngine.asJavaScriptException(
-                    getWindow(),
-                    "Provided offset: " + offset + " is greater than length.",
-                    DOMException.INDEX_SIZE_ERR);
-        }
-
-        domCharacterData.deleteData(offset, count);
+        checkOffset(offset);
+        getDomCharacterDataOrDie().deleteData(offset, limitCount(offset, count));
     }
 
     /**
@@ -119,6 +105,7 @@ public class CharacterData extends Node {
      */
     @JsxFunction
     public void insertData(final int offset, final String arg) {
+        checkOffset(offset);
         getDomCharacterDataOrDie().insertData(offset, arg);
     }
 
@@ -132,7 +119,8 @@ public class CharacterData extends Node {
      */
     @JsxFunction
     public void replaceData(final int offset, final int count, final String arg) {
-        getDomCharacterDataOrDie().replaceData(offset, count, arg);
+        checkOffset(offset);
+        getDomCharacterDataOrDie().replaceData(offset, limitCount(offset, count), arg);
     }
 
     /**
@@ -144,7 +132,44 @@ public class CharacterData extends Node {
      */
     @JsxFunction
     public String substringData(final int offset, final int count) {
-        return getDomCharacterDataOrDie().substringData(offset, count);
+        checkOffset(offset);
+        final int limitedCount = limitCount(offset, count);
+        if (limitedCount == 0) {
+            return "";
+        }
+        return getDomCharacterDataOrDie().substringData(offset, limitedCount);
+    }
+
+    /**
+     * Throws an IndexSizeError if the offset is outside of the data.
+     * @param offset the offset to check
+     */
+    protected void checkOffset(final int offset) {
+        if (offset < 0) {
+            throw JavaScriptEngine.asJavaScriptException(
+                    getWindow(),
+                    "Provided offset: " + offset + " is less than zero.",
+                    DOMException.INDEX_SIZE_ERR);
+        }
+
+        if (offset > getLength()) {
+            throw JavaScriptEngine.asJavaScriptException(
+                    getWindow(),
+                    "Provided offset: " + offset + " is greater than length.",
+                    DOMException.INDEX_SIZE_ERR);
+        }
+    }
+
+    /**
+     * Limits the count to the characters available after the offset. The count is an unsigned
+     * value in the browsers, therefore a negative one addresses all the remaining characters.
+     * @param offset the (valid) offset
+     * @param count the count
+     * @return the limited count
+     */
+    private int limitCount(final int offset, final int count) {
+        final int available = getLength() - offset;
+        return count < 0 ? available : Math.min(count, available);
     }
 
     private DomCharacterData getDomCharacterDataOrDie() {

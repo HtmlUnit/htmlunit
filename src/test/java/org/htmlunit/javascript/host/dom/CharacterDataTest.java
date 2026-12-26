@@ -375,4 +375,139 @@ public class CharacterDataTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"bcd", "bcd", "bcd", "-", "-",
+             "IndexSizeError/DOMException", "IndexSizeError/DOMException"})
+    public void substringData_offsetAndCount() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    function check(f) {\n"
+            + "      var text = document.createTextNode('abcd');\n"
+            + "      try { log(f(text)); } catch(e) { logEx(e); }\n"
+            + "    }\n"
+            + "    check(function(t) { return t.substringData(1, 99); });\n"
+            + "    check(function(t) { return t.substringData(1, 2147483647); });\n"
+            + "    check(function(t) { return t.substringData(1, -1); });\n"
+            + "    check(function(t) { return t.substringData(1, 0) + '-'; });\n"
+            + "    check(function(t) { return t.substringData(4, 1) + '-'; });\n"
+            + "    check(function(t) { return t.substringData(5, 1); });\n"
+            + "    check(function(t) { return t.substringData(-1, 1); });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"aX", "aX", "aX", "aXbcd", "abcdX",
+             "IndexSizeError/DOMException", "IndexSizeError/DOMException"})
+    public void replaceData_offsetAndCount() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    function check(f) {\n"
+            + "      var text = document.createTextNode('abcd');\n"
+            + "      try { log(f(text)); } catch(e) { logEx(e); }\n"
+            + "    }\n"
+            + "    check(function(t) { t.replaceData(1, 99, 'X'); return t.data; });\n"
+            + "    check(function(t) { t.replaceData(1, 2147483647, 'X'); return t.data; });\n"
+            + "    check(function(t) { t.replaceData(1, -1, 'X'); return t.data; });\n"
+            + "    check(function(t) { t.replaceData(1, 0, 'X'); return t.data; });\n"
+            + "    check(function(t) { t.replaceData(4, 1, 'X'); return t.data; });\n"
+            + "    check(function(t) { t.replaceData(5, 1, 'X'); return t.data; });\n"
+            + "    check(function(t) { t.replaceData(-1, 1, 'X'); return t.data; });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("a")
+    public void deleteData_hugeCount() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    function check(f) {\n"
+            + "      var text = document.createTextNode('abcd');\n"
+            + "      try { log(f(text)); } catch(e) { logEx(e); }\n"
+            + "    }\n"
+            + "    check(function(t) { t.deleteData(1, 2147483647); return t.data; });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"Xabcd", "abcdX", "IndexSizeError/DOMException", "IndexSizeError/DOMException"})
+    public void insertData_offset() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    function check(f) {\n"
+            + "      var text = document.createTextNode('abcd');\n"
+            + "      try { log(f(text)); } catch(e) { logEx(e); }\n"
+            + "    }\n"
+            + "    check(function(t) { t.insertData(0, 'X'); return t.data; });\n"
+            + "    check(function(t) { t.insertData(4, 'X'); return t.data; });\n"
+            + "    check(function(t) { t.insertData(5, 'X'); return t.data; });\n"
+            + "    check(function(t) { t.insertData(-1, 'X'); return t.data; });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"-abcd", "abcd-", "IndexSizeError/DOMException", "IndexSizeError/DOMException"})
+    public void splitText_offset() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    function check(f) {\n"
+            + "      var text = document.createTextNode('abcd');\n"
+            + "      try { log(f(text)); } catch(e) { logEx(e); }\n"
+            + "    }\n"
+            + "    check(function(t) { var n = t.splitText(0); return t.data + '-' + n.data; });\n"
+            + "    check(function(t) { var n = t.splitText(4); return t.data + '-' + n.data; });\n"
+            + "    check(function(t) { var n = t.splitText(5); return t.data + '-' + n.data; });\n"
+            + "    check(function(t) { var n = t.splitText(-1); return t.data + '-' + n.data; });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

@@ -8,6 +8,10 @@
 
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
+            <action type="fix" dev="Eduardo Afonso">
+                CharacterData.insertData(), replaceData(), substringData(), and Text.splitText() throw an IndexSizeError for an
+                invalid offset instead of ending in a Java exception; the count is limited to the available characters.
+            </action>
             <action type="fix" dev="rbri">
                 form.requestSubmit(): the form is validated and the submit event is fired also without a submitter (or
                 null); image buttons are supported, a submitter of another form ends in a NotFoundError, and forms not

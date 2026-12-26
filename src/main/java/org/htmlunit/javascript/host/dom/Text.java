@@ -52,6 +52,7 @@ public class Text extends CharacterData {
      */
     @JsxFunction
     public HtmlUnitScriptable splitText(final int offset) {
+        checkOffset(offset);
         final DomText domText = (DomText) getDomNodeOrDie();
         return getScriptableFor(domText.splitText(offset));
     }
