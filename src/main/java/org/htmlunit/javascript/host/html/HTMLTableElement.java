@@ -503,12 +503,21 @@ public class HTMLTableElement extends HTMLElement {
     public void deleteRow(final int rowIndex) {
         final HTMLCollection rows = getRows();
         final int rowCount = rows.getLength();
+        if (rowIndex == -1 && rowCount == 0) {
+            return;
+        }
+
         final int index = rowIndex == -1 ? rowCount - 1 : rowIndex;
         final boolean rowIndexValid = index >= 0 && index < rowCount;
-        if (rowIndexValid) {
-            final HtmlUnitScriptable row = (HtmlUnitScriptable) rows.item(Integer.valueOf(index));
-            row.getDomNodeOrDie().remove();
+        if (!rowIndexValid) {
+            throw JavaScriptEngine.asJavaScriptException(
+                    getWindow(),
+                    "Index or size is negative or greater than the allowed amount",
+                    DOMException.INDEX_SIZE_ERR);
         }
+
+        final HtmlUnitScriptable row = (HtmlUnitScriptable) rows.item(Integer.valueOf(index));
+        row.getDomNodeOrDie().remove();
     }
 
     /**

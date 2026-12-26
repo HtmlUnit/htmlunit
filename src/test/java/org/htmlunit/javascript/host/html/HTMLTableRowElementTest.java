@@ -622,4 +622,49 @@ public class HTMLTableRowElementTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"0", "IndexSizeError/DOMException"})
+    public void deleteCell_noCells() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var tr = document.createElement('tr');\n"
+            + "    tr.deleteCell(-1);\n"
+            + "    log(tr.cells.length);\n"
+            + "    try { tr.deleteCell(0); } catch(e) { logEx(e); }\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"IndexSizeError/DOMException", "2"})
+    public void deleteCell_indexIsCellCount() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var tr = document.createElement('tr');\n"
+            + "    tr.insertCell();\n"
+            + "    tr.insertCell();\n"
+            + "    try { tr.deleteCell(2); } catch(e) { logEx(e); }\n"
+            + "    log(tr.cells.length);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

@@ -597,4 +597,32 @@ public class HTMLTableSectionElementTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"0", "IndexSizeError/DOMException", "IndexSizeError/DOMException",
+             "IndexSizeError/DOMException", "2"})
+    public void deleteRow_invalidIndex() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var rows = document.createElement('tbody');\n"
+            + "    rows.deleteRow(-1);\n"
+            + "    log(rows.rows.length);\n"
+            + "    try { rows.deleteRow(0); } catch(e) { logEx(e); }\n"
+            + "    rows.insertRow();\n"
+            + "    rows.insertRow();\n"
+            + "    try { rows.deleteRow(2); } catch(e) { logEx(e); }\n"
+            + "    try { rows.deleteRow(-2); } catch(e) { logEx(e); }\n"
+            + "    log(rows.rows.length);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }
