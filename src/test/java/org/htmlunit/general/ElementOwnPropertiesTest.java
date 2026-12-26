@@ -19924,10 +19924,9 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "redirect[GCE],referrer[GCE],referrerPolicy[GCE],signal[GCE],targetAddressSpace[GCE],text(),"
                 + "textStream(),"
                 + "url[GCE]",
-            FF = "arrayBuffer(),blob(),body[GCE],bodyUsed[GCE],bytes(),cache[GCE],clone(),constructor(),"
-                + "credentials[GCE],destination[GCE],duplex[GCE],formData(),headers[GCE],integrity[GCE],json(),"
-                + "keepalive[GCE],method[GCE],mode[GCE],redirect[GCE],referrer[GCE],referrerPolicy[GCE],signal[GCE],"
-                + "text(),url[GCE]",
+            FF = "arrayBuffer(),blob(),bodyUsed[GCE],bytes(),cache[GCE],clone(),constructor(),credentials[GCE],"
+                + "destination[GCE],formData(),headers[GCE],integrity[GCE],json(),keepalive[GCE],method[GCE],"
+                + "mode[GCE],redirect[GCE],referrer[GCE],referrerPolicy[GCE],signal[GCE],text(),url[GCE]",
             FF_ESR = "arrayBuffer(),blob(),bodyUsed[GCE],bytes(),cache[GCE],clone(),constructor(),credentials[GCE],"
                 + "destination[GCE],formData(),headers[GCE],integrity[GCE],json(),keepalive[GCE],method[GCE],"
                 + "mode[GCE],redirect[GCE],referrer[GCE],referrerPolicy[GCE],signal[GCE],text(),"

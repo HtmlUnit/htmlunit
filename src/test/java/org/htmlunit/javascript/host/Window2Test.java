@@ -1858,8 +1858,8 @@ public class Window2Test extends WebDriverTestCase {
                     + "The new child element contains the parent.",
             EDGE = "Uncaught HierarchyRequestError: Failed to execute 'appendChild' on 'Node': "
                     + "The new child element contains the parent.",
-            FF = "HierarchyRequestError: Node.appendChild: The new child element contains the parent",
-            FF_ESR = "HierarchyRequestError: Node.appendChild: The new child element contains the parent")
+            FF = "HierarchyRequestError: Node.appendChild: The new child is an ancestor of the parent",
+            FF_ESR = "HierarchyRequestError: Node.appendChild: The new child is an ancestor of the parent")
     @HtmlUnitNYI(CHROME = "Uncaught HierarchyRequestError: "
                     + "Node cannot be inserted at the specified point in the hierarchy",
             EDGE = "Uncaught HierarchyRequestError: "

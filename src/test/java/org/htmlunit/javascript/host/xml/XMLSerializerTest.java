@@ -839,13 +839,13 @@ public class XMLSerializerTest extends WebDriverTestCase {
     @Test
     @Alerts(DEFAULT = "<!DOCTYPE html><html xmlns=\"http://www.w3.org/1999/xhtml\">"
                 + "<head><title>t</title></head><body></body></html>",
-            CHROME = "<!DOCTYPE html> <html xmlns=\"http://www.w3.org/1999/xhtml\">"
+            FF = "<!DOCTYPE html> <html xmlns=\"http://www.w3.org/1999/xhtml\">"
                 + "<head><title>t</title></head><body></body></html>",
-            EDGE = "<!DOCTYPE html> <html xmlns=\"http://www.w3.org/1999/xhtml\">"
+            FF_ESR = "<!DOCTYPE html> <html xmlns=\"http://www.w3.org/1999/xhtml\">"
                 + "<head><title>t</title></head><body></body></html>")
-    @HtmlUnitNYI(CHROME = "<!DOCTYPE html><html xmlns=\"http://www.w3.org/1999/xhtml\">"
+    @HtmlUnitNYI(FF = "<!DOCTYPE html><html xmlns=\"http://www.w3.org/1999/xhtml\">"
                 + "<head><title>t</title></head><body></body></html>",
-            EDGE = "<!DOCTYPE html><html xmlns=\"http://www.w3.org/1999/xhtml\">"
+            FF_ESR = "<!DOCTYPE html><html xmlns=\"http://www.w3.org/1999/xhtml\">"
                 + "<head><title>t</title></head><body></body></html>")
     public void htmlDocument() throws Exception {
         final String js = "    var doc = document.implementation.createHTMLDocument('t');\n"
@@ -877,10 +877,10 @@ public class XMLSerializerTest extends WebDriverTestCase {
      */
     @Test
     @Alerts(DEFAULT = "<?xml-stylesheet href=\"a\"?><!--c--><root><?pi data?><div/></root>",
-            CHROME = "<?xml-stylesheet href=\"a\"?> <!--c--> <root><?pi data?><div/></root>",
-            EDGE = "<?xml-stylesheet href=\"a\"?> <!--c--> <root><?pi data?><div/></root>")
-    @HtmlUnitNYI(CHROME = "<?xml-stylesheet href=\"a\"?><!--c--><root><?pi data?><div/></root>",
-            EDGE = "<?xml-stylesheet href=\"a\"?><!--c--><root><?pi data?><div/></root>")
+            FF = "<?xml-stylesheet href=\"a\"?> <!--c--> <root><?pi data?><div/></root>",
+            FF_ESR = "<?xml-stylesheet href=\"a\"?> <!--c--> <root><?pi data?><div/></root>")
+    @HtmlUnitNYI(FF = "<?xml-stylesheet href=\"a\"?><!--c--><root><?pi data?><div/></root>",
+            FF_ESR = "<?xml-stylesheet href=\"a\"?><!--c--><root><?pi data?><div/></root>")
     public void xmlDocumentProlog() throws Exception {
         final String js = "    var xml = '<?xml-stylesheet href=\"a\"?><!--c--><root><?pi data?><div/></root>';\n"
             + "    var x = new DOMParser().parseFromString(xml, 'application/xml');\n"

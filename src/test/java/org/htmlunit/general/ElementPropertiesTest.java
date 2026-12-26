@@ -10827,9 +10827,8 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "formData(),headers,integrity,isHistoryNavigation,isReloadNavigation,json(),keepalive,method,mode,"
                 + "redirect,referrer,referrerPolicy,signal,targetAddressSpace,text(),textStream(),"
                 + "url",
-            FF = "arrayBuffer(),blob(),body,bodyUsed,bytes(),cache,clone(),credentials,destination,duplex,"
-                + "formData(),headers,integrity,json(),keepalive,method,mode,redirect,referrer,referrerPolicy,"
-                + "signal,text(),url",
+            FF = "arrayBuffer(),blob(),bodyUsed,bytes(),cache,clone(),credentials,destination,formData(),headers,"
+                + "integrity,json(),keepalive,method,mode,redirect,referrer,referrerPolicy,signal,text(),url",
             FF_ESR = "arrayBuffer(),blob(),bodyUsed,bytes(),cache,clone(),credentials,destination,formData(),headers,"
                 + "integrity,json(),keepalive,method,mode,redirect,referrer,referrerPolicy,signal,text(),"
                 + "url")

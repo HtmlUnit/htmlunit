@@ -429,8 +429,12 @@ public class HostStaticPropertiesTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts("add(),and(),compareExchange(),exchange(),isLockFree(),load(),notify(),or(),pause(),store(),"
-            + "sub(),wait(),waitAsync(),xor()")
+    @Alerts(DEFAULT = "add(),and(),compareExchange(),exchange(),isLockFree(),load(),notify(),or(),pause(),store(),"
+                      + "sub(),wait(),waitAsync(),xor()",
+            FF = "add(),and(),compareExchange(),exchange(),isLockFree(),load(),notify(),or(),pause(),store(),sub(),"
+                + "wait(),waitAsync(),wake(),xor()",
+            FF_ESR = "add(),and(),compareExchange(),exchange(),isLockFree(),load(),notify(),or(),pause(),store(),sub(),"
+                + "wait(),waitAsync(),wake(),xor()")
     @HtmlUnitNYI(CHROME = "-",
             EDGE = "-",
             FF = "-",
@@ -7570,7 +7574,10 @@ public class HostStaticPropertiesTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts("all(),allSettled(),any(),race(),reject(),resolve(),try(),withResolvers()")
+    @Alerts(DEFAULT = "all(),allSettled(),any(),race(),reject(),resolve(),try(),withResolvers()",
+            FF = "all(),allKeyed(),allSettled(),allSettledKeyed(),any(),race(),reject(),resolve(),try(),"
+                + "withResolvers()")
+    @HtmlUnitNYI(FF = "all(),allSettled(),any(),race(),reject(),resolve(),try(),withResolvers()")
     public void promise() throws Exception {
         test("Promise");
     }
@@ -7778,7 +7785,11 @@ public class HostStaticPropertiesTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts("-")
+    @Alerts(DEFAULT = "-",
+            FF = "from()",
+            FF_ESR = "from()")
+    @HtmlUnitNYI(FF = "-",
+            FF_ESR = "-")
     public void readableStream() throws Exception {
         test("ReadableStream");
     }
@@ -7823,9 +7834,13 @@ public class HostStaticPropertiesTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts("$&[GSC],$'[GSC],$+[GSC],$1[GSC],$2[GSC],$3[GSC],$4[GSC],$5[GSC],$6[GSC],$7[GSC],$8[GSC],"
-            + "$9[GSC],$_[GSC],$`[GSC],escape(),input[GSC],lastMatch[GSC],lastParen[GSC],leftContext[GSC],"
-            + "rightContext[GSC]")
+    @Alerts(DEFAULT = "$&[GSC],$'[GSC],$+[GSC],$1[GSC],$2[GSC],$3[GSC],$4[GSC],$5[GSC],$6[GSC],$7[GSC],$8[GSC],"
+                      + "$9[GSC],$_[GSC],$`[GSC],escape(),input[GSC],lastMatch[GSC],lastParen[GSC],leftContext[GSC],"
+                      + "rightContext[GSC]",
+            FF = "$&[G],$'[G],$+[G],$1[GE],$2[GE],$3[GE],$4[GE],$5[GE],$6[GE],$7[GE],$8[GE],$9[GE],$_[GS],$`[G],"
+                + "escape(),input[GSE],lastMatch[GE],lastParen[GE],leftContext[GE],rightContext[GE]",
+            FF_ESR = "$&[G],$'[G],$+[G],$1[GE],$2[GE],$3[GE],$4[GE],$5[GE],$6[GE],$7[GE],$8[GE],$9[GE],$_[GS],$`[G],"
+                + "escape(),input[GSE],lastMatch[GE],lastParen[GE],leftContext[GE],rightContext[GE]")
     @HtmlUnitNYI(CHROME = "$&[GE],$'[GE],$*[GSE],$+[GE],$1[GE],$2[GE],$3[GE],$4[GE],$5[GE],$6[GE],$7[GE],$8[GE],"
                 + "$9[GE],$_[GSE],$`[GE],input[GSE],lastMatch[GE],lastParen[GE],leftContext[GE],"
                 + "multiline[GSE],rightContext[GE]",
