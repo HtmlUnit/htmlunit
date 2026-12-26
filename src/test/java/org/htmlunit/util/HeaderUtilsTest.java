@@ -268,4 +268,100 @@ public class HeaderUtilsTest {
     public void sMaxageAndMaxAge() {
         assertEquals(10, HeaderUtils.sMaxage(response("s-maxage=10, max-age=600")));
     }
+
+    /**
+     * Test {@code max-age}: the name is case insensitive.
+     */
+    @Test
+    public void maxAgeUpperCase() {
+        assertEquals(600, HeaderUtils.maxAge(response("MAX-AGE=600")));
+    }
+
+    /**
+     * Test {@code max-age}: the name is case insensitive.
+     */
+    @Test
+    public void maxAgeMixedCase() {
+        assertEquals(600, HeaderUtils.maxAge(response("Max-Age=600")));
+    }
+
+    /**
+     * Test {@code max-age}: the value is quoted.
+     */
+    @Test
+    public void maxAgeQuoted() {
+        assertEquals(600, HeaderUtils.maxAge(response("max-age=\"600\"")));
+    }
+
+    /**
+     * Test {@code max-age}: the value is quoted and there are more directives.
+     */
+    @Test
+    public void maxAgeQuotedMoreDirectives() {
+        assertEquals(600, HeaderUtils.maxAge(response("public, max-age=\"600\", must-revalidate")));
+    }
+
+    /**
+     * Test {@code max-age}: the quoted value is empty.
+     */
+    @Test
+    public void maxAgeQuotedEmpty() {
+        assertEquals(0, HeaderUtils.maxAge(response("max-age=\"\"")));
+    }
+
+    /**
+     * Test {@code max-age}: the quoted value is limited also.
+     */
+    @Test
+    public void maxAgeQuotedTooLarge() {
+        assertEquals(2_147_483_648L, HeaderUtils.maxAge(response("max-age=\"99999999999999999999\"")));
+    }
+
+    /**
+     * Test {@code s-maxage}: the name is case insensitive.
+     */
+    @Test
+    public void sMaxageUpperCase() {
+        assertEquals(600, HeaderUtils.sMaxage(response("S-MAXAGE=600")));
+    }
+
+    /**
+     * Test {@code s-maxage}: the name is case insensitive.
+     */
+    @Test
+    public void sMaxageMixedCase() {
+        assertEquals(600, HeaderUtils.sMaxage(response("S-MaxAge=600")));
+    }
+
+    /**
+     * Test {@code s-maxage}: the value is quoted.
+     */
+    @Test
+    public void sMaxageQuoted() {
+        assertEquals(600, HeaderUtils.sMaxage(response("s-maxage=\"600\"")));
+    }
+
+    /**
+     * Test {@code s-maxage}: the value is quoted and there are more directives.
+     */
+    @Test
+    public void sMaxageQuotedMoreDirectives() {
+        assertEquals(600, HeaderUtils.sMaxage(response("public, s-maxage=\"600\", must-revalidate")));
+    }
+
+    /**
+     * Test {@code s-maxage}: the quoted value is empty.
+     */
+    @Test
+    public void sMaxageQuotedEmpty() {
+        assertEquals(0, HeaderUtils.sMaxage(response("s-maxage=\"\"")));
+    }
+
+    /**
+     * Test {@code s-maxage}: the quoted value is limited also.
+     */
+    @Test
+    public void sMaxageQuotedTooLarge() {
+        assertEquals(2_147_483_648L, HeaderUtils.sMaxage(response("s-maxage=\"99999999999999999999\"")));
+    }
 }

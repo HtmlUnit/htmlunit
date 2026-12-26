@@ -199,6 +199,45 @@ public class CacheTest extends SimpleWebTestCase {
     }
 
     /**
+     * The names of the directives are case insensitive.
+     */
+    @Test
+    public void contentWithMixedCaseMaxAgeIsCached() {
+        final Map<String, String> headers = new HashMap<>();
+        headers.put(CACHE_CONTROL, "Max-Age=600");
+
+        final WebResponse response = new WebResponseMock(null, headers);
+        assertTrue(Cache.isWithinCacheWindow(response, now_ + ONE_MINUTE, now_));
+        assertFalse(Cache.isWithinCacheWindow(response, now_ + 11 * ONE_MINUTE, now_));
+    }
+
+    /**
+     * The names of the directives are case insensitive.
+     */
+    @Test
+    public void contentWithMixedCaseSMaxageIsCached() {
+        final Map<String, String> headers = new HashMap<>();
+        headers.put(CACHE_CONTROL, "S-MaxAge=600");
+
+        final WebResponse response = new WebResponseMock(null, headers);
+        assertTrue(Cache.isWithinCacheWindow(response, now_ + ONE_MINUTE, now_));
+        assertFalse(Cache.isWithinCacheWindow(response, now_ + 11 * ONE_MINUTE, now_));
+    }
+
+    /**
+     * The value of a directive may be quoted.
+     */
+    @Test
+    public void contentWithQuotedMaxAgeIsCached() {
+        final Map<String, String> headers = new HashMap<>();
+        headers.put(CACHE_CONTROL, "max-age=\"600\"");
+
+        final WebResponse response = new WebResponseMock(null, headers);
+        assertTrue(Cache.isWithinCacheWindow(response, now_ + ONE_MINUTE, now_));
+        assertFalse(Cache.isWithinCacheWindow(response, now_ + 11 * ONE_MINUTE, now_));
+    }
+
+    /**
      * @throws Exception if the test fails
      */
     @Test

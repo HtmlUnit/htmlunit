@@ -36,8 +36,11 @@ public final class HeaderUtils {
     private static final String CACHE_CONTROL_NO_CACHE = "no-cache";
     private static final String CACHE_CONTROL_MAX_AGE = "max-age";
     private static final String CACHE_CONTROL_S_MAXAGE = "s-maxage";
-    private static final Pattern MAX_AGE_HEADER_PATTERN = Pattern.compile("^.*max-age=(\\d+).*$");
-    private static final Pattern S_MAXAGE_HEADER_PATTERN = Pattern.compile("^.*s-maxage=(\\d+).*$");
+    // the names of the directives are case insensitive and the value may be quoted (RFC 9111 5.2)
+    private static final Pattern MAX_AGE_HEADER_PATTERN =
+            Pattern.compile("^.*max-age=\"?(\\d+).*$", Pattern.CASE_INSENSITIVE);
+    private static final Pattern S_MAXAGE_HEADER_PATTERN =
+            Pattern.compile("^.*s-maxage=\"?(\\d+).*$", Pattern.CASE_INSENSITIVE);
     // RFC 9111 1.2.2: the value to use for delta-seconds that are too large
     private static final long MAX_DELTA_SECONDS = 2_147_483_648L;
 
