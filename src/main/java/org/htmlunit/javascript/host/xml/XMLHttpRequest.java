@@ -1066,13 +1066,19 @@ public class XMLHttpRequest extends XMLHttpRequestEventTarget {
                     };
                 }
 
+                // check this before the first handler is called; the handler may abort the request
+                final boolean hasResponseBody = async_ && hasResponseBody();
+
                 setState(HEADERS_RECEIVED);
                 if (async_) {
                     fireJavascriptEvent(Event.TYPE_READY_STATE_CHANGE);
 
-                    setState(LOADING);
-                    fireJavascriptEvent(Event.TYPE_READY_STATE_CHANGE);
-                    fireJavascriptEvent(Event.TYPE_PROGRESS);
+                    // the state is only changed to loading if there is some data
+                    if (hasResponseBody) {
+                        setState(LOADING);
+                        fireJavascriptEvent(Event.TYPE_READY_STATE_CHANGE);
+                        fireJavascriptEvent(Event.TYPE_PROGRESS);
+                    }
                 }
 
                 setState(DONE);
@@ -1134,6 +1140,27 @@ public class XMLHttpRequest extends XMLHttpRequestEventTarget {
                             e.getMessage(), DOMException.NETWORK_ERR, e);
                 }
             }
+        }
+    }
+
+    /**
+     * Returns whether the response has a (decoded) body with at least one byte.
+     *
+     * @return {@code true} if there is some data
+     * @throws IOException if the content can't be read
+     */
+    private boolean hasResponseBody() throws IOException {
+        if (webResponse_.getContentLength() == 0) {
+            return false;
+        }
+
+        if (webResponse_.getResponseHeaderValue("Content-Encoding") == null) {
+            return true;
+        }
+
+        // the content length is the length of the encoded content; this is never 0
+        try (InputStream content = webResponse_.getContentAsStream()) {
+            return content != null && content.read() != -1;
         }
     }
 

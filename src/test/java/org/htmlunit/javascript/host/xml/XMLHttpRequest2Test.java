@@ -1817,55 +1817,239 @@ public class XMLHttpRequest2Test extends WebDriverTestCase {
     }
 
     /**
+     * The state changes to 3 (loading) if there is some data.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "2", "3", "4"})
+    public void readyStateWithBody() throws Exception {
+        getMockWebConnection().setResponse(URL_SECOND, "x", MimeType.TEXT_PLAIN);
+        readyStates("GET", URL_SECOND.toExternalForm(), null);
+    }
+
+    /**
+     * The state 3 (loading) is skipped if there is no data.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "2", "4"})
+    public void readyStateEmptyBody() throws Exception {
+        getMockWebConnection().setResponse(URL_SECOND, "", MimeType.TEXT_PLAIN);
+        readyStates("GET", URL_SECOND.toExternalForm(), null);
+    }
+
+    /**
+     * The state 3 (loading) is skipped if there is no data.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "2", "4"})
+    public void readyStateEmptyBody404() throws Exception {
+        getMockWebConnection().setResponse(URL_SECOND, "", 404, "Not Found",
+                MimeType.TEXT_PLAIN, new ArrayList<>());
+        readyStates("GET", URL_SECOND.toExternalForm(), null);
+    }
+
+    /**
+     * The state 3 (loading) is skipped if there is no data.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "2", "4"})
+    public void readyStateNoContent() throws Exception {
+        getMockWebConnection().setResponse(URL_SECOND, "", 204, "No Content",
+                MimeType.TEXT_PLAIN, new ArrayList<>());
+        readyStates("GET", URL_SECOND.toExternalForm(), null);
+    }
+
+    /**
+     * The state 3 (loading) is skipped if there is no data.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "2", "4"})
+    public void readyStateHead() throws Exception {
+        getMockWebConnection().setResponse(URL_SECOND, "x", MimeType.TEXT_PLAIN);
+        readyStates("HEAD", URL_SECOND.toExternalForm(), null);
+    }
+
+    /**
+     * The encoded content is not empty but there is no data after decoding.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "2", "4"})
+    public void readyStateEmptyGzip() throws Exception {
+        final Map<String, Class<? extends Servlet>> servlets = new HashMap<>();
+        servlets.put("/emptyGzip", EmptyGzipServlet.class);
+        readyStates("GET", "/emptyGzip", servlets);
+    }
+
+    /**
+     * Sends an asynchronous request and logs all values of {@code readyState}.
+     *
+     * @param method the method of the request
+     * @param url the url to request
+     * @param servlets the servlets or {@code null} to use the mock connection
+     * @throws Exception if the test fails
+     */
+    private void readyStates(final String method, final String url,
+            final Map<String, Class<? extends Servlet>> servlets) throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var xhr = new XMLHttpRequest();\n"
+            + "    xhr.onreadystatechange = function() { log(xhr.readyState); };\n"
+            + "    xhr.open('" + method + "', '" + url + "', true);\n"
+            + "    xhr.send();\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'></body></html>";
+
+        final WebDriver driver = servlets == null ? loadPage2(html) : loadPage2(html, servlets);
+        verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+    }
+
+    /**
+     * Answers with an empty content, encoded with gzip.
+     */
+    public static class EmptyGzipServlet extends HttpServlet {
+
+        @Override
+        protected void doGet(final HttpServletRequest req, final HttpServletResponse resp) throws IOException {
+            final ByteArrayOutputStream bos = new ByteArrayOutputStream();
+            new GZIPOutputStream(bos).close();
+
+            resp.setContentType(MimeType.TEXT_PLAIN);
+            resp.setHeader("Content-Encoding", "gzip");
+            resp.setContentLength(bos.size());
+            resp.getOutputStream().write(bos.toByteArray());
+        }
+    }
+
+    /**
+     * No progress event if there is no data.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"loadstart", "load", "loadend"},
+            FF = {"loadstart", "progress", "load", "loadend"},
+            FF_ESR = {"loadstart", "progress", "load", "loadend"})
+    public void progressEmptyBody() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var xhr = new XMLHttpRequest();\n"
+            + "    ['loadstart', 'progress', 'load', 'loadend'].forEach(function(type) {\n"
+            + "      xhr.addEventListener(type, function() { log(type); });\n"
+            + "    });\n"
+            + "    xhr.open('GET', '" + URL_SECOND + "', true);\n"
+            + "    xhr.send();\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'></body></html>";
+
+        getMockWebConnection().setResponse(URL_SECOND, "", MimeType.TEXT_PLAIN);
+        verifyTitle2(DEFAULT_WAIT_TIME, loadPage2(html), getExpectedAlerts());
+    }
+
+    /**
      * Testing event invocation order.
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"onreadystatechange_1: readyState=1",
-             "onreadystatechange_2: readyState=1",
-             "onreadystatechange_p: readyState=1",
-             "onreadystatechange_3: readyState=1",
-             "onreadystatechange_4: readyState=1",
-             "onreadystatechange_1: readyState=2",
-             "onreadystatechange_2: readyState=2",
-             "onreadystatechange_p: readyState=2",
-             "onreadystatechange_3: readyState=2",
-             "onreadystatechange_4: readyState=2",
-             "onreadystatechange_1: readyState=3",
-             "onreadystatechange_2: readyState=3",
-             "onreadystatechange_p: readyState=3",
-             "onreadystatechange_3: readyState=3",
-             "onreadystatechange_4: readyState=3",
-             "onreadystatechange_1: readyState=4",
-             "onreadystatechange_2: readyState=4",
-             "onreadystatechange_p: readyState=4",
-             "onreadystatechange_3: readyState=4",
-             "onreadystatechange_4: readyState=4"})
+    @Alerts(DEFAULT = {"onreadystatechange_1: readyState=1",
+                      "onreadystatechange_2: readyState=1",
+                      "onreadystatechange_p: readyState=1",
+                      "onreadystatechange_3: readyState=1",
+                      "onreadystatechange_4: readyState=1",
+                      "onreadystatechange_1: readyState=2",
+                      "onreadystatechange_2: readyState=2",
+                      "onreadystatechange_p: readyState=2",
+                      "onreadystatechange_3: readyState=2",
+                      "onreadystatechange_4: readyState=2",
+                      "onreadystatechange_1: readyState=4",
+                      "onreadystatechange_2: readyState=4",
+                      "onreadystatechange_p: readyState=4",
+                      "onreadystatechange_3: readyState=4",
+                      "onreadystatechange_4: readyState=4"},
+            FF = {"onreadystatechange_2: readyState=1",
+                  "onreadystatechange_4: readyState=1",
+                  "onreadystatechange_2: readyState=2",
+                  "onreadystatechange_4: readyState=2",
+                  "onreadystatechange_2: readyState=4",
+                  "onreadystatechange_4: readyState=4"},
+            FF_ESR = {"onreadystatechange_2: readyState=1",
+                      "onreadystatechange_4: readyState=1",
+                      "onreadystatechange_2: readyState=2",
+                      "onreadystatechange_4: readyState=2",
+                      "onreadystatechange_2: readyState=4",
+                      "onreadystatechange_4: readyState=4"})
+    @HtmlUnitNYI(FF = {"onreadystatechange_1: readyState=1",
+                   "onreadystatechange_2: readyState=1",
+                   "onreadystatechange_p: readyState=1",
+                   "onreadystatechange_3: readyState=1",
+                   "onreadystatechange_4: readyState=1",
+                   "onreadystatechange_1: readyState=2",
+                   "onreadystatechange_2: readyState=2",
+                   "onreadystatechange_p: readyState=2",
+                   "onreadystatechange_3: readyState=2",
+                   "onreadystatechange_4: readyState=2",
+                   "onreadystatechange_1: readyState=4",
+                   "onreadystatechange_2: readyState=4",
+                   "onreadystatechange_p: readyState=4",
+                   "onreadystatechange_3: readyState=4",
+                   "onreadystatechange_4: readyState=4"},
+            FF_ESR = {"onreadystatechange_1: readyState=1",
+                       "onreadystatechange_2: readyState=1",
+                       "onreadystatechange_p: readyState=1",
+                       "onreadystatechange_3: readyState=1",
+                       "onreadystatechange_4: readyState=1",
+                       "onreadystatechange_1: readyState=2",
+                       "onreadystatechange_2: readyState=2",
+                       "onreadystatechange_p: readyState=2",
+                       "onreadystatechange_3: readyState=2",
+                       "onreadystatechange_4: readyState=2",
+                       "onreadystatechange_1: readyState=4",
+                       "onreadystatechange_2: readyState=4",
+                       "onreadystatechange_p: readyState=4",
+                       "onreadystatechange_3: readyState=4",
+                       "onreadystatechange_4: readyState=4"})
     public void eventInvocationOrder() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html>\n"
             + "<head>\n"
             + "<script>\n"
+            + LOG_TITLE_FUNCTION
             + "function test() {\n"
             + "  var xhr = new XMLHttpRequest();\n"
             + "\n"
             + "  var onreadystatechange_1 = function (e) {\n"
-            + "    alert('onreadystatechange_1: readyState=' + xhr.readyState);\n"
+            + "    log('onreadystatechange_1: readyState=' + xhr.readyState);\n"
             + "  }\n"
             + "  var onreadystatechange_2 = function (e) {\n"
-            + "    alert('onreadystatechange_2: readyState=' + xhr.readyState);\n"
+            + "    log('onreadystatechange_2: readyState=' + xhr.readyState);\n"
             + "    e.stopPropagation();\n"
             + "  }\n"
             + "  var onreadystatechange_3 = function (e) {\n"
-            + "    alert('onreadystatechange_3: readyState=' + xhr.readyState);\n"
+            + "    log('onreadystatechange_3: readyState=' + xhr.readyState);\n"
             + "    e.stopPropagation();\n"
             + "  }\n"
             + "  var onreadystatechange_4 = function (e) {\n"
-            + "    alert('onreadystatechange_4: readyState=' + xhr.readyState);\n"
+            + "    log('onreadystatechange_4: readyState=' + xhr.readyState);\n"
             + "  }\n"
             + "\n"
             + "  var onreadystatechange_p = function (e) {\n"
-            + "    alert('onreadystatechange_p: readyState=' + xhr.readyState);\n"
+            + "    log('onreadystatechange_p: readyState=' + xhr.readyState);\n"
             + "  }\n"
             + "\n"
             + "  xhr.addEventListener('readystatechange', onreadystatechange_1, false);\n"
@@ -1883,6 +2067,7 @@ public class XMLHttpRequest2Test extends WebDriverTestCase {
             + "</html>\n";
 
         getMockWebConnection().setDefaultResponse("");
-        loadPageWithAlerts2(html, URL_FIRST, DEFAULT_WAIT_TIME);
+        final WebDriver driver = loadPage2(html, URL_FIRST);
+        verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
     }
 }

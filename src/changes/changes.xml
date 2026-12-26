@@ -9,6 +9,10 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                XMLHttpRequest: if the response has no data, the readyState is no longer changed to 3 (loading) and no
+                progress event is fired.
+            </action>
+            <action type="fix" dev="rbri">
                 Cache: the names of the Cache-Control directives max-age and s-maxage are case insensitive and the
                 value may be quoted; responses with e.g. 'Max-Age=600' were never cached.
             </action>
