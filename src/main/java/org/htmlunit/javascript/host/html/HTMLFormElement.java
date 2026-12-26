@@ -45,6 +45,7 @@ import org.htmlunit.javascript.configuration.JsxGetter;
 import org.htmlunit.javascript.configuration.JsxSetter;
 import org.htmlunit.javascript.configuration.JsxSymbol;
 import org.htmlunit.javascript.host.dom.AbstractList.EffectOnCache;
+import org.htmlunit.javascript.host.dom.DOMException;
 import org.htmlunit.javascript.host.dom.DOMTokenList;
 import org.htmlunit.javascript.host.dom.RadioNodeList;
 import org.htmlunit.javascript.host.event.Event;
@@ -323,46 +324,55 @@ public class HTMLFormElement extends HTMLElement implements Function {
     }
 
     /**
-     * Submits the form using the specified submit button.
+     * Submits the form like a click on the specified submit button. In contrast to {@link #submit()} the
+     * form is validated and the submit event is fired.
+     *
      * @param submitter the submit button whose attributes describe the method
-     *        by which the form is to be submitted. This may be either
-     *        a &lt;input&gt; or &lt;button&gt; element whose type attribute is submit.
-     *        If you omit the submitter parameter, the form element itself is used as the submitter.
+     *        by which the form is to be submitted. This may be either an &lt;input&gt; element whose type
+     *        attribute is submit or image, or a &lt;button&gt; element whose type attribute is submit.
+     *        If this is omitted or {@code null}, the form is submitted without a submitter.
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLFormElement/requestSubmit">MDN
+     *     Documentation</a>
      */
     @JsxFunction
     public void requestSubmit(final Object submitter) {
-        if (JavaScriptEngine.isUndefined(submitter)) {
-            submit();
+        if (submitter == null || JavaScriptEngine.isUndefined(submitter)) {
+            getHtmlForm().requestSubmit(null);
             return;
         }
 
-        SubmittableElement submittable = null;
-        if (submitter instanceof HTMLElement subHtmlElement) {
-            if (subHtmlElement instanceof HTMLButtonElement element1) {
-                if ("submit".equals(element1.getType())) {
-                    submittable = (SubmittableElement) subHtmlElement.getDomNodeOrDie();
-                }
-            }
-            else if (subHtmlElement instanceof HTMLInputElement element) {
-                if ("submit".equals(element.getType())) {
-                    submittable = (SubmittableElement) subHtmlElement.getDomNodeOrDie();
-                }
-            }
-
-            if (submittable != null && subHtmlElement.getForm() != this) {
-                throw JavaScriptEngine.typeError(
-                        "Failed to execute 'requestSubmit' on 'HTMLFormElement': "
-                        + "The specified element is not owned by this form element.");
-            }
-        }
-
-        if (submittable == null) {
+        if (!isSubmitButton(submitter)) {
             throw JavaScriptEngine.typeError(
                     "Failed to execute 'requestSubmit' on 'HTMLFormElement': "
                     + "The specified element is not a submit button.");
         }
 
-        this.getHtmlForm().submit(submittable);
+        final HTMLElement submitButton = (HTMLElement) submitter;
+        if (submitButton.getForm() != this) {
+            throw JavaScriptEngine.asJavaScriptException(this,
+                    "Failed to execute 'requestSubmit' on 'HTMLFormElement': "
+                    + "The specified element is not owned by this form element.",
+                    DOMException.NOT_FOUND_ERR);
+        }
+
+        getHtmlForm().requestSubmit((SubmittableElement) submitButton.getDomNodeOrDie());
+    }
+
+    /**
+     * Returns whether the given object is a submit button.
+     *
+     * @param object the object to check
+     * @return {@code true} if this is a submit button
+     * @see <a href="https://html.spec.whatwg.org/multipage/forms.html#concept-submit-button">HTML Standard</a>
+     */
+    private static boolean isSubmitButton(final Object object) {
+        if (object instanceof HTMLButtonElement button) {
+            return "submit".equals(button.getType());
+        }
+        if (object instanceof HTMLInputElement input) {
+            return "submit".equals(input.getType()) || "image".equals(input.getType());
+        }
+        return false;
     }
 
     /**

@@ -53,6 +53,7 @@ import org.htmlunit.html.csp.ContentSecurityPolicy;
 import org.htmlunit.http.HttpUtils;
 import org.htmlunit.javascript.host.event.Event;
 import org.htmlunit.javascript.host.event.SubmitEvent;
+import org.htmlunit.javascript.host.html.HTMLElement;
 import org.htmlunit.protocol.javascript.JavaScriptURLConnection;
 import org.htmlunit.util.ArrayUtils;
 import org.htmlunit.util.EncodingSniffer;
@@ -95,6 +96,7 @@ public class HtmlForm extends HtmlElement {
     private static final Pattern SUBMIT_CHARSET_PATTERN = Pattern.compile("[ ,].*");
 
     private boolean isPreventDefault_;
+    private boolean isFiringSubmissionEvents_;
 
     /**
      * A map that holds past names (name or id attribute) to elements belonging to this form.
@@ -116,6 +118,17 @@ public class HtmlForm extends HtmlElement {
     }
 
     /**
+     * {@inheritDoc}
+     */
+    @Override
+    public DomNode cloneNode(final boolean deep) {
+        final HtmlForm clone = (HtmlForm) super.cloneNode(deep);
+        // the form may be cloned by a submit handler
+        clone.isFiringSubmissionEvents_ = false;
+        return clone;
+    }
+
+    /**
      * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
      *
      * <p>Submits this form to the server. If <code>submitElement</code> is {@code null}, then
@@ -129,6 +142,30 @@ public class HtmlForm extends HtmlElement {
      * @param submitElement the element that caused the submit to occur
      */
     public void submit(final SubmittableElement submitElement) {
+        submit(submitElement, submitElement != null);
+    }
+
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * <p>Submits this form like a click on a submit button; the form is validated and the submit event is fired.
+     * In contrast to {@link #submit(SubmittableElement)} this is also done if there is no submit element.</p>
+     *
+     * @param submitElement the submit button or {@code null}
+     * @see <a href="https://html.spec.whatwg.org/multipage/forms.html#dom-form-requestsubmit">
+     *     HTML Standard - requestSubmit()</a>
+     */
+    public void requestSubmit(final SubmittableElement submitElement) {
+        submit(submitElement, true);
+    }
+
+    /**
+     * Submits this form to the server.
+     *
+     * @param submitElement the element that caused the submit to occur or {@code null}
+     * @param validateAndFireEvent whether the form is validated and the submit event is fired
+     */
+    private void submit(final SubmittableElement submitElement, final boolean validateAndFireEvent) {
         final HtmlPage htmlPage = (HtmlPage) getPage();
         if (!htmlPage.isSandboxAllowed("allow-forms")) {
             // a sandboxed document without 'allow-forms' does not submit forms
@@ -140,38 +177,8 @@ public class HtmlForm extends HtmlElement {
         final WebClient webClient = htmlPage.getWebClient();
 
         if (webClient.isJavaScriptEnabled()) {
-            if (submitElement != null) {
-                isPreventDefault_ = false;
-
-                boolean validate = true;
-                if (submitElement instanceof HtmlSubmitInput input
-                        && input.isFormNoValidate()) {
-                    validate = false;
-                }
-                else if (submitElement instanceof HtmlButton htmlButton) {
-                    if ("submit".equalsIgnoreCase(htmlButton.getType())
-                            && htmlButton.isFormNoValidate()) {
-                        validate = false;
-                    }
-                }
-
-                if (validate
-                        && isAttributeDefined(getAttributeDirect(ATTRIBUTE_NOVALIDATE))) {
-                    validate = false;
-                }
-
-                if (validate && !areChildrenValid()) {
-                    return;
-                }
-                final ScriptResult scriptResult = fireEvent(new SubmitEvent(this,
-                        ((HtmlElement) submitElement).getScriptableObject()));
-                if (isPreventDefault_) {
-                    // null means 'nothing executed'
-                    if (scriptResult == null) {
-                        return;
-                    }
-                    return;
-                }
+            if (validateAndFireEvent && !validateAndFireSubmitEvent(submitElement)) {
+                return;
             }
 
             final String action = getActionAttribute().trim();
@@ -232,6 +239,49 @@ public class HtmlForm extends HtmlElement {
         final WebWindow webWindow = htmlPage.getEnclosingWindow();
         // Calling form.submit() twice forces double download.
         webClient.download(webWindow, target, request, false, null, "JS form.submit()");
+    }
+
+    /**
+     * Validates this form (if required) and fires the submit event.
+     *
+     * @param submitElement the element that caused the submit to occur or {@code null}
+     * @return {@code true} if the form has to be submitted
+     * @see <a href="https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#form-submission-algorithm">
+     *     HTML Standard - form submission algorithm</a>
+     */
+    private boolean validateAndFireSubmitEvent(final SubmittableElement submitElement) {
+        // e.g. requestSubmit() called by a submit handler
+        if (isFiringSubmissionEvents_ || !isAttachedToPage()) {
+            return false;
+        }
+
+        isFiringSubmissionEvents_ = true;
+        try {
+            isPreventDefault_ = false;
+
+            boolean validate = !isAttributeDefined(getAttributeDirect(ATTRIBUTE_NOVALIDATE));
+            if (submitElement instanceof HtmlSubmitInput input && input.isFormNoValidate()) {
+                validate = false;
+            }
+            else if (submitElement instanceof HtmlButton htmlButton
+                    && "submit".equalsIgnoreCase(htmlButton.getType()) && htmlButton.isFormNoValidate()) {
+                validate = false;
+            }
+
+            if (validate && !areChildrenValid()) {
+                return false;
+            }
+
+            final HTMLElement submitter =
+                    submitElement == null ? null : ((HtmlElement) submitElement).getScriptableObject();
+            fireEvent(new SubmitEvent(this, submitter));
+        }
+        finally {
+            isFiringSubmissionEvents_ = false;
+        }
+
+        // the handler may have removed this form from the page
+        return !isPreventDefault_ && isAttachedToPage();
     }
 
     /**

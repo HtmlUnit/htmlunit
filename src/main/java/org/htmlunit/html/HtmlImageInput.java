@@ -33,7 +33,6 @@ import org.htmlunit.WebClient;
 import org.htmlunit.WebRequest;
 import org.htmlunit.WebResponse;
 import org.htmlunit.html.csp.ContentSecurityPolicy;
-import org.htmlunit.javascript.host.event.Event;
 import org.htmlunit.util.NameValuePair;
 import org.htmlunit.util.StringUtils;
 
@@ -52,8 +51,7 @@ import org.htmlunit.util.StringUtils;
  */
 public class HtmlImageInput extends HtmlInput implements LabelableElement {
 
-    // For click with x, y position.
-    private boolean wasPositionSpecified_;
+    // the position of the last click; (0, 0) if the form is submitted without a click
     private int xPosition_;
     private int yPosition_;
     private WebResponse imageWebResponse_;
@@ -85,12 +83,9 @@ public class HtmlImageInput extends HtmlInput implements LabelableElement {
             prefix = name + ".";
         }
 
-        if (wasPositionSpecified_) {
-            final NameValuePair valueX = new NameValuePair(prefix + 'x', Integer.toString(xPosition_));
-            final NameValuePair valueY = new NameValuePair(prefix + 'y', Integer.toString(yPosition_));
-            return new NameValuePair[] {valueX, valueY};
-        }
-        return new NameValuePair[]{new NameValuePair(getNameAttribute(), getRawValue())};
+        final NameValuePair valueX = new NameValuePair(prefix + 'x', Integer.toString(xPosition_));
+        final NameValuePair valueY = new NameValuePair(prefix + 'y', Integer.toString(yPosition_));
+        return new NameValuePair[] {valueX, valueY};
     }
 
     /**
@@ -134,32 +129,9 @@ public class HtmlImageInput extends HtmlInput implements LabelableElement {
      * @throws ElementNotFoundException If a particular XML element could not be found in the DOM model
      */
     public <P extends Page> P click(final int x, final int y) throws IOException, ElementNotFoundException {
-        wasPositionSpecified_ = true;
         xPosition_ = x;
         yPosition_ = y;
         return super.click();
-    }
-
-    /**
-     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
-     *
-     * Simulates clicking on this element, returning the page in the window that has the focus
-     * after the element has been clicked. Note that the returned page may or may not be the same
-     * as the original page, depending on the type of element being clicked, the presence of JavaScript
-     * action listeners, etc.
-     *
-     * @param event the click event used
-     * @param <P> the page type
-     * @return the page contained in the current window as returned by
-     *         {@link org.htmlunit.WebClient#getCurrentWindow()}
-     * @throws IOException if an IO error occurs
-     */
-    @Override
-    public <P extends Page> P click(final Event event,
-            final boolean shiftKey, final boolean ctrlKey, final boolean altKey,
-            final boolean ignoreVisibility) throws IOException {
-        wasPositionSpecified_ = true;
-        return super.click(event, shiftKey, ctrlKey, altKey, ignoreVisibility);
     }
 
     /**

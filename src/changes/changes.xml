@@ -9,6 +9,12 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                form.requestSubmit(): the form is validated and the submit event is fired also without a submitter (or
+                null); image buttons are supported, a submitter of another form ends in a NotFoundError, and forms not
+                part of the document are not submitted. A form can no longer be submitted again by its own submit
+                handler (only form.submit() works there).
+            </action>
+            <action type="fix" dev="rbri">
                 XMLHttpRequest: if the response has no data, the readyState is no longer changed to 3 (loading) and no
                 progress event is fired (Firefox still fires this event).
             </action>

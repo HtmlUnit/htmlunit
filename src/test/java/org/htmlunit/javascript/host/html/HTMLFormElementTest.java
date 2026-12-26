@@ -3061,6 +3061,384 @@ public class HTMLFormElementTest extends WebDriverTestCase {
     }
 
     /**
+     * The submit event is fired; there is no submitter.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"submit null", "loaded ?a=1"})
+    public void requestSubmitEvent() throws Exception {
+        requestSubmit("",
+                "<input name='a' value='1'>",
+                "form.requestSubmit();");
+    }
+
+    /**
+     * An undefined submitter is the same as no submitter.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"submit null", "loaded ?a=1"})
+    public void requestSubmitUndefined() throws Exception {
+        requestSubmit("",
+                "<input name='a' value='1'>",
+                "form.requestSubmit(undefined);");
+    }
+
+    /**
+     * A submitter null is the same as no submitter.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"submit null", "loaded ?a=1"})
+    public void requestSubmitNull() throws Exception {
+        requestSubmit("",
+                "<input name='a' value='1'>",
+                "form.requestSubmit(null);");
+    }
+
+    /**
+     * The submit button of the form is not used as submitter.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"submit null", "loaded ?a=1"})
+    public void requestSubmitNoSubmitterFormHasButton() throws Exception {
+        requestSubmit("",
+                "<input name='a' value='1'><button id='b' name='b' value='2'>",
+                "form.requestSubmit();");
+    }
+
+    /**
+     * The method preventDefault() stops the submission.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("submit null")
+    public void requestSubmitPreventDefault() throws Exception {
+        requestSubmit("",
+                "<input name='a' value='1'>",
+                "form.addEventListener('submit', function(e) { e.preventDefault(); }); form.requestSubmit();");
+    }
+
+    /**
+     * An onsubmit handler returning false stops the submission.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("submit null")
+    public void requestSubmitOnsubmitReturnsFalse() throws Exception {
+        requestSubmit("onsubmit='return false'",
+                "<input name='a' value='1'>",
+                "form.requestSubmit();");
+    }
+
+    /**
+     * No event and no submission if the form is not valid.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("done")
+    public void requestSubmitInvalid() throws Exception {
+        requestSubmit("",
+                "<input id='i' name='a' required>",
+                "form.requestSubmit(); log('done');");
+    }
+
+    /**
+     * The form is not validated if it has the novalidate attribute.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"submit null", "loaded ?a="})
+    public void requestSubmitInvalidNoValidate() throws Exception {
+        requestSubmit("novalidate",
+                "<input id='i' name='a' required>",
+                "form.requestSubmit();");
+    }
+
+    /**
+     * The method submit() does not validate the form and does not fire the event.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("loaded ?a=")
+    public void submitInvalid() throws Exception {
+        requestSubmit("",
+                "<input id='i' name='a' required>",
+                "form.submit();");
+    }
+
+    /**
+     * The form is not validated if the submitter has the formnovalidate attribute.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"submit b", "loaded ?a="})
+    public void requestSubmitFormNoValidate() throws Exception {
+        requestSubmit("",
+                "<input id='i' name='a' required><button id='b' formnovalidate>",
+                "form.requestSubmit(document.getElementById('b'));");
+    }
+
+    /**
+     * The submitter is an input of type submit.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"submit b", "loaded ?a=1&b=2"})
+    public void requestSubmitInputSubmit() throws Exception {
+        requestSubmit("",
+                "<input name='a' value='1'><input type='submit' id='b' name='b' value='2'>",
+                "form.requestSubmit(document.getElementById('b'));");
+    }
+
+    /**
+     * The submitter is an input of type image.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"submit b", "loaded ?a=1&b.x=0&b.y=0"})
+    public void requestSubmitInputImage() throws Exception {
+        requestSubmit("",
+                "<input name='a' value='1'><input type='image' id='b' name='b' value='2'>",
+                "form.requestSubmit(document.getElementById('b'));");
+    }
+
+    /**
+     * The submitter is outside of the form but owned by the form.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"submit own", "loaded ?a=1&o=3"})
+    public void requestSubmitOwnedByFormAttribute() throws Exception {
+        requestSubmit("",
+                "<input name='a' value='1'>",
+                "form.requestSubmit(document.getElementById('own'));");
+    }
+
+    /**
+     * The submitter is not owned by the form.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("NotFoundError/DOMException")
+    public void requestSubmitNotOwned() throws Exception {
+        requestSubmit("",
+                "<input name='a' value='1'>",
+                "form.requestSubmit(document.getElementById('out'));");
+    }
+
+    /**
+     * A button of type button is not a submit button.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("TypeError")
+    public void requestSubmitButtonTypeButton() throws Exception {
+        requestSubmit("",
+                "<input name='a' value='1'><button type='button' id='b'>",
+                "form.requestSubmit(document.getElementById('b'));");
+    }
+
+    /**
+     * A text input is not a submit button.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("TypeError")
+    public void requestSubmitInputText() throws Exception {
+        requestSubmit("",
+                "<input name='a' value='1'><input id='b'>",
+                "form.requestSubmit(document.getElementById('b'));");
+    }
+
+    /**
+     * A string is not a submit button.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("TypeError")
+    public void requestSubmitString() throws Exception {
+        requestSubmit("",
+                "<input name='a' value='1'>",
+                "form.requestSubmit('b');");
+    }
+
+    /**
+     * A form that is not part of the document is not submitted.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("done")
+    public void requestSubmitNotConnected() throws Exception {
+        requestSubmit("",
+                "<input name='a' value='1'>",
+                "form.remove(); form.requestSubmit(); log('done');");
+    }
+
+    /**
+     * The form is not submitted if the submit handler removes it from the document.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("submit null")
+    public void requestSubmitFormRemovedByHandler() throws Exception {
+        requestSubmit("",
+                "<input name='a' value='1'>",
+                "form.addEventListener('submit', function() { form.remove(); }); form.requestSubmit();");
+    }
+
+    /**
+     * A nested call of requestSubmit() is ignored while the submit event is fired.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"submit null", "nested", "loaded ?a=1"})
+    public void requestSubmitNested() throws Exception {
+        requestSubmit("",
+                "<input name='a' value='1'>",
+                "form.addEventListener('submit', function() { form.requestSubmit(); log('nested'); });"
+                + " form.requestSubmit();");
+    }
+
+    /**
+     * A click on the submit button is ignored while the submit event is fired.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"submit null", "nested", "loaded ?a=1"})
+    public void requestSubmitClickInHandler() throws Exception {
+        requestSubmit("",
+                "<input name='a' value='1'><button id='b'>",
+                "form.addEventListener('submit',"
+                + " function() { document.getElementById('b').click(); log('nested'); }); form.requestSubmit();");
+    }
+
+    /**
+     * The method submit() works inside of a submit handler, also if the default is prevented.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"submit null", "loaded ?a=1"})
+    public void requestSubmitHandlerCallsSubmit() throws Exception {
+        requestSubmit("",
+                "<input name='a' value='1'>",
+                "form.addEventListener('submit', function(e) { e.preventDefault(); form.submit(); });"
+                + " form.requestSubmit();");
+    }
+
+    /**
+     * The values are collected after the submit event.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"submit null", "loaded ?a=9"})
+    public void requestSubmitHandlerChangesValue() throws Exception {
+        requestSubmit("",
+                "<input name='a' value='1'>",
+                "form.addEventListener('submit', function() { form.elements[0].value = '9'; }); form.requestSubmit();");
+    }
+
+    /**
+     * A form can be submitted again after the submission was prevented.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"submit null", "submit null"})
+    public void requestSubmitTwice() throws Exception {
+        requestSubmit("",
+                "<input name='a' value='1'>",
+                "form.addEventListener('submit', function(e) { e.preventDefault(); });"
+                + " form.requestSubmit(); form.requestSubmit();");
+    }
+
+    /**
+     * A form cloned by the submit handler can be submitted.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"submit null", "clone"})
+    public void requestSubmitClonedByHandler() throws Exception {
+        requestSubmit("",
+                "<input name='a' value='1'>",
+                "form.addEventListener('submit', function(e) { e.preventDefault();"
+                + " var clone = document.body.appendChild(form.cloneNode(true));"
+                + " clone.onsubmit = function() { log('clone'); return false; };"
+                + " window.setTimeout(function() { clone.requestSubmit(); }, 10); }); form.requestSubmit();");
+    }
+
+    /**
+     * Executes the script in a page with a form (submitted into a frame) and logs the submit events of
+     * this form and the query of the page loaded into the frame.
+     *
+     * @param formAttributes additional attributes of the form
+     * @param formContent the content of the form
+     * @param script the script to execute; the variable {@code form} is the form
+     * @throws Exception if the test fails
+     */
+    private void requestSubmit(final String formAttributes, final String formContent, final String script)
+            throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var frame = document.getElementById('frame');\n"
+            + "    frame.addEventListener('load', function() {\n"
+            + "      log('loaded ' + frame.contentWindow.location.search);\n"
+            + "    });\n"
+            + "    var form = document.getElementById('form');\n"
+            + "    form.addEventListener('submit', function(e) {\n"
+            + "      log('submit ' + (e.submitter ? e.submitter.id : e.submitter));\n"
+            + "    });\n"
+            + "    try {\n"
+            + "      " + script + "\n"
+            + "    } catch(e) { logEx(e); }\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "<iframe id='frame' name='frame'></iframe>\n"
+            + "<form id='form' action='" + URL_SECOND + "' target='frame' " + formAttributes + ">"
+            + formContent + "</form>\n"
+            + "<button id='out'>out</button>\n"
+            + "<button id='own' form='form' name='o' value='3'>own</button>\n"
+            + "</body></html>";
+
+        getMockWebConnection().setDefaultResponse("");
+        final WebDriver driver = loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+
+        // the page and the content of the frame
+        final String[] alerts = getExpectedAlerts();
+        final boolean isSubmitted = alerts[alerts.length - 1].startsWith("loaded ");
+        assertEquals(isSubmitted ? 2 : 1, getMockWebConnection().getRequestCount());
+    }
+
+    /**
      * @throws Exception if the test fails
      */
     @Test
