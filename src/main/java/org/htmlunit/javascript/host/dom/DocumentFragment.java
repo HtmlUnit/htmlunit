@@ -20,6 +20,7 @@ import org.htmlunit.corejs.javascript.Scriptable;
 import org.htmlunit.corejs.javascript.VarScope;
 import org.htmlunit.cssparser.parser.CSSException;
 import org.htmlunit.html.DomDocumentFragment;
+import org.htmlunit.html.DomElement;
 import org.htmlunit.html.DomNode;
 import org.htmlunit.html.HtmlPage;
 import org.htmlunit.javascript.HtmlUnitScriptable;
@@ -219,10 +220,9 @@ public class DocumentFragment extends Node {
         if (idString == null || idString.length() == 0) {
             return null;
         }
-        for (final DomNode child : getDomNodeOrDie().getChildren()) {
-            final Element elem = child.getScriptableObject();
+        for (final DomElement elem : getDomNodeOrDie().getDomElementDescendants()) {
             if (idString.equals(elem.getId())) {
-                return elem;
+                return elem.getScriptableObject();
             }
         }
         return null;
