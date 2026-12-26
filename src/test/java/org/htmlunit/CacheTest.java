@@ -52,6 +52,7 @@ import org.junit.jupiter.api.Test;
  * @author Ronald Brill
  * @author Ashley Frieze
  * @author Lai Quang Duong
+ * @author Enez Meriç Karakaya
  */
 public class CacheTest extends SimpleWebTestCase {
 

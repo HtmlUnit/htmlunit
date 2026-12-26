@@ -8,7 +8,7 @@
 
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
-            <action type="fix" dev="rbri">
+            <action type="fix" dev="Enez Meriç Karakaya" issue="#1239">
                 Cache: too large max-age and s-maxage values no longer end in a NumberFormatException; they are
                 limited to 2147483648 seconds (RFC 9111).
             </action>

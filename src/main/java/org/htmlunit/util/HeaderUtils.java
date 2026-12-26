@@ -26,6 +26,7 @@ import org.htmlunit.WebResponse;
  * @author Anton Demydenko
  * @author Lai Quang Duong
  * @author Ronald Brill
+ * @author Enez Meriç Karakaya
  */
 public final class HeaderUtils {
 
