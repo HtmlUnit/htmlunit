@@ -36,6 +36,7 @@ import org.apache.commons.lang3.time.DateUtils;
 import org.htmlunit.html.HtmlPage;
 import org.htmlunit.http.HttpStatus;
 import org.htmlunit.junit.annotation.Alerts;
+import org.htmlunit.util.HeaderUtils;
 import org.htmlunit.util.MimeType;
 import org.htmlunit.util.NameValuePair;
 import org.htmlunit.util.mocks.WebResponseMock;
@@ -172,6 +173,28 @@ public class CacheTest extends SimpleWebTestCase {
         headers.put(CACHE_CONTROL, "some-other-value, max-age=1200");
 
         assertTrue(Cache.isWithinCacheWindow(new WebResponseMock(null, headers), now_ + ONE_MINUTE, now_));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void contentWithTooLargeMaxAgeIsSaturated() {
+        // too large for a long, and too large to be converted into milliseconds
+        for (final String age : new String[] {"99999999999999999999", "9999999999999999", "2147483649"}) {
+            final Map<String, String> headers = new HashMap<>();
+            headers.put(CACHE_CONTROL, "max-age=" + age);
+            WebResponse response = new WebResponseMock(null, headers);
+
+            assertEquals(2_147_483_648L, HeaderUtils.maxAge(response));
+            assertTrue(Cache.isWithinCacheWindow(response, now_ + ONE_MINUTE, now_));
+
+            headers.put(CACHE_CONTROL, "s-maxage=" + age);
+            response = new WebResponseMock(null, headers);
+
+            assertEquals(2_147_483_648L, HeaderUtils.sMaxage(response));
+            assertTrue(Cache.isWithinCacheWindow(response, now_ + ONE_MINUTE, now_));
+        }
     }
 
     /**
