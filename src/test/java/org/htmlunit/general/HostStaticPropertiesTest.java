@@ -5615,10 +5615,6 @@ public class HostStaticPropertiesTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("isTypeSupported()")
-    @HtmlUnitNYI(CHROME = "-",
-            EDGE = "-",
-            FF = "-",
-            FF_ESR = "-")
     public void mediaRecorder() throws Exception {
         test("MediaRecorder");
     }

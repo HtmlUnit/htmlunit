@@ -475,6 +475,10 @@ public enum BrowserVersionFeatures {
     @BrowserFeature({CHROME, EDGE})
     JS_LOCATION_RELOAD_REFERRER,
 
+    /** MediaRecorder supports only the containers webm and ogg, and only the codecs opus and vp8. */
+    @BrowserFeature({FF, FF_ESR})
+    JS_MEDIA_RECORDER_WEBM_AND_OGG_ONLY,
+
     /** Type property of menu returns the current (maybe invalid) value. */
     @BrowserFeature({FF, FF_ESR})
     JS_MENU_TYPE_PASS,
