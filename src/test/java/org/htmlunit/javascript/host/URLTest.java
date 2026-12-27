@@ -2286,15 +2286,15 @@ public class URLTest extends WebDriverTestCase {
     @Test
     @Alerts(DEFAULT = {"http://x.y/a%7Cb[1]?c|d#e|f",
                        "/a%7Cb[1]",
-                       "file:///A:/b",
+                       "http://x.y/p%7Cq/aa%7Cb",
                        "http://x.y/%7C"},
             FF = {"http://x.y/a|b[1]?c|d#e|f",
                        "/a|b[1]",
-                       "http://x.y/p|q/a|b",
+                       "http://x.y/p|q/aa|b",
                        "http://x.y/|"},
             FF_ESR = {"http://x.y/a|b[1]?c|d#e|f",
                        "/a|b[1]",
-                       "http://x.y/p|q/a|b",
+                       "http://x.y/p|q/aa|b",
                        "http://x.y/|"})
     public void pipeInPath() throws Exception {
         final String html = DOCTYPE_HTML
@@ -2304,8 +2304,31 @@ public class URLTest extends WebDriverTestCase {
             + "  var url = new URL('http://x.y/a|b[1]?c|d#e|f');\n"
             + "  log(url.href);\n"
             + "  log(url.pathname);\n"
-            + "  log(new URL('a|b', 'http://x.y/p|q/').href);\n"
+            + "  log(new URL('aa|b', 'http://x.y/p|q/').href);\n"
             + "  log(URL.parse('http://x.y/|').href);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Chrome and Edge on Windows handle a letter followed by a '|' as drive; this is different from the
+     * URL Standard and not supported.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = "file:///A:/b",
+            FF = "http://x.y/p/a|b",
+            FF_ESR = "http://x.y/p/a|b")
+    @HtmlUnitNYI(CHROME = "http://x.y/p/a%7Cb",
+            EDGE = "http://x.y/p/a%7Cb")
+    public void ctorBaseDriveLetterPipe() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  log(new URL('a|b', 'http://x.y/p/').href);\n"
             + "</script></body></html>";
 
         loadPageVerifyTitle2(html);
