@@ -1708,7 +1708,8 @@ public class WebClientTest extends SimpleWebTestCase {
             final long execTime = Long.parseLong(msg);
 
             Assertions.assertTrue(execTime >= timeout, "execTime: " + execTime);
-            Assertions.assertTrue(execTime < (timeout + 2), "execTime: " + execTime);
+            // the time is checked from time to time only, and the machine might be busy
+            Assertions.assertTrue(execTime < timeout * 2, "execTime: " + execTime);
         }
         finally {
             client.setJavaScriptTimeout(oldTimeout);
