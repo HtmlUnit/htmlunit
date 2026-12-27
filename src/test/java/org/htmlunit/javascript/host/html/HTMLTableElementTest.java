@@ -28,6 +28,7 @@ import org.junit.jupiter.api.Test;
  * @author Ahmed Ashour
  * @author Ronald Brill
  * @author Frank Danek
+ * @author Eduardo Afonso
  */
 public class HTMLTableElementTest extends WebDriverTestCase {
 
@@ -1022,6 +1023,8 @@ public class HTMLTableElementTest extends WebDriverTestCase {
     }
 
     /**
+     * An invalid index ends in an error, but -1 is valid for a table without rows.
+     *
      * @throws Exception if the test fails
      */
     @Test
@@ -1047,5 +1050,92 @@ public class HTMLTableElementTest extends WebDriverTestCase {
             + "</body></html>";
 
         loadPageVerifyTitle2(html);
+    }
+
+    private void rows(final String script) throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "function el(name, id, children) {\n"
+            + "  var e = document.createElement(name);\n"
+            + "  e.id = id;\n"
+            + "  (children || []).forEach(function(c) { e.appendChild(c); });\n"
+            + "  return e;\n"
+            + "}\n"
+            + "function ids(list) {\n"
+            + "  return Array.prototype.map.call(list, function(e) { return e.id || 'new'; }).join(' ');\n"
+            + "}\n"
+            + "try {\n"
+            + "  var inner = el('table', 'i', [el('tbody', '', [el('tr', 'i1')])]);\n"
+            + "  var table = el('table', 't', [el('tbody', '', [\n"
+            + "      el('tr', 'a', [el('td', '', [inner])]), el('tr', 'b'), el('tr', 'c')])]);\n"
+            + script
+            + "} catch(e) { logEx(e); }\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The first row is deleted.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("b c")
+    public void deleteRow_first() throws Exception {
+        rows("  table.deleteRow(0);\n"
+                + "  log(ids(table.rows));\n");
+    }
+
+    /**
+     * There is no return value.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("undefined")
+    public void deleteRow_returnValue() throws Exception {
+        rows("  log(table.deleteRow(0));\n");
+    }
+
+    /**
+     * The rows of a nested table are not counted.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"a c", "i1"})
+    public void deleteRow_nestedTable() throws Exception {
+        rows("  table.deleteRow(1);\n"
+                + "  log(ids(table.rows));\n"
+                + "  log(ids(inner.rows));\n");
+    }
+
+    /**
+     * The rows of a nested table are not counted for the maximum index.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("IndexSizeError/DOMException")
+    public void deleteRow_nestedTableInvalidIndex() throws Exception {
+        rows("  table.deleteRow(3);\n"
+                + "  log(ids(table.rows));\n");
+    }
+
+    /**
+     * The deleted row has no parent, and the collection is updated.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"null", "2"})
+    public void deleteRow_live() throws Exception {
+        rows("  var list = table.rows;\n"
+                + "  var row = list[1];\n"
+                + "  table.deleteRow(1);\n"
+                + "  log(row.parentNode);\n"
+                + "  log(list.length);\n");
     }
 }

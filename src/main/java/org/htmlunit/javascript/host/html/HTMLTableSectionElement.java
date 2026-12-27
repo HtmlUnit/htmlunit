@@ -40,6 +40,7 @@ import org.htmlunit.javascript.host.dom.DOMException;
  * @author Daniel Gredler
  * @author Ahmed Ashour
  * @author Ronald Brill
+ * @author Eduardo Afonso
  *
  * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLTableSectionElement">MDN Documentation</a>
  */

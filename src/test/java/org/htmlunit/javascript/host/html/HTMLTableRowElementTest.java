@@ -24,6 +24,7 @@ import org.junit.jupiter.api.Test;
  * @author Marc Guillemot
  * @author Frank Danek
  * @author Ronald Brill
+ * @author Eduardo Afonso
  */
 public class HTMLTableRowElementTest extends WebDriverTestCase {
 
@@ -624,6 +625,8 @@ public class HTMLTableRowElementTest extends WebDriverTestCase {
     }
 
     /**
+     * Only -1 is a valid index for a row without cells.
+     *
      * @throws Exception if the test fails
      */
     @Test
@@ -646,6 +649,8 @@ public class HTMLTableRowElementTest extends WebDriverTestCase {
     }
 
     /**
+     * The number of cells is not a valid index.
+     *
      * @throws Exception if the test fails
      */
     @Test
@@ -666,5 +671,89 @@ public class HTMLTableRowElementTest extends WebDriverTestCase {
             + "</body></html>";
 
         loadPageVerifyTitle2(html);
+    }
+
+    private void cells(final String script) throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "function el(name, id, children) {\n"
+            + "  var e = document.createElement(name);\n"
+            + "  e.id = id;\n"
+            + "  (children || []).forEach(function(c) { e.appendChild(c); });\n"
+            + "  return e;\n"
+            + "}\n"
+            + "function ids(list) {\n"
+            + "  return Array.prototype.map.call(list, function(e) { return e.id || 'new'; }).join(' ');\n"
+            + "}\n"
+            + "try {\n"
+            + "  var row = el('tr', 'r', [el('td', 'a'), el('th', 'b'), el('td', 'c')]);\n"
+            + script
+            + "} catch(e) { logEx(e); }\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * There is no return value.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("undefined")
+    public void deleteCell_returnValue() throws Exception {
+        cells("  log(row.deleteCell(0));\n");
+    }
+
+    /**
+     * The index is converted to a number.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("a c")
+    public void deleteCell_string() throws Exception {
+        cells("  row.deleteCell('1');\n"
+                + "  log(ids(row.cells));\n");
+    }
+
+    /**
+     * Something that is not a number is handled as zero.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("b c")
+    public void deleteCell_notANumber() throws Exception {
+        cells("  row.deleteCell('abc');\n"
+                + "  log(ids(row.cells));\n");
+    }
+
+    /**
+     * The digits after the decimal point are ignored.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("a c")
+    public void deleteCell_float() throws Exception {
+        cells("  row.deleteCell(1.9);\n"
+                + "  log(ids(row.cells));\n");
+    }
+
+    /**
+     * The deleted cell has no parent, and the collection is updated.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"null", "2"})
+    public void deleteCell_live() throws Exception {
+        cells("  var list = row.cells;\n"
+                + "  var cell = list[1];\n"
+                + "  row.deleteCell(1);\n"
+                + "  log(cell.parentNode);\n"
+                + "  log(list.length);\n");
     }
 }

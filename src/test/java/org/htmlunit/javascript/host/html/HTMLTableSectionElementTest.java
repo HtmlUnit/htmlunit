@@ -24,6 +24,7 @@ import org.junit.jupiter.api.Test;
  * @author Daniel Gredler
  * @author Frank Danek
  * @author Ronald Brill
+ * @author Eduardo Afonso
  */
 public class HTMLTableSectionElementTest extends WebDriverTestCase {
 
@@ -599,6 +600,8 @@ public class HTMLTableSectionElementTest extends WebDriverTestCase {
     }
 
     /**
+     * An invalid index ends in an error, but -1 is valid for a section without rows.
+     *
      * @throws Exception if the test fails
      */
     @Test
@@ -624,5 +627,162 @@ public class HTMLTableSectionElementTest extends WebDriverTestCase {
             + "</body></html>";
 
         loadPageVerifyTitle2(html);
+    }
+
+    private void rows(final String script) throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "function el(name, id, children) {\n"
+            + "  var e = document.createElement(name);\n"
+            + "  e.id = id;\n"
+            + "  (children || []).forEach(function(c) { e.appendChild(c); });\n"
+            + "  return e;\n"
+            + "}\n"
+            + "function ids(list) {\n"
+            + "  return Array.prototype.map.call(list, function(e) { return e.id || 'new'; }).join(' ');\n"
+            + "}\n"
+            + "try {\n"
+            + "  var section = el('tbody', 's', [el('tr', 'a'), el('tr', 'b'), el('tr', 'c')]);\n"
+            + script
+            + "} catch(e) { logEx(e); }\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The first row is deleted.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("b c")
+    public void deleteRow_first() throws Exception {
+        rows("  section.deleteRow(0);\n"
+                + "  log(ids(section.rows));\n");
+    }
+
+    /**
+     * The index -1 is the last row.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("a b")
+    public void deleteRow_last() throws Exception {
+        rows("  section.deleteRow(-1);\n"
+                + "  log(ids(section.rows));\n");
+    }
+
+    /**
+     * There is no return value.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("undefined")
+    public void deleteRow_returnValue() throws Exception {
+        rows("  log(section.deleteRow(0));\n");
+    }
+
+    /**
+     * The index is converted to a number.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("a c")
+    public void deleteRow_string() throws Exception {
+        rows("  section.deleteRow('1');\n"
+                + "  log(ids(section.rows));\n");
+    }
+
+    /**
+     * Something that is not a number is handled as zero.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("b c")
+    public void deleteRow_notANumber() throws Exception {
+        rows("  section.deleteRow('abc');\n"
+                + "  log(ids(section.rows));\n");
+    }
+
+    /**
+     * The digits after the decimal point are ignored.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("a c")
+    public void deleteRow_float() throws Exception {
+        rows("  section.deleteRow(1.9);\n"
+                + "  log(ids(section.rows));\n");
+    }
+
+    /**
+     * Comments and text nodes are not counted.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("a c")
+    public void deleteRow_comment() throws Exception {
+        rows("  section.insertBefore(document.createComment('x'), section.firstChild);\n"
+                + "  section.deleteRow(1);\n"
+                + "  log(ids(section.rows));\n");
+    }
+
+    /**
+     * The deleted row has no parent, and the collection is updated.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"null", "2"})
+    public void deleteRow_live() throws Exception {
+        rows("  var list = section.rows;\n"
+                + "  var row = list[1];\n"
+                + "  section.deleteRow(1);\n"
+                + "  log(row.parentNode);\n"
+                + "  log(list.length);\n");
+    }
+
+    /**
+     * The new row is inserted in front of the row with the given index.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("a new b c")
+    public void insertRow_middle() throws Exception {
+        rows("  section.insertRow(1);\n"
+                + "  log(ids(section.rows));\n");
+    }
+
+    /**
+     * Without an index the row is appended.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("a b c new")
+    public void insertRow_noArg() throws Exception {
+        rows("  section.insertRow();\n"
+                + "  log(ids(section.rows));\n");
+    }
+
+    /**
+     * An index greater than the number of rows ends in an error.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("IndexSizeError/DOMException")
+    public void insertRow_invalidIndex() throws Exception {
+        rows("  section.insertRow(4);\n"
+                + "  log(ids(section.rows));\n");
     }
 }
