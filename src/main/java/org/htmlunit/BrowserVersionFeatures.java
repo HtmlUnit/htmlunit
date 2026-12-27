@@ -528,6 +528,10 @@ public enum BrowserVersionFeatures {
     @BrowserFeature({CHROME, EDGE})
     JS_SCRIPT_IN_TEMPLATE_EXECUTED_ON_ATTACH,
 
+    /** HTMLScriptElement.supports() knows also 'speculationrules' and 'webbundle'. */
+    @BrowserFeature({CHROME, EDGE})
+    JS_SCRIPT_SUPPORTS_SPECULATIONRULES,
+
     /** Javascript selectorText property returns selectors in lower case. */
     @BrowserFeature({CHROME, EDGE})
     JS_SELECTOR_TEXT_LOWERCASE,

@@ -4240,10 +4240,6 @@ public class HostStaticPropertiesTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("supports()")
-    @HtmlUnitNYI(CHROME = "-",
-            EDGE = "-",
-            FF = "-",
-            FF_ESR = "-")
     public void htmlScriptElement() throws Exception {
         test("HTMLScriptElement");
     }
