@@ -9,6 +9,10 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                IDBKeyRange: only(), bound(), lowerBound(), upperBound(), includes(), and the properties lower, upper,
+                lowerOpen, and upperOpen implemented.
+            </action>
+            <action type="fix" dev="rbri">
                 DOMRect.fromRect(), DOMRectReadOnly.fromRect(), DOMPoint.fromPoint(), and DOMPointReadOnly.fromPoint()
                 implemented.
             </action>

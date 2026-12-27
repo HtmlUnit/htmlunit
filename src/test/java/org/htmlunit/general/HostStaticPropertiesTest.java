@@ -4662,10 +4662,6 @@ public class HostStaticPropertiesTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("bound(),lowerBound(),only(),upperBound()")
-    @HtmlUnitNYI(CHROME = "-",
-            EDGE = "-",
-            FF = "-",
-            FF_ESR = "-")
     public void idbKeyRange() throws Exception {
         test("IDBKeyRange");
     }
