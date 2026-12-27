@@ -9,6 +9,11 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                Range: comparePoint(), isPointInRange(), intersectsNode(), and the constructor implemented; the
+                functions check the arguments and throw the same errors as the browsers, and the range is collapsed
+                after extractContents() and deleteContents().
+            </action>
+            <action type="fix" dev="rbri">
                 NodeIterator: referenceNode and pointerBeforeReferenceNode implemented; previousNode() works after the
                 end was reached. NodeIterator and TreeWalker: the filter is the original object, the default for
                 whatToShow is SHOW_ALL, and a TypeError is thrown for a wrong root.

@@ -21,6 +21,7 @@ import org.htmlunit.BrowserVersion;
 import org.htmlunit.SgmlPage;
 import org.htmlunit.WebClient;
 import org.htmlunit.WebWindow;
+import org.htmlunit.corejs.javascript.RhinoException;
 import org.htmlunit.css.ComputedCssStyleDeclaration;
 import org.htmlunit.html.DomCharacterData;
 import org.htmlunit.html.DomDocumentFragment;
@@ -80,12 +81,14 @@ public class Range extends AbstractRange {
     }
 
     /**
-     * JavaScript constructor.
+     * JavaScript constructor; the start and the end is the start of the document.
      */
     @Override
     @JsxConstructor
     public void jsConstructor() {
-        super.jsConstructor();
+        final Document document = getWindow().getDocument();
+        internSetStartContainer(document);
+        internSetEndContainer(document);
     }
 
     /**
@@ -109,11 +112,9 @@ public class Range extends AbstractRange {
      * @param offset the offset value within the node
      */
     @JsxFunction
-    public void setStart(final Node refNode, final int offset) {
-        if (refNode == null) {
-            throw JavaScriptEngine.reportRuntimeError("It is illegal to call Range.setStart() with a null node.");
-        }
-        internSetStart(refNode, offset);
+    public void setStart(final Object refNode, final Object offset) {
+        final Node container = toNode(refNode, "setStart");
+        internSetStart(container, toOffset(container, offset, "setStart"));
     }
 
     /**
@@ -121,11 +122,9 @@ public class Range extends AbstractRange {
      * @param refNode the reference node
      */
     @JsxFunction
-    public void setStartAfter(final Node refNode) {
-        if (refNode == null) {
-            throw JavaScriptEngine.reportRuntimeError("It is illegal to call Range.setStartAfter() with a null node.");
-        }
-        internSetStart(refNode.getParent(), getPositionInContainer(refNode) + 1);
+    public void setStartAfter(final Object refNode) {
+        final Node node = toNode(refNode, "setStartAfter");
+        internSetStart(getParentOrDie(node, "setStartAfter"), getPositionInContainer(node) + 1);
     }
 
     /**
@@ -133,11 +132,9 @@ public class Range extends AbstractRange {
      * @param refNode the reference node
      */
     @JsxFunction
-    public void setStartBefore(final Node refNode) {
-        if (refNode == null) {
-            throw JavaScriptEngine.reportRuntimeError("It is illegal to call Range.setStartBefore() with a null node.");
-        }
-        internSetStart(refNode.getParent(), getPositionInContainer(refNode));
+    public void setStartBefore(final Object refNode) {
+        final Node node = toNode(refNode, "setStartBefore");
+        internSetStart(getParentOrDie(node, "setStartBefore"), getPositionInContainer(node));
     }
 
     /**
@@ -228,11 +225,9 @@ public class Range extends AbstractRange {
      * @param offset the offset value within the node
      */
     @JsxFunction
-    public void setEnd(final Node refNode, final int offset) {
-        if (refNode == null) {
-            throw JavaScriptEngine.reportRuntimeError("It is illegal to call Range.setEnd() with a null node.");
-        }
-        internSetEnd(refNode, offset);
+    public void setEnd(final Object refNode, final Object offset) {
+        final Node container = toNode(refNode, "setEnd");
+        internSetEnd(container, toOffset(container, offset, "setEnd"));
     }
 
     /**
@@ -240,11 +235,9 @@ public class Range extends AbstractRange {
      * @param refNode the reference node
      */
     @JsxFunction
-    public void setEndAfter(final Node refNode) {
-        if (refNode == null) {
-            throw JavaScriptEngine.reportRuntimeError("It is illegal to call Range.setEndAfter() with a null node.");
-        }
-        internSetEnd(refNode.getParent(), getPositionInContainer(refNode) + 1);
+    public void setEndAfter(final Object refNode) {
+        final Node node = toNode(refNode, "setEndAfter");
+        internSetEnd(getParentOrDie(node, "setEndAfter"), getPositionInContainer(node) + 1);
     }
 
     /**
@@ -252,11 +245,9 @@ public class Range extends AbstractRange {
      * @param refNode the reference node
      */
     @JsxFunction
-    public void setEndBefore(final Node refNode) {
-        if (refNode == null) {
-            throw JavaScriptEngine.reportRuntimeError("It is illegal to call Range.setEndBefore() with a null node.");
-        }
-        internSetEnd(refNode.getParent(), getPositionInContainer(refNode));
+    public void setEndBefore(final Object refNode) {
+        final Node node = toNode(refNode, "setEndBefore");
+        internSetEnd(getParentOrDie(node, "setEndBefore"), getPositionInContainer(node));
     }
 
     /**
@@ -264,16 +255,84 @@ public class Range extends AbstractRange {
      * @param refNode Node to select from
      */
     @JsxFunction
-    public void selectNodeContents(final Node refNode) {
-        internSetStartContainer(refNode);
+    public void selectNodeContents(final Object refNode) {
+        final Node node = toNode(refNode, "selectNodeContents");
+        checkContainer(node, "selectNodeContents");
+        internSetStartContainer(node);
         internSetStartOffset(0);
-        internSetEndContainer(refNode);
-        if (refNode.getDomNodeOrDie() instanceof DomCharacterData characterData) {
-            internSetEndOffset(characterData.getLength());
+        internSetEndContainer(node);
+        internSetEndOffset(getNodeLength(node));
+    }
+
+    /**
+     * Converts the argument to a node or throws a {@code TypeError}.
+     *
+     * @param node the argument
+     * @param functionName the name of the called function
+     * @return the node
+     */
+    private static Node toNode(final Object node, final String functionName) {
+        if (node instanceof Node result) {
+            return result;
         }
-        else {
-            internSetEndOffset(refNode.getChildNodes().getLength());
+        throw JavaScriptEngine.typeError("Failed to execute '" + functionName + "' on 'Range': "
+                + "parameter 1 is not of type 'Node'.");
+    }
+
+    /**
+     * Converts the argument to an offset inside of the node; throws an exception if the node can't be the container
+     * of a range or if the offset is greater than the length of the node.
+     *
+     * @param container the node
+     * @param offset the argument
+     * @param functionName the name of the called function
+     * @return the offset
+     */
+    private int toOffset(final Node container, final Object offset, final String functionName) {
+        checkContainer(container, functionName);
+
+        // unsigned long, a negative number is a very large one
+        final long result = JavaScriptEngine.toUint32(offset);
+        if (result > getNodeLength(container)) {
+            throw rangeException(functionName, "The offset " + result + " is larger than the node's length ("
+                    + getNodeLength(container) + ").", DOMException.INDEX_SIZE_ERR);
         }
+        return (int) result;
+    }
+
+    private void checkContainer(final Node container, final String functionName) {
+        if (container instanceof DocumentType) {
+            throw rangeException(functionName, "The node provided is a doctype.",
+                    DOMException.INVALID_NODE_TYPE_ERR);
+        }
+    }
+
+    private Node getParentOrDie(final Node node, final String functionName) {
+        final Node parent = node.getParent();
+        if (parent == null) {
+            throw rangeException(functionName, "the given Node has no parent.", DOMException.INVALID_NODE_TYPE_ERR);
+        }
+        return parent;
+    }
+
+    private RhinoException rangeException(final String functionName, final String message, final int type) {
+        return JavaScriptEngine.asJavaScriptException(getWindow(),
+                "Failed to execute '" + functionName + "' on 'Range': " + message, type);
+    }
+
+    /**
+     * Returns the length of a node, the number of characters or the number of children.
+     *
+     * @param node the node
+     * @return the length
+     *
+     * @see <a href="https://dom.spec.whatwg.org/#concept-node-length">DOM Standard - node length</a>
+     */
+    private static int getNodeLength(final Node node) {
+        if (node.getDomNodeOrDie() instanceof DomCharacterData characterData) {
+            return characterData.getLength();
+        }
+        return node.getChildNodes().getLength();
     }
 
     /**
@@ -281,9 +340,12 @@ public class Range extends AbstractRange {
      * @param refNode the node to select
      */
     @JsxFunction
-    public void selectNode(final Node refNode) {
-        setStartBefore(refNode);
-        setEndAfter(refNode);
+    public void selectNode(final Object refNode) {
+        final Node node = toNode(refNode, "selectNode");
+        final Node parent = getParentOrDie(node, "selectNode");
+        final int position = getPositionInContainer(node);
+        internSetStart(parent, position);
+        internSetEnd(parent, position + 1);
     }
 
     /**
@@ -360,7 +422,10 @@ public class Range extends AbstractRange {
     @JsxFunction
     public HtmlUnitScriptable extractContents() {
         try {
-            return getSimpleRange().extractContents().getScriptableObject();
+            final Runnable collapse = prepareCollapse();
+            final HtmlUnitScriptable contents = getSimpleRange().extractContents().getScriptableObject();
+            collapse.run();
+            return contents;
         }
         catch (final IllegalStateException e) {
             throw JavaScriptEngine.reportRuntimeError(e.getMessage(), e);
@@ -376,6 +441,17 @@ public class Range extends AbstractRange {
      */
     @JsxFunction
     public int compareBoundaryPoints(final int how, final Range sourceRange) {
+        if (how < START_TO_START || how > END_TO_START) {
+            throw rangeException("compareBoundaryPoints", "The comparison method provided must be one of "
+                    + "'START_TO_START', 'START_TO_END', 'END_TO_END', or 'END_TO_START'.",
+                    DOMException.NOT_SUPPORTED_ERR);
+        }
+        if (getRoot(internGetStartContainer()) != getRoot(sourceRange.internGetStartContainer())) {
+            throw rangeException("compareBoundaryPoints",
+                    "The source range is in a different document than this range.",
+                    DOMException.WRONG_DOCUMENT_ERR);
+        }
+
         final Node nodeForThis;
         final int offsetForThis;
         if (START_TO_START == how || END_TO_START == how) {
@@ -402,6 +478,75 @@ public class Range extends AbstractRange {
     }
 
     /**
+     * Compares the given position with this range.
+     *
+     * @param refNode the container of the position
+     * @param offset the offset of the position
+     * @return -1, 0, or 1 if the position is before, inside, or after the range
+     *
+     * @see <a href="https://dom.spec.whatwg.org/#dom-range-comparepoint">DOM Standard - comparePoint()</a>
+     */
+    @JsxFunction
+    public int comparePoint(final Object refNode, final Object offset) {
+        final Node container = toNode(refNode, "comparePoint");
+        if (getRoot(container) != getRoot(internGetStartContainer())) {
+            throw rangeException("comparePoint", "The node provided and the range are not in the same tree.",
+                    DOMException.WRONG_DOCUMENT_ERR);
+        }
+        return comparePoint(container, toOffset(container, offset, "comparePoint"));
+    }
+
+    private int comparePoint(final Node container, final int offset) {
+        if (comparePositions(container, offset, internGetStartContainer(), internGetStartOffset()) < 0) {
+            return -1;
+        }
+        if (comparePositions(container, offset, internGetEndContainer(), internGetEndOffset()) > 0) {
+            return 1;
+        }
+        return 0;
+    }
+
+    /**
+     * Returns whether the given position is inside of this range.
+     *
+     * @param refNode the container of the position
+     * @param offset the offset of the position
+     * @return {@code true} if the position is inside of the range
+     *
+     * @see <a href="https://dom.spec.whatwg.org/#dom-range-ispointinrange">DOM Standard - isPointInRange()</a>
+     */
+    @JsxFunction
+    public boolean isPointInRange(final Object refNode, final Object offset) {
+        final Node container = toNode(refNode, "isPointInRange");
+        return getRoot(container) == getRoot(internGetStartContainer())
+                && comparePoint(container, toOffset(container, offset, "isPointInRange")) == 0;
+    }
+
+    /**
+     * Returns whether at least a part of the node is inside of this range.
+     *
+     * @param refNode the node
+     * @return {@code true} if the node intersects this range
+     *
+     * @see <a href="https://dom.spec.whatwg.org/#dom-range-intersectsnode">DOM Standard - intersectsNode()</a>
+     */
+    @JsxFunction
+    public boolean intersectsNode(final Object refNode) {
+        final Node node = toNode(refNode, "intersectsNode");
+        if (getRoot(node) != getRoot(internGetStartContainer())) {
+            return false;
+        }
+        final Node parent = node.getParent();
+        if (parent == null) {
+            return true;
+        }
+
+        final int offset = getPositionInContainer(node);
+        return comparePositions(parent, offset, internGetEndContainer(), internGetEndOffset()) < 0
+                && comparePositions(parent, offset + 1, internGetStartContainer(), internGetStartOffset()) > 0;
+    }
+
+    /**
      * Returns a clone of the range in a document fragment.
      * @return a clone
      */
@@ -421,11 +566,43 @@ public class Range extends AbstractRange {
     @JsxFunction
     public void deleteContents() {
         try {
+            final Runnable collapse = prepareCollapse();
             getSimpleRange().deleteContents();
+            collapse.run();
         }
         catch (final IllegalStateException e) {
             throw JavaScriptEngine.reportRuntimeError(e.getMessage(), e);
         }
+    }
+
+    /**
+     * Determines the position of this range after the contents is removed.
+     *
+     * @return the action to be executed after the contents is removed
+     *
+     * @see <a href="https://dom.spec.whatwg.org/#dom-range-deletecontents">DOM Standard - deleteContents()</a>
+     */
+    private Runnable prepareCollapse() {
+        Node container = internGetStartContainer();
+        int offset = internGetStartOffset();
+        final Node end = internGetEndContainer();
+        if (!container.contains(end)) {
+            Node reference = container;
+            while (reference.getParent() != null && !reference.getParent().contains(end)) {
+                reference = reference.getParent();
+            }
+            container = reference.getParent();
+            offset = getPositionInContainer(reference) + 1;
+        }
+
+        final Node newContainer = container;
+        final int newOffset = offset;
+        return () -> {
+            internSetStartContainer(newContainer);
+            internSetStartOffset(newOffset);
+            internSetEndContainer(newContainer);
+            internSetEndOffset(newOffset);
+        };
     }
 
     /**
@@ -452,6 +629,11 @@ public class Range extends AbstractRange {
         try {
             getSimpleRange().surroundContents(newNode.getDomNodeOrDie());
         }
+        catch (final org.w3c.dom.DOMException e) {
+            throw JavaScriptEngine.asJavaScriptException(getWindow(),
+                    "Failed to execute 'surroundContents' on 'Range': " + e.getMessage(),
+                    DOMException.INVALID_STATE_ERR, e);
+        }
         catch (final IllegalStateException e) {
             throw JavaScriptEngine.reportRuntimeError(e.getMessage(), e);
         }
@@ -464,7 +646,7 @@ public class Range extends AbstractRange {
     @JsxFunction
     public Range cloneRange() {
         try {
-            return new Range(getSimpleRange().cloneRange());
+            return initHostObject(new Range(getSimpleRange().cloneRange()));
         }
         catch (final IllegalStateException e) {
             throw JavaScriptEngine.reportRuntimeError(e.getMessage(), e);
