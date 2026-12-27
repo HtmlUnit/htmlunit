@@ -17,7 +17,6 @@ package org.htmlunit.javascript.host.html;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 import org.htmlunit.html.DomElement;
@@ -293,40 +292,28 @@ public class HTMLTableElement extends HTMLElement {
      * @return the inserted row
      */
     public HtmlUnitScriptable insertRow(final int index) {
-        // check if a tbody should be created
-        if (index != 0) {
-            for (final HtmlElement htmlElement : getDomNodeOrDie().getHtmlElementDescendants()) {
-                if (htmlElement instanceof HtmlTableBody
-                        || htmlElement instanceof HtmlTableHeader
-                        || htmlElement instanceof HtmlTableFooter) {
-
-                    final HTMLCollection rows = getRows();
-                    final int rowCount = rows.getLength();
-                    final DomElement newRow = ((HtmlPage) getDomNodeOrDie().getPage()).createElement("tr");
-                    if (rowCount == 0) {
-                        getDomNodeOrDie().appendChild(newRow);
-                    }
-                    else if (index == rowCount) {
-                        final HtmlUnitScriptable row = (HtmlUnitScriptable) rows.item(Integer.valueOf(index - 1));
-                        row.getDomNodeOrDie().getParentNode().appendChild(newRow);
-                    }
-                    else {
-                        final HtmlUnitScriptable row = (HtmlUnitScriptable) rows.item(Integer.valueOf(index));
-                        // if at the end, then in the same "sub-container" as the last existing row
-                        if (index > rowCount - 1) {
-                            row.getDomNodeOrDie().getParentNode().appendChild(newRow);
-                        }
-                        else {
-                            row.getDomNodeOrDie().insertBefore(newRow);
-                        }
-                    }
-                    return getScriptableFor(newRow);
-                }
+        final HtmlTable table = (HtmlTable) getDomNodeOrDie();
+        final HtmlPage page = (HtmlPage) table.getPage();
+        final List<DomNode> rows = getRows(table);
+        final DomElement newRow = page.createElement("tr");
+        if (rows.isEmpty()) {
+            final List<HtmlTableBody> bodies = table.getBodies();
+            if (bodies.isEmpty()) {
+                final DomElement body = page.createElement("tbody");
+                body.appendChild(newRow);
+                table.appendChild(body);
+            }
+            else {
+                bodies.get(bodies.size() - 1).appendChild(newRow);
             }
         }
-
-        final HtmlElement tBody = getDomNodeOrDie().appendChildIfNoneExists("tbody");
-        return ((HTMLTableSectionElement) getScriptableFor(tBody)).insertRow(0);
+        else if (index >= rows.size()) {
+            rows.get(rows.size() - 1).getParentNode().appendChild(newRow);
+        }
+        else {
+            rows.get(index).insertBefore(newRow);
+        }
+        return getScriptableFor(newRow);
     }
 
     /**
@@ -527,22 +514,55 @@ public class HTMLTableElement extends HTMLElement {
      */
     @JsxGetter
     public HTMLCollection getRows() {
-        final HTMLCollection rows = new HTMLCollection(getDomNodeOrDie(), false);
-        rows.setIsMatchingPredicate(
-                (Predicate<DomNode> & Serializable)
-                node -> node instanceof HtmlTableRow htr && isContainedRow(htr));
+        final HtmlTable table = (HtmlTable) getDomNodeOrDie();
+        final HTMLCollection rows = new HTMLCollection(table, false);
+        rows.setElementsSupplier((Supplier<List<DomNode>> & Serializable) () -> getRows(table));
         return rows;
     }
 
     /**
-     * Indicates if the row belongs to this container.
-     * @param row the row to test
-     * @return {@code true} if it belongs to this container
+     * Returns the rows of the given table in the order of the {@code rows} property: first the rows of all headers,
+     * then the rows of the table itself and of all bodies, and at the end the rows of all footers.
+     * @param table the table
+     * @return the rows
+     * @see <a href="https://html.spec.whatwg.org/multipage/tables.html#dom-table-rows">HTML Standard</a>
      */
-    private boolean isContainedRow(final HtmlTableRow row) {
-        final DomNode parent = row.getParentNode(); // the tbody, thead or tfoo
-        return parent != null
-                && parent.getParentNode() == getDomNodeOrDie();
+    static List<DomNode> getRows(final HtmlTable table) {
+        final List<DomNode> rows = new ArrayList<>();
+        final List<DomNode> footerRows = new ArrayList<>();
+        int headerRowCount = 0;
+        for (final DomNode child : table.getChildren()) {
+            if (child instanceof HtmlTableRow) {
+                rows.add(child);
+            }
+            else if (child instanceof HtmlTableHeader) {
+                final List<DomNode> headerRows = new ArrayList<>();
+                addChildRows(child, headerRows);
+                rows.addAll(headerRowCount, headerRows);
+                headerRowCount += headerRows.size();
+            }
+            else if (child instanceof HtmlTableBody) {
+                addChildRows(child, rows);
+            }
+            else if (child instanceof HtmlTableFooter) {
+                addChildRows(child, footerRows);
+            }
+        }
+        rows.addAll(footerRows);
+        return rows;
+    }
+
+    /**
+     * Adds all rows that are children of the given section to the list.
+     * @param section the header, body, or footer
+     * @param rows the list to be filled
+     */
+    private static void addChildRows(final DomNode section, final List<DomNode> rows) {
+        for (final DomNode child : section.getChildren()) {
+            if (child instanceof HtmlTableRow) {
+                rows.add(child);
+            }
+        }
     }
 
     /**

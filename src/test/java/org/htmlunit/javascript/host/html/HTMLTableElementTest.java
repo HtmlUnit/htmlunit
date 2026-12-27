@@ -1138,4 +1138,215 @@ public class HTMLTableElementTest extends WebDriverTestCase {
                 + "  log(row.parentNode);\n"
                 + "  log(list.length);\n");
     }
+
+    private void manySections(final String script) throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "function el(name, id, children) {\n"
+            + "  var e = document.createElement(name);\n"
+            + "  e.id = id;\n"
+            + "  (children || []).forEach(function(c) { e.appendChild(c); });\n"
+            + "  return e;\n"
+            + "}\n"
+            + "function ids(list) {\n"
+            + "  return Array.prototype.map.call(list, function(e) { return e.id || 'new'; }).join(' ');\n"
+            + "}\n"
+            + "try {\n"
+            + "  var table = el('table', 't', [\n"
+            + "      el('tfoot', 'tf', [el('tr', 'f')]),\n"
+            + "      el('tbody', 'tb', [el('tr', 'b1'), el('tr', 'b2')]),\n"
+            + "      el('tr', 'd'),\n"
+            + "      el('thead', 'th', [el('tr', 'h')])]);\n"
+            + script
+            + "} catch(e) { logEx(e); }\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The rows of the header are the first ones and the rows of the footer the last ones.
+     * Rows without a section are included.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("h b1 b2 d f")
+    public void rows_order() throws Exception {
+        manySections("  log(ids(table.rows));\n");
+    }
+
+    /**
+     * Rows inside of other elements are not part of the table.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("0")
+    public void rows_div() throws Exception {
+        manySections("  table = el('table', 't', [el('div', '', [el('tr', 'a')])]);\n"
+                + "  log(table.rows.length);\n");
+    }
+
+    /**
+     * The collection is updated if a row is added to the table.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"0", "1"})
+    public void rows_live() throws Exception {
+        manySections("  table = el('table', 't');\n"
+                + "  var list = table.rows;\n"
+                + "  log(list.length);\n"
+                + "  table.appendChild(el('tr', 'a'));\n"
+                + "  log(list.length);\n");
+    }
+
+    /**
+     * The first row is the one of the header.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("b1 b2 d f")
+    public void deleteRow_header() throws Exception {
+        manySections("  table.deleteRow(0);\n"
+                + "  log(ids(table.rows));\n");
+    }
+
+    /**
+     * The last row is the one of the footer.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("h b1 b2 d")
+    public void deleteRow_footer() throws Exception {
+        manySections("  table.deleteRow(-1);\n"
+                + "  log(ids(table.rows));\n");
+    }
+
+    /**
+     * A row without a section is deleted.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("h b1 b2 f")
+    public void deleteRow_withoutSection() throws Exception {
+        manySections("  table.deleteRow(3);\n"
+                + "  log(ids(table.rows));\n");
+    }
+
+    /**
+     * The new row is part of the header.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"th", "new h b1 b2 d f"})
+    public void insertRow_header() throws Exception {
+        manySections("  log(table.insertRow(0).parentNode.id);\n"
+                + "  log(ids(table.rows));\n");
+    }
+
+    /**
+     * The new row is part of the body.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"tb", "h new b1 b2 d f"})
+    public void insertRow_body() throws Exception {
+        manySections("  log(table.insertRow(1).parentNode.id);\n"
+                + "  log(ids(table.rows));\n");
+    }
+
+    /**
+     * The new row is a child of the table like the next one.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"t", "h b1 b2 new d f"})
+    public void insertRow_withoutSection() throws Exception {
+        manySections("  log(table.insertRow(3).parentNode.id);\n"
+                + "  log(ids(table.rows));\n");
+    }
+
+    /**
+     * The new row is part of the footer.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"tf", "h b1 b2 d f new"})
+    public void insertRow_footer() throws Exception {
+        manySections("  log(table.insertRow(-1).parentNode.id);\n"
+                + "  log(ids(table.rows));\n");
+    }
+
+    /**
+     * A row without a section is the last one.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"t", "a new"})
+    public void insertRow_appendWithoutSection() throws Exception {
+        manySections("  table = el('table', 't', [el('tr', 'a')]);\n"
+                + "  log(table.insertRow(-1).parentNode.id);\n"
+                + "  log(ids(table.rows));\n");
+    }
+
+    /**
+     * The last body is used if there are no rows.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("y")
+    public void insertRow_emptyBodies() throws Exception {
+        manySections("  table = el('table', 't', [el('tbody', 'x'), el('tbody', 'y')]);\n"
+                + "  log(table.insertRow().parentNode.id);\n");
+    }
+
+    /**
+     * A body is created if there is only an empty header.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"TBODY", "2"})
+    public void insertRow_emptyHeader() throws Exception {
+        manySections("  table = el('table', 't', [el('thead', 'x')]);\n"
+                + "  log(table.insertRow().parentNode.tagName);\n"
+                + "  log(table.childNodes.length);\n");
+    }
+
+    /**
+     * The index of the rows is the position in the rows of the table.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("0 1 2 3 4")
+    public void rowIndex() throws Exception {
+        manySections("  var list = Array.prototype.slice.call(table.rows);\n"
+                + "  log(list.map(function(r) { return r.rowIndex; }).join(' '));\n");
+    }
+
+    /**
+     * The index inside of the section; for a row without a section this is the index in the table.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("0 0 1 3 0")
+    public void sectionRowIndex() throws Exception {
+        manySections("  var list = Array.prototype.slice.call(table.rows);\n"
+                + "  log(list.map(function(r) { return r.sectionRowIndex; }).join(' '));\n");
+    }
 }

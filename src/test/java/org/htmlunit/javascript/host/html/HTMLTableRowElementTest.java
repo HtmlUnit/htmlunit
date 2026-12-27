@@ -756,4 +756,33 @@ public class HTMLTableRowElementTest extends WebDriverTestCase {
                 + "  log(cell.parentNode);\n"
                 + "  log(list.length);\n");
     }
+
+    /**
+     * The section is not part of a table.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"-1", "1"})
+    public void rowIndex_sectionWithoutTable() throws Exception {
+        cells("  var section = document.createElement('tbody');\n"
+                + "  section.appendChild(document.createElement('tr'));\n"
+                + "  section.appendChild(row);\n"
+                + "  log(row.rowIndex);\n"
+                + "  log(row.sectionRowIndex);\n");
+    }
+
+    /**
+     * The parent of the row is no section.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"-1", "-1"})
+    public void rowIndex_div() throws Exception {
+        cells("  var table = document.createElement('table');\n"
+                + "  table.appendChild(document.createElement('div')).appendChild(row);\n"
+                + "  log(row.rowIndex);\n"
+                + "  log(row.sectionRowIndex);\n");
+    }
 }

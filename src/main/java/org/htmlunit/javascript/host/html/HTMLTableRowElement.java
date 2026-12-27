@@ -23,6 +23,9 @@ import org.htmlunit.html.DomElement;
 import org.htmlunit.html.DomNode;
 import org.htmlunit.html.HtmlPage;
 import org.htmlunit.html.HtmlTable;
+import org.htmlunit.html.HtmlTableBody;
+import org.htmlunit.html.HtmlTableFooter;
+import org.htmlunit.html.HtmlTableHeader;
 import org.htmlunit.html.HtmlTableRow;
 import org.htmlunit.javascript.HtmlUnitScriptable;
 import org.htmlunit.javascript.JavaScriptEngine;
@@ -68,16 +71,20 @@ public class HTMLTableRowElement extends HTMLElement {
      */
     @JsxGetter
     public int getRowIndex() {
-        final HtmlTableRow row = (HtmlTableRow) getDomNodeOrDie();
-        final HtmlTable table = row.getEnclosingTable();
-        if (table == null) { // a not attached document.createElement('TR')
-            return -1;
+        final DomNode row = getDomNodeOrDie();
+        DomNode parent = row.getParentNode();
+        if (isTableSection(parent)) {
+            parent = parent.getParentNode();
         }
-        return table.getRows().indexOf(row);
+        if (parent instanceof HtmlTable table) {
+            return HTMLTableElement.getRows(table).indexOf(row);
+        }
+        return -1;
     }
 
     /**
-     * Returns the index of the row within the enclosing thead, tbody or tfoot.
+     * Returns the index of the row within the enclosing thead, tbody or tfoot. If the row is a child of
+     * the table this is the same as the row index.
      * @return the index of the row within the enclosing thead, tbody or tfoot
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLTableRowElement/sectionRowIndex">MDN Documentation</a>
      * @see <a href="http://www.w3.org/TR/2000/WD-DOM-Level-1-20000929/level-one-html.html#ID-79105901">
@@ -86,8 +93,11 @@ public class HTMLTableRowElement extends HTMLElement {
     @JsxGetter
     public int getSectionRowIndex() {
         DomNode row = getDomNodeOrDie();
-        final HtmlTable table = ((HtmlTableRow) row).getEnclosingTable();
-        if (table == null) { // a not attached document.createElement('TR')
+        final DomNode parent = row.getParentNode();
+        if (parent instanceof HtmlTable) {
+            return getRowIndex();
+        }
+        if (!isTableSection(parent)) {
             return -1;
         }
         int index = -1;
@@ -98,6 +108,15 @@ public class HTMLTableRowElement extends HTMLElement {
             row = row.getPreviousSibling();
         }
         return index;
+    }
+
+    /**
+     * Checks for a thead, tbody, or tfoot.
+     * @param node the node to check, may be {@code null}
+     * @return {@code true} if the node is a thead, tbody, or tfoot
+     */
+    private static boolean isTableSection(final DomNode node) {
+        return node instanceof HtmlTableHeader || node instanceof HtmlTableBody || node instanceof HtmlTableFooter;
     }
 
     /**

@@ -8,6 +8,11 @@
 
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
+            <action type="fix" dev="rbri">
+                HTMLTableElement: rows includes the rows without a section, and starts with the rows of the header and
+                ends with the rows of the footer; insertRow(), deleteRow(), and the rowIndex and sectionRowIndex of a
+                row are using the same order.
+            </action>
             <action type="fix" dev="Eduardo Afonso">
                 HTMLTableRowElement.deleteCell(): an index equal to the number of cells results in an IndexSizeError and
                 deleteCell(-1) does nothing if there are no cells; both ended in an IndexOutOfBoundsException.
