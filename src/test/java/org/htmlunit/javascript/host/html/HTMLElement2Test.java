@@ -2253,4 +2253,231 @@ public class HTMLElement2Test extends WebDriverTestCase {
         loadPageVerifyTitle2(html);
     }
 
+    /**
+     * The text of an element that is not part of the document is the same as textContent.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"[\\sa\\s\\sb\\nc\\td\\s]", "[\\sa\\s\\sb\\nc\\td\\s]", "true"})
+    public void innerTextDetachedWhitespace() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<style>.none { display: none }</style>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION_NORMALIZE
+            + "  function test() {\n"
+            + "    var div = document.createElement('div');\n"
+            + "    div.innerHTML = ' a  b\\nc\\t<b>d</b> ';\n"
+            + "    log('[' + div.innerText + ']');\n"
+            + "    log('[' + div.outerText + ']');\n"
+            + "    log(div.innerText === div.textContent);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The text of an element that is not part of the document is the same as textContent.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"[abcde1234]", "[abcde1234]", "true"})
+    public void innerTextDetachedBlocks() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<style>.none { display: none }</style>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION_NORMALIZE
+            + "  function test() {\n"
+            + "    var div = document.createElement('div');\n"
+            + "    div.innerHTML = '<p>a</p><p>b</p>c<br>d<div>e</div>'\n"
+            + "        + '<table><tr><td>1</td><td>2</td></tr></table><ul><li>3</li><li>4</li></ul>';\n"
+            + "    log('[' + div.innerText + ']');\n"
+            + "    log('[' + div.outerText + ']');\n"
+            + "    log(div.innerText === div.textContent);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The text of an element that is not part of the document is the same as textContent.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"[abcvar\\sd;.e\\s{\\s}]", "[abcvar\\sd;.e\\s{\\s}]", "true"})
+    public void innerTextDetachedNotVisible() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<style>.none { display: none }</style>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION_NORMALIZE
+            + "  function test() {\n"
+            + "    var div = document.createElement('div');\n"
+            + "    div.innerHTML = 'a<span style=\"display: none\">b</span>'\n"
+            + "        + '<span hidden>c</span><script>var d;<\\/script><style>.e { }</style><!-- f -->';\n"
+            + "    log('[' + div.innerText + ']');\n"
+            + "    log('[' + div.outerText + ']');\n"
+            + "    log(div.innerText === div.textContent);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The text of an element that is not part of the document is the same as textContent.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"[x\\s\\sy]", "[\\sy]", "[xyz]"})
+    public void innerTextDetachedChild() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<style>.none { display: none }</style>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION_NORMALIZE
+            + "  function test() {\n"
+            + "    var div = document.createElement('div');\n"
+            + "    div.innerHTML = '<p>x <b> y</b></p>';\n"
+            + "    log('[' + div.firstChild.innerText + ']');\n"
+            + "    log('[' + div.querySelector('b').innerText + ']');\n"
+            + "    var fragment = document.createDocumentFragment();\n"
+            + "    div.innerHTML = 'x<br>y<p>z</p>';\n"
+            + "    fragment.appendChild(div);\n"
+            + "    log('[' + div.innerText + ']');\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The text of an element that is not part of the document is the same as textContent.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"[ab\\s\\sc]", "a<br>b\\s\\sc"})
+    public void innerTextDetachedAfterSet() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<style>.none { display: none }</style>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION_NORMALIZE
+            + "  function test() {\n"
+            + "    var div = document.createElement('div');\n"
+            + "    div.innerText = 'a\\nb  c';\n"
+            + "    log('[' + div.innerText + ']');\n"
+            + "    log(div.innerHTML);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The content of a template is not part of the document.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"[]", "[a\\sb\\s]"})
+    public void innerTextTemplate() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<style>.none { display: none }</style>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION_NORMALIZE
+            + "  function test() {\n"
+            + "    var template = document.getElementById('t');\n"
+            + "    log('[' + template.innerText + ']');\n"
+            + "    log('[' + template.content.firstChild.innerText + ']');\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <template id='t'><p>a<br> b </p></template>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The text depends on the attached state.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"[xyz\\s\\s]", "[x\\ny\\n\\nz]", "[x\\ny\\n\\nz]", "[xyz\\s\\s]"})
+    public void innerTextAppendRemove() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<style>.none { display: none }</style>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION_NORMALIZE
+            + "  function test() {\n"
+            + "    var div = document.createElement('div');\n"
+            + "    div.innerHTML = 'x<br>y<p>z  </p>';\n"
+            + "    log('[' + div.innerText + ']');\n"
+            + "    document.body.appendChild(div);\n"
+            + "    log('[' + div.innerText + ']');\n"
+            + "    log('[' + div.outerText + ']');\n"
+            + "    div.remove();\n"
+            + "    log('[' + div.innerText + ']');\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * An element with display none is not rendered, its text is the same as textContent.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"[ab\\s\\sc]", "[a]"})
+    public void innerTextAttachedDisplayNone() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<style>.none { display: none }</style>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION_NORMALIZE
+            + "  function test() {\n"
+            + "    log('[' + document.getElementById('n').innerText + ']');\n"
+            + "    log('[' + document.getElementById('a').innerText + ']');\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <div id='n' class='none'><p id='a'>a</p><p>b  c</p></div>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

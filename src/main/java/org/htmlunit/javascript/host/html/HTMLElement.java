@@ -407,17 +407,19 @@ public class HTMLElement extends Element {
     /**
      * Gets the innerText attribute.
      * (see https://html.spec.whatwg.org/multipage/dom.html#the-innertext-idl-attribute)
-     * @return the contents of this node as text
+     * @return the contents of this node as text; the same as {@code textContent} if this element is not
+     *         rendered because it is not part of the document
      */
     @JsxGetter
     public String getInnerText() {
-        if (isWithoutWindow()) {
+        final HtmlElement element = getDomNodeOrDie();
+        if (!element.isAttachedToPage() || isWithoutWindow()) {
             // the element is not rendered
-            return getDomNodeOrDie().getTextContent();
+            return element.getTextContent();
         }
 
         final HtmlSerializerInnerOuterText ser = new HtmlSerializerInnerOuterText(getBrowserVersion());
-        return ser.asText(getDomNodeOrDie());
+        return ser.asText(element);
     }
 
     /**
