@@ -16,6 +16,7 @@ package org.htmlunit.javascript.host.idb;
 
 import org.htmlunit.WebDriverTestCase;
 import org.htmlunit.junit.annotation.Alerts;
+import org.htmlunit.junit.annotation.HtmlUnitNYI;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -462,6 +463,7 @@ public class IDBKeyRangeTest extends WebDriverTestCase {
 
     /**
      * The key is a copy of the array, the getters create a new one each time.
+     * Firefox creates the copy only once and always returns the same one.
      *
      * @throws Exception if the test fails
      */
@@ -469,6 +471,8 @@ public class IDBKeyRangeTest extends WebDriverTestCase {
     @Alerts(DEFAULT = {"[1]", "false", "false"},
             FF = {"[1]", "true", "false"},
             FF_ESR = {"[1]", "true", "false"})
+    @HtmlUnitNYI(FF = {"[1]", "false", "false"},
+            FF_ESR = {"[1]", "false", "false"})
     public void onlyArrayIsCopied() throws Exception {
         test("  try {\n"
                 + "    var a = [1];\n"

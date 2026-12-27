@@ -16,6 +16,7 @@ package org.htmlunit.javascript.host.html;
 
 import org.htmlunit.WebDriverTestCase;
 import org.htmlunit.junit.annotation.Alerts;
+import org.htmlunit.junit.annotation.HtmlUnitNYI;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -441,6 +442,12 @@ public class ConstraintValidationTest extends WebDriverTestCase {
                   "b willValidate valid checkValidity :valid"},
             FF_ESR = {"form true []", "a willValidate valid checkValidity :valid",
                       "b willValidate valid checkValidity :valid"})
+    @HtmlUnitNYI(FF = {"form false [a,b]",
+                       "a willValidate valueMissing :invalid message",
+                       "b willValidate valueMissing :invalid message"},
+            FF_ESR = {"form false [a,b]",
+                      "a willValidate valueMissing :invalid message",
+                      "b willValidate valueMissing :invalid message"})
     public void radioTypeChangedByScript() throws Exception {
         test("<form>"
                 + "<input id=a name=r required>"
