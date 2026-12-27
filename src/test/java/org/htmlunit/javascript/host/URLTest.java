@@ -2286,7 +2286,7 @@ public class URLTest extends WebDriverTestCase {
     @Test
     @Alerts(DEFAULT = {"http://x.y/a%7Cb[1]?c|d#e|f",
                        "/a%7Cb[1]",
-                       "http://x.y/p%7Cq/a%7Cb",
+                       "file:///A:/b",
                        "http://x.y/%7C"},
             FF = {"http://x.y/a|b[1]?c|d#e|f",
                        "/a|b[1]",
