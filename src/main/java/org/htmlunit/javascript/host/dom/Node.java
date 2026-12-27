@@ -227,7 +227,7 @@ public class Node extends EventTarget {
     @Override
     @JsxConstructor
     public void jsConstructor() {
-        super.jsConstructor();
+        throw JavaScriptEngine.typeErrorIllegalConstructor();
     }
 
     /**

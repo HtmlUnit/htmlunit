@@ -25,7 +25,6 @@ import java.util.function.Supplier;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.htmlunit.ScriptResult;
-import org.htmlunit.corejs.javascript.Function;
 import org.htmlunit.html.BaseFrameElement;
 import org.htmlunit.html.DomDocumentFragment;
 import org.htmlunit.html.DomElement;

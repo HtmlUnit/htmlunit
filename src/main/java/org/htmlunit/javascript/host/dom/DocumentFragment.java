@@ -50,8 +50,6 @@ public class DocumentFragment extends Node {
     @Override
     @JsxConstructor
     public void jsConstructor() {
-        super.jsConstructor();
-
         final HtmlPage page = (HtmlPage) getWindow().getWebWindow().getEnclosedPage();
         final DomDocumentFragment fragment = new DomDocumentFragment(page);
         setDomNode(fragment);

@@ -9,6 +9,13 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                Audio: the constructor creates an element with an optional url.
+            </action>
+            <action type="fix" dev="rbri">
+                The constructors of the DOM classes without a public constructor (e.g. Node, Element, HTMLElement,
+                NodeList, DOMTokenList) throw a TypeError.
+            </action>
+            <action type="fix" dev="rbri">
                 DOMException: the prototype is an Error (instanceof Error, toString()) and has a stack, all arguments
                 of the constructor are optional.
             </action>

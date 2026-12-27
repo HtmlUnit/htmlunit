@@ -542,8 +542,7 @@ public class JavaScriptEngine implements AbstractJavaScriptEngine<Script> {
 
         installErrorToString(scope);
         if (!browserVersion.hasFeature(JS_ERROR_FILE_NAME_AND_LINE_NUMBER)) {
-            deleteProperties((ScriptableObject) ScriptableObject.getClassPrototype(scope, "Error"),
-                    "fileName", "lineNumber");
+            deleteProperties(ScriptableObject.getClassPrototype(scope, "Error"), "fileName", "lineNumber");
         }
 
         // add Intl
