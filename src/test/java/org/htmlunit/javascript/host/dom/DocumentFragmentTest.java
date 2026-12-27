@@ -238,10 +238,13 @@ public class DocumentFragmentTest extends WebDriverTestCase {
     }
 
     /**
+     * Only the elements of the fragment are found, not the ones of the document.
+     *
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"null", "null", "null", "null", "[object HTMLDivElement]", "null", "null"})
+    @Alerts({"null", "null", "null", "null", "[object HTMLDivElement]", "null",
+             "[object HTMLInputElement]", "null"})
     public void getElementById() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html>\n"
@@ -257,18 +260,19 @@ public class DocumentFragmentTest extends WebDriverTestCase {
             + "    e.id = 'first';\n"
             + "    d.appendChild(e);\n"
 
-            + "    log(document.getElementById(''));\n"
-            + "    log(document.getElementById(undefined));\n"
-            + "    log(document.getElementById(null));\n"
-            + "    log(document.getElementById('unknown'));\n"
-            + "    log(document.getElementById('myDiv'));\n"
-            + "    log(document.getElementById('mydiv'));\n"
-            + "    log(document.getElementById('first'));\n"
+            + "    log(fragment.getElementById(''));\n"
+            + "    log(fragment.getElementById(undefined));\n"
+            + "    log(fragment.getElementById(null));\n"
+            + "    log(fragment.getElementById('unknown'));\n"
+            + "    log(fragment.getElementById('myDiv'));\n"
+            + "    log(fragment.getElementById('mydiv'));\n"
+            + "    log(fragment.getElementById('first'));\n"
+            + "    log(fragment.getElementById('inDocument'));\n"
             + "  }\n"
             + "  </script>\n"
             + "</head>\n"
             + "<body onload='test()'>\n"
-            + "<div id='myDiv'>\n"
+            + "<div id='inDocument'>\n"
             + "  <div></div>\n"
             + "</div>\n"
             + "</body>\n"
