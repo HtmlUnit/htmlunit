@@ -165,7 +165,7 @@ public class HTMLTableRowElement extends HTMLElement {
     public HtmlUnitScriptable insertCell(final Object index) {
         int position = -1;
         if (!JavaScriptEngine.isUndefined(index)) {
-            position = (int) JavaScriptEngine.toNumber(index);
+            position = JavaScriptEngine.toInt32(index);
         }
         final HtmlTableRow htmlRow = (HtmlTableRow) getDomNodeOrDie();
 
@@ -199,7 +199,7 @@ public class HTMLTableRowElement extends HTMLElement {
             throw JavaScriptEngine.typeError("No enough arguments");
         }
 
-        int position = (int) JavaScriptEngine.toNumber(index);
+        int position = JavaScriptEngine.toInt32(index);
 
         final HtmlTableRow htmlRow = (HtmlTableRow) getDomNodeOrDie();
 

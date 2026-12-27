@@ -1349,4 +1349,16 @@ public class HTMLTableElementTest extends WebDriverTestCase {
         manySections("  var list = Array.prototype.slice.call(table.rows);\n"
                 + "  log(list.map(function(r) { return r.sectionRowIndex; }).join(' '));\n");
     }
+
+    /**
+     * An infinite index is handled as zero.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("new a b c")
+    public void insertRow_infinity() throws Exception {
+        rows("  table.insertRow(Infinity);\n"
+                + "  log(ids(table.rows));\n");
+    }
 }

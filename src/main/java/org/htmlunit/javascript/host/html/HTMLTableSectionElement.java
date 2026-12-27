@@ -188,7 +188,7 @@ public class HTMLTableSectionElement extends HTMLElement {
     public HtmlUnitScriptable insertRow(final Object index) {
         int rowIndex = -1;
         if (!JavaScriptEngine.isUndefined(index)) {
-            rowIndex = (int) JavaScriptEngine.toNumber(index);
+            rowIndex = JavaScriptEngine.toInt32(index);
         }
         final HTMLCollection rows = getRows();
         final int rowCount = rows.getLength();

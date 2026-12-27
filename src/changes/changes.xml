@@ -9,6 +9,10 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                insertRow(), insertCell(), and deleteCell(): infinite and very large indexes are converted like in the
+                browsers.
+            </action>
+            <action type="fix" dev="rbri">
                 HTMLTableElement: rows includes the rows without a section, and starts with the rows of the header and
                 ends with the rows of the footer; insertRow(), deleteRow(), and the rowIndex and sectionRowIndex of a
                 row are using the same order.

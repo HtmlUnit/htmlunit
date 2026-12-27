@@ -785,4 +785,16 @@ public class HTMLTableSectionElementTest extends WebDriverTestCase {
         rows("  section.insertRow(4);\n"
                 + "  log(ids(section.rows));\n");
     }
+
+    /**
+     * An infinite index is handled as zero.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("new a b c")
+    public void insertRow_infinity() throws Exception {
+        rows("  section.insertRow(Infinity);\n"
+                + "  log(ids(section.rows));\n");
+    }
 }

@@ -785,4 +785,40 @@ public class HTMLTableRowElementTest extends WebDriverTestCase {
                 + "  log(row.rowIndex);\n"
                 + "  log(row.sectionRowIndex);\n");
     }
+
+    /**
+     * An infinite index is handled as zero.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("new a b c")
+    public void insertCell_infinity() throws Exception {
+        cells("  row.insertCell(Infinity);\n"
+                + "  log(ids(row.cells));\n");
+    }
+
+    /**
+     * An infinite index is handled as zero.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("b c")
+    public void deleteCell_infinity() throws Exception {
+        cells("  row.deleteCell(Infinity);\n"
+                + "  log(ids(row.cells));\n");
+    }
+
+    /**
+     * Only the lower 32 bits of the index are used.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("a c")
+    public void deleteCell_overflow() throws Exception {
+        cells("  row.deleteCell(4294967297);\n"
+                + "  log(ids(row.cells));\n");
+    }
 }
