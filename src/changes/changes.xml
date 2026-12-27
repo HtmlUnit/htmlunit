@@ -9,6 +9,11 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                Events: the capture listeners of the target itself are called first, then all others; and
+                stopPropagation() in a capture listener of the target skips the others. For targets that are not a
+                node (e.g. window) Chrome and Edge are still using the order of the registration.
+            </action>
+            <action type="fix" dev="rbri">
                 insertRow(), insertCell(), and deleteCell(): infinite and very large indexes are converted like in the
                 browsers.
             </action>

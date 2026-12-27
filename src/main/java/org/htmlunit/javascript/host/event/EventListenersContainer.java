@@ -373,6 +373,15 @@ public class EventListenersContainer implements Serializable {
         });
     }
 
+    /**
+     * Executes the listeners registered for the given phase.
+     *
+     * @param eventPhase selects the listeners: only the capturing ones ({@link Event#CAPTURING_PHASE}),
+     *        only the others ({@link Event#BUBBLING_PHASE}), or all in the order they are registered
+     *        ({@link Event#AT_TARGET}); this is not always the phase of the event
+     * @param event the event
+     * @param args the arguments
+     */
     private void executeEventListeners(final int eventPhase, final Event event, final Object[] args) {
         final DomNode node = jsNode_.getDomNodeOrNull();
         // already stopped before the dispatch
@@ -512,13 +521,24 @@ public class EventListenersContainer implements Serializable {
     }
 
     /**
-     * Executes listeners for events targeting this node (non-propagation phase).
+     * Executes the listeners for events targeting this node (non-propagation phase); first the capturing
+     * listeners and then, if the propagation is not stopped, all others. The listeners to execute are determined
+     * for each of the two steps separately; a capturing listener is able to add or remove the others.
      *
      * @param event the event
      * @param args the arguments
+     * @see <a href="https://dom.spec.whatwg.org/#concept-event-dispatch">DOM Standard - dispatch</a>
      */
     public void executeAtTargetListeners(final Event event, final Object[] args) {
-        executeEventListeners(Event.AT_TARGET, event, args);
+        if (jsNode_.isListenerRegistrationOrderUsed()) {
+            executeEventListeners(Event.AT_TARGET, event, args);
+            return;
+        }
+
+        executeEventListeners(Event.CAPTURING_PHASE, event, args);
+        if (!event.isPropagationStopped()) {
+            executeEventListeners(Event.BUBBLING_PHASE, event, args);
+        }
     }
 
     /**

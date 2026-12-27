@@ -15,7 +15,7 @@
 package org.htmlunit.javascript.host.event;
 
 import static org.htmlunit.BrowserVersionFeatures.EVENT_LISTENER_SIGNAL_REMOVES_BY_CALLBACK;
-import static org.htmlunit.BrowserVersionFeatures.EVENT_STOP_PROPAGATION_IGNORED_FOR_NON_NODES;
+import static org.htmlunit.BrowserVersionFeatures.EVENT_NON_NODE_LISTENERS_IN_REGISTRATION_ORDER;
 import static org.htmlunit.BrowserVersionFeatures.EVENT_TOUCH_LISTENER_PASSIVE_BY_DEFAULT;
 
 import java.io.IOException;
@@ -199,19 +199,20 @@ public class EventTarget extends HtmlUnitScriptable {
     }
 
     /**
-     * Returns whether {@link Event#stopPropagation()} has no effect for this target. In Chrome and Edge this
-     * works only for nodes; the DOM Standard makes no difference.
+     * Returns whether the listeners of this target are called in the order they are registered; the capture flag
+     * and {@link Event#stopPropagation()} have no effect. Chrome and Edge do this for all targets that are not a
+     * node; the DOM Standard makes no difference, the capturing listeners are always called first.
      *
-     * @return {@code true} if {@link Event#stopPropagation()} has no effect
+     * @return {@code true} if the listeners are called in the order they are registered
      */
-    private boolean isStopPropagationIgnored() {
+    boolean isListenerRegistrationOrderUsed() {
         if (this instanceof Node) {
             return false;
         }
 
         // null if e.g. the window is already closed
         final BrowserVersion browserVersion = getBrowserVersion();
-        return browserVersion != null && browserVersion.hasFeature(EVENT_STOP_PROPAGATION_IGNORED_FOR_NON_NODES);
+        return browserVersion != null && browserVersion.hasFeature(EVENT_NON_NODE_LISTENERS_IN_REGISTRATION_ORDER);
     }
 
     /**
@@ -232,13 +233,13 @@ public class EventTarget extends HtmlUnitScriptable {
         try {
             event.setEventPhase(Event.AT_TARGET);
             event.setPropagationPath(List.of(this));
-            if (!event.isPropagationStopped() || isStopPropagationIgnored()) {
+            if (!event.isPropagationStopped() || isListenerRegistrationOrderUsed()) {
                 eventListenersContainer.executeAtTargetListeners(event, args);
             }
         }
         finally {
             event.setPropagationPath(null);
-            if (!isStopPropagationIgnored()) {
+            if (!isListenerRegistrationOrderUsed()) {
                 event.resetPropagationFlags();
             }
             if (window != null) {
@@ -276,7 +277,7 @@ public class EventTarget extends HtmlUnitScriptable {
         }
 
         try {
-            if (event.isPropagationStopped() && !isStopPropagationIgnored()) {
+            if (event.isPropagationStopped() && !isListenerRegistrationOrderUsed()) {
                 // stopped before the dispatch
                 return new ScriptResult(null);
             }
@@ -391,7 +392,7 @@ public class EventTarget extends HtmlUnitScriptable {
         }
         finally {
             event.setPropagationPath(null);
-            if (!isStopPropagationIgnored()) {
+            if (!isListenerRegistrationOrderUsed()) {
                 event.resetPropagationFlags();
             }
             event.endFire();

@@ -138,16 +138,17 @@ public enum BrowserVersionFeatures {
     @BrowserFeature({CHROME, EDGE})
     EVENT_LISTENER_SIGNAL_REMOVES_BY_CALLBACK,
 
+    /**
+     * The listeners of an event target that is not a node (e.g. window or XMLHttpRequest) are called in the
+     * order they are registered; the capture flag and stopPropagation() have no effect. The flags of the event
+     * are also not reset after the dispatch.
+     */
+    @BrowserFeature({CHROME, EDGE})
+    EVENT_NON_NODE_LISTENERS_IN_REGISTRATION_ORDER,
+
     /** Scroll events are of type 'UIEvent'. */
     @BrowserFeature({FF, FF_ESR})
     EVENT_SCROLL_UIEVENT,
-
-    /**
-     * The method stopPropagation() has no effect for event targets that are not a node (e.g. window or
-     * XMLHttpRequest); the flags of the event are also not reset after the dispatch.
-     */
-    @BrowserFeature({CHROME, EDGE})
-    EVENT_STOP_PROPAGATION_IGNORED_FOR_NON_NODES,
 
     /** The {@code ToggleEvent} supports the {@code source} property. */
     @BrowserFeature({CHROME, EDGE, FF})

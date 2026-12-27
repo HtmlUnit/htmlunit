@@ -161,8 +161,6 @@ public class WorkerMessageEventTest extends WebDriverTestCase {
     @Alerts(DEFAULT = {"listener", "handler", "capture", "listener", "handler", "capture"},
             FF = {"capture", "listener", "handler", "capture", "listener", "handler"},
             FF_ESR = {"capture", "listener", "handler", "capture", "listener", "handler"})
-    @HtmlUnitNYI(FF = {"listener", "handler", "capture", "listener", "handler", "capture"},
-            FF_ESR = {"listener", "handler", "capture", "listener", "handler", "capture"})
     public void captureListenerLastInWorker() throws Exception {
         testInWorker(
                 "self.addEventListener('message', function(e) { log('listener'); });\n"
@@ -413,10 +411,6 @@ public class WorkerMessageEventTest extends WebDriverTestCase {
             "handler"},
             FF_ESR = {"capture", "listener", "handler", "capture", "listener", "handler", "capture", "listener",
             "handler"})
-    @HtmlUnitNYI(FF = {"listener", "handler", "capture", "listener", "handler", "capture", "listener", "handler",
-            "capture"},
-            FF_ESR = {"listener", "handler", "capture", "listener", "handler", "capture", "listener", "handler",
-            "capture"})
     public void dispatchEventInWorker() throws Exception {
         testInWorker(
                 "self.addEventListener('message', function(e) { log('listener'); });\n"
@@ -582,8 +576,6 @@ public class WorkerMessageEventTest extends WebDriverTestCase {
     @Alerts(DEFAULT = {"listener", "handler", "capture", "listener", "handler", "capture"},
             FF = {"capture", "listener", "handler", "capture", "listener", "handler"},
             FF_ESR = {"capture", "listener", "handler", "capture", "listener", "handler"})
-    @HtmlUnitNYI(FF = {"listener", "handler", "capture", "listener", "handler", "capture"},
-            FF_ESR = {"listener", "handler", "capture", "listener", "handler", "capture"})
     public void captureListenerLastInPage() throws Exception {
         testInPage(
                 "myWorker.addEventListener('message', function(e) { log('listener'); });\n"
@@ -835,10 +827,6 @@ public class WorkerMessageEventTest extends WebDriverTestCase {
             "handler"},
             FF_ESR = {"capture", "listener", "handler", "capture", "listener", "handler", "capture", "listener",
             "handler"})
-    @HtmlUnitNYI(FF = {"listener", "handler", "capture", "listener", "handler", "capture", "listener", "handler",
-            "capture"},
-            FF_ESR = {"listener", "handler", "capture", "listener", "handler", "capture", "listener", "handler",
-            "capture"})
     public void dispatchEventInPage() throws Exception {
         testInPage(
                 "myWorker.addEventListener('message', function(e) { log('listener'); });\n"
