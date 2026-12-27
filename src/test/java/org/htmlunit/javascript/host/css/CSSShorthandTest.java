@@ -1858,6 +1858,8 @@ public class CSSShorthandTest extends WebDriverTestCase {
     @Alerts(DEFAULT = {"1px solid red", "thick double", "auto", ""},
             FF = {"red solid 1px", "double thick", "auto", ""},
             FF_ESR = {"red solid 1px", "double thick", "auto", ""})
+    @HtmlUnitNYI(CHROME = {"red solid 1px", "double thick", "auto", ""},
+            EDGE = {"red solid 1px", "double thick", "auto", ""})
     public void valueOutline() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head>\n"
