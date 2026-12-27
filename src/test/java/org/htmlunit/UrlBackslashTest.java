@@ -17,6 +17,7 @@ package org.htmlunit;
 import java.net.URL;
 
 import org.htmlunit.junit.annotation.Alerts;
+import org.htmlunit.junit.annotation.HtmlUnitNYI;
 import org.htmlunit.util.MimeType;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
@@ -67,6 +68,8 @@ public class UrlBackslashTest extends WebDriverTestCase {
 
     /**
      * Two leading backslashes start a scheme relative url (with a host).
+     * Chrome and Edge on Windows create a file url for this (UNC path); this is different from the URL Standard and
+     * from Chrome on Linux.
      *
      * @throws Exception if the test fails
      */
@@ -74,6 +77,8 @@ public class UrlBackslashTest extends WebDriverTestCase {
     @Alerts(DEFAULT = {"file://example.com/a/b.html", "/a/b.html"},
             FF = {"http://example.com/a/b.html", "/a/b.html"},
             FF_ESR = {"http://example.com/a/b.html", "/a/b.html"})
+    @HtmlUnitNYI(CHROME = {"http://example.com/a/b.html", "/a/b.html"},
+            EDGE = {"http://example.com/a/b.html", "/a/b.html"})
     public void anchorHrefSchemeRelative() throws Exception {
         anchor("\\\\example.com\\a\\b.html");
     }
@@ -149,6 +154,8 @@ public class UrlBackslashTest extends WebDriverTestCase {
 
     /**
      * The URL constructor with a base url.
+     * Chrome and Edge on Windows create a file url for two leading backslashes (UNC path); this is different from the
+     * URL Standard and from Chrome on Linux.
      *
      * @throws Exception if the test fails
      */
@@ -156,6 +163,8 @@ public class UrlBackslashTest extends WebDriverTestCase {
     @Alerts(DEFAULT = {"http://h/x/a/b", "http://h/a", "file://other/a", "http://h/x/c?d\\e#f\\g"},
             FF = {"http://h/x/a/b", "http://h/a", "http://other/a", "http://h/x/c?d\\e#f\\g"},
             FF_ESR = {"http://h/x/a/b", "http://h/a", "http://other/a", "http://h/x/c?d\\e#f\\g"})
+    @HtmlUnitNYI(CHROME = {"http://h/x/a/b", "http://h/a", "http://other/a", "http://h/x/c?d\\e#f\\g"},
+            EDGE = {"http://h/x/a/b", "http://h/a", "http://other/a", "http://h/x/c?d\\e#f\\g"})
     public void urlCtorRelative() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"
