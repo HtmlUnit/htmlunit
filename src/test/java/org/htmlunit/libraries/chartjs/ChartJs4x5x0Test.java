@@ -26,6 +26,9 @@ import org.openqa.selenium.WebDriver;
 /**
  * Tests for compatibility with <a href="https://www.chartjs.org/">Chart.js</a>.
  *
+ * <p>Like the canvas tests, every test compares the data url of the canvas with the expected image
+ * (src/test/resources/org/htmlunit/libraries/chartjs/4.5.0/&lt;test name&gt;).
+ *
  * @author Ronald Brill
  */
 public class ChartJs4x5x0Test extends WebDriverTestCase {
@@ -54,14 +57,18 @@ public class ChartJs4x5x0Test extends WebDriverTestCase {
         doTest("simple_bar_chart");
     }
 
+    /**
+     * Opens the page and compares the image of the chart with the expectation.
+     */
     private void doTest(final String filename) throws Exception {
+        readExpectedAlertFromPng("4.5.0/" + filename);
+
         final WebDriver driver = getWebDriver();
         driver.get(getBaseUrl() + filename + ".html");
 
         // final WebElement chart = driver.findElement(By.id("myChart"));
         ((JavascriptExecutor) driver).executeScript("return document.getElementById('myLog').value = "
                         + "document.getElementById('myChart').toDataURL('image/png') + '§'");
-        final String expected = loadExpectation("/libraries/chartjs/4.5.0/expectations/" + filename, ".expected");
-        verifyTextArea2(driver, expected);
+        verifyTextArea2(driver, getExpectedAlerts());
     }
 }
