@@ -390,7 +390,7 @@ public class EventListenersContainer implements Serializable {
         if (!listeners.isEmpty()) {
             event.setCurrentTarget(jsNode_);
 
-            final HtmlPage page;
+            HtmlPage page;
             if (jsNode_ instanceof Window) {
                 page = (HtmlPage) jsNode_.getDomNodeOrDie();
             }
@@ -413,6 +413,12 @@ public class EventListenersContainer implements Serializable {
                 else {
                     throw new UnsupportedOperationException("TODO ");
                 }
+            }
+
+            if (page != null && page.getEnclosingWindow() == null) {
+                // the document has no window (e.g. created by DOMParser), the listeners run in the
+                // page of the script that created the document
+                page = (HtmlPage) jsNode_.getWindow().getDomNodeOrDie();
             }
 
             // no need for a copy, listeners are copy on write

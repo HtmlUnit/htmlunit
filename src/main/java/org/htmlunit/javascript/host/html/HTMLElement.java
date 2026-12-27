@@ -2406,6 +2406,10 @@ public class HTMLElement extends Element {
     @JsxGetter
     public Function getOnload() {
         if (this instanceof HTMLBodyElement) {
+            if (getDomNodeOrDie().getPage().getEnclosingWindow() == null) {
+                // the document has no window (e.g. created by DOMParser)
+                return null;
+            }
             return getWindow().getEventHandler(Event.TYPE_LOAD);
         }
 
@@ -2419,7 +2423,10 @@ public class HTMLElement extends Element {
     @JsxSetter
     public void setOnload(final Object onload) {
         if (this instanceof HTMLBodyElement) {
-            getWindow().setEventHandler(Event.TYPE_LOAD, onload);
+            // there is no window if the document was created e.g. by DOMParser
+            if (getDomNodeOrDie().getPage().getEnclosingWindow() != null) {
+                getWindow().setEventHandler(Event.TYPE_LOAD, onload);
+            }
             return;
         }
 

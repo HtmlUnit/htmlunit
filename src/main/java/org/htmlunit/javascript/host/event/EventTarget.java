@@ -491,6 +491,11 @@ public class EventTarget extends HtmlUnitScriptable {
      */
     public void setEventHandler(final String eventName, final Object value) {
         if (isEventHandlerOnWindow()) {
+            final DomNode node = getDomNodeOrNull();
+            if (node != null && node.getPage().getEnclosingWindow() == null) {
+                // the document has no window (e.g. created by DOMParser)
+                return;
+            }
             getWindow().getEventListenersContainer().setEventHandler(eventName, value);
             return;
         }

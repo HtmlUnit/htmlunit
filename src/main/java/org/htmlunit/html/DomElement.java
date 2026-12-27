@@ -1237,7 +1237,10 @@ public class DomElement extends DomNamespaceNode implements Element {
         // make enclosing window the current one
         final SgmlPage page = getPage();
         final WebClient webClient = page.getWebClient();
-        webClient.setCurrentWindow(page.getEnclosingWindow());
+        if (page.getEnclosingWindow() != null) {
+            // there is no window if the document was created e.g. by DOMParser
+            webClient.setCurrentWindow(page.getEnclosingWindow());
+        }
 
         if (!ignoreVisibility) {
             if (!(page instanceof HtmlPage)) {
@@ -1396,6 +1399,17 @@ public class DomElement extends DomNamespaceNode implements Element {
 
             webClient.loadDownloadedResponses();
             return (P) getPage().getWebClient().getCurrentWindow().getEnclosedPage();
+        }
+
+        if (page.getEnclosingWindow() == null) {
+            // the document has no window (e.g. created by DOMParser); the listeners are called and the
+            // state of a checkbox changes, but there is no navigation and no form submission
+            final boolean stateChanged = isStateUpdateFirst() && doClickStateUpdate(event, shiftKey, ctrlKey);
+            doClickFireClickEvent(event);
+            if (stateChanged) {
+                doClickFireChangeEvent();
+            }
+            return (P) page;
         }
 
         // may be different from page when working with "orphaned pages"

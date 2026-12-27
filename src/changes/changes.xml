@@ -9,6 +9,16 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                Document.parseHTML() implemented (with the default configuration of the sanitizer);
+                Document.parseHTMLUnsafe(undefined) no longer returns the current document.
+            </action>
+            <action type="fix" dev="rbri">
+                DOMParser.parseFromString(), Document.parseHTMLUnsafe(), and all other documents without a window: the
+                event handler attributes are not executed, and the handlers of the body or the frameset (e.g. onload)
+                no longer replace the handlers of the window. A click calls the listeners and no longer throws a
+                NullPointerException.
+            </action>
+            <action type="fix" dev="rbri">
                 DOMParser.parseFromString(), Document.parseHTMLUnsafe(), and all other documents without a window:
                 frames and iframes no longer throw a NullPointerException; they have no window until they are moved to
                 a page.

@@ -75,6 +75,7 @@ import org.htmlunit.html.HtmlRb;
 import org.htmlunit.html.HtmlRp;
 import org.htmlunit.html.HtmlRt;
 import org.htmlunit.html.HtmlRtc;
+import org.htmlunit.html.HtmlSanitizer;
 import org.htmlunit.html.HtmlScript;
 import org.htmlunit.html.HtmlSvg;
 import org.htmlunit.html.HtmlUnknownElement;
@@ -303,13 +304,69 @@ public class Document extends Node {
                     .typeError("Document.parseHTMLUnsafe: At least 1 argument required, but only 0 passed");
         }
 
-        final Window win = getWindow(thisObj);
-        if (JavaScriptEngine.isUndefined(args[0])) {
-            return win.getDocument();
+        return parseHTMLImpl(funObj, JavaScriptEngine.toString(args[0]));
+    }
+
+    /**
+     * Parses the given string of HTML and returns a new sanitized HTMLDocument. Only the default configuration
+     * of the sanitizer is supported, a configuration provided by the options is ignored.
+     *
+     * @param cx the current context
+     * @param scope the scope
+     * @param thisObj the scriptable this object
+     * @param args the arguments (the html code and the optional options)
+     * @param funObj the function object
+     * @return a newly created {@link org.htmlunit.javascript.host.html.HTMLDocument}
+     *
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Document/parseHTML_static">
+     *     MDN Documentation</a>
+     */
+    @JsxStaticFunction
+    public static Document parseHTML(final Context cx, final VarScope scope,
+            final Scriptable thisObj, final Object[] args, final Function funObj) {
+        if (args.length < 1) {
+            throw JavaScriptEngine
+                    .typeError("Document.parseHTML: At least 1 argument required, but only 0 passed");
         }
 
         final String html = JavaScriptEngine.toString(args[0]);
+        checkSanitizerOptions(args);
 
+        final Document document = parseHTMLImpl(funObj, html);
+        HtmlSanitizer.sanitize(document.getPage());
+        return document;
+    }
+
+    /**
+     * Throws a {@code TypeError} if the second argument is not a valid {@code SetHTMLOptions} dictionary.
+     *
+     * @param args the arguments
+     */
+    private static void checkSanitizerOptions(final Object[] args) {
+        if (args.length < 2 || args[1] == null || JavaScriptEngine.isUndefined(args[1])) {
+            return;
+        }
+        if (!(args[1] instanceof Scriptable options)) {
+            throw JavaScriptEngine.typeError("Document.parseHTML: The options are not an object");
+        }
+
+        final Object sanitizer = ScriptableObject.getProperty(options, "sanitizer");
+        if (sanitizer != Scriptable.NOT_FOUND && !JavaScriptEngine.isUndefined(sanitizer)
+                && !(sanitizer instanceof Scriptable)
+                && !"default".equals(JavaScriptEngine.toString(sanitizer))) {
+            throw JavaScriptEngine.typeError("Document.parseHTML: The sanitizer is not valid");
+        }
+    }
+
+    /**
+     * Parses the html code.
+     *
+     * @param funObj the called function
+     * @param html the html code
+     * @return the new document
+     */
+    private static Document parseHTMLImpl(final Function funObj, final String html) {
+        final Window win = getWindow(funObj);
         try {
             final WebWindow webWindow = win.getWebWindow();
             final WebResponse webResponse = new StringWebResponse(html, webWindow.getEnclosedPage().getUrl());

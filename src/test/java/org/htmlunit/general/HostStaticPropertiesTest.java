@@ -2074,10 +2074,6 @@ public class HostStaticPropertiesTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("parseHTML(),parseHTMLUnsafe()")
-    @HtmlUnitNYI(CHROME = "parseHTMLUnsafe()",
-            EDGE = "parseHTMLUnsafe()",
-            FF = "parseHTMLUnsafe()",
-            FF_ESR = "parseHTMLUnsafe()")
     public void document() throws Exception {
         test("Document");
     }
@@ -3686,10 +3682,6 @@ public class HostStaticPropertiesTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("-")
-    @HtmlUnitNYI(CHROME = "parseHTMLUnsafe()",
-            EDGE = "parseHTMLUnsafe()",
-            FF = "parseHTMLUnsafe()",
-            FF_ESR = "parseHTMLUnsafe()")
     public void htmlDocument() throws Exception {
         test("HTMLDocument");
     }
