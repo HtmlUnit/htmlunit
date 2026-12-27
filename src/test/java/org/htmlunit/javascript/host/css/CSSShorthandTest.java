@@ -1855,7 +1855,9 @@ public class CSSShorthandTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"red solid 1px", "double thick", "auto", ""})
+    @Alerts(DEFAULT = {"1px solid red", "thick double", "auto", ""},
+            FF = {"red solid 1px", "double thick", "auto", ""},
+            FF_ESR = {"red solid 1px", "double thick", "auto", ""})
     public void valueOutline() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head>\n"

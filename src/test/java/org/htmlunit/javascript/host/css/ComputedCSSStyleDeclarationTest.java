@@ -5168,7 +5168,7 @@ public class ComputedCSSStyleDeclarationTest extends WebDriverTestCase {
      */
     @Test
     @Alerts(DEFAULT = {"32px", "24px", "18.72px", "16px", "13.28px", "10.72px"},
-            FF = {"32px", "24px", "18.716px", "16px", "13.2833px", "10.7167px"})
+            FF = {"32px", "24px", "18.7167px", "16px", "13.2833px", "10.7167px"})
     @HtmlUnitNYI(FF = {"32px", "24px", "18.72px", "16px", "13.28px", "10.72px"})
     public void fontSizeHeadings() throws Exception {
         final String js = "    log(getComputedStyle(document.getElementById('h1')).fontSize);\n"

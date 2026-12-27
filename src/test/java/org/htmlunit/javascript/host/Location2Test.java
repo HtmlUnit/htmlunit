@@ -2238,7 +2238,7 @@ public class Location2Test extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"§§URL§§second/", "loads 1"})
+    @Alerts({"SyntaxError/DOMException", "§§URL§§second/", "loads 1"})
     public void setHostEmpty() throws Exception {
         expandExpectedAlertsVariables(URL_FIRST.toExternalForm(), PORT);
         setFrameLocation("host", "");

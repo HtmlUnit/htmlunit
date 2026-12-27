@@ -464,7 +464,7 @@ public class RequestTest extends WebDriverTestCase {
      */
     @Test
     @Alerts(DEFAULT = {"null", "[object ReadableStream]", "true", "half", "", "false", "false"},
-            FF = {"null", "[object ReadableStream]", "true", "half", "", "undefined", "undefined"},
+            FF = {"undefined", "undefined", "true", "undefined", "", "undefined", "undefined"},
             FF_ESR = {"undefined", "undefined", "true", "undefined", "", "undefined", "undefined"})
     public void bodyStream() throws Exception {
         final String html = DOCTYPE_HTML

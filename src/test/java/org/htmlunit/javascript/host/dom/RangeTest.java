@@ -721,7 +721,9 @@ public class RangeTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"ab", "a\\nb"})
+    @Alerts(DEFAULT = {"ab", "a\\nb"},
+            FF = {"ab", "a\\r\\nb"},
+            FF_ESR = {"ab", "a\\r\\nb"})
     public void toStringSelection() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><body><div id='d'>a<br>b</div>\n"

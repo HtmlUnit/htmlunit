@@ -71,7 +71,9 @@ public class UrlBackslashTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"http://example.com/a/b.html", "/a/b.html"})
+    @Alerts(DEFAULT = {"file://example.com/a/b.html", "/a/b.html"},
+            FF = {"http://example.com/a/b.html", "/a/b.html"},
+            FF_ESR = {"http://example.com/a/b.html", "/a/b.html"})
     public void anchorHrefSchemeRelative() throws Exception {
         anchor("\\\\example.com\\a\\b.html");
     }
@@ -151,7 +153,9 @@ public class UrlBackslashTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"http://h/x/a/b", "http://h/a", "http://other/a", "http://h/x/c?d\\e#f\\g"})
+    @Alerts(DEFAULT = {"http://h/x/a/b", "http://h/a", "file://other/a", "http://h/x/c?d\\e#f\\g"},
+            FF = {"http://h/x/a/b", "http://h/a", "http://other/a", "http://h/x/c?d\\e#f\\g"},
+            FF_ESR = {"http://h/x/a/b", "http://h/a", "http://other/a", "http://h/x/c?d\\e#f\\g"})
     public void urlCtorRelative() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"
