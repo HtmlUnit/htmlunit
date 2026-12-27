@@ -9,6 +9,10 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                HTMLTableRowElement: cells, insertCell(), deleteCell(), and the cellIndex of a cell ignore the cells
+                that are not children of the row (e.g. inside of a form).
+            </action>
+            <action type="fix" dev="rbri">
                 deleteRow() and deleteCell(): a missing index is a TypeError, undefined is handled as zero.
             </action>
             <action type="fix" dev="rbri">

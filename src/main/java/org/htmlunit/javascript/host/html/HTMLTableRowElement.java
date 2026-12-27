@@ -30,6 +30,7 @@ import org.htmlunit.html.HtmlTable;
 import org.htmlunit.html.HtmlTableBody;
 import org.htmlunit.html.HtmlTableFooter;
 import org.htmlunit.html.HtmlTableHeader;
+import org.htmlunit.html.HtmlTableCell;
 import org.htmlunit.html.HtmlTableRow;
 import org.htmlunit.javascript.HtmlUnitScriptable;
 import org.htmlunit.javascript.JavaScriptEngine;
@@ -132,7 +133,24 @@ public class HTMLTableRowElement extends HTMLElement {
         final HtmlTableRow row = (HtmlTableRow) getDomNodeOrDie();
 
         final HTMLCollection cells = new HTMLCollection(row, false);
-        cells.setElementsSupplier((Supplier<List<DomNode>> & Serializable) () -> new ArrayList<>(row.getCells()));
+        cells.setElementsSupplier((Supplier<List<DomNode>> & Serializable) () -> getCells(row));
+        return cells;
+    }
+
+    /**
+     * Returns the cells of the given row like the {@code cells} property; only the children of the row, not the
+     * cells inside of a form.
+     * @param row the row
+     * @return the cells
+     * @see <a href="https://html.spec.whatwg.org/multipage/tables.html#dom-tr-cells">HTML Standard</a>
+     */
+    static List<DomNode> getCells(final HtmlTableRow row) {
+        final List<DomNode> cells = new ArrayList<>();
+        for (final DomNode child : row.getChildren()) {
+            if (child instanceof HtmlTableCell) {
+                cells.add(child);
+            }
+        }
         return cells;
     }
 
@@ -173,14 +191,15 @@ public class HTMLTableRowElement extends HTMLElement {
         }
         final HtmlTableRow htmlRow = (HtmlTableRow) getDomNodeOrDie();
 
-        final boolean indexValid = position >= -1 && position <= htmlRow.getCells().size();
+        final List<DomNode> cells = getCells(htmlRow);
+        final boolean indexValid = position >= -1 && position <= cells.size();
         if (indexValid) {
             final DomElement newCell = ((HtmlPage) htmlRow.getPage()).createElement("td");
-            if (position == -1 || position == htmlRow.getCells().size()) {
+            if (position == -1 || position == cells.size()) {
                 htmlRow.appendChild(newCell);
             }
             else {
-                htmlRow.getCell(position).insertBefore(newCell);
+                cells.get(position).insertBefore(newCell);
             }
             return getScriptableFor(newCell);
         }
@@ -224,7 +243,8 @@ public class HTMLTableRowElement extends HTMLElement {
 
         final HtmlTableRow htmlRow = (HtmlTableRow) getDomNodeOrDie();
 
-        final int cellCount = htmlRow.getCells().size();
+        final List<DomNode> cells = getCells(htmlRow);
+        final int cellCount = cells.size();
         if (position == -1) {
             if (cellCount == 0) {
                 return;
@@ -239,7 +259,7 @@ public class HTMLTableRowElement extends HTMLElement {
                     DOMException.INDEX_SIZE_ERR);
         }
 
-        htmlRow.getCell(position).remove();
+        cells.get(position).remove();
     }
 
     /**

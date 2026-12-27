@@ -856,4 +856,114 @@ public class HTMLTableRowElementTest extends WebDriverTestCase {
     public void deleteCell_length() throws Exception {
         cells("  log(row.deleteCell.length);\n");
     }
+
+    /**
+     * Cells inside of a form are not cells of the row.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("a b c")
+    public void cells_form() throws Exception {
+        cells("  var form = el('form', 'f', [el('td', 'x')]);\n"
+                + "  row.insertBefore(form, row.childNodes[1]);\n"
+                + "  log(ids(row.cells));\n");
+    }
+
+    /**
+     * Cells inside of a form are not counted.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("a x c")
+    public void deleteCell_form() throws Exception {
+        cells("  var form = el('form', 'f', [el('td', 'x')]);\n"
+                + "  row.insertBefore(form, row.childNodes[1]);\n"
+                + "  row.deleteCell(1);\n"
+                + "  log(ids(row.querySelectorAll('td, th')));\n");
+    }
+
+    /**
+     * Cells inside of a form are not counted for the maximum index.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("IndexSizeError/DOMException")
+    public void deleteCell_formInvalidIndex() throws Exception {
+        cells("  var form = el('form', 'f', [el('td', 'x')]);\n"
+                + "  row.insertBefore(form, row.childNodes[1]);\n"
+                + "  row.deleteCell(3);\n"
+                + "  log(ids(row.querySelectorAll('td, th')));\n");
+    }
+
+    /**
+     * The new cell is inserted in front of the next cell of the row.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("a x new b c")
+    public void insertCell_form() throws Exception {
+        cells("  var form = el('form', 'f', [el('td', 'x')]);\n"
+                + "  row.insertBefore(form, row.childNodes[1]);\n"
+                + "  row.insertCell(1);\n"
+                + "  log(ids(row.querySelectorAll('td, th')));\n");
+    }
+
+    /**
+     * Cells inside of a form are not counted for the maximum index.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("IndexSizeError/DOMException")
+    public void insertCell_formInvalidIndex() throws Exception {
+        cells("  var form = el('form', 'f', [el('td', 'x')]);\n"
+                + "  row.insertBefore(form, row.childNodes[1]);\n"
+                + "  row.insertCell(4);\n"
+                + "  log(ids(row.querySelectorAll('td, th')));\n");
+    }
+
+    /**
+     * A cell inside of a form has no index.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("-1 0 1 2")
+    public void cellIndex_form() throws Exception {
+        cells("  var form = el('form', 'f', [el('td', 'x')]);\n"
+                + "  row.insertBefore(form, row.childNodes[1]);\n"
+                + "  log(form.firstChild.cellIndex + ' '\n"
+                + "      + row.cells[0].cellIndex + ' ' + row.cells[1].cellIndex + ' ' + row.cells[2].cellIndex);\n");
+    }
+
+    /**
+     * A cell inside of a form of the html is a child of the row.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("a b c")
+    public void cells_formParsed() throws Exception {
+        cells("  var div = document.createElement('div');\n"
+                + "  div.innerHTML = '<table><tr><td id=a></td>'\n"
+                + "      + '<form><td id=b></td></form><td id=c></td></tr></table>';\n"
+                + "  log(ids(div.querySelector('tr').cells));\n");
+    }
+
+    /**
+     * The parent of the cell is no row.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("-1")
+    public void cellIndex_div() throws Exception {
+        cells("  var div = el('div', 'd', [el('td', 'x')]);\n"
+                + "  row.appendChild(div);\n"
+                + "  log(div.firstChild.cellIndex);\n");
+    }
 }

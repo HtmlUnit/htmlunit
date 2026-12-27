@@ -100,17 +100,16 @@ public class HTMLTableCellElement extends HTMLElement {
 
     /**
      * Returns the index of this cell within the parent row.
-     * @return the index of this cell within the parent row
+     * @return the index of this cell within the parent row; -1 if the parent is no row
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLTableCellElement/cellIndex">MDN Documentation</a>
      */
     @JsxGetter
     public int getCellIndex() {
-        final HtmlTableCell cell = (HtmlTableCell) getDomNodeOrDie();
-        final HtmlTableRow row = cell.getEnclosingRow();
-        if (row == null) { // a not attached document.createElement('TD')
-            return Integer.valueOf(-1);
+        final DomNode cell = getDomNodeOrDie();
+        if (cell.getParentNode() instanceof HtmlTableRow row) {
+            return HTMLTableRowElement.getCells(row).indexOf(cell);
         }
-        return Integer.valueOf(row.getCells().indexOf(cell));
+        return -1;
     }
 
     /**
