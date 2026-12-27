@@ -327,14 +327,17 @@ public class DedicatedWorkerGlobalScope extends WorkerGlobalScope {
 
         final HtmlUnitContextFactory cf =
                 owningWindow_.getWebWindow().getWebClient().getJavaScriptEngine().getContextFactory();
+        final HtmlPage page = (HtmlPage) owningWindow_.getDocument().getPage();
         final ContextAction<Object> action = cx -> {
-            target.fireEvent(event);
+            // not while a script is running, the script might register the listeners
+            synchronized (page.getScriptLock()) {
+                target.fireEvent(event);
+            }
             return null;
         };
         final JavaScriptJob job = new WorkerJob(cf, action,
                 description + ": " + JavaScriptEngine.toString(message));
 
-        final HtmlPage page = (HtmlPage) owningWindow_.getDocument().getPage();
         owningWindow_.getWebWindow().getJobManager().addJob(job, page);
     }
 

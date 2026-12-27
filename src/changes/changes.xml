@@ -9,6 +9,10 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                Worker: the error event of a worker that is not started and the message events are never fired while a
+                script is running; events got lost if the script registered the listener too late.
+            </action>
+            <action type="fix" dev="rbri">
                 Worker: the listeners registered with capture are called for the messages to and from a worker, the
                 onmessage handler of the worker is called in the order of the registration, and
                 stopImmediatePropagation(), the options of the listeners, and handleEvent() are supported. The message

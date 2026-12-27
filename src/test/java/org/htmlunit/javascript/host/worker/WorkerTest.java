@@ -834,6 +834,60 @@ public class WorkerTest extends WebDriverTestCase {
         verifyTitle2(DEFAULT_WAIT_TIME, getWebDriver(), getExpectedAlerts());
     }
 
+    /**
+     * The error event is not fired while the script creating the worker is running.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"registered", "error"})
+    public void errorEventHandlerRegisteredLate() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<meta http-equiv='Content-Security-Policy' content=\"worker-src 'none'\">\n"
+            + "</head><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "var myWorker = new Worker('worker.js');\n"
+            + "var end = Date.now() + 200;\n"
+            + "while (Date.now() < end) { }\n"
+            + "myWorker.onerror = function(e) { log(e.type); };\n"
+            + "log('registered');\n"
+            + "</script></body></html>\n";
+
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "worker.js"), "", MimeType.TEXT_JAVASCRIPT);
+
+        loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, getWebDriver(), getExpectedAlerts());
+    }
+
+    /**
+     * The error event is not fired while the script creating the worker is running.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"registered", "error"})
+    public void errorEventListenerRegisteredLate() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<meta http-equiv='Content-Security-Policy' content=\"worker-src 'none'\">\n"
+            + "</head><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "var myWorker = new Worker('worker.js');\n"
+            + "var end = Date.now() + 200;\n"
+            + "while (Date.now() < end) { }\n"
+            + "myWorker.addEventListener('error', function(e) { log(e.type); });\n"
+            + "log('registered');\n"
+            + "</script></body></html>\n";
+
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "worker.js"), "", MimeType.TEXT_JAVASCRIPT);
+
+        loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, getWebDriver(), getExpectedAlerts());
+    }
+
     private void testJsBytes(final Charset bytesCharset, final String contentType) throws Exception {
         testJsBytes(PROBE_JS, bytesCharset, contentType);
     }
