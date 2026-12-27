@@ -119,19 +119,12 @@ public class WebClient3Test extends WebDriverTestCase {
 
     /**
      * Was causing a "java.net.URISyntaxException: Malformed escape pair".
-     * HtmlUnit now escapes the "%%" to "%25%25" to build a valid URL but FF doesn't care
-     * and sends the invalid "%%" sequence as it.
-     * This will be quite difficult to simulate FF here as HttpClient's HttpRequestBase
-     * uses URI and "%%" can't be part of the query string for a URI.
+     * The invalid "%%" sequence is sent as it is; the server (jetty) does not accept this.
      * @throws Exception if the test fails
      */
     @Test
     @Alerts("0")
-    @HtmlUnitNYI(CHROME = "1",
-            EDGE = "1",
-            FF = "1",
-            FF_ESR = "1")
-    public void escapeRequestQuery2a() throws Exception {
+    public void escapeRequestQuery2() throws Exception {
         getMockWebConnection().setDefaultResponse("");
 
         final URL url = new URL(URL_FIRST, "foo.png?cb=%%RANDOM_NUMBER%%");
@@ -140,21 +133,6 @@ public class WebClient3Test extends WebDriverTestCase {
         // real browsers do not send this request
         // 'Unable to parse URI query'
         assertEquals(Integer.parseInt(getExpectedAlerts()[0]), getMockWebConnection().getRequestCount());
-    }
-
-    /**
-     * Was causing a "java.net.URISyntaxException: Malformed escape pair".
-     * This is a simplified version of {@link #escapeRequestQuery2a()} only testing
-     * that no exception is thrown. The request performed is not fully correct.
-     * This test can be removed once {@link #escapeRequestQuery2a()} runs correctly.
-     * @throws Exception if the test fails
-     */
-    @Test
-    public void escapeRequestQuery2b() throws Exception {
-        getMockWebConnection().setDefaultResponse("");
-
-        final URL url = new URL(URL_FIRST, "foo.png?cb=%%RANDOM_NUMBER%%");
-        loadPage2("", url);
     }
 
     /**

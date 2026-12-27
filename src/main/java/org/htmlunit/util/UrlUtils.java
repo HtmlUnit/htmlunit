@@ -425,27 +425,23 @@ public final class UrlUtils {
      */
     private static String encode(final String unescaped, final BitSet allowed, final Charset charset) {
         final byte[] bytes = unescaped.getBytes(charset);
-        final byte[] bytes2 = encodeUrl(allowed, bytes);
-        return encodePercentSign(bytes2);
+        return new String(encodeUrl(allowed, bytes), US_ASCII);
     }
 
     /**
      * Encodes every occurrence of the escape character '%' in the given input
-     * string that is not followed by two hexadecimal characters.
-     * @param input the input bytes
+     * string that is not followed by two hexadecimal characters. The browsers don't do this, but
+     * {@link URI} does not support an invalid escape sequence.
+     * @param input the input
      * @return the given input string where every occurrence of <code>%</code> in
      *         invalid escape sequences has been replace by <code>%25</code>
      */
-    private static String encodePercentSign(final byte[] input) {
-        if (input == null) {
-            return null;
-        }
-
-        final StringBuilder result = new StringBuilder(new String(input, US_ASCII));
+    private static String encodePercentSign(final String input) {
+        final StringBuilder result = new StringBuilder(input);
         int state = 0;
         int offset = 0;
-        for (int i = 0; i < input.length; i++) {
-            final byte b = input[i];
+        for (int i = 0; i < input.length(); i++) {
+            final char b = input.charAt(i);
             if (state == 0 && b == '%') {
                 state = 1;
             }
@@ -467,7 +463,7 @@ public final class UrlUtils {
             }
         }
         if (state == 1 || state == 2) {
-            final int st = input.length - state + offset;
+            final int st = input.length() - state + offset;
             result.replace(st, st + 1, "%25");
         }
         return result.toString();
@@ -2176,7 +2172,8 @@ public final class UrlUtils {
     }
 
     /**
-     * Constructs a {@link URI} using the specified URL.
+     * Constructs a {@link URI} using the specified URL. A '%' that is not part of a valid escape sequence is
+     * encoded because this is not supported by {@link URI}.
      *
      * @param url the URL
      * @param query the query
@@ -2208,10 +2205,10 @@ public final class UrlUtils {
             buffer.append('/');
         }
         if (path != null) {
-            buffer.append(path);
+            buffer.append(encodePercentSign(path));
         }
         if (query != null) {
-            buffer.append('?').append(query);
+            buffer.append('?').append(encodePercentSign(query));
         }
         return new URI(buffer.toString());
     }

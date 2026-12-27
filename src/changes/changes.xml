@@ -9,6 +9,10 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                A '%' that is not part of a valid escape sequence is no longer encoded as '%25' in the path and the
+                query of the request url, and empty path segments ('//') are no longer removed from the request.
+            </action>
+            <action type="fix" dev="rbri">
                 HTMLTableRowElement: cells, insertCell(), deleteCell(), and the cellIndex of a cell ignore the cells
                 that are not children of the row (e.g. inside of a form).
             </action>

@@ -314,10 +314,6 @@ public class HttpWebConnection3Test extends WebDriverTestCase {
      */
     @Test
     @Alerts("para=%u65E5")
-    @HtmlUnitNYI(CHROME = "para=%25u65E5",
-            EDGE = "para=%25u65E5",
-            FF = "para=%25u65E5",
-            FF_ESR = "para=%25u65E5")
     public void queryString() throws Exception {
         final String response = "HTTP/1.1 302 Found\r\n"
                 + "Content-Length: 0\r\n"

@@ -307,7 +307,8 @@ public class HttpWebConnection implements WebConnection {
         // chars in the URL.
         final URL url = UrlUtils.encodeUrl(webRequest.getUrl(), charset);
 
-        URI uri = UrlUtils.toURI(url, escapeQuery(url.getQuery()));
+        String requestQuery = url.getQuery();
+        URI uri = UrlUtils.toURI(url, requestQuery);
         if (getVirtualHost() != null) {
             uri = URI.create(getVirtualHost());
         }
@@ -398,11 +399,20 @@ public class HttpWebConnection implements WebConnection {
             // GET, TRACE, HEAD
             final List<NameValuePair> pairs = webRequest.getRequestParameters();
             if (!pairs.isEmpty()) {
-                final String query = HttpUtils.toQueryFormFields(pairs, charset);
-                uri = UrlUtils.toURI(url, query);
+                requestQuery = HttpUtils.toQueryFormFields(pairs, charset);
+                uri = UrlUtils.toURI(url, requestQuery);
                 httpMethod.setURI(uri);
             }
         }
+
+        // the URI is only a normalized version of the url, the request has to contain the url like it is
+        final String path = url.getPath();
+        String requestTarget = path.startsWith("/") ? path : "/" + path;
+        if (requestQuery != null) {
+            requestTarget += "?" + requestQuery;
+        }
+        httpContext.setAttribute(HtmlUnitHttpRequestExecutor.REQUEST_TARGET,
+                getVirtualHost() == null ? requestTarget : null);
 
         configureHttpProcessorBuilder(httpClientBuilder, webRequest);
 
@@ -431,13 +441,6 @@ public class HttpWebConnection implements WebConnection {
         httpContext.removeAttribute(HttpClientContext.CREDS_PROVIDER);
         httpContext.removeAttribute(HttpClientContext.TARGET_AUTH_STATE);
         return httpMethod;
-    }
-
-    private static String escapeQuery(final String query) {
-        if (query == null) {
-            return null;
-        }
-        return query.replace("%%", "%25%25");
     }
 
     /**

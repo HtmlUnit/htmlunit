@@ -645,52 +645,54 @@ public class UrlUtilsTest {
     }
 
     /**
+     * A '%' is never changed, also if it is not part of a valid escape sequence.
      * Tests for #1587.
      * @throws Exception if the test fails
      */
     @Test
     public void percentEncoding() throws Exception {
         URL url = new URL("http://localhost/bug%.html");
-        assertEquals("http://localhost/bug%25.html",
+        assertEquals("http://localhost/bug%.html",
                 UrlUtils.encodeUrl(url, ISO_8859_1).toExternalForm());
 
         url = new URL("http://localhost/bug%a.html");
-        assertEquals("http://localhost/bug%25a.html",
+        assertEquals("http://localhost/bug%a.html",
                 UrlUtils.encodeUrl(url, ISO_8859_1).toExternalForm());
 
         url = new URL("http://localhost/bug%ak.html");
-        assertEquals("http://localhost/bug%25ak.html",
+        assertEquals("http://localhost/bug%ak.html",
                 UrlUtils.encodeUrl(url, ISO_8859_1).toExternalForm());
 
         url = new URL("http://localhost/bug.html?namelist=Woman%2g%20Daily");
-        assertEquals("http://localhost/bug.html?namelist=Woman%252g%20Daily",
+        assertEquals("http://localhost/bug.html?namelist=Woman%2g%20Daily",
                 UrlUtils.encodeUrl(url, ISO_8859_1).toExternalForm());
 
         url = new URL("http://localhost/bug.html?namelist=Woman%u2122%20Daily");
-        assertEquals("http://localhost/bug.html?namelist=Woman%25u2122%20Daily",
+        assertEquals("http://localhost/bug.html?namelist=Woman%u2122%20Daily",
                 UrlUtils.encodeUrl(url, ISO_8859_1).toExternalForm());
 
         url = new URL("http://localhost/bug.html?%");
-        assertEquals("http://localhost/bug.html?%25",
+        assertEquals("http://localhost/bug.html?%",
                 UrlUtils.encodeUrl(url, ISO_8859_1).toExternalForm());
 
         url = new URL("http://localhost/bug.html?%2");
-        assertEquals("http://localhost/bug.html?%252",
+        assertEquals("http://localhost/bug.html?%2",
                 UrlUtils.encodeUrl(url, ISO_8859_1).toExternalForm());
 
         url = new URL("http://localhost/bug.html?%2x");
-        assertEquals("http://localhost/bug.html?%252x",
+        assertEquals("http://localhost/bug.html?%2x",
                 UrlUtils.encodeUrl(url, ISO_8859_1).toExternalForm());
     }
 
     /**
+     * A '%' is never changed, also if it is not part of a valid escape sequence.
      * Tests for #1951.
      * @throws Exception if the test fails
      */
     @Test
     public void percentEncoding2() throws Exception {
         URL url = new URL("http://localhost/foo%%20bar.html");
-        assertEquals("http://localhost/foo%25%20bar.html",
+        assertEquals("http://localhost/foo%%20bar.html",
                 UrlUtils.encodeUrl(url, ISO_8859_1).toExternalForm());
 
         url = new URL("http://localhost/foo%20bar.html");
@@ -698,19 +700,19 @@ public class UrlUtilsTest {
                 UrlUtils.encodeUrl(url, ISO_8859_1).toExternalForm());
 
         url = new URL("http://localhost/foo%ar.html");
-        assertEquals("http://localhost/foo%25ar.html",
+        assertEquals("http://localhost/foo%ar.html",
                 UrlUtils.encodeUrl(url, ISO_8859_1).toExternalForm());
 
         url = new URL("http://localhost/foo%%xyz.html");
-        assertEquals("http://localhost/foo%25%25xyz.html",
+        assertEquals("http://localhost/foo%%xyz.html",
                 UrlUtils.encodeUrl(url, ISO_8859_1).toExternalForm());
 
         url = new URL("http://localhost/foo%20%xyz.html");
-        assertEquals("http://localhost/foo%20%25xyz.html",
+        assertEquals("http://localhost/foo%20%xyz.html",
                 UrlUtils.encodeUrl(url, ISO_8859_1).toExternalForm());
 
         url = new URL("http://localhost/foo%2x%bar.html");
-        assertEquals("http://localhost/foo%252x%bar.html",
+        assertEquals("http://localhost/foo%2x%bar.html",
                 UrlUtils.encodeUrl(url, ISO_8859_1).toExternalForm());
     }
 
@@ -1245,7 +1247,7 @@ public class UrlUtilsTest {
      */
     @Test
     public void encodeUrlAnchor() throws Exception {
-        assertEquals("http://localhost/a%25?b%25#c%",
+        assertEquals("http://localhost/a%?b%#c%",
                 UrlUtils.encodeUrl(new URL("http://localhost/a%?b%#c%"), ISO_8859_1).toExternalForm());
         assertEquals("http://localhost/##a#%20[b]",
                 UrlUtils.encodeUrl(new URL("http://localhost/##a# [b]"), ISO_8859_1).toExternalForm());
@@ -1292,5 +1294,24 @@ public class UrlUtilsTest {
         assertEquals("http://a.org/x/c", UrlUtils.parseUrl("http:c", "http://a.org/x/b").toExternalForm());
         assertThrows(MalformedURLException.class, () -> UrlUtils.parseUrl("b", "mailto:a"));
         assertThrows(MalformedURLException.class, () -> UrlUtils.parseUrl("http://a.org", "b"));
+    }
+
+    /**
+     * Test for {@link UrlUtils#toURI(URL, String)}; an URI does not support invalid escape sequences.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void toURIPercent() throws Exception {
+        assertEquals("http://localhost/a%25",
+                UrlUtils.toURI(new URL("http://localhost/a%"), null).toString());
+        assertEquals("http://localhost/a%25zz%252",
+                UrlUtils.toURI(new URL("http://localhost/a%zz%2"), null).toString());
+        assertEquals("http://localhost/%25%25%2541",
+                UrlUtils.toURI(new URL("http://localhost/%%%2541"), null).toString());
+        assertEquals("http://localhost/a%41?b%25",
+                UrlUtils.toURI(new URL("http://localhost/a%41?ignored"), "b%").toString());
+        assertEquals("http://localhost/?%25%25x%25%25",
+                UrlUtils.toURI(new URL("http://localhost"), "%%x%%").toString());
     }
 }
