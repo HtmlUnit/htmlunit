@@ -337,7 +337,7 @@ public class HtmlButton extends HtmlElement implements DisabledElement, Submitta
             return false;
         }
 
-        return !isDisabled();
+        return !isDisabled() && !isInsideDatalist();
     }
 
     /**

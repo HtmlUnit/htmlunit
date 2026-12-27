@@ -519,7 +519,9 @@ public class HtmlForm extends HtmlElement {
     @Override
     public boolean isValid() {
         for (final HtmlElement element : getFormElements()) {
-            if (!element.isValid()) {
+            // elements barred from the constraint validation are ignored
+            if (element instanceof ValidatableHtmlElement validatable
+                    && validatable.willValidate() && !element.isValid()) {
                 return false;
             }
         }

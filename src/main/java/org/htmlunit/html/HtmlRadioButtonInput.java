@@ -297,24 +297,34 @@ public class HtmlRadioButtonInput extends HtmlInput implements LabelableElement 
         return false;
     }
 
+    /**
+     * {@inheritDoc}
+     * <p>If one radio button of the group is required and none is checked, the value is missing
+     * for all radio buttons of the group.</p>
+     */
     @Override
     public boolean isValueMissingValidityState() {
-        if (!isAttributeDefined(getAttributeDirect(ATTRIBUTE_REQUIRED))) {
-            return false;
-        }
         final String name = getNameAttribute();
-        if (!isAttributeDefined(name)) {
+        if (isChecked() || StringUtils.isEmptyOrNull(name)) {
+            // without a name the radio button is not part of a group
             return false;
         }
 
-        for (final DomElement htmlElement : getElementsWithSameName(getPage(), name)) {
-            if (htmlElement instanceof HtmlRadioButtonInput radioInput) {
-                if (name.equals(radioInput.getNameAttribute()) && radioInput.isChecked()) {
+        final HtmlForm form = getEnclosingForm();
+        // this radio button is not part of the candidates if it has no parent
+        boolean required = isRequired();
+
+        for (final DomElement htmlElement : getGroupCandidates(name)) {
+            if (htmlElement instanceof HtmlRadioButtonInput radioInput
+                    && name.equals(radioInput.getNameAttribute())
+                    && radioInput.getEnclosingForm() == form) {
+                if (radioInput.isChecked()) {
                     return false;
                 }
+                required = required || radioInput.isRequired();
             }
         }
-        return true;
+        return required;
     }
 
     /**
@@ -331,5 +341,24 @@ public class HtmlRadioButtonInput extends HtmlInput implements LabelableElement 
             return htmlPage.getElementsByName(name);
         }
         return page.getHtmlElementDescendants();
+    }
+
+    /**
+     * Returns the candidates for the radio button group of this element; only the elements of the
+     * same tree are returned. This works also if this element is not attached to the page.
+     *
+     * @param name the name of the group
+     * @return the candidates
+     */
+    private Iterable<? extends DomElement> getGroupCandidates(final String name) {
+        if (isAttachedToPage() && getPage() instanceof HtmlPage) {
+            return getElementsWithSameName(getPage(), name);
+        }
+
+        DomNode root = this;
+        while (root.getParentNode() != null) {
+            root = root.getParentNode();
+        }
+        return root.getHtmlElementDescendants();
     }
 }

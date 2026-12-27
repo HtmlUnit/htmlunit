@@ -561,6 +561,16 @@ public abstract class HtmlElement extends DomElement {
     }
 
     /**
+     * Returns whether this element has a {@link HtmlDataList} ancestor. Such an element is barred from
+     * the constraint validation.
+     *
+     * @return {@code true} if there is a {@code datalist} ancestor
+     */
+    boolean isInsideDatalist() {
+        return getEnclosingElement(HtmlDataList.TAG_NAME) != null;
+    }
+
+    /**
      * Returns the form which contains this element, or {@code null} if this element is not inside
      * a form.
      * @return the form which contains this element

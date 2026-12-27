@@ -9,6 +9,11 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                Form validation: all radio buttons of a group (same form, same name) are invalid if one of them is
+                required and none is checked; the invalid event is fired for all of them. Controls inside of a
+                datalist are not validated, and form:valid/form:invalid ignore all controls that are not validated.
+            </action>
+            <action type="fix" dev="rbri">
                 WebSocket: the events are never fired and the readyState is never changed while a script is running;
                 events got lost if the script registered the handler too late. An exception thrown by an event handler
                 no longer closes the connection.

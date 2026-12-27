@@ -705,7 +705,7 @@ public class HtmlSelect extends HtmlElement implements DisabledElement, Submitta
      */
     @Override
     public boolean willValidate() {
-        return !isDisabled();
+        return !isDisabled() && !isInsideDatalist();
     }
 
     /**
