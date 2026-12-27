@@ -9,6 +9,12 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                Worker: the listeners registered with capture are called for the messages to and from a worker, the
+                onmessage handler of the worker is called in the order of the registration, and
+                stopImmediatePropagation(), the options of the listeners, and handleEvent() are supported. The message
+                event has a target, a source (null), and ports.
+            </action>
+            <action type="fix" dev="rbri">
                 Events: the flags set by stopPropagation(), stopImmediatePropagation(), and cancelBubble are reset at
                 the end of the dispatch (in Chrome and Edge only if the target is a node); the same event can be
                 dispatched again. An event stopped before the dispatch does not call any listener, cancelBubble =

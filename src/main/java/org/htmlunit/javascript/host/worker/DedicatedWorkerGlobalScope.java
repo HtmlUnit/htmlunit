@@ -23,7 +23,6 @@ import java.net.URL;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 import org.apache.commons.logging.Log;
@@ -61,6 +60,7 @@ import org.htmlunit.javascript.host.Window;
 import org.htmlunit.javascript.host.WindowOrWorkerGlobalScopeMixin;
 import org.htmlunit.javascript.host.dom.DOMException;
 import org.htmlunit.javascript.host.event.Event;
+import org.htmlunit.javascript.host.event.EventTarget;
 import org.htmlunit.javascript.host.event.MessageEvent;
 import org.htmlunit.javascript.host.event.SecurityPolicyViolationEvent;
 import org.htmlunit.javascript.host.fetch.Fetch;
@@ -289,72 +289,53 @@ public class DedicatedWorkerGlobalScope extends WorkerGlobalScope {
      */
     @JsxFunction
     public void postMessage(final Object message) {
-        final MessageEvent event = new MessageEvent();
-        // the origin of a message between a worker and its owner is the empty string
-        event.initMessageEvent(Event.TYPE_MESSAGE, false, false, message, "", "",
-                                    owningWindow_, JavaScriptEngine.UNDEFINED);
-        event.setParentScope(getTopLevelScope(getParentScope()));
-        event.setPrototype(owningWindow_.getPrototype(event.getClass()));
-
         if (LOG.isDebugEnabled()) {
-            LOG.debug("[DedicatedWorker] postMessage: {}" + message);
+            LOG.debug("[DedicatedWorker] postMessage: " + message);
         }
-        final JavaScriptEngine jsEngine =
-                (JavaScriptEngine) owningWindow_.getWebWindow().getWebClient().getJavaScriptEngine();
-        final ContextAction<Object> action = cx -> {
-            worker_.getEventListenersContainer().executeCapturingListeners(event, null);
-            final Object[] args = {event};
-            worker_.getEventListenersContainer().executeBubblingListeners(event, args);
-            return null;
-        };
-
-        final HtmlUnitContextFactory cf = jsEngine.getContextFactory();
-
-        final JavaScriptJob job = new WorkerJob(cf, action, "postMessage: " + JavaScriptEngine.toString(message));
-
-        final HtmlPage page = (HtmlPage) owningWindow_.getDocument().getPage();
-        owningWindow_.getWebWindow().getJobManager().addJob(job, page);
+        fireMessageEvent(worker_, owningWindow_.getPrototype(MessageEvent.class), message, "postMessage");
     }
 
+    /**
+     * Fires the message event at this scope; called for a message posted by the page.
+     *
+     * @param message the posted message
+     */
     void messagePosted(final Object message) {
-        final MessageEvent event = new MessageEvent();
-        // the origin of a message between a worker and its owner is the empty string
-        event.initMessageEvent(Event.TYPE_MESSAGE, false, false, message, "", "",
-                                    owningWindow_, JavaScriptEngine.UNDEFINED);
-        event.setParentScope(getTopLevelScope(getParentScope()));
-        event.setPrototype(owningWindow_.getPrototype(event.getClass()));
+        fireMessageEvent(this, getPrototype(MessageEvent.class), message, "messagePosted");
+    }
 
-        final JavaScriptEngine jsEngine =
-                (JavaScriptEngine) owningWindow_.getWebWindow().getWebClient().getJavaScriptEngine();
+    /**
+     * Fires the message event (async).
+     *
+     * @param target the target of the event, the {@link Worker} or the global scope of the worker
+     * @param prototype the prototype of the event in the scope of the target
+     * @param message the posted message
+     * @param description the description of the job
+     */
+    private void fireMessageEvent(final EventTarget target, final Scriptable prototype, final Object message,
+            final String description) {
+        final TopLevel scope = getTopLevelScope(target.getParentScope());
+
+        final MessageEvent event = new MessageEvent();
+        event.setParentScope(scope);
+        event.setPrototype(prototype);
+        // the origin of a message between a worker and its owner is the empty string, there is no source
+        event.initMessageEvent(Event.TYPE_MESSAGE, false, false, message, "", "",
+                                    null, JavaScriptEngine.newArray(scope, 0));
+        event.setTarget(target);
+        event.setSrcElement(target);
+
+        final HtmlUnitContextFactory cf =
+                owningWindow_.getWebWindow().getWebClient().getJavaScriptEngine().getContextFactory();
         final ContextAction<Object> action = cx -> {
-            executeEvent(cx, event);
+            target.fireEvent(event);
             return null;
         };
-
-        final HtmlUnitContextFactory cf = jsEngine.getContextFactory();
-
-        final JavaScriptJob job = new WorkerJob(cf, action, "messagePosted: " + JavaScriptEngine.toString(message));
+        final JavaScriptJob job = new WorkerJob(cf, action,
+                description + ": " + JavaScriptEngine.toString(message));
 
         final HtmlPage page = (HtmlPage) owningWindow_.getDocument().getPage();
         owningWindow_.getWebWindow().getJobManager().addJob(job, page);
-    }
-
-    void executeEvent(final Context cx, final MessageEvent event) {
-        final List<Scriptable> handlers = getEventListenersContainer().getListeners(Event.TYPE_MESSAGE, false);
-        if (handlers != null) {
-            final Object[] args = {event};
-            for (final Scriptable scriptable : handlers) {
-                if (scriptable instanceof Function handlerFunction) {
-                    handlerFunction.call(cx, ScriptableObject.getTopLevelScope(event.getParentScope()), this, args);
-                }
-            }
-        }
-
-        final Function handlerFunction = getEventHandler(Event.TYPE_MESSAGE);
-        if (handlerFunction != null) {
-            final Object[] args = {event};
-            handlerFunction.call(cx, getParentScope(), this, args);
-        }
     }
 
     /**
