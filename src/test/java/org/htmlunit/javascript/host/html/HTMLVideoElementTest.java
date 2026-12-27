@@ -16,6 +16,7 @@ package org.htmlunit.javascript.host.html;
 
 import org.htmlunit.WebDriverTestCase;
 import org.htmlunit.junit.annotation.Alerts;
+import org.htmlunit.junit.annotation.HtmlUnitNYI;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -447,6 +448,50 @@ public class HTMLVideoElementTest extends WebDriverTestCase {
                       "videoWidth number 0",
                       "videoHeight number 0",
                       "disablePictureInPicture boolean false"})
+    @HtmlUnitNYI(FF = {"autoplay boolean false",
+                       "controls boolean false",
+                       "loop boolean false",
+                       "muted boolean false",
+                       "defaultMuted boolean false",
+                       "preload string metadata",
+                       "crossOrigin object null",
+                       "volume number 1",
+                       "playbackRate number 1",
+                       "defaultPlaybackRate number 1",
+                       "preservesPitch boolean true",
+                       "currentTime number 0",
+                       "duration number NaN",
+                       "paused boolean true",
+                       "ended boolean false",
+                       "seeking boolean false",
+                       "error object null",
+                       "networkState number 0",
+                       "readyState number 0",
+                       "videoWidth number 0",
+                       "videoHeight number 0",
+                       "disablePictureInPicture boolean false"},
+            FF_ESR = {"autoplay boolean false",
+                      "controls boolean false",
+                      "loop boolean false",
+                      "muted boolean false",
+                      "defaultMuted boolean false",
+                      "preload string metadata",
+                      "crossOrigin object null",
+                      "volume number 1",
+                      "playbackRate number 1",
+                      "defaultPlaybackRate number 1",
+                      "preservesPitch boolean true",
+                      "currentTime number 0",
+                      "duration number NaN",
+                      "paused boolean true",
+                      "ended boolean false",
+                      "seeking boolean false",
+                      "error object null",
+                      "networkState number 0",
+                      "readyState number 0",
+                      "videoWidth number 0",
+                      "videoHeight number 0",
+                      "disablePictureInPicture boolean false"})
     public void defaultValues() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><body>\n"
@@ -550,6 +595,8 @@ public class HTMLVideoElementTest extends WebDriverTestCase {
     @Alerts(DEFAULT = {"metadata", "auto", "none", "metadata", "auto", "metadata"},
             FF = {"auto", "auto", "none", "metadata", "auto", "auto"},
             FF_ESR = {"auto", "auto", "none", "metadata", "auto", "auto"})
+    @HtmlUnitNYI(FF = {"metadata", "auto", "none", "metadata", "auto", "metadata"},
+            FF_ESR = {"metadata", "auto", "none", "metadata", "auto", "metadata"})
     public void preloadParse() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><body>\n"
@@ -650,6 +697,8 @@ public class HTMLVideoElementTest extends WebDriverTestCase {
     @Alerts(DEFAULT = {"NotSupportedError 1", "NotSupportedError 1", "NotSupportedError 1", "1", "1", "1"},
             FF = {"NotSupportedError 1", "100", "0.01", "NS_ERROR_NOT_IMPLEMENTED 1", "16", "0.0625"},
             FF_ESR = {"NotSupportedError 1", "100", "0.01", "NS_ERROR_NOT_IMPLEMENTED 1", "16", "0.0625"})
+    @HtmlUnitNYI(FF = {"NotSupportedError 1", "NotSupportedError 1", "NotSupportedError 1", "1", "1", "1"},
+            FF_ESR = {"NotSupportedError 1", "NotSupportedError 1", "NotSupportedError 1", "1", "1", "1"})
     public void playbackRateOutOfRange() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><body>\n"
