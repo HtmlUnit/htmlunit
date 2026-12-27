@@ -1587,6 +1587,53 @@ public class URLTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
+    @Alerts(DEFAULT = {"8081", "http://example.com:8081/p?q#h"},
+            FF = {"8080", "http://example.com:8080/p?q#h"},
+            FF_ESR = {"8080", "http://example.com:8080/p?q#h"})
+    public void portLeadingDigitsUpperCase() throws Exception {
+        setPort("http://example.com:8080/p?q#h", "8081F");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"8081", "http://example.com:8081/p?q#h"})
+    public void portLeadingDigitsOtherLetter() throws Exception {
+        setPort("http://example.com:8080/p?q#h", "8081gab");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"8081", "http://example.com:8081/p?q#h"})
+    public void portSpaceAndLetter() throws Exception {
+        setPort("http://example.com:8080/p?q#h", "8081 a");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"8081", "http://example.com:8081/p?q#h"})
+    public void portDecimalPoint() throws Exception {
+        setPort("http://example.com:8080/p?q#h", "8081.5");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"8081", "http://example.com:8081/p?q#h"})
+    public void portMinus() throws Exception {
+        setPort("http://example.com:8080/p?q#h", "8081-2");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
     @Alerts({"8080", "http://example.com:8080/p?q#h"})
     public void portNegative() throws Exception {
         setPort("http://example.com:8080/p?q#h", "-1");

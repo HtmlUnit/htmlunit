@@ -16,7 +16,7 @@ package org.htmlunit.javascript.host.html;
 
 import static org.htmlunit.BrowserVersionFeatures.JS_AREA_WITHOUT_HREF_FOCUSABLE;
 import static org.htmlunit.BrowserVersionFeatures.JS_URL_FILE_WITHOUT_HOST;
-import static org.htmlunit.BrowserVersionFeatures.JS_URL_PORT_DIGITS_ONLY;
+import static org.htmlunit.BrowserVersionFeatures.JS_URL_PORT_HEX_LETTER_INVALID;
 import static org.htmlunit.html.DomElement.isAttributeDefined;
 import static org.htmlunit.javascript.configuration.SupportedBrowser.FF;
 import static org.htmlunit.javascript.configuration.SupportedBrowser.FF_ESR;
@@ -302,7 +302,7 @@ public class HTMLAreaElement extends HTMLElement {
         try {
             final URL url = getUrl();
             final URL newUrl = UrlUtils.getUrlWithNewHostLikeSetter(url, host,
-                    getBrowserVersion().hasFeature(JS_URL_PORT_DIGITS_ONLY));
+                    getBrowserVersion().hasFeature(JS_URL_PORT_HEX_LETTER_INVALID));
             if (newUrl != url) {
                 setUrl(newUrl);
             }
@@ -340,7 +340,7 @@ public class HTMLAreaElement extends HTMLElement {
     public void setPort(final String port) throws MalformedURLException {
         try {
             setUrl(UrlUtils.getUrlWithNewPortLikeSetter(getUrl(), port,
-                    getBrowserVersion().hasFeature(JS_URL_PORT_DIGITS_ONLY)));
+                    getBrowserVersion().hasFeature(JS_URL_PORT_HEX_LETTER_INVALID)));
         }
         catch (final MalformedURLException ignored) {
             // do nothing

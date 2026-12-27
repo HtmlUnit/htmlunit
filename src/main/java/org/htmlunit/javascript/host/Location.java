@@ -16,7 +16,7 @@ package org.htmlunit.javascript.host;
 
 import static org.htmlunit.BrowserVersionFeatures.JS_LOCATION_PROTOCOL_UNCHANGED_NO_NAVIGATION;
 import static org.htmlunit.BrowserVersionFeatures.JS_LOCATION_RELOAD_REFERRER;
-import static org.htmlunit.BrowserVersionFeatures.JS_URL_PORT_DIGITS_ONLY;
+import static org.htmlunit.BrowserVersionFeatures.JS_URL_PORT_HEX_LETTER_INVALID;
 
 import java.io.IOException;
 import java.lang.reflect.Method;
@@ -627,7 +627,7 @@ public class Location extends HtmlUnitScriptable {
         }
 
         final URL newUrl = UrlUtils.getUrlWithNewHostLikeSetter(url, host,
-                getBrowserVersion().hasFeature(JS_URL_PORT_DIGITS_ONLY));
+                getBrowserVersion().hasFeature(JS_URL_PORT_HEX_LETTER_INVALID));
         if (newUrl == url && !host.startsWith(":")) {
             throw invalidHost("host", host);
         }
@@ -702,7 +702,7 @@ public class Location extends HtmlUnitScriptable {
             return;
         }
         setUrl(UrlUtils.getUrlWithNewPortLikeSetter(url, port,
-                getBrowserVersion().hasFeature(JS_URL_PORT_DIGITS_ONLY)));
+                getBrowserVersion().hasFeature(JS_URL_PORT_HEX_LETTER_INVALID)));
     }
 
     /**

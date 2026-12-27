@@ -603,13 +603,13 @@ public final class UrlUtils {
      *
      * @param url the URL
      * @param port the new port
-     * @param digitsOnly if {@code true} the port is not changed if there are other characters after the
-     *        leading digits (the browsers are different)
+     * @param hexLetterInvalid if {@code true} the port is not changed if the leading digits are followed by
+     *        one of the letters 'a' to 'f' (the browsers are different)
      * @return the new URL or the given URL if the port is not changed
      * @see <a href="https://url.spec.whatwg.org/#dom-url-port">URL Standard - port setter</a>
      */
     public static URL getUrlWithNewPortLikeSetter(final URL url, final String port,
-            final boolean digitsOnly) {
+            final boolean hexLetterInvalid) {
         if (StringUtils.isEmptyOrNull(url.getHost()) || FILE.equals(url.getProtocol())) {
             return url;
         }
@@ -619,7 +619,7 @@ public final class UrlUtils {
                 return getUrlWithNewPort(url, -1);
             }
             return removeRedundantPort(
-                    getUrlWithNewPort(url, parsePort(removeTabAndNewline(port), url.getPort(), digitsOnly)));
+                    getUrlWithNewPort(url, parsePort(removeTabAndNewline(port), url.getPort(), hexLetterInvalid)));
         }
         catch (final MalformedURLException e) {
             return url;
@@ -638,14 +638,14 @@ public final class UrlUtils {
      *
      * @param url the URL
      * @param host the new host with an optional port (e.g. {@code "example.com:8080"})
-     * @param digitsOnly if {@code true} the port is not changed if there are other characters after the
-     *        leading digits (the browsers are different)
+     * @param hexLetterInvalid if {@code true} the port is not changed if the leading digits are followed by
+     *        one of the letters 'a' to 'f' (the browsers are different)
      * @return the new URL or the given URL if the host is not changed
      * @see <a href="https://url.spec.whatwg.org/#dom-url-host">URL Standard - host setter</a>
      */
     public static URL getUrlWithNewHostLikeSetter(final URL url, final String host,
-            final boolean digitsOnly) {
-        return getUrlWithNewHost(url, host, true, digitsOnly);
+            final boolean hexLetterInvalid) {
+        return getUrlWithNewHost(url, host, true, hexLetterInvalid);
     }
 
     /**
@@ -667,11 +667,12 @@ public final class UrlUtils {
      * @param url the URL
      * @param host the new host with an optional port
      * @param portAllowed if {@code false} the URL is not changed if the host has a port
-     * @param digitsOnly if {@code true} a port with other characters after the leading digits is ignored
+     * @param hexLetterInvalid if {@code true} a port is ignored if the leading digits are followed by one of
+     *        the letters 'a' to 'f'
      * @return the new URL or the given URL if the host is not changed
      */
     private static URL getUrlWithNewHost(final URL url, final String host, final boolean portAllowed,
-            final boolean digitsOnly) {
+            final boolean hexLetterInvalid) {
         final boolean isFile = FILE.equals(url.getProtocol());
         if (StringUtils.isEmptyOrNull(url.getHost()) && !isFile) {
             return url;
@@ -703,7 +704,7 @@ public final class UrlUtils {
                 return url;
             }
             if (!isFile) {
-                port = parsePort(value.substring(end + 1), port, digitsOnly);
+                port = parsePort(value.substring(end + 1), port, hexLetterInvalid);
             }
         }
 
@@ -1017,10 +1018,10 @@ public final class UrlUtils {
      *
      * @param value the value
      * @param defaultValue the result if there is no valid number
-     * @param digitsOnly if {@code true} only the end of the port ({@code / \ ? #}) is allowed after the digits
+     * @param hexLetterInvalid if {@code true} the letters 'a' to 'f' are not allowed after the digits
      * @return the number
      */
-    private static int parsePort(final String value, final int defaultValue, final boolean digitsOnly) {
+    private static int parsePort(final String value, final int defaultValue, final boolean hexLetterInvalid) {
         int port = 0;
         int i = 0;
         while (i < value.length() && value.charAt(i) >= '0' && value.charAt(i) <= '9') {
@@ -1030,7 +1031,7 @@ public final class UrlUtils {
             }
             i++;
         }
-        if (i == 0 || digitsOnly && i < value.length() && "/\\?#".indexOf(value.charAt(i)) == -1) {
+        if (i == 0 || hexLetterInvalid && i < value.length() && "abcdefABCDEF".indexOf(value.charAt(i)) > -1) {
             return defaultValue;
         }
         return port;

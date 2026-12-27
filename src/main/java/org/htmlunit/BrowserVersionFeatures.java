@@ -565,11 +565,11 @@ public enum BrowserVersionFeatures {
     JS_URL_FILE_WITHOUT_HOST,
 
     /**
-     * Setting the port (or the host with a port) of an url ignores the port if there are other characters
-     * after the leading digits (e.g. '8081abc').
+     * Setting the port (or the host with a port) of an url ignores the port if the leading digits are followed
+     * by one of the letters 'a' to 'f' (e.g. '8081abc'); all other characters are the end of the port.
      */
     @BrowserFeature({FF, FF_ESR})
-    JS_URL_PORT_DIGITS_ONLY,
+    JS_URL_PORT_HEX_LETTER_INVALID,
 
     /** A WebSocket blocked by the Content-Security-Policy fires only the error event, no close event. */
     @BrowserFeature({CHROME, EDGE})

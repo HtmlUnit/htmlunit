@@ -1781,6 +1781,24 @@ public class HTMLAnchorElement2Test extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
+    @Alerts({"8081", "http://example.com:8081/p?q#h"})
+    public void setPortTrailingSpace() throws Exception {
+        setProperty("port", "http://example.com:8080/p?q#h", "8081 ");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"example.org:8081", "http://example.org:8081/p?q#h"})
+    public void setHostPortTrailingSpace() throws Exception {
+        setProperty("host", "http://example.com:8080/p?q#h", "example.org:8081 ");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
     @Alerts({"8080", "http://example.com:8080/p?q#h"})
     public void setPortOverflow() throws Exception {
         setProperty("port", "http://example.com:8080/p?q#h", "65536");

@@ -67,8 +67,8 @@
                 invalid index.
             </action>
             <action type="fix" dev="rbri">
-                URL, a, area, and location: Firefox ignores the port if there are other characters after the digits
-                (e.g. port = '8081abc').
+                URL, a, area, and location: Firefox ignores the port if the digits are followed by one of the
+                letters 'a' to 'f' (e.g. port = '8081abc').
             </action>
             <action type="fix" dev="rbri">
                 DOMTokenList: remove() checks the tokens, replace() does not create duplicates; DOMTokenList.forEach()
