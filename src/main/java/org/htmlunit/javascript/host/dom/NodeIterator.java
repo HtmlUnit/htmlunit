@@ -83,6 +83,26 @@ public class NodeIterator extends HtmlUnitScriptable {
     }
 
     /**
+     * Returns the current position of the iterator.
+     *
+     * @return the node before or after the current position
+     */
+    @JsxGetter
+    public Node getReferenceNode() {
+        return getNodeOrNull(iterator_.getReferenceNode());
+    }
+
+    /**
+     * Returns whether the current position is before the reference node.
+     *
+     * @return {@code true} if the position is before the reference node
+     */
+    @JsxGetter
+    public boolean isPointerBeforeReferenceNode() {
+        return iterator_.isPointerBeforeReferenceNode();
+    }
+
+    /**
      * Returns the types of nodes being presented.
      * @return combined bitmask of {@link NodeFilter}
      */
@@ -99,8 +119,7 @@ public class NodeIterator extends HtmlUnitScriptable {
     @JsxGetter
     @JsxAnyReturnType
     public Object getFilter() {
-        //TODO: we should return the original filter
-        return iterator_.getFilter();
+        return ScriptableNodeFilter.toScriptable(iterator_.getFilter());
     }
 
     /**

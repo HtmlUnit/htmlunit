@@ -46,7 +46,6 @@ import org.htmlunit.StringWebResponse;
 import org.htmlunit.WebClient;
 import org.htmlunit.WebResponse;
 import org.htmlunit.WebWindow;
-import org.htmlunit.corejs.javascript.Callable;
 import org.htmlunit.corejs.javascript.Context;
 import org.htmlunit.corejs.javascript.Function;
 import org.htmlunit.corejs.javascript.NativeFunction;
@@ -1474,36 +1473,24 @@ public class Document extends Node {
      * @return a new NodeIterator object
      */
     @JsxFunction
-    public NodeIterator createNodeIterator(final Node root, final Object whatToShow, final Scriptable filter) {
-        // the dom iterator uses the int based constants of org.w3c.dom.traversal.NodeFilter (SHOW_ALL is -1)
-        final int whatToShowI = JavaScriptEngine.isUndefined(whatToShow)
-                ? org.w3c.dom.traversal.NodeFilter.SHOW_ALL
-                : JavaScriptEngine.toInt32(whatToShow);
-        final org.w3c.dom.traversal.NodeFilter filterWrapper = createFilterWrapper(filter, false);
-        return initHostObject(new NodeIterator(root, whatToShowI, filterWrapper));
+    public NodeIterator createNodeIterator(final Object root, final Object whatToShow, final Scriptable filter) {
+        return initHostObject(new NodeIterator(toRootNode(root, "createNodeIterator"),
+                toWhatToShow(whatToShow), ScriptableNodeFilter.of(filter)));
     }
 
-    private static org.w3c.dom.traversal.NodeFilter createFilterWrapper(final Scriptable filter,
-            final boolean filterFunctionOnly) {
-        org.w3c.dom.traversal.NodeFilter filterWrapper = null;
-        if (filter != null) {
-            // serializable, the wrapper is part of the iterator/walker state of the page
-            filterWrapper = (org.w3c.dom.traversal.NodeFilter & Serializable) n -> {
-                final Object[] args = {((DomNode) n).getScriptableObject()};
-                final Object response;
-                if (filter instanceof Callable callable) {
-                    response = callable.call(Context.getCurrentContext(), filter.getParentScope(), filter, args);
-                }
-                else {
-                    if (filterFunctionOnly) {
-                        throw JavaScriptEngine.reportRuntimeError("only a function is allowed as filter");
-                    }
-                    response = ScriptableObject.callMethod(filter, "acceptNode", args);
-                }
-                return (short) JavaScriptEngine.toNumber(response);
-            };
+    private static Node toRootNode(final Object root, final String functionName) {
+        if (root instanceof Node node) {
+            return node;
         }
-        return filterWrapper;
+        throw JavaScriptEngine.typeError("Failed to execute '" + functionName + "' on 'Document': "
+                + "parameter 1 is not of type 'Node'.");
+    }
+
+    private static int toWhatToShow(final Object whatToShow) {
+        // the dom classes use the int based constants of org.w3c.dom.traversal.NodeFilter (SHOW_ALL is -1)
+        return JavaScriptEngine.isUndefined(whatToShow)
+                ? org.w3c.dom.traversal.NodeFilter.SHOW_ALL
+                : JavaScriptEngine.toInt32(whatToShow);
     }
 
     /**
@@ -1528,18 +1515,10 @@ public class Document extends Node {
      * @return a new TreeWalker
      */
     @JsxFunction
-    public TreeWalker createTreeWalker(final Node root, final double whatToShow, final Scriptable filter,
+    public TreeWalker createTreeWalker(final Object root, final Object whatToShow, final Scriptable filter,
             final boolean expandEntityReferences) throws DOMException {
-
-        // seems that Rhino doesn't like long as parameter type
-        // this strange conversation preserves NodeFilter.SHOW_ALL
-        final int whatToShowI = (int) Double.valueOf(whatToShow).longValue();
-
-        final org.w3c.dom.traversal.NodeFilter filterWrapper = createFilterWrapper(filter, false);
-        final TreeWalker t = new TreeWalker(root, whatToShowI, filterWrapper, false);
-        t.setParentScope(getParentScope());
-        t.setPrototype(staticGetPrototype(getWindow(this), TreeWalker.class));
-        return t;
+        return initHostObject(new TreeWalker(toRootNode(root, "createTreeWalker"),
+                toWhatToShow(whatToShow), ScriptableNodeFilter.of(filter), false));
     }
 
     @SuppressWarnings("unchecked")
