@@ -226,6 +226,10 @@ public class MediaQueryListTest extends WebDriverTestCase {
      */
     @Test
     @Alerts({"(max-width: calc(9999.98px))", "true"})
+    @HtmlUnitNYI(CHROME = {"(max-width: calc(10000px - 0.02px))", "true"},
+            EDGE = {"(max-width: calc(10000px - 0.02px))", "true"},
+            FF = {"(max-width: calc(10000px - 0.02px))", "true"},
+            FF_ESR = {"(max-width: calc(10000px - 0.02px))", "true"})
     public void matchMediaCalc() throws Exception {
         final String css = "";
         final String js = "    var mql = window.matchMedia('(max-width: calc(10000px - 0.02px))');\n"
