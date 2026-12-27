@@ -9548,21 +9548,11 @@ public class HTMLElementTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(DEFAULT = {"a beforetoggle closed>open", "h beforetoggle closed>open",
-                "a true block, b false none, h true block", "b beforetoggle closed>open",
-                "h beforetoggle open>closed", "a beforetoggle open>closed",
-                "a false none, b true block, h false none", "h toggle closed>closed",
-                "a toggle closed>closed", "b toggle closed>open"},
-            FF = {"a beforetoggle closed>open", "h beforetoggle closed>open",
-                  "a true block, b false none, h true block", "b beforetoggle closed>open",
-                  "h beforetoggle open>closed", "a beforetoggle open>closed",
-                  "a false none, b true block, h false none", "h toggle closed>closed",
-                  "a toggle closed>closed", "b toggle closed>open"},
-            FF_ESR = {"a beforetoggle closed>open", "h beforetoggle closed>open",
-                      "a true block, b false none, h true block", "b beforetoggle closed>open",
-                      "h beforetoggle open>closed", "a beforetoggle open>closed",
-                      "a false none, b true block, h false none", "h toggle closed>closed",
-                      "a toggle closed>closed", "b toggle closed>open"})
+    @Alerts({"a beforetoggle closed>open", "h beforetoggle closed>open",
+             "a true block, b false none, h true block", "b beforetoggle closed>open",
+             "h beforetoggle open>closed", "a beforetoggle open>closed",
+             "a false none, b true block, h false none", "h toggle closed>closed",
+             "a toggle closed>closed", "b toggle closed>open"})
     public void popoverHint() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"
