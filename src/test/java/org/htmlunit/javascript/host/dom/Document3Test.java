@@ -16,7 +16,6 @@ package org.htmlunit.javascript.host.dom;
 
 import org.htmlunit.WebDriverTestCase;
 import org.htmlunit.junit.annotation.Alerts;
-import org.htmlunit.junit.annotation.HtmlUnitNYI;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -222,10 +221,6 @@ public class Document3Test extends WebDriverTestCase {
      */
     @Test
     @Alerts("null")
-    @HtmlUnitNYI(CHROME = "[object Window]",
-            EDGE = "[object Window]",
-            FF = "[object Window]",
-            FF_ESR = "[object Window]")
     public void notAttachedToWindow() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html>\n"
