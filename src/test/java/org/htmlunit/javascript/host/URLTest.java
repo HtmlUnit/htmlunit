@@ -1864,6 +1864,7 @@ public class URLTest extends WebDriverTestCase {
 
     /**
      * Numbers are converted to an IPv4 address.
+     * Firefox does not support 0x without a digit; this is different from the URL Standard.
      * @throws Exception if the test fails
      */
     @Test
@@ -1873,6 +1874,12 @@ public class URLTest extends WebDriverTestCase {
                   "TypeError", "http://a.0x1g/", "http://1../", "http://127.0.0.1/"},
             FF_ESR = {"http://1.2.0.3/", "http://127.0.0.1/", "http://0.0.1.0/", "http://1.2.3.4/", "http://255.255.255.255/",
                       "TypeError", "http://a.0x1g/", "http://1../", "http://127.0.0.1/"})
+    @HtmlUnitNYI(FF = {"http://1.2.0.3/", "http://127.0.0.1/", "http://0.0.1.0/", "http://1.2.3.4/",
+                       "http://255.255.255.255/", "http://0.0.0.0/", "http://a.0x1g/", "http://1../",
+                       "http://127.0.0.1/"},
+            FF_ESR = {"http://1.2.0.3/", "http://127.0.0.1/", "http://0.0.1.0/", "http://1.2.3.4/",
+                      "http://255.255.255.255/", "http://0.0.0.0/", "http://a.0x1g/", "http://1../",
+                      "http://127.0.0.1/"})
     public void ctorHostIPv4() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><body>\n"
@@ -2032,6 +2039,8 @@ public class URLTest extends WebDriverTestCase {
 
     /**
      * The path is percent-encoded and the dot segments are resolved.
+     * Chrome and Edge on Windows handle the first part of the path of a file url as host (UNC path); this is
+     * different from the URL Standard and from Chrome on Linux.
      * @throws Exception if the test fails
      */
     @Test
@@ -2044,6 +2053,12 @@ public class URLTest extends WebDriverTestCase {
             FF_ESR = {"http://a.b/a%20b/%C3%BC?%C3%A4%20b#%C3%BC%20c", "http://a.b/y/z", "http://a.b/y",
                       "http://a.b/", "http://a.b/x/", "http://a.b/", "http://a.b/x/y", "http://a.b/p%q",
                       "http://a.b/a+b,c!$&()*~", "http://a.b/?x","http://a.b/#x", "file:///y"})
+    @HtmlUnitNYI(CHROME = {"http://a.b/a%20b/%C3%BC?%C3%A4%20b#%C3%BC%20c", "http://a.b/y/z", "http://a.b/y",
+                           "http://a.b/", "http://a.b/x/", "http://a.b/", "http://a.b/x/y", "http://a.b/p%q",
+                           "http://a.b/a+b,c!$&()*~", "http://a.b/?x", "http://a.b/#x", "file:///y"},
+            EDGE = {"http://a.b/a%20b/%C3%BC?%C3%A4%20b#%C3%BC%20c", "http://a.b/y/z", "http://a.b/y",
+                    "http://a.b/", "http://a.b/x/", "http://a.b/", "http://a.b/x/y", "http://a.b/p%q",
+                    "http://a.b/a+b,c!$&()*~", "http://a.b/?x", "http://a.b/#x", "file:///y"})
     public void ctorPath() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><body>\n"
@@ -2094,6 +2109,10 @@ public class URLTest extends WebDriverTestCase {
     }
 
     /**
+     * The url is resolved with the base url.
+     * Chrome and Edge on Windows handle a scheme with only one letter as drive; this is different from the
+     * URL Standard and from Chrome on Linux.
+     *
      * @throws Exception if the test fails
      */
     @Test
@@ -2103,6 +2122,11 @@ public class URLTest extends WebDriverTestCase {
                   "http://u:p@a.b/x", "https://c.d/e", "http://a.b/p/x", "http://x/", "c:d", "http://a.b/x/y"},
             FF_ESR = {"TypeError", "TypeError", "TypeError", "mailto:y#x", "http://a.b/p/q?x", "http://a.b/p?q",
                       "http://u:p@a.b/x", "https://c.d/e", "http://a.b/p/x", "http://x/", "c:d", "http://a.b/x/y"})
+    @HtmlUnitNYI(CHROME = {"TypeError", "TypeError", "TypeError", "mailto:y#x", "http://a.b/p/q?x",
+                           "http://a.b/p?q", "http://u:p@a.b/x", "https://c.d/e", "http://a.b/p/x", "http://x/",
+                           "c:d", "http://a.b/x/y"},
+            EDGE = {"TypeError", "TypeError", "TypeError", "mailto:y#x", "http://a.b/p/q?x", "http://a.b/p?q",
+                    "http://u:p@a.b/x", "https://c.d/e", "http://a.b/p/x", "http://x/", "c:d", "http://a.b/x/y"})
     public void ctorBase() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><body>\n"
