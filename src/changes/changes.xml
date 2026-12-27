@@ -9,6 +9,9 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                MouseEvent.layerX/Y are zero in Firefox if the event is created by a script.
+            </action>
+            <action type="fix" dev="rbri">
                 Chrome and Edge encode a '|' inside of the path of an url (request, URL, a, area, img, form.action,
                 history), Firefox does not; form.action returns the normalized url.
             </action>

@@ -641,11 +641,80 @@ public class MouseEventTest extends WebDriverTestCase {
             + "</script></head>\n"
             + "<body onload='test()' style='margin: 0'>\n"
             + "  <div id='outer' style='position: absolute; left: 10px; top: 20px; width: 200px; height: 100px'>\n"
-            + "    <div id='inner' style='position: absolute; left: 30px; top: 40px; width: 50px; height: 20px;'></div>\n"
+            + "    <div id='inner' style='position: absolute; left: 30px; top: 40px; "
+            + "width: 50px; height: 20px;'></div>\n"
             + "  </div>\n"
             + "</body>\n"
             + "</html>";
 
         loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Firefox does not calculate the layer position of events created by a script.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = "false,5,5",
+            FF = "false,0,0",
+            FF_ESR = "false,0,0")
+    public void layerInitMouseEvent() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var div = document.getElementById('inner');\n"
+            + "    div.addEventListener('mousemove', e => {\n"
+            + "      log([e.isTrusted, e.layerX, e.layerY]);\n"
+            + "    });\n"
+            + "    var event = document.createEvent('MouseEvents');\n"
+            + "    event.initMouseEvent('mousemove', true, true, window, 0, 1, 2, 45, 65,"
+            + " false, false, false, false, 0, null);\n"
+            + "    div.dispatchEvent(event);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()' style='margin: 0'>\n"
+            + "  <div id='outer' style='position: absolute; left: 10px; top: 20px; width: 200px; height: 100px'>\n"
+            + "    <div id='inner' style='position: absolute; left: 30px; top: 40px; "
+            + "width: 50px; height: 20px;'></div>\n"
+            + "  </div>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The layer position of a real click is supported by all browsers.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true", "true", "true"})
+    public void layerRealClick() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var div = document.getElementById('inner');\n"
+            + "    div.addEventListener('click', e => {\n"
+            + "      log(e.isTrusted + '§' + (e.layerX > 0 && e.layerX == e.offsetX) + '§'"
+            + " + (e.layerY > 0 && e.layerY == e.offsetY));\n"
+            + "    });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()' style='margin: 0'>\n"
+            + "  <div id='outer' style='position: absolute; left: 10px; top: 20px; width: 200px; height: 100px'>\n"
+            + "    <div id='inner' style='position: absolute; left: 30px; top: 40px; "
+            + "width: 50px; height: 20px;'></div>\n"
+            + "  </div>\n"
+            + "</body>\n"
+            + "</html>";
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("inner")).click();
+
+        verifyTitle2(driver, getExpectedAlerts());
     }
 }

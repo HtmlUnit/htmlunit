@@ -138,6 +138,10 @@ public enum BrowserVersionFeatures {
     @BrowserFeature({CHROME, EDGE})
     EVENT_LISTENER_SIGNAL_REMOVES_BY_CALLBACK,
 
+    /** The properties layerX and layerY of a mouse event created by a script are always zero. */
+    @BrowserFeature({FF, FF_ESR})
+    EVENT_MOUSE_CREATED_BY_SCRIPT_LAYER_ZERO,
+
     /**
      * The listeners of an event target that is not a node (e.g. window or XMLHttpRequest) are called in the
      * order they are registered; the capture flag and stopPropagation() have no effect. The flags of the event

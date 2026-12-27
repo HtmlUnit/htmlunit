@@ -14,6 +14,7 @@
  */
 package org.htmlunit.javascript.host.event;
 
+import static org.htmlunit.BrowserVersionFeatures.EVENT_MOUSE_CREATED_BY_SCRIPT_LAYER_ZERO;
 import static org.htmlunit.javascript.configuration.SupportedBrowser.CHROME;
 import static org.htmlunit.javascript.configuration.SupportedBrowser.EDGE;
 import static org.htmlunit.javascript.configuration.SupportedBrowser.FF;
@@ -400,12 +401,15 @@ public class MouseEvent extends UIEvent {
     /**
      * Returns the horizontal coordinate of the event relative to the closest positioned element.
      *
-     * @return the horizontal coordinate
+     * @return the horizontal coordinate; in Firefox 0 if the event is created by a script
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/MouseEvent/layerX">MDN Documentation</a>
      */
     @Override
     @JsxGetter({CHROME, EDGE})
     public int getLayerX() {
+        if (isLayerZero()) {
+            return 0;
+        }
         final HTMLElement layer = getLayer();
         return layer == null ? getPageX() : getPageX() - layer.getPosX();
     }
@@ -413,16 +417,33 @@ public class MouseEvent extends UIEvent {
     /**
      * Returns the vertical coordinate of the event relative to the closest positioned element.
      *
-     * @return the vertical coordinate
+     * @return the vertical coordinate; in Firefox 0 if the event is created by a script
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/MouseEvent/layerY">MDN Documentation</a>
      */
     @Override
     @JsxGetter({CHROME, EDGE})
     public int getLayerY() {
+        if (isLayerZero()) {
+            return 0;
+        }
         final HTMLElement layer = getLayer();
         return layer == null ? getPageY() : getPageY() - layer.getPosY();
     }
 
+    /**
+     * Returns whether the coordinates relative to the layer are always zero.
+     *
+     * @return {@code true} if the browser does not support this for events created by a script
+     */
+    private boolean isLayerZero() {
+        return !isIsTrusted() && getBrowserVersion().hasFeature(EVENT_MOUSE_CREATED_BY_SCRIPT_LAYER_ZERO);
+    }
+
+    /**
+     * Returns the closest positioned element of the target.
+     *
+     * @return the target or the closest ancestor that is positioned, {@code null} if there is none
+     */
     private HTMLElement getLayer() {
         if (getTarget() instanceof HTMLElement element) {
             for (DomNode node = element.getDomNodeOrDie(); node instanceof HtmlElement; node = node.getParentNode()) {
