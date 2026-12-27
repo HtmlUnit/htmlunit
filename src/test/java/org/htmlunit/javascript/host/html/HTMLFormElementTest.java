@@ -3439,6 +3439,407 @@ public class HTMLFormElementTest extends WebDriverTestCase {
     }
 
     /**
+     * A required input without a value is not valid.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"invalid i", "not submitted"})
+    public void submitValidationInput() throws Exception {
+        submitValidation("",
+                "<input id='i' required>",
+                "");
+    }
+
+    /**
+     * A required textarea without a value is not valid.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"invalid i", "not submitted"})
+    public void submitValidationTextArea() throws Exception {
+        submitValidation("",
+                "<textarea id='i' required></textarea>",
+                "");
+    }
+
+    /**
+     * A required textarea with a value is valid.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("submit")
+    public void submitValidationTextAreaWithValue() throws Exception {
+        submitValidation("",
+                "<textarea id='i' required>x</textarea>",
+                "");
+    }
+
+    /**
+     * The value of the textarea is set by a script.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("submit")
+    public void submitValidationTextAreaValueSet() throws Exception {
+        submitValidation("",
+                "<textarea id='i' required></textarea>",
+                "var i = document.getElementById('i'); i.value = 'x';");
+    }
+
+    /**
+     * The value of the textarea is removed by a script.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"invalid i", "not submitted"})
+    public void submitValidationTextAreaValueRemoved() throws Exception {
+        submitValidation("",
+                "<textarea id='i' required>x</textarea>",
+                "var i = document.getElementById('i'); i.value = '';");
+    }
+
+    /**
+     * A required select is not valid if the placeholder (the first option without a value) is selected.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"invalid i", "not submitted"})
+    public void submitValidationSelect() throws Exception {
+        submitValidation("",
+                "<select id='i' required><option value=''>-</option><option value='1'>1</option></select>",
+                "");
+    }
+
+    /**
+     * A required select with a selected value is valid.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("submit")
+    public void submitValidationSelectWithValue() throws Exception {
+        submitValidation("",
+                "<select id='i' required><option value=''>-</option><option value='1'>1</option></select>",
+                "var i = document.getElementById('i'); i.value = '1';");
+    }
+
+    /**
+     * A required select without options is not valid.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"invalid i", "not submitted"})
+    public void submitValidationSelectNoOptions() throws Exception {
+        submitValidation("",
+                "<select id='i' required></select>",
+                "");
+    }
+
+    /**
+     * The placeholder is disabled.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"invalid i", "not submitted"})
+    public void submitValidationSelectDisabledPlaceholder() throws Exception {
+        submitValidation("",
+                "<select id='i' required><option value='' disabled selected>-</option><option>1</option>"
+                + "</select>",
+                "");
+    }
+
+    /**
+     * Only the first option is a placeholder.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("submit")
+    public void submitValidationSelectSecondOptionEmpty() throws Exception {
+        submitValidation("",
+                "<select id='i' required><option value='1'>1</option><option value='' selected>-</option>"
+                + "</select>",
+                "");
+    }
+
+    /**
+     * An option inside of an optgroup is not a placeholder.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("submit")
+    public void submitValidationSelectOptgroupEmpty() throws Exception {
+        submitValidation("",
+                "<select id='i' required><optgroup label='x'><option value=''>-</option></optgroup>"
+                + "</select>",
+                "");
+    }
+
+    /**
+     * A required select with multiple needs a selected option.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"invalid i", "not submitted"})
+    public void submitValidationSelectMultipleNothingSelected() throws Exception {
+        submitValidation("",
+                "<select id='i' required multiple><option value=''>-</option><option value='1'>1</option>"
+                + "</select>",
+                "");
+    }
+
+    /**
+     * A select with multiple has no placeholder.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("submit")
+    public void submitValidationSelectMultipleEmptySelected() throws Exception {
+        submitValidation("",
+                "<select id='i' required multiple><option value=''>-</option><option value='1'>1</option>"
+                + "</select>",
+                "var i = document.getElementById('i'); i.options[0].selected = true;");
+    }
+
+    /**
+     * Disabled controls are not validated.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("submit")
+    public void submitValidationDisabledControls() throws Exception {
+        submitValidation("",
+                "<input required disabled><textarea required disabled></textarea><select required disabled>"
+                + "</select>",
+                "");
+    }
+
+    /**
+     * The controls of a disabled fieldset are not validated.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("submit")
+    public void submitValidationDisabledFieldset() throws Exception {
+        submitValidation("",
+                "<fieldset disabled><input required><textarea required></textarea><select required>"
+                + "</select></fieldset>",
+                "");
+    }
+
+    /**
+     * Readonly controls are not validated.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("submit")
+    public void submitValidationReadOnlyControls() throws Exception {
+        submitValidation("",
+                "<input required readonly><textarea required readonly></textarea>",
+                "");
+    }
+
+    /**
+     * The attribute novalidate disables the validation.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("submit")
+    public void submitValidationNoValidate() throws Exception {
+        submitValidation("novalidate",
+                "<select id='i' required><option value=''>-</option><option value='1'>1</option></select>"
+                + "<textarea required></textarea>",
+                "");
+    }
+
+    /**
+     * The attribute formnovalidate of the button disables the validation.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("submit")
+    public void submitValidationFormNoValidate() throws Exception {
+        submitValidation("",
+                "<select id='i' required><option value=''>-</option><option value='1'>1</option></select>"
+                + "<textarea required></textarea>",
+                "document.getElementById('b').formNoValidate = true;");
+    }
+
+    /**
+     * A custom error of a textarea.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"invalid i", "not submitted"})
+    public void submitValidationCustomValidityTextArea() throws Exception {
+        submitValidation("",
+                "<textarea id='i'></textarea>",
+                "var i = document.getElementById('i'); i.setCustomValidity('error');");
+    }
+
+    /**
+     * A custom error of a select.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"invalid i", "not submitted"})
+    public void submitValidationCustomValiditySelect() throws Exception {
+        submitValidation("",
+                "<select id='i'></select>",
+                "var i = document.getElementById('i'); i.setCustomValidity('error');");
+    }
+
+    /**
+     * A custom error of another submit button.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"invalid i", "not submitted"})
+    public void submitValidationCustomValidityButton() throws Exception {
+        submitValidation("",
+                "<button id='i'></button>",
+                "var i = document.getElementById('i'); i.setCustomValidity('error');");
+    }
+
+    /**
+     * The textarea is not a child of the form but owned by the form.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"invalid o", "not submitted"})
+    public void submitValidationOutsideOfForm() throws Exception {
+        submitValidation("",
+                "",
+                "var o = document.createElement('textarea'); o.id = 'o'; o.required = true;"
+                + " o.setAttribute('form', 'form'); o.addEventListener('invalid', function() { log('invalid o'); });"
+                + " document.body.appendChild(o);");
+    }
+
+    /**
+     * The invalid event is fired for all invalid controls in the order of the document.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"invalid i1", "invalid i2", "invalid i3", "not submitted"})
+    public void submitValidationAllInvalidControls() throws Exception {
+        submitValidation("",
+                "<input id='i1' required><textarea id='i2' required></textarea><input value='x' required>"
+                + "<select id='i3' required></select>",
+                "");
+    }
+
+    /**
+     * The form is not submitted, also if the handler of the invalid event sets a value.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"invalid i", "not submitted"})
+    public void submitValidationFixedByInvalidHandler() throws Exception {
+        submitValidation("",
+                "<input id='i' required>",
+                "var i = document.getElementById('i'); i.oninvalid = function() { i.value = 'x'; };");
+    }
+
+    /**
+     * The invalid event is cancelable but does not bubble.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"invalid i", "false true", "not submitted"})
+    public void submitValidationInvalidEvent() throws Exception {
+        submitValidation("",
+                "<textarea id='i' required></textarea>",
+                "var i = document.getElementById('i');"
+                + " i.oninvalid = function(e) { log(e.bubbles + ' ' + e.cancelable); };"
+                + " form.oninvalid = function() { log('form'); };");
+    }
+
+    /**
+     * The first invalid control gets the focus.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"invalid i", "invalid i2", "not submitted", "focus i"})
+    public void submitValidationFocusFirstInvalid() throws Exception {
+        submitValidation("",
+                "<textarea id='i' required></textarea><input id='i2' required>",
+                "window.logFocus = true;");
+    }
+
+    /**
+     * The first invalid control with an invalid event that is not canceled gets the focus.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"invalid i", "invalid i2", "not submitted", "focus i2"})
+    public void submitValidationFocusInvalidEventCanceled() throws Exception {
+        submitValidation("",
+                "<textarea id='i' required></textarea><input id='i2' required>",
+                "var i = document.getElementById('i'); i.oninvalid = function() { return false; };"
+                + " window.logFocus = true;");
+    }
+
+    /**
+     * Clicks the submit button of a form and logs the invalid events and the submit event.
+     *
+     * @param formAttributes additional attributes of the form
+     * @param formContent the content of the form
+     * @param script the script to execute before the click; the variable {@code form} is the form
+     * @throws Exception if the test fails
+     */
+    private void submitValidation(final String formAttributes, final String formContent, final String script)
+            throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var submitted = false;\n"
+            + "    var form = document.getElementById('form');\n"
+            + "    form.addEventListener('invalid', function(e) { log('invalid ' + e.target.id); }, true);\n"
+            + "    form.addEventListener('submit', function(e) {\n"
+            + "      submitted = true;\n"
+            + "      log('submit');\n"
+            + "      e.preventDefault();\n"
+            + "    });\n"
+            + "    " + script + "\n"
+            + "    document.getElementById('b').click();\n"
+            + "    if (!submitted) { log('not submitted'); }\n"
+            + "    if (window.logFocus) { log('focus ' + document.activeElement.id); }\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "<form id='form' " + formAttributes + ">" + formContent + "<button id='b'>submit</button></form>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
      * @throws Exception if the test fails
      */
     @Test
@@ -4044,10 +4445,6 @@ public class HTMLFormElementTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("second")
-    @HtmlUnitNYI(CHROME = "first",
-            EDGE = "first",
-            FF = "first",
-            FF_ESR = "first")
     public void submitNotBlockedByDisabledRequiredEmptyField() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html>\n"

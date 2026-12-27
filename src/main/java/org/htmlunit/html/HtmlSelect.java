@@ -767,9 +767,11 @@ public class HtmlSelect extends HtmlElement implements DisabledElement, Submitta
         // or size>1 select with at least one option selected is never "missing"
         if (!isMultipleSelectEnabled() && getSize() <= 1) {
             final List<HtmlOption> options = getOptions();
+            // the placeholder is the first option with an empty value, but not inside of an optgroup
             return !options.isEmpty()
                     && selected.size() == 1
                     && selected.get(0) == options.get(0)
+                    && selected.get(0).getParentNode() == this
                     && selected.get(0).getValueAttribute().isEmpty();
         }
 

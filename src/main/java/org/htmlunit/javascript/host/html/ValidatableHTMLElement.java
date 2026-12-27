@@ -115,6 +115,7 @@ public interface ValidatableHTMLElement {
             return true;
         }
         final Event event = new Event(elem, Event.TYPE_INVALID);
+        event.setBubbles(false);
         elem.fireEvent(event);
         return !event.isDefaultPrevented();
     }
