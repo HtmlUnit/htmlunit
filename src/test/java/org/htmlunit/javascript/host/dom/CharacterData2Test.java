@@ -606,4 +606,104 @@ public class CharacterData2Test extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * The count is limited, there is no overflow.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("bc")
+    public void substringDataHugeCount() throws Exception {
+        test("  log(text('abc').substringData(1, 2147483647));\n");
+    }
+
+    /**
+     * Nothing is selected.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("[]")
+    public void substringDataZeroCount() throws Exception {
+        test("  log('[' + text('abc').substringData(1, 0) + ']');\n");
+    }
+
+    /**
+     * The start is a valid offset.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("xabc")
+    public void insertDataAtStart() throws Exception {
+        test("  var t = text('abc');\n"
+                + "  t.insertData(0, 'x');\n"
+                + "  log(t.data);\n");
+    }
+
+    /**
+     * The count is limited, there is no overflow.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("a")
+    public void deleteDataHugeCount() throws Exception {
+        test("  var t = text('abc');\n"
+                + "  t.deleteData(1, 2147483647);\n"
+                + "  log(t.data);\n");
+    }
+
+    /**
+     * The count is limited, there is no overflow.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("ax")
+    public void replaceDataHugeCount() throws Exception {
+        test("  var t = text('abc');\n"
+                + "  t.replaceData(1, 2147483647, 'x');\n"
+                + "  log(t.data);\n");
+    }
+
+    /**
+     * The end is a valid offset, the data is appended.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("abcx")
+    public void replaceDataAtEnd() throws Exception {
+        test("  var t = text('abc');\n"
+                + "  t.replaceData(3, 1, 'x');\n"
+                + "  log(t.data);\n");
+    }
+
+    /**
+     * The start is a valid offset, the old node is empty.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("[][abc]")
+    public void splitTextAtStart() throws Exception {
+        test("  var t = text('abc');\n"
+                + "  var n = t.splitText(0);\n"
+                + "  log('[' + t.data + '][' + n.data + ']');\n");
+    }
+
+    /**
+     * The end is a valid offset, the new node is empty.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("[abc][]")
+    public void splitTextAtEnd() throws Exception {
+        test("  var t = text('abc');\n"
+                + "  var n = t.splitText(3);\n"
+                + "  log('[' + t.data + '][' + n.data + ']');\n");
+    }
 }
