@@ -1144,9 +1144,7 @@ public class HTMLButtonElementTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(DEFAULT = {"a beforetoggle closed>open", "source x", "a toggle closed>open", "source x"},
-            FF_ESR = {"a beforetoggle closed>open", "source undefined", "a toggle closed>open",
-                "source undefined"})
+    @Alerts({"a beforetoggle closed>open", "source x", "a toggle closed>open", "source x"})
     public void popoverTargetSource() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"
