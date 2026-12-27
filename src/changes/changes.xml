@@ -9,6 +9,11 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                DOMParser.parseFromString(), Document.parseHTMLUnsafe(), and all other documents without a window:
+                frames and iframes no longer throw a NullPointerException; they have no window until they are moved to
+                a page.
+            </action>
+            <action type="fix" dev="rbri">
                 MediaRecorder.isTypeSupported() implemented.
             </action>
             <action type="fix" dev="rbri">

@@ -704,7 +704,7 @@ public class HtmlPage extends SgmlPage {
 
         for (final BaseFrameElement frameElement : new ArrayList<>(frameElements_)) {
             if (frameElement instanceof HtmlFrame) {
-                final Page page = frameElement.getEnclosedWindow().getEnclosedPage();
+                final Page page = frameElement.getEnclosedPage();
                 if (page != null && page.isHtmlPage()) {
                     ((HtmlPage) page).executeEventHandlersIfNeeded(Event.TYPE_LOAD);
                 }
@@ -2045,6 +2045,9 @@ public class HtmlPage extends SgmlPage {
         final List<BaseFrameElement> frameElementsCopy = new ArrayList<>(frameElements_);
         for (final BaseFrameElement frameElement : frameElementsCopy) {
             final WebWindow window = frameElement.getEnclosedWindow();
+            if (window == null) {
+                continue;
+            }
             getWebClient().deregisterWebWindow(window);
             final Page page = window.getEnclosedPage();
             if (page != null && page.isHtmlPage()) {
@@ -2057,7 +2060,7 @@ public class HtmlPage extends SgmlPage {
 
     /**
      * Returns a list containing all the frames (from frame and iframe tags) in this page
-     * in document order.
+     * in document order. The list is empty if this page itself has no window (e.g. created by DOMParser).
      * @return a list of {@link FrameWindow}
      */
     public List<FrameWindow> getFrames() {
@@ -2066,7 +2069,10 @@ public class HtmlPage extends SgmlPage {
 
         final List<FrameWindow> list = new ArrayList<>(frameElements.size());
         for (final BaseFrameElement frameElement : frameElements) {
-            list.add(frameElement.getEnclosedWindow());
+            final FrameWindow frameWindow = frameElement.getEnclosedWindow();
+            if (frameWindow != null) {
+                list.add(frameWindow);
+            }
         }
         return list;
     }
@@ -2080,7 +2086,7 @@ public class HtmlPage extends SgmlPage {
     public FrameWindow getFrameByName(final String name) throws ElementNotFoundException {
         for (final BaseFrameElement frameElement : frameElements_) {
             final FrameWindow fw = frameElement.getEnclosedWindow();
-            if (fw.getName().equals(name)) {
+            if (fw != null && fw.getName().equals(name)) {
                 return fw;
             }
         }

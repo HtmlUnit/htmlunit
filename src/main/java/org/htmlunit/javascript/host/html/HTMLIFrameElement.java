@@ -120,7 +120,7 @@ public class HTMLIFrameElement extends HTMLElement {
     @JsxGetter
     public DocumentProxy getContentDocument() {
         final FrameWindow frameWindow = getFrame().getEnclosedWindow();
-        if (PageDenied.NONE != frameWindow.getPageDenied()) {
+        if (frameWindow == null || PageDenied.NONE != frameWindow.getPageDenied()) {
             return null;
         }
         // null if the document of the frame is not same origin-domain with the document
@@ -141,7 +141,7 @@ public class HTMLIFrameElement extends HTMLElement {
     @JsxGetter
     public WindowProxy getContentWindow() {
         final FrameWindow frameWin = getFrame().getEnclosedWindow();
-        if (frameWin.isClosed()) {
+        if (frameWin == null || frameWin.isClosed()) {
             return null;
         }
         return Window.getProxy(frameWin);
