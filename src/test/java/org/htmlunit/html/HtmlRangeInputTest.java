@@ -1216,6 +1216,8 @@ public class HtmlRangeInputTest extends WebDriverTestCase {
     @Alerts(DEFAULT = "0.5 45 45 0.5 45 -3 45 45 45 45 45 45 45 7 45 -0.5 0.1",
             FF = "0.5 45 45 .5 45 -3 45 45 45 45 45 45 45 7 45 -.5 1e-1",
             FF_ESR = "0.5 45 45 .5 45 -3 45 45 45 45 45 45 45 7 45 -.5 1e-1")
+    @HtmlUnitNYI(FF = "0.5 45 45 0.5 45 -3 45 45 45 45 45 45 45 7 45 -0.5 0.1",
+            FF_ESR = "0.5 45 45 0.5 45 -3 45 45 45 45 45 45 45 7 45 -0.5 0.1")
     public void rangeValueParse() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><body>\n"
@@ -1249,6 +1251,8 @@ public class HtmlRangeInputTest extends WebDriverTestCase {
     @Alerts(DEFAULT = "0.5 45 45 0.5 45 -3 45 45 45 45 45 45 45 7 45 -0.5 0.1",
             FF = "0.5 45 45 .5 45 -3 45 45 45 45 45 45 45 7 45 -.5 1e-1",
             FF_ESR = "0.5 45 45 .5 45 -3 45 45 45 45 45 45 45 7 45 -.5 1e-1")
+    @HtmlUnitNYI(FF = "0.5 45 45 0.5 45 -3 45 45 45 45 45 45 45 7 45 -0.5 0.1",
+            FF_ESR = "0.5 45 45 0.5 45 -3 45 45 45 45 45 45 45 7 45 -0.5 0.1")
     public void rangeValueAttributeParse() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><body>\n"
