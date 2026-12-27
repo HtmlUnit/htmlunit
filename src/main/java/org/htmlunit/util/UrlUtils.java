@@ -634,7 +634,7 @@ public final class UrlUtils {
      * {@code location.host}).
      * <ul>
      * <li>The port is not changed if the value has no port or the port is not valid
-     * (see {@link #getUrlWithNewPortLikeSetter(URL, String)}).</li>
+     * (see {@link #getUrlWithNewPortLikeSetter(URL, String, boolean)}).</li>
      * <li>The URL is not changed if the value has no (valid) host or the URL has no host.</li>
      * </ul>
      *
