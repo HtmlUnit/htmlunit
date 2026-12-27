@@ -9,6 +9,11 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                DOMTokenList: remove() checks the tokens, replace() does not create duplicates; DOMTokenList.forEach()
+                and NodeList.forEach() support the second argument. The properties classList, relList, and
+                sandbox return always the same object.
+            </action>
+            <action type="fix" dev="rbri">
                 Range: comparePoint(), isPointInRange(), intersectsNode(), and the constructor implemented; the
                 functions check the arguments and throw the same errors as the browsers, and the range is collapsed
                 after extractContents() and deleteContents().

@@ -42,7 +42,6 @@ import org.htmlunit.javascript.host.dom.DOMTokenList;
 public class HTMLStyleElement extends HTMLElement {
 
     private CSSStyleSheet sheet_;
-    private DOMTokenList blocking_;
 
     /**
      * JavaScript constructor.
@@ -142,11 +141,7 @@ public class HTMLStyleElement extends HTMLElement {
      */
     @JsxGetter({CHROME, EDGE, FF})
     public DOMTokenList getBlocking() {
-        // [SameObject]
-        if (blocking_ == null) {
-            blocking_ = new DOMTokenList(this, "blocking");
-        }
-        return blocking_;
+        return getTokenList("blocking");
     }
 
     /**

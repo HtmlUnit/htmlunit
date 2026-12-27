@@ -17,15 +17,11 @@ package org.htmlunit.javascript.host.dom;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.htmlunit.WebClient;
 import org.htmlunit.corejs.javascript.Callable;
 import org.htmlunit.corejs.javascript.Context;
-import org.htmlunit.corejs.javascript.ContextAction;
-import org.htmlunit.corejs.javascript.Function;
 import org.htmlunit.corejs.javascript.Scriptable;
 import org.htmlunit.corejs.javascript.VarScope;
 import org.htmlunit.html.DomNode;
-import org.htmlunit.javascript.HtmlUnitContextFactory;
 import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.javascript.configuration.JsxAnyReturnType;
 import org.htmlunit.javascript.configuration.JsxClass;
@@ -145,39 +141,18 @@ public class NodeList extends AbstractList implements Callable {
 
     /**
      * Calls the {@code callback} given in parameter once for each value pair in the list, in insertion order.
-     * @param callback function to execute for each element
+     *
+     * @param callback the function to execute for each element
+     * @param thisArg the optional {@code this} object of the callback
      */
     @JsxFunction
-    public void forEach(final Object callback) {
-        if (!(callback instanceof Function function)) {
-            throw JavaScriptEngine.typeError(
-                    "Foreach callback '" + JavaScriptEngine.toString(callback) + "' is not a function");
-        }
+    public void forEach(final Object callback, final Object thisArg) {
+        ListForEach.forEach(this, getLength(), this::getEntry, callback, thisArg);
+    }
 
-        if (getElements().isEmpty()) {
-            return;
-        }
-
-        final WebClient client = getWindow().getWebWindow().getWebClient();
-        final HtmlUnitContextFactory cf = client.getJavaScriptEngine().getContextFactory();
-
-        final ContextAction<Object> contextAction = cx -> {
-            final VarScope scope = getParentScope();
-
-            List<DomNode> nodes = getElements();
-            final int size = nodes.size();
-            int i = 0;
-            while (i < size && i < nodes.size()) {
-                function.call(cx, scope, this, new Object[] {nodes.get(i).getScriptableObject(), i, this});
-
-                // refresh
-                nodes = getElements();
-                i++;
-            }
-
-            return null;
-        };
-        cf.call(contextAction);
+    private Object getEntry(final int index) {
+        final List<DomNode> nodes = getElements();
+        return index < nodes.size() ? nodes.get(index).getScriptableObject() : null;
     }
 
     /**

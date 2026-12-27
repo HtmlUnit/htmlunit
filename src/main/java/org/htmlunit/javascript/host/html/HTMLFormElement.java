@@ -252,7 +252,7 @@ public class HTMLFormElement extends HTMLElement implements Function {
      */
     @JsxGetter
     public DOMTokenList getRelList() {
-        return new DOMTokenList(this, "rel");
+        return getTokenList("rel");
     }
 
     /**

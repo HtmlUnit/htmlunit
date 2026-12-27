@@ -53,8 +53,6 @@ import org.htmlunit.javascript.host.dom.Node;
 @JsxClass(domClass = HtmlScript.class)
 public class HTMLScriptElement extends HTMLElement {
 
-    private DOMTokenList blocking_;
-
     /**
      * JavaScript constructor.
      */
@@ -396,10 +394,7 @@ public class HTMLScriptElement extends HTMLElement {
      */
     @JsxGetter({CHROME, EDGE, FF})
     public DOMTokenList getBlocking() {
-        if (blocking_ == null) {
-            blocking_ = new DOMTokenList(this, "blocking");
-        }
-        return blocking_;
+        return getTokenList("blocking");
     }
 
     /**

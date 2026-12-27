@@ -81,7 +81,7 @@ public class HTMLIFrameElement extends HTMLElement {
      */
     @JsxGetter
     public DOMTokenList getSandbox() {
-        return new DOMTokenList(this, BaseFrameElement.SANDBOX_ATTRIBUTE);
+        return getTokenList(BaseFrameElement.SANDBOX_ATTRIBUTE);
     }
 
     /**

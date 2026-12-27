@@ -37,8 +37,6 @@ import org.htmlunit.javascript.host.dom.NodeList;
 @JsxClass(domClass = HtmlOutput.class)
 public class HTMLOutputElement extends HTMLElement {
 
-    private DOMTokenList htmlFor_;
-
     /** "Live" labels collection; has to be a member to have equality (==) working. */
     private NodeList labels_;
 
@@ -220,10 +218,7 @@ public class HTMLOutputElement extends HTMLElement {
      */
     @JsxGetter
     public DOMTokenList getHtmlFor() {
-        if (htmlFor_ == null) {
-            htmlFor_ = new DOMTokenList(this, "for");
-        }
-        return htmlFor_;
+        return getTokenList("for");
     }
 
     /**

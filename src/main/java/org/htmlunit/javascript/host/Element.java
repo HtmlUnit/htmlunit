@@ -104,8 +104,6 @@ import org.xml.sax.SAXException;
 @JsxClass(domClass = DomElement.class)
 public class Element extends Node {
 
-    private DOMTokenList part_;
-
     static final String POSITION_BEFORE_BEGIN = "beforebegin";
     static final String POSITION_AFTER_BEGIN = "afterbegin";
     static final String POSITION_BEFORE_END = "beforeend";
@@ -117,6 +115,8 @@ public class Element extends Node {
     private enum TextEscape { NONE, XML, HTML }
 
     private NamedNodeMap attributes_;
+    // the lists for the attributes, a getter has to return always the same object
+    private Map<String, DOMTokenList> tokenLists_;
     private Map<String, HTMLCollection> elementsByTagName_; // for performance and for equality (==)
     private int scrollLeft_;
     private int scrollTop_;
@@ -462,7 +462,20 @@ public class Element extends Node {
      */
     @JsxGetter
     public DOMTokenList getClassList() {
-        return new DOMTokenList(this, "class");
+        return getTokenList("class");
+    }
+
+    /**
+     * Returns the list for the tokens of the given attribute; this is always the same object.
+     *
+     * @param attributeName the name of the attribute
+     * @return the list
+     */
+    protected DOMTokenList getTokenList(final String attributeName) {
+        if (tokenLists_ == null) {
+            tokenLists_ = new HashMap<>();
+        }
+        return tokenLists_.computeIfAbsent(attributeName, name -> new DOMTokenList(this, name));
     }
 
     /**
@@ -2935,10 +2948,7 @@ public class Element extends Node {
      */
     @JsxGetter
     public DOMTokenList getPart() {
-        if (part_ == null) {
-            part_ = new DOMTokenList(this, "part");
-        }
-        return part_;
+        return getTokenList("part");
     }
 
     /**

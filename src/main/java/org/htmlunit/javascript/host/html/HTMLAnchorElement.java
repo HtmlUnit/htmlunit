@@ -777,7 +777,7 @@ public class HTMLAnchorElement extends HTMLElement {
      */
     @JsxGetter
     public DOMTokenList getRelList() {
-        return new DOMTokenList(this, "rel");
+        return getTokenList("rel");
     }
 
     /**

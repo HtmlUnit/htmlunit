@@ -139,7 +139,7 @@ public class HTMLAreaElement extends HTMLElement {
      */
     @JsxGetter
     public DOMTokenList getRelList() {
-        return new DOMTokenList(this, "rel");
+        return getTokenList("rel");
     }
 
     /**
