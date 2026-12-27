@@ -206,6 +206,10 @@ public class HTMLBodyElement extends HTMLElement {
      */
     @Override
     public int getClientWidth() {
+        if (isWithoutWindow()) {
+            return 0;
+        }
+
         return super.getClientWidth() + 16;
     }
 

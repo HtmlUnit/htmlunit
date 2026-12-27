@@ -392,6 +392,10 @@ public class HTMLDocument extends Document {
      */
     @Override
     public Selection getSelection() {
+        if (isWithoutWindow()) {
+            return null;
+        }
+
         return getWindow().getSelectionImpl();
     }
 
@@ -424,6 +428,10 @@ public class HTMLDocument extends Document {
      */
     @Override
     public HtmlUnitScriptable elementFromPoint(final int x, final int y) {
+        if (isWithoutWindow()) {
+            return null;
+        }
+
         final HtmlElement element = getPage().getElementFromPoint(x, y);
         return element == null ? null : element.getScriptableObject();
     }

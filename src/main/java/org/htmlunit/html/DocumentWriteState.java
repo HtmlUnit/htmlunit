@@ -301,7 +301,10 @@ public class DocumentWriteState implements Serializable {
         scriptCreatedParser_ = null;
         parser.close();
 
-        page_.initialize();
+        // nothing to load if there is no window (e.g. created by DOMParser)
+        if (page_.getEnclosingWindow() != null) {
+            page_.initialize();
+        }
     }
 
     /**

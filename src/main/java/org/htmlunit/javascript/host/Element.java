@@ -370,7 +370,8 @@ public class Element extends Node {
      */
     @JsxFunction
     public DOMRect getBoundingClientRect() {
-        final DOMRect textRectangle = new DOMRect(1, 1, 0, 0);
+        final int pos = isWithoutWindow() ? 0 : 1;
+        final DOMRect textRectangle = new DOMRect(pos, pos, 0, 0);
         textRectangle.setParentScope(getTopLevelScope(getParentScope()));
         textRectangle.setPrototype(getPrototype(textRectangle.getClass()));
         return textRectangle;
@@ -618,6 +619,10 @@ public class Element extends Node {
      */
     @JsxGetter
     public int getClientHeight() {
+        if (isWithoutWindow()) {
+            return 0;
+        }
+
         final ComputedCssStyleDeclaration style = getWindow().getWebWindow().getComputedStyle(getDomNodeOrDie(), null);
         return style.getCalculatedHeight(false, true);
     }
@@ -629,6 +634,10 @@ public class Element extends Node {
      */
     @JsxGetter
     public int getClientWidth() {
+        if (isWithoutWindow()) {
+            return 0;
+        }
+
         final ComputedCssStyleDeclaration style = getWindow().getWebWindow().getComputedStyle(getDomNodeOrDie(), null);
         return style.getCalculatedWidth(false, true);
     }
@@ -640,6 +649,10 @@ public class Element extends Node {
      */
     @JsxGetter
     public int getClientLeft() {
+        if (isWithoutWindow()) {
+            return 0;
+        }
+
         final ComputedCssStyleDeclaration style = getWindow().getWebWindow().getComputedStyle(getDomNodeOrDie(), null);
         return style.getBorderLeftValue();
     }
@@ -651,6 +664,10 @@ public class Element extends Node {
      */
     @JsxGetter
     public int getClientTop() {
+        if (isWithoutWindow()) {
+            return 0;
+        }
+
         final ComputedCssStyleDeclaration style = getWindow().getWebWindow().getComputedStyle(getDomNodeOrDie(), null);
         return style.getBorderTopValue();
     }
@@ -755,6 +772,11 @@ public class Element extends Node {
      * @return {@code true} if the element or any ancestor has {@code display: none}
      */
     protected final boolean isDisplayNone() {
+        // never rendered
+        if (isWithoutWindow()) {
+            return true;
+        }
+
         Element element = this;
         while (element != null) {
             final CSSStyleDeclaration style = element.getWindow().getComputedStyle(element, null);

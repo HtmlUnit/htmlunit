@@ -1780,6 +1780,11 @@ public abstract class HtmlElement extends DomElement {
         }
 
         final WebWindow webWindow = getPage().getEnclosingWindow();
+        if (webWindow == null) {
+            // e.g. created by DOMParser, there is no layout
+            return null;
+        }
+
         final ComputedCssStyleDeclaration style = webWindow.getComputedStyle(this, null);
         final String position = style.getPosition();
 
@@ -1829,6 +1834,11 @@ public abstract class HtmlElement extends DomElement {
 
         // Add the offset for this node.
         final WebWindow webWindow = getPage().getEnclosingWindow();
+        if (webWindow == null) {
+            // e.g. created by DOMParser, there is no layout
+            return 0;
+        }
+
         ComputedCssStyleDeclaration style = webWindow.getComputedStyle(this, null);
         top += style.getTop(true, false, false);
 
@@ -1879,6 +1889,11 @@ public abstract class HtmlElement extends DomElement {
 
         // Add the offset for this node.
         final WebWindow webWindow = getPage().getEnclosingWindow();
+        if (webWindow == null) {
+            // e.g. created by DOMParser, there is no layout
+            return 0;
+        }
+
         ComputedCssStyleDeclaration style = webWindow.getComputedStyle(this, null);
         left += style.getLeft(true, false, false);
 
@@ -1915,6 +1930,10 @@ public abstract class HtmlElement extends DomElement {
     public int getPosX() {
         int cumulativeOffset = 0;
         final WebWindow webWindow = getPage().getEnclosingWindow();
+        if (webWindow == null) {
+            // e.g. created by DOMParser, there is no layout
+            return 0;
+        }
 
         HtmlElement element = this;
         while (element != null) {
@@ -1937,6 +1956,10 @@ public abstract class HtmlElement extends DomElement {
     public int getPosY() {
         int cumulativeOffset = 0;
         final WebWindow webWindow = getPage().getEnclosingWindow();
+        if (webWindow == null) {
+            // e.g. created by DOMParser, there is no layout
+            return 0;
+        }
 
         HtmlElement element = this;
         while (element != null) {

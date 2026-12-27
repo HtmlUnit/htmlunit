@@ -912,8 +912,8 @@ public abstract class DomNode implements Cloneable, Serializable, Node {
 
         final Page page = getPage();
         final WebWindow window = page.getEnclosingWindow();
-        final WebClient webClient = window.getWebClient();
-        if (webClient.getOptions().isCssEnabled()) {
+        // without a window (e.g. created by DOMParser) there are no computed styles
+        if (window != null && window.getWebClient().getOptions().isCssEnabled()) {
             // display: iterate top to bottom, because if a parent is display:none,
             // there's nothing that a child can do to override it
             final List<Node> ancestors = getAncestors();

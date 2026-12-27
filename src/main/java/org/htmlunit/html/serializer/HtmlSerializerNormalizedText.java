@@ -206,7 +206,7 @@ public class HtmlSerializerNormalizedText {
         if (!(domNode instanceof HtmlBody)) {
             final SgmlPage page = domNode.getPage();
             final WebWindow window = page.getEnclosingWindow();
-            if (window.getWebClient().getOptions().isCssEnabled()) {
+            if (window != null && window.getWebClient().getOptions().isCssEnabled()) {
                 if (domNode instanceof DomElement element) {
                     final String display = window.getComputedStyle(element, null).getDisplay();
                     block = BLOCK.equals(display);

@@ -24,6 +24,7 @@ import java.util.Objects;
 import java.util.function.Supplier;
 
 import org.htmlunit.SgmlPage;
+import org.htmlunit.WebWindow;
 import org.htmlunit.corejs.javascript.Context;
 import org.htmlunit.corejs.javascript.Function;
 import org.htmlunit.corejs.javascript.RhinoException;
@@ -54,6 +55,7 @@ import org.htmlunit.javascript.host.NamedNodeMap;
 import org.htmlunit.javascript.host.event.EventTarget;
 import org.htmlunit.javascript.host.html.HTMLCollection;
 import org.htmlunit.util.StringUtils;
+import org.htmlunit.xml.XmlPage;
 
 /**
  * The JavaScript object {@code Node} which is the base class for all DOM
@@ -1312,5 +1314,22 @@ public class Node extends EventTarget {
                 "An invalid or illegal selector was specified (selector: '"
                         + selectors + "' error: " + e.getMessage() + ").",
                 DOMException.SYNTAX_ERR, e);
+    }
+
+    /**
+     * Returns whether the document of this node has no window (browsing context), e.g. because it was created
+     * by {@code DOMParser} or {@code createHTMLDocument()}. Such a document is never rendered.
+     *
+     * @return {@code true} if there is no window
+     */
+    protected boolean isWithoutWindow() {
+        final SgmlPage page = getDomNodeOrDie().getPage();
+        if (page == null) {
+            return false;
+        }
+
+        final WebWindow window = page.getEnclosingWindow();
+        // the xml documents created by a script know the window of the script, but they are not shown there
+        return window == null || page instanceof XmlPage && window.getEnclosedPage() != page;
     }
 }

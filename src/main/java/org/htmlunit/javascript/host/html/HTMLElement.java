@@ -409,6 +409,11 @@ public class HTMLElement extends Element {
      */
     @JsxGetter
     public String getInnerText() {
+        if (isWithoutWindow()) {
+            // the element is not rendered
+            return getDomNodeOrDie().getTextContent();
+        }
+
         final HtmlSerializerInnerOuterText ser = new HtmlSerializerInnerOuterText(getBrowserVersion());
         return ser.asText(getDomNodeOrDie());
     }
@@ -1523,6 +1528,9 @@ public class HTMLElement extends Element {
     @Override
     public DOMRect getBoundingClientRect() {
         final DOMRect textRectangle = super.getBoundingClientRect();
+        if (isWithoutWindow()) {
+            return textRectangle;
+        }
 
         int left = getPosX();
         int top = getPosY();

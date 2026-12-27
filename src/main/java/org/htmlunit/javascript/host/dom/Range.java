@@ -683,6 +683,9 @@ public class Range extends AbstractRange {
     @JsxFunction
     public DOMRectList getClientRects() {
         final DOMRectList rectList = initHostObject(new DOMRectList());
+        if (isWithoutWindow()) {
+            return rectList;
+        }
 
         try {
             // simple impl for now
@@ -715,6 +718,10 @@ public class Range extends AbstractRange {
      */
     @JsxFunction
     public DOMRect getBoundingClientRect() {
+        if (isWithoutWindow()) {
+            return initHostObject(new DOMRect(0, 0, 0, 0));
+        }
+
         final DOMRect rect = initHostObject(new DOMRect(Integer.MAX_VALUE, Integer.MAX_VALUE, 0, 0));
 
         try {
@@ -743,6 +750,15 @@ public class Range extends AbstractRange {
         catch (final IllegalStateException e) {
             throw JavaScriptEngine.reportRuntimeError(e.getMessage(), e);
         }
+    }
+
+    /**
+     * Returns whether the document of this range has no window; there is no layout.
+     *
+     * @return {@code true} if there is no window
+     */
+    private boolean isWithoutWindow() {
+        return getSimpleRange().getStartContainer().getPage().getEnclosingWindow() == null;
     }
 
     private DOMRect getTextNodeRect(final DomText node) {

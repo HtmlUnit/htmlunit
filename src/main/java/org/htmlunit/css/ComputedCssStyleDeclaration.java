@@ -536,7 +536,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      */
     private String getShorthand(final Definition definition, final String name, final CssShorthands shorthands,
                 final boolean getDefaultValueIfEmpty) {
-        if (!getDomElement().isAttachedToPage()) {
+        if (!isRendered(getDomElement())) {
             return EMPTY_FINAL;
         }
 
@@ -744,6 +744,17 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
     }
 
     /**
+     * Returns whether there are computed styles for the given element; this is not the case for elements not
+     * attached to the page and for documents without a window (e.g. created by DOMParser).
+     *
+     * @param element the element
+     * @return {@code true} if the element has computed styles
+     */
+    private static boolean isRendered(final DomElement element) {
+        return element.isAttachedToPage() && element.getPage().getEnclosingWindow() != null;
+    }
+
+    /**
      * Internal worker to resolve inherited or default style attributes recursively without stack recursion.
      *
      * @param definition the CSS style attribute definition
@@ -760,7 +771,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
         queue[0] = null;
 
         final DomElement domElem = decl.getDomElement();
-        if (!domElem.isAttachedToPage()) {
+        if (!isRendered(domElem)) {
             return EMPTY_FINAL;
         }
 
@@ -792,7 +803,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
             final String defaultValue) {
         final DomElement domElement = getDomElement();
 
-        if (!domElement.isAttachedToPage()) {
+        if (!isRendered(domElement)) {
             return EMPTY_FINAL;
         }
 
@@ -858,7 +869,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
         }
 
         final DomElement domElem = getDomElement();
-        if (!domElem.isAttachedToPage()) {
+        if (!isRendered(domElem)) {
             return "";
         }
 
@@ -1107,7 +1118,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      * @return the resolved style element or {@code null} if the value is the same as an unspecified one
      */
     private StyleElement resolveCssWideKeyword(final String name, final StyleElement element) {
-        if (!getDomElement().isAttachedToPage()) {
+        if (!isRendered(getDomElement())) {
             return element;
         }
 
@@ -1259,7 +1270,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      */
     @Override
     public String getBackgroundColor() {
-        if (!getDomElement().isAttachedToPage()) {
+        if (!isRendered(getDomElement())) {
             return EMPTY_FINAL;
         }
 
@@ -1318,7 +1329,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
         }
 
         final DomElement domElem = getDomElement();
-        if (!domElem.isAttachedToPage()) {
+        if (!isRendered(domElem)) {
             return defaultIfEmpty(super.getBlockSize(), Definition.BLOCK_SIZE);
         }
 
@@ -1437,14 +1448,14 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
     }
 
     private String getBorderColor(final String color) {
-        if (!getDomElement().isAttachedToPage()) {
+        if (!isRendered(getDomElement())) {
             return EMPTY_FINAL;
         }
         return color.isEmpty() ? getColor() : toComputedColor(color);
     }
 
     private String getBorderWidth(final String width, final String style) {
-        if (!getDomElement().isAttachedToPage()) {
+        if (!isRendered(getDomElement())) {
             return EMPTY_FINAL;
         }
         // there is no border without a style
@@ -1491,7 +1502,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
     @Override
     public String getDisplay() {
         final DomElement domElem = getDomElement();
-        if (!domElem.isAttachedToPage()) {
+        if (!isRendered(domElem)) {
             return "";
         }
 
@@ -1540,7 +1551,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
     @Override
     public String getFont() {
         final DomElement domElem = getDomElement();
-        if (domElem.isAttachedToPage()) {
+        if (isRendered(domElem)) {
             return getStyleAttribute(Definition.FONT, true);
         }
         return "";
@@ -1559,7 +1570,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      */
     @Override
     public String getFontSize() {
-        if (!getDomElement().isAttachedToPage()) {
+        if (!isRendered(getDomElement())) {
             return EMPTY_FINAL;
         }
         return toPixelString(getFontSizeInPixels());
@@ -1710,7 +1721,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      */
     @Override
     public String getLineHeight() {
-        if (!getDomElement().isAttachedToPage()) {
+        if (!isRendered(getDomElement())) {
             return EMPTY_FINAL;
         }
 
@@ -1743,7 +1754,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
         }
 
         final DomElement elem = getDomElement();
-        if (!elem.isAttachedToPage()) {
+        if (!isRendered(elem)) {
             return "";
         }
 
@@ -1772,7 +1783,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
         }
 
         final DomElement elem = getDomElement();
-        if (!elem.isAttachedToPage()) {
+        if (!isRendered(elem)) {
             return "";
         }
 
@@ -1837,7 +1848,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
             return pixelString(defaultIfEmpty(superMarginX, "0px", null));
         }
         final DomElement element = getDomElement();
-        if (!element.isAttachedToPage()) {
+        if (!isRendered(element)) {
             return "";
         }
 
@@ -1983,7 +1994,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
         }
 
         final DomElement elem = getDomElement();
-        if (!elem.isAttachedToPage()) {
+        if (!isRendered(elem)) {
             return "";
         }
 
@@ -2171,7 +2182,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      */
     @Override
     public String getZIndex() {
-        if (!getDomElement().isAttachedToPage()) {
+        if (!isRendered(getDomElement())) {
             return EMPTY_FINAL;
         }
 
@@ -2460,7 +2471,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
     public int getCalculatedHeight(final boolean includeBorder, final boolean includePadding) {
         final DomElement element = getDomElement();
 
-        if (!element.isAttachedToPage()) {
+        if (!isRendered(element)) {
             return 0;
         }
         int height = getCalculatedHeight(element);
@@ -2532,7 +2543,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
     public int getCalculatedWidth(final boolean includeBorder, final boolean includePadding) {
         final DomElement element = getDomElement();
 
-        if (!element.isAttachedToPage()) {
+        if (!isRendered(element)) {
             return 0;
         }
 
@@ -3517,7 +3528,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
 
     private String defaultIfEmpty(final String str, final StyleAttributes.Definition definition,
             final boolean isPixel) {
-        if (!getDomElement().isAttachedToPage()) {
+        if (!isRendered(getDomElement())) {
             return EMPTY_FINAL;
         }
         if (str == null || str.isEmpty()) {
@@ -3537,7 +3548,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      * @return the string, or {@code toReturnIfEmptyOrDefault}
      */
     private String defaultIfEmpty(final String str, final String toReturnIfEmptyOrDefault, final String defaultValue) {
-        if (!getDomElement().isAttachedToPage()) {
+        if (!isRendered(getDomElement())) {
             return EMPTY_FINAL;
         }
         if (str == null || str.isEmpty() || str.equals(defaultValue)) {

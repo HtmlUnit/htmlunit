@@ -51,12 +51,20 @@ public class HTMLHtmlElement extends HTMLElement {
     /** {@inheritDoc} */
     @Override
     public int getClientWidth() {
+        if (isWithoutWindow()) {
+            return 0;
+        }
+
         return getWindow().getInnerWidth();
     }
 
     /** {@inheritDoc} */
     @Override
     public int getClientHeight() {
+        if (isWithoutWindow()) {
+            return 0;
+        }
+
         return getWindow().getInnerHeight();
     }
 

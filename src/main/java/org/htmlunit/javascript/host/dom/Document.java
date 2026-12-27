@@ -405,6 +405,10 @@ public class Document extends Node {
      */
     @JsxSetter
     public void setLocation(final String location) throws IOException {
+        if (window_ == null) {
+            throw JavaScriptEngine.typeError("Failed to set the 'location' property on 'Document': "
+                    + "the document has no window.");
+        }
         window_.setLocation(location);
     }
 
@@ -510,6 +514,10 @@ public class Document extends Node {
     @JsxGetter
     @JsxAnyReturnType
     public Object getDefaultView() {
+        if (isWithoutWindow()) {
+            return null;
+        }
+
         return getWindow();
     }
 
@@ -1033,6 +1041,11 @@ public class Document extends Node {
             final Scriptable thisObj, final Object[] args, final Function function) {
         final Document document = getDocumentForDynamicMarkupInsertion(thisObj);
         if (args.length > 2) {
+            if (document.isWithoutWindow()) {
+                throw JavaScriptEngine.asJavaScriptException(document.getWindow(),
+                        "Failed to execute 'open' on 'Document': The document has no window associated.",
+                        org.htmlunit.javascript.host.dom.DOMException.INVALID_ACCESS_ERR);
+            }
             return document.getWindow().open(args[0], args[1], args[2], JavaScriptEngine.UNDEFINED);
         }
         return document.open();
@@ -1219,7 +1232,7 @@ public class Document extends Node {
     }
 
     private boolean hasCommand(final String cmd, final boolean includeBold) {
-        if (cmd == null) {
+        if (cmd == null || isWithoutWindow()) {
             return false;
         }
 
@@ -1983,7 +1996,7 @@ public class Document extends Node {
      */
     @JsxGetter
     public boolean isHidden() {
-        return false;
+        return isWithoutWindow();
     }
 
     /**
@@ -2269,6 +2282,13 @@ public class Document extends Node {
      */
     @JsxGetter
     public String getReadyState() {
+        if (isWithoutWindow()) {
+            // there is no loading, only document.open() changes the state
+            final boolean open = getPage() instanceof HtmlPage page
+                    && page.getDocumentWriteState().isScriptCreatedParserActive();
+            return open ? DomNode.READY_STATE_LOADING : DomNode.READY_STATE_COMPLETE;
+        }
+
         return getDomNodeOrDie().getReadyState();
     }
 

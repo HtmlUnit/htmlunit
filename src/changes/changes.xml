@@ -9,6 +9,16 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                Documents without a window: defaultView, elementFromPoint(), and getSelection() are null, readyState
+                is complete, hidden is true, getClientRects() is empty, and commands are not supported.
+            </action>
+            <action type="fix" dev="rbri">
+                Documents without a window (e.g. created by DOMParser or createHTMLDocument()): innerText, the size
+                and position properties, getBoundingClientRect(), getComputedStyle(), focus(), select(), submit(),
+                requestSubmit(), selectedIndex, open()/write()/close(), and setting the location or the text of a
+                script no longer end in a NullPointerException; there is no layout.
+            </action>
+            <action type="fix" dev="rbri">
                 Event: after the dispatch eventPhase is 0 and currentTarget is null, srcElement is always the same as
                 target; the init functions have no effect while the event is dispatched.
             </action>

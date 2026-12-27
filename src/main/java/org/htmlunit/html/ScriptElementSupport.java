@@ -338,7 +338,8 @@ public final class ScriptElementSupport {
 
         // If the underlying page no longer owns its window, the client has moved on (possibly
         // because another script set window.location.href), and we don't need to execute.
-        if (page.getEnclosingWindow() != null && page.getEnclosingWindow().getEnclosedPage() != page) {
+        // Scripting is also disabled for documents without a window (e.g. created by DOMParser).
+        if (page.getEnclosingWindow() == null || page.getEnclosingWindow().getEnclosedPage() != page) {
             return false;
         }
 

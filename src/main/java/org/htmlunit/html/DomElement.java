@@ -1876,11 +1876,16 @@ public class DomElement extends DomNamespaceNode implements Element {
             return;
         }
 
+        final HtmlPage page = (HtmlPage) getPage();
+        if (page.getEnclosingWindow() == null) {
+            // e.g. created by DOMParser, not rendered and therefore not focusable
+            return;
+        }
+
         if (!isDisplayed() || isDisabledElementAndDisabled() || isInert()) {
             return;
         }
 
-        final HtmlPage page = (HtmlPage) getPage();
         page.setFocusedElement(this);
     }
 

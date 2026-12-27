@@ -168,6 +168,11 @@ public class HtmlForm extends HtmlElement {
      */
     private void submit(final SubmittableElement submitElement, final boolean validateAndFireEvent) {
         final HtmlPage htmlPage = (HtmlPage) getPage();
+        if (htmlPage.getEnclosingWindow() == null) {
+            // HTML Standard: a form can't navigate if there is no window (e.g. created by DOMParser)
+            return;
+        }
+
         if (!htmlPage.isSandboxAllowed("allow-forms")) {
             // a sandboxed document without 'allow-forms' does not submit forms
             if (LOG.isDebugEnabled()) {
