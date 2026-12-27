@@ -2084,7 +2084,9 @@ public class Location2Test extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"§§URL§§second/", "loads 2"})
+    @Alerts(DEFAULT = {"§§URL§§second/", "loads 2"},
+            FF = {"NS_ERROR_PORT_ACCESS_NOT_ALLOWED/Exception", "§§URL§§second/", "loads 1"},
+            FF_ESR = {"NS_ERROR_PORT_ACCESS_NOT_ALLOWED/Exception", "§§URL§§second/", "loads 1"})
     public void setPortInvalid() throws Exception {
         expandExpectedAlertsVariables(URL_FIRST.toExternalForm(), PORT);
         setFrameLocation("port", "abc");
@@ -2095,7 +2097,9 @@ public class Location2Test extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"§§URL§§second/", "loads 2"})
+    @Alerts(DEFAULT = {"§§URL§§second/", "loads 2"},
+            FF = {"NS_ERROR_MALFORMED_URI/Exception", "§§URL§§second/", "loads 1"},
+            FF_ESR = {"NS_ERROR_MALFORMED_URI/Exception", "§§URL§§second/", "loads 1"})
     public void setPortOverflow() throws Exception {
         expandExpectedAlertsVariables(URL_FIRST.toExternalForm(), PORT);
         setFrameLocation("port", "99999");
@@ -2183,7 +2187,9 @@ public class Location2Test extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"§§URL§§second/?", "loads 2"})
+    @Alerts(DEFAULT = {"§§URL§§second/?", "loads 2"},
+            FF = {"§§URL§§second/", "loads 2"},
+            FF_ESR = {"§§URL§§second/", "loads 2"})
     public void setSearchEmpty() throws Exception {
         expandExpectedAlertsVariables(URL_FIRST.toExternalForm(), PORT);
         setFrameLocation("search", "");
@@ -2234,14 +2240,182 @@ public class Location2Test extends WebDriverTestCase {
     }
 
     /**
-     * Nothing happens.
+     * The host is required.
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"SyntaxError/DOMException", "§§URL§§second/", "loads 1"})
+    @Alerts(DEFAULT = {"SyntaxError/DOMException", "§§URL§§second/", "loads 1"},
+            FF = {"NS_ERROR_UNEXPECTED/Exception", "§§URL§§second/", "loads 1"},
+            FF_ESR = {"NS_ERROR_UNEXPECTED/Exception", "§§URL§§second/", "loads 1"})
     public void setHostEmpty() throws Exception {
         expandExpectedAlertsVariables(URL_FIRST.toExternalForm(), PORT);
         setFrameLocation("host", "");
+    }
+
+    /**
+     * Tabs are removed, the host is empty.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"SyntaxError/DOMException", "§§URL§§second/", "loads 1"},
+            FF = {"NS_ERROR_UNEXPECTED/Exception", "§§URL§§second/", "loads 1"},
+            FF_ESR = {"NS_ERROR_UNEXPECTED/Exception", "§§URL§§second/", "loads 1"})
+    public void setHostOnlyTab() throws Exception {
+        expandExpectedAlertsVariables(URL_FIRST.toExternalForm(), PORT);
+        setFrameLocation("host", "\\t");
+    }
+
+    /**
+     * The host in front of the slash is empty.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"SyntaxError/DOMException", "§§URL§§second/", "loads 1"},
+            FF = {"NS_ERROR_UNEXPECTED/Exception", "§§URL§§second/", "loads 1"},
+            FF_ESR = {"NS_ERROR_UNEXPECTED/Exception", "§§URL§§second/", "loads 1"})
+    public void setHostOnlyPath() throws Exception {
+        expandExpectedAlertsVariables(URL_FIRST.toExternalForm(), PORT);
+        setFrameLocation("host", "/x");
+    }
+
+    /**
+     * The host contains a forbidden character.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"SyntaxError/DOMException", "§§URL§§second/", "loads 1"},
+            FF = {"NS_ERROR_MALFORMED_URI/Exception", "§§URL§§second/", "loads 1"},
+            FF_ESR = {"NS_ERROR_MALFORMED_URI/Exception", "§§URL§§second/", "loads 1"})
+    public void setHostInvalid() throws Exception {
+        expandExpectedAlertsVariables(URL_FIRST.toExternalForm(), PORT);
+        setFrameLocation("host", "a<b");
+    }
+
+    /**
+     * The last part of the address is too large.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"SyntaxError/DOMException", "§§URL§§second/", "loads 1"},
+            FF = {"NS_ERROR_FAILURE/Exception", "§§URL§§second/", "loads 1"},
+            FF_ESR = {"NS_ERROR_FAILURE/Exception", "§§URL§§second/", "loads 1"})
+    public void setHostInvalidIPv4() throws Exception {
+        expandExpectedAlertsVariables(URL_FIRST.toExternalForm(), PORT);
+        setFrameLocation("host", "1.2.3.256");
+    }
+
+    /**
+     * The closing bracket is missing.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"SyntaxError/DOMException", "§§URL§§second/", "loads 1"},
+            FF = {"NS_ERROR_MALFORMED_URI/Exception", "§§URL§§second/", "loads 1"},
+            FF_ESR = {"NS_ERROR_MALFORMED_URI/Exception", "§§URL§§second/", "loads 1"})
+    public void setHostInvalidIPv6() throws Exception {
+        expandExpectedAlertsVariables(URL_FIRST.toExternalForm(), PORT);
+        setFrameLocation("host", "[::1");
+    }
+
+    /**
+     * The url is not changed, but loaded again.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"§§URL§§second/", "loads 2"},
+            FF = {"NS_ERROR_UNEXPECTED/Exception", "§§URL§§second/", "loads 1"},
+            FF_ESR = {"NS_ERROR_UNEXPECTED/Exception", "§§URL§§second/", "loads 1"})
+    public void setHostOnlyPort() throws Exception {
+        expandExpectedAlertsVariables(URL_FIRST.toExternalForm(), PORT);
+        setFrameLocation("host", ":81");
+    }
+
+    /**
+     * The host is required.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"SyntaxError/DOMException", "§§URL§§second/", "loads 1"},
+            FF = {"NS_ERROR_UNEXPECTED/Exception", "§§URL§§second/", "loads 1"},
+            FF_ESR = {"NS_ERROR_UNEXPECTED/Exception", "§§URL§§second/", "loads 1"})
+    public void setHostnameEmpty() throws Exception {
+        expandExpectedAlertsVariables(URL_FIRST.toExternalForm(), PORT);
+        setFrameLocation("hostname", "");
+    }
+
+    /**
+     * The host contains a forbidden character.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"SyntaxError/DOMException", "§§URL§§second/", "loads 1"},
+            FF = {"NS_ERROR_MALFORMED_URI/Exception", "§§URL§§second/", "loads 1"},
+            FF_ESR = {"NS_ERROR_MALFORMED_URI/Exception", "§§URL§§second/", "loads 1"})
+    public void setHostnameInvalid() throws Exception {
+        expandExpectedAlertsVariables(URL_FIRST.toExternalForm(), PORT);
+        setFrameLocation("hostname", "a<b");
+    }
+
+    /**
+     * A port is not allowed.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"SyntaxError/DOMException", "§§URL§§second/", "loads 1"},
+            FF = {"NS_ERROR_MALFORMED_URI/Exception", "§§URL§§second/", "loads 1"},
+            FF_ESR = {"NS_ERROR_MALFORMED_URI/Exception", "§§URL§§second/", "loads 1"})
+    public void setHostnameWithPort() throws Exception {
+        expandExpectedAlertsVariables(URL_FIRST.toExternalForm(), PORT);
+        setFrameLocation("hostname", "127.0.0.1:81");
+    }
+
+    /**
+     * A port is not allowed.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"SyntaxError/DOMException", "§§URL§§second/", "loads 1"},
+            FF = {"NS_ERROR_MALFORMED_URI/Exception", "§§URL§§second/", "loads 1"},
+            FF_ESR = {"NS_ERROR_MALFORMED_URI/Exception", "§§URL§§second/", "loads 1"})
+    public void setHostnameOnlyPort() throws Exception {
+        expandExpectedAlertsVariables(URL_FIRST.toExternalForm(), PORT);
+        setFrameLocation("hostname", ":81");
+    }
+
+    /**
+     * The url is not changed, but loaded again.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"§§URL§§second/", "loads 2"})
+    public void setHostnameSame() throws Exception {
+        expandExpectedAlertsVariables(URL_FIRST.toExternalForm(), PORT);
+        setFrameLocation("hostname", "localhost");
+    }
+
+    /**
+     * There is no host to change and no error.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"about:blank", "about:blank"},
+            FF = "NS_ERROR_FAILURE/Exception",
+            FF_ESR = "NS_ERROR_FAILURE/Exception")
+    public void setHostEmptyAboutBlank() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<iframe name='f'></iframe>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  try {\n"
+            + "    frames.f.location.host = '';\n"
+            + "    log(frames.f.location.href);\n"
+            + "    frames.f.location.hostname = '';\n"
+            + "    log(frames.f.location.href);\n"
+            + "  } catch(e) { logEx(e); }\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
     }
 
     /**

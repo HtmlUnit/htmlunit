@@ -9,6 +9,9 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                Location: setting host or hostname to an empty or invalid value throws a SyntaxError.
+            </action>
+            <action type="fix" dev="rbri">
                 Events: the capture listeners of the target itself are called first, then all others; and
                 stopPropagation() in a capture listener of the target skips the others. For targets that are not a
                 node (e.g. window) Chrome and Edge are still using the order of the registration.

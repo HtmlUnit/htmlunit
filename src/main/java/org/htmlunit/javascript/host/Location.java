@@ -575,6 +575,7 @@ public class Location extends HtmlUnitScriptable {
 
     /**
      * Sets the hostname portion of the location URL.
+     * An empty or invalid host, or a host with a port throws a SyntaxError.
      *
      * @param hostname the new hostname portion of the location URL
      * @throws Exception if an error occurs
@@ -582,10 +583,15 @@ public class Location extends HtmlUnitScriptable {
      */
     public void setHostname(final String hostname) throws Exception {
         final URL url = getUrl();
-        if (hostname.isEmpty() || StringUtils.isEmptyOrNull(url.getHost())) {
+        if (StringUtils.isEmptyOrNull(url.getHost())) {
             return;
         }
-        setUrl(UrlUtils.getUrlWithNewHostnameLikeSetter(url, hostname));
+
+        final URL newUrl = UrlUtils.getUrlWithNewHostnameLikeSetter(url, hostname);
+        if (newUrl == url) {
+            throw invalidHost("hostname", hostname);
+        }
+        setUrl(newUrl);
     }
 
     /**
@@ -607,6 +613,8 @@ public class Location extends HtmlUnitScriptable {
 
     /**
      * Sets the host portion of the location URL (the {@code [hostname]:[port]} portion).
+     * An empty or invalid host throws a SyntaxError; a value with a port only does not change the URL,
+     * but this is still a navigation.
      *
      * @param host the new host portion of the location URL
      * @throws Exception if an error occurs
@@ -614,11 +622,29 @@ public class Location extends HtmlUnitScriptable {
      */
     public void setHost(final String host) throws Exception {
         final URL url = getUrl();
-        if (host.isEmpty() || StringUtils.isEmptyOrNull(url.getHost())) {
+        if (StringUtils.isEmptyOrNull(url.getHost())) {
             return;
         }
-        setUrl(UrlUtils.getUrlWithNewHostLikeSetter(url, host,
-                getBrowserVersion().hasFeature(JS_URL_PORT_DIGITS_ONLY)));
+
+        final URL newUrl = UrlUtils.getUrlWithNewHostLikeSetter(url, host,
+                getBrowserVersion().hasFeature(JS_URL_PORT_DIGITS_ONLY));
+        if (newUrl == url && !host.startsWith(":")) {
+            throw invalidHost("host", host);
+        }
+        setUrl(newUrl);
+    }
+
+    /**
+     * Creates the SyntaxError for an invalid host.
+     *
+     * @param property the name of the property
+     * @param value the invalid value
+     * @return the exception to throw
+     */
+    private RuntimeException invalidHost(final String property, final String value) {
+        return JavaScriptEngine.asJavaScriptException(this,
+                "Failed to set the '" + property + "' property on 'Location': '" + value
+                + "' is an invalid host.", DOMException.SYNTAX_ERR);
     }
 
     /**
