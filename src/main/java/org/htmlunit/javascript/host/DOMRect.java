@@ -16,11 +16,13 @@ package org.htmlunit.javascript.host;
 
 import org.htmlunit.corejs.javascript.Context;
 import org.htmlunit.corejs.javascript.Function;
+import org.htmlunit.corejs.javascript.Scriptable;
 import org.htmlunit.corejs.javascript.VarScope;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxGetter;
 import org.htmlunit.javascript.configuration.JsxSetter;
+import org.htmlunit.javascript.configuration.JsxStaticFunction;
 import org.htmlunit.javascript.host.dom.DOMRectReadOnly;
 
 /**
@@ -70,6 +72,26 @@ public class DOMRect extends DOMRectReadOnly {
      */
     public DOMRect(final double x, final double y, final double width, final double height) {
         super(x, y, width, height);
+    }
+
+    /**
+     * Creates a new {@code DOMRect} from the given dictionary.
+     *
+     * @param cx the current context
+     * @param scope the scope
+     * @param thisObj this object
+     * @param args the arguments (the optional {@code DOMRectInit})
+     * @param funObj the function
+     * @return the new {@code DOMRect}
+     *
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/fromRect_static">MDN Documentation</a>
+     */
+    @JsxStaticFunction
+    public static DOMRect fromRect(final Context cx, final VarScope scope, final Scriptable thisObj,
+            final Object[] args, final Function funObj) {
+        final DOMRect rect = new DOMRect();
+        rect.init(args, funObj);
+        return rect;
     }
 
     /**

@@ -2348,10 +2348,6 @@ public class HostStaticPropertiesTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("fromPoint()")
-    @HtmlUnitNYI(CHROME = "-",
-            EDGE = "-",
-            FF = "-",
-            FF_ESR = "-")
     public void domPoint() throws Exception {
         test("DOMPoint");
     }
@@ -2363,10 +2359,6 @@ public class HostStaticPropertiesTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("fromPoint()")
-    @HtmlUnitNYI(CHROME = "-",
-            EDGE = "-",
-            FF = "-",
-            FF_ESR = "-")
     public void domPointReadOnly() throws Exception {
         test("DOMPointReadOnly");
     }
@@ -2378,10 +2370,6 @@ public class HostStaticPropertiesTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("fromRect()")
-    @HtmlUnitNYI(CHROME = "-",
-            EDGE = "-",
-            FF = "-",
-            FF_ESR = "-")
     public void domRect() throws Exception {
         test("DOMRect");
     }
@@ -2404,10 +2392,6 @@ public class HostStaticPropertiesTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("fromRect()")
-    @HtmlUnitNYI(CHROME = "-",
-            EDGE = "-",
-            FF = "-",
-            FF_ESR = "-")
     public void domRectReadOnly() throws Exception {
         test("DOMRectReadOnly");
     }
