@@ -52,14 +52,18 @@ public class ChartJs2x9x4Test extends WebDriverTestCase {
         doTest("simple_bar_chart");
     }
 
+    /**
+     * Opens the page and compares the image of the chart with the expectation.
+     */
     private void doTest(final String filename) throws Exception {
+        readExpectedAlertFromPng("2.9.4/" + filename);
+
         final WebDriver driver = getWebDriver();
         driver.get(getBaseUrl() + filename + ".html");
 
         // final WebElement chart = driver.findElement(By.id("myChart"));
         ((JavascriptExecutor) driver).executeScript("return document.getElementById('myLog').value = "
                         + "document.getElementById('myChart').toDataURL('image/png') + '§'");
-        final String expected = loadExpectation("/libraries/chartjs/2.9.4/expectations/" + filename, ".expected");
-        verifyTextArea2(driver, expected);
+        verifyTextArea2(driver, getExpectedAlerts());
     }
 }
