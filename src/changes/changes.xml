@@ -9,6 +9,16 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                XPathResult: the string value is no longer normalized, the conversion of numbers, strings, and
+                booleans is like the XPath specification requires. evaluate() and createExpression() throw a
+                SyntaxError or a NamespaceError for invalid expressions and a TypeError for invalid arguments; the
+                properties of XPathResult not supported by the result type throw a TypeError.
+            </action>
+            <action type="add" dev="rbri">
+                XPath: Document.createExpression() implemented; the namespace resolver can be a node, a function, or
+                an object with the function lookupNamespaceURI(); createNSResolver() returns the given node.
+            </action>
+            <action type="fix" dev="rbri">
                 The properties innerText and outerText of an element that is not part of the document return the same
                 value as textContent.
             </action>

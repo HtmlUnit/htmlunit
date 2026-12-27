@@ -14,14 +14,15 @@
  */
 package org.htmlunit.javascript.host.dom;
 
-import javax.xml.transform.TransformerException;
+import static org.htmlunit.BrowserVersionFeatures.JS_DOCUMENT_EVALUATE_RECREATES_RESULT;
 
-import org.htmlunit.corejs.javascript.Context;
-import org.htmlunit.corejs.javascript.Function;
+import java.util.List;
+
 import org.htmlunit.corejs.javascript.Scriptable;
-import org.htmlunit.corejs.javascript.VarScope;
+import org.htmlunit.corejs.javascript.ScriptableObject;
+import org.htmlunit.html.DomDocumentFragment;
+import org.htmlunit.html.DomDocumentType;
 import org.htmlunit.html.DomNode;
-import org.htmlunit.html.xpath.HtmlUnitPrefixResolver;
 import org.htmlunit.html.xpath.XPathAdapter;
 import org.htmlunit.html.xpath.XPathHelper;
 import org.htmlunit.javascript.HtmlUnitScriptable;
@@ -29,8 +30,6 @@ import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxFunction;
-import org.htmlunit.xpath.xml.utils.PrefixResolver;
-import org.w3c.dom.Node;
 
 /**
  * A JavaScript object for {@code XPathExpression}.
@@ -41,16 +40,30 @@ import org.w3c.dom.Node;
 @JsxClass
 public class XPathExpression extends HtmlUnitScriptable {
 
-    private final XPathAdapter xpath_;
-    private final PrefixResolver prefixResolver_;
+    private final String expression_;
+    private final ScriptPrefixResolver resolver_;
+    private boolean caseSensitive_;
+    private XPathAdapter xpath_;
 
     /**
      * Default constructor.
      */
     public XPathExpression() {
         super();
-        xpath_ = null;
-        prefixResolver_ = null;
+        expression_ = null;
+        resolver_ = null;
+    }
+
+    /**
+     * Creates an instance for the given expression.
+     *
+     * @param expression the XPath expression
+     * @param resolver the resolver for the prefixes of the expression
+     */
+    private XPathExpression(final String expression, final ScriptPrefixResolver resolver) {
+        super();
+        expression_ = expression;
+        resolver_ = resolver;
     }
 
     /**
@@ -61,67 +74,127 @@ public class XPathExpression extends HtmlUnitScriptable {
         throw JavaScriptEngine.typeErrorIllegalConstructor();
     }
 
-    XPathExpression(final String expression, final PrefixResolver prefixResolver,
-            final DomNode node) throws TransformerException {
-        super();
-        PrefixResolver resolver = prefixResolver;
-        if (resolver == null) {
-            resolver = new HtmlUnitPrefixResolver(node);
+    /**
+     * Compiles the given expression.
+     *
+     * @param creator the document or the evaluator creating the expression
+     * @param expression the XPath expression
+     * @param resolver the {@code XPathNSResolver} provided by the script
+     * @param caseSensitive whether the names are case-sensitive
+     * @return the compiled expression
+     * @see <a href="https://dom.spec.whatwg.org/#dom-xpathevaluatorbase-createexpression">DOM Standard -
+     *        createExpression()</a>
+     */
+    static XPathExpression create(final HtmlUnitScriptable creator, final String expression, final Object resolver,
+            final boolean caseSensitive) {
+        final Scriptable nsResolver;
+        if (resolver == null || JavaScriptEngine.isUndefined(resolver)) {
+            nsResolver = null;
         }
-        prefixResolver_ = resolver;
-        final boolean caseSensitive = node.getPage().hasCaseSensitiveTagNames();
-        xpath_ = new XPathAdapter(expression, prefixResolver, caseSensitive);
+        else if (resolver instanceof ScriptableObject scriptable) {
+            nsResolver = scriptable;
+        }
+        else {
+            throw JavaScriptEngine.typeError("The namespace resolver has to be a node, a function, or an object.");
+        }
+
+        final XPathExpression xPathExpression = creator.initHostObject(new XPathExpression(expression,
+                new ScriptPrefixResolver(nsResolver, creator.getParentScope())));
+        xPathExpression.compile(caseSensitive);
+        return xPathExpression;
+    }
+
+    /**
+     * Compiles the expression.
+     *
+     * @param caseSensitive whether the names are case-sensitive
+     */
+    private void compile(final boolean caseSensitive) {
+        try {
+            xpath_ = new XPathAdapter(expression_, resolver_, caseSensitive);
+            caseSensitive_ = caseSensitive;
+        }
+        catch (final Exception e) {
+            if (resolver_.hasUnresolvedPrefix()) {
+                throw JavaScriptEngine.asJavaScriptException(this,
+                        "The string '" + expression_ + "' contains unresolvable namespaces.",
+                        DOMException.NAMESPACE_ERR, e);
+            }
+            throw invalidExpression(e);
+        }
+    }
+
+    /**
+     * Creates the exception for an invalid expression.
+     *
+     * @param cause the reason
+     * @return the exception
+     */
+    private RuntimeException invalidExpression(final Exception cause) {
+        return JavaScriptEngine.asJavaScriptException(this,
+                "The string '" + expression_ + "' is not a valid XPath expression (" + cause.getMessage() + ").",
+                DOMException.SYNTAX_ERR, cause);
     }
 
     /**
      * Executes an XPath expression on the given node or document and returns an XPathResult.
-     * @param context the context
-     * @param scope the scope
-     * @param thisObj this object
-     * @param args the arguments
-     * @param function the function
+     *
+     * @param contextNode the node to start from
+     * @param type the requested type of the result (optional), the default is
+     *        {@link XPathResult#ANY_TYPE}
+     * @param result an existing result (optional), only reused by some browsers
      * @return the result of the evaluation of the XPath expression
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/XPathExpression/evaluate">MDN Documentation</a>
      */
     @JsxFunction
-    public static XPathResult evaluate(final Context context, final VarScope scope,
-            final Scriptable thisObj, final Object[] args, final Function function) {
-        if (args.length < 1) {
-            throw JavaScriptEngine.reportRuntimeError("Missing 'contextNode' parameter");
+    public XPathResult evaluate(final Object contextNode, final int type, final Object result) {
+        final DomNode node = checkArguments(contextNode, result);
+        if (node instanceof DomDocumentFragment || node instanceof DomDocumentType) {
+            throw JavaScriptEngine.asJavaScriptException(this,
+                    "The node provided is '" + node.getNodeName() + "', which is not a valid context node type.",
+                    DOMException.NOT_SUPPORTED_ERR);
         }
 
-        int type = 0; // ANY
-        if (args.length > 1) {
-            type = (int) JavaScriptEngine.toInteger(args[1]);
+        final boolean caseSensitive = node.getPage().hasCaseSensitiveTagNames();
+        if (caseSensitive != caseSensitive_) {
+            compile(caseSensitive);
         }
 
-        Object result = null;
-        if (args.length > 2) {
-            result = args[2];
-        }
-
+        final List<?> found;
         try {
-            final Object contextNodeObj = args[0];
-            if (!(contextNodeObj instanceof org.htmlunit.javascript.host.dom.Node)) {
-                throw JavaScriptEngine.reportRuntimeError("Illegal value for parameter 'context'");
-            }
-
-            final Node contextNode = ((org.htmlunit.javascript.host.dom.Node) contextNodeObj).getDomNodeOrDie();
-            final XPathExpression expression = (XPathExpression) thisObj;
-
-            final XPathResult xPathResult;
-            if (result instanceof XPathResult pathResult) {
-                xPathResult = pathResult;
-            }
-            else {
-                xPathResult = new XPathResult();
-                expression.initHostObject(xPathResult);
-            }
-
-            xPathResult.init(XPathHelper.getByXPath(contextNode, expression.xpath_, expression.prefixResolver_), type);
-            return xPathResult;
+            found = XPathHelper.getByXPath(node, xpath_, resolver_);
         }
         catch (final Exception e) {
-            throw JavaScriptEngine.reportRuntimeError("Failed to execute 'evaluate': " + e.getMessage(), e);
+            throw invalidExpression(e);
         }
+
+        final XPathResult xPathResult;
+        if (result instanceof XPathResult existing
+                && !getBrowserVersion().hasFeature(JS_DOCUMENT_EVALUATE_RECREATES_RESULT)) {
+            xPathResult = existing;
+        }
+        else {
+            xPathResult = initHostObject(new XPathResult());
+        }
+        // unsigned short
+        xPathResult.init(found, type & 0xFFFF);
+        return xPathResult;
+    }
+
+    /**
+     * Checks the types of the arguments of the {@code evaluate()} functions.
+     *
+     * @param contextNode the context node
+     * @param result the result to be reused
+     * @return the context node
+     */
+    static DomNode checkArguments(final Object contextNode, final Object result) {
+        if (!(contextNode instanceof Node node)) {
+            throw JavaScriptEngine.typeError("The context node has to be a Node.");
+        }
+        if (result != null && !JavaScriptEngine.isUndefined(result) && !(result instanceof ScriptableObject)) {
+            throw JavaScriptEngine.typeError("The result has to be an XPathResult or null.");
+        }
+        return node.getDomNodeOrDie();
     }
 }

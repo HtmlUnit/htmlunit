@@ -16,7 +16,6 @@ package org.htmlunit.javascript.host.dom;
 
 import org.htmlunit.corejs.javascript.Context;
 import org.htmlunit.corejs.javascript.Function;
-import org.htmlunit.corejs.javascript.NativeFunction;
 import org.htmlunit.corejs.javascript.Scriptable;
 import org.htmlunit.corejs.javascript.VarScope;
 import org.htmlunit.html.DomNode;
@@ -25,9 +24,6 @@ import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxFunction;
-import org.htmlunit.javascript.host.NativeFunctionPrefixResolver;
-import org.htmlunit.javascript.host.Window;
-import org.htmlunit.xpath.xml.utils.PrefixResolver;
 
 /**
  * A JavaScript object for {@code XPathEvaluator}.
@@ -48,108 +44,63 @@ public class XPathEvaluator extends HtmlUnitScriptable {
     }
 
     /**
-     * Adapts any DOM node to resolve namespaces so that an XPath expression can be easily
-     * evaluated relative to the context of the node where it appeared within the document.
+     * Returns the given node; a node can be used directly as namespace resolver.
+     *
      * @param nodeResolver the node to be used as a context for namespace resolution
-     * @return an XPathNSResolver which resolves namespaces with respect to the definitions
-     *         in scope for a specified node
+     * @return the given node
+     * @see <a href="https://dom.spec.whatwg.org/#dom-xpathevaluatorbase-creatensresolver">DOM Standard -
+     *        createNSResolver()</a>
      */
     @JsxFunction
-    public NativeXPathNSResolver createNSResolver(final Node nodeResolver) {
-        final NativeXPathNSResolver resolver = new NativeXPathNSResolver();
-        resolver.setElement(nodeResolver);
-        resolver.setParentScope(getTopLevelScope(getParentScope()));
-        resolver.setPrototype(getPrototype(resolver.getClass()));
-        return resolver;
+    public Node createNSResolver(final Object nodeResolver) {
+        if (nodeResolver instanceof Node node) {
+            return node;
+        }
+        throw JavaScriptEngine.typeError("createNSResolver: The argument has to be a Node.");
     }
 
     /**
      * Evaluates an XPath expression string and returns a result of the specified type if possible.
+     *
      * @param expression the XPath expression string to be parsed and evaluated
-     * @param contextNodeObj the context node for the evaluation of this XPath expression
+     * @param contextNode the context node for the evaluation of this XPath expression
      * @param resolver the resolver permits translation of all prefixes, including the XML namespace prefix,
-     *        within the XPath expression into appropriate namespace URIs.
+     *        within the XPath expression into appropriate namespace URIs; this is a node, a function, or an
+     *        object with the function {@code lookupNamespaceURI}
      * @param type If a specific type is specified, then the result will be returned as the corresponding type
      * @param result the result object which may be reused and returned by this method
      * @return the result of the evaluation of the XPath expression
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/XPathEvaluator/evaluate">MDN Documentation</a>
      */
     @JsxFunction
-    public XPathResult evaluate(final String expression, final Object contextNodeObj,
+    public XPathResult evaluate(final String expression, final Object contextNode,
             final Object resolver, final int type, final Object result) {
-        try {
-            // contextNodeObj can be either a node or an array with the node as the first element.
-            if (!(contextNodeObj instanceof Node contextNode)) {
-                throw JavaScriptEngine.typeError("Illegal value for parameter 'context'");
-            }
-
-            PrefixResolver prefixResolver = null;
-            if (resolver instanceof PrefixResolver prefixResolver1) {
-                prefixResolver = prefixResolver1;
-            }
-            else if (resolver instanceof NativeFunction function) {
-                prefixResolver = new NativeFunctionPrefixResolver(
-                                        function, contextNode.getParentScope());
-            }
-
-            final XPathResult xPathResult;
-            if (result instanceof XPathResult pathResult) {
-                xPathResult = pathResult;
-            }
-            else {
-                xPathResult = new XPathResult();
-                initHostObject(xPathResult);
-            }
-
-            xPathResult.init(contextNode.getDomNodeOrDie().getByXPath(expression, prefixResolver), type);
-            return xPathResult;
-        }
-        catch (final Exception e) {
-            throw JavaScriptEngine.typeError("Failed to execute 'evaluate': " + e.getMessage(), e);
-        }
+        final DomNode node = XPathExpression.checkArguments(contextNode, result);
+        return XPathExpression.create(this, expression, resolver, node.getPage().hasCaseSensitiveTagNames())
+                .evaluate(contextNode, type, result);
     }
 
     /**
      * Compiles an XPathExpression which can then be used for (repeated) evaluations of the XPath expression.
+     *
      * @param context the context
      * @param scope the scope
      * @param thisObj this object
-     * @param args the arguments
+     * @param args the arguments; the expression and the optional namespace resolver
      * @param function the function
-     * @return a XPathExpression representing the compiled form of the XPath expression.
+     * @return a XPathExpression representing the compiled form of the XPath expression
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/XPathEvaluator/createExpression">MDN Documentation</a>
      */
     @JsxFunction
     public static XPathExpression createExpression(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
         if (args.length < 1) {
-            throw JavaScriptEngine.reportRuntimeError("Missing 'expression' parameter");
-        }
-
-        PrefixResolver prefixResolver = null;
-        if (args.length > 1) {
-            final Object resolver = args[1];
-            if (resolver instanceof PrefixResolver prefixResolver1) {
-                prefixResolver = prefixResolver1;
-            }
-            else if (resolver instanceof NativeFunction nativeFunction) {
-                prefixResolver = new NativeFunctionPrefixResolver(
-                                        nativeFunction, scope.getParentScope());
-            }
+            throw JavaScriptEngine.typeError("createExpression: At least 1 argument required, but only 0 passed.");
         }
 
         final XPathEvaluator evaluator = (XPathEvaluator) thisObj;
-
-        try {
-            final String xpath = JavaScriptEngine.toString(args[0]);
-            final Window window = (Window) getGlobalThis(scope);
-            final DomNode doc = window.getDocument().getDocumentElement().getDomNodeOrDie();
-            final XPathExpression xPathExpression  = new XPathExpression(xpath, prefixResolver, doc);
-            evaluator.initHostObject(xPathExpression);
-
-            return xPathExpression;
-        }
-        catch (final Exception e) {
-            throw JavaScriptEngine.syntaxError(
-                    "Failed to compile xpath '" + args[0] + "' (" + e.getMessage() + ")", e);
-        }
+        final DomNode document = evaluator.getWindow().getDocument().getDomNodeOrDie();
+        return XPathExpression.create(evaluator, JavaScriptEngine.toString(args[0]),
+                args.length > 1 ? args[1] : null, document.getPage().hasCaseSensitiveTagNames());
     }
 }

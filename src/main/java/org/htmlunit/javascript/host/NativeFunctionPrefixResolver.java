@@ -24,7 +24,10 @@ import org.htmlunit.xpath.xml.utils.PrefixResolver;
  *
  * @author Chuck Dumont
  * @author Ronald Brill
+ *
+ * @deprecated as of version 5.11.0; the function is called by the XPath functions of the document directly
  */
+@Deprecated
 public class NativeFunctionPrefixResolver implements PrefixResolver {
 
     private final NativeFunction resolverFn_;

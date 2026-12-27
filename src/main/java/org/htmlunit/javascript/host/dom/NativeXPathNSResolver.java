@@ -27,7 +27,10 @@ import org.htmlunit.xpath.xml.utils.PrefixResolver;
  * @author Ahmed Ashour
  * @author Chuck Dumont
  * @author Ronald Brill
+ *
+ * @deprecated as of version 5.11.0; a node is used directly as namespace resolver
  */
+@Deprecated
 @JsxClass(isJSObject = false)
 public class NativeXPathNSResolver extends HtmlUnitScriptable implements PrefixResolver {
 

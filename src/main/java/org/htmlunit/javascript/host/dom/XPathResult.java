@@ -15,7 +15,10 @@
 package org.htmlunit.javascript.host.dom;
 
 import java.util.List;
+import java.util.regex.Pattern;
 
+import org.apache.commons.lang3.StringUtils;
+import org.htmlunit.SgmlPage;
 import org.htmlunit.html.DomAttr;
 import org.htmlunit.html.DomNode;
 import org.htmlunit.javascript.HtmlUnitScriptable;
@@ -25,6 +28,7 @@ import org.htmlunit.javascript.configuration.JsxConstant;
 import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxFunction;
 import org.htmlunit.javascript.configuration.JsxGetter;
+import org.htmlunit.xpath.objects.XNumber;
 
 /**
  * A JavaScript object for {@code XPathResult}.
@@ -105,8 +109,14 @@ public class XPathResult extends HtmlUnitScriptable {
     @JsxConstant
     public static final int FIRST_ORDERED_NODE_TYPE = 9;
 
+    // the number format of XPath; e.g. an exponent or a leading '+' is not supported
+    private static final Pattern NUMBER_PATTERN = Pattern.compile("-?([0-9]+(\\.[0-9]*)?|\\.[0-9]+)");
+
     private List<?> result_;
     private int resultType_;
+    private double numberValue_;
+    private String stringValue_;
+    private boolean booleanValue_;
 
     /**
      * The index of the next result.
@@ -124,32 +134,127 @@ public class XPathResult extends HtmlUnitScriptable {
     /**
      * Initializes this XPath result.
      *
-     * @param result the evaluation result
+     * @param result the evaluation result; a list of nodes or a list with one number, string, or boolean
      * @param type the requested result type; if a specific type is specified,
      *        the result will be returned as the corresponding type
      */
     void init(final List<?> result, final int type) {
-        result_ = result;
-        resultType_ = type;
+        final Object value = result.isEmpty() || result.get(0) instanceof DomNode ? null : result.get(0);
 
-        if (type == ANY_TYPE) {
-            resultType_ = UNORDERED_NODE_ITERATOR_TYPE;
-
-            if (result_.size() == 1) {
-                final Object o = result_.get(0);
-                if (o instanceof Number) {
-                    resultType_ = NUMBER_TYPE;
-                }
-                else if (o instanceof String) {
-                    resultType_ = STRING_TYPE;
-                }
-                else if (o instanceof Boolean) {
-                    resultType_ = BOOLEAN_TYPE;
-                }
+        final int resultType;
+        if (type == ANY_TYPE || type > FIRST_ORDERED_NODE_TYPE) {
+            if (value instanceof Number) {
+                resultType = NUMBER_TYPE;
+            }
+            else if (value instanceof String) {
+                resultType = STRING_TYPE;
+            }
+            else if (value instanceof Boolean) {
+                resultType = BOOLEAN_TYPE;
+            }
+            else {
+                resultType = UNORDERED_NODE_ITERATOR_TYPE;
             }
         }
+        else if (type > BOOLEAN_TYPE && value != null) {
+            throw JavaScriptEngine.typeError("The result is not a node set, and therefore cannot be converted "
+                    + "to the desired type.");
+        }
+        else {
+            resultType = type;
+        }
 
+        result_ = result;
+        resultType_ = resultType;
         iteratorIndex_ = 0;
+
+        // the conversion has to be done now because the nodes can be changed later
+        switch (resultType) {
+            case NUMBER_TYPE:
+                numberValue_ = toNumber(value);
+                break;
+            case STRING_TYPE:
+                stringValue_ = toStringValue(value);
+                break;
+            case BOOLEAN_TYPE:
+                booleanValue_ = toBoolean(value);
+                break;
+            default:
+                break;
+        }
+    }
+
+    /**
+     * Converts the result into a number.
+     *
+     * @param value the value or {@code null} if the result is a node set
+     * @return the number
+     * @see <a href="https://www.w3.org/TR/1999/REC-xpath-19991116/#function-number">XPath - number()</a>
+     */
+    private double toNumber(final Object value) {
+        if (value instanceof Number number) {
+            return number.doubleValue();
+        }
+        if (value instanceof Boolean bool) {
+            return bool ? 1 : 0;
+        }
+
+        final String number = StringUtils.strip(toStringValue(value), " \t\r\n");
+        return NUMBER_PATTERN.matcher(number).matches() ? Double.parseDouble(number) : Double.NaN;
+    }
+
+    /**
+     * Converts the result into a string.
+     *
+     * @param value the value or {@code null} if the result is a node set
+     * @return the string; for a node set the string value of the first node
+     * @see <a href="https://www.w3.org/TR/1999/REC-xpath-19991116/#function-string">XPath - string()</a>
+     */
+    private String toStringValue(final Object value) {
+        if (value instanceof Number number) {
+            return new XNumber(number.doubleValue()).str();
+        }
+        if (value != null) {
+            return value.toString();
+        }
+        return result_.isEmpty() ? "" : getStringValue((DomNode) result_.get(0));
+    }
+
+    /**
+     * Returns the string value of a node.
+     *
+     * @param node the node
+     * @return the text, not normalized; for a document the text of all elements
+     */
+    private static String getStringValue(final DomNode node) {
+        if (node instanceof SgmlPage page) {
+            final DomNode root = page.getDocumentElement();
+            return root == null ? "" : root.getTextContent();
+        }
+        if (node instanceof DomAttr attr) {
+            return attr.getValue();
+        }
+        return node.getTextContent();
+    }
+
+    /**
+     * Converts the result into a boolean.
+     *
+     * @param value the value or {@code null} if the result is a node set
+     * @return the boolean; for a node set {@code true} if there is at least one node
+     * @see <a href="https://www.w3.org/TR/1999/REC-xpath-19991116/#function-boolean">XPath - boolean()</a>
+     */
+    private boolean toBoolean(final Object value) {
+        if (value instanceof Number number) {
+            return number.doubleValue() != 0 && !Double.isNaN(number.doubleValue());
+        }
+        if (value instanceof String string) {
+            return !string.isEmpty();
+        }
+        if (value instanceof Boolean bool) {
+            return bool;
+        }
+        return !result_.isEmpty();
     }
 
     /**
@@ -170,7 +275,7 @@ public class XPathResult extends HtmlUnitScriptable {
     @JsxGetter
     public int getSnapshotLength() {
         if (resultType_ != UNORDERED_NODE_SNAPSHOT_TYPE && resultType_ != ORDERED_NODE_SNAPSHOT_TYPE) {
-            throw JavaScriptEngine.reportRuntimeError("Cannot get snapshotLength for type: " + resultType_);
+            throw JavaScriptEngine.typeError("Cannot get snapshotLength for type: " + resultType_);
         }
         return result_.size();
     }
@@ -183,7 +288,7 @@ public class XPathResult extends HtmlUnitScriptable {
     @JsxGetter
     public Node getSingleNodeValue() {
         if (resultType_ != ANY_UNORDERED_NODE_TYPE && resultType_ != FIRST_ORDERED_NODE_TYPE) {
-            throw JavaScriptEngine.reportRuntimeError("Cannot get singleNodeValue for type: " + resultType_);
+            throw JavaScriptEngine.typeError("Cannot get singleNodeValue for type: " + resultType_);
         }
         if (!result_.isEmpty()) {
             return ((DomNode) result_.get(0)).getScriptableObject();
@@ -212,7 +317,7 @@ public class XPathResult extends HtmlUnitScriptable {
     @JsxFunction
     public Node iterateNext() {
         if (resultType_ != UNORDERED_NODE_ITERATOR_TYPE && resultType_ != ORDERED_NODE_ITERATOR_TYPE) {
-            throw JavaScriptEngine.reportRuntimeError("Cannot get iterateNext for type: " + resultType_);
+            throw JavaScriptEngine.typeError("Cannot call iterateNext() for type: " + resultType_);
         }
         if (iteratorIndex_ < result_.size()) {
             return ((DomNode) result_.get(iteratorIndex_++)).getScriptableObject();
@@ -230,7 +335,7 @@ public class XPathResult extends HtmlUnitScriptable {
     @JsxFunction
     public Node snapshotItem(final int index) {
         if (resultType_ != UNORDERED_NODE_SNAPSHOT_TYPE && resultType_ != ORDERED_NODE_SNAPSHOT_TYPE) {
-            throw JavaScriptEngine.reportRuntimeError("Cannot get snapshotLength for type: " + resultType_);
+            throw JavaScriptEngine.typeError("Cannot call snapshotItem() for type: " + resultType_);
         }
         if (index >= 0 && index < result_.size()) {
             return ((DomNode) result_.get(index)).getScriptableObject();
@@ -246,28 +351,9 @@ public class XPathResult extends HtmlUnitScriptable {
     @JsxGetter
     public double getNumberValue() {
         if (resultType_ != NUMBER_TYPE) {
-            throw JavaScriptEngine.reportRuntimeError("Cannot get numberValue for type: " + resultType_);
+            throw JavaScriptEngine.typeError("Cannot get numberValue for type: " + resultType_);
         }
-
-        if (result_.size() == 1) {
-            final Object o = result_.get(0);
-            if (o instanceof Number) {
-                return ((Double) o).doubleValue();
-            }
-            if (o instanceof Boolean boolean1) {
-                return boolean1.booleanValue() ? 1 : 0;
-            }
-        }
-
-        final String asString = asString();
-        double answer;
-        try {
-            answer = Double.parseDouble(asString);
-        }
-        catch (final NumberFormatException e) {
-            answer = Double.NaN;
-        }
-        return answer;
+        return numberValue_;
     }
 
     /**
@@ -279,28 +365,9 @@ public class XPathResult extends HtmlUnitScriptable {
     @SuppressWarnings("PMD.BooleanGetMethodName")
     public boolean getBooleanValue() {
         if (resultType_ != BOOLEAN_TYPE) {
-            throw JavaScriptEngine.reportRuntimeError("Cannot get booleanValue for type: " + resultType_);
+            throw JavaScriptEngine.typeError("Cannot get booleanValue for type: " + resultType_);
         }
-
-        if (result_.size() == 1) {
-            final Object o = result_.get(0);
-            if (o instanceof Number) {
-                final double d = ((Double) o).doubleValue();
-                if (Double.isNaN(d) || Double.isInfinite(d)) {
-                    return true;
-                }
-
-                return 0.0 != d;
-            }
-            if (o instanceof String string) {
-                return !string.isEmpty();
-            }
-            if (o instanceof Boolean boolean1) {
-                return boolean1.booleanValue();
-            }
-        }
-
-        return !result_.isEmpty();
+        return booleanValue_;
     }
 
     /**
@@ -311,23 +378,8 @@ public class XPathResult extends HtmlUnitScriptable {
     @JsxGetter
     public String getStringValue() {
         if (resultType_ != STRING_TYPE) {
-            throw JavaScriptEngine.reportRuntimeError("Cannot get stringValue for type: " + resultType_);
+            throw JavaScriptEngine.typeError("Cannot get stringValue for type: " + resultType_);
         }
-        return asString();
-    }
-
-    private String asString() {
-        if (result_.isEmpty()) {
-            return "";
-        }
-
-        final Object resultObj = result_.get(0);
-        if (resultObj instanceof DomAttr attr) {
-            return attr.getValue();
-        }
-        if (resultObj instanceof DomNode node) {
-            return node.asNormalizedText();
-        }
-        return resultObj.toString();
+        return stringValue_;
     }
 }
