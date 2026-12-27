@@ -16,7 +16,6 @@ package org.htmlunit.javascript.host.fetch;
 
 import static org.htmlunit.javascript.configuration.SupportedBrowser.CHROME;
 import static org.htmlunit.javascript.configuration.SupportedBrowser.EDGE;
-import static org.htmlunit.javascript.configuration.SupportedBrowser.FF;
 
 import java.net.MalformedURLException;
 import java.net.URL;
@@ -577,7 +576,7 @@ public class Request extends HtmlUnitScriptable {
      * Returns the duplex mode; always 'half'.
      * @return the duplex mode
      */
-    @JsxGetter({CHROME, EDGE, FF})
+    @JsxGetter({CHROME, EDGE})
     public String getDuplex() {
         return "half";
     }
@@ -604,7 +603,7 @@ public class Request extends HtmlUnitScriptable {
      * Returns the body as {@link ReadableStream}.
      * @return the stream or {@code null} if there is no body
      */
-    @JsxGetter({CHROME, EDGE, FF})
+    @JsxGetter({CHROME, EDGE})
     public ReadableStream getBody() {
         return body_ == null ? null : body_.getStream(this);
     }
