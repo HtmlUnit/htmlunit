@@ -428,30 +428,30 @@ public abstract class DomNode implements Cloneable, Serializable, Node {
      */
     @Override
     public void normalize() {
-        for (DomNode child = getFirstChild(); child != null; child = child.getNextSibling()) {
-            if (child instanceof DomText) {
-                final StringBuilder dataBuilder = new StringBuilder();
-                DomNode toRemove = child;
-                DomText firstText = null;
-                while (toRemove instanceof DomText && !(toRemove instanceof DomCDataSection)) {
-                    final DomNode nextChild = toRemove.getNextSibling();
-                    dataBuilder.append(toRemove.getTextContent());
-                    if (firstText != null) {
-                        toRemove.remove();
-                    }
-                    if (firstText == null) {
-                        firstText = (DomText) toRemove;
-                    }
-                    toRemove = nextChild;
+        DomNode child = getFirstChild();
+        while (child != null) {
+            DomNode next = child.getNextSibling();
+            if (child instanceof DomText text && !(child instanceof DomCDataSection)) {
+                final StringBuilder builder = new StringBuilder(Objects.toString(text.getData(), ""));
+                while (next instanceof DomText && !(next instanceof DomCDataSection)) {
+                    builder.append(next.getNodeValue());
+                    final DomNode toRemove = next;
+                    next = next.getNextSibling();
+                    toRemove.remove();
                 }
-                if (firstText != null) {
-                    firstText.setData(dataBuilder.toString());
+
+                if (builder.isEmpty()) {
+                    text.remove();
+                }
+                else if (builder.length() != text.getLength()) {
+                    text.setData(builder.toString());
                 }
             }
             else {
                 // recurse so text runs nested inside child elements get merged too
                 child.normalize();
             }
+            child = next;
         }
     }
 

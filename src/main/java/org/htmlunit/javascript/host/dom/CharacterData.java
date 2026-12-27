@@ -305,7 +305,7 @@ public class CharacterData extends Node {
     @JsxFunction
     public static void before(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args,  final Function function) {
-        Node.before(context, thisObj, args, function);
+        beforeImpl(thisObj, args);
     }
 
     /**
@@ -320,7 +320,7 @@ public class CharacterData extends Node {
     @JsxFunction
     public static void after(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
-        Node.after(context, thisObj, args, function);
+        afterImpl(thisObj, args);
     }
 
     /**
@@ -334,6 +334,6 @@ public class CharacterData extends Node {
     @JsxFunction
     public static void replaceWith(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
-        Node.replaceWith(context, thisObj, args, function);
+        replaceWithImpl(thisObj, args);
     }
 }

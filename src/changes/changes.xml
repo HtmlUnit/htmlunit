@@ -9,6 +9,17 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                Document: append(), prepend(), and replaceChildren() implemented. DocumentFragment.getElementById()
+                searches all descendants, and wrong selectors throw a SyntaxError. The functions contains(),
+                isEqualNode(), getRootNode(), normalize(), adoptNode(), and importNode() are fixed.
+            </action>
+            <action type="fix" dev="rbri">
+                Node: appendChild(), insertBefore(), replaceChild(), removeChild(), before(), after(), replaceWith(),
+                append(), prepend(), and replaceChildren() check the arguments like described in the DOM Standard
+                (HierarchyRequestError, NotFoundError) and support nodes that are already siblings or children; no
+                longer a Java exception if there is no parent.
+            </action>
+            <action type="fix" dev="rbri">
                 Text, Comment, CDATASection, and ProcessingInstruction: substringData(), insertData(), deleteData(),
                 replaceData(), and splitText() throw an IndexSizeError instead of a Java exception, a negative count
                 is supported. The constructors of Text and Comment are working, and null (and undefined for nodeValue)

@@ -1452,11 +1452,6 @@ public class DocumentFragmentTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("true")
-    @HtmlUnitNYI(
-            CHROME = "false",
-            EDGE = "false",
-            FF = "false",
-            FF_ESR = "false")
     public void moveBefore_staysInDocument() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"

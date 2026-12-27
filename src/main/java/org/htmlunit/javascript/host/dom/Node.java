@@ -18,21 +18,26 @@ import static org.htmlunit.BrowserVersionFeatures.JS_NODE_LOOKUP_NAMESPACE_ONLY_
 
 import java.io.Serializable;
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.Collection;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.function.Supplier;
 
 import org.htmlunit.SgmlPage;
 import org.htmlunit.corejs.javascript.Context;
 import org.htmlunit.corejs.javascript.Function;
+import org.htmlunit.corejs.javascript.RhinoException;
 import org.htmlunit.corejs.javascript.Scriptable;
 import org.htmlunit.corejs.javascript.VarScope;
+import org.htmlunit.cssparser.parser.CSSException;
 import org.htmlunit.html.DomAttr;
+import org.htmlunit.html.DomCharacterData;
 import org.htmlunit.html.DomDocumentFragment;
+import org.htmlunit.html.DomDocumentType;
 import org.htmlunit.html.DomElement;
 import org.htmlunit.html.DomNode;
+import org.htmlunit.html.DomProcessingInstruction;
+import org.htmlunit.html.DomText;
 import org.htmlunit.html.HtmlElement;
 import org.htmlunit.html.HtmlInlineFrame;
 import org.htmlunit.javascript.HtmlUnitScriptable;
@@ -48,8 +53,6 @@ import org.htmlunit.javascript.host.Element;
 import org.htmlunit.javascript.host.NamedNodeMap;
 import org.htmlunit.javascript.host.event.EventTarget;
 import org.htmlunit.javascript.host.html.HTMLCollection;
-import org.htmlunit.javascript.host.html.HTMLDocument;
-import org.htmlunit.javascript.host.html.HTMLHtmlElement;
 import org.htmlunit.util.StringUtils;
 
 /**
@@ -273,28 +276,8 @@ public class Node extends EventTarget {
     @JsxFunction
     public Node appendChild(final Object childObject) {
         final Node childNode = toNode(childObject, "appendChild", 1);
-
-        // is the node allowed here?
-        if (!isNodeInsertable(childNode)) {
-            throw JavaScriptEngine.asJavaScriptException(
-                    getWindow(),
-                    "Node cannot be inserted at the specified point in the hierarchy",
-                    DOMException.HIERARCHY_REQUEST_ERR);
-        }
-
-        // Get XML node for the DOM node passed in
         final DomNode childDomNode = childNode.getDomNodeOrDie();
-
-        // Get the parent XML node that the child should be added to.
-        final DomNode parentNode = getDomNodeOrDie();
-
-        // Append the child to the parent node
-        try {
-            parentNode.appendChild(childDomNode);
-        }
-        catch (final org.w3c.dom.DOMException e) {
-            throw JavaScriptEngine.asJavaScriptException(getWindow(), e.getMessage(), e.code, e);
-        }
+        insertNode(childDomNode, null);
 
         initInlineFrameIfNeeded(childDomNode);
         for (final HtmlElement htmlElement : childDomNode.getHtmlElementDescendants()) {
@@ -372,26 +355,6 @@ public class Node extends EventTarget {
 
         final Node newChild = toNode(newChildObject, "insertBefore", 1);
 
-        // is the node allowed here?
-        if (!isNodeInsertable(newChild)) {
-            throw JavaScriptEngine.asJavaScriptException(
-                    getWindow(),
-                    "Node cannot be inserted at the specified point in the hierarchy",
-                    DOMException.HIERARCHY_REQUEST_ERR);
-        }
-
-        final DomNode newChildNode = newChild.getDomNodeOrDie();
-        if (newChildNode instanceof DomDocumentFragment fragment) {
-            for (final DomNode child : fragment.getChildren()) {
-                if (!isNodeInsertable(child.getScriptableObject())) {
-                    throw JavaScriptEngine.asJavaScriptException(
-                            getWindow(),
-                            "Node cannot be inserted at the specified point in the hierarchy",
-                            DOMException.HIERARCHY_REQUEST_ERR);
-                }
-            }
-        }
-
         // extract refChild
         final DomNode refChildNode;
         if (JavaScriptEngine.isUndefined(refChildObject)) {
@@ -410,28 +373,113 @@ public class Node extends EventTarget {
             refChildNode = toNode(refChildObject, "insertBefore", 2).getDomNodeOrDie();
         }
 
-        final DomNode domNode = getDomNodeOrDie();
-
-        try {
-            domNode.insertBefore(newChildNode, refChildNode);
-        }
-        catch (final org.w3c.dom.DOMException e) {
-            throw JavaScriptEngine.asJavaScriptException(getWindow(), e.getMessage(), DOMException.NOT_FOUND_ERR, e);
-        }
+        insertNode(newChild.getDomNodeOrDie(), refChildNode);
         return newChild;
     }
 
     /**
-     * Indicates if the node can be inserted.
-     * @param childObject the node
-     * @return {@code false} if it is not allowed here
+     * Inserts the node before the given child; if the node already has a parent it is moved.
+     *
+     * @param newNode the node to insert
+     * @param refNode the child the node is inserted before, {@code null} to append the node
      */
-    private static boolean isNodeInsertable(final Node childObject) {
-        if (childObject instanceof HTMLHtmlElement) {
-            final DomNode domNode = childObject.getDomNodeOrDie();
-            return domNode.getPage().getDocumentElement() != domNode;
+    private void insertNode(final DomNode newNode, final DomNode refNode) {
+        checkInsertion(newNode, refNode, null);
+        final DomNode ref = refNode == newNode ? newNode.getNextSibling() : refNode;
+        getDomNodeOrDie().insertBefore(newNode, ref);
+    }
+
+    /**
+     * Throws an exception if it is not possible to insert the node.
+     *
+     * @param newNode the node to insert
+     * @param refNode the child the node is inserted before or {@code null}
+     * @param replacedNode the child that will be replaced or {@code null}
+     *
+     * @see <a href="https://dom.spec.whatwg.org/#concept-node-ensure-pre-insertion-validity">
+     *     DOM Standard - ensure pre-insertion validity</a>
+     */
+    private void checkInsertion(final DomNode newNode, final DomNode refNode, final DomNode replacedNode) {
+        final DomNode parent = getDomNodeOrDie();
+        if (!(parent instanceof SgmlPage || parent instanceof DomDocumentFragment || parent instanceof DomElement)) {
+            throw hierarchyRequestError("This node type does not support children.");
         }
-        return true;
+        if (newNode.isAncestorOf(parent)) {
+            throw hierarchyRequestError("Node cannot be inserted at the specified point in the hierarchy");
+        }
+        if (refNode != null && refNode.getParentNode() != parent) {
+            throw JavaScriptEngine.asJavaScriptException(getWindow(),
+                    "The node before which the new node is to be inserted is not a child of this node.",
+                    DOMException.NOT_FOUND_ERR);
+        }
+
+        final boolean isDocument = parent instanceof SgmlPage;
+        final boolean allowed = newNode instanceof DomDocumentFragment
+                || newNode instanceof DomElement
+                || newNode instanceof DomCharacterData && !(isDocument && newNode instanceof DomText)
+                || newNode instanceof DomDocumentType && isDocument;
+        if (!allowed) {
+            throw hierarchyRequestError("Nodes of type '" + newNode.getNodeName()
+                    + "' may not be inserted inside nodes of type '" + parent.getNodeName() + "'.");
+        }
+
+        if (isDocument) {
+            checkInsertionIntoDocument(newNode, refNode, replacedNode);
+        }
+    }
+
+    /**
+     * Throws an exception if the node can't be a child of a document. A document has only one element, and only one
+     * doctype before the element.
+     *
+     * @param newNode the node to insert
+     * @param refNode the child the node is inserted before or {@code null}
+     * @param replacedNode the child that will be replaced or {@code null}
+     */
+    private void checkInsertionIntoDocument(final DomNode newNode, final DomNode refNode,
+            final DomNode replacedNode) {
+        int elements = 0;
+        if (newNode instanceof DomDocumentFragment) {
+            for (final DomNode child : newNode.getChildren()) {
+                if (child instanceof DomText) {
+                    throw hierarchyRequestError("A text node can't be the child of a document.");
+                }
+                if (child instanceof DomElement) {
+                    elements++;
+                }
+            }
+        }
+        else if (newNode instanceof DomElement) {
+            elements = 1;
+        }
+
+        boolean refFound = false;
+        for (final DomNode child : getDomNodeOrDie().getChildren()) {
+            refFound = refFound || child == refNode;
+            if (child == replacedNode) {
+                continue;
+            }
+
+            if (child instanceof DomElement) {
+                if (elements > 0) {
+                    elements++;
+                }
+                if (newNode instanceof DomDocumentType && !refFound) {
+                    throw hierarchyRequestError("The doctype has to be inserted before the element.");
+                }
+            }
+            else if (child instanceof DomDocumentType
+                        && (newNode instanceof DomDocumentType || elements > 0 && refFound)) {
+                throw hierarchyRequestError("Only one doctype before the element is allowed.");
+            }
+        }
+        if (elements > 1) {
+            throw hierarchyRequestError("Only one element on document allowed.");
+        }
+    }
+
+    private RhinoException hierarchyRequestError(final String message) {
+        return JavaScriptEngine.asJavaScriptException(getWindow(), message, DOMException.HIERARCHY_REQUEST_ERR);
     }
 
     /**
@@ -454,7 +502,7 @@ public class Node extends EventTarget {
         // Get XML node for the DOM node passed in
         final DomNode childDomNode = childObjectNode.getDomNodeOrDie();
 
-        if (!getDomNodeOrDie().isAncestorOf(childDomNode)) {
+        if (childDomNode.getParentNode() != getDomNodeOrDie()) {
             throw JavaScriptEngine.asJavaScriptException(
                     getWindow(),
                     "Failed to execute 'removeChild' on '"
@@ -474,57 +522,22 @@ public class Node extends EventTarget {
      */
     @JsxFunction
     public Node replaceChild(final Object newChildObject, final Object oldChildObject) {
-        toNode(newChildObject, "replaceChild", 1);
+        final Node newChild = toNode(newChildObject, "replaceChild", 1);
         final Node oldChild = toNode(oldChildObject, "replaceChild", 2);
-        if (oldChild.getDomNodeOrDie().getParentNode() != getDomNodeOrDie()) {
-            throw JavaScriptEngine.asJavaScriptException(
-                    getWindow(),
-                    "Failed to execute 'replaceChild' on 'Node': The node to be replaced is not a child of this node.",
-                    DOMException.NOT_FOUND_ERR);
-        }
 
-        if (newChildObject instanceof DocumentFragment fragment) {
-            Node firstNode = null;
+        final DomNode newDomNode = newChild.getDomNodeOrDie();
+        final DomNode oldDomNode = oldChild.getDomNodeOrDie();
+        checkInsertion(newDomNode, oldDomNode, oldDomNode);
 
-            final Node oldChildNode = (Node) oldChildObject;
-            final Node refChildObject = oldChildNode.getNextSibling();
-            for (final DomNode node : fragment.getDomNodeOrDie().getChildren()) {
-                if (firstNode == null) {
-                    replaceChild(node.getScriptableObject(), oldChildObject);
-                    firstNode = node.getScriptableObject();
-                }
-                else {
-                    insertBeforeImpl(new Object[] {node.getScriptableObject(), refChildObject});
-                }
+        if (newDomNode != oldDomNode) {
+            DomNode refNode = oldDomNode.getNextSibling();
+            if (refNode == newDomNode) {
+                refNode = newDomNode.getNextSibling();
             }
-            if (firstNode == null) {
-                removeChild(oldChildObject);
-            }
-
-            return oldChildNode;
+            oldDomNode.remove();
+            getDomNodeOrDie().insertBefore(newDomNode, refNode);
         }
-
-        if (newChildObject instanceof Node newChild && oldChildObject instanceof Node oldChildNode) {
-
-            // is the node allowed here?
-            if (!isNodeInsertable(newChild)) {
-                throw JavaScriptEngine.asJavaScriptException(
-                        getWindow(),
-                        "Node cannot be inserted at the specified point in the hierarchy",
-                        DOMException.HIERARCHY_REQUEST_ERR);
-            }
-
-            // Get XML nodes for the DOM nodes passed in
-            final DomNode newChildDomNode = newChild.getDomNodeOrDie();
-            final DomNode oldChildDomNode = oldChildNode.getDomNodeOrDie();
-
-            // Replace the old child with the new child.
-            oldChildDomNode.replace(newChildDomNode);
-
-            return oldChildNode;
-        }
-
-        return null;
+        return oldChild;
     }
 
     /**
@@ -591,114 +604,78 @@ public class Node extends EventTarget {
      */
     @JsxFunction
     public boolean isEqualNode(final Node other) {
-        if (isSameNode(other)) {
+        return other != null && isEqual(getDomNodeOrDie(), other.getDomNodeOrDie());
+    }
+
+    /**
+     * Compares two nodes and all descendants.
+     *
+     * @param node the first node
+     * @param other the second node
+     * @return {@code true} if the nodes are equal
+     *
+     * @see <a href="https://dom.spec.whatwg.org/#concept-node-equals">DOM Standard - equals</a>
+     */
+    private static boolean isEqual(final DomNode node, final DomNode other) {
+        if (node == other) {
             return true;
         }
-
-        if (other == null) {
+        if (node.getNodeType() != other.getNodeType()) {
             return false;
         }
 
-        if (!getClassName().equals(other.getClassName())) {
+        final boolean equal;
+        if (node instanceof DomDocumentType docType) {
+            final DomDocumentType otherDocType = (DomDocumentType) other;
+            equal = Objects.equals(docType.getName(), otherDocType.getName())
+                    && Objects.equals(docType.getPublicId(), otherDocType.getPublicId())
+                    && Objects.equals(docType.getSystemId(), otherDocType.getSystemId());
+        }
+        else if (node instanceof DomElement element) {
+            equal = isEqualElement(element, (DomElement) other);
+        }
+        else if (node instanceof DomAttr attr) {
+            equal = isEqualAttribute(attr, (DomAttr) other);
+        }
+        else if (node instanceof DomProcessingInstruction) {
+            equal = Objects.equals(node.getNodeName(), other.getNodeName())
+                    && Objects.equals(node.getNodeValue(), other.getNodeValue());
+        }
+        else {
+            // null for documents and fragments
+            equal = Objects.equals(node.getNodeValue(), other.getNodeValue());
+        }
+        if (!equal) {
             return false;
         }
 
-        if (this instanceof DocumentType docType) {
-            final DocumentType otherDocType = (DocumentType) other;
-            if (!Objects.equals(docType.getName(), otherDocType.getName())
-                    || !Objects.equals(docType.getPublicId(), otherDocType.getPublicId())
-                    || !Objects.equals(docType.getSystemId(), otherDocType.getSystemId())) {
+        DomNode child = node.getFirstChild();
+        DomNode otherChild = other.getFirstChild();
+        while (child != null && otherChild != null) {
+            if (!isEqual(child, otherChild)) {
                 return false;
             }
-
+            child = child.getNextSibling();
+            otherChild = otherChild.getNextSibling();
         }
-        else if (this instanceof Element element) {
-            final Element otherElement = (Element) other;
-            if (!Objects.equals(element.getNodeName(), otherElement.getNodeName())
-                    || !Objects.equals(element.getPrefix(), otherElement.getPrefix())
-                    || !Objects.equals(element.getLocalName(), otherElement.getLocalName())) {
-                return false;
-            }
+        return child == null && otherChild == null;
+    }
 
-            final NamedNodeMap attributesMap = element.getAttributes();
-            final NamedNodeMap otherAttributesMap = otherElement.getAttributes();
-            if (attributesMap != null || otherAttributesMap != null) {
-                if (attributesMap == null || otherAttributesMap == null) {
-                    return false;
-                }
+    private static boolean isEqualElement(final DomElement element, final DomElement other) {
+        final Collection<DomAttr> attributes = element.getAttributesMap().values();
+        final Collection<DomAttr> otherAttributes = other.getAttributesMap().values();
+        return Objects.equals(element.getNamespaceURI(), other.getNamespaceURI())
+                && Objects.equals(element.getPrefix(), other.getPrefix())
+                && Objects.equals(element.getLocalName(), other.getLocalName())
+                && attributes.size() == otherAttributes.size()
+                && attributes.stream().allMatch(
+                        attr -> otherAttributes.stream().anyMatch(otherAttr -> isEqualAttribute(attr, otherAttr)));
+    }
 
-                final int length = attributesMap.getLength();
-                if (length != otherAttributesMap.getLength()) {
-                    return false;
-                }
-
-                final Map<String, Attr> name2Attributes = new HashMap<>();
-                for (int i = 0; i < length; i++) {
-                    final Attr attribute = (Attr) attributesMap.item(i);
-                    name2Attributes.put(attribute.getName(), attribute);
-                }
-
-                for (int i = 0; i < length; i++) {
-                    final Attr otherAttribute = (Attr) otherAttributesMap.item(i);
-                    final Attr attribute = name2Attributes.get(otherAttribute.getName());
-                    if (attribute == null) {
-                        return false;
-                    }
-                    if (!attribute.isEqualNode(otherAttribute)) {
-                        return false;
-                    }
-                }
-            }
-
-        }
-        else if (this instanceof Attr attr) {
-            final Attr otherAttr = (Attr) other;
-            if (!Objects.equals(attr.getName(), otherAttr.getName())
-                    || !Objects.equals(attr.getLocalName(), otherAttr.getLocalName())
-                    || !Objects.equals(attr.getValue(), otherAttr.getValue())) {
-                return false;
-            }
-
-        }
-        else if (this instanceof ProcessingInstruction instruction) {
-            final ProcessingInstruction otherInstruction = (ProcessingInstruction) other;
-            if (!Objects.equals(instruction.getTarget(), otherInstruction.getTarget())
-                    || !Objects.equals(instruction.getData(), otherInstruction.getData())) {
-                return false;
-            }
-
-        }
-        else if (this instanceof Text || this instanceof Comment) {
-            final CharacterData data = (CharacterData) this;
-            final CharacterData otherData = (CharacterData) other;
-            if (!Objects.equals(data.getData(), otherData.getData())) {
-                return false;
-            }
-        }
-
-        final NodeList childNodes = getChildNodes();
-        final NodeList otherChildNodes = other.getChildNodes();
-        if (childNodes != null || otherChildNodes != null) {
-            if (childNodes == null || otherChildNodes == null) {
-                return false;
-            }
-
-            final int length = childNodes.getLength();
-            final int otherLength = otherChildNodes.getLength();
-            if (length != otherLength) {
-                return false;
-            }
-
-            for (int i = 0; i < length; i++) {
-                final Node childNode = (Node) childNodes.item(i);
-                final Node otherChildNode = (Node) otherChildNodes.item(i);
-                if (!childNode.isEqualNode(otherChildNode)) {
-                    return false;
-                }
-            }
-        }
-
-        return true;
+    private static boolean isEqualAttribute(final DomAttr attr, final DomAttr other) {
+        return Objects.equals(attr.getNamespaceURI(), other.getNamespaceURI())
+                && Objects.equals(attr.getLocalName(), other.getLocalName())
+                && Objects.equals(attr.getValue(), other.getValue());
     }
 
     /**
@@ -887,14 +864,11 @@ public class Node extends EventTarget {
      */
     @JsxFunction
     public Node getRootNode() {
-        Node parent = this;
-        while (parent != null) {
-            if (parent instanceof Document || parent instanceof DocumentFragment) {
-                return parent;
-            }
-            parent = parent.getParent();
+        Node root = this;
+        for (Node parent = root.getParent(); parent != null; parent = root.getParent()) {
+            root = parent;
         }
-        return this;
+        return root;
     }
 
     /**
@@ -993,17 +967,11 @@ public class Node extends EventTarget {
         if (element == null || JavaScriptEngine.isUndefined(element)) {
             return false;
         }
-
-        if (!(element instanceof Node parent)) {
-            throw JavaScriptEngine.reportRuntimeError("Could not convert JavaScript argument arg 0");
+        if (!(element instanceof Node node)) {
+            throw JavaScriptEngine.typeError(
+                    "Failed to execute 'contains' on 'Node': parameter 1 is not of type 'Node'.");
         }
-
-        for ( ; parent != null; parent = parent.getParentElement()) {
-            if (this == parent) {
-                return true;
-            }
-        }
-        return false;
+        return getDomNodeOrDie().isAncestorOf(node.getDomNodeOrDie());
     }
 
     /**
@@ -1143,174 +1111,206 @@ public class Node extends EventTarget {
     }
 
     /**
-     * Inserts a set of Node or DOMString objects in the children list of this ChildNode's parent,
-     * just after this ChildNode.
-     * @param context the context
-     * @param thisObj this object
+     * Converts the arguments of the functions of the mixins ParentNode and ChildNode to nodes. Everything
+     * that is not a node is converted to a text node.
+     *
      * @param args the arguments
-     * @param function the function
+     * @return the nodes
      */
-    protected static void after(final Context context, final Scriptable thisObj, final Object[] args,
-            final Function function) {
-        if (!(thisObj instanceof Node thisNode)) {
-            throw JavaScriptEngine.typeError("Illegal invocation");
-        }
-
-        final DomNode thisDomNode = thisNode.getDomNodeOrDie();
-        final DomNode parentNode = thisDomNode.getParentNode();
-        final DomNode nextSibling = thisDomNode.getNextSibling();
+    private List<DomNode> toNodes(final Object[] args) {
+        final List<DomNode> nodes = new ArrayList<>(args.length);
         for (final Object arg : args) {
-            final Node node = toNodeOrTextNode(thisNode, arg);
-            final DomNode newNode = node.getDomNodeOrDie();
-            if (nextSibling == null) {
-                parentNode.appendChild(newNode);
+            if (arg instanceof Node node) {
+                nodes.add(node.getDomNodeOrDie());
             }
             else {
-                nextSibling.insertBefore(newNode);
+                nodes.add(new DomText(getDomNodeOrDie().getPage(), JavaScriptEngine.toString(arg)));
             }
         }
+        return nodes;
     }
 
     /**
-     * Inserts a set of Node objects or string objects after the last child of the Element.
-     * String objects are inserted as equivalent Text nodes.
-     * @param context the context
-     * @param thisObj this object
-     * @param args the arguments
-     * @param function the function
+     * Returns the given node or the first following sibling that is not part of the nodes; the nodes will
+     * be moved, therefore they can't be used as position.
+     *
+     * @param start the node to start with
+     * @param nodes the nodes to ignore
+     * @return the node or {@code null}
      */
-    protected static void append(final Context context, final Scriptable thisObj, final Object[] args,
-            final Function function) {
-        if (!(thisObj instanceof Node thisNode)) {
-            throw JavaScriptEngine.typeError("Illegal invocation");
+    private static DomNode skip(final DomNode start, final List<DomNode> nodes) {
+        DomNode node = start;
+        while (node != null && nodes.contains(node)) {
+            node = node.getNextSibling();
         }
-
-        final DomNode thisDomNode = thisNode.getDomNodeOrDie();
-
-        for (final Object arg : args) {
-            final Node node = toNodeOrTextNode(thisNode, arg);
-            thisDomNode.appendChild(node.getDomNodeOrDie());
-        }
+        return node;
     }
 
     /**
-     * Inserts a set of Node objects or string objects before the first child of the Element.
-     * String objects are inserted as equivalent Text nodes.
-     * @param context the context
-     * @param thisObj this object
-     * @param args the arguments
-     * @param function the function
+     * Inserts all nodes; nothing is changed if one of them can't be inserted.
+     *
+     * @param nodes the nodes
+     * @param refNode the child the nodes are inserted before, {@code null} to append the nodes
      */
-    protected static void prepend(final Context context, final Scriptable thisObj, final Object[] args,
-            final Function function) {
-        if (!(thisObj instanceof Node thisNode)) {
-            throw JavaScriptEngine.typeError("Illegal invocation");
+    private void insertNodes(final List<DomNode> nodes, final DomNode refNode) {
+        for (final DomNode node : nodes) {
+            checkInsertion(node, refNode, null);
         }
-
-        final DomNode thisDomNode = thisNode.getDomNodeOrDie();
-        final DomNode firstChild = thisDomNode.getFirstChild();
-
-        for (final Object arg : args) {
-            final Node node = toNodeOrTextNode(thisNode, arg);
-            final DomNode newNode = node.getDomNodeOrDie();
-            if (firstChild == null) {
-                thisDomNode.appendChild(newNode);
-            }
-            else {
-                firstChild.insertBefore(newNode);
-            }
+        for (final DomNode node : nodes) {
+            insertNode(node, refNode);
         }
     }
 
-    /**
-     * Replaces the existing children of a Node with a specified new set of children.
-     * These can be string or Node objects.
-     * @param context the context
-     * @param thisObj this object
-     * @param args the arguments
-     * @param function the function
-     */
-    protected static void replaceChildren(final Context context, final Scriptable thisObj, final Object[] args,
-            final Function function) {
-        if (!(thisObj instanceof Node thisNode)) {
-            throw JavaScriptEngine.typeError("Illegal invocation");
-        }
-
-        final DomNode thisDomNode = thisNode.getDomNodeOrDie();
-        thisDomNode.removeAllChildren();
-
-        for (final Object arg : args) {
-            final Node node = toNodeOrTextNode(thisNode, arg);
-            thisDomNode.appendChild(node.getDomNodeOrDie());
-        }
-    }
-
-    private static Node toNodeOrTextNode(final Node thisObj, final Object obj) {
-        if (obj instanceof Node node) {
+    private static Node toThisNode(final Scriptable thisObj) {
+        if (thisObj instanceof Node node) {
             return node;
         }
-        return (Node)
-                ((HTMLDocument) thisObj.getOwnerDocument()).createTextNode(JavaScriptEngine.toString(obj));
+        throw JavaScriptEngine.typeError("Illegal invocation");
     }
 
     /**
-     * Inserts a set of Node or DOMString objects in the children list of this ChildNode's parent,
-     * just before this ChildNode.
-     * @param context the context
-     * @param thisObj this object
-     * @param args the arguments
-     * @param function the function
+     * Implementation of {@code append()} from the mixin ParentNode.
+     *
+     * @param thisObj the scriptable
+     * @param args the nodes or strings
+     *
+     * @see <a href="https://dom.spec.whatwg.org/#interface-parentnode">DOM Standard - ParentNode</a>
      */
-    protected static void before(final Context context, final Scriptable thisObj, final Object[] args,
-            final Function function) {
-        if (!(thisObj instanceof Node thisNode)) {
-            throw JavaScriptEngine.typeError("Illegal invocation");
+    protected static void appendImpl(final Scriptable thisObj, final Object[] args) {
+        final Node thisNode = toThisNode(thisObj);
+        thisNode.insertNodes(thisNode.toNodes(args), null);
+    }
+
+    /**
+     * Implementation of {@code prepend()} from the mixin ParentNode.
+     *
+     * @param thisObj the scriptable
+     * @param args the nodes or strings
+     *
+     * @see <a href="https://dom.spec.whatwg.org/#interface-parentnode">DOM Standard - ParentNode</a>
+     */
+    protected static void prependImpl(final Scriptable thisObj, final Object[] args) {
+        final Node thisNode = toThisNode(thisObj);
+        final List<DomNode> nodes = thisNode.toNodes(args);
+        thisNode.insertNodes(nodes, skip(thisNode.getDomNodeOrDie().getFirstChild(), nodes));
+    }
+
+    /**
+     * Implementation of {@code replaceChildren()} from the mixin ParentNode.
+     *
+     * @param thisObj the scriptable
+     * @param args the nodes or strings
+     *
+     * @see <a href="https://dom.spec.whatwg.org/#interface-parentnode">DOM Standard - ParentNode</a>
+     */
+    protected static void replaceChildrenImpl(final Scriptable thisObj, final Object[] args) {
+        final Node thisNode = toThisNode(thisObj);
+        final List<DomNode> nodes = thisNode.toNodes(args);
+        for (final DomNode node : nodes) {
+            thisNode.checkInsertion(node, null, null);
         }
 
-        final DomNode thisDomNode = thisNode.getDomNodeOrDie();
-        for (final Object arg : args) {
-            final Node node = toNodeOrTextNode(thisNode, arg);
-            thisDomNode.insertBefore(node.getDomNodeOrDie());
+        thisNode.getDomNodeOrDie().removeAllChildren();
+        thisNode.insertNodes(nodes, null);
+    }
+
+    /**
+     * Implementation of {@code before()} from the mixin ChildNode; does nothing if there is no parent.
+     *
+     * @param thisObj the scriptable
+     * @param args the nodes or strings
+     *
+     * @see <a href="https://dom.spec.whatwg.org/#interface-childnode">DOM Standard - ChildNode</a>
+     */
+    protected static void beforeImpl(final Scriptable thisObj, final Object[] args) {
+        final Node thisNode = toThisNode(thisObj);
+        final Node parent = thisNode.getParent();
+        if (parent != null) {
+            final List<DomNode> nodes = thisNode.toNodes(args);
+            parent.insertNodes(nodes, skip(thisNode.getDomNodeOrDie(), nodes));
         }
     }
 
     /**
-     * Replaces this ChildNode in the children list of its parent with a set of Node or DOMString objects.
-     * @param context the context
-     * @param thisObj this object
-     * @param args the arguments
-     * @param function the function
+     * Implementation of {@code after()} from the mixin ChildNode; does nothing if there is no parent.
+     *
+     * @param thisObj the scriptable
+     * @param args the nodes or strings
+     *
+     * @see <a href="https://dom.spec.whatwg.org/#interface-childnode">DOM Standard - ChildNode</a>
      */
-    protected static void replaceWith(final Context context, final Scriptable thisObj, final Object[] args,
-            final Function function) {
-        if (!(thisObj instanceof Node thisNode)) {
-            throw JavaScriptEngine.typeError("Illegal invocation");
+    protected static void afterImpl(final Scriptable thisObj, final Object[] args) {
+        final Node thisNode = toThisNode(thisObj);
+        final Node parent = thisNode.getParent();
+        if (parent != null) {
+            final List<DomNode> nodes = thisNode.toNodes(args);
+            parent.insertNodes(nodes, skip(thisNode.getDomNodeOrDie().getNextSibling(), nodes));
         }
+    }
 
-        final DomNode thisDomNode = thisNode.getDomNodeOrDie();
-        final DomNode parentNode = thisDomNode.getParentNode();
-
-        if (args.length == 0) {
-            parentNode.removeChild(thisDomNode);
+    /**
+     * Implementation of {@code replaceWith()} from the mixin ChildNode; does nothing if there is no parent.
+     *
+     * @param thisObj the scriptable
+     * @param args the nodes or strings
+     *
+     * @see <a href="https://dom.spec.whatwg.org/#interface-childnode">DOM Standard - ChildNode</a>
+     */
+    protected static void replaceWithImpl(final Scriptable thisObj, final Object[] args) {
+        final Node thisNode = toThisNode(thisObj);
+        final Node parent = thisNode.getParent();
+        if (parent == null) {
             return;
         }
 
-        final DomNode nextSibling = thisDomNode.getNextSibling();
-        boolean isFirst = true;
-        for (final Object arg : args) {
-            final DomNode newNode = toNodeOrTextNode(thisNode, arg).getDomNodeOrDie();
-            if (isFirst) {
-                isFirst = false;
-                thisDomNode.replace(newNode);
+        final DomNode thisDomNode = thisNode.getDomNodeOrDie();
+        final List<DomNode> nodes = thisNode.toNodes(args);
+        final DomNode refNode = skip(thisDomNode.getNextSibling(), nodes);
+        if (!nodes.contains(thisDomNode)) {
+            for (final DomNode node : nodes) {
+                parent.checkInsertion(node, thisDomNode, thisDomNode);
             }
-            else {
-                if (nextSibling == null) {
-                    parentNode.appendChild(newNode);
-                }
-                else {
-                    nextSibling.insertBefore(newNode);
-                }
-            }
+            thisDomNode.remove();
         }
+        parent.insertNodes(nodes, refNode);
+    }
+
+    /**
+     * Returns the first element that matches the selectors.
+     *
+     * @param selectors the selectors
+     * @param scope the node used for {@code :scope}
+     * @return the element or {@code null}
+     */
+    protected Node querySelectorImpl(final String selectors, final DomNode scope) {
+        try {
+            return getJavaScriptNode(getDomNodeOrDie().querySelector(selectors, scope));
+        }
+        catch (final CSSException e) {
+            throw invalidSelector(selectors, e);
+        }
+    }
+
+    /**
+     * Returns all elements that match the selectors.
+     *
+     * @param selectors the selectors
+     * @param scope the node used for {@code :scope}
+     * @return the static list
+     */
+    protected NodeList querySelectorAllImpl(final String selectors, final DomNode scope) {
+        try {
+            return NodeList.staticNodeList(getParentScope(), getDomNodeOrDie().querySelectorAll(selectors, scope));
+        }
+        catch (final CSSException e) {
+            throw invalidSelector(selectors, e);
+        }
+    }
+
+    private RhinoException invalidSelector(final String selectors, final CSSException e) {
+        return JavaScriptEngine.asJavaScriptException(getWindow(),
+                "An invalid or illegal selector was specified (selector: '"
+                        + selectors + "' error: " + e.getMessage() + ").",
+                DOMException.SYNTAX_ERR, e);
     }
 }

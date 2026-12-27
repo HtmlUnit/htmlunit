@@ -563,17 +563,7 @@ public class Element extends Node {
      */
     @JsxFunction
     public NodeList querySelectorAll(final String selectors) {
-        try {
-            final DomNode domNode = getDomNodeOrDie();
-            return NodeList.staticNodeList(getParentScope(), domNode.querySelectorAll(selectors, domNode));
-        }
-        catch (final CSSException e) {
-            throw JavaScriptEngine.asJavaScriptException(
-                    getWindow(),
-                    "An invalid or illegal selector was specified (selector: '"
-                            + selectors + "' error: " + e.getMessage() + ").",
-                    DOMException.SYNTAX_ERR, e);
-        }
+        return querySelectorAllImpl(selectors, getDomNodeOrDie());
     }
 
     /**
@@ -585,21 +575,7 @@ public class Element extends Node {
      */
     @JsxFunction
     public Node querySelector(final String selectors) {
-        try {
-            final DomNode domNode = getDomNodeOrDie();
-            final DomNode node = domNode.querySelector(selectors, domNode);
-            if (node != null) {
-                return node.getScriptableObject();
-            }
-            return null;
-        }
-        catch (final CSSException e) {
-            throw JavaScriptEngine.asJavaScriptException(
-                    getWindow(),
-                    "An invalid or illegal selector was specified (selector: '"
-                            + selectors + "' error: " + e.getMessage() + ").",
-                    DOMException.SYNTAX_ERR, e);
-        }
+        return querySelectorImpl(selectors, getDomNodeOrDie());
     }
 
     /**
@@ -1752,7 +1728,7 @@ public class Element extends Node {
     @JsxFunction
     public static void before(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
-        Node.before(context, thisObj, args, function);
+        beforeImpl(thisObj, args);
     }
 
     /**
@@ -1768,7 +1744,7 @@ public class Element extends Node {
     @JsxFunction
     public static void after(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
-        Node.after(context, thisObj, args, function);
+        afterImpl(thisObj, args);
     }
 
     /**
@@ -1783,7 +1759,7 @@ public class Element extends Node {
     @JsxFunction
     public static void replaceWith(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
-        Node.replaceWith(context, thisObj, args, function);
+        replaceWithImpl(thisObj, args);
     }
 
     /**
@@ -1938,7 +1914,7 @@ public class Element extends Node {
             throw JavaScriptEngine.typeError("Illegal invocation");
         }
 
-        Node.append(context, thisObj, args, function);
+        appendImpl(thisObj, args);
     }
 
     /**
@@ -1958,7 +1934,7 @@ public class Element extends Node {
             throw JavaScriptEngine.typeError("Illegal invocation");
         }
 
-        Node.prepend(context, thisObj, args, function);
+        prependImpl(thisObj, args);
     }
 
     /**
@@ -1978,7 +1954,7 @@ public class Element extends Node {
             throw JavaScriptEngine.typeError("Illegal invocation");
         }
 
-        Node.replaceChildren(context, thisObj, args, function);
+        replaceChildrenImpl(thisObj, args);
     }
 
     /**

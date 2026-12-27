@@ -25,10 +25,7 @@ import java.util.function.Supplier;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.htmlunit.ScriptResult;
-import org.htmlunit.corejs.javascript.Context;
 import org.htmlunit.corejs.javascript.Function;
-import org.htmlunit.corejs.javascript.Scriptable;
-import org.htmlunit.corejs.javascript.VarScope;
 import org.htmlunit.html.BaseFrameElement;
 import org.htmlunit.html.DomDocumentFragment;
 import org.htmlunit.html.DomElement;
@@ -109,21 +106,6 @@ public class HTMLDocument extends Document {
     @Override
     public HtmlPage getPage() {
         return (HtmlPage) getDomNodeOrDie();
-    }
-
-    /**
-     * Moves a given Node inside the invoking node as a direct child, before a given reference node.
-     *
-     * @param context the JavaScript context
-     * @param scope the scope
-     * @param thisObj the scriptable
-     * @param args the arguments passed into the method
-     * @param function the function
-     */
-    @JsxFunction
-    public static void moveBefore(final Context context, final VarScope scope,
-            final Scriptable thisObj, final Object[] args, final Function function) {
-        moveBeforeImpl(thisObj, args, "Document");
     }
 
     /**

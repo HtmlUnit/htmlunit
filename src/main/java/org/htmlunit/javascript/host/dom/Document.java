@@ -54,7 +54,6 @@ import org.htmlunit.corejs.javascript.RhinoException;
 import org.htmlunit.corejs.javascript.Scriptable;
 import org.htmlunit.corejs.javascript.ScriptableObject;
 import org.htmlunit.corejs.javascript.VarScope;
-import org.htmlunit.cssparser.parser.CSSException;
 import org.htmlunit.html.DomComment;
 import org.htmlunit.html.DomDocumentFragment;
 import org.htmlunit.html.DomElement;
@@ -549,6 +548,11 @@ public class Document extends Node {
      */
     @JsxFunction
     public HtmlUnitScriptable importNode(final Node importedNode, final boolean deep) {
+        if (importedNode instanceof Document) {
+            throw JavaScriptEngine.asJavaScriptException(getWindow(), "The node provided is a document.",
+                    org.htmlunit.javascript.host.dom.DOMException.NOT_SUPPORTED_ERR);
+        }
+
         DomNode domNode = importedNode.getDomNodeOrDie();
         domNode = domNode.cloneNode(deep);
         domNode.processImportTree(getPage());
@@ -566,6 +570,11 @@ public class Document extends Node {
      */
     @JsxFunction
     public HtmlUnitScriptable adoptNode(final Node externalNode) {
+        if (externalNode instanceof Document) {
+            throw JavaScriptEngine.asJavaScriptException(getWindow(), "The node provided is a document.",
+                    org.htmlunit.javascript.host.dom.DOMException.NOT_SUPPORTED_ERR);
+        }
+
         externalNode.remove();
 
         final DomNode domNode = externalNode.getDomNodeOrDie();
@@ -1179,22 +1188,12 @@ public class Document extends Node {
      */
     @JsxFunction
     public Node querySelector(final String selectors) {
-        try {
-            final Element doc = getDocumentElement();
-            final DomNode scope = doc == null ? null : doc.getDomNodeOrNull();
-            final DomNode node = getDomNodeOrDie().querySelector(selectors, scope);
-            if (node != null) {
-                return node.getScriptableObject();
-            }
-            return null;
-        }
-        catch (final CSSException e) {
-            throw JavaScriptEngine.asJavaScriptException(
-                    getWindow(),
-                    "An invalid or illegal selector was specified (selector: '"
-                            + selectors + "' error: " + e.getMessage() + ").",
-                    org.htmlunit.javascript.host.dom.DOMException.SYNTAX_ERR, e);
-        }
+        return querySelectorImpl(selectors, getSelectorScope());
+    }
+
+    private DomNode getSelectorScope() {
+        final Element documentElement = getDocumentElement();
+        return documentElement == null ? null : documentElement.getDomNodeOrNull();
     }
 
     /**
@@ -1206,19 +1205,7 @@ public class Document extends Node {
      */
     @JsxFunction
     public NodeList querySelectorAll(final String selectors) {
-        try {
-            final DomNode domNode = getDomNodeOrDie();
-            final Element doc = getDocumentElement();
-            final DomNode scope = doc == null ? null : doc.getDomNodeOrNull();
-            return NodeList.staticNodeList(getParentScope(), domNode.querySelectorAll(selectors, scope));
-        }
-        catch (final CSSException e) {
-            throw JavaScriptEngine.asJavaScriptException(
-                    getWindow(),
-                    "An invalid or illegal selector was specified (selector: '"
-                            + selectors + "' error: " + e.getMessage() + ").",
-                    org.htmlunit.javascript.host.dom.DOMException.SYNTAX_ERR, e);
-        }
+        return querySelectorAllImpl(selectors, getSelectorScope());
     }
 
     /**
@@ -3937,12 +3924,63 @@ public class Document extends Node {
     }
 
     /**
-     * {@inheritDoc}
+     * Moves a given Node inside the invoking node as a direct child, before a given reference node.
+     *
+     * @param context the JavaScript context
+     * @param scope the scope
+     * @param thisObj the scriptable
+     * @param args the arguments passed into the method
+     * @param function the function
      */
     @JsxFunction
-    @Override
-    public boolean contains(final Object element) {
-        return getDocumentElement().contains(element);
+    public static void moveBefore(final Context context, final VarScope scope,
+            final Scriptable thisObj, final Object[] args, final Function function) {
+        moveBeforeImpl(thisObj, args, "Document");
+    }
+
+    /**
+     * Inserts nodes or strings after the last child of this document.
+     *
+     * @param context the JavaScript context
+     * @param scope the scope
+     * @param thisObj the scriptable
+     * @param args the nodes or strings
+     * @param function the function
+     */
+    @JsxFunction
+    public static void append(final Context context, final VarScope scope,
+            final Scriptable thisObj, final Object[] args, final Function function) {
+        appendImpl(thisObj, args);
+    }
+
+    /**
+     * Inserts nodes or strings before the first child of this document.
+     *
+     * @param context the JavaScript context
+     * @param scope the scope
+     * @param thisObj the scriptable
+     * @param args the nodes or strings
+     * @param function the function
+     */
+    @JsxFunction
+    public static void prepend(final Context context, final VarScope scope,
+            final Scriptable thisObj, final Object[] args, final Function function) {
+        prependImpl(thisObj, args);
+    }
+
+    /**
+     * Replaces the children of this document.
+     *
+     * @param context the JavaScript context
+     * @param scope the scope
+     * @param thisObj the scriptable
+     * @param args the nodes or strings
+     * @param function the function
+     */
+    @JsxFunction
+    public static void replaceChildren(final Context context, final VarScope scope,
+            final Scriptable thisObj, final Object[] args, final Function function) {
+        replaceChildrenImpl(thisObj, args);
     }
 
     /**

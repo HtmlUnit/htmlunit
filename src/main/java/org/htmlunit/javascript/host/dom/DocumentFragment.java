@@ -18,9 +18,8 @@ import org.htmlunit.corejs.javascript.Context;
 import org.htmlunit.corejs.javascript.Function;
 import org.htmlunit.corejs.javascript.Scriptable;
 import org.htmlunit.corejs.javascript.VarScope;
-import org.htmlunit.cssparser.parser.CSSException;
 import org.htmlunit.html.DomDocumentFragment;
-import org.htmlunit.html.DomNode;
+import org.htmlunit.html.DomElement;
 import org.htmlunit.html.HtmlPage;
 import org.htmlunit.javascript.HtmlUnitScriptable;
 import org.htmlunit.javascript.JavaScriptEngine;
@@ -70,7 +69,7 @@ public class DocumentFragment extends Node {
     @JsxFunction
     public static void append(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
-        Node.append(context, thisObj, args, function);
+        appendImpl(thisObj, args);
     }
 
     /**
@@ -85,7 +84,7 @@ public class DocumentFragment extends Node {
     @JsxFunction
     public static void prepend(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
-        Node.prepend(context, thisObj, args, function);
+        prependImpl(thisObj, args);
     }
 
     /**
@@ -100,7 +99,7 @@ public class DocumentFragment extends Node {
     @JsxFunction
     public static void replaceChildren(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
-        Node.replaceChildren(context, thisObj, args, function);
+        replaceChildrenImpl(thisObj, args);
     }
 
     /**
@@ -127,14 +126,7 @@ public class DocumentFragment extends Node {
      */
     @JsxFunction
     public NodeList querySelectorAll(final String selectors) {
-        try {
-            final DomNode domNode = getDomNodeOrDie();
-            return NodeList.staticNodeList(getParentScope(), domNode.querySelectorAll(selectors, domNode));
-        }
-        catch (final CSSException e) {
-            throw JavaScriptEngine.reportRuntimeError("An invalid or illegal selector was specified (selector: '"
-                    + selectors + "' error: " + e.getMessage() + ").", e);
-        }
+        return querySelectorAllImpl(selectors, getDomNodeOrDie());
     }
 
     /**
@@ -144,18 +136,7 @@ public class DocumentFragment extends Node {
      */
     @JsxFunction
     public Node querySelector(final String selectors) {
-        try {
-            final DomNode domNode = getDomNodeOrDie();
-            final DomNode node = domNode.querySelector(selectors, domNode);
-            if (node != null) {
-                return node.getScriptableObject();
-            }
-            return null;
-        }
-        catch (final CSSException e) {
-            throw JavaScriptEngine.reportRuntimeError("An invalid or illegal selector was specified (selector: '"
-                    + selectors + "' error: " + e.getMessage() + ").", e);
-        }
+        return querySelectorImpl(selectors, getDomNodeOrDie());
     }
 
     /**
@@ -212,27 +193,14 @@ public class DocumentFragment extends Node {
      */
     @JsxFunction
     public HtmlUnitScriptable getElementById(final Object id) {
-        if (id == null || JavaScriptEngine.isUndefined(id)) {
-            return null;
-        }
         final String idString = JavaScriptEngine.toString(id);
-        if (idString == null || idString.length() == 0) {
-            return null;
-        }
-        for (final DomNode child : getDomNodeOrDie().getChildren()) {
-            final Element elem = child.getScriptableObject();
-            if (idString.equals(elem.getId())) {
-                return elem;
+        if (!idString.isEmpty()) {
+            for (final DomElement element : getDomNodeOrDie().getDomElementDescendants()) {
+                if (idString.equals(element.getId())) {
+                    return element.getScriptableObject();
+                }
             }
         }
         return null;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public Node getRootNode() {
-        return this;
     }
 }

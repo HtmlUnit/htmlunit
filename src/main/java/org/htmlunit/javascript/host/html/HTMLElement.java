@@ -488,23 +488,6 @@ public class HTMLElement extends Element {
     }
 
     /**
-     * Replaces all child elements of this element with the supplied text value.
-     * @param value the new value for the contents of this element
-     */
-    @Override
-    public void setTextContent(final Object value) {
-        final DomNode domNode = getDomNodeOrDie();
-        domNode.removeAllChildren();
-
-        if (value != null) {
-            final String textValue = JavaScriptEngine.toString(value);
-            if (!StringUtils.isEmptyOrNull(textValue)) {
-                domNode.appendChild(new DomText(domNode.getPage(), textValue));
-            }
-        }
-    }
-
-    /**
      * ProxyDomNode.
      */
     public static class ProxyDomNode extends HtmlDivision {
