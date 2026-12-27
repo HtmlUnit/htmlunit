@@ -33,10 +33,11 @@ public class Comment extends CharacterData {
 
     /**
      * JavaScript constructor.
+     *
+     * @param data the optional data
      */
-    @Override
     @JsxConstructor
-    public void jsConstructor() {
-        super.jsConstructor();
+    public void jsConstructor(final Object data) {
+        initNode(DomComment::new, data);
     }
 }

@@ -9,6 +9,12 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                Text, Comment, CDATASection, and ProcessingInstruction: substringData(), insertData(), deleteData(),
+                replaceData(), and splitText() throw an IndexSizeError instead of a Java exception, a negative count
+                is supported. The constructors of Text and Comment are working, and null (and undefined for nodeValue)
+                is converted to an empty string.
+            </action>
+            <action type="fix" dev="rbri">
                 Document.parseHTML() implemented (with the default configuration of the sanitizer);
                 Document.parseHTMLUnsafe(undefined) no longer returns the current document.
             </action>

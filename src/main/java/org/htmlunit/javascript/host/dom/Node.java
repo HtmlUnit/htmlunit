@@ -259,8 +259,10 @@ public class Node extends EventTarget {
      * @param newValue the new node value
      */
     @JsxSetter
-    public void setNodeValue(final String newValue) {
-        getDomNodeOrDie().setNodeValue(newValue);
+    public void setNodeValue(final Object newValue) {
+        // null and undefined are converted to an empty string
+        final String value = toNullableString(newValue);
+        getDomNodeOrDie().setNodeValue(value == null ? "" : value);
     }
 
     /**
@@ -954,7 +956,7 @@ public class Node extends EventTarget {
      */
     @JsxSetter
     public void setTextContent(final Object value) {
-        getDomNodeOrDie().setTextContent(value == null ? null : JavaScriptEngine.toString(value));
+        getDomNodeOrDie().setTextContent(toNullableString(value));
     }
 
     /**

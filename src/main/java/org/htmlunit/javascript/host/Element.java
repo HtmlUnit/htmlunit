@@ -1156,6 +1156,14 @@ public class Element extends Node {
         else if (node instanceof DomCDataSection) {
             builder.append("<![CDATA[").append(node.getNodeValue()).append("]]>");
         }
+        else if (node instanceof DomProcessingInstruction pi) {
+            builder.append("<?")
+                    .append(pi.getTarget())
+                    .append(' ')
+                    .append(pi.getData())
+                    .append(getBrowserVersion().hasFeature(JS_INNER_HTML_PROCESSING_INSTRUCTION_NO_QUESTION_MARK)
+                            ? ">" : "?>");
+        }
         else if (node instanceof DomCharacterData) {
             String s = node.getNodeValue();
             if (html) {
@@ -1166,14 +1174,6 @@ public class Element extends Node {
                 };
             }
             builder.append(s);
-        }
-        else if (node instanceof DomProcessingInstruction pi) {
-            builder.append("<?")
-                    .append(pi.getTarget())
-                    .append(' ')
-                    .append(pi.getData())
-                    .append(getBrowserVersion().hasFeature(JS_INNER_HTML_PROCESSING_INSTRUCTION_NO_QUESTION_MARK)
-                            ? ">" : "?>");
         }
         else if (html) {
             final DomElement element = (DomElement) node;
