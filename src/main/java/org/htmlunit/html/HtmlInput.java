@@ -1017,7 +1017,7 @@ public abstract class HtmlInput extends HtmlElement implements DisabledElement, 
      */
     @Override
     public boolean willValidate() {
-        return !isDisabled() && !isReadOnly();
+        return !isDisabled() && !isReadOnly() && !isInsideDatalist();
     }
 
     /**

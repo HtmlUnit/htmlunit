@@ -211,12 +211,25 @@ public abstract class DomCharacterData extends DomNode implements CharacterData 
     }
 
     /**
+     * Returns the node test for this kind of node, e.g. {@code text()}.
+     *
+     * @return the node test
+     */
+    private String getXPathNodeTest() {
+        if (getNodeType() == PROCESSING_INSTRUCTION_NODE) {
+            return "processing-instruction()";
+        }
+        return getNodeName().substring(1) + "()";
+    }
+
+    /**
      * Returns the XPath token for this node only.
      */
     private String getXPathToken() {
         final DomNode parent = getParentNode();
+        final String nodeName = getXPathNodeTest();
         if (parent == null) {
-            return getNodeName().substring(1) + "()";
+            return nodeName;
         }
 
         // If there are other siblings of the same node type, we have to provide
@@ -242,7 +255,6 @@ public abstract class DomCharacterData extends DomNode implements CharacterData 
             }
         }
 
-        final String nodeName = getNodeName().substring(1) + "()";
         if (siblingsOfSameType == 1) {
             return nodeName;
         }

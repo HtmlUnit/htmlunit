@@ -217,25 +217,7 @@ public class Prototype173Test extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(DEFAULT = {"400 tests, 394 passes, 6 failures, 0 pending",
-                       "FAIL DOM / #getStyle",
-                       "FAIL Layout / layout on absolutely-positioned elements",
-                       "FAIL Layout / layout on elements with display: none and exact width",
-                       "FAIL Layout / layout on elements with display: none and width: auto",
-                       "FAIL Layout / dimensions on absolutely-positioned, hidden elements",
-                       "FAIL Layout / document.viewport / #getDimensions (should not affect document properties)"},
-            FF = {"400 tests, 395 passes, 5 failures, 0 pending",
-                  "FAIL DOM / #getStyle",
-                  "FAIL Layout / layout on absolutely-positioned elements",
-                  "FAIL Layout / layout on elements with display: none and exact width",
-                  "FAIL Layout / layout on elements with display: none and width: auto",
-                  "FAIL Layout / dimensions on absolutely-positioned, hidden elements"},
-            FF_ESR = {"400 tests, 395 passes, 5 failures, 0 pending",
-                      "FAIL DOM / #getStyle",
-                      "FAIL Layout / layout on absolutely-positioned elements",
-                      "FAIL Layout / layout on elements with display: none and exact width",
-                      "FAIL Layout / layout on elements with display: none and width: auto",
-                      "FAIL Layout / dimensions on absolutely-positioned, hidden elements"})
+    @Alerts({"400 tests, 400 passes, 0 failures, 0 pending"})
     @HtmlUnitNYI(
             CHROME = {"400 tests, 390 passes, 10 failures, 0 pending",
                     "FAIL DOM / #getStyle",
@@ -336,8 +318,7 @@ public class Prototype173Test extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"83 tests, 82 passes, 1 failures, 0 pending",
-             "FAIL DOM / #getStyle"})
+    @Alerts({"83 tests, 83 passes, 0 failures, 0 pending"})
     @HtmlUnitNYI(
             CHROME = {"83 tests, 81 passes, 2 failures, 0 pending",
                     "FAIL DOM / #getStyle",
@@ -424,22 +405,7 @@ public class Prototype173Test extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(DEFAULT = {"28 tests, 23 passes, 5 failures, 0 pending",
-                       "FAIL Layout / layout on absolutely-positioned elements",
-                       "FAIL Layout / layout on elements with display: none and exact width",
-                       "FAIL Layout / layout on elements with display: none and width: auto",
-                       "FAIL Layout / dimensions on absolutely-positioned, hidden elements",
-                       "FAIL Layout / document.viewport / #getDimensions (should not affect document properties)"},
-            FF = {"28 tests, 24 passes, 4 failures, 0 pending",
-                  "FAIL Layout / layout on absolutely-positioned elements",
-                  "FAIL Layout / layout on elements with display: none and exact width",
-                  "FAIL Layout / layout on elements with display: none and width: auto",
-                  "FAIL Layout / dimensions on absolutely-positioned, hidden elements"},
-            FF_ESR = {"28 tests, 24 passes, 4 failures, 0 pending",
-                      "FAIL Layout / layout on absolutely-positioned elements",
-                      "FAIL Layout / layout on elements with display: none and exact width",
-                      "FAIL Layout / layout on elements with display: none and width: auto",
-                      "FAIL Layout / dimensions on absolutely-positioned, hidden elements"})
+    @Alerts({"28 tests, 28 passes, 0 failures, 0 pending"})
     @HtmlUnitNYI(
             CHROME = {"28 tests, 21 passes, 7 failures, 0 pending",
                     "FAIL Layout / positioning on absolutely-positioned elements",

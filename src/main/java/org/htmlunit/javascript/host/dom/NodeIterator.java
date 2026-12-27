@@ -17,6 +17,7 @@ package org.htmlunit.javascript.host.dom;
 import org.htmlunit.html.DomNode;
 import org.htmlunit.html.DomNodeIterator;
 import org.htmlunit.javascript.HtmlUnitScriptable;
+import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.javascript.configuration.JsxAnyReturnType;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
@@ -48,7 +49,7 @@ public class NodeIterator extends HtmlUnitScriptable {
      */
     @JsxConstructor
     public void jsConstructor() {
-        // nothing to do
+        throw JavaScriptEngine.typeErrorIllegalConstructor();
     }
 
     /**
@@ -82,6 +83,26 @@ public class NodeIterator extends HtmlUnitScriptable {
     }
 
     /**
+     * Returns the current position of the iterator.
+     *
+     * @return the node before or after the current position
+     */
+    @JsxGetter
+    public Node getReferenceNode() {
+        return getNodeOrNull(iterator_.getReferenceNode());
+    }
+
+    /**
+     * Returns whether the current position is before the reference node.
+     *
+     * @return {@code true} if the position is before the reference node
+     */
+    @JsxGetter
+    public boolean isPointerBeforeReferenceNode() {
+        return iterator_.isPointerBeforeReferenceNode();
+    }
+
+    /**
      * Returns the types of nodes being presented.
      * @return combined bitmask of {@link NodeFilter}
      */
@@ -98,8 +119,7 @@ public class NodeIterator extends HtmlUnitScriptable {
     @JsxGetter
     @JsxAnyReturnType
     public Object getFilter() {
-        //TODO: we should return the original filter
-        return iterator_.getFilter();
+        return ScriptableNodeFilter.toScriptable(iterator_.getFilter());
     }
 
     /**

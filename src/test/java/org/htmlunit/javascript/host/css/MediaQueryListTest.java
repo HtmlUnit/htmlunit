@@ -225,7 +225,7 @@ public class MediaQueryListTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"(max-width: calc(10000px - 0.02px))", "true"})
+    @Alerts({"(max-width: calc(9999.98px))", "true"})
     public void matchMediaCalc() throws Exception {
         final String css = "";
         final String js = "    var mql = window.matchMedia('(max-width: calc(10000px - 0.02px))');\n"

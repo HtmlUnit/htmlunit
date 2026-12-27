@@ -14,10 +14,15 @@
  */
 package org.htmlunit.javascript.host.html;
 
+import static org.htmlunit.BrowserVersionFeatures.JS_SCRIPT_SUPPORTS_SPECULATIONRULES;
 import static org.htmlunit.javascript.configuration.SupportedBrowser.CHROME;
 import static org.htmlunit.javascript.configuration.SupportedBrowser.EDGE;
 import static org.htmlunit.javascript.configuration.SupportedBrowser.FF;
 
+import org.htmlunit.corejs.javascript.Context;
+import org.htmlunit.corejs.javascript.Function;
+import org.htmlunit.corejs.javascript.Scriptable;
+import org.htmlunit.corejs.javascript.VarScope;
 import org.htmlunit.html.DomElement;
 import org.htmlunit.html.DomNode;
 import org.htmlunit.html.DomText;
@@ -30,6 +35,7 @@ import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxGetter;
 import org.htmlunit.javascript.configuration.JsxSetter;
+import org.htmlunit.javascript.configuration.JsxStaticFunction;
 import org.htmlunit.javascript.host.dom.DOMTokenList;
 import org.htmlunit.javascript.host.dom.Node;
 
@@ -47,8 +53,6 @@ import org.htmlunit.javascript.host.dom.Node;
 @JsxClass(domClass = HtmlScript.class)
 public class HTMLScriptElement extends HTMLElement {
 
-    private DOMTokenList blocking_;
-
     /**
      * JavaScript constructor.
      */
@@ -56,6 +60,35 @@ public class HTMLScriptElement extends HTMLElement {
     @JsxConstructor
     public void jsConstructor() {
         super.jsConstructor();
+    }
+
+    /**
+     * Returns whether the browser supports the given type of script.
+     *
+     * @param cx the current context
+     * @param scope the scope
+     * @param thisObj this object
+     * @param args the arguments (the type)
+     * @param funObj the function
+     * @return {@code true} if the type is supported
+     *
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLScriptElement/supports_static">
+     *     MDN Documentation</a>
+     */
+    @JsxStaticFunction
+    public static boolean supports(final Context cx, final VarScope scope, final Scriptable thisObj,
+            final Object[] args, final Function funObj) {
+        if (args.length < 1) {
+            throw JavaScriptEngine.typeError("Failed to execute 'supports' on 'HTMLScriptElement': "
+                    + "1 argument required, but only 0 present.");
+        }
+
+        return switch (JavaScriptEngine.toString(args[0])) {
+            case "classic", "module", "importmap" -> true;
+            case "speculationrules", "webbundle" ->
+                getWindow(funObj).getBrowserVersion().hasFeature(JS_SCRIPT_SUPPORTS_SPECULATIONRULES);
+            default -> false;
+        };
     }
 
     /**
@@ -361,10 +394,7 @@ public class HTMLScriptElement extends HTMLElement {
      */
     @JsxGetter({CHROME, EDGE, FF})
     public DOMTokenList getBlocking() {
-        if (blocking_ == null) {
-            blocking_ = new DOMTokenList(this, "blocking");
-        }
-        return blocking_;
+        return getTokenList("blocking");
     }
 
     /**

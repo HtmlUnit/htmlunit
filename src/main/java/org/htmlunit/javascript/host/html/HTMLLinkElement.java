@@ -46,9 +46,6 @@ import org.htmlunit.javascript.host.dom.DOMTokenList;
 @JsxClass(domClass = HtmlLink.class)
 public class HTMLLinkElement extends HTMLElement {
 
-    private DOMTokenList sizes_;
-    private DOMTokenList blocking_;
-
     private static final Log LOG = LogFactory.getLog(HTMLLinkElement.class);
 
     /**
@@ -195,7 +192,7 @@ public class HTMLLinkElement extends HTMLElement {
      */
     @JsxGetter
     public DOMTokenList getRelList() {
-        return new DOMTokenList(this, "rel");
+        return getTokenList("rel");
     }
 
     /**
@@ -472,10 +469,7 @@ public class HTMLLinkElement extends HTMLElement {
      */
     @JsxGetter
     public DOMTokenList getSizes() {
-        if (sizes_ == null) {
-            sizes_ = new DOMTokenList(this, "sizes");
-        }
-        return sizes_;
+        return getTokenList("sizes");
     }
 
     /**
@@ -496,10 +490,7 @@ public class HTMLLinkElement extends HTMLElement {
      */
     @JsxGetter({CHROME, EDGE, FF})
     public DOMTokenList getBlocking() {
-        if (blocking_ == null) {
-            blocking_ = new DOMTokenList(this, "blocking");
-        }
-        return blocking_;
+        return getTokenList("blocking");
     }
 
     /**

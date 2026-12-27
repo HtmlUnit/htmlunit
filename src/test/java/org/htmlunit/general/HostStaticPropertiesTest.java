@@ -2074,10 +2074,6 @@ public class HostStaticPropertiesTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("parseHTML(),parseHTMLUnsafe()")
-    @HtmlUnitNYI(CHROME = "parseHTMLUnsafe()",
-            EDGE = "parseHTMLUnsafe()",
-            FF = "parseHTMLUnsafe()",
-            FF_ESR = "parseHTMLUnsafe()")
     public void document() throws Exception {
         test("Document");
     }
@@ -2348,10 +2344,6 @@ public class HostStaticPropertiesTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("fromPoint()")
-    @HtmlUnitNYI(CHROME = "-",
-            EDGE = "-",
-            FF = "-",
-            FF_ESR = "-")
     public void domPoint() throws Exception {
         test("DOMPoint");
     }
@@ -2363,10 +2355,6 @@ public class HostStaticPropertiesTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("fromPoint()")
-    @HtmlUnitNYI(CHROME = "-",
-            EDGE = "-",
-            FF = "-",
-            FF_ESR = "-")
     public void domPointReadOnly() throws Exception {
         test("DOMPointReadOnly");
     }
@@ -2378,10 +2366,6 @@ public class HostStaticPropertiesTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("fromRect()")
-    @HtmlUnitNYI(CHROME = "-",
-            EDGE = "-",
-            FF = "-",
-            FF_ESR = "-")
     public void domRect() throws Exception {
         test("DOMRect");
     }
@@ -2404,10 +2388,6 @@ public class HostStaticPropertiesTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("fromRect()")
-    @HtmlUnitNYI(CHROME = "-",
-            EDGE = "-",
-            FF = "-",
-            FF_ESR = "-")
     public void domRectReadOnly() throws Exception {
         test("DOMRectReadOnly");
     }
@@ -3702,10 +3682,6 @@ public class HostStaticPropertiesTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("-")
-    @HtmlUnitNYI(CHROME = "parseHTMLUnsafe()",
-            EDGE = "parseHTMLUnsafe()",
-            FF = "parseHTMLUnsafe()",
-            FF_ESR = "parseHTMLUnsafe()")
     public void htmlDocument() throws Exception {
         test("HTMLDocument");
     }
@@ -4256,10 +4232,6 @@ public class HostStaticPropertiesTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("supports()")
-    @HtmlUnitNYI(CHROME = "-",
-            EDGE = "-",
-            FF = "-",
-            FF_ESR = "-")
     public void htmlScriptElement() throws Exception {
         test("HTMLScriptElement");
     }
@@ -4678,10 +4650,6 @@ public class HostStaticPropertiesTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("bound(),lowerBound(),only(),upperBound()")
-    @HtmlUnitNYI(CHROME = "-",
-            EDGE = "-",
-            FF = "-",
-            FF_ESR = "-")
     public void idbKeyRange() throws Exception {
         test("IDBKeyRange");
     }
@@ -5639,10 +5607,6 @@ public class HostStaticPropertiesTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("isTypeSupported()")
-    @HtmlUnitNYI(CHROME = "-",
-            EDGE = "-",
-            FF = "-",
-            FF_ESR = "-")
     public void mediaRecorder() throws Exception {
         test("MediaRecorder");
     }

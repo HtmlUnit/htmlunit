@@ -605,10 +605,13 @@ public final class UrlUtils {
      *
      * @param url the URL
      * @param port the new port
+     * @param digitsOnly if {@code true} the port is not changed if there are other characters after the
+     *        leading digits (the browsers are different)
      * @return the new URL or the given URL if the port is not changed
      * @see <a href="https://url.spec.whatwg.org/#dom-url-port">URL Standard - port setter</a>
      */
-    public static URL getUrlWithNewPortLikeSetter(final URL url, final String port) {
+    public static URL getUrlWithNewPortLikeSetter(final URL url, final String port,
+            final boolean digitsOnly) {
         if (StringUtils.isEmptyOrNull(url.getHost()) || FILE.equals(url.getProtocol())) {
             return url;
         }
@@ -617,7 +620,8 @@ public final class UrlUtils {
             if (port.isEmpty()) {
                 return getUrlWithNewPort(url, -1);
             }
-            return removeRedundantPort(getUrlWithNewPort(url, parsePort(removeTabAndNewline(port), url.getPort())));
+            return removeRedundantPort(
+                    getUrlWithNewPort(url, parsePort(removeTabAndNewline(port), url.getPort(), digitsOnly)));
         }
         catch (final MalformedURLException e) {
             return url;
@@ -636,16 +640,19 @@ public final class UrlUtils {
      *
      * @param url the URL
      * @param host the new host with an optional port (e.g. {@code "example.com:8080"})
+     * @param digitsOnly if {@code true} the port is not changed if there are other characters after the
+     *        leading digits (the browsers are different)
      * @return the new URL or the given URL if the host is not changed
      * @see <a href="https://url.spec.whatwg.org/#dom-url-host">URL Standard - host setter</a>
      */
-    public static URL getUrlWithNewHostLikeSetter(final URL url, final String host) {
-        return getUrlWithNewHost(url, host, true);
+    public static URL getUrlWithNewHostLikeSetter(final URL url, final String host,
+            final boolean digitsOnly) {
+        return getUrlWithNewHost(url, host, true, digitsOnly);
     }
 
     /**
      * Returns the URL with the host changed like the {@code hostname} setter of the URL Standard does it.
-     * This is like {@link #getUrlWithNewHostLikeSetter(URL, String)} but a value with a port is ignored.
+     * This is like {@link #getUrlWithNewHostLikeSetter(URL, String, boolean)} but a value with a port is ignored.
      *
      * @param url the URL
      * @param hostname the new host
@@ -653,7 +660,7 @@ public final class UrlUtils {
      * @see <a href="https://url.spec.whatwg.org/#dom-url-hostname">URL Standard - hostname setter</a>
      */
     public static URL getUrlWithNewHostnameLikeSetter(final URL url, final String hostname) {
-        return getUrlWithNewHost(url, hostname, false);
+        return getUrlWithNewHost(url, hostname, false, false);
     }
 
     /**
@@ -662,9 +669,11 @@ public final class UrlUtils {
      * @param url the URL
      * @param host the new host with an optional port
      * @param portAllowed if {@code false} the URL is not changed if the host has a port
+     * @param digitsOnly if {@code true} a port with other characters after the leading digits is ignored
      * @return the new URL or the given URL if the host is not changed
      */
-    private static URL getUrlWithNewHost(final URL url, final String host, final boolean portAllowed) {
+    private static URL getUrlWithNewHost(final URL url, final String host, final boolean portAllowed,
+            final boolean digitsOnly) {
         final boolean isFile = FILE.equals(url.getProtocol());
         if (StringUtils.isEmptyOrNull(url.getHost()) && !isFile) {
             return url;
@@ -696,7 +705,7 @@ public final class UrlUtils {
                 return url;
             }
             if (!isFile) {
-                port = parsePort(value.substring(end + 1), port);
+                port = parsePort(value.substring(end + 1), port, digitsOnly);
             }
         }
 
@@ -943,7 +952,7 @@ public final class UrlUtils {
 
         result.append(parseHost(host));
         if (!port.isEmpty()) {
-            final int portNumber = parsePort(port, -1);
+            final int portNumber = parsePort(port, -1, false);
             if (portNumber == -1 || !port.chars().allMatch(c -> c >= '0' && c <= '9')) {
                 throw new MalformedURLException("Invalid port: " + port);
             }
@@ -1007,8 +1016,13 @@ public final class UrlUtils {
 
     /**
      * Returns the number from the leading digits.
+     *
+     * @param value the value
+     * @param defaultValue the result if there is no valid number
+     * @param digitsOnly if {@code true} only the end of the port ({@code / \ ? #}) is allowed after the digits
+     * @return the number
      */
-    private static int parsePort(final String value, final int defaultValue) {
+    private static int parsePort(final String value, final int defaultValue, final boolean digitsOnly) {
         int port = 0;
         int i = 0;
         while (i < value.length() && value.charAt(i) >= '0' && value.charAt(i) <= '9') {
@@ -1018,7 +1032,10 @@ public final class UrlUtils {
             }
             i++;
         }
-        return i == 0 ? defaultValue : port;
+        if (i == 0 || digitsOnly && i < value.length() && "/\\?#".indexOf(value.charAt(i)) == -1) {
+            return defaultValue;
+        }
+        return port;
     }
 
     /**

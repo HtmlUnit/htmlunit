@@ -620,7 +620,9 @@ public class MouseEventTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"35,45", "35,45", "5,5", "5,5"})
+    @Alerts(DEFAULT = {"35,45", "35,45", "5,5", "5,5"},
+            FF = {"35,45", "0,0", "5,5", "0,0"},
+            FF_ESR = {"35,45", "0,0", "5,5", "0,0"})
     public void offsetAndLayer() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"

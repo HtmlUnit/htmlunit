@@ -98,11 +98,16 @@ public abstract class BaseFrameElement extends HtmlElement {
         }
     }
 
+    /**
+     * Creates the enclosed window; there is no enclosed window if the document of this frame has no window.
+     */
     private void init() {
         FrameWindow enclosedWindow = null;
         try {
             final HtmlPage htmlPage = getHtmlPageOrNull();
-            if (null != htmlPage) { // if loaded as part of XHR.responseXML, don't load content
+            // no window if loaded as part of XHR.responseXML, or if the document itself has no window
+            // (e.g. created by DOMParser)
+            if (null != htmlPage && null != htmlPage.getEnclosingWindow()) {
                 enclosedWindow = new FrameWindow(this);
                 // put about:blank in the window to allow JS to run on this frame before the
                 // real content is loaded
@@ -128,6 +133,11 @@ public abstract class BaseFrameElement extends HtmlElement {
      */
 
     public void loadInnerPage() throws FailingHttpStatusCodeException {
+        if (enclosedWindow_ == null && !ensureWindow()) {
+            // the document has no window, load the content if this frame is moved to another document
+            loadSrcWhenAddedToPage_ = true;
+            return;
+        }
         loadInnerPage(isScriptRunning());
     }
 
@@ -501,14 +511,17 @@ public abstract class BaseFrameElement extends HtmlElement {
      * This is a facility method for <code>getEnclosedWindow().getEnclosedPage()</code>.
      * @see WebWindow#getEnclosedPage()
      * @return the currently loaded page in the enclosed window, or {@code null} if no page has been loaded
+     *         or there is no enclosed window
      */
     public Page getEnclosedPage() {
-        return getEnclosedWindow().getEnclosedPage();
+        final FrameWindow enclosedWindow = getEnclosedWindow();
+        return enclosedWindow == null ? null : enclosedWindow.getEnclosedPage();
     }
 
     /**
      * Gets the window enclosed in this frame.
-     * @return the window enclosed in this frame
+     * @return the window enclosed in this frame, or {@code null} if the document of this frame
+     *         has no window (e.g. created by DOMParser)
      */
     public FrameWindow getEnclosedWindow() {
         return enclosedWindow_;
@@ -594,14 +607,26 @@ public abstract class BaseFrameElement extends HtmlElement {
         return result;
     }
 
-    private void loadSrc() {
-        loadSrcWhenAddedToPage_ = false;
-        final String src = getSrcAttribute();
-
-        // recreate a window if the old one was closed
-        if (enclosedWindow_.isClosed()) {
+    /**
+     * Creates the window if there is none (e.g. the document this frame was moved from has no window) or if the
+     * old one was closed.
+     *
+     * @return {@code false} if the document of this frame has no window
+     */
+    private boolean ensureWindow() {
+        if (enclosedWindow_ == null || enclosedWindow_.isClosed()) {
             init();
         }
+        return enclosedWindow_ != null;
+    }
+
+    private void loadSrc() {
+        if (!ensureWindow()) {
+            loadSrcWhenAddedToPage_ = true;
+            return;
+        }
+        loadSrcWhenAddedToPage_ = false;
+        final String src = getSrcAttribute();
 
         final AbstractJavaScriptEngine<?> jsEngine = getPage().getWebClient().getJavaScriptEngine();
         // When src is set from a script, loading is postponed until script finishes
@@ -638,12 +663,11 @@ public abstract class BaseFrameElement extends HtmlElement {
      * postponed if a script is running.
      */
     private void loadSrcdoc() {
-        loadSrcWhenAddedToPage_ = false;
-
-        // recreate a window if the old one was closed
-        if (enclosedWindow_.isClosed()) {
-            init();
+        if (!ensureWindow()) {
+            loadSrcWhenAddedToPage_ = true;
+            return;
         }
+        loadSrcWhenAddedToPage_ = false;
 
         final AbstractJavaScriptEngine<?> jsEngine = getPage().getWebClient().getJavaScriptEngine();
         if (jsEngine == null || !jsEngine.isScriptRunning()) {
@@ -744,7 +768,11 @@ public abstract class BaseFrameElement extends HtmlElement {
     public void remove() {
         super.remove();
         loadSrcWhenAddedToPage_ = true;
-        getEnclosedWindow().close();
+
+        final FrameWindow enclosedWindow = getEnclosedWindow();
+        if (enclosedWindow != null) {
+            enclosedWindow.close();
+        }
     }
 
     @Override
@@ -752,7 +780,7 @@ public abstract class BaseFrameElement extends HtmlElement {
         super.removeAttribute(attributeName);
 
         // TODO find a better implementation without all the code duplication
-        if (isAttachedToPage()) {
+        if (isAttachedToPage() && enclosedWindow_ != null) {
             loadSrcWhenAddedToPage_ = false;
             final String src = getSrcAttribute();
 

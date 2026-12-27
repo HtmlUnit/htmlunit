@@ -25,6 +25,7 @@ import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxFunction;
 import org.htmlunit.javascript.configuration.JsxGetter;
+import org.htmlunit.javascript.configuration.JsxStaticFunction;
 
 /**
  * A JavaScript object for {@code DOMPointReadOnly}.
@@ -105,6 +106,46 @@ public class DOMPointReadOnly extends HtmlUnitScriptable {
         if (args.length > 3) {
             wVal_ = JavaScriptEngine.toNumber(args[3]);
         }
+    }
+
+    /**
+     * Creates a new {@code DOMPointReadOnly} from the given dictionary.
+     *
+     * @param cx the current context
+     * @param scope the scope
+     * @param thisObj this object
+     * @param args the arguments (the optional {@code DOMPointInit})
+     * @param funObj the function
+     * @return the new {@code DOMPointReadOnly}
+     *
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/DOMPointReadOnly/fromPoint_static">MDN Documentation</a>
+     */
+    @JsxStaticFunction
+    public static DOMPointReadOnly fromPoint(final Context cx, final VarScope scope, final Scriptable thisObj,
+            final Object[] args, final Function funObj) {
+        final DOMPointReadOnly point = new DOMPointReadOnly();
+        point.init(args, funObj);
+        return point;
+    }
+
+    /**
+     * Initializes this object from the given dictionary.
+     *
+     * @param args the arguments of the static function
+     * @param funObj the static function
+     */
+    protected void init(final Object[] args, final Function funObj) {
+        final HtmlUnitScriptable global = (HtmlUnitScriptable) getWindowOrWorkerGlobalScope(funObj);
+        setParentScope(global.getParentScope());
+        setPrototype(global.getPrototype(getClass()));
+
+        // the members are read in lexicographical order
+        final GeometryInit init = new GeometryInit(args,
+                "fromPoint' on '" + getClass().getSimpleName(), "DOMPointInit");
+        wVal_ = init.get("w", 1);
+        xVal_ = init.get("x", 0);
+        yVal_ = init.get("y", 0);
+        zVal_ = init.get("z", 0);
     }
 
     /**

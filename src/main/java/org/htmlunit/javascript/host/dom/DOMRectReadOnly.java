@@ -25,6 +25,7 @@ import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxFunction;
 import org.htmlunit.javascript.configuration.JsxGetter;
+import org.htmlunit.javascript.configuration.JsxStaticFunction;
 
 /**
  * A JavaScript object for {@code DOMRectReadOnly}.
@@ -107,6 +108,46 @@ public class DOMRectReadOnly extends HtmlUnitScriptable {
         if (args.length > 3) {
             height_ = JavaScriptEngine.toNumber(args[3]);
         }
+    }
+
+    /**
+     * Creates a new {@code DOMRectReadOnly} from the given dictionary.
+     *
+     * @param cx the current context
+     * @param scope the scope
+     * @param thisObj this object
+     * @param args the arguments (the optional {@code DOMRectInit})
+     * @param funObj the function
+     * @return the new {@code DOMRectReadOnly}
+     *
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/fromRect_static">MDN Documentation</a>
+     */
+    @JsxStaticFunction
+    public static DOMRectReadOnly fromRect(final Context cx, final VarScope scope, final Scriptable thisObj,
+            final Object[] args, final Function funObj) {
+        final DOMRectReadOnly rect = new DOMRectReadOnly();
+        rect.init(args, funObj);
+        return rect;
+    }
+
+    /**
+     * Initializes this object from the given dictionary.
+     *
+     * @param args the arguments of the static function
+     * @param funObj the static function
+     */
+    protected void init(final Object[] args, final Function funObj) {
+        final HtmlUnitScriptable global = (HtmlUnitScriptable) getWindowOrWorkerGlobalScope(funObj);
+        setParentScope(global.getParentScope());
+        setPrototype(global.getPrototype(getClass()));
+
+        // the members are read in lexicographical order
+        final GeometryInit init = new GeometryInit(args,
+                "fromRect' on '" + getClass().getSimpleName(), "DOMRectInit");
+        height_ = init.get("height", 0);
+        width_ = init.get("width", 0);
+        xVal_ = init.get("x", 0);
+        yVal_ = init.get("y", 0);
     }
 
     /**

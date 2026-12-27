@@ -25,10 +25,6 @@ import java.util.function.Supplier;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.htmlunit.ScriptResult;
-import org.htmlunit.corejs.javascript.Context;
-import org.htmlunit.corejs.javascript.Function;
-import org.htmlunit.corejs.javascript.Scriptable;
-import org.htmlunit.corejs.javascript.VarScope;
 import org.htmlunit.html.BaseFrameElement;
 import org.htmlunit.html.DomDocumentFragment;
 import org.htmlunit.html.DomElement;
@@ -43,7 +39,6 @@ import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxFunction;
-import org.htmlunit.javascript.configuration.JsxStaticFunction;
 import org.htmlunit.javascript.host.dom.AbstractList.EffectOnCache;
 import org.htmlunit.javascript.host.dom.Attr;
 import org.htmlunit.javascript.host.dom.Document;
@@ -110,40 +105,6 @@ public class HTMLDocument extends Document {
     @Override
     public HtmlPage getPage() {
         return (HtmlPage) getDomNodeOrDie();
-    }
-
-    /**
-     * Parses the given string of HTML without sanitizing it and returns a new HTMLDocument.
-     *
-     * @param cx the current context
-     * @param scope the scope
-     * @param thisObj the scriptable this object
-     * @param args the arguments
-     * @param funObj the function object
-     * @return a newly created {@link HTMLDocument}
-     *
-     * @see <a href="https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-parsehtmlunsafe">
-     *     HTML spec - parseHTMLUnsafe</a>
-     */
-    @JsxStaticFunction
-    public static HTMLDocument parseHTMLUnsafe(final Context cx, final VarScope scope,
-            final Scriptable thisObj, final Object[] args, final Function funObj) {
-        return (HTMLDocument) Document.parseHTMLUnsafe(cx, scope, thisObj, args, funObj);
-    }
-
-    /**
-     * Moves a given Node inside the invoking node as a direct child, before a given reference node.
-     *
-     * @param context the JavaScript context
-     * @param scope the scope
-     * @param thisObj the scriptable
-     * @param args the arguments passed into the method
-     * @param function the function
-     */
-    @JsxFunction
-    public static void moveBefore(final Context context, final VarScope scope,
-            final Scriptable thisObj, final Object[] args, final Function function) {
-        moveBeforeImpl(thisObj, args, "Document");
     }
 
     /**

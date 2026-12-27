@@ -46,7 +46,6 @@ import org.htmlunit.StringWebResponse;
 import org.htmlunit.WebClient;
 import org.htmlunit.WebResponse;
 import org.htmlunit.WebWindow;
-import org.htmlunit.corejs.javascript.Callable;
 import org.htmlunit.corejs.javascript.Context;
 import org.htmlunit.corejs.javascript.Function;
 import org.htmlunit.corejs.javascript.NativeFunction;
@@ -54,7 +53,6 @@ import org.htmlunit.corejs.javascript.RhinoException;
 import org.htmlunit.corejs.javascript.Scriptable;
 import org.htmlunit.corejs.javascript.ScriptableObject;
 import org.htmlunit.corejs.javascript.VarScope;
-import org.htmlunit.cssparser.parser.CSSException;
 import org.htmlunit.html.DomComment;
 import org.htmlunit.html.DomDocumentFragment;
 import org.htmlunit.html.DomElement;
@@ -75,6 +73,7 @@ import org.htmlunit.html.HtmlRb;
 import org.htmlunit.html.HtmlRp;
 import org.htmlunit.html.HtmlRt;
 import org.htmlunit.html.HtmlRtc;
+import org.htmlunit.html.HtmlSanitizer;
 import org.htmlunit.html.HtmlScript;
 import org.htmlunit.html.HtmlSvg;
 import org.htmlunit.html.HtmlUnknownElement;
@@ -303,13 +302,69 @@ public class Document extends Node {
                     .typeError("Document.parseHTMLUnsafe: At least 1 argument required, but only 0 passed");
         }
 
-        final Window win = getWindow(thisObj);
-        if (JavaScriptEngine.isUndefined(args[0])) {
-            return win.getDocument();
+        return parseHTMLImpl(funObj, JavaScriptEngine.toString(args[0]));
+    }
+
+    /**
+     * Parses the given string of HTML and returns a new sanitized HTMLDocument. Only the default configuration
+     * of the sanitizer is supported, a configuration provided by the options is ignored.
+     *
+     * @param cx the current context
+     * @param scope the scope
+     * @param thisObj the scriptable this object
+     * @param args the arguments (the html code and the optional options)
+     * @param funObj the function object
+     * @return a newly created {@link org.htmlunit.javascript.host.html.HTMLDocument}
+     *
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Document/parseHTML_static">
+     *     MDN Documentation</a>
+     */
+    @JsxStaticFunction
+    public static Document parseHTML(final Context cx, final VarScope scope,
+            final Scriptable thisObj, final Object[] args, final Function funObj) {
+        if (args.length < 1) {
+            throw JavaScriptEngine
+                    .typeError("Document.parseHTML: At least 1 argument required, but only 0 passed");
         }
 
         final String html = JavaScriptEngine.toString(args[0]);
+        checkSanitizerOptions(args);
 
+        final Document document = parseHTMLImpl(funObj, html);
+        HtmlSanitizer.sanitize(document.getPage());
+        return document;
+    }
+
+    /**
+     * Throws a {@code TypeError} if the second argument is not a valid {@code SetHTMLOptions} dictionary.
+     *
+     * @param args the arguments
+     */
+    private static void checkSanitizerOptions(final Object[] args) {
+        if (args.length < 2 || args[1] == null || JavaScriptEngine.isUndefined(args[1])) {
+            return;
+        }
+        if (!(args[1] instanceof Scriptable options)) {
+            throw JavaScriptEngine.typeError("Document.parseHTML: The options are not an object");
+        }
+
+        final Object sanitizer = ScriptableObject.getProperty(options, "sanitizer");
+        if (sanitizer != Scriptable.NOT_FOUND && !JavaScriptEngine.isUndefined(sanitizer)
+                && !(sanitizer instanceof Scriptable)
+                && !"default".equals(JavaScriptEngine.toString(sanitizer))) {
+            throw JavaScriptEngine.typeError("Document.parseHTML: The sanitizer is not valid");
+        }
+    }
+
+    /**
+     * Parses the html code.
+     *
+     * @param funObj the called function
+     * @param html the html code
+     * @return the new document
+     */
+    private static Document parseHTMLImpl(final Function funObj, final String html) {
+        final Window win = getWindow(funObj);
         try {
             final WebWindow webWindow = win.getWebWindow();
             final WebResponse webResponse = new StringWebResponse(html, webWindow.getEnclosedPage().getUrl());
@@ -492,6 +547,11 @@ public class Document extends Node {
      */
     @JsxFunction
     public HtmlUnitScriptable importNode(final Node importedNode, final boolean deep) {
+        if (importedNode instanceof Document) {
+            throw JavaScriptEngine.asJavaScriptException(getWindow(), "The node provided is a document.",
+                    org.htmlunit.javascript.host.dom.DOMException.NOT_SUPPORTED_ERR);
+        }
+
         DomNode domNode = importedNode.getDomNodeOrDie();
         domNode = domNode.cloneNode(deep);
         domNode.processImportTree(getPage());
@@ -509,6 +569,11 @@ public class Document extends Node {
      */
     @JsxFunction
     public HtmlUnitScriptable adoptNode(final Node externalNode) {
+        if (externalNode instanceof Document) {
+            throw JavaScriptEngine.asJavaScriptException(getWindow(), "The node provided is a document.",
+                    org.htmlunit.javascript.host.dom.DOMException.NOT_SUPPORTED_ERR);
+        }
+
         externalNode.remove();
 
         final DomNode domNode = externalNode.getDomNodeOrDie();
@@ -1122,22 +1187,12 @@ public class Document extends Node {
      */
     @JsxFunction
     public Node querySelector(final String selectors) {
-        try {
-            final Element doc = getDocumentElement();
-            final DomNode scope = doc == null ? null : doc.getDomNodeOrNull();
-            final DomNode node = getDomNodeOrDie().querySelector(selectors, scope);
-            if (node != null) {
-                return node.getScriptableObject();
-            }
-            return null;
-        }
-        catch (final CSSException e) {
-            throw JavaScriptEngine.asJavaScriptException(
-                    getWindow(),
-                    "An invalid or illegal selector was specified (selector: '"
-                            + selectors + "' error: " + e.getMessage() + ").",
-                    org.htmlunit.javascript.host.dom.DOMException.SYNTAX_ERR, e);
-        }
+        return querySelectorImpl(selectors, getSelectorScope());
+    }
+
+    private DomNode getSelectorScope() {
+        final Element documentElement = getDocumentElement();
+        return documentElement == null ? null : documentElement.getDomNodeOrNull();
     }
 
     /**
@@ -1149,19 +1204,7 @@ public class Document extends Node {
      */
     @JsxFunction
     public NodeList querySelectorAll(final String selectors) {
-        try {
-            final DomNode domNode = getDomNodeOrDie();
-            final Element doc = getDocumentElement();
-            final DomNode scope = doc == null ? null : doc.getDomNodeOrNull();
-            return NodeList.staticNodeList(getParentScope(), domNode.querySelectorAll(selectors, scope));
-        }
-        catch (final CSSException e) {
-            throw JavaScriptEngine.asJavaScriptException(
-                    getWindow(),
-                    "An invalid or illegal selector was specified (selector: '"
-                            + selectors + "' error: " + e.getMessage() + ").",
-                    org.htmlunit.javascript.host.dom.DOMException.SYNTAX_ERR, e);
-        }
+        return querySelectorAllImpl(selectors, getSelectorScope());
     }
 
     /**
@@ -1430,36 +1473,24 @@ public class Document extends Node {
      * @return a new NodeIterator object
      */
     @JsxFunction
-    public NodeIterator createNodeIterator(final Node root, final Object whatToShow, final Scriptable filter) {
-        // the dom iterator uses the int based constants of org.w3c.dom.traversal.NodeFilter (SHOW_ALL is -1)
-        final int whatToShowI = JavaScriptEngine.isUndefined(whatToShow)
-                ? org.w3c.dom.traversal.NodeFilter.SHOW_ALL
-                : JavaScriptEngine.toInt32(whatToShow);
-        final org.w3c.dom.traversal.NodeFilter filterWrapper = createFilterWrapper(filter, false);
-        return initHostObject(new NodeIterator(root, whatToShowI, filterWrapper));
+    public NodeIterator createNodeIterator(final Object root, final Object whatToShow, final Scriptable filter) {
+        return initHostObject(new NodeIterator(toRootNode(root, "createNodeIterator"),
+                toWhatToShow(whatToShow), ScriptableNodeFilter.of(filter)));
     }
 
-    private static org.w3c.dom.traversal.NodeFilter createFilterWrapper(final Scriptable filter,
-            final boolean filterFunctionOnly) {
-        org.w3c.dom.traversal.NodeFilter filterWrapper = null;
-        if (filter != null) {
-            // serializable, the wrapper is part of the iterator/walker state of the page
-            filterWrapper = (org.w3c.dom.traversal.NodeFilter & Serializable) n -> {
-                final Object[] args = {((DomNode) n).getScriptableObject()};
-                final Object response;
-                if (filter instanceof Callable callable) {
-                    response = callable.call(Context.getCurrentContext(), filter.getParentScope(), filter, args);
-                }
-                else {
-                    if (filterFunctionOnly) {
-                        throw JavaScriptEngine.reportRuntimeError("only a function is allowed as filter");
-                    }
-                    response = ScriptableObject.callMethod(filter, "acceptNode", args);
-                }
-                return (short) JavaScriptEngine.toNumber(response);
-            };
+    private static Node toRootNode(final Object root, final String functionName) {
+        if (root instanceof Node node) {
+            return node;
         }
-        return filterWrapper;
+        throw JavaScriptEngine.typeError("Failed to execute '" + functionName + "' on 'Document': "
+                + "parameter 1 is not of type 'Node'.");
+    }
+
+    private static int toWhatToShow(final Object whatToShow) {
+        // the dom classes use the int based constants of org.w3c.dom.traversal.NodeFilter (SHOW_ALL is -1)
+        return JavaScriptEngine.isUndefined(whatToShow)
+                ? org.w3c.dom.traversal.NodeFilter.SHOW_ALL
+                : JavaScriptEngine.toInt32(whatToShow);
     }
 
     /**
@@ -1484,18 +1515,10 @@ public class Document extends Node {
      * @return a new TreeWalker
      */
     @JsxFunction
-    public TreeWalker createTreeWalker(final Node root, final double whatToShow, final Scriptable filter,
+    public TreeWalker createTreeWalker(final Object root, final Object whatToShow, final Scriptable filter,
             final boolean expandEntityReferences) throws DOMException {
-
-        // seems that Rhino doesn't like long as parameter type
-        // this strange conversation preserves NodeFilter.SHOW_ALL
-        final int whatToShowI = (int) Double.valueOf(whatToShow).longValue();
-
-        final org.w3c.dom.traversal.NodeFilter filterWrapper = createFilterWrapper(filter, false);
-        final TreeWalker t = new TreeWalker(root, whatToShowI, filterWrapper, false);
-        t.setParentScope(getParentScope());
-        t.setPrototype(staticGetPrototype(getWindow(this), TreeWalker.class));
-        return t;
+        return initHostObject(new TreeWalker(toRootNode(root, "createTreeWalker"),
+                toWhatToShow(whatToShow), ScriptableNodeFilter.of(filter), false));
     }
 
     @SuppressWarnings("unchecked")
@@ -3880,12 +3903,63 @@ public class Document extends Node {
     }
 
     /**
-     * {@inheritDoc}
+     * Moves a given Node inside the invoking node as a direct child, before a given reference node.
+     *
+     * @param context the JavaScript context
+     * @param scope the scope
+     * @param thisObj the scriptable
+     * @param args the arguments passed into the method
+     * @param function the function
      */
     @JsxFunction
-    @Override
-    public boolean contains(final Object element) {
-        return getDocumentElement().contains(element);
+    public static void moveBefore(final Context context, final VarScope scope,
+            final Scriptable thisObj, final Object[] args, final Function function) {
+        moveBeforeImpl(thisObj, args, "Document");
+    }
+
+    /**
+     * Inserts nodes or strings after the last child of this document.
+     *
+     * @param context the JavaScript context
+     * @param scope the scope
+     * @param thisObj the scriptable
+     * @param args the nodes or strings
+     * @param function the function
+     */
+    @JsxFunction
+    public static void append(final Context context, final VarScope scope,
+            final Scriptable thisObj, final Object[] args, final Function function) {
+        appendImpl(thisObj, args);
+    }
+
+    /**
+     * Inserts nodes or strings before the first child of this document.
+     *
+     * @param context the JavaScript context
+     * @param scope the scope
+     * @param thisObj the scriptable
+     * @param args the nodes or strings
+     * @param function the function
+     */
+    @JsxFunction
+    public static void prepend(final Context context, final VarScope scope,
+            final Scriptable thisObj, final Object[] args, final Function function) {
+        prependImpl(thisObj, args);
+    }
+
+    /**
+     * Replaces the children of this document.
+     *
+     * @param context the JavaScript context
+     * @param scope the scope
+     * @param thisObj the scriptable
+     * @param args the nodes or strings
+     * @param function the function
+     */
+    @JsxFunction
+    public static void replaceChildren(final Context context, final VarScope scope,
+            final Scriptable thisObj, final Object[] args, final Function function) {
+        replaceChildrenImpl(thisObj, args);
     }
 
     /**

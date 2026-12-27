@@ -624,7 +624,7 @@ public class HtmlTextArea extends HtmlElement implements DisabledElement, Submit
      */
     @Override
     public boolean willValidate() {
-        return !isDisabled() && !isReadOnly();
+        return !isDisabled() && !isReadOnly() && !isInsideDatalist();
     }
 
     /**

@@ -54,6 +54,7 @@ import org.htmlunit.http.HttpUtils;
 import org.htmlunit.javascript.host.event.Event;
 import org.htmlunit.javascript.host.event.SubmitEvent;
 import org.htmlunit.javascript.host.html.HTMLElement;
+import org.htmlunit.javascript.host.html.ValidatableHTMLElement;
 import org.htmlunit.protocol.javascript.JavaScriptURLConnection;
 import org.htmlunit.util.ArrayUtils;
 import org.htmlunit.util.EncodingSniffer;
@@ -268,7 +269,10 @@ public class HtmlForm extends HtmlElement {
                 validate = false;
             }
 
-            if (validate && !areChildrenValid()) {
+            if (validate && !ValidatableHTMLElement.doReportValidity(getFormElements())) {
+                if (LOG.isInfoEnabled()) {
+                    LOG.info("Form validation failed. Submit cancelled.");
+                }
                 return false;
             }
 
@@ -330,20 +334,6 @@ public class HtmlForm extends HtmlElement {
                 setEnctypeAttribute(formenctype);
             }
         }
-    }
-
-    private boolean areChildrenValid() {
-        boolean valid = true;
-        for (final HtmlElement element : getElements(htmlElement -> htmlElement instanceof HtmlInput)) {
-            if (!element.isValid()) {
-                if (LOG.isInfoEnabled()) {
-                    LOG.info("Form validation failed; element '" + element + "' was not valid. Submit cancelled.");
-                }
-                valid = false;
-                break;
-            }
-        }
-        return valid;
     }
 
     /**
@@ -529,7 +519,9 @@ public class HtmlForm extends HtmlElement {
     @Override
     public boolean isValid() {
         for (final HtmlElement element : getFormElements()) {
-            if (!element.isValid()) {
+            // elements barred from the constraint validation are ignored
+            if (element instanceof ValidatableHtmlElement validatable
+                    && validatable.willValidate() && !element.isValid()) {
                 return false;
             }
         }

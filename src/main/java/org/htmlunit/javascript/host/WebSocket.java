@@ -22,6 +22,7 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.ByteBuffer;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -29,6 +30,7 @@ import java.util.List;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.Supplier;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -43,6 +45,7 @@ import org.htmlunit.corejs.javascript.typedarrays.NativeArrayBufferView;
 import org.htmlunit.html.HtmlPage;
 import org.htmlunit.html.csp.ContentSecurityPolicy;
 import org.htmlunit.javascript.AbstractJavaScriptEngine;
+import org.htmlunit.javascript.HtmlUnitContextFactory;
 import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.javascript.PostponedAction;
 import org.htmlunit.javascript.background.BasicJavaScriptJob;
@@ -67,8 +70,15 @@ import org.htmlunit.websocket.WebSocketListener;
 /**
  * JavaScript host object for {@code WebSocket}.
  *
- * <p>Ready state handling: readyState_ is read and written by the JS thread (close(), send(),
- * getReadyState()), by the threads of the websocket adapter and by queued tasks. Every change goes through
+ * <p>Event handling: the threads of the websocket adapter never change the ready state and never call a script.
+ * Everything they report is added to a queue (see queueEventTask()); the tasks of this queue are executed one after
+ * the other in the order of the callbacks, each of them while holding the script lock of the page. Like in the
+ * browsers, a running script therefore never sees a change of the state made by the connection, and an event is
+ * never fired while a script is running. The tasks are not jobs of the event loop, because an XMLHttpRequest
+ * waiting for its response blocks the event loop.</p>
+ *
+ * <p>Ready state handling: readyState_ is read and written by the scripts (close(), send(),
+ * getReadyState()) and by the queued tasks. Every change goes through
  * one of the three methods switchToOpen(), switchToClosing() and switchToClosed(). Each is a single atomic
  * operation and tells the caller which state was left, so only the caller that really performed a
  * transition fires the matching event. That gives at most one open event and exactly one close event
@@ -144,6 +154,10 @@ public class WebSocket extends EventTarget implements AutoCloseable {
     // bytes handed to send() after the connection was closed; see getBufferedAmount()
     private final AtomicLong bufferedAmount_ = new AtomicLong();
     private volatile String binaryType_ = "blob";
+
+    // the tasks for the callbacks of the adapter; guarded by itself, like eventTasksRunning_
+    private final ArrayDeque<Runnable> eventTasks_ = new ArrayDeque<>();
+    private boolean eventTasksRunning_;
 
     private HtmlPage containingPage_;
     private WebSocketAdapter webSocketImpl_;
@@ -708,13 +722,10 @@ public class WebSocket extends EventTarget implements AutoCloseable {
     /**
      * The handshake is finished: checks the sub-protocol the server selected, switches to OPEN and fires the
      * open event. A server that selects a protocol that was not offered makes the connection fail.
+     *
+     * @param selected the sub-protocol the server selected, an empty string if there is none
      */
-    private void connectionOpened() {
-        String selected = webSocketImpl_.getSelectedProtocol();
-        if (selected == null) {
-            selected = "";
-        }
-
+    private void connectionOpened(final String selected) {
         if (!selected.isEmpty() && !requestedProtocols_.contains(selected)) {
             // the connection fails (error + close 1006) and must not stay open; the server is told about
             // the protocol error (1002)
@@ -726,7 +737,8 @@ public class WebSocket extends EventTarget implements AutoCloseable {
         if (!switchToOpen()) {
             // close() was called while the handshake was in flight: the connection must not stay open
             // (the first shutdown may have run before there was a session) and no open event is fired
-            shutdownAdapter();
+            closeSessions();
+            releaseClientAsync();
             return;
         }
 
@@ -735,25 +747,21 @@ public class WebSocket extends EventTarget implements AutoCloseable {
         fireOpenEvent();
     }
 
+    /**
+     * Fires the open event.
+     */
     private void fireOpenEvent() {
-        final AbstractJavaScriptEngine<?> engine = containingPage_.getWebClient().getJavaScriptEngine();
-        if (engine == null) {
-            return;
-        }
-
-        engine.getContextFactory().call(cx -> {
+        callInContext(() -> {
             final Event openEvent = initHostObject(new Event(Event.TYPE_OPEN));
             openEvent.setSrcElement(this);
             openEvent.setTarget(this);
             executeEventLocally(openEvent);
-
-            return null;
         });
     }
 
     /**
      * Ends the connection: switches to CLOSED and fires the close event (preceded by an error event if the
-     * connection failed). May be called from any thread and any number of times, only the first call fires.
+     * connection failed). May be called any number of times, only the first call fires.
      * A connection that never was established, or that was aborted by close() while connecting, has failed
      * whatever the caller reports: error event, close event with code 1006 and an empty reason.
      *
@@ -786,15 +794,10 @@ public class WebSocket extends EventTarget implements AutoCloseable {
         // threads can stall.
         releaseClientAsync();
 
-        final AbstractJavaScriptEngine<?> engine = containingPage_.getWebClient().getJavaScriptEngine();
-        if (engine == null) {
-            return;
-        }
-
         // never established or aborted while connecting: failed, whatever the adapter reports
         final boolean failed = reportedAsFailure || previous == CONNECTING || previous == ABORTED;
 
-        engine.getContextFactory().call(cx -> {
+        callInContext(() -> {
             if (failed) {
                 final Event errorEvent = initHostObject(new Event(Event.TYPE_ERROR));
                 errorEvent.setSrcElement(this);
@@ -803,7 +806,7 @@ public class WebSocket extends EventTarget implements AutoCloseable {
             }
 
             if (!fireClose) {
-                return null;
+                return;
             }
 
             final CloseEvent closeEvent = initHostObject(new CloseEvent());
@@ -812,8 +815,6 @@ public class WebSocket extends EventTarget implements AutoCloseable {
             closeEvent.setWasClean(wasClean(failed, statusCode));
             closeEvent.setTarget(this);
             executeEventLocally(closeEvent);
-
-            return null;
         });
     }
 
@@ -852,10 +853,86 @@ public class WebSocket extends EventTarget implements AutoCloseable {
         final JavaScriptJob job = new BasicJavaScriptJob() {
             @Override
             public void run() {
-                task.run();
+                synchronized (containingPage_.getScriptLock()) {
+                    task.run();
+                }
             }
         };
         containingPage_.getEnclosingWindow().getJobManager().addJob(job, containingPage_);
+    }
+
+    /**
+     * Queues the task for a callback of the adapter. The tasks are executed in the order of the callbacks,
+     * each of them while holding the script lock of the page (see the description of this class). The calling
+     * thread is one of the adapter's own, it never waits for a script.
+     *
+     * @param task the task
+     */
+    private void queueEventTask(final Runnable task) {
+        synchronized (eventTasks_) {
+            eventTasks_.add(task);
+            if (eventTasksRunning_) {
+                return;
+            }
+            eventTasksRunning_ = true;
+        }
+
+        try {
+            containingPage_.getWebClient().getExecutor().execute(this::runEventTasks);
+        }
+        catch (final RejectedExecutionException e) {
+            // the WebClient is closing, there is nobody left to be informed; the client of the adapter
+            // is released when the page is unloaded
+            LOG.debug("WebSocket events ignored, the WebClient is closing.", e);
+            synchronized (eventTasks_) {
+                eventTasks_.clear();
+                eventTasksRunning_ = false;
+            }
+        }
+    }
+
+    /**
+     * Executes the queued tasks until the queue is empty. There is never more than one thread doing this
+     * for the same WebSocket.
+     */
+    private void runEventTasks() {
+        while (true) {
+            final Runnable task;
+            synchronized (eventTasks_) {
+                task = eventTasks_.poll();
+                if (task == null) {
+                    eventTasksRunning_ = false;
+                    return;
+                }
+            }
+
+            try {
+                synchronized (containingPage_.getScriptLock()) {
+                    task.run();
+                }
+            }
+            catch (final RuntimeException e) {
+                // e.g. a script error; like in the browsers, this has no effect on the connection
+                LOG.error("WebSocket event failed with unexpected RuntimeException: " + e.getMessage(), e);
+            }
+        }
+    }
+
+    /**
+     * Executes the action inside a javascript context; does nothing if the {@link WebClient} is already closed.
+     *
+     * @param action the action
+     */
+    private void callInContext(final Runnable action) {
+        final AbstractJavaScriptEngine<?> engine = containingPage_.getWebClient().getJavaScriptEngine();
+        // the factory is null after the shutdown of the engine
+        final HtmlUnitContextFactory contextFactory = engine == null ? null : engine.getContextFactory();
+        if (contextFactory != null) {
+            contextFactory.call(cx -> {
+                action.run();
+                return null;
+            });
+        }
     }
 
     /**
@@ -1057,8 +1134,54 @@ public class WebSocket extends EventTarget implements AutoCloseable {
     }
 
     /**
-     * Bridges the callbacks of the {@link WebSocketAdapter} to this WebSocket: it switches the ready state and
-     * fires the events at the scripts. The callbacks come from the threads of the adapter.
+     * Fires the message event; messages received after close() was called are dropped.
+     *
+     * @param scope the scope
+     * @param data the supplier for the data of the event, called inside a javascript context
+     */
+    private void fireMessageEvent(final VarScope scope, final Supplier<Object> data) {
+        if (readyState_.get() != OPEN) {
+            return;
+        }
+
+        callInContext(() -> {
+            final MessageEvent msgEvent = new MessageEvent(data.get());
+            msgEvent.setParentScope(scope);
+            msgEvent.setPrototype(getPrototype(msgEvent.getClass()));
+            if (origin_ != null) {
+                msgEvent.setOrigin(origin_);
+            }
+            msgEvent.setSrcElement(this);
+            msgEvent.setTarget(this);
+            executeEventLocally(msgEvent);
+        });
+    }
+
+    /**
+     * Converts a binary message to a Blob or an ArrayBuffer, depending on the current binaryType.
+     *
+     * @param bytes the content of the message
+     * @return the Blob or ArrayBuffer
+     */
+    private Object toBinaryData(final byte[] bytes) {
+        if ("blob".equals(binaryType_)) {
+            final Blob blob = new Blob(bytes, "application/octet-stream");
+            blob.setParentScope(getParentScope());
+            blob.setPrototype(ScriptableObject.getClassPrototype(getParentScope(), blob.getClassName()));
+            return blob;
+        }
+
+        final NativeArrayBuffer buffer = new NativeArrayBuffer(bytes.length);
+        buffer.getByteBuffer().put(bytes);
+        buffer.setParentScope(getParentScope());
+        buffer.setPrototype(ScriptableObject.getClassPrototype(getParentScope(), buffer.getClassName()));
+        return buffer;
+    }
+
+    /**
+     * Bridges the callbacks of the {@link WebSocketAdapter} to this WebSocket. The callbacks come from the
+     * threads of the adapter; they only read what is needed from the adapter, everything else is done by the
+     * queued tasks.
      */
     private final class AdapterListener implements WebSocketListener {
 
@@ -1075,85 +1198,27 @@ public class WebSocket extends EventTarget implements AutoCloseable {
 
         @Override
         public void onWebSocketOpen() {
-            connectionOpened();
+            // the session might be gone when the task is executed
+            final String protocol = webSocketImpl_.getSelectedProtocol();
+            queueEventTask(() -> connectionOpened(protocol == null ? "" : protocol));
         }
 
         @Override
         public void onWebSocketClose(final int statusCode, final String reason) {
-            connectionEnded(statusCode, reason, false);
+            queueEventTask(() -> connectionEnded(statusCode, reason, false));
         }
 
         @Override
         public void onWebSocketText(final String message) {
-            if (readyState_.get() != OPEN) {
-                // messages received after close() was called are dropped
-                return;
-            }
-
-            final AbstractJavaScriptEngine<?> engine = containingPage_.getWebClient().getJavaScriptEngine();
-            if (engine != null) {
-                engine.getContextFactory().call(cx -> {
-                    final MessageEvent msgEvent = new MessageEvent(message);
-                    msgEvent.setParentScope(scope_);
-                    msgEvent.setPrototype(getPrototype(msgEvent.getClass()));
-                    if (origin_ != null) {
-                        msgEvent.setOrigin(origin_);
-                    }
-                    msgEvent.setSrcElement(WebSocket.this);
-                    msgEvent.setTarget(WebSocket.this);
-                    executeEventLocally(msgEvent);
-
-                    return null;
-                });
-            }
+            queueEventTask(() -> fireMessageEvent(scope_, () -> message));
         }
 
         @Override
         public void onWebSocketBinary(final ByteBuffer payload) {
-            if (readyState_.get() != OPEN) {
-                // messages received after close() was called are dropped
-                return;
-            }
-
-            final AbstractJavaScriptEngine<?> engine = containingPage_.getWebClient().getJavaScriptEngine();
-            if (engine != null) {
-                engine.getContextFactory().call(cx -> {
-                    final MessageEvent msgEvent;
-
-                    if ("blob".equals(binaryType_)) {
-                        final byte[] bytes = new byte[payload.remaining()];
-                        payload.get(bytes);
-                        final Blob blob = new Blob(bytes, "application/octet-stream");
-
-                        blob.setParentScope(getParentScope());
-                        blob.setPrototype(ScriptableObject.getClassPrototype(getParentScope(),
-                                            blob.getClassName()));
-
-                        msgEvent = new MessageEvent(blob);
-                    }
-                    else {
-                        final NativeArrayBuffer buffer = new NativeArrayBuffer(payload.remaining());
-                        buffer.getByteBuffer().put(payload);
-
-                        buffer.setParentScope(getParentScope());
-                        buffer.setPrototype(ScriptableObject.getClassPrototype(getParentScope(),
-                                                buffer.getClassName()));
-
-                        msgEvent = new MessageEvent(buffer);
-                    }
-
-                    msgEvent.setParentScope(scope_);
-                    msgEvent.setPrototype(getPrototype(msgEvent.getClass()));
-                    if (origin_ != null) {
-                        msgEvent.setOrigin(origin_);
-                    }
-                    msgEvent.setSrcElement(WebSocket.this);
-                    msgEvent.setTarget(WebSocket.this);
-                    executeEventLocally(msgEvent);
-
-                    return null;
-                });
-            }
+            // the buffer is reused by the adapter
+            final byte[] bytes = new byte[payload.remaining()];
+            payload.get(bytes);
+            queueEventTask(() -> fireMessageEvent(scope_, () -> toBinaryData(bytes)));
         }
 
         @Override
@@ -1166,7 +1231,7 @@ public class WebSocket extends EventTarget implements AutoCloseable {
 
         @Override
         public void onWebSocketError(final Throwable cause) {
-            connectionEnded(CLOSE_ABNORMAL, "", true);
+            queueEventTask(() -> connectionEnded(CLOSE_ABNORMAL, "", true));
         }
     }
 }

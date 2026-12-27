@@ -14,6 +14,9 @@
  */
 package org.htmlunit.javascript.host.dom;
 
+import java.util.function.BiFunction;
+
+import org.htmlunit.SgmlPage;
 import org.htmlunit.corejs.javascript.Context;
 import org.htmlunit.corejs.javascript.Function;
 import org.htmlunit.corejs.javascript.Scriptable;
@@ -51,25 +54,29 @@ public class CharacterData extends Node {
     }
 
     /**
-     * Gets the JavaScript property {@code data} for this character data.
-     * @return the String of data
+     * Returns the data.
+     *
+     * @return the data
      */
     @JsxGetter
     public String getData() {
-        return getDomCharacterDataOrDie().getData();
+        final String data = getDomCharacterDataOrDie().getData();
+        return data == null ? "" : data;
     }
 
     /**
-     * Sets the JavaScript property {@code data} for this character data.
-     * @param newValue the new String of data
+     * Sets the data.
+     *
+     * @param newValue the new data, {@code null} is converted to an empty string
      */
     @JsxSetter
-    public void setData(final String newValue) {
-        getDomCharacterDataOrDie().setData(newValue);
+    public void setData(final Object newValue) {
+        getDomCharacterDataOrDie().setData(newValue == null ? "" : JavaScriptEngine.toString(newValue));
     }
 
     /**
-     * Gets the number of character in the character data.
+     * Returns the number of characters.
+     *
      * @return the number of characters
      */
     @JsxGetter
@@ -78,77 +85,177 @@ public class CharacterData extends Node {
     }
 
     /**
-     * Appends a string to character data.
-     * @param arg the string to be appended to the character data
+     * Appends the given data.
+     *
+     * @param context the JavaScript context
+     * @param scope the scope
+     * @param thisObj the scriptable
+     * @param args the arguments (the data)
+     * @param function the function
+     * @see <a href="https://dom.spec.whatwg.org/#dom-characterdata-appenddata">DOM Standard - appendData()</a>
      */
     @JsxFunction
-    public void appendData(final String arg) {
-        getDomCharacterDataOrDie().appendData(arg);
+    public static void appendData(final Context context, final VarScope scope,
+            final Scriptable thisObj, final Object[] args, final Function function) {
+        final CharacterData node = getThis(thisObj, args, 1, "appendData");
+        node.setData(node.getData() + JavaScriptEngine.toString(args[0]));
     }
 
     /**
-     * Deletes characters from character data.
-     * @param offset the position of the first character to be deleted
-     * @param count the number of characters to be deleted
+     * Deletes characters.
+     *
+     * @param context the JavaScript context
+     * @param scope the scope
+     * @param thisObj the scriptable
+     * @param args the arguments (the offset and the number of characters to delete)
+     * @param function the function
+     * @see <a href="https://dom.spec.whatwg.org/#dom-characterdata-deletedata">DOM Standard - deleteData()</a>
      */
     @JsxFunction
-    public void deleteData(final int offset, final int count) {
-        if (offset < 0) {
-            throw JavaScriptEngine.asJavaScriptException(
-                    getWindow(),
-                    "Provided offset: " + offset + " is less than zero.",
+    public static void deleteData(final Context context, final VarScope scope,
+            final Scriptable thisObj, final Object[] args, final Function function) {
+        final CharacterData node = getThis(thisObj, args, 2, "deleteData");
+        node.replaceDataImpl(args[0], args[1], "", "deleteData");
+    }
+
+    /**
+     * Inserts the given data.
+     *
+     * @param context the JavaScript context
+     * @param scope the scope
+     * @param thisObj the scriptable
+     * @param args the arguments (the offset and the data)
+     * @param function the function
+     * @see <a href="https://dom.spec.whatwg.org/#dom-characterdata-insertdata">DOM Standard - insertData()</a>
+     */
+    @JsxFunction
+    public static void insertData(final Context context, final VarScope scope,
+            final Scriptable thisObj, final Object[] args, final Function function) {
+        final CharacterData node = getThis(thisObj, args, 2, "insertData");
+        node.replaceDataImpl(args[0], 0, JavaScriptEngine.toString(args[1]), "insertData");
+    }
+
+    /**
+     * Replaces characters.
+     *
+     * @param context the JavaScript context
+     * @param scope the scope
+     * @param thisObj the scriptable
+     * @param args the arguments (the offset, the number of characters to replace, and the data)
+     * @param function the function
+     * @see <a href="https://dom.spec.whatwg.org/#dom-characterdata-replacedata">DOM Standard - replaceData()</a>
+     */
+    @JsxFunction
+    public static void replaceData(final Context context, final VarScope scope,
+            final Scriptable thisObj, final Object[] args, final Function function) {
+        final CharacterData node = getThis(thisObj, args, 3, "replaceData");
+        node.replaceDataImpl(args[0], args[1], JavaScriptEngine.toString(args[2]), "replaceData");
+    }
+
+    /**
+     * Returns a part of the data.
+     *
+     * @param context the JavaScript context
+     * @param scope the scope
+     * @param thisObj the scriptable
+     * @param args the arguments (the offset and the number of characters)
+     * @param function the function
+     * @return the selected part of the data
+     * @see <a href="https://dom.spec.whatwg.org/#dom-characterdata-substringdata">DOM Standard - substringData()</a>
+     */
+    @JsxFunction
+    public static String substringData(final Context context, final VarScope scope,
+            final Scriptable thisObj, final Object[] args, final Function function) {
+        final CharacterData node = getThis(thisObj, args, 2, "substringData");
+        final String data = node.getData();
+        final int offset = node.toOffset(args[0], "substringData");
+        return data.substring(offset, node.toEnd(offset, args[1]));
+    }
+
+    /**
+     * Replaces characters.
+     *
+     * @param offsetArg the offset
+     * @param countArg the number of characters to replace
+     * @param newData the data to insert
+     * @param functionName the name of the called function
+     */
+    private void replaceDataImpl(final Object offsetArg, final Object countArg, final String newData,
+            final String functionName) {
+        final String data = getData();
+        final int offset = toOffset(offsetArg, functionName);
+        final int end = toEnd(offset, countArg);
+        setData(data.substring(0, offset) + newData + data.substring(end));
+    }
+
+    /**
+     * Returns the node the function was called for; throws a {@code TypeError} if this is not possible or if there
+     * are not enough arguments.
+     *
+     * @param thisObj the scriptable
+     * @param args the arguments
+     * @param required the number of required arguments
+     * @param functionName the name of the called function
+     * @return the node
+     */
+    static CharacterData getThis(final Scriptable thisObj, final Object[] args, final int required,
+            final String functionName) {
+        if (!(thisObj instanceof CharacterData node)) {
+            throw JavaScriptEngine.typeError("Illegal invocation");
+        }
+        if (args.length < required) {
+            throw JavaScriptEngine.typeError("Failed to execute '" + functionName + "' on '" + node.getClassName()
+                    + "': " + required + (required == 1 ? " argument" : " arguments") + " required, but only "
+                    + args.length + " present.");
+        }
+        return node;
+    }
+
+    /**
+     * Converts the argument to an offset; throws an {@code IndexSizeError} if this is greater than the length.
+     *
+     * @param offsetArg the argument
+     * @param functionName the name of the called function
+     * @return the offset
+     */
+    int toOffset(final Object offsetArg, final String functionName) {
+        // unsigned long, a negative number is a very large one
+        final long offset = JavaScriptEngine.toUint32(offsetArg);
+        final int length = getLength();
+        if (offset > length) {
+            throw JavaScriptEngine.asJavaScriptException(getWindow(),
+                    "Failed to execute '" + functionName + "' on '" + getClassName() + "': The offset " + offset
+                        + " is greater than the node's length (" + length + ").",
                     DOMException.INDEX_SIZE_ERR);
         }
+        return (int) offset;
+    }
 
-        final DomCharacterData domCharacterData = getDomCharacterDataOrDie();
-        if (offset > domCharacterData.getLength()) {
-            throw JavaScriptEngine.asJavaScriptException(
-                    getWindow(),
-                    "Provided offset: " + offset + " is greater than length.",
-                    DOMException.INDEX_SIZE_ERR);
-        }
-
-        domCharacterData.deleteData(offset, count);
+    private int toEnd(final int offset, final Object countArg) {
+        return (int) Math.min(offset + JavaScriptEngine.toUint32(countArg), getLength());
     }
 
     /**
-     * Inserts a string into character data.
-     * @param offset the position within the first character at which
-     *        the string is to be inserted.
-     * @param arg the string to insert
+     * Returns the DomCharacterData node.
+     *
+     * @return the node
      */
-    @JsxFunction
-    public void insertData(final int offset, final String arg) {
-        getDomCharacterDataOrDie().insertData(offset, arg);
-    }
-
-    /**
-     * Replaces characters of character data with a string.
-     * @param offset the position within the first character at which
-     *        the string is to be replaced.
-     * @param count the number of characters to be replaced
-     * @param arg the string that replaces the count characters beginning at
-     *        the character at offset.
-     */
-    @JsxFunction
-    public void replaceData(final int offset, final int count, final String arg) {
-        getDomCharacterDataOrDie().replaceData(offset, count, arg);
-    }
-
-    /**
-     * Extracts a substring from character data.
-     * @param offset the position of the first character to be extracted
-     * @param count the number of characters to be extracted
-     * @return a string that consists of the count characters of the character
-     *         data starting from the character at position offset
-     */
-    @JsxFunction
-    public String substringData(final int offset, final int count) {
-        return getDomCharacterDataOrDie().substringData(offset, count);
-    }
-
     private DomCharacterData getDomCharacterDataOrDie() {
         return (DomCharacterData) super.getDomNodeOrDie();
+    }
+
+    /**
+     * Sets the node of an object created by the constructor.
+     *
+     * @param factory the factory for the node
+     * @param data the first argument of the constructor
+     */
+    void initNode(final BiFunction<SgmlPage, String, DomCharacterData> factory, final Object data) {
+        final String text = JavaScriptEngine.isUndefined(data) ? "" : JavaScriptEngine.toString(data);
+        final SgmlPage page = (SgmlPage) getWindow().getWebWindow().getEnclosedPage();
+        final DomCharacterData node = factory.apply(page, text);
+        node.setScriptableObject(this);
+        setDomNode(node);
     }
 
     /**
@@ -198,7 +305,7 @@ public class CharacterData extends Node {
     @JsxFunction
     public static void before(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args,  final Function function) {
-        Node.before(context, thisObj, args, function);
+        beforeImpl(thisObj, args);
     }
 
     /**
@@ -213,7 +320,7 @@ public class CharacterData extends Node {
     @JsxFunction
     public static void after(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
-        Node.after(context, thisObj, args, function);
+        afterImpl(thisObj, args);
     }
 
     /**
@@ -227,6 +334,6 @@ public class CharacterData extends Node {
     @JsxFunction
     public static void replaceWith(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
-        Node.replaceWith(context, thisObj, args, function);
+        replaceWithImpl(thisObj, args);
     }
 }

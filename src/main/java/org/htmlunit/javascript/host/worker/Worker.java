@@ -148,7 +148,10 @@ public class Worker extends EventTarget {
     void fireErrorEvent(final WebClient webClient, final Window owningWindow, final HtmlPage page,
             final String description) {
         final ContextAction<Object> action = c -> {
-            dispatchEvent(new Event(this, Event.TYPE_ERROR));
+            // not while a script is running, the script might register the listeners
+            synchronized (page.getScriptLock()) {
+                dispatchEvent(new Event(this, Event.TYPE_ERROR));
+            }
             return null;
         };
         final HtmlUnitContextFactory cf = webClient.getJavaScriptEngine().getContextFactory();

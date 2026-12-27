@@ -1423,6 +1423,15 @@ public class WebSocketTest extends WebDriverTestCase {
         + "  }\n";
 
     /**
+     * JS helper: a function running for some time, so the connection makes progress while the script is running.
+     */
+    private static final String BUSY_JS
+        = "  function busy() {\n"
+        + "    var end = Date.now() + 300;\n"
+        + "    while (Date.now() < end) { }\n"
+        + "  }\n";
+
+    /**
      * Starts a server with the given listener at {@code /ws}, loads a page containing the given script
      * and verifies the logged title. The script has to define {@code test()}, which is called onload.
      * The JS variable {@code url} points to the websocket endpoint, {@code show(s)} is available.
@@ -1470,9 +1479,8 @@ public class WebSocketTest extends WebDriverTestCase {
     }
 
     /**
-     * Calling send() while CONNECTING has to throw an InvalidStateError. In a browser this is deterministic
-     * because the open event cannot fire before the current script has finished; HtmlUnit may be flaky
-     * here as long as the connect callbacks are not queued on the JS thread.
+     * Calling send() while CONNECTING has to throw an InvalidStateError. This is deterministic because
+     * the open event cannot fire before the current script has finished.
      *
      * @throws Exception if the test fails
      */
@@ -1911,6 +1919,219 @@ public class WebSocketTest extends WebDriverTestCase {
                 + "      log(events.join(' '));\n"
                 + "      log('final state: ' + ws.readyState);\n"
                 + "    }, 500);\n"
+                + "  }\n");
+    }
+
+    /**
+     * The connection is established while the script is running; the state is not changed and the open event is
+     * fired after the script.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"state: 0", "registered", "open 1"})
+    public void openWhileScriptIsRunning() throws Exception {
+        runWithServer(ControlWebSocketListener.class,
+                BUSY_JS
+                + "  function test() {\n"
+                + "    var ws = new WebSocket(url);\n"
+                + "    busy();\n"
+                + "    log('state: ' + ws.readyState);\n"
+                + "    ws.onopen = function() { log('open ' + ws.readyState); };\n"
+                + "    log('registered');\n"
+                + "  }\n");
+    }
+
+    /**
+     * A listener registered at the end of a long running script gets the open event.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"registered", "open"})
+    public void openListenerRegisteredLate() throws Exception {
+        runWithServer(ControlWebSocketListener.class,
+                BUSY_JS
+                + "  function test() {\n"
+                + "    var ws = new WebSocket(url);\n"
+                + "    busy();\n"
+                + "    ws.addEventListener('open', function(e) { log(e.type); });\n"
+                + "    log('registered');\n"
+                + "  }\n");
+    }
+
+    /**
+     * A message received while the script is running is delivered after the script.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"registered", "text:hi"})
+    public void messageWhileScriptIsRunning() throws Exception {
+        runWithServer(ControlWebSocketListener.class,
+                BUSY_JS
+                + "  function test() {\n"
+                + "    var ws = new WebSocket(url);\n"
+                + "    ws.onopen = function() {\n"
+                + "      ws.send('hi');\n"
+                + "      busy();\n"
+                + "      ws.onmessage = function(e) { log(e.data); };\n"
+                + "      log('registered');\n"
+                + "    };\n"
+                + "  }\n");
+    }
+
+    /**
+     * A message received while the script is running is dropped, if the script closes the connection.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"state: 2", "close 3"})
+    public void messageBeforeClose() throws Exception {
+        runWithServer(ControlWebSocketListener.class,
+                BUSY_JS
+                + "  function test() {\n"
+                + "    var ws = new WebSocket(url);\n"
+                + "    ws.onmessage = function(e) { log(e.data); };\n"
+                + "    ws.onclose = function() { log('close ' + ws.readyState); };\n"
+                + "    ws.onopen = function() {\n"
+                + "      ws.send('hi');\n"
+                + "      busy();\n"
+                + "      ws.close();\n"
+                + "      log('state: ' + ws.readyState);\n"
+                + "    };\n"
+                + "  }\n");
+    }
+
+    /**
+     * The connection is closed by the server while the script is running; the state is not changed and the
+     * close event is fired after the script.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"state: 1", "registered", "close 3001 bye 3"})
+    public void closeWhileScriptIsRunning() throws Exception {
+        runWithServer(ControlWebSocketListener.class,
+                BUSY_JS
+                + "  function test() {\n"
+                + "    var ws = new WebSocket(url);\n"
+                + "    ws.onopen = function() {\n"
+                + "      ws.send('cmd:close:3001:bye');\n"
+                + "      busy();\n"
+                + "      log('state: ' + ws.readyState);\n"
+                + "      ws.onclose = function(e) { log('close ' + e.code + ' ' + e.reason + ' ' + ws.readyState); };\n"
+                + "      log('registered');\n"
+                + "    };\n"
+                + "  }\n");
+    }
+
+    /**
+     * The connection fails while the script is running; the events are fired after the script.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"state: 0", "registered", "error 3", "close 1006 3"})
+    public void connectErrorWhileScriptIsRunning() throws Exception {
+        runWithServer(ControlWebSocketListener.class,
+                BUSY_JS
+                + "  function test() {\n"
+                + "    var ws = new WebSocket('ws://localhost:" + PORT2 + "/');\n"
+                + "    busy();\n"
+                + "    log('state: ' + ws.readyState);\n"
+                + "    ws.onerror = function() { log('error ' + ws.readyState); };\n"
+                + "    ws.onclose = function(e) { log('close ' + e.code + ' ' + ws.readyState); };\n"
+                + "    log('registered');\n"
+                + "  }\n");
+    }
+
+    /**
+     * The next event is fired after the handler of the previous one has finished.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"start m0", "end m0", "start m1", "end m1", "start m2", "end m2", "close"})
+    public void eventsAreNotNested() throws Exception {
+        runWithServer(ControlWebSocketListener.class,
+                BUSY_JS
+                + "  function test() {\n"
+                + "    var ws = new WebSocket(url);\n"
+                + "    ws.onopen = function() { ws.send('cmd:burst:3'); };\n"
+                + "    ws.onmessage = function(e) {\n"
+                + "      log('start ' + e.data);\n"
+                + "      busy();\n"
+                + "      log('end ' + e.data);\n"
+                + "    };\n"
+                + "    ws.onclose = function(e) { log(e.type); };\n"
+                + "  }\n");
+    }
+
+    /**
+     * An exception thrown by a handler has no effect on the connection.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"first text:1", "second text:2 1"})
+    public void exceptionInOnmessage() throws Exception {
+        runWithServer(ControlWebSocketListener.class,
+                "  function test() {\n"
+                + "    var ws = new WebSocket(url);\n"
+                + "    ws.onopen = function() { ws.send('1'); ws.send('2'); };\n"
+                + "    var count = 0;\n"
+                + "    ws.onmessage = function(e) {\n"
+                + "      count++;\n"
+                + "      if (count == 1) {\n"
+                + "        log('first ' + e.data);\n"
+                + "        throw new Error('test');\n"
+                + "      }\n"
+                + "      log('second ' + e.data + ' ' + ws.readyState);\n"
+                + "    };\n"
+                + "  }\n");
+    }
+
+    /**
+     * A pending XMLHttpRequest does not delay the events of the connection.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"open", "text:hi", "xhr"})
+    public void eventsWhileXhrIsPending() throws Exception {
+        runWithServer(ControlWebSocketListener.class,
+                "  function test() {\n"
+                + "    var xhr = new XMLHttpRequest();\n"
+                + "    xhr.onload = function() { log('xhr'); };\n"
+                + "    xhr.open('GET', '/delay1000/data.txt');\n"
+                + "    xhr.send();\n"
+                + "    var ws = new WebSocket(url);\n"
+                + "    ws.onopen = function() { log('open'); ws.send('hi'); };\n"
+                + "    ws.onmessage = function(e) { log(e.data); };\n"
+                + "  }\n");
+    }
+
+    /**
+     * The binaryType at the time of the event is used.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"registered", "[object ArrayBuffer] 4"})
+    public void binaryTypeChangedLate() throws Exception {
+        runWithServer(ControlWebSocketListener.class,
+                BUSY_JS
+                + "  function test() {\n"
+                + "    var ws = new WebSocket(url);\n"
+                + "    ws.onopen = function() {\n"
+                + "      ws.send('cmd:binary');\n"
+                + "      busy();\n"
+                + "      ws.binaryType = 'arraybuffer';\n"
+                + "      ws.onmessage = function(e) { log(e.data + ' ' + e.data.byteLength); };\n"
+                + "      log('registered');\n"
+                + "    };\n"
                 + "  }\n");
     }
 
@@ -2430,6 +2651,7 @@ public class WebSocketTest extends WebDriverTestCase {
      * <ul>
      *   <li>{@code cmd:close:code:reason} - closes the connection from the server side</li>
      *   <li>{@code cmd:burst:count} - sends count messages "m0".."mN" and closes with 1000</li>
+     *   <li>{@code cmd:binary} - sends a binary message with four bytes</li>
      *   <li>{@code cmd:last-close} - answers with "code|reason" of the last close received from a
      *       connection that did not send this command</li>
      * </ul>
@@ -2460,6 +2682,9 @@ public class WebSocketTest extends WebDriverTestCase {
                     enqueue("m" + i);
                 }
                 enqueue(CLOSE);
+            }
+            else if ("cmd:binary".equals(data)) {
+                session_.sendBinary(ByteBuffer.wrap(new byte[] {1, 2, 3, 4}), Callback.NOOP);
             }
             else if ("cmd:last-close".equals(data)) {
                 query_ = true;

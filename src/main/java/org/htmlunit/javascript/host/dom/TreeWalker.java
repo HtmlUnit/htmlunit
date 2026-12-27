@@ -114,8 +114,7 @@ public class TreeWalker extends HtmlUnitScriptable {
     @JsxGetter
     @JsxAnyReturnType
     public Object getFilter() {
-        //TODO: we should return the original filter
-        return walker_.getFilter();
+        return ScriptableNodeFilter.toScriptable(walker_.getFilter());
     }
 
     /**
@@ -137,36 +136,12 @@ public class TreeWalker extends HtmlUnitScriptable {
      *          {@code null}.
      */
     @JsxSetter
-    public void setCurrentNode(final Node currentNode) throws DOMException {
-        if (currentNode == null) {
-            throw new DOMException(DOMException.NOT_SUPPORTED_ERR,
-                                   "currentNode cannot be set to null");
+    public void setCurrentNode(final Object currentNode) {
+        if (!(currentNode instanceof Node node)) {
+            throw JavaScriptEngine.typeError("Failed to set the 'currentNode' property on 'TreeWalker': "
+                    + "Failed to convert value to 'Node'.");
         }
-        walker_.setCurrentNode(currentNode.getDomNodeOrDie());
-    }
-
-    /**
-     * Given a {@link Node}, return the appropriate constant for whatToShow.
-     *
-     * @param node the node
-     * @return the whatToShow constant for the type of specified node
-     */
-    static int getFlagForNode(final Node node) {
-        return switch (node.getNodeType()) {
-            case Node.ELEMENT_NODE -> NodeFilter.SHOW_ELEMENT;
-            case Node.ATTRIBUTE_NODE -> NodeFilter.SHOW_ATTRIBUTE;
-            case Node.TEXT_NODE -> NodeFilter.SHOW_TEXT;
-            case Node.CDATA_SECTION_NODE -> NodeFilter.SHOW_CDATA_SECTION;
-            case Node.ENTITY_REFERENCE_NODE -> NodeFilter.SHOW_ENTITY_REFERENCE;
-            case Node.ENTITY_NODE -> NodeFilter.SHOW_ENTITY;
-            case Node.PROCESSING_INSTRUCTION_NODE -> NodeFilter.SHOW_PROCESSING_INSTRUCTION;
-            case Node.COMMENT_NODE -> NodeFilter.SHOW_COMMENT;
-            case Node.DOCUMENT_NODE -> NodeFilter.SHOW_DOCUMENT;
-            case Node.DOCUMENT_TYPE_NODE -> NodeFilter.SHOW_DOCUMENT_TYPE;
-            case Node.DOCUMENT_FRAGMENT_NODE -> NodeFilter.SHOW_DOCUMENT_FRAGMENT;
-            case Node.NOTATION_NODE -> NodeFilter.SHOW_NOTATION;
-            default -> 0;
-        };
+        walker_.setCurrentNode(node.getDomNodeOrDie());
     }
 
     /**

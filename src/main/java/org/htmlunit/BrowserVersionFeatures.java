@@ -142,6 +142,13 @@ public enum BrowserVersionFeatures {
     @BrowserFeature({FF, FF_ESR})
     EVENT_SCROLL_UIEVENT,
 
+    /**
+     * The method stopPropagation() has no effect for event targets that are not a node (e.g. window or
+     * XMLHttpRequest); the flags of the event are also not reset after the dispatch.
+     */
+    @BrowserFeature({CHROME, EDGE})
+    EVENT_STOP_PROPAGATION_IGNORED_FOR_NON_NODES,
+
     /** The {@code ToggleEvent} supports the {@code source} property. */
     @BrowserFeature({CHROME, EDGE, FF})
     EVENT_TOGGLE_SOURCE,
@@ -349,6 +356,10 @@ public enum BrowserVersionFeatures {
     @BrowserFeature({FF, FF_ESR})
     JS_DOCUMENT_SELECTION_RANGE_COUNT,
 
+    /** The prototype of the errors has the properties 'fileName' and 'lineNumber'. */
+    @BrowserFeature({FF, FF_ESR})
+    JS_ERROR_FILE_NAME_AND_LINE_NUMBER,
+
     /** Javascript {@code Error.stackTraceLimit}. */
     @BrowserFeature({CHROME, EDGE})
     JS_ERROR_STACK_TRACE_LIMIT,
@@ -468,6 +479,10 @@ public enum BrowserVersionFeatures {
     @BrowserFeature({CHROME, EDGE})
     JS_LOCATION_RELOAD_REFERRER,
 
+    /** MediaRecorder supports only the containers webm and ogg, and only the codecs opus and vp8. */
+    @BrowserFeature({FF, FF_ESR})
+    JS_MEDIA_RECORDER_WEBM_AND_OGG_ONLY,
+
     /** Type property of menu returns the current (maybe invalid) value. */
     @BrowserFeature({FF, FF_ESR})
     JS_MENU_TYPE_PASS,
@@ -521,6 +536,10 @@ public enum BrowserVersionFeatures {
     @BrowserFeature({CHROME, EDGE})
     JS_SCRIPT_IN_TEMPLATE_EXECUTED_ON_ATTACH,
 
+    /** HTMLScriptElement.supports() knows also 'speculationrules' and 'webbundle'. */
+    @BrowserFeature({CHROME, EDGE})
+    JS_SCRIPT_SUPPORTS_SPECULATIONRULES,
+
     /** Javascript selectorText property returns selectors in lower case. */
     @BrowserFeature({CHROME, EDGE})
     JS_SELECTOR_TEXT_LOWERCASE,
@@ -543,6 +562,13 @@ public enum BrowserVersionFeatures {
      */
     @BrowserFeature({FF, FF_ESR})
     JS_URL_FILE_WITHOUT_HOST,
+
+    /**
+     * Setting the port (or the host with a port) of an url ignores the port if there are other characters
+     * after the leading digits (e.g. '8081abc').
+     */
+    @BrowserFeature({FF, FF_ESR})
+    JS_URL_PORT_DIGITS_ONLY,
 
     /** A WebSocket blocked by the Content-Security-Policy fires only the error event, no close event. */
     @BrowserFeature({CHROME, EDGE})

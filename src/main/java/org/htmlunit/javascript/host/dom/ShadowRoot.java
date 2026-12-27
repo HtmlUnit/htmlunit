@@ -14,6 +14,7 @@
  */
 package org.htmlunit.javascript.host.dom;
 
+import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
 
@@ -34,6 +35,6 @@ public class ShadowRoot extends DocumentFragment {
     @Override
     @JsxConstructor
     public void jsConstructor() {
-        super.jsConstructor();
+        throw JavaScriptEngine.typeErrorIllegalConstructor();
     }
 }

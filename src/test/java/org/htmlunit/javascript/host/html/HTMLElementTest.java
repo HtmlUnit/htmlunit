@@ -3469,10 +3469,8 @@ public class HTMLElementTest extends WebDriverTestCase {
      */
     @Test
     @Alerts(DEFAULT = {"[object DOMRectList]", "0"},
-            FF = {"[object DOMRectList]", "1"},
             FF_ESR = {"[object DOMRectList]", "1"})
-    @HtmlUnitNYI(FF = {"[object DOMRectList]", "0"},
-            FF_ESR = {"[object DOMRectList]", "0"})
+    @HtmlUnitNYI(FF_ESR = {"[object DOMRectList]", "0"})
     public void getClientRectsArea() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"
@@ -8790,9 +8788,9 @@ public class HTMLElementTest extends WebDriverTestCase {
     @Test
     @Alerts(DEFAULT = {"true", "[] true", "[true] true", "[FALSE] false", "[TRUE] true", "[foo] true", "true",
                 "false", "true", "false"},
-            FF = {"false", "[] true", "[true] true", "[FALSE] false", "[TRUE] true", "[foo] false", "true",
+            FF = {"false", "[] false", "[true] true", "[FALSE] false", "[TRUE] false", "[foo] false", "true",
                 "false", "true", "false"},
-            FF_ESR = {"false", "[] true", "[true] true", "[FALSE] false", "[TRUE] true", "[foo] false", "true",
+            FF_ESR = {"false", "[] false", "[true] true", "[FALSE] false", "[TRUE] false", "[foo] false", "true",
                 "false", "true", "false"})
     public void spellcheckProperty() throws Exception {
         final String html = DOCTYPE_HTML
@@ -8824,9 +8822,9 @@ public class HTMLElementTest extends WebDriverTestCase {
     @Test
     @Alerts(DEFAULT = {"p false", "p false", "p true", "textarea false", "input true", "p true", "input false",
                 "input true"},
-            FF = {"p false", "p false", "p true", "textarea false", "input true", "p true", "input true",
+            FF = {"p false", "p false", "p false", "textarea false", "input true", "p true", "input true",
                 "input true"},
-            FF_ESR = {"p false", "p false", "p true", "textarea false", "input true", "p true", "input true",
+            FF_ESR = {"p false", "p false", "p false", "textarea false", "input true", "p true", "input true",
                 "input true"})
     public void spellcheckInherited() throws Exception {
         final String html = DOCTYPE_HTML
@@ -8914,7 +8912,9 @@ public class HTMLElementTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"p false", "p false", "p true", "p true"})
+    @Alerts(DEFAULT = {"p false", "p false", "p true", "p true"},
+            FF = {"p false", "p false", "p false", "p true"},
+            FF_ESR = {"p false", "p false", "p false", "p true"})
     public void translateInherited() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"
@@ -9215,9 +9215,7 @@ public class HTMLElementTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(DEFAULT = "hint",
-            FF = "manual",
-            FF_ESR = "manual")
+    @Alerts("hint")
     public void popoverHintProperty() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"
@@ -9556,13 +9554,15 @@ public class HTMLElementTest extends WebDriverTestCase {
                 "a false none, b true block, h false none", "h toggle closed>closed",
                 "a toggle closed>closed", "b toggle closed>open"},
             FF = {"a beforetoggle closed>open", "h beforetoggle closed>open",
-                "a true block, b false none, h true block", "b beforetoggle closed>open",
-                "a beforetoggle open>closed", "a false none, b true block, h true block",
-                "h toggle closed>open", "a toggle closed>closed", "b toggle closed>open"},
+                  "a true block, b false none, h true block", "b beforetoggle closed>open",
+                  "h beforetoggle open>closed", "a beforetoggle open>closed",
+                  "a false none, b true block, h false none", "h toggle closed>closed",
+                  "a toggle closed>closed", "b toggle closed>open"},
             FF_ESR = {"a beforetoggle closed>open", "h beforetoggle closed>open",
-                "a true block, b false none, h true block", "b beforetoggle closed>open",
-                "a beforetoggle open>closed", "a false none, b true block, h true block",
-                "h toggle closed>open", "a toggle closed>closed", "b toggle closed>open"})
+                      "a true block, b false none, h true block", "b beforetoggle closed>open",
+                      "h beforetoggle open>closed", "a beforetoggle open>closed",
+                      "a false none, b true block, h false none", "h toggle closed>closed",
+                      "a toggle closed>closed", "b toggle closed>open"})
     public void popoverHint() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"
@@ -9637,9 +9637,13 @@ public class HTMLElementTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"a beforetoggle closed>open", "a true block", "a beforetoggle open>closed", "a false none",
-                "a beforetoggle closed>open", "a beforetoggle open>closed", "a false block",
-                "a toggle closed>closed"})
+    @Alerts(DEFAULT = {"a beforetoggle closed>open", "a true block", "a beforetoggle open>closed", "a false none",
+                       "a beforetoggle closed>open", "a beforetoggle open>closed", "a false block",
+                       "a toggle closed>closed"},
+            FF = {"a beforetoggle closed>open", "a true block", "a beforetoggle open>closed", "a false none",
+                  "a beforetoggle closed>open", "a beforetoggle open>closed", "a false block"},
+            FF_ESR = {"a beforetoggle closed>open", "a true block", "a beforetoggle open>closed", "a false none",
+                      "a beforetoggle closed>open", "a beforetoggle open>closed", "a false block"})
     public void popoverTypeChanged() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"

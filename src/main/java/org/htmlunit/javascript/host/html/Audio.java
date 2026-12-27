@@ -14,6 +14,10 @@
  */
 package org.htmlunit.javascript.host.html;
 
+import org.htmlunit.SgmlPage;
+import org.htmlunit.html.DomElement;
+import org.htmlunit.html.HtmlAudio;
+import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
 
@@ -30,11 +34,22 @@ public class Audio extends HTMLAudioElement {
 
     /**
      * JavaScript constructor.
+     *
+     * @param src the optional url
+     *
+     * @see <a href="https://html.spec.whatwg.org/multipage/media.html#dom-audio">HTML Standard - Audio()</a>
      */
-    @Override
     @JsxConstructor
-    public void jsConstructor() {
-        super.jsConstructor();
+    public void jsConstructor(final Object src) {
+        final SgmlPage page = (SgmlPage) getWindow().getWebWindow().getEnclosedPage();
+        final DomElement audio = (DomElement) page.createElement(HtmlAudio.TAG_NAME);
+        audio.setScriptableObject(this);
+        setDomNode(audio);
+
+        audio.setAttribute("preload", "auto");
+        if (!JavaScriptEngine.isUndefined(src)) {
+            audio.setAttribute(DomElement.SRC_ATTRIBUTE, JavaScriptEngine.toString(src));
+        }
     }
 
     /**

@@ -15,6 +15,7 @@
 package org.htmlunit.javascript.host;
 
 import static org.htmlunit.BrowserVersionFeatures.JS_URL_FILE_WITHOUT_HOST;
+import static org.htmlunit.BrowserVersionFeatures.JS_URL_PORT_DIGITS_ONLY;
 
 import java.net.MalformedURLException;
 import java.util.List;
@@ -276,7 +277,8 @@ public class URL extends HtmlUnitScriptable {
             return;
         }
 
-        url_ = UrlUtils.getUrlWithNewHostLikeSetter(url_, host);
+        url_ = UrlUtils.getUrlWithNewHostLikeSetter(url_, host,
+                getBrowserVersion().hasFeature(JS_URL_PORT_DIGITS_ONLY));
     }
 
     /**
@@ -474,7 +476,8 @@ public class URL extends HtmlUnitScriptable {
             return;
         }
 
-        url_ = UrlUtils.getUrlWithNewPortLikeSetter(url_, port);
+        url_ = UrlUtils.getUrlWithNewPortLikeSetter(url_, port,
+                getBrowserVersion().hasFeature(JS_URL_PORT_DIGITS_ONLY));
     }
 
     /**

@@ -13,6 +13,114 @@
                 a ClassCastException if the fragment contains text or comment nodes.
             </action>
             <action type="fix" dev="rbri">
+                URL, a, area, and location: Firefox ignores the port if there are other characters after the digits
+                (e.g. port = '8081abc').
+            </action>
+            <action type="fix" dev="rbri">
+                DOMTokenList: remove() checks the tokens, replace() does not create duplicates; DOMTokenList.forEach()
+                and NodeList.forEach() support the second argument. The properties classList, relList, and
+                sandbox return always the same object.
+            </action>
+            <action type="fix" dev="rbri">
+                Range: comparePoint(), isPointInRange(), intersectsNode(), and the constructor implemented; the
+                functions check the arguments and throw the same errors as the browsers, and the range is collapsed
+                after extractContents() and deleteContents().
+            </action>
+            <action type="fix" dev="rbri">
+                NodeIterator: referenceNode and pointerBeforeReferenceNode implemented; previousNode() works after the
+                end was reached. NodeIterator and TreeWalker: the filter is the original object, the default for
+                whatToShow is SHOW_ALL, and a TypeError is thrown for a wrong root.
+            </action>
+            <action type="fix" dev="rbri">
+                Audio: the constructor creates an element with an optional url.
+            </action>
+            <action type="fix" dev="rbri">
+                The constructors of the DOM classes without a public constructor (e.g. Node, Element, HTMLElement,
+                NodeList, DOMTokenList) throw a TypeError.
+            </action>
+            <action type="fix" dev="rbri">
+                DOMException: the prototype is an Error (instanceof Error, toString()) and has a stack, all arguments
+                of the constructor are optional.
+            </action>
+            <action type="fix" dev="rbri">
+                Document: append(), prepend(), and replaceChildren() implemented. DocumentFragment.getElementById()
+                searches all descendants, and wrong selectors throw a SyntaxError. The functions contains(),
+                isEqualNode(), getRootNode(), normalize(), adoptNode(), and importNode() are fixed.
+            </action>
+            <action type="fix" dev="rbri">
+                Node: appendChild(), insertBefore(), replaceChild(), removeChild(), before(), after(), replaceWith(),
+                append(), prepend(), and replaceChildren() check the arguments like described in the DOM Standard
+                (HierarchyRequestError, NotFoundError) and support nodes that are already siblings or children; no
+                longer a Java exception if there is no parent.
+            </action>
+            <action type="fix" dev="rbri">
+                Text, Comment, CDATASection, and ProcessingInstruction: substringData(), insertData(), deleteData(),
+                replaceData(), and splitText() throw an IndexSizeError instead of a Java exception, a negative count
+                is supported. The constructors of Text and Comment are working, and null (and undefined for nodeValue)
+                is converted to an empty string.
+            </action>
+            <action type="fix" dev="rbri">
+                Document.parseHTML() implemented (with the default configuration of the sanitizer);
+                Document.parseHTMLUnsafe(undefined) no longer returns the current document.
+            </action>
+            <action type="fix" dev="rbri">
+                DOMParser.parseFromString(), Document.parseHTMLUnsafe(), and all other documents without a window: the
+                event handler attributes are not executed, and the handlers of the body or the frameset (e.g. onload)
+                no longer replace the handlers of the window. A click calls the listeners and no longer throws a
+                NullPointerException.
+            </action>
+            <action type="fix" dev="rbri">
+                DOMParser.parseFromString(), Document.parseHTMLUnsafe(), and all other documents without a window:
+                frames and iframes no longer throw a NullPointerException; they have no window until they are moved to
+                a page.
+            </action>
+            <action type="fix" dev="rbri">
+                MediaRecorder.isTypeSupported() implemented.
+            </action>
+            <action type="fix" dev="rbri">
+                HTMLScriptElement.supports() implemented.
+            </action>
+            <action type="fix" dev="rbri">
+                IDBKeyRange: only(), bound(), lowerBound(), upperBound(), includes(), and the properties lower, upper,
+                lowerOpen, and upperOpen implemented.
+            </action>
+            <action type="fix" dev="rbri">
+                DOMRect.fromRect(), DOMRectReadOnly.fromRect(), DOMPoint.fromPoint(), and DOMPointReadOnly.fromPoint()
+                implemented.
+            </action>
+            <action type="fix" dev="rbri">
+                Form validation: all radio buttons of a group (same form, same name) are invalid if one of them is
+                required and none is checked; the invalid event is fired for all of them. Controls inside of a
+                datalist are not validated, and form:valid/form:invalid ignore all controls that are not validated.
+            </action>
+            <action type="fix" dev="rbri">
+                WebSocket: the events are never fired and the readyState is never changed while a script is running;
+                events got lost if the script registered the handler too late. An exception thrown by an event handler
+                no longer closes the connection.
+            </action>
+            <action type="fix" dev="rbri">
+                Worker: the error event of a worker that is not started and the message events are never fired while a
+                script is running; events got lost if the script registered the listener too late.
+            </action>
+            <action type="fix" dev="rbri">
+                Worker: the listeners registered with capture are called for the messages to and from a worker, the
+                onmessage handler of the worker is called in the order of the registration, and
+                stopImmediatePropagation(), the options of the listeners, and handleEvent() are supported. The message
+                event has a target, a source (null), and ports.
+            </action>
+            <action type="fix" dev="rbri">
+                Events: the flags set by stopPropagation(), stopImmediatePropagation(), and cancelBubble are reset at
+                the end of the dispatch (in Chrome and Edge only if the target is a node); the same event can be
+                dispatched again. An event stopped before the dispatch does not call any listener, cancelBubble =
+                false has no effect, and initEvent() resets the flags.
+            </action>
+            <action type="fix" dev="rbri">
+                Form submission: all controls (e.g. select and textarea) are validated and not only the inputs,
+                disabled and readonly controls no longer block the submission, the invalid event is fired for all
+                invalid controls, and the first one gets the focus. The invalid event does not bubble, and an option
+                with an empty value inside of an optgroup is not a placeholder.
+            </action>
+            <action type="fix" dev="rbri">
                 form.requestSubmit(): the form is validated and the submit event is fired also without a submitter (or
                 null); image buttons are supported, a submitter of another form ends in a NotFoundError, and forms not
                 part of the document are not submitted. A form can no longer be submitted again by its own submit

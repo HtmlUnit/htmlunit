@@ -104,8 +104,6 @@ import org.xml.sax.SAXException;
 @JsxClass(domClass = DomElement.class)
 public class Element extends Node {
 
-    private DOMTokenList part_;
-
     static final String POSITION_BEFORE_BEGIN = "beforebegin";
     static final String POSITION_AFTER_BEGIN = "afterbegin";
     static final String POSITION_BEFORE_END = "beforeend";
@@ -117,6 +115,8 @@ public class Element extends Node {
     private enum TextEscape { NONE, XML, HTML }
 
     private NamedNodeMap attributes_;
+    // the lists for the attributes, a getter has to return always the same object
+    private Map<String, DOMTokenList> tokenLists_;
     private Map<String, HTMLCollection> elementsByTagName_; // for performance and for equality (==)
     private int scrollLeft_;
     private int scrollTop_;
@@ -462,7 +462,20 @@ public class Element extends Node {
      */
     @JsxGetter
     public DOMTokenList getClassList() {
-        return new DOMTokenList(this, "class");
+        return getTokenList("class");
+    }
+
+    /**
+     * Returns the list for the tokens of the given attribute; this is always the same object.
+     *
+     * @param attributeName the name of the attribute
+     * @return the list
+     */
+    protected DOMTokenList getTokenList(final String attributeName) {
+        if (tokenLists_ == null) {
+            tokenLists_ = new HashMap<>();
+        }
+        return tokenLists_.computeIfAbsent(attributeName, name -> new DOMTokenList(this, name));
     }
 
     /**
@@ -563,17 +576,7 @@ public class Element extends Node {
      */
     @JsxFunction
     public NodeList querySelectorAll(final String selectors) {
-        try {
-            final DomNode domNode = getDomNodeOrDie();
-            return NodeList.staticNodeList(getParentScope(), domNode.querySelectorAll(selectors, domNode));
-        }
-        catch (final CSSException e) {
-            throw JavaScriptEngine.asJavaScriptException(
-                    getWindow(),
-                    "An invalid or illegal selector was specified (selector: '"
-                            + selectors + "' error: " + e.getMessage() + ").",
-                    DOMException.SYNTAX_ERR, e);
-        }
+        return querySelectorAllImpl(selectors, getDomNodeOrDie());
     }
 
     /**
@@ -585,21 +588,7 @@ public class Element extends Node {
      */
     @JsxFunction
     public Node querySelector(final String selectors) {
-        try {
-            final DomNode domNode = getDomNodeOrDie();
-            final DomNode node = domNode.querySelector(selectors, domNode);
-            if (node != null) {
-                return node.getScriptableObject();
-            }
-            return null;
-        }
-        catch (final CSSException e) {
-            throw JavaScriptEngine.asJavaScriptException(
-                    getWindow(),
-                    "An invalid or illegal selector was specified (selector: '"
-                            + selectors + "' error: " + e.getMessage() + ").",
-                    DOMException.SYNTAX_ERR, e);
-        }
+        return querySelectorImpl(selectors, getDomNodeOrDie());
     }
 
     /**
@@ -1156,6 +1145,14 @@ public class Element extends Node {
         else if (node instanceof DomCDataSection) {
             builder.append("<![CDATA[").append(node.getNodeValue()).append("]]>");
         }
+        else if (node instanceof DomProcessingInstruction pi) {
+            builder.append("<?")
+                    .append(pi.getTarget())
+                    .append(' ')
+                    .append(pi.getData())
+                    .append(getBrowserVersion().hasFeature(JS_INNER_HTML_PROCESSING_INSTRUCTION_NO_QUESTION_MARK)
+                            ? ">" : "?>");
+        }
         else if (node instanceof DomCharacterData) {
             String s = node.getNodeValue();
             if (html) {
@@ -1166,14 +1163,6 @@ public class Element extends Node {
                 };
             }
             builder.append(s);
-        }
-        else if (node instanceof DomProcessingInstruction pi) {
-            builder.append("<?")
-                    .append(pi.getTarget())
-                    .append(' ')
-                    .append(pi.getData())
-                    .append(getBrowserVersion().hasFeature(JS_INNER_HTML_PROCESSING_INSTRUCTION_NO_QUESTION_MARK)
-                            ? ">" : "?>");
         }
         else if (html) {
             final DomElement element = (DomElement) node;
@@ -1752,7 +1741,7 @@ public class Element extends Node {
     @JsxFunction
     public static void before(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
-        Node.before(context, thisObj, args, function);
+        beforeImpl(thisObj, args);
     }
 
     /**
@@ -1768,7 +1757,7 @@ public class Element extends Node {
     @JsxFunction
     public static void after(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
-        Node.after(context, thisObj, args, function);
+        afterImpl(thisObj, args);
     }
 
     /**
@@ -1783,7 +1772,7 @@ public class Element extends Node {
     @JsxFunction
     public static void replaceWith(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
-        Node.replaceWith(context, thisObj, args, function);
+        replaceWithImpl(thisObj, args);
     }
 
     /**
@@ -1938,7 +1927,7 @@ public class Element extends Node {
             throw JavaScriptEngine.typeError("Illegal invocation");
         }
 
-        Node.append(context, thisObj, args, function);
+        appendImpl(thisObj, args);
     }
 
     /**
@@ -1958,7 +1947,7 @@ public class Element extends Node {
             throw JavaScriptEngine.typeError("Illegal invocation");
         }
 
-        Node.prepend(context, thisObj, args, function);
+        prependImpl(thisObj, args);
     }
 
     /**
@@ -1978,7 +1967,7 @@ public class Element extends Node {
             throw JavaScriptEngine.typeError("Illegal invocation");
         }
 
-        Node.replaceChildren(context, thisObj, args, function);
+        replaceChildrenImpl(thisObj, args);
     }
 
     /**
@@ -2959,10 +2948,7 @@ public class Element extends Node {
      */
     @JsxGetter
     public DOMTokenList getPart() {
-        if (part_ == null) {
-            part_ = new DOMTokenList(this, "part");
-        }
-        return part_;
+        return getTokenList("part");
     }
 
     /**

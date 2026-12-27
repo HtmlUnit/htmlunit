@@ -122,41 +122,60 @@ public class DomNodeIterator implements NodeIterator, Serializable {
     private DomNode traverse(final boolean next) {
         DomNode node = referenceNode_;
         boolean beforeNode = pointerBeforeReferenceNode_;
-
         do {
-            if (next) {
-                if (beforeNode) {
-                    beforeNode = false;
-                }
-                else if (node != null) {
-                    final DomNode firstChild = node.getFirstChild();
-                    if (firstChild != null) {
-                        node = firstChild;
-                    }
-                    else {
-                        final DomNode nextSibling = node.getNextSibling();
-                        node = nextSibling == null ? getFirstUncleNode(node) : nextSibling;
-                    }
-                }
+            if (beforeNode == next) {
+                // only the position changes, the node is the next or the previous one
+                beforeNode = !beforeNode;
             }
             else {
-                if (beforeNode) {
-                    DomNode follow = node == null ? null : node.getPreviousSibling();
-                    while (follow != null && follow.hasChildNodes()) {
-                        follow = follow.getLastChild();
-                    }
-                    node = follow;
-                }
-                else {
-                    beforeNode = true;
+                node = next ? getFollowingNode(node) : getPrecedingNode(node);
+                if (node == null) {
+                    // the end is reached, the position does not change
+                    return null;
                 }
             }
         }
-        while (node != null && (!isNodeVisible(node) || !isAccepted(node)));
+        while (!isNodeVisible(node) || !isAccepted(node));
 
         referenceNode_ = node;
         pointerBeforeReferenceNode_ = beforeNode;
         return node;
+    }
+
+    private DomNode getFollowingNode(final DomNode node) {
+        if (node.getFirstChild() != null) {
+            return node.getFirstChild();
+        }
+        for (DomNode current = node; current != null && current != root_; current = current.getParentNode()) {
+            if (current.getNextSibling() != null) {
+                return current.getNextSibling();
+            }
+        }
+        return null;
+    }
+
+    private DomNode getPrecedingNode(final DomNode node) {
+        if (node == root_) {
+            return null;
+        }
+
+        DomNode preceding = node.getPreviousSibling();
+        if (preceding == null) {
+            return node.getParentNode();
+        }
+        while (preceding.getLastChild() != null) {
+            preceding = preceding.getLastChild();
+        }
+        return preceding;
+    }
+
+    /**
+     * Returns the reference node.
+     *
+     * @return the node before or after the current position
+     */
+    public DomNode getReferenceNode() {
+        return referenceNode_;
     }
 
     private boolean isNodeVisible(final Node node) {
@@ -168,25 +187,5 @@ public class DomNodeIterator implements NodeIterator, Serializable {
             return true;
         }
         return filter_.acceptNode(node) == NodeFilter.FILTER_ACCEPT;
-    }
-
-    /**
-     * Helper method to get the first uncle node in document order (preorder
-     * traversal) from the given node.
-     */
-    private DomNode getFirstUncleNode(final DomNode startNode) {
-        DomNode curr = startNode;
-        while (curr != null && curr != root_) {
-            final DomNode parent = curr.getParentNode();
-            if (parent == null || parent == root_) {
-                return null;
-            }
-            final DomNode uncle = parent.getNextSibling();
-            if (uncle != null) {
-                return uncle;
-            }
-            curr = parent;
-        }
-        return null;
     }
 }

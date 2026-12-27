@@ -942,13 +942,25 @@ public class Event extends HtmlUnitScriptable {
     }
 
     /**
-     * Sets whether event propagation is stopped.
+     * Stops the event from propagating if the value is {@code true}; {@code false} has no effect.
      *
      * @param newValue {@code true} to stop event propagation
+     * @see <a href="https://dom.spec.whatwg.org/#dom-event-cancelbubble">DOM Standard - cancelBubble</a>
      */
     @JsxSetter
     public void setCancelBubble(final boolean newValue) {
-        stopPropagation_ = newValue;
+        if (newValue) {
+            stopPropagation();
+        }
+    }
+
+    /**
+     * Resets the flags set by {@link #stopPropagation()} and {@link #stopImmediatePropagation()}. This is done
+     * at the end of the dispatch; the event can be dispatched again.
+     */
+    void resetPropagationFlags() {
+        stopPropagation_ = false;
+        stopImmediatePropagation_ = false;
     }
 
     /**
@@ -1007,14 +1019,23 @@ public class Event extends HtmlUnitScriptable {
     }
 
     /**
-     * Initializes this event.
+     * Initializes this event; the flags set by {@link #stopPropagation()}, {@link #stopImmediatePropagation()},
+     * and {@link #preventDefault()} are reset. This does nothing while the event is dispatched.
      *
      * @param type the event type
      * @param bubbles whether or not the event should bubble
      * @param cancelable whether or not the event should be cancelable
+     * @see <a href="https://dom.spec.whatwg.org/#dom-event-initevent">DOM Standard - initEvent()</a>
      */
     @JsxFunction
     public void initEvent(final String type, final boolean bubbles, final boolean cancelable) {
+        if (propagationPath_ != null) {
+            return;
+        }
+
+        resetPropagationFlags();
+        preventDefault_ = false;
+
         type_ = type;
         bubbles_ = bubbles;
         cancelable_ = cancelable;

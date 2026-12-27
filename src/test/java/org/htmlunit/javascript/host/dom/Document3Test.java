@@ -99,6 +99,29 @@ public class Document3Test extends WebDriverTestCase {
     }
 
     /**
+     * The argument is converted to a string.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"undefined", "false", "null"})
+    public void argumentIsConvertedToString() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html>\n"
+            + "<body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var doc = Document.parseHTMLUnsafe(undefined);\n"
+            + "  log(doc.body.textContent);\n"
+            + "  log(doc === document);\n"
+            + "  log(Document.parseHTMLUnsafe(null).body.textContent);\n"
+            + "</script>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
      * @throws Exception if the test fails
      */
     @Test

@@ -19,9 +19,7 @@ import java.util.List;
 import java.util.Set;
 
 import org.apache.commons.lang3.StringUtils;
-import org.htmlunit.WebClient;
 import org.htmlunit.corejs.javascript.Context;
-import org.htmlunit.corejs.javascript.ContextAction;
 import org.htmlunit.corejs.javascript.Function;
 import org.htmlunit.corejs.javascript.Scriptable;
 import org.htmlunit.corejs.javascript.VarScope;
@@ -29,7 +27,6 @@ import org.htmlunit.html.BaseFrameElement;
 import org.htmlunit.html.DomAttr;
 import org.htmlunit.html.DomElement;
 import org.htmlunit.html.DomNode;
-import org.htmlunit.javascript.HtmlUnitContextFactory;
 import org.htmlunit.javascript.HtmlUnitScriptable;
 import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.javascript.configuration.JsxClass;
@@ -82,7 +79,7 @@ public class DOMTokenList extends HtmlUnitScriptable {
      */
     @JsxConstructor
     public void jsConstructor() {
-        // nothing to do
+        throw JavaScriptEngine.typeErrorIllegalConstructor();
     }
 
     /**
@@ -179,26 +176,19 @@ public class DOMTokenList extends HtmlUnitScriptable {
     @JsxFunction
     public static void add(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
-        if (args.length > 0) {
-            final DOMTokenList list = (DOMTokenList) thisObj;
+        if (!(thisObj instanceof DOMTokenList list)) {
+            throw JavaScriptEngine.typeError("Illegal invocation");
+        }
+
+        final List<String> tokens = new ArrayList<>(args.length);
+        for (final Object arg : args) {
+            tokens.add(JavaScriptEngine.toString(arg));
+        }
+        list.checkTokens("add", tokens);
+
+        if (!tokens.isEmpty()) {
             final List<String> parts = split(list.getValue());
-
-            for (final Object arg : args) {
-                final String token = JavaScriptEngine.toString(arg);
-
-                if (org.htmlunit.util.StringUtils.isEmptyOrNull(token)) {
-                    throw JavaScriptEngine.asJavaScriptException(
-                            (HtmlUnitScriptable) getGlobalThis(scope),
-                            "DOMTokenList: add() does not support empty tokens",
-                            DOMException.SYNTAX_ERR);
-                }
-                if (StringUtils.containsAny(token, WHITESPACE_CHARS)) {
-                    throw JavaScriptEngine.asJavaScriptException(
-                            (HtmlUnitScriptable) getGlobalThis(scope),
-                            "DOMTokenList: add() does not support whitespace chars in tokens",
-                            DOMException.INVALID_CHARACTER_ERR);
-                }
-
+            for (final String token : tokens) {
                 if (!parts.contains(token)) {
                     parts.add(token);
                 }
@@ -219,34 +209,19 @@ public class DOMTokenList extends HtmlUnitScriptable {
     @JsxFunction
     public static void remove(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
-        final DOMTokenList list = (DOMTokenList) thisObj;
-
-        final String value = list.getValue();
-        if (value == null) {
-            return;
+        if (!(thisObj instanceof DOMTokenList list)) {
+            throw JavaScriptEngine.typeError("Illegal invocation");
         }
 
-        if (args.length > 0) {
+        final List<String> tokens = new ArrayList<>(args.length);
+        for (final Object arg : args) {
+            tokens.add(JavaScriptEngine.toString(arg));
+        }
+        list.checkTokens("remove", tokens);
+
+        if (!tokens.isEmpty() && list.getValue() != null) {
             final List<String> parts = split(list.getValue());
-
-            for (final Object arg : args) {
-                final String token = JavaScriptEngine.toString(arg);
-
-                if (org.htmlunit.util.StringUtils.isEmptyOrNull(token)) {
-                    throw JavaScriptEngine.asJavaScriptException(
-                            (HtmlUnitScriptable) getGlobalThis(scope),
-                            "DOMTokenList: remove() does not support empty tokens",
-                            DOMException.SYNTAX_ERR);
-                }
-                if (StringUtils.containsAny(token, WHITESPACE_CHARS)) {
-                    throw JavaScriptEngine.asJavaScriptException(
-                            (HtmlUnitScriptable) getGlobalThis(scope),
-                            "DOMTokenList: remove() does not support whitespace chars in tokens",
-                            DOMException.INVALID_CHARACTER_ERR);
-                }
-
-                parts.remove(token);
-            }
+            parts.removeAll(tokens);
             list.updateAttribute(String.join(" ", parts));
         }
     }
@@ -260,31 +235,7 @@ public class DOMTokenList extends HtmlUnitScriptable {
      */
     @JsxFunction
     public boolean replace(final String oldToken, final String newToken) {
-        if (org.htmlunit.util.StringUtils.isEmptyOrNull(oldToken)) {
-            throw JavaScriptEngine.asJavaScriptException(
-                    getWindow(),
-                    "Empty oldToken not allowed",
-                    DOMException.SYNTAX_ERR);
-        }
-        if (StringUtils.containsAny(oldToken, WHITESPACE_CHARS)) {
-            throw JavaScriptEngine.asJavaScriptException(
-                    getWindow(),
-                    "DOMTokenList: replace() oldToken contains whitespace",
-                    DOMException.INVALID_CHARACTER_ERR);
-        }
-
-        if (org.htmlunit.util.StringUtils.isEmptyOrNull(newToken)) {
-            throw JavaScriptEngine.asJavaScriptException(
-                    getWindow(),
-                    "Empty newToken not allowed",
-                    DOMException.SYNTAX_ERR);
-        }
-        if (StringUtils.containsAny(newToken, WHITESPACE_CHARS)) {
-            throw JavaScriptEngine.asJavaScriptException(
-                    getWindow(),
-                    "DOMTokenList: replace() newToken contains whitespace",
-                    DOMException.INVALID_CHARACTER_ERR);
-        }
+        checkTokens("replace", List.of(oldToken, newToken));
 
         final String value = getValue();
         if (value == null) {
@@ -296,7 +247,12 @@ public class DOMTokenList extends HtmlUnitScriptable {
             return false;
         }
 
-        parts.set(pos, newToken);
+        final int newPos = parts.indexOf(newToken);
+        parts.set(newPos == -1 ? pos : Math.min(pos, newPos), newToken);
+        if (newPos != -1 && newPos != pos) {
+            // the token is already part of the list, only the first one is used
+            parts.remove(Math.max(pos, newPos));
+        }
         updateAttribute(String.join(" ", parts));
         return true;
     }
@@ -310,18 +266,7 @@ public class DOMTokenList extends HtmlUnitScriptable {
      */
     @JsxFunction
     public boolean toggle(final String token, final Object force) {
-        if (org.htmlunit.util.StringUtils.isEmptyOrNull(token)) {
-            throw JavaScriptEngine.asJavaScriptException(
-                    getWindow(),
-                    "DOMTokenList: toggle() does not support empty tokens",
-                    DOMException.SYNTAX_ERR);
-        }
-        if (StringUtils.containsAny(token, WHITESPACE_CHARS)) {
-            throw JavaScriptEngine.asJavaScriptException(
-                    getWindow(),
-                    "DOMTokenList: toggle() does not support whitespace chars in tokens",
-                    DOMException.INVALID_CHARACTER_ERR);
-        }
+        checkTokens("toggle", List.of(token));
 
         final List<String> parts = split(getValue());
         final boolean present = parts.contains(token);
@@ -347,20 +292,7 @@ public class DOMTokenList extends HtmlUnitScriptable {
      */
     @JsxFunction
     public boolean contains(final String token) {
-        if (org.htmlunit.util.StringUtils.isBlank(token)) {
-            return false;
-        }
-
-        if (org.htmlunit.util.StringUtils.isEmptyOrNull(token)) {
-            throw JavaScriptEngine.reportRuntimeError("DOMTokenList: contains() does not support empty tokens");
-        }
-        if (StringUtils.containsAny(token, WHITESPACE_CHARS)) {
-            throw JavaScriptEngine.reportRuntimeError(
-                    "DOMTokenList: contains() does not support whitespace chars in tokens");
-        }
-
-        final List<String> parts = split(getValue());
-        return parts.contains(token);
+        return split(getValue()).contains(token);
     }
 
     /**
@@ -440,39 +372,13 @@ public class DOMTokenList extends HtmlUnitScriptable {
 
     /**
      * Calls the {@code callback} given in parameter once for each value in the list.
-     * @param callback function to execute for each element
+     *
+     * @param callback the function to execute for each element
+     * @param thisArg the optional {@code this} object of the callback
      */
     @JsxFunction
-    public void forEach(final Object callback) {
-        if (!(callback instanceof Function function)) {
-            throw JavaScriptEngine.typeError(
-                    "Foreach callback '" + JavaScriptEngine.toString(callback) + "' is not a function");
-        }
-
-        final String value = getValue();
-        if (org.htmlunit.util.StringUtils.isEmptyOrNull(value)) {
-            return;
-        }
-
-        final WebClient client = getWindow().getWebWindow().getWebClient();
-        final HtmlUnitContextFactory cf = client.getJavaScriptEngine().getContextFactory();
-
-        final ContextAction<Object> contextAction = cx -> {
-            final VarScope scope = getParentScope();
-
-            List<String> parts = split(value);
-            final int size = parts.size();
-            int i = 0;
-            while (i < size && i < parts.size()) {
-                function.call(cx, scope, this, new Object[] {parts.get(i), i, this});
-
-                // refresh
-                parts = split(getValue());
-                i++;
-            }
-            return null;
-        };
-        cf.call(contextAction);
+    public void forEach(final Object callback, final Object thisArg) {
+        ListForEach.forEach(this, getLength(), this::item, callback, thisArg);
     }
 
     /**
@@ -493,6 +399,29 @@ public class DOMTokenList extends HtmlUnitScriptable {
             return JavaScriptEngine.UNDEFINED;
         }
         return value;
+    }
+
+    /**
+     * Throws an exception if one of the tokens is empty or contains whitespace.
+     *
+     * @param functionName the name of the called function
+     * @param tokens the tokens
+     *
+     * @see <a href="https://dom.spec.whatwg.org/#interface-domtokenlist">DOM Standard - DOMTokenList</a>
+     */
+    private void checkTokens(final String functionName, final List<String> tokens) {
+        if (tokens.contains("")) {
+            throw JavaScriptEngine.asJavaScriptException(getWindow(),
+                    "DOMTokenList: " + functionName + "() does not support empty tokens",
+                    DOMException.SYNTAX_ERR);
+        }
+        for (final String token : tokens) {
+            if (StringUtils.containsAny(token, WHITESPACE_CHARS)) {
+                throw JavaScriptEngine.asJavaScriptException(getWindow(),
+                        "DOMTokenList: " + functionName + "() does not support whitespace chars in tokens",
+                        DOMException.INVALID_CHARACTER_ERR);
+            }
+        }
     }
 
     private void updateAttribute(final String value) {

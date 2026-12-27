@@ -407,9 +407,15 @@ public class HtmlUnitScriptable2Test extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"p1 false true", "f1 false true", "p1 false true", "in false true", "opt false true",
-                "id false true", "PDF Viewer false true", "application/pdf false true", "p1 true true",
-                "in true true", "frm true true", "p1 true true", "TypeError"})
+    @Alerts(DEFAULT = {"p1 false true", "f1 false true", "p1 false true", "in false true", "opt false true",
+                       "id false true", "PDF Viewer false true", "application/pdf false true", "p1 true true",
+                       "in true true", "frm true true", "p1 true true", "TypeError"},
+            FF = {"p1 false true", "f1 false true", "p1 false true", "in false true", "opt false true",
+                    "id false true", "PDF Viewer false true", "application/pdf false true", "p1 true true",
+                    "in false true", "frm true true", "p1 true true", "TypeError"},
+            FF_ESR = {"p1 false true", "f1 false true", "p1 false true", "in false true", "opt false true",
+                      "id false true", "PDF Viewer false true", "application/pdf false true", "p1 true true",
+                      "in false true", "frm true true", "p1 true true", "TypeError"})
     public void deleteNamedProperty() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"

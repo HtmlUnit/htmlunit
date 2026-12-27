@@ -68,6 +68,12 @@ public class EventHandler extends BaseFunction {
         // https://github.com/HtmlUnit/htmlunit/issues/347
         // but still have not found any description about the right scope
 
+        // like in the browsers, the handlers are not executed as long as the document has no
+        // window (e.g. created by DOMParser)
+        if (node_.getPage().getEnclosingWindow() == null) {
+            return JavaScriptEngine.UNDEFINED;
+        }
+
         // compile "just in time"
         if (realFunction_ == null) {
             if (blockedByContentSecurityPolicy_) {

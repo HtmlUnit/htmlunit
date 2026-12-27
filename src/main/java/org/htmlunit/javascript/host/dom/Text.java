@@ -14,6 +14,10 @@
  */
 package org.htmlunit.javascript.host.dom;
 
+import org.htmlunit.corejs.javascript.Context;
+import org.htmlunit.corejs.javascript.Function;
+import org.htmlunit.corejs.javascript.Scriptable;
+import org.htmlunit.corejs.javascript.VarScope;
 import org.htmlunit.html.DomText;
 import org.htmlunit.javascript.HtmlUnitScriptable;
 import org.htmlunit.javascript.configuration.JsxClass;
@@ -38,22 +42,31 @@ public class Text extends CharacterData {
 
     /**
      * JavaScript constructor.
+     *
+     * @param data the optional data
      */
-    @Override
     @JsxConstructor
-    public void jsConstructor() {
-        super.jsConstructor();
+    public void jsConstructor(final Object data) {
+        initNode(DomText::new, data);
     }
 
     /**
-     * Splits a Text node in two.
-     * @param offset the character position at which to split the Text node
-     * @return the Text node that was split from this node
+     * Splits this node into two nodes at the given offset.
+     *
+     * @param context the JavaScript context
+     * @param scope the scope
+     * @param thisObj the scriptable
+     * @param args the arguments (the offset)
+     * @param function the function
+     * @return the new node, the next sibling of this node
+     * @see <a href="https://dom.spec.whatwg.org/#dom-text-splittext">DOM Standard - splitText()</a>
      */
     @JsxFunction
-    public HtmlUnitScriptable splitText(final int offset) {
-        final DomText domText = (DomText) getDomNodeOrDie();
-        return getScriptableFor(domText.splitText(offset));
+    public static HtmlUnitScriptable splitText(final Context context, final VarScope scope,
+            final Scriptable thisObj, final Object[] args, final Function function) {
+        final Text node = (Text) getThis(thisObj, args, 1, "splitText");
+        final int offset = node.toOffset(args[0], "splitText");
+        return node.getScriptableFor(((DomText) node.getDomNodeOrDie()).splitText(offset));
     }
 
     /**

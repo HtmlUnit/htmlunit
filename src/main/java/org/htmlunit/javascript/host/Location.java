@@ -16,6 +16,7 @@ package org.htmlunit.javascript.host;
 
 import static org.htmlunit.BrowserVersionFeatures.JS_LOCATION_PROTOCOL_UNCHANGED_NO_NAVIGATION;
 import static org.htmlunit.BrowserVersionFeatures.JS_LOCATION_RELOAD_REFERRER;
+import static org.htmlunit.BrowserVersionFeatures.JS_URL_PORT_DIGITS_ONLY;
 
 import java.io.IOException;
 import java.lang.reflect.Method;
@@ -616,7 +617,8 @@ public class Location extends HtmlUnitScriptable {
         if (host.isEmpty() || StringUtils.isEmptyOrNull(url.getHost())) {
             return;
         }
-        setUrl(UrlUtils.getUrlWithNewHostLikeSetter(url, host));
+        setUrl(UrlUtils.getUrlWithNewHostLikeSetter(url, host,
+                getBrowserVersion().hasFeature(JS_URL_PORT_DIGITS_ONLY)));
     }
 
     /**
@@ -673,7 +675,8 @@ public class Location extends HtmlUnitScriptable {
         if (StringUtils.isEmptyOrNull(url.getHost())) {
             return;
         }
-        setUrl(UrlUtils.getUrlWithNewPortLikeSetter(url, port));
+        setUrl(UrlUtils.getUrlWithNewPortLikeSetter(url, port,
+                getBrowserVersion().hasFeature(JS_URL_PORT_DIGITS_ONLY)));
     }
 
     /**

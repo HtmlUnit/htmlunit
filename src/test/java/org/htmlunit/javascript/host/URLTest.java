@@ -1542,6 +1542,53 @@ public class URLTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
+    @Alerts({"8081", "http://example.com:8081/p?q#h"})
+    public void portPath() throws Exception {
+        setPort("http://example.com:8080/p?q#h", "8081/x");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"8081", "http://example.com:8081/p?q#h"})
+    public void portQuery() throws Exception {
+        setPort("http://example.com:8080/p?q#h", "8081?x");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"8081", "http://example.com:8081/p?q#h"})
+    public void portHash() throws Exception {
+        setPort("http://example.com:8080/p?q#h", "8081#x");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"8081", "http://example.com:8081/p?q#h"})
+    public void portBackslash() throws Exception {
+        setPort("http://example.com:8080/p?q#h", "8081\\\\x");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"8081", "http://example.com:8081/p?q#h"},
+            FF = {"8080", "http://example.com:8080/p?q#h"},
+            FF_ESR = {"8080", "http://example.com:8080/p?q#h"})
+    public void portTrailingSpace() throws Exception {
+        setPort("http://example.com:8080/p?q#h", "8081 ");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
     @Alerts({"8080", "http://example.com:8080/p?q#h"})
     public void portNegative() throws Exception {
         setPort("http://example.com:8080/p?q#h", "-1");

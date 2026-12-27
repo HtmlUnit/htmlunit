@@ -381,28 +381,72 @@ public class HTMLVideoElementTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"autoplay boolean false",
-             "controls boolean false",
-             "loop boolean false",
-             "muted boolean false",
-             "defaultMuted boolean false",
-             "preload string metadata",
-             "crossOrigin object null",
-             "volume number 1",
-             "playbackRate number 1",
-             "defaultPlaybackRate number 1",
-             "preservesPitch boolean true",
-             "currentTime number 0",
-             "duration number NaN",
-             "paused boolean true",
-             "ended boolean false",
-             "seeking boolean false",
-             "error object null",
-             "networkState number 0",
-             "readyState number 0",
-             "videoWidth number 0",
-             "videoHeight number 0",
-             "disablePictureInPicture boolean false"})
+    @Alerts(DEFAULT = {"autoplay boolean false",
+                       "controls boolean false",
+                       "loop boolean false",
+                       "muted boolean false",
+                       "defaultMuted boolean false",
+                       "preload string metadata",
+                       "crossOrigin object null",
+                       "volume number 1",
+                       "playbackRate number 1",
+                       "defaultPlaybackRate number 1",
+                       "preservesPitch boolean true",
+                       "currentTime number 0",
+                       "duration number NaN",
+                       "paused boolean true",
+                       "ended boolean false",
+                       "seeking boolean false",
+                       "error object null",
+                       "networkState number 0",
+                       "readyState number 0",
+                       "videoWidth number 0",
+                       "videoHeight number 0",
+                       "disablePictureInPicture boolean false"},
+            FF = {"autoplay boolean false",
+                  "controls boolean false",
+                  "loop boolean false",
+                  "muted boolean false",
+                  "defaultMuted boolean false",
+                  "preload string auto",
+                  "crossOrigin object null",
+                  "volume number 1",
+                  "playbackRate number 1",
+                  "defaultPlaybackRate number 1",
+                  "preservesPitch boolean true",
+                  "currentTime number 0",
+                  "duration number NaN",
+                  "paused boolean true",
+                  "ended boolean false",
+                  "seeking boolean false",
+                  "error object null",
+                  "networkState number 0",
+                  "readyState number 0",
+                  "videoWidth number 0",
+                  "videoHeight number 0",
+                  "disablePictureInPicture boolean false"},
+            FF_ESR = {"autoplay boolean false",
+                      "controls boolean false",
+                      "loop boolean false",
+                      "muted boolean false",
+                      "defaultMuted boolean false",
+                      "preload string auto",
+                      "crossOrigin object null",
+                      "volume number 1",
+                      "playbackRate number 1",
+                      "defaultPlaybackRate number 1",
+                      "preservesPitch boolean true",
+                      "currentTime number 0",
+                      "duration number NaN",
+                      "paused boolean true",
+                      "ended boolean false",
+                      "seeking boolean false",
+                      "error object null",
+                      "networkState number 0",
+                      "readyState number 0",
+                      "videoWidth number 0",
+                      "videoHeight number 0",
+                      "disablePictureInPicture boolean false"})
     public void defaultValues() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><body>\n"
@@ -503,7 +547,9 @@ public class HTMLVideoElementTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"metadata", "auto", "none", "metadata", "auto", "metadata"})
+    @Alerts(DEFAULT = {"metadata", "auto", "none", "metadata", "auto", "metadata"},
+            FF = {"auto", "auto", "none", "metadata", "auto", "auto"},
+            FF_ESR = {"auto", "auto", "none", "metadata", "auto", "auto"})
     public void preloadParse() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><body>\n"
@@ -601,7 +647,9 @@ public class HTMLVideoElementTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"NotSupportedError 1", "NotSupportedError 1", "NotSupportedError 1", "1", "1", "1"})
+    @Alerts(DEFAULT = {"NotSupportedError 1", "NotSupportedError 1", "NotSupportedError 1", "1", "1", "1"},
+            FF = {"NotSupportedError 1", "100", "0.01", "NS_ERROR_NOT_IMPLEMENTED 1", "16", "0.0625"},
+            FF_ESR = {"NotSupportedError 1", "100", "0.01", "NS_ERROR_NOT_IMPLEMENTED 1", "16", "0.0625"})
     public void playbackRateOutOfRange() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><body>\n"

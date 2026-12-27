@@ -58,7 +58,7 @@ public class XPathExpression extends HtmlUnitScriptable {
      */
     @JsxConstructor
     public void jsConstructor() {
-        // nothing to do
+        throw JavaScriptEngine.typeErrorIllegalConstructor();
     }
 
     XPathExpression(final String expression, final PrefixResolver prefixResolver,
