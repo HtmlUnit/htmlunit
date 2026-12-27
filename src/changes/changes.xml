@@ -9,6 +9,10 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                DOMException: the prototype is an Error (instanceof Error, toString()) and has a stack, all arguments
+                of the constructor are optional.
+            </action>
+            <action type="fix" dev="rbri">
                 Document: append(), prepend(), and replaceChildren() implemented. DocumentFragment.getElementById()
                 searches all descendants, and wrong selectors throw a SyntaxError. The functions contains(),
                 isEqualNode(), getRootNode(), normalize(), adoptNode(), and importNode() are fixed.

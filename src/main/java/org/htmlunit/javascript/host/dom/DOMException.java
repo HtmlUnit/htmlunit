@@ -20,6 +20,7 @@ import static org.htmlunit.javascript.configuration.SupportedBrowser.FF_ESR;
 import java.util.Arrays;
 import java.util.List;
 
+import org.htmlunit.corejs.javascript.RhinoException;
 import org.htmlunit.javascript.HtmlUnitScriptable;
 import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.javascript.configuration.JsxAnyReturnType;
@@ -242,37 +243,52 @@ public class DOMException extends HtmlUnitScriptable {
 
     /**
      * JavaScript constructor.
-     * @param message a description of the exception. If not present, the empty string '' is used
-     * @param error If the specified name is a standard error name,
-     *        then getting the code property of the DOMException object will return the
-     *        code number corresponding to the specified name.
-     *        If not present, the string 'Error' is used.
+     *
+     * @param message the optional message
+     * @param error the optional name
      */
     @JsxConstructor
-    public void jsConstructor(final String message, final Object error) {
-        message_ = message;
+    public void jsConstructor(final Object message, final Object error) {
+        message_ = JavaScriptEngine.isUndefined(message) ? "" : JavaScriptEngine.toString(message);
 
-        if (error == null) {
-            code_ = 0;
-            name_ = null;
-            return;
-        }
-
-        if (JavaScriptEngine.isUndefined(error)) {
-            code_ = 0;
-            name_ = "Error";
-            return;
-        }
-
-        name_ = JavaScriptEngine.toString(error);
-
+        name_ = JavaScriptEngine.isUndefined(error) ? "Error" : JavaScriptEngine.toString(error);
         final int idx = COMMON_ERROR_NAMES.indexOf(name_);
-        if (idx != -1) {
-            code_ = toLegacyCode(idx + 1);
-            return;
-        }
+        code_ = idx == -1 ? 0 : toLegacyCode(idx + 1);
+    }
 
-        code_ = 0;
+    /**
+     * Sets the property {@code stack}, the format is the same as for an {@code Error}.
+     *
+     * @param error an error created at the current position of the script
+     */
+    public void setStack(final RhinoException error) {
+        defineProperty("stack", jsToString() + "\n" + error.getScriptStackTrace(), DONTENUM);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Object getDefaultValue(final Class<?> hint) {
+        if (getPrototype() != null && (hint == null || String.class.equals(hint))) {
+            return jsToString();
+        }
+        return super.getDefaultValue(hint);
+    }
+
+    /**
+     * Returns the name and the message like {@code Error.prototype.toString()}.
+     *
+     * @return the name and the message
+     */
+    public String jsToString() {
+        if (message_ == null || message_.isEmpty()) {
+            return name_;
+        }
+        if (name_.isEmpty()) {
+            return message_;
+        }
+        return name_ + ": " + message_;
     }
 
     private static int toLegacyCode(final int error) {

@@ -356,6 +356,10 @@ public enum BrowserVersionFeatures {
     @BrowserFeature({FF, FF_ESR})
     JS_DOCUMENT_SELECTION_RANGE_COUNT,
 
+    /** The prototype of the errors has the properties 'fileName' and 'lineNumber'. */
+    @BrowserFeature({FF, FF_ESR})
+    JS_ERROR_FILE_NAME_AND_LINE_NUMBER,
+
     /** Javascript {@code Error.stackTraceLimit}. */
     @BrowserFeature({CHROME, EDGE})
     JS_ERROR_STACK_TRACE_LIMIT,

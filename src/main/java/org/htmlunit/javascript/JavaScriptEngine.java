@@ -14,6 +14,7 @@
  */
 package org.htmlunit.javascript;
 
+import static org.htmlunit.BrowserVersionFeatures.JS_ERROR_FILE_NAME_AND_LINE_NUMBER;
 import static org.htmlunit.BrowserVersionFeatures.JS_ERROR_STACK_TRACE_LIMIT;
 import static org.htmlunit.BrowserVersionFeatures.JS_ERROR_STACK_TRACE_LIMIT_128;
 import static org.htmlunit.BrowserVersionFeatures.JS_WINDOW_INSTALL_TRIGGER_NULL;
@@ -353,7 +354,11 @@ public class JavaScriptEngine implements AbstractJavaScriptEngine<Script> {
                 prototypesPerJSName.put(jsClassName, classPrototype);
                 prototype = classPrototype;
 
-                if (extendedClassName == null) {
+                if (config.getHostClass() == DOMException.class) {
+                    // WebIDL: the prototype of the DOMException prototype is Error.prototype
+                    classPrototype.setPrototype(ScriptableObject.getClassPrototype(scope, "Error"));
+                }
+                else if (extendedClassName == null) {
                     classPrototype.setPrototype(objectPrototype);
                 }
                 else {
@@ -394,6 +399,51 @@ public class JavaScriptEngine implements AbstractJavaScriptEngine<Script> {
                     }
                 }
             }
+        }
+    }
+
+    /**
+     * Replaces {@code Error.prototype.toString()}; the original function supports only the errors of the
+     * script engine, but a {@link DOMException} is an error also.
+     *
+     * @param scope the scope
+     */
+    private static void installErrorToString(final TopLevel scope) {
+        final ScriptableObject errorPrototype = (ScriptableObject) ScriptableObject.getClassPrototype(scope, "Error");
+        final BaseFunction original = (BaseFunction) ScriptableObject.getProperty(errorPrototype, "toString");
+        errorPrototype.defineProperty("toString", new ErrorToStringFunction(scope, original),
+                ScriptableObject.DONTENUM);
+    }
+
+    /**
+     * The function {@code Error.prototype.toString()}.
+     */
+    private static final class ErrorToStringFunction extends BaseFunction {
+        private final BaseFunction original_;
+
+        ErrorToStringFunction(final TopLevel scope, final BaseFunction original) {
+            super(scope, ScriptableObject.getFunctionPrototype(scope));
+            original_ = original;
+        }
+
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        public Object call(final Context cx, final Object nt, final VarScope scope,
+                final Object thisObj, final Object[] args) {
+            if (thisObj instanceof DOMException exception) {
+                return exception.jsToString();
+            }
+            return original_.call(cx, nt, scope, thisObj, args);
+        }
+
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        public String getFunctionName() {
+            return "toString";
         }
     }
 
@@ -488,6 +538,12 @@ public class JavaScriptEngine implements AbstractJavaScriptEngine<Script> {
         }
         else if (browserVersion.hasFeature(JS_ERROR_STACK_TRACE_LIMIT_128)) {
             errorObject.defineProperty("stackTraceLimit", 128, ScriptableObject.EMPTY);
+        }
+
+        installErrorToString(scope);
+        if (!browserVersion.hasFeature(JS_ERROR_FILE_NAME_AND_LINE_NUMBER)) {
+            deleteProperties((ScriptableObject) ScriptableObject.getClassPrototype(scope, "Error"),
+                    "fileName", "lineNumber");
         }
 
         // add Intl
@@ -1516,6 +1572,7 @@ public class JavaScriptEngine implements AbstractJavaScriptEngine<Script> {
             fileName = fileName.replaceFirst("script in (.*) from .*", "$1");
         }
         domException.setLocation(fileName, helper.lineNumber());
+        domException.setStack(helper);
 
         return new JavaScriptException(domException, fileName, helper.lineNumber());
     }
