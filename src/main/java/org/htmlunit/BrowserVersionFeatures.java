@@ -684,6 +684,10 @@ public enum BrowserVersionFeatures {
     @BrowserFeature({FF, FF_ESR})
     REFERRER_POLICY_IGNORE_CROSS_SITE_RELAXING,
 
+    /** The '|' in the path of an url is percent-encoded; the URL Standard does not encode it. */
+    @BrowserFeature({CHROME, EDGE})
+    URL_PATH_ENCODES_PIPE,
+
     /**
      * Indicates that the Browser handles async and sync network errors the same way.
      */

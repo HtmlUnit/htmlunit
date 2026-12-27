@@ -2279,6 +2279,128 @@ public class URLTest extends WebDriverTestCase {
     }
 
     /**
+     * Chrome encodes a '|' inside of the path.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"http://x.y/a%7Cb[1]?c|d#e|f",
+                       "/a%7Cb[1]",
+                       "http://x.y/p%7Cq/a%7Cb",
+                       "http://x.y/%7C"},
+            FF = {"http://x.y/a|b[1]?c|d#e|f",
+                       "/a|b[1]",
+                       "http://x.y/p|q/a|b",
+                       "http://x.y/|"},
+            FF_ESR = {"http://x.y/a|b[1]?c|d#e|f",
+                       "/a|b[1]",
+                       "http://x.y/p|q/a|b",
+                       "http://x.y/|"})
+    public void pipeInPath() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var url = new URL('http://x.y/a|b[1]?c|d#e|f');\n"
+            + "  log(url.href);\n"
+            + "  log(url.pathname);\n"
+            + "  log(new URL('a|b', 'http://x.y/p|q/').href);\n"
+            + "  log(URL.parse('http://x.y/|').href);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Chrome encodes a '|' inside of the path.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"http://x.y/a%7C%7Cb?q",
+                       "http://x.y/c%7C"},
+            FF = {"http://x.y/a||b?q",
+                       "http://x.y/c|"},
+            FF_ESR = {"http://x.y/a||b?q",
+                       "http://x.y/c|"})
+    public void pipeInPathSetter() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var url = new URL('http://x.y/?q');\n"
+            + "  url.pathname = '/a||b';\n"
+            + "  log(url.href);\n"
+            + "  url.href = 'http://x.y/c|';\n"
+            + "  log(url.href);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Chrome encodes a '|' inside of the path of all hierarchical urls.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"foo://x.y/a%7Cb",
+                       "foo:/a%7Cb"},
+            FF = {"foo://x.y/a|b",
+                       "foo:/a|b"},
+            FF_ESR = {"foo://x.y/a|b",
+                       "foo:/a|b"})
+    public void pipeInPathNotSpecial() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  log(new URL('foo://x.y/a|b').href);\n"
+            + "  log(new URL('foo:/a|b').href);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * A '|' inside of an opaque path is not encoded.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"data:a|b", "foo:a|b", "blob:http://x.y/a|b"})
+    public void pipeInOpaquePath() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  log(new URL('data:a|b').href);\n"
+            + "  log(new URL('foo:a|b').href);\n"
+            + "  log(new URL('blob:http://x.y/a|b').href);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * An already encoded '|' is not changed.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("http://x.y/a%7Cb%7cc")
+    public void pipeInPathEncoded() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  log(new URL('http://x.y/a%7Cb%7cc').href);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
      * @throws Exception if the test fails
      */
     @Test

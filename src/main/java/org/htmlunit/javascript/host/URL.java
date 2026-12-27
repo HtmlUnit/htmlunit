@@ -97,13 +97,17 @@ public class URL extends HtmlUnitScriptable {
     }
 
     /**
-     * Sets the parsed url; in Firefox a file url has no host 'localhost'.
+     * Sets the parsed url; in Firefox a file url has no host 'localhost', and Chrome encodes a '|' inside of the path.
      *
      * @param url the parsed url
      */
     private void setUrl(final java.net.URL url) {
         if ("file".equals(url.getProtocol()) && fileWithoutHost()) {
             url_ = UrlUtils.removeLocalhostFromFileUrl(url);
+        }
+        else if (url.getPath().indexOf('|') > -1) {
+            // the internal url of URLSearchParams has no scope and therefore no browser version
+            url_ = UrlUtils.encodePipeInPath(url, getBrowserVersion());
         }
         else {
             url_ = url;
@@ -447,7 +451,7 @@ public class URL extends HtmlUnitScriptable {
             return;
         }
 
-        url_ = UrlUtils.getUrlWithNewPathLikeSetter(url_, path);
+        setUrl(UrlUtils.getUrlWithNewPathLikeSetter(url_, path));
     }
 
     /**

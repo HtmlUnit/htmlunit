@@ -1822,4 +1822,26 @@ public class HTMLImageElementTest extends WebDriverTestCase {
         expandExpectedAlertsVariables(URL_FIRST);
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * Chrome encodes a '|' inside of the path.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = "http://localhost:1/a%7Cb",
+            FF = "http://localhost:1/a|b",
+            FF_ESR = "http://localhost:1/a|b")
+    public void srcPipeInPath() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var img = document.createElement('img');\n"
+            + "  img.src = 'http://localhost:1/a|b';\n"
+            + "  log(img.src);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

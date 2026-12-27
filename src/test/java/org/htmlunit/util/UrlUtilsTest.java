@@ -21,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -28,6 +29,7 @@ import java.net.InetAddress;
 import java.net.MalformedURLException;
 import java.net.URL;
 
+import org.htmlunit.BrowserVersion;
 import org.htmlunit.protocol.AnyHandler;
 import org.junit.jupiter.api.Test;
 
@@ -1354,5 +1356,39 @@ public class UrlUtilsTest {
                 UrlUtils.toURI(new URL("http://localhost/a[1]|%5B"), null).toString());
         assertEquals("http://localhost/?a%5B1%5D=%7B%7D%7C%5E%60%5C%5B",
                 UrlUtils.toURI(new URL("http://localhost"), "a[1]={}|^`\\%5B").toString());
+    }
+
+    /**
+     * Test for {@link UrlUtils#encodeUrl(URL, java.nio.charset.Charset, BrowserVersion)}.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void encodeUrlBrowserVersion() throws Exception {
+        final URL url = new URL("http://localhost/a|b c?d|e#f|g");
+        assertEquals("http://localhost/a%7Cb%20c?d|e#f|g",
+                UrlUtils.encodeUrl(url, ISO_8859_1).toExternalForm());
+        assertEquals("http://localhost/a%7Cb%20c?d|e#f|g",
+                UrlUtils.encodeUrl(url, ISO_8859_1, BrowserVersion.CHROME).toExternalForm());
+        assertEquals("http://localhost/a|b%20c?d|e#f|g",
+                UrlUtils.encodeUrl(url, ISO_8859_1, BrowserVersion.FIREFOX).toExternalForm());
+    }
+
+    /**
+     * Test for {@link UrlUtils#encodePipeInPath(URL, BrowserVersion)}.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void encodePipeInPath() throws Exception {
+        final URL url = new URL("http://localhost/a|b?d|e#f|g");
+        assertEquals("http://localhost/a%7Cb?d|e#f|g",
+                UrlUtils.encodePipeInPath(url, BrowserVersion.CHROME).toExternalForm());
+        assertSame(url, UrlUtils.encodePipeInPath(url, BrowserVersion.FIREFOX));
+
+        final URL noPath = new URL("http://localhost?d|e");
+        assertSame(noPath, UrlUtils.encodePipeInPath(noPath, BrowserVersion.CHROME));
+        final URL opaque = UrlUtils.toUrlUnsafe("mailto:a|b");
+        assertSame(opaque, UrlUtils.encodePipeInPath(opaque, BrowserVersion.CHROME));
     }
 }

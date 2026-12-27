@@ -1294,7 +1294,8 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
             final HtmlPage page = getDomElement().getHtmlPageOrNull();
             // like the browsers: the url is resolved and encoded (e.g. 'img .png' -> 'img%20.png')
             final URL url = UrlUtils.encodeUrl(
-                    page.getFullyQualifiedUrl(image.substring(5, image.length() - 2)), page.getCharset());
+                    page.getFullyQualifiedUrl(image.substring(5, image.length() - 2)), page.getCharset(),
+                    page.getWebClient().getBrowserVersion());
             return "url(\"" + url + "\")";
         }
         catch (final Exception ignored) {

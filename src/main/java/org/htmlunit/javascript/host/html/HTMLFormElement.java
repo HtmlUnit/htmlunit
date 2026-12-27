@@ -172,7 +172,8 @@ public class HTMLFormElement extends HTMLElement implements Function {
         final String action = getHtmlForm().getActionAttribute();
 
         try {
-            return ((HtmlPage) getHtmlForm().getPage()).getFullyQualifiedUrl(action).toExternalForm();
+            final HtmlPage page = (HtmlPage) getHtmlForm().getPage();
+            return serializeUrl(page, page.getFullyQualifiedUrl(action));
         }
         catch (final MalformedURLException ignored) {
             // nothing, return action attribute

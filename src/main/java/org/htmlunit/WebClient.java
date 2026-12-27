@@ -1905,7 +1905,7 @@ public class WebClient implements Serializable, AutoCloseable {
         WebAssert.notNull("method", method);
         WebAssert.notNull("parameters", parameters);
 
-        url = UrlUtils.encodeUrl(url, webRequest.getCharset());
+        url = UrlUtils.encodeUrl(url, webRequest.getCharset(), getBrowserVersion());
         webRequest.setUrl(url);
         applyReferrerPolicy(webRequest);
 

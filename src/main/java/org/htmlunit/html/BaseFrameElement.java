@@ -382,7 +382,7 @@ public abstract class BaseFrameElement extends HtmlElement {
                 return true;
             }
 
-            final URL encUrl = UrlUtils.encodeUrl(url, charset);
+            final URL encUrl = UrlUtils.encodeUrl(url, charset, getPage().getWebClient().getBrowserVersion());
             if (UrlUtils.sameFile(encUrl, window.getEnclosedPage().getUrl())) {
                 return true;
             }

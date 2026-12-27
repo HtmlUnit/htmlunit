@@ -2034,4 +2034,43 @@ public class HTMLAnchorElement2Test extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * Chrome encodes a '|' inside of the path.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"/a%7Cb",
+                       "http://x.y/a%7Cb?c|d",
+                       "http://x.y/a|b?c|d",
+                       "http://x.y/e%7Cf?c|d",
+                       "http://x.y/e%7Cf?c|d"},
+            FF = {"/a|b",
+                       "http://x.y/a|b?c|d",
+                       "http://x.y/a|b?c|d",
+                       "http://x.y/e|f?c|d",
+                       "http://x.y/e|f?c|d"},
+            FF_ESR = {"/a|b",
+                       "http://x.y/a|b?c|d",
+                       "http://x.y/a|b?c|d",
+                       "http://x.y/e|f?c|d",
+                       "http://x.y/e|f?c|d"})
+    public void pipeInPath() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var elem = document.createElement('a');\n"
+            + "  elem.href = 'http://x.y/a|b?c|d';\n"
+            + "  log(elem.pathname);\n"
+            + "  log(elem.href);\n"
+            + "  log(elem.getAttribute('href'));\n"
+            + "  elem.pathname = '/e|f';\n"
+            + "  log(elem.href);\n"
+            + "  log(elem.getAttribute('href'));\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

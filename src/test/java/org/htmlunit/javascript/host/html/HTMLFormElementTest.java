@@ -5248,4 +5248,31 @@ public class HTMLFormElementTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * The action is normalized; Chrome encodes a '|' inside of the path.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"http://x.y/b%20c",
+                       "http://x.y/a%7Cb?c|d%22"},
+            FF = {"http://x.y/b%20c",
+                       "http://x.y/a|b?c|d%22"},
+            FF_ESR = {"http://x.y/b%20c",
+                       "http://x.y/a|b?c|d%22"})
+    public void actionEncoded() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var form = document.createElement('form');\n"
+            + "  form.action = 'HTTP://X.y:80/a/../b c';\n"
+            + "  log(form.action);\n"
+            + "  form.action = 'http://x.y/a|b?c|d\"';\n"
+            + "  log(form.action);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

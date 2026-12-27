@@ -1382,4 +1382,30 @@ public class History2Test extends WebDriverTestCase {
         assertEquals(URL_THIRD.toString(), driver.getCurrentUrl());
         assertEquals(5, getMockWebConnection().getRequestCount());
     }
+
+    /**
+     * Chrome encodes a '|' inside of the path.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"/a%7Cb",
+                       "§§URL§§a%7Cb"},
+            FF = {"/a|b",
+                       "§§URL§§a|b"},
+            FF_ESR = {"/a|b",
+                       "§§URL§§a|b"})
+    public void replaceStatePipeInPath() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  history.replaceState(null, '', '/a|b');\n"
+            + "  log(location.pathname);\n"
+            + "  log(location.href);\n"
+            + "</script></body></html>";
+
+        expandExpectedAlertsVariables(URL_FIRST);
+        loadPageVerifyTitle2(html);
+    }
 }

@@ -518,7 +518,8 @@ public class HTMLAreaElement extends HTMLElement {
         if (!isAttributeDefined(href)) {
             throw new MalformedURLException("no href attribute");
         }
-        return ((HtmlPage) area.getPage()).getFullyQualifiedUrl(href);
+        return UrlUtils.encodePipeInPath(
+                ((HtmlPage) area.getPage()).getFullyQualifiedUrl(href), getBrowserVersion());
     }
 
     /**
@@ -526,7 +527,7 @@ public class HTMLAreaElement extends HTMLElement {
      * @param url the new value of the {@code href} attribute
      */
     private void setUrl(final URL url) {
-        getDomNodeOrDie().setAttribute("href", url.toString());
+        getDomNodeOrDie().setAttribute("href", UrlUtils.encodePipeInPath(url, getBrowserVersion()).toString());
     }
 
     /**

@@ -16,6 +16,7 @@ package org.htmlunit.util;
 
 import static java.nio.charset.StandardCharsets.US_ASCII;
 import static java.nio.charset.StandardCharsets.UTF_8;
+import static org.htmlunit.BrowserVersionFeatures.URL_PATH_ENCODES_PIPE;
 
 import java.io.ByteArrayOutputStream;
 import java.net.IDN;
@@ -33,6 +34,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 
+import org.htmlunit.BrowserVersion;
 import org.htmlunit.WebAssert;
 import org.htmlunit.protocol.AnyHandler;
 import org.htmlunit.protocol.javascript.JavaScriptURLConnection;
@@ -83,8 +85,8 @@ public final class UrlUtils {
     private static final String FRAGMENT_ENCODE_SET = " \"<>`";
     private static final String QUERY_ENCODE_SET = " \"#<>'";
     private static final String PATH_ENCODE_SET = " \"#<>?^`{}";
-    // Chrome also encodes the '|'; a backslash is already replaced by a slash if the url comes from a page
-    private static final String REQUEST_PATH_ENCODE_SET = PATH_ENCODE_SET + "|\\";
+    // a backslash is already replaced by a slash if the url comes from a page
+    private static final String REQUEST_PATH_ENCODE_SET = PATH_ENCODE_SET + "\\";
     private static final String USERINFO_ENCODE_SET = PATH_ENCODE_SET + "/:;=@[\\]|";
 
     private static final String FORBIDDEN_HOST_CHARS = " #/:<>?@[\\]^|%";
@@ -286,11 +288,39 @@ public final class UrlUtils {
      * <p>For example, this method changes
      * <code>"http://first/?a=b c"</code> to <code>"http://first/?a=b%20c"</code>.</p>
      *
+     * <p>A '|' inside of the path is encoded (like Chrome and Edge do it).</p>
+     *
      * @param url the URL to encode
      * @param charset the charset
      * @return the encoded URL
+     * @see #encodeUrl(URL, Charset, BrowserVersion)
      */
     public static URL encodeUrl(final URL url, final Charset charset) {
+        return encodeUrl(url, charset, true);
+    }
+
+    /**
+     * Encodes illegal characters in the specified URL like {@link #encodeUrl(URL, Charset)}; a '|' inside of
+     * the path is only encoded if the browser does this.
+     *
+     * @param url the URL to encode
+     * @param charset the charset
+     * @param browserVersion the browser version
+     * @return the encoded URL
+     */
+    public static URL encodeUrl(final URL url, final Charset charset, final BrowserVersion browserVersion) {
+        return encodeUrl(url, charset, browserVersion.hasFeature(URL_PATH_ENCODES_PIPE));
+    }
+
+    /**
+     * Encodes illegal characters in the specified URL.
+     *
+     * @param url the URL to encode
+     * @param charset the charset
+     * @param encodePipe if {@code true} a '|' inside of the path is encoded
+     * @return the encoded URL
+     */
+    private static URL encodeUrl(final URL url, final Charset charset, final boolean encodePipe) {
         if (!isNormalUrlProtocol(url.getProtocol())) {
             return url; // javascript:, about:, data: and anything not supported like foo:
         }
@@ -299,6 +329,9 @@ public final class UrlUtils {
             String path = url.getPath();
             if (path != null) {
                 path = percentEncode(path, REQUEST_PATH_ENCODE_SET, UTF_8);
+                if (encodePipe) {
+                    path = path.replace("|", "%7C");
+                }
             }
             String query = url.getQuery();
             if (query != null) {
@@ -315,6 +348,29 @@ public final class UrlUtils {
         catch (final MalformedURLException e) {
             // Impossible... I think.
             throw new RuntimeException(e);
+        }
+    }
+
+    /**
+     * Returns the URL with every '|' inside of the path percent-encoded if the browser does this. The URL Standard
+     * does not encode this char. Opaque paths (e.g. of {@code data:} urls) are not changed.
+     *
+     * @param url the URL
+     * @param browserVersion the browser version
+     * @return the new URL or the given URL if there is nothing to encode
+     * @see <a href="https://url.spec.whatwg.org/#path-percent-encode-set">URL Standard - path
+     *        percent-encode set</a>
+     */
+    public static URL encodePipeInPath(final URL url, final BrowserVersion browserVersion) {
+        final String path = url.getPath();
+        if (path.indexOf('|') == -1 || path.charAt(0) != '/' || !browserVersion.hasFeature(URL_PATH_ENCODES_PIPE)) {
+            return url;
+        }
+        try {
+            return getUrlWithNewPath(url, path.replace("|", "%7C"));
+        }
+        catch (final MalformedURLException e) {
+            return url;
         }
     }
 

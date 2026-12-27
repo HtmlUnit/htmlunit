@@ -1220,7 +1220,9 @@ public class HTMLElement extends Element {
      * @throws MalformedURLException if the url is not valid
      */
     static String serializeUrl(final HtmlPage page, final URL url) throws MalformedURLException {
-        return UrlUtils.serialize(UrlUtils.parseAbsoluteUrl(url.toExternalForm(), page.getCharset()));
+        return UrlUtils.serialize(UrlUtils.encodePipeInPath(
+                UrlUtils.parseAbsoluteUrl(url.toExternalForm(), page.getCharset()),
+                page.getWebClient().getBrowserVersion()));
     }
 
     /**

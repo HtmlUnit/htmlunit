@@ -162,7 +162,8 @@ public class HTMLAnchorElement extends HTMLElement {
      */
     private URL getUrl() throws MalformedURLException {
         final HtmlAnchor anchor = (HtmlAnchor) getDomNodeOrDie();
-        return ((HtmlPage) anchor.getPage()).getFullyQualifiedUrl(anchor.getHrefAttribute());
+        return UrlUtils.encodePipeInPath(
+                ((HtmlPage) anchor.getPage()).getFullyQualifiedUrl(anchor.getHrefAttribute()), getBrowserVersion());
     }
 
     /**
@@ -170,7 +171,7 @@ public class HTMLAnchorElement extends HTMLElement {
      * @param url the new value of the {@code href} attribute
      */
     private void setUrl(final URL url) {
-        getDomNodeOrDie().setAttribute("href", url.toString());
+        getDomNodeOrDie().setAttribute("href", UrlUtils.encodePipeInPath(url, getBrowserVersion()).toString());
     }
 
     /**

@@ -100,14 +100,14 @@ public class History implements Serializable {
             return webRequest_.getUrl();
         }
 
-        void setUrl(final URL url, final Page page) {
+        void setUrl(final URL url, final Page page, final BrowserVersion browserVersion) {
             if (url != null) {
                 WebWindow webWindow = null;
                 if (page != null) {
                     webWindow = page.getEnclosingWindow();
                 }
 
-                final URL encoded = UrlUtils.encodeUrl(url, webRequest_.getCharset());
+                final URL encoded = UrlUtils.encodeUrl(url, webRequest_.getCharset(), browserVersion);
                 webRequest_.setUrl(encoded);
                 if (page != null) {
                     page.getWebResponse().getWebRequest().setUrl(encoded);
@@ -330,7 +330,7 @@ public class History implements Serializable {
                 page = window_.getEnclosedPage();
             }
 
-            entry.setUrl(url, page);
+            entry.setUrl(url, page, window_.getWebClient().getBrowserVersion());
             entry.setState(state);
         }
     }
@@ -346,7 +346,7 @@ public class History implements Serializable {
         final HistoryEntry entry = addPage(page);
 
         if (entry != null) {
-            entry.setUrl(url, page);
+            entry.setUrl(url, page, window_.getWebClient().getBrowserVersion());
             entry.setState(state);
         }
     }
