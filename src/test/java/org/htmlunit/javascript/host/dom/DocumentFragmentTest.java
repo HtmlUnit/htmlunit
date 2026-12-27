@@ -26,6 +26,7 @@ import org.junit.jupiter.api.Test;
  * @author Ahmed Ashour
  * @author Ronald Brill
  * @author Frank Danek
+ * @author Eduardo Afonso
  */
 public class DocumentFragmentTest extends WebDriverTestCase {
 
@@ -1586,6 +1587,64 @@ public class DocumentFragmentTest extends WebDriverTestCase {
             + "</script></head>\n"
             + "<body onload='test()'>\n"
             + "</body></html>";
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Text and comment nodes are ignored.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"P", "null"})
+    public void getElementById_textAndCommentChildren() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var frag = document.createDocumentFragment();\n"
+            + "    frag.appendChild(document.createTextNode('text'));\n"
+            + "    frag.appendChild(document.createComment('comment'));\n"
+            + "    var p = document.createElement('p');\n"
+            + "    p.id = 'a';\n"
+            + "    frag.appendChild(p);\n"
+            + "    log(frag.getElementById('a').tagName);\n"
+            + "    log(frag.getElementById('unknown'));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * All descendants are searched, the first one in tree order is returned.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"B", "P"})
+    public void getElementById_descendant() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var frag = document.createDocumentFragment();\n"
+            + "    var p = document.createElement('p');\n"
+            + "    p.id = 'a';\n"
+            + "    p.innerHTML = \"<i><b id='b'>x</b></i>\";\n"
+            + "    frag.appendChild(p);\n"
+            + "    var div = document.createElement('div');\n"
+            + "    div.id = 'a';\n"
+            + "    frag.appendChild(div);\n"
+            + "    log(frag.getElementById('b').tagName);\n"
+            + "    log(frag.getElementById('a').tagName);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body></html>";
+
         loadPageVerifyTitle2(html);
     }
 }
