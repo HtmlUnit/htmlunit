@@ -2081,12 +2081,15 @@ public class Location2Test extends WebDriverTestCase {
 
     /**
      * The port is not changed, but the page is loaded again.
+     * Firefox throws one of its internal exceptions and does not navigate.
      * @throws Exception if the test fails
      */
     @Test
     @Alerts(DEFAULT = {"§§URL§§second/", "loads 2"},
             FF = {"NS_ERROR_PORT_ACCESS_NOT_ALLOWED/Exception", "§§URL§§second/", "loads 1"},
             FF_ESR = {"NS_ERROR_PORT_ACCESS_NOT_ALLOWED/Exception", "§§URL§§second/", "loads 1"})
+    @HtmlUnitNYI(FF = {"§§URL§§second/", "loads 2"},
+            FF_ESR = {"§§URL§§second/", "loads 2"})
     public void setPortInvalid() throws Exception {
         expandExpectedAlertsVariables(URL_FIRST.toExternalForm(), PORT);
         setFrameLocation("port", "abc");
@@ -2094,12 +2097,15 @@ public class Location2Test extends WebDriverTestCase {
 
     /**
      * The port is not changed, but the page is loaded again.
+     * Firefox throws one of its internal exceptions and does not navigate.
      * @throws Exception if the test fails
      */
     @Test
     @Alerts(DEFAULT = {"§§URL§§second/", "loads 2"},
             FF = {"NS_ERROR_MALFORMED_URI/Exception", "§§URL§§second/", "loads 1"},
             FF_ESR = {"NS_ERROR_MALFORMED_URI/Exception", "§§URL§§second/", "loads 1"})
+    @HtmlUnitNYI(FF = {"§§URL§§second/", "loads 2"},
+            FF_ESR = {"§§URL§§second/", "loads 2"})
     public void setPortOverflow() throws Exception {
         expandExpectedAlertsVariables(URL_FIRST.toExternalForm(), PORT);
         setFrameLocation("port", "99999");
@@ -2184,12 +2190,15 @@ public class Location2Test extends WebDriverTestCase {
 
     /**
      * The question mark is still there.
+     * Firefox removes it.
      * @throws Exception if the test fails
      */
     @Test
     @Alerts(DEFAULT = {"§§URL§§second/?", "loads 2"},
             FF = {"§§URL§§second/", "loads 2"},
             FF_ESR = {"§§URL§§second/", "loads 2"})
+    @HtmlUnitNYI(FF = {"§§URL§§second/?", "loads 2"},
+            FF_ESR = {"§§URL§§second/?", "loads 2"})
     public void setSearchEmpty() throws Exception {
         expandExpectedAlertsVariables(URL_FIRST.toExternalForm(), PORT);
         setFrameLocation("search", "");
@@ -2241,12 +2250,15 @@ public class Location2Test extends WebDriverTestCase {
 
     /**
      * The host is required.
+     * Firefox throws one of its internal exceptions.
      * @throws Exception if the test fails
      */
     @Test
     @Alerts(DEFAULT = {"SyntaxError/DOMException", "§§URL§§second/", "loads 1"},
             FF = {"NS_ERROR_UNEXPECTED/Exception", "§§URL§§second/", "loads 1"},
             FF_ESR = {"NS_ERROR_UNEXPECTED/Exception", "§§URL§§second/", "loads 1"})
+    @HtmlUnitNYI(FF = {"SyntaxError/DOMException", "§§URL§§second/", "loads 1"},
+            FF_ESR = {"SyntaxError/DOMException", "§§URL§§second/", "loads 1"})
     public void setHostEmpty() throws Exception {
         expandExpectedAlertsVariables(URL_FIRST.toExternalForm(), PORT);
         setFrameLocation("host", "");
@@ -2254,12 +2266,15 @@ public class Location2Test extends WebDriverTestCase {
 
     /**
      * Tabs are removed, the host is empty.
+     * Firefox throws one of its internal exceptions.
      * @throws Exception if the test fails
      */
     @Test
     @Alerts(DEFAULT = {"SyntaxError/DOMException", "§§URL§§second/", "loads 1"},
             FF = {"NS_ERROR_UNEXPECTED/Exception", "§§URL§§second/", "loads 1"},
             FF_ESR = {"NS_ERROR_UNEXPECTED/Exception", "§§URL§§second/", "loads 1"})
+    @HtmlUnitNYI(FF = {"SyntaxError/DOMException", "§§URL§§second/", "loads 1"},
+            FF_ESR = {"SyntaxError/DOMException", "§§URL§§second/", "loads 1"})
     public void setHostOnlyTab() throws Exception {
         expandExpectedAlertsVariables(URL_FIRST.toExternalForm(), PORT);
         setFrameLocation("host", "\\t");
@@ -2267,12 +2282,15 @@ public class Location2Test extends WebDriverTestCase {
 
     /**
      * The host in front of the slash is empty.
+     * Firefox throws one of its internal exceptions.
      * @throws Exception if the test fails
      */
     @Test
     @Alerts(DEFAULT = {"SyntaxError/DOMException", "§§URL§§second/", "loads 1"},
             FF = {"NS_ERROR_UNEXPECTED/Exception", "§§URL§§second/", "loads 1"},
             FF_ESR = {"NS_ERROR_UNEXPECTED/Exception", "§§URL§§second/", "loads 1"})
+    @HtmlUnitNYI(FF = {"SyntaxError/DOMException", "§§URL§§second/", "loads 1"},
+            FF_ESR = {"SyntaxError/DOMException", "§§URL§§second/", "loads 1"})
     public void setHostOnlyPath() throws Exception {
         expandExpectedAlertsVariables(URL_FIRST.toExternalForm(), PORT);
         setFrameLocation("host", "/x");
@@ -2280,12 +2298,15 @@ public class Location2Test extends WebDriverTestCase {
 
     /**
      * The host contains a forbidden character.
+     * Firefox throws one of its internal exceptions.
      * @throws Exception if the test fails
      */
     @Test
     @Alerts(DEFAULT = {"SyntaxError/DOMException", "§§URL§§second/", "loads 1"},
             FF = {"NS_ERROR_MALFORMED_URI/Exception", "§§URL§§second/", "loads 1"},
             FF_ESR = {"NS_ERROR_MALFORMED_URI/Exception", "§§URL§§second/", "loads 1"})
+    @HtmlUnitNYI(FF = {"SyntaxError/DOMException", "§§URL§§second/", "loads 1"},
+            FF_ESR = {"SyntaxError/DOMException", "§§URL§§second/", "loads 1"})
     public void setHostInvalid() throws Exception {
         expandExpectedAlertsVariables(URL_FIRST.toExternalForm(), PORT);
         setFrameLocation("host", "a<b");
@@ -2293,12 +2314,15 @@ public class Location2Test extends WebDriverTestCase {
 
     /**
      * The last part of the address is too large.
+     * Firefox throws one of its internal exceptions.
      * @throws Exception if the test fails
      */
     @Test
     @Alerts(DEFAULT = {"SyntaxError/DOMException", "§§URL§§second/", "loads 1"},
             FF = {"NS_ERROR_FAILURE/Exception", "§§URL§§second/", "loads 1"},
             FF_ESR = {"NS_ERROR_FAILURE/Exception", "§§URL§§second/", "loads 1"})
+    @HtmlUnitNYI(FF = {"SyntaxError/DOMException", "§§URL§§second/", "loads 1"},
+            FF_ESR = {"SyntaxError/DOMException", "§§URL§§second/", "loads 1"})
     public void setHostInvalidIPv4() throws Exception {
         expandExpectedAlertsVariables(URL_FIRST.toExternalForm(), PORT);
         setFrameLocation("host", "1.2.3.256");
@@ -2306,12 +2330,15 @@ public class Location2Test extends WebDriverTestCase {
 
     /**
      * The closing bracket is missing.
+     * Firefox throws one of its internal exceptions.
      * @throws Exception if the test fails
      */
     @Test
     @Alerts(DEFAULT = {"SyntaxError/DOMException", "§§URL§§second/", "loads 1"},
             FF = {"NS_ERROR_MALFORMED_URI/Exception", "§§URL§§second/", "loads 1"},
             FF_ESR = {"NS_ERROR_MALFORMED_URI/Exception", "§§URL§§second/", "loads 1"})
+    @HtmlUnitNYI(FF = {"SyntaxError/DOMException", "§§URL§§second/", "loads 1"},
+            FF_ESR = {"SyntaxError/DOMException", "§§URL§§second/", "loads 1"})
     public void setHostInvalidIPv6() throws Exception {
         expandExpectedAlertsVariables(URL_FIRST.toExternalForm(), PORT);
         setFrameLocation("host", "[::1");
@@ -2319,12 +2346,15 @@ public class Location2Test extends WebDriverTestCase {
 
     /**
      * The url is not changed, but loaded again.
+     * Firefox throws one of its internal exceptions and does not navigate.
      * @throws Exception if the test fails
      */
     @Test
     @Alerts(DEFAULT = {"§§URL§§second/", "loads 2"},
             FF = {"NS_ERROR_UNEXPECTED/Exception", "§§URL§§second/", "loads 1"},
             FF_ESR = {"NS_ERROR_UNEXPECTED/Exception", "§§URL§§second/", "loads 1"})
+    @HtmlUnitNYI(FF = {"§§URL§§second/", "loads 2"},
+            FF_ESR = {"§§URL§§second/", "loads 2"})
     public void setHostOnlyPort() throws Exception {
         expandExpectedAlertsVariables(URL_FIRST.toExternalForm(), PORT);
         setFrameLocation("host", ":81");
@@ -2332,12 +2362,15 @@ public class Location2Test extends WebDriverTestCase {
 
     /**
      * The host is required.
+     * Firefox throws one of its internal exceptions.
      * @throws Exception if the test fails
      */
     @Test
     @Alerts(DEFAULT = {"SyntaxError/DOMException", "§§URL§§second/", "loads 1"},
             FF = {"NS_ERROR_UNEXPECTED/Exception", "§§URL§§second/", "loads 1"},
             FF_ESR = {"NS_ERROR_UNEXPECTED/Exception", "§§URL§§second/", "loads 1"})
+    @HtmlUnitNYI(FF = {"SyntaxError/DOMException", "§§URL§§second/", "loads 1"},
+            FF_ESR = {"SyntaxError/DOMException", "§§URL§§second/", "loads 1"})
     public void setHostnameEmpty() throws Exception {
         expandExpectedAlertsVariables(URL_FIRST.toExternalForm(), PORT);
         setFrameLocation("hostname", "");
@@ -2345,12 +2378,15 @@ public class Location2Test extends WebDriverTestCase {
 
     /**
      * The host contains a forbidden character.
+     * Firefox throws one of its internal exceptions.
      * @throws Exception if the test fails
      */
     @Test
     @Alerts(DEFAULT = {"SyntaxError/DOMException", "§§URL§§second/", "loads 1"},
             FF = {"NS_ERROR_MALFORMED_URI/Exception", "§§URL§§second/", "loads 1"},
             FF_ESR = {"NS_ERROR_MALFORMED_URI/Exception", "§§URL§§second/", "loads 1"})
+    @HtmlUnitNYI(FF = {"SyntaxError/DOMException", "§§URL§§second/", "loads 1"},
+            FF_ESR = {"SyntaxError/DOMException", "§§URL§§second/", "loads 1"})
     public void setHostnameInvalid() throws Exception {
         expandExpectedAlertsVariables(URL_FIRST.toExternalForm(), PORT);
         setFrameLocation("hostname", "a<b");
@@ -2358,12 +2394,15 @@ public class Location2Test extends WebDriverTestCase {
 
     /**
      * A port is not allowed.
+     * Firefox throws one of its internal exceptions.
      * @throws Exception if the test fails
      */
     @Test
     @Alerts(DEFAULT = {"SyntaxError/DOMException", "§§URL§§second/", "loads 1"},
             FF = {"NS_ERROR_MALFORMED_URI/Exception", "§§URL§§second/", "loads 1"},
             FF_ESR = {"NS_ERROR_MALFORMED_URI/Exception", "§§URL§§second/", "loads 1"})
+    @HtmlUnitNYI(FF = {"SyntaxError/DOMException", "§§URL§§second/", "loads 1"},
+            FF_ESR = {"SyntaxError/DOMException", "§§URL§§second/", "loads 1"})
     public void setHostnameWithPort() throws Exception {
         expandExpectedAlertsVariables(URL_FIRST.toExternalForm(), PORT);
         setFrameLocation("hostname", "127.0.0.1:81");
@@ -2371,12 +2410,15 @@ public class Location2Test extends WebDriverTestCase {
 
     /**
      * A port is not allowed.
+     * Firefox throws one of its internal exceptions.
      * @throws Exception if the test fails
      */
     @Test
     @Alerts(DEFAULT = {"SyntaxError/DOMException", "§§URL§§second/", "loads 1"},
             FF = {"NS_ERROR_MALFORMED_URI/Exception", "§§URL§§second/", "loads 1"},
             FF_ESR = {"NS_ERROR_MALFORMED_URI/Exception", "§§URL§§second/", "loads 1"})
+    @HtmlUnitNYI(FF = {"SyntaxError/DOMException", "§§URL§§second/", "loads 1"},
+            FF_ESR = {"SyntaxError/DOMException", "§§URL§§second/", "loads 1"})
     public void setHostnameOnlyPort() throws Exception {
         expandExpectedAlertsVariables(URL_FIRST.toExternalForm(), PORT);
         setFrameLocation("hostname", ":81");
@@ -2395,12 +2437,15 @@ public class Location2Test extends WebDriverTestCase {
 
     /**
      * There is no host to change and no error.
+     * Firefox throws one of its internal exceptions.
      * @throws Exception if the test fails
      */
     @Test
     @Alerts(DEFAULT = {"about:blank", "about:blank"},
             FF = "NS_ERROR_FAILURE/Exception",
             FF_ESR = "NS_ERROR_FAILURE/Exception")
+    @HtmlUnitNYI(FF = {"about:blank", "about:blank"},
+            FF_ESR = {"about:blank", "about:blank"})
     public void setHostEmptyAboutBlank() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><body>\n"
