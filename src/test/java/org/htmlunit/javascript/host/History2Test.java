@@ -687,10 +687,6 @@ public class History2Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"href=§§URL§§", "href=§§URL§§[object%20Object]"})
-    @HtmlUnitNYI(CHROME = {"href=§§URL§§", "href=§§URL§§%5Bobject%20Object%5D"},
-                 EDGE = {"href=§§URL§§", "href=§§URL§§%5Bobject%20Object%5D"},
-                 FF = {"href=§§URL§§", "href=§§URL§§%5Bobject%20Object%5D"},
-                 FF_ESR = {"href=§§URL§§", "href=§§URL§§%5Bobject%20Object%5D"})
     public void replaceStateObj() throws Exception {
         final String html = DOCTYPE_HTML
                 + "<html>\n"
@@ -792,10 +788,6 @@ public class History2Test extends WebDriverTestCase {
      */
     @Test
     @Alerts({"href=§§URL§§", "href=§§URL§§[object%20Object]"})
-    @HtmlUnitNYI(CHROME = {"href=§§URL§§", "href=§§URL§§%5Bobject%20Object%5D"},
-            EDGE = {"href=§§URL§§", "href=§§URL§§%5Bobject%20Object%5D"},
-            FF = {"href=§§URL§§", "href=§§URL§§%5Bobject%20Object%5D"},
-            FF_ESR = {"href=§§URL§§", "href=§§URL§§%5Bobject%20Object%5D"})
     public void pushStateObj() throws Exception {
         final String html = DOCTYPE_HTML
                 + "<html>\n"

@@ -23,7 +23,7 @@ import org.openqa.selenium.WebDriver;
 
 /**
  * Tests for the path and the query of the request line. The browsers don't change a '%' that is not part of
- * a valid escape sequence and don't remove empty path segments.
+ * a valid escape sequence, don't remove empty path segments, and encode only some of the special chars.
  *
  * @author Ronald Brill
  * @see <a href="https://url.spec.whatwg.org/#concept-basic-url-parser">URL Standard - basic URL parser</a>
@@ -222,6 +222,102 @@ public class RequestLineTest extends WebDriverTestCase {
                 + "document.body.insertAdjacentHTML('beforeend',\n"
                 + "    '<form action=\"/x%\" target=\"f\"><input name=\"a\" value=\"1%\"></form>');\n"
                 + "document.forms[0].submit();\n");
+    }
+
+    /**
+     * Brackets inside of the path and the query are not encoded.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("GET /a[1]?b[]=1&c[x]=2 HTTP/1.1")
+    public void brackets() throws Exception {
+        get("/a[1]?b[]=1&c[x]=2");
+    }
+
+    /**
+     * Special chars of the query that are not encoded.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("GET /a?{b}|^`\\ HTTP/1.1")
+    public void queryNotEncoded() throws Exception {
+        get("/a?{b}|^`\\");
+    }
+
+    /**
+     * Special chars of the query that are encoded.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("GET /a?b%20c%27%3Cd%3E HTTP/1.1")
+    public void queryEncoded() throws Exception {
+        get("/a?b c'<d>");
+    }
+
+    /**
+     * Special chars of the path that are encoded.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = "GET /a%20b%7Bc%7D%5E%60%7C%3Cd%3E HTTP/1.1",
+            FF = "GET /a%20b%7Bc%7D%5E%60|%3Cd%3E HTTP/1.1",
+            FF_ESR = "GET /a%20b%7Bc%7D%5E%60|%3Cd%3E HTTP/1.1")
+    public void pathEncoded() throws Exception {
+        get("/a b{c}^`|<d>");
+    }
+
+    /**
+     * An apostrophe inside of the path is not encoded.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("GET /a'b HTTP/1.1")
+    public void pathApostrophe() throws Exception {
+        get("/a'b");
+    }
+
+    /**
+     * Already encoded chars are not changed.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("GET /a%5B1%5D?b%5b%5d=%7C HTTP/1.1")
+    public void alreadyEncoded() throws Exception {
+        get("/a%5B1%5D?b%5b%5d=%7C");
+    }
+
+    /**
+     * The url of a request and of the response.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"GET /x[1]?a[]=1|2 HTTP/1.1", "/x[1]?a[]=1|2"})
+    public void xmlHttpRequestBrackets() throws Exception {
+        script("var xhr = new XMLHttpRequest();\n"
+                + "xhr.open('GET', '/x[1]?a[]=1|2', false);\n"
+                + "xhr.send();\n"
+                + "log(path(xhr.responseURL));\n");
+    }
+
+    /**
+     * The url of an iframe.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"GET /x[1]?a[]=1|2 HTTP/1.1", "/x[1]?a[]=1|2"})
+    public void iframeBrackets() throws Exception {
+        script("var f = document.createElement('iframe');\n"
+                + "f.onload = function() { log(path(f.contentWindow.location.href)); };\n"
+                + "f.src = '/x[1]?a[]=1|2';\n"
+                + "document.body.appendChild(f);\n");
     }
 
     /**

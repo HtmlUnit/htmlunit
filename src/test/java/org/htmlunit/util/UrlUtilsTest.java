@@ -1314,4 +1314,45 @@ public class UrlUtilsTest {
         assertEquals("http://localhost/?%25%25x%25%25",
                 UrlUtils.toURI(new URL("http://localhost"), "%%x%%").toString());
     }
+
+    /**
+     * Test for {@link UrlUtils#encodeUrl(URL, java.nio.charset.Charset)}; the chars of the path.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void encodeUrlPath() throws Exception {
+        assertEquals("http://localhost/!%22$&'()*+,-.:;%3C=%3E@[%5C]%5E_%60%7B%7C%7D~",
+                UrlUtils.encodeUrl(new URL("http://localhost/!\"$&'()*+,-.:;<=>@[\\]^_`{|}~"), ISO_8859_1)
+                    .toExternalForm());
+        assertEquals("http://localhost/%C3%A4%20x",
+                UrlUtils.encodeUrl(new URL("http://localhost/\u00E4 x"), ISO_8859_1).toExternalForm());
+    }
+
+    /**
+     * Test for {@link UrlUtils#encodeUrl(URL, java.nio.charset.Charset)}; the chars of the query.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void encodeUrlQuery() throws Exception {
+        assertEquals("http://localhost/?!%22$&%27()*+,-./:;%3C=%3E?@[\\]^_`{|}~",
+                UrlUtils.encodeUrl(new URL("http://localhost/?!\"$&'()*+,-./:;<=>?@[\\]^_`{|}~"), ISO_8859_1)
+                    .toExternalForm());
+        assertEquals("http://localhost/?%E4%20x",
+                UrlUtils.encodeUrl(new URL("http://localhost/?\u00E4 x"), ISO_8859_1).toExternalForm());
+    }
+
+    /**
+     * Test for {@link UrlUtils#toURI(URL, String)}; an URI does not support some special chars.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void toURISpecialChars() throws Exception {
+        assertEquals("http://localhost/a%5B1%5D%7C%5B",
+                UrlUtils.toURI(new URL("http://localhost/a[1]|%5B"), null).toString());
+        assertEquals("http://localhost/?a%5B1%5D=%7B%7D%7C%5E%60%5C%5B",
+                UrlUtils.toURI(new URL("http://localhost"), "a[1]={}|^`\\%5B").toString());
+    }
 }

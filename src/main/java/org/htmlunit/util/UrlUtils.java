@@ -83,6 +83,8 @@ public final class UrlUtils {
     private static final String FRAGMENT_ENCODE_SET = " \"<>`";
     private static final String QUERY_ENCODE_SET = " \"#<>'";
     private static final String PATH_ENCODE_SET = " \"#<>?^`{}";
+    // Chrome also encodes the '|'; a backslash is already replaced by a slash if the url comes from a page
+    private static final String REQUEST_PATH_ENCODE_SET = PATH_ENCODE_SET + "|\\";
     private static final String USERINFO_ENCODE_SET = PATH_ENCODE_SET + "/:;=@[\\]|";
 
     private static final String FORBIDDEN_HOST_CHARS = " #/:<>?@[\\]^|%";
@@ -278,7 +280,8 @@ public final class UrlUtils {
 
     /**
      * <p>Encodes illegal characters in the specified URL's path, query string and anchor according to the URL
-     * encoding rules observed in real browsers.</p>
+     * encoding rules observed in real browsers. Some chars not allowed in a {@link URI} are not encoded
+     * (e.g. <code>"http://first/?a[1]=b"</code> is not changed); see {@link #toURI(URL, String)}.</p>
      *
      * <p>For example, this method changes
      * <code>"http://first/?a=b c"</code> to <code>"http://first/?a=b%20c"</code>.</p>
@@ -295,11 +298,11 @@ public final class UrlUtils {
         try {
             String path = url.getPath();
             if (path != null) {
-                path = encode(path, PATH_ALLOWED_CHARS, UTF_8);
+                path = percentEncode(path, REQUEST_PATH_ENCODE_SET, UTF_8);
             }
             String query = url.getQuery();
             if (query != null) {
-                query = encode(query, QUERY_ALLOWED_CHARS, charset);
+                query = percentEncode(query, QUERY_ENCODE_SET, charset);
             }
             String anchor = url.getRef();
             if (anchor != null) {
@@ -325,7 +328,7 @@ public final class UrlUtils {
         if (anchor == null) {
             return null;
         }
-        return encode(anchor, ANCHOR_ALLOWED_CHARS, UTF_8);
+        return encode(anchor, ANCHOR_ALLOWED_CHARS);
     }
 
     /**
@@ -420,11 +423,10 @@ public final class UrlUtils {
      *
      * @param unescaped the string to encode
      * @param allowed allowed characters that shouldn't be escaped
-     * @param charset the charset to use
      * @return the escaped string
      */
-    private static String encode(final String unescaped, final BitSet allowed, final Charset charset) {
-        final byte[] bytes = unescaped.getBytes(charset);
+    private static String encode(final String unescaped, final BitSet allowed) {
+        final byte[] bytes = unescaped.getBytes(UTF_8);
         return new String(encodeUrl(allowed, bytes), US_ASCII);
     }
 
@@ -2172,8 +2174,8 @@ public final class UrlUtils {
     }
 
     /**
-     * Constructs a {@link URI} using the specified URL. A '%' that is not part of a valid escape sequence is
-     * encoded because this is not supported by {@link URI}.
+     * Constructs a {@link URI} using the specified URL. All chars not supported by {@link URI} are encoded, e.g.
+     * a '%' that is not part of a valid escape sequence or a '['.
      *
      * @param url the URL
      * @param query the query
@@ -2205,10 +2207,10 @@ public final class UrlUtils {
             buffer.append('/');
         }
         if (path != null) {
-            buffer.append(encodePercentSign(path));
+            buffer.append(encodePercentSign(encode(path, PATH_ALLOWED_CHARS)));
         }
         if (query != null) {
-            buffer.append('?').append(encodePercentSign(query));
+            buffer.append('?').append(encodePercentSign(encode(query, QUERY_ALLOWED_CHARS)));
         }
         return new URI(buffer.toString());
     }
