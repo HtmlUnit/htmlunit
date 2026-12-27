@@ -14,6 +14,7 @@
  */
 package org.htmlunit.javascript.host.html;
 
+import static org.htmlunit.BrowserVersionFeatures.HTMLELEMENT_POPOVER_TARGET_ACTION_EMPTY;
 import static org.htmlunit.BrowserVersionFeatures.JS_INPUT_NUMBER_DOT_AT_END_IS_DOUBLE;
 import static org.htmlunit.javascript.configuration.SupportedBrowser.FF;
 import static org.htmlunit.javascript.configuration.SupportedBrowser.FF_ESR;
@@ -1316,7 +1317,9 @@ public class HTMLInputElement extends HTMLElement {
      */
     @JsxGetter
     public String getPopoverTargetAction() {
-        return getKeywordAttribute("popovertargetaction", "toggle", "toggle", "show", "hide");
+        final String missingValue =
+                getBrowserVersion().hasFeature(HTMLELEMENT_POPOVER_TARGET_ACTION_EMPTY) ? "" : "toggle";
+        return getKeywordAttribute("popovertargetaction", missingValue, "toggle", "show", "hide");
     }
 
     /**

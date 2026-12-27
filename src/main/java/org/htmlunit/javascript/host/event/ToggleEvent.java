@@ -14,11 +14,6 @@
  */
 package org.htmlunit.javascript.host.event;
 
-import static org.htmlunit.BrowserVersionFeatures.EVENT_TOGGLE_SOURCE;
-import static org.htmlunit.javascript.configuration.SupportedBrowser.CHROME;
-import static org.htmlunit.javascript.configuration.SupportedBrowser.EDGE;
-import static org.htmlunit.javascript.configuration.SupportedBrowser.FF;
-
 import org.htmlunit.corejs.javascript.ScriptableObject;
 import org.htmlunit.html.DomElement;
 import org.htmlunit.html.DomNode;
@@ -93,9 +88,6 @@ public class ToggleEvent extends Event {
                 newState_ = JavaScriptEngine.toString(newState);
             }
 
-            if (!getBrowserVersion().hasFeature(EVENT_TOGGLE_SOURCE)) {
-                return;
-            }
             final Object source = ScriptableObject.getProperty(details, "source");
             if (source instanceof Element element) {
                 source_ = element;
@@ -135,7 +127,7 @@ public class ToggleEvent extends Event {
      * @return the control or {@code null}
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/ToggleEvent/source">MDN Documentation</a>
      */
-    @JsxGetter({CHROME, EDGE, FF})
+    @JsxGetter
     public Element getSource() {
         return source_;
     }

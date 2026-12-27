@@ -14,6 +14,8 @@
  */
 package org.htmlunit.javascript.host.html;
 
+import static org.htmlunit.BrowserVersionFeatures.HTMLELEMENT_POPOVER_TARGET_ACTION_EMPTY;
+
 import org.htmlunit.html.DomElement;
 import org.htmlunit.html.HtmlButton;
 import org.htmlunit.html.HtmlElement;
@@ -348,7 +350,9 @@ public class HTMLButtonElement extends HTMLElement {
      */
     @JsxGetter
     public String getPopoverTargetAction() {
-        return getKeywordAttribute("popovertargetaction", "toggle", "toggle", "show", "hide");
+        final String missingValue =
+                getBrowserVersion().hasFeature(HTMLELEMENT_POPOVER_TARGET_ACTION_EMPTY) ? "" : "toggle";
+        return getKeywordAttribute("popovertargetaction", missingValue, "toggle", "show", "hide");
     }
 
     /**

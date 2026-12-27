@@ -5415,14 +5415,6 @@ public class HTMLInputElementTest extends WebDriverTestCase {
                       "application/x-www-form-urlencoded", "multipart/form-data", "text/plain", "New", "null",
                       "formMethod: [][get][get]", "get", "post", "dialog", "New", "null",
                       "popoverTargetAction: [][toggle][toggle]", "toggle", "show", "hide", "New", "null"})
-    @HtmlUnitNYI(FF = {"formEnctype: [][application/x-www-form-urlencoded][application/x-www-form-urlencoded]",
-                        "application/x-www-form-urlencoded", "multipart/form-data", "text/plain", "New", "null",
-                        "formMethod: [][get][get]", "get", "post", "dialog", "New", "null",
-                        "popoverTargetAction: [toggle][toggle][toggle]", "toggle", "show", "hide", "New", "null"},
-            FF_ESR = {"formEnctype: [][application/x-www-form-urlencoded][application/x-www-form-urlencoded]",
-                      "application/x-www-form-urlencoded", "multipart/form-data", "text/plain", "New", "null",
-                      "formMethod: [][get][get]", "get", "post", "dialog", "New", "null",
-                      "popoverTargetAction: [toggle][toggle][toggle]", "toggle", "show", "hide", "New", "null"})
     public void keywordProperties() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"

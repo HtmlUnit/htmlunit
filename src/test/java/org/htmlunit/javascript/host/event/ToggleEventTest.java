@@ -84,8 +84,7 @@ public class ToggleEventTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(DEFAULT = {"null", "null", "[object HTMLBodyElement]", "TypeError", "TypeError"},
-            FF_ESR = {"undefined", "undefined", "undefined", "no error", "no error"})
+    @Alerts({"null", "null", "[object HTMLBodyElement]", "TypeError", "TypeError"})
     public void source() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"

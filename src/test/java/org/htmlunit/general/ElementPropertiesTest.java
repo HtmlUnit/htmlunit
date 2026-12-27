@@ -5808,7 +5808,7 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "stopImmediatePropagation(),stopPropagation(),target,timeStamp,type",
             FF_ESR = "ALT_MASK,AT_TARGET,bubbles,BUBBLING_PHASE,cancelable,cancelBubble,CAPTURING_PHASE,composed,"
                 + "composedPath(),CONTROL_MASK,currentTarget,defaultPrevented,eventPhase,initEvent(),isTrusted,"
-                + "META_MASK,newState,NONE,oldState,preventDefault(),returnValue,SHIFT_MASK,srcElement,"
+                + "META_MASK,newState,NONE,oldState,preventDefault(),returnValue,SHIFT_MASK,source,srcElement,"
                 + "stopImmediatePropagation(),stopPropagation(),target,timeStamp,type")
     public void toggleEvent() throws Exception {
         testString("", "new ToggleEvent('toggle')");

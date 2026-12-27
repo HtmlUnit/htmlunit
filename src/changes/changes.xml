@@ -9,6 +9,10 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                The popoverTargetAction property of button and input is an empty string in Firefox if there is no
+                attribute; ToggleEvent.source is supported by Firefox ESR.
+            </action>
+            <action type="fix" dev="rbri">
                 WheelEvent: wheelDelta, wheelDeltaX, and wheelDeltaY of events created by a script are no longer
                 multiplied by three in Firefox.
             </action>
