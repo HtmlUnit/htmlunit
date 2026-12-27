@@ -394,4 +394,33 @@ public class WheelEventTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * The delta values are rounded by Firefox, Chrome cuts the fraction.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"2,1,2", "-2,-1,-2", "0,0,0"},
+            FF = {"-3,-1,-3", "3,1,3", "0,0,0"},
+            FF_ESR = {"-3,-1,-3", "3,1,3", "0,0,0"})
+    public void wheelDeltaFraction() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function dump(e) {\n"
+            + "    log([e.wheelDelta, e.wheelDeltaX, e.wheelDeltaY]);\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    dump(new WheelEvent('wheel', { deltaX: 1.4, deltaY: 2.5 }));\n"
+            + "    dump(new WheelEvent('wheel', { deltaX: -1.4, deltaY: -2.5 }));\n"
+            + "    dump(new WheelEvent('wheel', { deltaX: 0.4, deltaY: -0.4 }));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

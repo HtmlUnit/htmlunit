@@ -9,6 +9,10 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                WheelEvent: wheelDelta, wheelDeltaX, and wheelDeltaY of events created by a script are no longer
+                multiplied by three in Firefox.
+            </action>
+            <action type="fix" dev="rbri">
                 MouseEvent.layerX/Y are zero in Firefox if the event is created by a script.
             </action>
             <action type="fix" dev="rbri">

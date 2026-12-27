@@ -92,9 +92,20 @@ public class WheelEvent extends MouseEvent {
             }
         }
         else {
-            wheelDeltaX_ = (int) -Math.round(deltaX_ * 3);
-            wheelDeltaY_ = (int) -Math.round(deltaY_ * 3);
+            // Firefox changes the sign; the factor 3 is only used for events not created by a script
+            wheelDeltaX_ = -roundHalfAwayFromZero(deltaX_);
+            wheelDeltaY_ = -roundHalfAwayFromZero(deltaY_);
         }
+    }
+
+    /**
+     * Rounds the value; in contrast to {@link Math#round(double)} -2.5 is rounded to -3.
+     *
+     * @param value the value to round
+     * @return the rounded value
+     */
+    private static int roundHalfAwayFromZero(final double value) {
+        return (int) (Math.signum(value) * Math.round(Math.abs(value)));
     }
 
     private static double readDelta(final ScriptableObject details, final String name) {
