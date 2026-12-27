@@ -17090,7 +17090,7 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
     @Alerts(CHROME = "constructor(),newState[GCE],oldState[GCE],source[GCE]",
             EDGE = "constructor(),newState[GCE],oldState[GCE],source[GCE]",
             FF = "constructor(),newState[GCE],oldState[GCE],source[GCE]",
-            FF_ESR = "constructor(),newState[GCE],oldState[GCE]")
+            FF_ESR = "constructor(),newState[GCE],oldState[GCE],source[GCE]")
     public void toggleEvent() throws Exception {
         testString("", "new ToggleEvent('toggle')");
     }
@@ -17746,29 +17746,21 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "surroundContents(),"
                 + "toString()")
     @HtmlUnitNYI(CHROME = "cloneContents(),cloneRange(),collapse(),commonAncestorContainer[GCE],"
-                + "compareBoundaryPoints(),constructor(),createContextualFragment(),deleteContents(),detach(),"
+                + "compareBoundaryPoints(),comparePoint(),"
+                + "constructor(),createContextualFragment(),deleteContents(),detach(),"
                 + "END_TO_END[E],END_TO_START[E],extractContents(),getBoundingClientRect(),"
-                + "getClientRects(),insertNode(),selectNode(),selectNodeContents(),setEnd(),setEndAfter(),"
+                + "getClientRects(),insertNode(),intersectsNode(),isPointInRange(),"
+                + "selectNode(),selectNodeContents(),setEnd(),setEndAfter(),"
                 + "setEndBefore(),setStart(),setStartAfter(),setStartBefore(),START_TO_END[E],START_TO_START[E],"
                 + "surroundContents(),toString()",
             EDGE = "cloneContents(),cloneRange(),collapse(),commonAncestorContainer[GCE],"
-                + "compareBoundaryPoints(),constructor(),createContextualFragment(),deleteContents(),detach(),"
+                + "compareBoundaryPoints(),comparePoint(),"
+                + "constructor(),createContextualFragment(),deleteContents(),detach(),"
                 + "END_TO_END[E],END_TO_START[E],extractContents(),getBoundingClientRect(),"
-                + "getClientRects(),insertNode(),selectNode(),selectNodeContents(),setEnd(),setEndAfter(),"
+                + "getClientRects(),insertNode(),intersectsNode(),isPointInRange(),"
+                + "selectNode(),selectNodeContents(),setEnd(),setEndAfter(),"
                 + "setEndBefore(),setStart(),setStartAfter(),setStartBefore(),START_TO_END[E],START_TO_START[E],"
-                + "surroundContents(),toString()",
-            FF_ESR = "cloneContents(),cloneRange(),collapse(),commonAncestorContainer[GCE],"
-                + "compareBoundaryPoints(),constructor(),createContextualFragment(),deleteContents(),"
-                + "detach(),END_TO_END[E],END_TO_START[E],extractContents(),"
-                + "getBoundingClientRect(),getClientRects(),insertNode(),selectNode(),selectNodeContents(),"
-                + "setEnd(),setEndAfter(),setEndBefore(),setStart(),setStartAfter(),setStartBefore(),"
-                + "START_TO_END[E],START_TO_START[E],surroundContents(),toString()",
-            FF = "cloneContents(),cloneRange(),collapse(),commonAncestorContainer[GCE],"
-                + "compareBoundaryPoints(),constructor(),createContextualFragment(),deleteContents(),"
-                + "detach(),END_TO_END[E],END_TO_START[E],extractContents(),"
-                + "getBoundingClientRect(),getClientRects(),insertNode(),selectNode(),selectNodeContents(),"
-                + "setEnd(),setEndAfter(),setEndBefore(),setStart(),setStartAfter(),setStartBefore(),"
-                + "START_TO_END[E],START_TO_START[E],surroundContents(),toString()")
+                + "surroundContents(),toString()")
     public void range() throws Exception {
         testString("", "document.createRange()");
     }

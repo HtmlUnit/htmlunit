@@ -5800,7 +5800,7 @@ public class ElementPropertiesTest extends WebDriverTestCase {
             FF_ESR = "ALT_MASK,AT_TARGET,bubbles,BUBBLING_PHASE,cancelable,cancelBubble,CAPTURING_PHASE,composed,"
                 + "composedPath(),CONTROL_MASK,currentTarget,defaultPrevented,eventPhase,"
                 + "explicitOriginalTarget,initEvent(),isTrusted,META_MASK,newState,NONE,oldState,"
-                + "originalTarget,preventDefault(),returnValue,SHIFT_MASK,srcElement,"
+                + "originalTarget,preventDefault(),returnValue,SHIFT_MASK,source,srcElement,"
                 + "stopImmediatePropagation(),stopPropagation(),target,timeStamp,type")
     @HtmlUnitNYI(FF = "ALT_MASK,AT_TARGET,bubbles,BUBBLING_PHASE,cancelable,cancelBubble,CAPTURING_PHASE,composed,"
                 + "composedPath(),CONTROL_MASK,currentTarget,defaultPrevented,eventPhase,initEvent(),isTrusted,"
@@ -7295,30 +7295,21 @@ public class ElementPropertiesTest extends WebDriverTestCase {
                 + "setEndBefore(),setStart(),setStartAfter(),setStartBefore(),START_TO_END,START_TO_START,"
                 + "startContainer,startOffset,surroundContents(),toString()")
     @HtmlUnitNYI(CHROME = "cloneContents(),cloneRange(),collapse(),collapsed,commonAncestorContainer,"
-                + "compareBoundaryPoints(),createContextualFragment(),deleteContents(),detach(),END_TO_END,"
+                + "compareBoundaryPoints(),comparePoint(),"
+                + "createContextualFragment(),deleteContents(),detach(),END_TO_END,"
                 + "END_TO_START,endContainer,endOffset,extractContents(),getBoundingClientRect(),getClientRects(),"
-                + "insertNode(),selectNode(),selectNodeContents(),setEnd(),setEndAfter(),setEndBefore(),setStart(),"
+                + "insertNode(),intersectsNode(),isPointInRange(),"
+                + "selectNode(),selectNodeContents(),setEnd(),setEndAfter(),setEndBefore(),setStart(),"
                 + "setStartAfter(),setStartBefore(),START_TO_END,START_TO_START,startContainer,startOffset,"
                 + "surroundContents(),toString()",
             EDGE = "cloneContents(),cloneRange(),collapse(),collapsed,commonAncestorContainer,"
-                + "compareBoundaryPoints(),createContextualFragment(),deleteContents(),detach(),END_TO_END,"
+                + "compareBoundaryPoints(),comparePoint(),"
+                + "createContextualFragment(),deleteContents(),detach(),END_TO_END,"
                 + "END_TO_START,endContainer,endOffset,extractContents(),getBoundingClientRect(),getClientRects(),"
-                + "insertNode(),selectNode(),selectNodeContents(),setEnd(),setEndAfter(),setEndBefore(),setStart(),"
+                + "insertNode(),intersectsNode(),isPointInRange(),"
+                + "selectNode(),selectNodeContents(),setEnd(),setEndAfter(),setEndBefore(),setStart(),"
                 + "setStartAfter(),setStartBefore(),START_TO_END,START_TO_START,startContainer,startOffset,"
-                + "surroundContents(),toString()",
-            FF_ESR = "cloneContents(),cloneRange(),collapse(),collapsed,commonAncestorContainer,"
-                + "compareBoundaryPoints(),"
-                + "createContextualFragment(),deleteContents(),detach(),END_TO_END,END_TO_START,endContainer,"
-                + "endOffset,extractContents(),getBoundingClientRect(),getClientRects(),insertNode(),selectNode(),"
-                + "selectNodeContents(),setEnd(),setEndAfter(),setEndBefore(),setStart(),setStartAfter(),"
-                + "setStartBefore(),START_TO_END,START_TO_START,startContainer,startOffset,surroundContents(),"
-                + "toString()",
-            FF = "cloneContents(),cloneRange(),collapse(),collapsed,commonAncestorContainer,compareBoundaryPoints(),"
-                + "createContextualFragment(),deleteContents(),detach(),END_TO_END,END_TO_START,endContainer,"
-                + "endOffset,extractContents(),getBoundingClientRect(),getClientRects(),insertNode(),selectNode(),"
-                + "selectNodeContents(),setEnd(),setEndAfter(),setEndBefore(),setStart(),setStartAfter(),"
-                + "setStartBefore(),START_TO_END,START_TO_START,startContainer,startOffset,surroundContents(),"
-                + "toString()")
+                + "surroundContents(),toString()")
     public void range() throws Exception {
         testString("", "document.createRange()");
     }
