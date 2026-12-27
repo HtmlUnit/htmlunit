@@ -563,6 +563,13 @@ public enum BrowserVersionFeatures {
     @BrowserFeature({FF, FF_ESR})
     JS_URL_FILE_WITHOUT_HOST,
 
+    /**
+     * Setting the port (or the host with a port) of an url ignores the port if there are other characters
+     * after the leading digits (e.g. '8081abc').
+     */
+    @BrowserFeature({FF, FF_ESR})
+    JS_URL_PORT_DIGITS_ONLY,
+
     /** A WebSocket blocked by the Content-Security-Policy fires only the error event, no close event. */
     @BrowserFeature({CHROME, EDGE})
     JS_WEBSOCKET_CSP_BLOCKED_NO_CLOSE_EVENT,

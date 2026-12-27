@@ -18,6 +18,7 @@ import static org.htmlunit.BrowserVersionFeatures.JS_ANCHOR_PATHNAME_DETECT_WIN_
 import static org.htmlunit.BrowserVersionFeatures.JS_ANCHOR_PATHNAME_PREFIX_WIN_DRIVES_URL;
 import static org.htmlunit.BrowserVersionFeatures.JS_ANCHOR_PROTOCOL_COLON_UPPER_CASE_DRIVE_LETTERS;
 import static org.htmlunit.BrowserVersionFeatures.JS_URL_FILE_WITHOUT_HOST;
+import static org.htmlunit.BrowserVersionFeatures.JS_URL_PORT_DIGITS_ONLY;
 import static org.htmlunit.html.DomElement.isAttributeDefined;
 
 import java.net.MalformedURLException;
@@ -324,7 +325,8 @@ public class HTMLAnchorElement extends HTMLElement {
 
         try {
             final URL url = getUrl();
-            final URL newUrl = UrlUtils.getUrlWithNewHostLikeSetter(url, host);
+            final URL newUrl = UrlUtils.getUrlWithNewHostLikeSetter(url, host,
+                    getBrowserVersion().hasFeature(JS_URL_PORT_DIGITS_ONLY));
             if (newUrl != url) {
                 setUrl(newUrl);
             }
@@ -450,7 +452,8 @@ public class HTMLAnchorElement extends HTMLElement {
         }
 
         try {
-            setUrl(UrlUtils.getUrlWithNewPortLikeSetter(getUrl(), port));
+            setUrl(UrlUtils.getUrlWithNewPortLikeSetter(getUrl(), port,
+                    getBrowserVersion().hasFeature(JS_URL_PORT_DIGITS_ONLY)));
         }
         catch (final MalformedURLException ignored) {
             // do nothing
