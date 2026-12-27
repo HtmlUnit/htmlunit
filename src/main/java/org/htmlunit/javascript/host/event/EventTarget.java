@@ -15,6 +15,7 @@
 package org.htmlunit.javascript.host.event;
 
 import static org.htmlunit.BrowserVersionFeatures.EVENT_LISTENER_SIGNAL_REMOVES_BY_CALLBACK;
+import static org.htmlunit.BrowserVersionFeatures.EVENT_STOP_PROPAGATION_IGNORED_FOR_NON_NODES;
 import static org.htmlunit.BrowserVersionFeatures.EVENT_TOUCH_LISTENER_PASSIVE_BY_DEFAULT;
 
 import java.io.IOException;
@@ -22,6 +23,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
+import org.htmlunit.BrowserVersion;
 import org.htmlunit.Page;
 import org.htmlunit.ScriptResult;
 import org.htmlunit.SgmlPage;
@@ -41,6 +43,7 @@ import org.htmlunit.javascript.configuration.JsxFunction;
 import org.htmlunit.javascript.host.Window;
 import org.htmlunit.javascript.host.abort.AbortSignal;
 import org.htmlunit.javascript.host.dom.Document;
+import org.htmlunit.javascript.host.dom.Node;
 
 /**
  * JavaScript host object for {@code EventTarget}.
@@ -196,6 +199,22 @@ public class EventTarget extends HtmlUnitScriptable {
     }
 
     /**
+     * Returns whether {@link Event#stopPropagation()} has no effect for this target. In Chrome and Edge this
+     * works only for nodes; the DOM Standard makes no difference.
+     *
+     * @return {@code true} if {@link Event#stopPropagation()} has no effect
+     */
+    private boolean isStopPropagationIgnored() {
+        if (this instanceof Node) {
+            return false;
+        }
+
+        // null if e.g. the window is already closed
+        final BrowserVersion browserVersion = getBrowserVersion();
+        return browserVersion != null && browserVersion.hasFeature(EVENT_STOP_PROPAGATION_IGNORED_FOR_NON_NODES);
+    }
+
+    /**
      * Executes the event on this object only (needed for instance for {@code onload} on {@code (i)frame} tags).
      *
      * @param event the event to execute
@@ -213,10 +232,15 @@ public class EventTarget extends HtmlUnitScriptable {
         try {
             event.setEventPhase(Event.AT_TARGET);
             event.setPropagationPath(List.of(this));
-            eventListenersContainer.executeAtTargetListeners(event, args);
+            if (!event.isPropagationStopped() || isStopPropagationIgnored()) {
+                eventListenersContainer.executeAtTargetListeners(event, args);
+            }
         }
         finally {
             event.setPropagationPath(null);
+            if (!isStopPropagationIgnored()) {
+                event.resetPropagationFlags();
+            }
             if (window != null) {
                 window.setCurrentEvent(previousEvent); // reset event
             }
@@ -252,6 +276,11 @@ public class EventTarget extends HtmlUnitScriptable {
         }
 
         try {
+            if (event.isPropagationStopped() && !isStopPropagationIgnored()) {
+                // stopped before the dispatch
+                return new ScriptResult(null);
+            }
+
             // These can be null if we aren't tied to a DOM node
             final DomNode ourNode = getDomNodeOrNull();
             final DomNode ourParentNode = (ourNode != null) ? ourNode.getParentNode() : null;
@@ -362,6 +391,9 @@ public class EventTarget extends HtmlUnitScriptable {
         }
         finally {
             event.setPropagationPath(null);
+            if (!isStopPropagationIgnored()) {
+                event.resetPropagationFlags();
+            }
             event.endFire();
             if (window != null) {
                 window.setCurrentEvent(previousEvent); // reset event

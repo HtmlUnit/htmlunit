@@ -9,6 +9,12 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                Events: the flags set by stopPropagation(), stopImmediatePropagation(), and cancelBubble are reset at
+                the end of the dispatch (in Chrome and Edge only if the target is a node); the same event can be
+                dispatched again. An event stopped before the dispatch does not call any listener, cancelBubble =
+                false has no effect, and initEvent() resets the flags.
+            </action>
+            <action type="fix" dev="rbri">
                 Form submission: all controls (e.g. select and textarea) are validated and not only the inputs,
                 disabled and readonly controls no longer block the submission, the invalid event is fired for all
                 invalid controls, and the first one gets the focus. The invalid event does not bubble, and an option

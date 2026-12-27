@@ -375,6 +375,11 @@ public class EventListenersContainer implements Serializable {
 
     private void executeEventListeners(final int eventPhase, final Event event, final Object[] args) {
         final DomNode node = jsNode_.getDomNodeOrNull();
+        // already stopped before the dispatch
+        if (event.isImmediatePropagationStopped()) {
+            return;
+        }
+
         // some event don't apply on all kind of nodes, for instance "blur"
         if (node != null && !node.handles(event)) {
             return;
