@@ -19,6 +19,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
+import org.htmlunit.corejs.javascript.Context;
+import org.htmlunit.corejs.javascript.Function;
+import org.htmlunit.corejs.javascript.Scriptable;
+import org.htmlunit.corejs.javascript.VarScope;
 import org.htmlunit.html.DomElement;
 import org.htmlunit.html.DomNode;
 import org.htmlunit.html.HtmlElement;
@@ -483,11 +487,32 @@ public class HTMLTableElement extends HTMLElement {
     }
 
     /**
+     * JavaScript function {@code deleteRow}; the index is required.
+     *
+     * @param context the JavaScript context
+     * @param scope the scope
+     * @param thisObj the scriptable
+     * @param args the arguments (the index)
+     * @param function the function
+     */
+    @JsxFunction(functionName = "deleteRow")
+    public static void jsDeleteRow(final Context context, final VarScope scope,
+            final Scriptable thisObj, final Object[] args, final Function function) {
+        if (!(thisObj instanceof HTMLTableElement table)) {
+            throw JavaScriptEngine.typeError("Illegal invocation");
+        }
+        if (args.length < 1) {
+            throw JavaScriptEngine.typeError("Failed to execute 'deleteRow' on 'HTMLTableElement': "
+                    + "1 argument required, but only 0 present.");
+        }
+        table.deleteRow(JavaScriptEngine.toInt32(args[0]));
+    }
+
+    /**
      * Deletes the row at the specified index.
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLTableElement/deleteRow">MDN Documentation</a>
      * @param rowIndex the zero-based index of the row to delete
      */
-    @JsxFunction
     public void deleteRow(final int rowIndex) {
         final HTMLCollection rows = getRows();
         final int rowCount = rows.getLength();

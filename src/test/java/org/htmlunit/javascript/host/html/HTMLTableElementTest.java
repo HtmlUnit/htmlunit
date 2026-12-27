@@ -16,6 +16,7 @@ package org.htmlunit.javascript.host.html;
 
 import org.htmlunit.WebDriverTestCase;
 import org.htmlunit.junit.annotation.Alerts;
+import org.htmlunit.junit.annotation.HtmlUnitNYI;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -1344,7 +1345,11 @@ public class HTMLTableElementTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts("0 0 1 3 0")
+    @Alerts(DEFAULT = "0 0 1 3 0",
+            FF = "0 0 1 -1 0",
+            FF_ESR = "0 0 1 -1 0")
+    @HtmlUnitNYI(FF = "0 0 1 3 0",
+            FF_ESR = "0 0 1 3 0")
     public void sectionRowIndex() throws Exception {
         manySections("  var list = Array.prototype.slice.call(table.rows);\n"
                 + "  log(list.map(function(r) { return r.sectionRowIndex; }).join(' '));\n");
@@ -1360,5 +1365,52 @@ public class HTMLTableElementTest extends WebDriverTestCase {
     public void insertRow_infinity() throws Exception {
         rows("  table.insertRow(Infinity);\n"
                 + "  log(ids(table.rows));\n");
+    }
+
+    /**
+     * The index is required.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("TypeError")
+    public void deleteRow_noArg() throws Exception {
+        rows("  table.deleteRow();\n"
+                + "  log(ids(table.rows));\n");
+    }
+
+    /**
+     * Undefined is handled as zero.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("b c")
+    public void deleteRow_undefined() throws Exception {
+        rows("  table.deleteRow(undefined);\n"
+                + "  log(ids(table.rows));\n");
+    }
+
+    /**
+     * Null is handled as zero.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("b c")
+    public void deleteRow_null() throws Exception {
+        rows("  table.deleteRow(null);\n"
+                + "  log(ids(table.rows));\n");
+    }
+
+    /**
+     * The number of required arguments.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("1")
+    public void deleteRow_length() throws Exception {
+        rows("  log(table.deleteRow.length);\n");
     }
 }

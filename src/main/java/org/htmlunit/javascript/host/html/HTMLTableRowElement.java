@@ -19,6 +19,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
+import org.htmlunit.corejs.javascript.Context;
+import org.htmlunit.corejs.javascript.Function;
+import org.htmlunit.corejs.javascript.Scriptable;
+import org.htmlunit.corejs.javascript.VarScope;
 import org.htmlunit.html.DomElement;
 import org.htmlunit.html.DomNode;
 import org.htmlunit.html.HtmlPage;
@@ -187,19 +191,36 @@ public class HTMLTableRowElement extends HTMLElement {
     }
 
     /**
+     * JavaScript function {@code deleteCell}; the index is required.
+     *
+     * @param context the JavaScript context
+     * @param scope the scope
+     * @param thisObj the scriptable
+     * @param args the arguments (the index)
+     * @param function the function
+     */
+    @JsxFunction(functionName = "deleteCell")
+    public static void jsDeleteCell(final Context context, final VarScope scope,
+            final Scriptable thisObj, final Object[] args, final Function function) {
+        if (!(thisObj instanceof HTMLTableRowElement row)) {
+            throw JavaScriptEngine.typeError("Illegal invocation");
+        }
+        if (args.length < 1) {
+            throw JavaScriptEngine.typeError("Failed to execute 'deleteCell' on 'HTMLTableRowElement': "
+                    + "1 argument required, but only 0 present.");
+        }
+        row.deleteCell(JavaScriptEngine.toInt32(args[0]));
+    }
+
+    /**
      * Deletes the cell at the specified index in the element's cells collection. If the index
      * is -1, then the last cell is deleted.
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLTableRowElement/deleteCell">MDN Documentation</a>
      * @see <a href="http://www.w3.org/TR/2003/REC-DOM-Level-2-HTML-20030109/html.html#ID-11738598">W3C DOM Level2</a>
      * @param index specifies the cell to delete.
      */
-    @JsxFunction
-    public void deleteCell(final Object index) {
-        if (JavaScriptEngine.isUndefined(index)) {
-            throw JavaScriptEngine.typeError("No enough arguments");
-        }
-
-        int position = JavaScriptEngine.toInt32(index);
+    public void deleteCell(final int index) {
+        int position = index;
 
         final HtmlTableRow htmlRow = (HtmlTableRow) getDomNodeOrDie();
 

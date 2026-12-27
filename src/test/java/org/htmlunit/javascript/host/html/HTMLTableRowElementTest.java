@@ -821,4 +821,39 @@ public class HTMLTableRowElementTest extends WebDriverTestCase {
         cells("  row.deleteCell(4294967297);\n"
                 + "  log(ids(row.cells));\n");
     }
+
+    /**
+     * Undefined is handled as zero.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("b c")
+    public void deleteCell_undefined() throws Exception {
+        cells("  row.deleteCell(undefined);\n"
+                + "  log(ids(row.cells));\n");
+    }
+
+    /**
+     * Null is handled as zero.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("b c")
+    public void deleteCell_null() throws Exception {
+        cells("  row.deleteCell(null);\n"
+                + "  log(ids(row.cells));\n");
+    }
+
+    /**
+     * The number of required arguments.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("1")
+    public void deleteCell_length() throws Exception {
+        cells("  log(row.deleteCell.length);\n");
+    }
 }

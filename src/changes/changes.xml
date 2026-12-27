@@ -9,6 +9,9 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                deleteRow() and deleteCell(): a missing index is a TypeError, undefined is handled as zero.
+            </action>
+            <action type="fix" dev="rbri">
                 Documents without a window: defaultView, elementFromPoint(), and getSelection() are null, readyState
                 is complete, hidden is true, getClientRects() is empty, and commands are not supported.
             </action>

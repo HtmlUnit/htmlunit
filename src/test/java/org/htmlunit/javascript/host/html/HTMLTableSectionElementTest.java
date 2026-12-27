@@ -797,4 +797,51 @@ public class HTMLTableSectionElementTest extends WebDriverTestCase {
         rows("  section.insertRow(Infinity);\n"
                 + "  log(ids(section.rows));\n");
     }
+
+    /**
+     * The index is required.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("TypeError")
+    public void deleteRow_noArg() throws Exception {
+        rows("  section.deleteRow();\n"
+                + "  log(ids(section.rows));\n");
+    }
+
+    /**
+     * Undefined is handled as zero.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("b c")
+    public void deleteRow_undefined() throws Exception {
+        rows("  section.deleteRow(undefined);\n"
+                + "  log(ids(section.rows));\n");
+    }
+
+    /**
+     * Null is handled as zero.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("b c")
+    public void deleteRow_null() throws Exception {
+        rows("  section.deleteRow(null);\n"
+                + "  log(ids(section.rows));\n");
+    }
+
+    /**
+     * The number of required arguments.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("1")
+    public void deleteRow_length() throws Exception {
+        rows("  log(section.deleteRow.length);\n");
+    }
 }
