@@ -8879,6 +8879,62 @@ public class HTMLElementTest extends WebDriverTestCase {
     }
 
     /**
+     * The value of the spellcheck attribute is case-sensitive in Firefox.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"a true", "b false", "c true"},
+            FF = {"a false", "b true", "c true"},
+            FF_ESR = {"a false", "b true", "c true"})
+    public void spellcheckInheritedUpperCase() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    document.querySelectorAll('.t').forEach(e => log(e.id + ' ' + e.spellcheck));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <div spellcheck='false'><p id='a' class='t' spellcheck='TRUE'>a</p></div>\n"
+            + "  <div spellcheck='true'>\n"
+            + "    <p id='b' class='t' spellcheck='False'>b</p>\n"
+            + "    <p id='c' class='t' spellcheck>c</p>\n"
+            + "  </div>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The value of the translate attribute is not case-sensitive.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"a true", "b false", "c true"})
+    public void translateInheritedUpperCase() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    document.querySelectorAll('.t').forEach(e => log(e.id + ' ' + e.translate));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <div translate='NO'><p id='a' class='t' translate='YES'>a</p></div>\n"
+            + "  <div translate='yes'>\n"
+            + "    <p id='b' class='t' translate='No'>b</p>\n"
+            + "    <p id='c' class='t' translate>c</p>\n"
+            + "  </div>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
      * @throws Exception if the test fails
      */
     @Test

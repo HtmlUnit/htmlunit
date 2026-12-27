@@ -15,7 +15,9 @@
 package org.htmlunit.javascript.host.html;
 
 import static org.htmlunit.BrowserVersionFeatures.HTMLELEMENT_LOADING_AUTO;
+import static org.htmlunit.BrowserVersionFeatures.HTMLELEMENT_SPELLCHECK_CASE_SENSITIVE;
 import static org.htmlunit.BrowserVersionFeatures.HTMLELEMENT_SPELLCHECK_EDITABLE_ONLY;
+import static org.htmlunit.BrowserVersionFeatures.HTMLELEMENT_TRANSLATE_EMPTY_INVALID;
 import static org.htmlunit.html.DisabledElement.ATTRIBUTE_DISABLED;
 import static org.htmlunit.html.DomElement.isAttributeDefined;
 import static org.htmlunit.javascript.configuration.SupportedBrowser.CHROME;
@@ -831,13 +833,17 @@ public class HTMLElement extends Element {
     public boolean isSpellcheck() {
         final HtmlElement element = getDomNodeOrDie();
         final boolean editableOnly = getBrowserVersion().hasFeature(HTMLELEMENT_SPELLCHECK_EDITABLE_ONLY);
+        final boolean caseSensitive = getBrowserVersion().hasFeature(HTMLELEMENT_SPELLCHECK_CASE_SENSITIVE);
         for (DomNode node = element; node instanceof DomElement ancestor; node = node.getParentNode()) {
             if (ancestor.hasAttribute("spellcheck")) {
-                final String value = ancestor.getAttributeDirect("spellcheck");
-                if (value.isEmpty() || "true".equalsIgnoreCase(value)) {
+                String value = ancestor.getAttributeDirect("spellcheck");
+                if (!caseSensitive) {
+                    value = value.isEmpty() ? "true" : value.toLowerCase(Locale.ROOT);
+                }
+                if ("true".equals(value)) {
                     return true;
                 }
-                if ("false".equalsIgnoreCase(value)) {
+                if ("false".equals(value)) {
                     return false;
                 }
             }
@@ -869,10 +875,11 @@ public class HTMLElement extends Element {
      */
     @JsxGetter
     public boolean isTranslate() {
+        final boolean emptyInvalid = getBrowserVersion().hasFeature(HTMLELEMENT_TRANSLATE_EMPTY_INVALID);
         for (DomNode node = getDomNodeOrDie(); node instanceof DomElement ancestor; node = node.getParentNode()) {
             if (ancestor.hasAttribute("translate")) {
                 final String value = ancestor.getAttributeDirect("translate");
-                if (value.isEmpty() || "yes".equalsIgnoreCase(value)) {
+                if (value.isEmpty() && !emptyInvalid || "yes".equalsIgnoreCase(value)) {
                     return true;
                 }
                 if ("no".equalsIgnoreCase(value)) {

@@ -191,10 +191,6 @@ public enum BrowserVersionFeatures {
     @BrowserFeature({CHROME, EDGE})
     HTMLELEMENT_LOADING_AUTO,
 
-    /** The {@code popover} attribute supports {@code hint}. */
-    @BrowserFeature({CHROME, EDGE})
-    HTMLELEMENT_POPOVER_HINT,
-
     /** The property popoverTargetAction is empty (instead of 'toggle') if there is no attribute. */
     @BrowserFeature({FF, FF_ESR})
     HTMLELEMENT_POPOVER_TARGET_ACTION_EMPTY,
@@ -203,9 +199,17 @@ public enum BrowserVersionFeatures {
     @BrowserFeature({CHROME, EDGE})
     HTMLELEMENT_REMOVE_ACTIVE_TRIGGERS_BLUR_EVENT,
 
+    /** The value of the {@code spellcheck} attribute is case-sensitive, an empty value is not valid. */
+    @BrowserFeature({FF, FF_ESR})
+    HTMLELEMENT_SPELLCHECK_CASE_SENSITIVE,
+
     /** The {@code spellcheck} property is only {@code true} for editable content by default. */
     @BrowserFeature({FF, FF_ESR})
     HTMLELEMENT_SPELLCHECK_EDITABLE_ONLY,
+
+    /** An empty {@code translate} attribute is not valid (instead of 'yes'). */
+    @BrowserFeature({FF, FF_ESR})
+    HTMLELEMENT_TRANSLATE_EMPTY_INVALID,
 
     /** Handle blank source like empty. */
     @BrowserFeature({CHROME, EDGE})

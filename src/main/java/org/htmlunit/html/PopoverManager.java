@@ -14,8 +14,6 @@
  */
 package org.htmlunit.html;
 
-import static org.htmlunit.BrowserVersionFeatures.HTMLELEMENT_POPOVER_HINT;
-
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -85,8 +83,7 @@ class PopoverManager implements Serializable {
         }
         return switch (element.getAttributeDirect(POPOVER_ATTRIBUTE).toLowerCase(Locale.ROOT)) {
             case "", AUTO -> AUTO;
-            case HINT -> element.getPage().getWebClient().getBrowserVersion().hasFeature(HTMLELEMENT_POPOVER_HINT)
-                    ? HINT : MANUAL;
+            case HINT -> HINT;
             default -> MANUAL;
         };
     }
