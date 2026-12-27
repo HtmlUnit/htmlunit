@@ -323,7 +323,6 @@ public class DedicatedWorkerGlobalScope extends WorkerGlobalScope {
         event.initMessageEvent(Event.TYPE_MESSAGE, false, false, message, "", "",
                                     null, JavaScriptEngine.newArray(scope, 0));
         event.setTarget(target);
-        event.setSrcElement(target);
 
         final HtmlUnitContextFactory cf =
                 owningWindow_.getWebWindow().getWebClient().getJavaScriptEngine().getContextFactory();

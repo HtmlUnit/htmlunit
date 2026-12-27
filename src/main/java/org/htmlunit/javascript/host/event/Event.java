@@ -470,8 +470,7 @@ public class Event extends HtmlUnitScriptable {
     @JsxConstant({FF, FF_ESR})
     public static final int META_MASK = 0x8;
 
-    private Object srcElement_;        // writable equivalent of target.
-    private EventTarget target_;       // W3C standard read-only equivalent of srcElement.
+    private EventTarget target_;       // The target, also available as srcElement.
     private Scriptable currentTarget_; // Changes during event capturing and bubbling.
     private String type_ = "";         // The event type.
     private int keyCode_;              // Key code for a keypress
@@ -518,6 +517,9 @@ public class Event extends HtmlUnitScriptable {
     /** Whether or not the event crosses the boundary of a shadow tree. */
     private boolean composed_;
 
+    /** {@code false} for an event created by document.createEvent() until one of the init functions is called. */
+    private boolean initialized_ = true;
+
     /** The event targets this event is dispatched to; {@code null} if the event is not dispatched at the moment. */
     private List<EventTarget> propagationPath_;
 
@@ -547,7 +549,6 @@ public class Event extends HtmlUnitScriptable {
     public Event(final EventTarget target, final String type) {
         this(type);
 
-        srcElement_ = target;
         target_ = target;
         currentTarget_ = target;
 
@@ -614,8 +615,10 @@ public class Event extends HtmlUnitScriptable {
     /**
      * Called whenever an event is created using {@code Document.createEvent(..)}.
      * This method is called after the parent scope was set so you are able to access the browser version.
+     * The event has to be initialized (see {@link #initEvent(String, boolean, boolean)}) before it can be dispatched.
      */
     public void eventCreated() {
+        initialized_ = false;
         setBubbles(false);
         setCancelable(false);
     }
@@ -668,23 +671,26 @@ public class Event extends HtmlUnitScriptable {
     }
 
     /**
-     * Returns the object that fired the event.
+     * Returns the object that fired the event; this is always the same as {@link #getTarget()}.
      *
      * @return the object that fired the event
+     * @see <a href="https://dom.spec.whatwg.org/#dom-event-srcelement">DOM Standard - srcElement</a>
      */
     @JsxGetter
     @JsxAnyReturnType
     public Object getSrcElement() {
-        return srcElement_;
+        return getTarget();
     }
 
     /**
      * Sets the object that fired the event.
      *
      * @param srcElement the object that fired the event
+     * @deprecated as of version 5.11.0; use {@link #setTarget(EventTarget)} instead
      */
+    @Deprecated
     public void setSrcElement(final Object srcElement) {
-        srcElement_ = srcElement;
+        target_ = srcElement instanceof EventTarget target ? target : null;
     }
 
     /**
@@ -955,6 +961,36 @@ public class Event extends HtmlUnitScriptable {
     }
 
     /**
+     * Returns whether this event is dispatched at the moment.
+     *
+     * @return {@code true} if the event is dispatched at the moment
+     */
+    boolean isDispatched() {
+        return propagationPath_ != null;
+    }
+
+    /**
+     * Returns whether this event is initialized; this is required to dispatch the event.
+     *
+     * @return {@code true} if the event is initialized
+     */
+    boolean isInitialized() {
+        return initialized_;
+    }
+
+    /**
+     * Called at the end of the dispatch; there is no phase, no current target, and no path any more.
+     * The target is not changed.
+     *
+     * @see <a href="https://dom.spec.whatwg.org/#concept-event-dispatch">DOM Standard - dispatch</a>
+     */
+    void endDispatch() {
+        propagationPath_ = null;
+        eventPhase_ = NONE;
+        currentTarget_ = null;
+    }
+
+    /**
      * Resets the flags set by {@link #stopPropagation()} and {@link #stopImmediatePropagation()}. This is done
      * at the end of the dispatch; the event can be dispatched again.
      */
@@ -1029,10 +1065,11 @@ public class Event extends HtmlUnitScriptable {
      */
     @JsxFunction
     public void initEvent(final String type, final boolean bubbles, final boolean cancelable) {
-        if (propagationPath_ != null) {
+        if (isDispatched()) {
             return;
         }
 
+        initialized_ = true;
         resetPropagationFlags();
         preventDefault_ = false;
 

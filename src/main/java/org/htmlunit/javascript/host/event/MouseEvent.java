@@ -563,6 +563,10 @@ public class MouseEvent extends UIEvent {
             final boolean metaKey,
             final int button,
             final Object relatedTarget) {
+        if (isDispatched()) {
+            return;
+        }
+
         initUIEvent(type, bubbles, cancelable, view, detail);
         screenX_ = Integer.valueOf(screenX);
         screenY_ = Integer.valueOf(screenY);

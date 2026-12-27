@@ -69,6 +69,10 @@ public class CustomEvent extends Event {
             final boolean bubbles,
             final boolean cancelable,
             final Object detail) {
+        if (isDispatched()) {
+            return;
+        }
+
         initEvent(type, bubbles, cancelable);
         detail_ = detail;
     }

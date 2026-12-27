@@ -18,7 +18,6 @@ import java.net.URL;
 
 import org.htmlunit.WebDriverTestCase;
 import org.htmlunit.junit.annotation.Alerts;
-import org.htmlunit.junit.annotation.HtmlUnitNYI;
 import org.htmlunit.util.MimeType;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.WebDriver;
@@ -362,10 +361,6 @@ public class WorkerMessageEventTest extends WebDriverTestCase {
      */
     @Test
     @Alerts({"2", "1", "true", "2", "1", "true", "0", "null", "0"})
-    @HtmlUnitNYI(CHROME = {"2", "1", "true", "2", "1", "true", "2", "[object DedicatedWorkerGlobalScope]", "0"},
-            EDGE = {"2", "1", "true", "2", "1", "true", "2", "[object DedicatedWorkerGlobalScope]", "0"},
-            FF = {"2", "1", "true", "2", "1", "true", "2", "[object DedicatedWorkerGlobalScope]", "0"},
-            FF_ESR = {"2", "1", "true", "2", "1", "true", "2", "[object DedicatedWorkerGlobalScope]", "0"})
     public void eventPhaseInWorker() throws Exception {
         testInWorker(
                 "var ev;\n"
@@ -417,6 +412,26 @@ public class WorkerMessageEventTest extends WebDriverTestCase {
                 + "self.onmessage = function(e) { log('handler'); };\n"
                 + "self.addEventListener('message', function(e) { log('capture'); }, true);\n"
                 + "self.dispatchEvent(new MessageEvent('message', { data: 'dispatched' }));\n");
+    }
+
+    /**
+     * An event is dispatched again from inside of its listener.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"InvalidStateError true", "1"})
+    public void dispatchEventNestedInWorker() throws Exception {
+        testInWorker(
+                "var count = 0;\n"
+                + "self.addEventListener('test', function(e) {\n"
+                + "  if (count++ > 1) { return; }\n"
+                + "  try {\n"
+                + "    self.dispatchEvent(e);\n"
+                + "  } catch(ex) { log(ex.name + ' ' + (ex instanceof DOMException)); }\n"
+                + "});\n"
+                + "self.dispatchEvent(new Event('test'));\n"
+                + "log(count);\n");
     }
 
     /**
@@ -778,10 +793,6 @@ public class WorkerMessageEventTest extends WebDriverTestCase {
      */
     @Test
     @Alerts({"2", "1", "true", "2", "1", "true", "0", "null", "0"})
-    @HtmlUnitNYI(CHROME = {"2", "1", "true", "2", "1", "true", "2", "[object Worker]", "0"},
-            EDGE = {"2", "1", "true", "2", "1", "true", "2", "[object Worker]", "0"},
-            FF = {"2", "1", "true", "2", "1", "true", "2", "[object Worker]", "0"},
-            FF_ESR = {"2", "1", "true", "2", "1", "true", "2", "[object Worker]", "0"})
     public void eventPhaseInPage() throws Exception {
         testInPage(
                 "var ev;\n"

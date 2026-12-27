@@ -99,6 +99,10 @@ public class StorageEvent extends Event {
     public void initStorageEvent(final String type, final boolean bubbles, final boolean cancelable,
             final String key, final String oldValue, final String newValue,
             final String url, final Storage storageArea) {
+        if (isDispatched()) {
+            return;
+        }
+
         initEvent(type, bubbles, cancelable);
         key_ = key;
         oldValue_ = oldValue;

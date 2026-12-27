@@ -753,7 +753,6 @@ public class WebSocket extends EventTarget implements AutoCloseable {
     private void fireOpenEvent() {
         callInContext(() -> {
             final Event openEvent = initHostObject(new Event(Event.TYPE_OPEN));
-            openEvent.setSrcElement(this);
             openEvent.setTarget(this);
             executeEventLocally(openEvent);
         });
@@ -800,7 +799,6 @@ public class WebSocket extends EventTarget implements AutoCloseable {
         callInContext(() -> {
             if (failed) {
                 final Event errorEvent = initHostObject(new Event(Event.TYPE_ERROR));
-                errorEvent.setSrcElement(this);
                 errorEvent.setTarget(this);
                 executeEventLocally(errorEvent);
             }
@@ -1151,7 +1149,6 @@ public class WebSocket extends EventTarget implements AutoCloseable {
             if (origin_ != null) {
                 msgEvent.setOrigin(origin_);
             }
-            msgEvent.setSrcElement(this);
             msgEvent.setTarget(this);
             executeEventLocally(msgEvent);
         });

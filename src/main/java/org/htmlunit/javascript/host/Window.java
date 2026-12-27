@@ -50,7 +50,6 @@ import org.htmlunit.Page;
 import org.htmlunit.PrintHandler;
 import org.htmlunit.PromptHandler;
 import org.htmlunit.ScriptException;
-import org.htmlunit.ScriptResult;
 import org.htmlunit.SgmlPage;
 import org.htmlunit.StatusHandler;
 import org.htmlunit.StorageHolder.Type;
@@ -2295,18 +2294,6 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
         }
 
         return super.isConst(cx, name);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public boolean dispatchEvent(final Event event) {
-        // DOM Standard: an event dispatched by a script is not trusted
-        event.setIsTrusted(false);
-        event.setTarget(this);
-        final ScriptResult result = fireEvent(event);
-        return !event.isAborted(result);
     }
 
     /**

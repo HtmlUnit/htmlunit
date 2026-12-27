@@ -42,6 +42,7 @@ import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxFunction;
 import org.htmlunit.javascript.host.Window;
 import org.htmlunit.javascript.host.abort.AbortSignal;
+import org.htmlunit.javascript.host.dom.DOMException;
 import org.htmlunit.javascript.host.dom.Document;
 import org.htmlunit.javascript.host.dom.Node;
 
@@ -238,7 +239,7 @@ public class EventTarget extends HtmlUnitScriptable {
             }
         }
         finally {
-            event.setPropagationPath(null);
+            event.endDispatch();
             if (!isListenerRegistrationOrderUsed()) {
                 event.resetPropagationFlags();
             }
@@ -391,7 +392,7 @@ public class EventTarget extends HtmlUnitScriptable {
 
         }
         finally {
-            event.setPropagationPath(null);
+            event.endDispatch();
             if (!isListenerRegistrationOrderUsed()) {
                 event.resetPropagationFlags();
             }
@@ -440,6 +441,18 @@ public class EventTarget extends HtmlUnitScriptable {
      */
     @JsxFunction
     public boolean dispatchEvent(final Event event) {
+        if (event == null) {
+            throw JavaScriptEngine.typeError("Failed to execute 'dispatchEvent' on 'EventTarget': "
+                    + "parameter 1 is not of type 'Event'.");
+        }
+        if (event.isDispatched() || !event.isInitialized()) {
+            throw JavaScriptEngine.asJavaScriptException(this,
+                    "Failed to execute 'dispatchEvent' on 'EventTarget': "
+                    + (event.isDispatched() ? "The event is already being dispatched."
+                            : "The event provided is uninitialized."),
+                    DOMException.INVALID_STATE_ERR);
+        }
+
         // DOM Standard: an event dispatched by a script is not trusted
         event.setIsTrusted(false);
         event.setTarget(this);

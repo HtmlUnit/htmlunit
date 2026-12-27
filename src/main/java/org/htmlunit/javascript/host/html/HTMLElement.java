@@ -588,13 +588,14 @@ public class HTMLElement extends Element {
      * @return {@code true} if this element's node is an ancestor of the specified event's target node
      */
     protected boolean isAncestorOfEventTarget(final MouseEvent event) {
-        if (event == null) {
+        // the coordinates of an event created or dispatched by a script are unrelated to the target
+        if (event == null || !event.isIsTrusted()) {
             return false;
         }
-        if (!(event.getSrcElement() instanceof HTMLElement srcElement)) {
+        if (!(event.getTarget() instanceof HTMLElement target)) {
             return false;
         }
-        return getDomNodeOrDie().isAncestorOf(srcElement.getDomNodeOrDie());
+        return getDomNodeOrDie().isAncestorOf(target.getDomNodeOrDie());
     }
 
     /**

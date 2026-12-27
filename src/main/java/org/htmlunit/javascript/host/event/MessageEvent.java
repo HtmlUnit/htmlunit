@@ -133,6 +133,10 @@ public class MessageEvent extends Event {
             final String lastEventId,
             final Window source,
             final Object ports) {
+        if (isDispatched()) {
+            return;
+        }
+
         initEvent(type, canBubble, cancelable);
         data_ = data;
         origin_ = origin;

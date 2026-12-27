@@ -64,7 +64,7 @@ public class HtmlAnchor extends HtmlElement implements HyperlinkElement {
             final boolean ignoreVisibility) throws IOException {
         WebWindow oldWebWindow = null;
         if (ctrlKey) {
-            oldWebWindow = ((HTMLElement) event.getSrcElement()).getDomNodeOrDie()
+            oldWebWindow = ((HTMLElement) event.getTarget()).getDomNodeOrDie()
                     .getPage().getWebClient().getCurrentWindow();
         }
 

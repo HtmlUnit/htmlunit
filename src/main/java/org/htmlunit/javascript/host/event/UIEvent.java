@@ -165,6 +165,10 @@ public class UIEvent extends Event {
             final boolean cancelable,
             final Object view,
             final int detail) {
+        if (isDispatched()) {
+            return;
+        }
+
         initEvent(type, bubbles, cancelable);
         // Ignore the view parameter; we always use the window.
         setDetail(detail);

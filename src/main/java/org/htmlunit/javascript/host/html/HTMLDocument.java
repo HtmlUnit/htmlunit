@@ -24,7 +24,6 @@ import java.util.function.Supplier;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
-import org.htmlunit.ScriptResult;
 import org.htmlunit.html.BaseFrameElement;
 import org.htmlunit.html.DomDocumentFragment;
 import org.htmlunit.html.DomElement;
@@ -385,11 +384,7 @@ public class HTMLDocument extends Document {
     @Override
     @JsxFunction
     public boolean dispatchEvent(final Event event) {
-        // DOM Standard: an event dispatched by a script is not trusted
-        event.setIsTrusted(false);
-        event.setTarget(this);
-        final ScriptResult result = fireEvent(event);
-        return !event.isAborted(result);
+        return super.dispatchEvent(event);
     }
 
     /**

@@ -1418,6 +1418,10 @@ public class KeyboardEvent extends UIEvent {
             final boolean shiftKey,
             final boolean metaKey) {
 
+        if (isDispatched()) {
+            return;
+        }
+
         initUIEvent(type, bubbles, cancelable, view, 0);
         setKey(key);
         setLocation(location);
