@@ -90,7 +90,7 @@
         <pmd-plugin.version>3.28.0</pmd-plugin.version>
         <spotbugs-plugin.version>4.10.5.0</spotbugs-plugin.version>
         <gpg-plugin.version>3.2.8</gpg-plugin.version>
-        <enforcer-plugin.version>3.7.0</enforcer-plugin.version>
+        <enforcer-plugin.version>3.8.0</enforcer-plugin.version>
         <compiler-plugin.version>3.16.0</compiler-plugin.version>
         <jar-plugin.version>3.5.1</jar-plugin.version>
         <assembly-plugin.version>3.8.0</assembly-plugin.version>
