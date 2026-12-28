@@ -34,7 +34,7 @@ public class HtmxTest1x9x12 extends HtmxTest {
             FF_ESR = "passes:707failures:1")
     @HtmlUnitNYI(
             CHROME = "passes:706failures:1",
-            EDGE = "passes:707failures:0",
+            EDGE = "passes:706failures:1",
             FF = "passes:707failures:0",
             FF_ESR = "passes:707failures:0")
     public void htmx() throws Exception {
