@@ -38,8 +38,12 @@ import org.htmlunit.html.DefaultElementFactory;
 import org.htmlunit.html.DomNode;
 import org.htmlunit.html.ElementFactory;
 import org.htmlunit.html.Html;
+import org.htmlunit.html.HtmlAnchor;
+import org.htmlunit.html.HtmlNoBreak;
 import org.htmlunit.html.HtmlPage;
 import org.htmlunit.html.HtmlSvg;
+import org.htmlunit.html.HtmlTableDataCell;
+import org.htmlunit.html.HtmlTableHeaderCell;
 import org.htmlunit.html.UnknownElementFactory;
 import org.htmlunit.html.XHtmlPage;
 import org.htmlunit.html.parser.HTMLParser;
@@ -110,17 +114,25 @@ public final class HtmlUnitNekoHtmlParser implements HTMLParser {
         DomNode node = context;
         final List<QName> ancestors = new ArrayList<>();
         while (node != null && node.getNodeType() != Node.DOCUMENT_NODE) {
-            ancestors.add(0, new QName(null, node.getNodeName(), null, null));
+            final String name = node.getNodeName();
+            // the content of a cell is parsed like the content of the body, the table around does not matter
+            if (HtmlTableDataCell.TAG_NAME.equals(name) || HtmlTableHeaderCell.TAG_NAME.equals(name)) {
+                break;
+            }
+            // a link around the fragment must not be closed by a link inside of the fragment
+            if (!HtmlAnchor.TAG_NAME.equals(name) && !HtmlNoBreak.TAG_NAME.equals(name)) {
+                ancestors.add(0, createQName(name));
+            }
             node = node.getParentNode();
         }
         if (ancestors.isEmpty() || !"html".equals(ancestors.get(0).getLocalpart())) {
-            ancestors.add(new QName(null, "html", null, null));
-            ancestors.add(new QName(null, "body", null, null));
+            ancestors.add(createQName("html"));
+            ancestors.add(createQName("body"));
         }
         else if (ancestors.size() == 1
                 || (!"body".equals(ancestors.get(1).getLocalpart())
                         && !"head".equals(ancestors.get(1).getLocalpart()))) {
-            ancestors.add(new QName(null, "body", null, null));
+            ancestors.add(createQName("body"));
         }
 
         domBuilder.setProperty(HTMLTagBalancer.FRAGMENT_CONTEXT_STACK, ancestors.toArray(new QName[0]));
@@ -136,6 +148,17 @@ public final class HtmlUnitNekoHtmlParser implements HTMLParser {
             htmlPage.registerParsingEnd();
             htmlPage.registerSnippetParsingEnd();
         }
+    }
+
+    /**
+     * Creates the name of an element of the fragment context; the parser needs the raw name also (e.g. if an
+     * element of the context has to be closed and reopened).
+     *
+     * @param name the name of the element
+     * @return the {@link QName}
+     */
+    private static QName createQName(final String name) {
+        return new QName(null, name, name, null);
     }
 
     /**

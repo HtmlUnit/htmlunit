@@ -2655,4 +2655,273 @@ public class HTMLElement2Test extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * A table row can be replaced.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"<colgroup><col></colgroup><tbody><tr><td>n</td></tr><tr><td>m</td></tr></tbody>",
+            "<colgroup><col></colgroup><tbody><tr><td>n</td></tr></tbody>",
+            "<colgroup><col></colgroup><tbody>x</tbody>", "<colgroup><col></colgroup><tbody></tbody>"})
+    public void setOuterHTMLTableRow() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  ['<tr><td>n</td></tr><tr><td>m</td></tr>', '<td>n</td>', 'x', ''].forEach(html => {\n"
+            + "    var table = document.createElement('table');\n"
+            + "    table.innerHTML = '<colgroup><col></colgroup><tbody><tr><td>1</td></tr></tbody>';\n"
+            + "    table.querySelector('tr').outerHTML = html;\n"
+            + "    log(table.innerHTML);\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * A table cell can be replaced.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"<colgroup><col></colgroup><tbody><tr><td>n</td><td>m</td></tr></tbody>",
+            "<colgroup><col></colgroup><tbody><tr><th>n</th></tr></tbody>",
+            "<colgroup><col></colgroup><tbody><tr><td>n</td></tr></tbody>",
+            "<colgroup><col></colgroup><tbody><tr><b>x</b></tr></tbody>",
+            "<colgroup><col></colgroup><tbody><tr></tr></tbody>"})
+    public void setOuterHTMLTableCell() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  ['<td>n</td><td>m</td>', '<th>n</th>', '<tr><td>n</td></tr>', '<b>x</b>', ''].forEach(html => {\n"
+            + "    var table = document.createElement('table');\n"
+            + "    table.innerHTML = '<colgroup><col></colgroup><tbody><tr><td>1</td></tr></tbody>';\n"
+            + "    table.querySelector('td').outerHTML = html;\n"
+            + "    log(table.innerHTML);\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * A table column can be replaced.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"<colgroup><col span=\"2\"><col></colgroup><tbody><tr><td>1</td></tr></tbody>",
+            "<colgroup></colgroup><tbody><tr><td>1</td></tr></tbody>"})
+    public void setOuterHTMLTableColumn() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  ['<col span=2><col>', ''].forEach(html => {\n"
+            + "    var table = document.createElement('table');\n"
+            + "    table.innerHTML = '<colgroup><col></colgroup><tbody><tr><td>1</td></tr></tbody>';\n"
+            + "    table.querySelector('col').outerHTML = html;\n"
+            + "    log(table.innerHTML);\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The table sections can be replaced.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"<colgroup><col></colgroup><thead><tr><td>n</td></tr></thead>",
+            "<colgroup><col></colgroup><tbody><tr><td>n</td></tr></tbody>",
+            "<colgroup><col></colgroup><caption>n</caption>",
+            "<colgroup><col></colgroup><colgroup><col></colgroup>"})
+    public void setOuterHTMLTableSection() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  ['<thead><tr><td>n</td></tr></thead>', '<tr><td>n</td></tr>', '<caption>n</caption>',\n"
+            + "    '<col>'].forEach(html => {\n"
+            + "    var table = document.createElement('table');\n"
+            + "    table.innerHTML = '<colgroup><col></colgroup><tbody><tr><td>1</td></tr></tbody>';\n"
+            + "    table.querySelector('tbody').outerHTML = html;\n"
+            + "    log(table.innerHTML);\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The parent defines the valid elements.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"tr 12", "td 12", "th 12", "col 12"})
+    public void setOuterHTMLTableElementOtherParent() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  ['tr', 'td', 'th', 'col'].forEach(name => {\n"
+            + "    var p = document.createElement('p');\n"
+            + "    p.append(document.createElement(name));\n"
+            + "    p.firstChild.outerHTML = '<td>1</td>2';\n"
+            + "    log(name + ' ' + p.innerHTML);\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The link around is not closed.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("<a><a>x</a>y</a>")
+    public void setOuterHTMLNestedLink() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var link = document.createElement('a');\n"
+            + "  link.innerHTML = '<b>1</b>';\n"
+            + "  link.firstChild.outerHTML = '<a>x</a>y';\n"
+            + "  log(link.outerHTML);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The link around is not closed.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"<a>x</a>y", "<div><a>x</a></div>y", "y"})
+    public void innerHTMLNestedLink() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  ['<a>x</a>y', '<div><a>x</a></div>y', '</a>y'].forEach(html => {\n"
+            + "    var link = document.createElement('a');\n"
+            + "    link.innerHTML = html;\n"
+            + "    log(link.innerHTML);\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The rows and the cells are added.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("<tbody><tr><td>0</td></tr><tr><td>1</td></tr><tr><td>2</td></tr></tbody>"
+            + "<tbody><tr><td>3</td></tr></tbody>")
+    public void insertAdjacentHTMLTable() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var table = document.createElement('table');\n"
+            + "  table.innerHTML = '<tbody><tr><td>1</td></tr></tbody>';\n"
+            + "  var body = table.firstChild;\n"
+            + "  body.insertAdjacentHTML('beforeend', '<tr><td>2</td></tr>');\n"
+            + "  body.insertAdjacentHTML('afterbegin', '<tr><td>0</td></tr>');\n"
+            + "  body.insertAdjacentHTML('afterend', '<tr><td>3</td></tr>');\n"
+            + "  log(table.innerHTML);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The rows and the cells are added.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("<tr><td>0</td></tr><tr><td>1</td><td>2</td><td>3</td></tr><tr><td>4</td></tr>")
+    public void insertAdjacentHTMLTableRow() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var table = document.createElement('table');\n"
+            + "  table.innerHTML = '<tbody><tr><td>2</td></tr></tbody>';\n"
+            + "  var row = table.querySelector('tr');\n"
+            + "  row.insertAdjacentHTML('beforebegin', '<tr><td>0</td></tr>');\n"
+            + "  row.insertAdjacentHTML('afterbegin', '<td>1</td>');\n"
+            + "  row.insertAdjacentHTML('beforeend', '<td>3</td>');\n"
+            + "  row.insertAdjacentHTML('afterend', '<tr><td>4</td></tr>');\n"
+            + "  log(table.firstChild.innerHTML);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Content that is not valid stays inside of the element.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"0<table>x<b>y</b></table>", "0<table><tbody>x<b>y</b></tbody></table>",
+            "0<table><tbody><tr>x<b>y</b></tr></tbody></table>"})
+    public void innerHTMLTableMisplacedContent() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  ['table', 'tbody', 'tr'].forEach(name => {\n"
+            + "    var div = document.createElement('div');\n"
+            + "    div.innerHTML = name == 'table' ? '0<table></table>'\n"
+            + "      : name == 'tbody' ? '0<table><tbody></tbody></table>'\n"
+            + "        : '0<table><tbody><tr></tr></tbody></table>';\n"
+            + "    div.querySelector(name).innerHTML = 'x<b>y</b>';\n"
+            + "    log(div.innerHTML);\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Text after a cell or a row stays inside of the element.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"<tbody><tr><td>1</td></tr></tbody>x", "<tr><td>1</td></tr>x", "<td>1</td>x",
+            "x<table><tbody><tr><td>1</td></tr></tbody></table>"})
+    public void innerHTMLTableMisplacedText() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  [['table', '<td>1</td>x'], ['tbody', '<td>1</td>x'], ['tr', '<td>1</td>x'],\n"
+            + "      ['div', '<table><td>1</td>x</table>']].forEach(test => {\n"
+            + "    var elem = document.createElement(test[0]);\n"
+            + "    elem.innerHTML = test[1];\n"
+            + "    log(elem.innerHTML);\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

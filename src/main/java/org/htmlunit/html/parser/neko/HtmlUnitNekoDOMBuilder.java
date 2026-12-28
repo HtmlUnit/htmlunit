@@ -109,6 +109,7 @@ final class HtmlUnitNekoDOMBuilder extends AbstractSAXParser
     /** Did the snippet tried to overwrite the start node. */
     private boolean snippetStartNodeOverwritten_;
     private final int initialSize_;
+    private final DomNode startNode_;
     private DomNode currentNode_;
     private final boolean createdByJavascript_;
     private final XMLString characters_ = new XMLString();
@@ -209,6 +210,7 @@ final class HtmlUnitNekoDOMBuilder extends AbstractSAXParser
         htmlParser_ = htmlParser;
         page_ = (HtmlPage) node.getPage();
 
+        startNode_ = node;
         currentNode_ = node;
         for (final Node ancestor : currentNode_.getAncestors()) {
             stack_.push((DomNode) ancestor);
@@ -470,6 +472,9 @@ final class HtmlUnitNekoDOMBuilder extends AbstractSAXParser
             else if (newElement instanceof HtmlHiddenInput) {
                 currentNode.appendChild(newElement);
             }
+            else if (page_.isParsingHtmlSnippet()) {
+                insertMisplacedNode(newElement);
+            }
             else {
                 // Move before the table
                 final DomNode parent = findElementOnStack("table");
@@ -486,6 +491,29 @@ final class HtmlUnitNekoDOMBuilder extends AbstractSAXParser
 
         // Everything else
         appendChild(currentNode, newElement);
+    }
+
+    /**
+     * Inserts a node that is not allowed inside of a table; used if a fragment is parsed. The node is inserted
+     * before the table if the table is part of the fragment. Otherwise, it is added at the end of the fragment and
+     * never outside of the element the fragment is inserted into.
+     *
+     * @param node the node to insert
+     * @see <a href="https://html.spec.whatwg.org/#foster-parent">HTML Standard - foster parent</a>
+     */
+    private void insertMisplacedNode(final DomNode node) {
+        int created = stack_.size() - initialSize_;
+        for (final DomNode ancestor : stack_) {
+            if (created <= 0) {
+                break;
+            }
+            if (ancestor instanceof HtmlTable) {
+                ancestor.insertBefore(node);
+                return;
+            }
+            created--;
+        }
+        appendChild(startNode_, node);
     }
 
     private DomNode findElementOnStack(final String searchedElementName) {
@@ -630,7 +658,11 @@ final class HtmlUnitNekoDOMBuilder extends AbstractSAXParser
         }
 
         // malformed HTML: </td>some text</tr> => text comes before the table
-        if (currentNode_ instanceof HtmlTableRow row) {
+        if (page_.isParsingHtmlSnippet()
+                && (currentNode_ instanceof HtmlTableRow || currentNode_ instanceof HtmlTable)) {
+            insertMisplacedNode(new DomText(page_, textValue));
+        }
+        else if (currentNode_ instanceof HtmlTableRow row) {
             final HtmlTable enclosingTable = row.getEnclosingTable();
             if (enclosingTable != null) { // may be null when called from Range.createContextualFragment
                 if (enclosingTable.getPreviousSibling() instanceof DomText domText) {

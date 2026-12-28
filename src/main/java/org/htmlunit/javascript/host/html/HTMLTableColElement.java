@@ -94,16 +94,6 @@ public class HTMLTableColElement extends HTMLElement {
     }
 
     /**
-     * Overwritten to throw an exception.
-     * @param value the new value for replacing this node
-     */
-    @Override
-    public void setOuterHTML(final Object value) {
-        throw JavaScriptEngine.reportRuntimeError("outerHTML is read-only for tag '"
-                            + getDomNodeOrDie().getNodeName() + "'");
-    }
-
-    /**
      * Returns the value of the {@code align} property.
      * @return the value of the {@code align} property
      */

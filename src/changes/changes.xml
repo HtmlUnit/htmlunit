@@ -9,6 +9,14 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                insertAdjacentHTML() and setting outerHTML parse the html like content of the parent; e.g. rows and
+                cells are no longer lost. Setting outerHTML of tr, td, th, and col no longer throws an error.
+            </action>
+            <action type="fix" dev="rbri">
+                Content that is not valid inside of a table stays inside of the element if innerHTML is set; setting
+                innerHTML of a link no longer throws a NullPointerException if the html contains a link.
+            </action>
+            <action type="fix" dev="rbri">
                 a and area: setting hash to an empty value removes also the '#'; the url properties of a link without
                 a href are empty (and no longer the values of the page), the origin of urls like mailto: is 'null'.
             </action>

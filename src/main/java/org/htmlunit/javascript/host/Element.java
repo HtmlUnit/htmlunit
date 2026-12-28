@@ -35,6 +35,7 @@ import java.util.regex.Pattern;
 
 import org.apache.commons.logging.LogFactory;
 import org.htmlunit.SgmlPage;
+import org.htmlunit.WebClient;
 import org.htmlunit.corejs.javascript.BaseFunction;
 import org.htmlunit.corejs.javascript.Context;
 import org.htmlunit.corejs.javascript.Function;
@@ -915,9 +916,13 @@ public class Element extends Node {
         final DomNode domNode = (DomNode) values[0];
         final boolean append = ((Boolean) values[1]).booleanValue();
 
+        final boolean isInside = POSITION_AFTER_BEGIN.equalsIgnoreCase(position)
+                                    || POSITION_BEFORE_END.equalsIgnoreCase(position);
+        final DomNode context = isInside ? getDomNodeOrDie() : getDomNodeOrDie().getParentNode();
+
         // add the new nodes
         final DomNode proxyDomNode = new ProxyDomNode(domNode.getPage(), domNode, append);
-        parseHtmlSnippet(proxyDomNode, text);
+        parseHtmlSnippet(proxyDomNode, context, text);
     }
 
     /**
@@ -939,11 +944,15 @@ public class Element extends Node {
      * Parses the specified HTML source code and appends the resulting content at the specified target location.
      *
      * @param target the node indicating the position at which the parsed content should be placed
+     * @param context the (future) parent of the parsed content; this defines the elements that are valid
+     *        (e.g. {@code td} inside a {@code tr})
      * @param source the HTML code to parse
      */
-    private static void parseHtmlSnippet(final DomNode target, final String source) {
+    private static void parseHtmlSnippet(final DomNode target, final DomNode context, final String source) {
         try {
-            target.parseHtmlSnippet(source);
+            final WebClient webClient = target.getPage().getWebClient();
+            webClient.getPageCreator().getHtmlParser().parseFragment(webClient, target,
+                    context instanceof DomElement ? context : target, source, false);
         }
         catch (final IOException | SAXException e) {
             LogFactory.getLog(HtmlElement.class).error("Unexpected exception occurred while parsing HTML snippet", e);
@@ -1137,7 +1146,7 @@ public class Element extends Node {
         }
 
         final DomNode proxyDomNode = new ProxyDomNode(target.getPage(), target, append);
-        parseHtmlSnippet(proxyDomNode, valueStr);
+        parseHtmlSnippet(proxyDomNode, parent, valueStr);
     }
 
     protected final void printChildren(final StringBuilder builder, final DomNode node,

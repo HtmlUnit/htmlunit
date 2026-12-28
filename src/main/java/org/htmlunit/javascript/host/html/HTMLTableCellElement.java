@@ -19,7 +19,6 @@ import org.htmlunit.css.StyleAttributes;
 import org.htmlunit.html.DomNode;
 import org.htmlunit.html.HtmlTableCell;
 import org.htmlunit.html.HtmlTableRow;
-import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxGetter;
@@ -275,16 +274,6 @@ public class HTMLTableCellElement extends HTMLElement {
     @JsxSetter(propertyName = "height")
     public void setHeight_js(final String height) {
         setWidthOrHeight("height", height, true);
-    }
-
-    /**
-     * Overwritten to throw an exception.
-     * @param value the new value for replacing this node
-     */
-    @Override
-    public void setOuterHTML(final Object value) {
-        throw JavaScriptEngine.reportRuntimeError("outerHTML is read-only for tag '"
-                        + getDomNodeOrDie().getTagName() + "'");
     }
 
     /**
