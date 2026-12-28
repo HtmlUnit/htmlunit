@@ -31,6 +31,20 @@ import org.htmlunit.util.UrlUtils;
  */
 final class HTMLHyperlinkElementUtils {
 
+    /** A change of the url. */
+    @FunctionalInterface
+    interface UrlChange {
+
+        /**
+         * Creates the changed url.
+         *
+         * @param url the current url
+         * @return the new url or {@code null} if there is nothing to change
+         * @throws MalformedURLException if the new url is not valid
+         */
+        URL apply(URL url) throws MalformedURLException;
+    }
+
     /**
      * Private ctor to keep Checkstyle happy.
      */

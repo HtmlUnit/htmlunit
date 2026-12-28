@@ -16,6 +16,7 @@ package org.htmlunit.javascript.host.html;
 
 import static org.htmlunit.BrowserVersionFeatures.JS_HTMLOPTIONSCOLLECTION_NAMED_PROPERTIES_ENUMERABLE;
 import static org.htmlunit.BrowserVersionFeatures.JS_NAMED_PROPERTIES_OWN_PROPERTY_NAMES_INCLUDE_HIDDEN;
+import static org.htmlunit.BrowserVersionFeatures.JS_SELECT_ADD_BEFORE_CHILD_ONLY;
 import static org.htmlunit.html.DomElement.isAttributeDefined;
 
 import java.util.ArrayList;
@@ -30,6 +31,7 @@ import org.htmlunit.corejs.javascript.Scriptable;
 import org.htmlunit.corejs.javascript.ScriptableObject;
 import org.htmlunit.corejs.javascript.VarScope;
 import org.htmlunit.html.DomElement;
+import org.htmlunit.html.DomNode;
 import org.htmlunit.html.ElementFactory;
 import org.htmlunit.html.HtmlOption;
 import org.htmlunit.html.HtmlSelect;
@@ -43,6 +45,7 @@ import org.htmlunit.javascript.configuration.JsxGetter;
 import org.htmlunit.javascript.configuration.JsxSetter;
 import org.htmlunit.javascript.configuration.JsxSymbol;
 import org.htmlunit.javascript.host.dom.DOMException;
+import org.htmlunit.javascript.host.dom.Node;
 
 /**
  * This is the array returned by the "options" property of Select.
@@ -306,12 +309,14 @@ public class HTMLOptionsCollection extends HtmlUnitScriptable {
      */
     @Override
     public void put(final int index, final Scriptable start, final Object newValue) {
-        if (newValue == null) {
+        if (newValue == null || JavaScriptEngine.isUndefined(newValue)) {
             // Remove the indexed option.
             htmlSelect_.removeOption(index);
         }
         else {
-            final HTMLOptionElement option = (HTMLOptionElement) newValue;
+            if (!(newValue instanceof HTMLOptionElement option)) {
+                throw JavaScriptEngine.typeError("The new value has to be an HTMLOptionElement or null.");
+            }
             final HtmlOption htmlOption = (HtmlOption) option.getDomNodeOrNull();
             if (index >= getLength()) {
                 setLength(index);
@@ -365,73 +370,60 @@ public class HTMLOptionsCollection extends HtmlUnitScriptable {
     /**
      * Adds a new item to the option collection.
      *
-     * <p><b><i>Implementation Note:</i></b> The specification for the JavaScript add() method
-     * actually calls for the optional newIndex parameter to be an integer. However, the
-     * newIndex parameter is specified as an Object here rather than an int because of the
-     * way Rhino and HtmlUnit process optional parameters for the JavaScript method calls.
-     * If the newIndex parameter were specified as an int, then the Undefined value for an
-     * integer is specified as NaN (Not A Number, which is a Double value), but Rhino
-     * translates this value into 0 (perhaps correctly?) when converting NaN into an int.
-     * As a result, when the newIndex parameter is not specified, it is impossible to make
-     * a distinction between a caller of the form add(someObject) and add (someObject, 0).
-     * Since the behavior of these two call forms is different, the newIndex parameter is
-     * specified as an Object. If the newIndex parameter is not specified by the actual
-     * JavaScript code being run, then newIndex is of type org.htmlunit.corejs.javascript.Undefined.
-     * If the newIndex parameter is specified, then it should be of type java.lang.Number and
-     * can be converted into an integer value.</p>
-     *
-     * <p>This method will call the {@link #put(int, Scriptable, Object)} method for actually
-     * adding the element to the collection.</p>
-     *
-     * <p>Per the <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLOptionsCollection/add">MDN
-     * documentation</a> for the JavaScript add() method of the options collection,
-     * the index parameter is specified as follows:
-     * </p>
-     * <p>
-     * <i>Optional. Integer that specifies the index position in the collection where the element is
-     * placed. If no value is given, the method places the element at the end of the collection.</i>
-     * </p>
-     *
-     * @param newOptionObject the DomNode to insert in the collection
-     * @param beforeOptionObject An optional parameter which specifies the index position in the
-     *        collection where the element is placed. If no value is given, the method places
-     *        the element at the end of the collection.
-     *
-     * @see #put(int, Scriptable, Object)
+     * @param newOptionObject the option or optgroup to insert
+     * @param beforeOptionObject the element to insert the new element before or the index of the option;
+     *        the new element is added at the end if this is missing or the index is not valid
+     * @see <a href="https://html.spec.whatwg.org/#dom-htmloptionscollection-add">HTML Standard -
+     *        HTMLOptionsCollection.add()</a>
      */
     @JsxFunction
     public void add(final Object newOptionObject, final Object beforeOptionObject) {
-        final HtmlOption htmlOption = (HtmlOption) ((HTMLOptionElement) newOptionObject).getDomNodeOrNull();
-
-        HtmlOption beforeOption = null;
-        // If newIndex was specified, then use it
-        if (beforeOptionObject instanceof Number) {
-            final int index = ((Integer) Context.jsToJava(beforeOptionObject, Integer.class)).intValue();
-            if (index < 0 || index >= getLength()) {
-                // Add a new option at the end.
-                htmlSelect_.appendOption(htmlOption);
-                return;
-            }
-
-            beforeOption = (HtmlOption) ((HTMLOptionElement) item(index)).getDomNodeOrDie();
-        }
-        else if (beforeOptionObject instanceof HTMLOptionElement element) {
-            beforeOption = (HtmlOption) element.getDomNodeOrDie();
-            if (beforeOption.getParentNode() != htmlSelect_) {
-                throw JavaScriptEngine.asJavaScriptException(
-                        getWindow(),
-                        "Unknown option.",
-                        DOMException.NOT_FOUND_ERR);
-
-            }
+        if (!(newOptionObject instanceof HTMLOptionElement) && !(newOptionObject instanceof HTMLOptGroupElement)) {
+            throw JavaScriptEngine.typeError("The new element has to be an HTMLOptionElement or HTMLOptGroupElement.");
         }
 
-        if (beforeOption == null) {
-            htmlSelect_.appendOption(htmlOption);
+        final HTMLSelectElement select = htmlSelect_.getScriptableObject();
+        final HTMLElement before = getElementBefore(beforeOptionObject);
+        if (before == null) {
+            select.appendChild(newOptionObject);
             return;
         }
 
-        beforeOption.insertBefore(htmlOption);
+        final DomNode parent = before.getDomNodeOrDie().getParentNode();
+        final boolean isValid = parent == htmlSelect_
+                || parent != null
+                    && htmlSelect_.isAncestorOf(parent)
+                    && !(beforeOptionObject instanceof HTMLElement
+                            && getBrowserVersion().hasFeature(JS_SELECT_ADD_BEFORE_CHILD_ONLY));
+        if (!isValid) {
+            throw JavaScriptEngine.asJavaScriptException(
+                    getWindow(),
+                    "The node before which the new node is to be inserted is not a child of this node.",
+                    DOMException.NOT_FOUND_ERR);
+        }
+
+        if (before != newOptionObject) {
+            Node.insertBefore(Context.getCurrentContext(), getParentScope(), parent.getScriptableObject(),
+                    new Object[] {newOptionObject, before}, null);
+        }
+    }
+
+    /**
+     * Returns the element the new option has to be inserted before.
+     *
+     * @param before the second argument of {@link #add(Object, Object)}; an element or an index
+     * @return the element or {@code null} if the new option has to be added at the end
+     */
+    private HTMLElement getElementBefore(final Object before) {
+        if (before == null || JavaScriptEngine.isUndefined(before)) {
+            return null;
+        }
+        if (before instanceof HTMLElement element) {
+            return element;
+        }
+
+        final int index = JavaScriptEngine.toInt32(before);
+        return index < 0 || index >= getLength() ? null : (HTMLElement) item(index);
     }
 
     /**

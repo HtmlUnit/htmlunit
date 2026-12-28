@@ -15,7 +15,6 @@
 package org.htmlunit.javascript.host.html;
 
 import org.htmlunit.html.HtmlHtml;
-import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxGetter;
@@ -69,15 +68,6 @@ public class HTMLHtmlElement extends HTMLElement {
     }
 
     /**
-     * Overwritten to throw an exception.
-     * @param value the new value for replacing this node
-     */
-    @Override
-    public void setOuterHTML(final Object value) {
-        throw JavaScriptEngine.reportRuntimeError("outerHTML is read-only for tag 'html'");
-    }
-
-    /**
      * Returns the {@code version} property.
      * @return the {@code version} property
      */
@@ -94,5 +84,4 @@ public class HTMLHtmlElement extends HTMLElement {
     public void setVersion(final String version) {
         getDomNodeOrDie().setAttribute("version", version);
     }
-
 }

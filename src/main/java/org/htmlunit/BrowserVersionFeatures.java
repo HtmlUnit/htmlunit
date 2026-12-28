@@ -560,6 +560,10 @@ public enum BrowserVersionFeatures {
     @BrowserFeature({CHROME, EDGE})
     JS_SELECTOR_TEXT_LOWERCASE,
 
+    /** The option used as second argument of select.add() has to be a child, not only a descendant, of the select. */
+    @BrowserFeature({CHROME, EDGE})
+    JS_SELECT_ADD_BEFORE_CHILD_ONLY,
+
     /** Indicates that select.options.remove ignores the call if index is too large. */
     @BrowserFeature({FF, FF_ESR})
     JS_SELECT_REMOVE_IGNORE_IF_INDEX_OUTSIDE,

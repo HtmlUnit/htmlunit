@@ -4990,4 +4990,404 @@ public class HTMLSelectElementTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * Only option and optgroup are supported.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"TypeError", "TypeError", "TypeError", "TypeError", "TypeError", "TypeError", "TypeError"})
+    public void addInvalid() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION_NORMALIZE
+            + "  function error(f) {\n"
+            + "    try { f(); log('no error'); } catch(e) { logEx(e); }\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    var select = document.createElement('select');\n"
+            + "    select.innerHTML = '<option>a</option><option>b</option>';\n"
+            + "    [null, undefined, 'x', 5, {}, document.createElement('div'), document.createTextNode('t')]\n"
+            + "      .forEach(v => error(() => select.add(v)));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Only option and optgroup are supported.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"TypeError", "TypeError", "TypeError", "TypeError", "TypeError", "TypeError", "TypeError"})
+    public void optionsAddInvalid() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION_NORMALIZE
+            + "  function error(f) {\n"
+            + "    try { f(); log('no error'); } catch(e) { logEx(e); }\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    var select = document.createElement('select');\n"
+            + "    select.innerHTML = '<option>a</option><option>b</option>';\n"
+            + "    [null, undefined, 'x', 5, {}, document.createElement('div'), document.createTextNode('t')]\n"
+            + "      .forEach(v => error(() => select.options.add(v)));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The first argument is required.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"TypeError", "TypeError"})
+    public void addWithoutArgument() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION_NORMALIZE
+            + "  function error(f) {\n"
+            + "    try { f(); log('no error'); } catch(e) { logEx(e); }\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    var select = document.createElement('select');\n"
+            + "    select.innerHTML = '<option>a</option><option>b</option>';\n"
+            + "    error(() => select.add());\n"
+            + "    error(() => select.options.add());\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * An optgroup can be added also.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"-a--b-<optgroup></optgroup>", "<optgroup></optgroup>-a--b-<optgroup></optgroup>"})
+    public void addOptgroup() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION_NORMALIZE
+            + "  function test() {\n"
+            + "    var select = document.createElement('select');\n"
+            + "    select.innerHTML = '<option>a</option><option>b</option>';\n"
+            + "    select.add(document.createElement('optgroup'));\n"
+            + "    log(select.innerHTML.replace(/<.?option>/g, '-'));\n"
+            + "    select.options.add(document.createElement('optgroup'), 0);\n"
+            + "    log(select.innerHTML.replace(/<.?option>/g, '-'));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The second argument is converted into an index.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"-n--a--b-", "-a--n--b-", "-a--b--n-", "-a--b--n-", "-a--b--n-", "-a--n--b-", "-n--a--b-",
+             "-a--n--b-", "-a--n--b-", "-a--b--n-"})
+    public void addBeforeIndex() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION_NORMALIZE
+            + "  function test() {\n"
+            + "    var option = document.createElement('option');\n"
+            + "    option.textContent = 'n';\n"
+            + "    [0, 1, 9, -1, null, '1', 'x', true, 1.7, undefined].forEach(before => {\n"
+            + "      var select = document.createElement('select');\n"
+            + "      select.innerHTML = '<option>a</option><option>b</option>';\n"
+            + "      select.add(option, before);\n"
+            + "      log(select.innerHTML.replace(/<.?option>/g, '-'));\n"
+            + "    });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The second argument is converted into an index.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"-n--a--b-", "-a--n--b-", "-a--b--n-", "-a--b--n-", "-a--b--n-", "-a--n--b-", "-n--a--b-",
+             "-a--n--b-", "-a--n--b-", "-a--b--n-"})
+    public void optionsAddBeforeIndex() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION_NORMALIZE
+            + "  function test() {\n"
+            + "    var option = document.createElement('option');\n"
+            + "    option.textContent = 'n';\n"
+            + "    [0, 1, 9, -1, null, '1', 'x', true, 1.7, undefined].forEach(before => {\n"
+            + "      var select = document.createElement('select');\n"
+            + "      select.innerHTML = '<option>a</option><option>b</option>';\n"
+            + "      select.options.add(option, before);\n"
+            + "      log(select.innerHTML.replace(/<.?option>/g, '-'));\n"
+            + "    });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The second argument is an element.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"-a--n--b-", "-n--a--b-"})
+    public void addBeforeElement() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION_NORMALIZE
+            + "  function test() {\n"
+            + "    var select = document.createElement('select');\n"
+            + "    select.innerHTML = '<option>a</option><option>b</option>';\n"
+            + "    var option = document.createElement('option');\n"
+            + "    option.textContent = 'n';\n"
+            + "    select.add(option, select.options[1]);\n"
+            + "    log(select.innerHTML.replace(/<.?option>/g, '-'));\n"
+            + "    select.options.add(option, select.options[0]);\n"
+            + "    log(select.innerHTML.replace(/<.?option>/g, '-'));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The second argument has to be part of the select.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"NotFoundError/DOMException", "NotFoundError/DOMException"})
+    public void addBeforeForeignElement() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION_NORMALIZE
+            + "  function error(f) {\n"
+            + "    try { f(); log('no error'); } catch(e) { logEx(e); }\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    var select = document.createElement('select');\n"
+            + "    select.innerHTML = '<option>a</option><option>b</option>';\n"
+            + "    var option = document.createElement('option');\n"
+            + "    option.textContent = 'n';\n"
+            + "    [document.createElement('option'), document.createElement('div')]\n"
+            + "      .forEach(v => error(() => select.add(option, v)));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Adding an option before itself changes nothing.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("-a--b-")
+    public void addBeforeItself() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION_NORMALIZE
+            + "  function test() {\n"
+            + "    var select = document.createElement('select');\n"
+            + "    select.innerHTML = '<option>a</option><option>b</option>';\n"
+            + "    select.add(select.options[0], select.options[0]);\n"
+            + "    log(select.innerHTML.replace(/<.?option>/g, '-'));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * An ancestor can not be added.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("HierarchyRequestError/DOMException")
+    public void addAncestor() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION_NORMALIZE
+            + "  function error(f) {\n"
+            + "    try { f(); log('no error'); } catch(e) { logEx(e); }\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    var select = document.createElement('select');\n"
+            + "    select.innerHTML = '<option>a</option><option>b</option>';\n"
+            + "    var group = document.createElement('optgroup');\n"
+            + "    group.appendChild(select);\n"
+            + "    error(() => select.add(group));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Only Firefox adds the option to the optgroup.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"NotFoundError/DOMException", "<optgroup>-a-</optgroup>"},
+            FF = {"no\\serror", "<optgroup>-n--a-</optgroup>"},
+            FF_ESR = {"no\\serror", "<optgroup>-n--a-</optgroup>"})
+    public void addBeforeOptionInsideOptgroup() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION_NORMALIZE
+            + "  function error(f) {\n"
+            + "    try { f(); log('no error'); } catch(e) { logEx(e); }\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    var select = document.createElement('select');\n"
+            + "    select.innerHTML = '<optgroup><option>a</option></optgroup>';\n"
+            + "    var option = document.createElement('option');\n"
+            + "    option.textContent = 'n';\n"
+            + "    error(() => select.add(option, select.options[0]));\n"
+            + "    log(select.innerHTML.replace(/<.?option>/g, '-'));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The option is added to the optgroup.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("<optgroup>-n--a-</optgroup>")
+    public void addBeforeIndexInsideOptgroup() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION_NORMALIZE
+            + "  function test() {\n"
+            + "    var select = document.createElement('select');\n"
+            + "    select.innerHTML = '<optgroup><option>a</option></optgroup>';\n"
+            + "    var option = document.createElement('option');\n"
+            + "    option.textContent = 'n';\n"
+            + "    select.add(option, 0);\n"
+            + "    log(select.innerHTML.replace(/<.?option>/g, '-'));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Only an option or null can be assigned.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"TypeError", "TypeError", "TypeError", "-a--b-"})
+    public void setIndexInvalid() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION_NORMALIZE
+            + "  function error(f) {\n"
+            + "    try { f(); log('no error'); } catch(e) { logEx(e); }\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    var select = document.createElement('select');\n"
+            + "    select.innerHTML = '<option>a</option><option>b</option>';\n"
+            + "    error(() => { select[0] = 'x'; });\n"
+            + "    error(() => { select.options[0] = 'x'; });\n"
+            + "    error(() => { select.options[0] = document.createElement('div'); });\n"
+            + "    log(select.innerHTML.replace(/<.?option>/g, '-'));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The option is removed.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"-b-", ""})
+    public void setIndexNull() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION_NORMALIZE
+            + "  function test() {\n"
+            + "    var select = document.createElement('select');\n"
+            + "    select.innerHTML = '<option>a</option><option>b</option>';\n"
+            + "    select[0] = null;\n"
+            + "    log(select.innerHTML.replace(/<.?option>/g, '-'));\n"
+            + "    select.options[0] = undefined;\n"
+            + "    log(select.innerHTML.replace(/<.?option>/g, '-'));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

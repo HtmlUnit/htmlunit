@@ -129,11 +129,14 @@ public class HTMLSelectElement extends HTMLElement {
 
     /**
      * Adds a new item to the list (optionally) before the specified item.
-     * @param newOptionObject the DomNode to insert
-     * @param beforeOptionObject the DomNode to insert the previous element before (null if at end).
+     *
+     * @param newOptionObject the option or optgroup to insert
+     * @param beforeOptionObject the element to insert the new element before or the index of the option
+     *        (at the end if missing)
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLSelectElement/add">MDN Documentation</a>
      */
     @JsxFunction
-    public void add(final HTMLOptionElement newOptionObject, final Object beforeOptionObject) {
+    public void add(final Object newOptionObject, final Object beforeOptionObject) {
         getOptions().add(newOptionObject, beforeOptionObject);
     }
 

@@ -1104,6 +1104,12 @@ public class Element extends Node {
         if (parent == null) {
             return;
         }
+        if (parent instanceof SgmlPage) {
+            throw JavaScriptEngine.asJavaScriptException(getWindow(),
+                    "Failed to set the 'outerHTML' property on 'Element': "
+                        + "This element's parent is of type '#document', which is not an element node.",
+                    DOMException.NO_MODIFICATION_ALLOWED_ERR);
+        }
 
         if (value == null) {
             domNode.remove();

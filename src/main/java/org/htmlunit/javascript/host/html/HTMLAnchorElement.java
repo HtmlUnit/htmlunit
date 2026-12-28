@@ -175,6 +175,27 @@ public class HTMLAnchorElement extends HTMLElement {
     }
 
     /**
+     * Changes the url of this link; without a valid {@code href} this does nothing.
+     *
+     * @param change creates the new url
+     */
+    private void changeUrl(final HTMLHyperlinkElementUtils.UrlChange change) {
+        if (!getDomNodeOrDie().hasAttribute("href")) {
+            return;
+        }
+
+        try {
+            final URL newUrl = change.apply(getUrl());
+            if (newUrl != null) {
+                setUrl(newUrl);
+            }
+        }
+        catch (final MalformedURLException ignored) {
+            // the url is not changed
+        }
+    }
+
+    /**
      * Sets the {@code rel} property.
      * @param rel the {@code rel} property value
      */
@@ -256,12 +277,11 @@ public class HTMLAnchorElement extends HTMLElement {
      * Sets the search portion of the link's URL (the portion starting with '?'
      * and up to but not including any '#').
      * @param search the new search portion of the link's URL
-     * @throws MalformedURLException if the url of the element is invalid
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLAnchorElement/search">MDN Documentation</a>
      */
     @JsxSetter
-    public void setSearch(final String search) throws MalformedURLException {
-        setUrl(HTMLHyperlinkElementUtils.setSearch(getUrl(), search));
+    public void setSearch(final String search) {
+        changeUrl(url -> HTMLHyperlinkElementUtils.setSearch(url, search));
     }
 
     /**
@@ -282,12 +302,11 @@ public class HTMLAnchorElement extends HTMLElement {
     /**
      * Sets the hash portion of the link's URL (the portion following the '#').
      * @param hash the new hash portion of the link's URL
-     * @throws MalformedURLException if the url of the element is invalid
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLAnchorElement/hash">MDN Documentation</a>
      */
     @JsxSetter
-    public void setHash(final String hash) throws MalformedURLException {
-        setUrl(HTMLHyperlinkElementUtils.setHash(getUrl(), hash));
+    public void setHash(final String hash) {
+        changeUrl(url -> HTMLHyperlinkElementUtils.setHash(url, hash));
     }
 
     /**
@@ -412,12 +431,11 @@ public class HTMLAnchorElement extends HTMLElement {
     /**
      * Sets the pathname portion of the link's URL.
      * @param pathname the new pathname portion of the link's URL
-     * @throws MalformedURLException if the url of the element is invalid
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLAnchorElement/pathname">MDN Documentation</a>
      */
     @JsxSetter
-    public void setPathname(final String pathname) throws MalformedURLException {
-        setUrl(HTMLHyperlinkElementUtils.setPathname(getUrl(), pathname));
+    public void setPathname(final String pathname) {
+        changeUrl(url -> HTMLHyperlinkElementUtils.setPathname(url, pathname));
     }
 
     /**
@@ -492,16 +510,12 @@ public class HTMLAnchorElement extends HTMLElement {
     /**
      * Sets the protocol portion of the link's URL.
      * @param protocol the new protocol portion of the link's URL
-     * @throws MalformedURLException if the url of the element is invalid
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLAnchorElement/protocol">MDN Documentation</a>
      */
     @JsxSetter
-    public void setProtocol(final String protocol) throws MalformedURLException {
-        final URL result = HTMLHyperlinkElementUtils.setProtocol(getUrl(), protocol,
-                getBrowserVersion().hasFeature(JS_URL_FILE_WITHOUT_HOST));
-        if (result != null) {
-            setUrl(result);
-        }
+    public void setProtocol(final String protocol) {
+        changeUrl(url -> HTMLHyperlinkElementUtils.setProtocol(url, protocol,
+                getBrowserVersion().hasFeature(JS_URL_FILE_WITHOUT_HOST)));
     }
 
     /**

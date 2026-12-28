@@ -30,7 +30,9 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.net.MalformedURLException;
 import java.net.URL;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
@@ -441,15 +443,34 @@ public class HTMLElement extends Element {
         final SgmlPage page = domNode.getPage();
         domNode.removeAllChildren();
 
-        if (!StringUtils.isEmptyOrNull(valueString)) {
-            final String[] parts = valueString.split("\\r?\\n");
-            for (int i = 0; i < parts.length; i++) {
+        for (final DomNode node : toTextNodes(page, valueString)) {
+            domNode.appendChild(node);
+        }
+    }
+
+    /**
+     * Converts the text into text nodes; every line break is replaced by a {@code br} element.
+     *
+     * @param page the page
+     * @param text the text or {@code null}
+     * @return the nodes, empty if there is no text
+     * @see <a href="https://html.spec.whatwg.org/#rendered-text-fragment">HTML Standard - rendered text
+     *        fragment</a>
+     */
+    private static List<DomNode> toTextNodes(final SgmlPage page, final String text) {
+        final List<DomNode> nodes = new ArrayList<>();
+        if (text != null) {
+            final String[] lines = text.split("\\r\\n|\\r|\\n", -1);
+            for (int i = 0; i < lines.length; i++) {
                 if (i != 0) {
-                    domNode.appendChild(page.createElement(HtmlBreak.TAG_NAME));
+                    nodes.add((DomNode) page.createElement(HtmlBreak.TAG_NAME));
                 }
-                domNode.appendChild(new DomText(page, parts[i]));
+                if (!lines[i].isEmpty()) {
+                    nodes.add(new DomText(page, lines[i]));
+                }
             }
         }
+        return nodes;
     }
 
     /**
@@ -463,7 +484,7 @@ public class HTMLElement extends Element {
     }
 
     /**
-     * Replaces the whole current node with the given text.
+     * Replaces the whole current node with the given text. The text is merged with the surrounding text nodes.
      * (see https://html.spec.whatwg.org/multipage/dom.html#the-innertext-idl-attribute)
      * @param value the new value for the contents of this element
      */
@@ -479,21 +500,46 @@ public class HTMLElement extends Element {
 
         final DomNode domNode = getDomNodeOrDie();
         final SgmlPage page = domNode.getPage();
-
-        if (StringUtils.isEmptyOrNull(valueString)) {
-            domNode.getParentNode().insertBefore(new DomText(page, ""), domNode);
+        final DomNode parent = domNode.getParentNode();
+        if (parent == null) {
+            throw JavaScriptEngine.asJavaScriptException(getWindow(),
+                    "Failed to set the 'outerText' property on 'HTMLElement': The element has no parent.",
+                    DOMException.NO_MODIFICATION_ALLOWED_ERR);
         }
-        else {
-            final String[] parts = valueString.split("\\r?\\n");
-            for (int i = 0; i < parts.length; i++) {
-                if (i != 0) {
-                    domNode.getParentNode().insertBefore(page.createElement(HtmlBreak.TAG_NAME), domNode);
-                }
-                domNode.getParentNode().insertBefore(new DomText(page, parts[i]), domNode);
-            }
+        if (parent instanceof SgmlPage) {
+            throw JavaScriptEngine.asJavaScriptException(getWindow(),
+                    "Failed to set the 'outerText' property on 'HTMLElement': "
+                        + "Text nodes can not be inserted into a document.",
+                    DOMException.HIERARCHY_REQUEST_ERR);
         }
 
+        final DomNode previous = domNode.getPreviousSibling();
+        final DomNode next = domNode.getNextSibling();
+        final List<DomNode> nodes = toTextNodes(page, valueString);
+        if (nodes.isEmpty()) {
+            nodes.add(new DomText(page, ""));
+        }
+        for (final DomNode node : nodes) {
+            parent.insertBefore(node, domNode);
+        }
         domNode.remove();
+
+        mergeTextNodes(nodes.get(nodes.size() - 1), next);
+        mergeTextNodes(previous, nodes.get(0));
+    }
+
+    /**
+     * Appends the text of the second node to the first one and removes the second node; does nothing if one of
+     * them is not a text node.
+     *
+     * @param node the first node or {@code null}
+     * @param next the following node or {@code null}
+     */
+    private static void mergeTextNodes(final DomNode node, final DomNode next) {
+        if (node instanceof DomText text && next instanceof DomText nextText) {
+            text.setData(text.getData() + nextText.getData());
+            nextText.remove();
+        }
     }
 
     /**

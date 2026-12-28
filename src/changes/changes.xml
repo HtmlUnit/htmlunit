@@ -9,6 +9,18 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                The properties of a and area can be set without an exception if there is no (valid) href.
+            </action>
+            <action type="fix" dev="rbri">
+                Setting outerText of an element without a parent throws a NoModificationAllowedError, the text is
+                merged with the surrounding text nodes; setting outerHTML of the document element throws a
+                NoModificationAllowedError.
+            </action>
+            <action type="fix" dev="rbri">
+                select.add(), options.add(), and setting an option by index throw a TypeError for values that are not
+                an option (or optgroup); add() supports optgroup elements.
+            </action>
+            <action type="fix" dev="rbri">
                 The default selection of a select is updated for all the functions inserting or removing options (e.g.
                 innerHTML, append(), replaceChildren(), options inside an optgroup) and if the multiple attribute is
                 removed or (Chrome, Edge) the size is changed; an inserted selected option is the only selected one.

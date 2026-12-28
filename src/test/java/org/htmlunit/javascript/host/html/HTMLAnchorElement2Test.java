@@ -2073,4 +2073,55 @@ public class HTMLAnchorElement2Test extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * Without a href attribute the properties can not be changed.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("null")
+    public void setPropertiesWithoutHref() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION_NORMALIZE
+            + "  function test() {\n"
+            + "    var elem = document.createElement('a');\n"
+            + "    ['protocol', 'username', 'password', 'host', 'hostname', 'port', 'pathname', 'search', 'hash']\n"
+            + "      .forEach(p => { elem[p] = p == 'protocol' ? 'https' : '8'; });\n"
+            + "    log(elem.getAttribute('href'));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * With an invalid url the properties can not be changed.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("http://")
+    public void setPropertiesInvalidHref() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION_NORMALIZE
+            + "  function test() {\n"
+            + "    var elem = document.createElement('a');\n"
+            + "    elem.href = 'http://';\n"
+            + "    ['protocol', 'username', 'password', 'host', 'hostname', 'port', 'pathname', 'search', 'hash']\n"
+            + "      .forEach(p => { elem[p] = p == 'protocol' ? 'https' : '8'; });\n"
+            + "    log(elem.getAttribute('href'));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }
