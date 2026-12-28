@@ -45,6 +45,7 @@ import org.w3c.dom.Node;
  * @author Ronald Brill
  * @author Frank Danek
  * @author Lai Quang Duong
+ * @author Eduardo Afonso
  */
 public class HtmlSelect extends HtmlElement implements DisabledElement, SubmittableElement,
                 LabelableElement, ValidatableHtmlElement {
@@ -394,20 +395,19 @@ public class HtmlSelect extends HtmlElement implements DisabledElement, Submitta
 
     /**
      * {@inheritDoc}
+     * Disabled options (or options inside of a disabled optgroup) are not submitted, even if they are selected.
      */
     @Override
     public NameValuePair[] getSubmitNameValuePairs() {
         final String name = getNameAttribute();
 
-        final List<HtmlOption> selectedOptions = getSelectedOptions();
-
-        final NameValuePair[] pairs = new NameValuePair[selectedOptions.size()];
-
-        int i = 0;
-        for (final HtmlOption option : selectedOptions) {
-            pairs[i++] = new NameValuePair(name, option.getValueAttribute());
+        final List<NameValuePair> pairs = new ArrayList<>();
+        for (final HtmlOption option : getSelectedOptions()) {
+            if (!option.isDisabled()) {
+                pairs.add(new NameValuePair(name, option.getValueAttribute()));
+            }
         }
-        return pairs;
+        return pairs.toArray(new NameValuePair[0]);
     }
 
     /**

@@ -52,6 +52,7 @@ import jakarta.servlet.http.HttpServletResponse;
  * @author Frank Danek
  * @author Thorsten Wendelmuth
  * @author Lai Quang Duong
+ * @author Eduardo Afonso
  */
 public class FormDataTest extends WebDriverTestCase {
 
@@ -1499,6 +1500,38 @@ public class FormDataTest extends WebDriverTestCase {
 
         final Map<String, Class<? extends Servlet>> servlets = new HashMap<>();
         servlets.put("/test2", PostServlet.class);
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"false", "two"})
+    public void fromFormDisabledOption() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "function test() {\n"
+            + "  var formData = new FormData(document.getElementById('frm'));\n"
+            + "  log(formData.has('n1'));\n"
+            + "  log(formData.getAll('n2'));\n"
+            + "}\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <form id='frm'>\n"
+            + "    <select name='n1'>\n"
+            + "      <option value='none' selected disabled>Please select</option>\n"
+            + "      <option value='one'>One</option>\n"
+            + "    </select>\n"
+            + "    <select name='n2' multiple>\n"
+            + "      <option value='one' selected disabled>One</option>\n"
+            + "      <option value='two' selected>Two</option>\n"
+            + "    </select>\n"
+            + "  </form>\n"
+            + "</body></html>";
 
         loadPageVerifyTitle2(html);
     }
