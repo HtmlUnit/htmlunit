@@ -39,7 +39,7 @@ public class AudioProcessingEvent extends Event {
      * @param details the event details (optional)
      */
     @Override
-    @JsxConstructor
+    @JsxConstructor(requiredArguments = 2)
     public void jsConstructor(final String type, final ScriptableObject details) {
         if (getBrowserVersion().hasFeature(JS_AUDIO_PROCESSING_EVENT_CTOR)) {
             if (details == null || JavaScriptEngine.isUndefined(details)) {

@@ -29,7 +29,7 @@ public class WebGLContextEvent extends Event {
     /**
      * JavaScript constructor.
      */
-    @JsxConstructor
+    @JsxConstructor(requiredArguments = 1)
     public void jsConstructor() {
         setIsTrusted(false);
     }

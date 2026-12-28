@@ -51,7 +51,7 @@ public class ReadableStreamDefaultReader extends HtmlUnitScriptable {
      * Creates an instance of this object.
      * @param stream the stream to read from
      */
-    @JsxConstructor
+    @JsxConstructor(requiredArguments = 1)
     public void jsConstructor(final Object stream) {
         if (!(stream instanceof ReadableStream)) {
             throw JavaScriptEngine.typeError("Failed to construct 'ReadableStreamDefaultReader': "

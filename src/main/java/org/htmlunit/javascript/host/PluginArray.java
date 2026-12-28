@@ -45,7 +45,7 @@ public class PluginArray extends HtmlUnitScriptable {
      */
     @JsxConstructor
     public void jsConstructor() {
-        // nothing to do
+        throw JavaScriptEngine.typeErrorIllegalConstructor();
     }
 
     /**

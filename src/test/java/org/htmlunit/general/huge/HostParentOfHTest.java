@@ -78,10 +78,6 @@ public class HostParentOfHTest extends HostParentOf {
     }
 
     @Alerts("true/false")
-    @HtmlUnitNYI(CHROME = "true/true",
-            EDGE = "true/true",
-            FF = "true/true",
-            FF_ESR = "true/true")
     void _HTMLAudioElement_Audio() throws Exception {
         test("HTMLAudioElement", "Audio");
     }

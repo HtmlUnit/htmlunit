@@ -32,10 +32,19 @@ import org.htmlunit.javascript.host.event.EventTarget;
 public class AudioNode extends EventTarget {
 
     /**
-     * Creates an instance.
+     * JavaScript constructor.
+     */
+    @Override
+    @JsxConstructor
+    public void jsConstructor() {
+        throw JavaScriptEngine.typeErrorIllegalConstructor();
+    }
+
+    /**
+     * Called by the constructors of the subclasses and for the nodes created by the audio context.
+     *
      * @param baCtx the required audio context
      */
-    @JsxConstructor
     public void jsConstructor(final Object baCtx) {
         if (!(baCtx instanceof BaseAudioContext)) {
             throw JavaScriptEngine.typeError(

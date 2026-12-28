@@ -35,7 +35,7 @@ public class SpeechSynthesisErrorEvent extends SpeechSynthesisEvent {
      * @param details the event details
      */
     @Override
-    @JsxConstructor
+    @JsxConstructor(requiredArguments = 2)
     public void jsConstructor(final String type, final ScriptableObject details) {
         super.jsConstructor(type, details);
     }

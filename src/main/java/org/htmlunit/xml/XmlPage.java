@@ -28,7 +28,9 @@ import org.htmlunit.SgmlPage;
 import org.htmlunit.WebResponse;
 import org.htmlunit.WebWindow;
 import org.htmlunit.html.DomElement;
+import org.htmlunit.html.DomNode;
 import org.htmlunit.html.DomProcessingInstruction;
+import org.htmlunit.javascript.HtmlUnitScriptable;
 import org.htmlunit.util.MimeType;
 import org.htmlunit.util.StringUtils;
 import org.htmlunit.util.XmlUtils;
@@ -320,5 +322,25 @@ public class XmlPage extends SgmlPage {
     DomElement createRootElement(final String namespaceURI, final String qualifiedName) throws DOMException {
         checkNamespace("createDocument", namespaceURI, qualifiedName);
         return createElementNS(StringUtils.isEmptyOrNull(namespaceURI) ? null : namespaceURI, qualifiedName);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public XmlPage cloneNode(final boolean deep) {
+        // we need the clone of the script object before cloning the kids
+        final XmlPage result = (XmlPage) super.cloneNode(false);
+        if (getWebClient().isJavaScriptEnabled()) {
+            final HtmlUnitScriptable jsObjClone = getScriptableObject().clone();
+            jsObjClone.setDomNode(result);
+        }
+
+        if (deep) {
+            for (DomNode child = getFirstChild(); child != null; child = child.getNextSibling()) {
+                result.appendChild(child.cloneNode(true));
+            }
+        }
+        return result;
     }
 }

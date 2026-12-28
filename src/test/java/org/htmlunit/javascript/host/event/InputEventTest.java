@@ -16,7 +16,6 @@ package org.htmlunit.javascript.host.event;
 
 import org.htmlunit.WebDriverTestCase;
 import org.htmlunit.junit.annotation.Alerts;
-import org.htmlunit.junit.annotation.HtmlUnitNYI;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
 import org.openqa.selenium.Keys;
@@ -67,14 +66,6 @@ public class InputEventTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("TypeError")
-    @HtmlUnitNYI(CHROME = {"[object InputEvent]", "undefined", "false", "false", "false",
-                           ",,false"},
-            EDGE = {"[object InputEvent]", "undefined", "false", "false", "false",
-                    ",,false"},
-            FF = {"[object InputEvent]", "undefined", "false", "false", "false",
-                  ",,false"},
-            FF_ESR = {"[object InputEvent]", "undefined", "false", "false", "false",
-                      ",,false"})
     public void create_ctorWithoutType() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"

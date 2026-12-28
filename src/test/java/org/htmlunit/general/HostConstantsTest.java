@@ -52,9 +52,7 @@ public class HostConstantsTest extends WebDriverTestCase {
         Collections.sort(classNamesSorted);
 
         for (final String host : classNamesSorted) {
-            if (!"Audio".equals(host)) {
-                list.add(Arguments.of(host));
-            }
+            list.add(Arguments.of(host));
         }
         return list;
     }

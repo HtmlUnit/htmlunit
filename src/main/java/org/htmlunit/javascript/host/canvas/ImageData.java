@@ -62,7 +62,7 @@ public class ImageData extends HtmlUnitScriptable {
      * @param inNewExpr {@code true} if invoked with the {@code new} operator
      * @return the Java object that JavaScript can access
      */
-    @JsxConstructor
+    @JsxConstructor(requiredArguments = 2)
     public static ImageData jsConstructor(final Context cx, final VarScope scope,
             final Object[] args, final Function ctorObj, final boolean inNewExpr) {
         if (args.length < 2) {

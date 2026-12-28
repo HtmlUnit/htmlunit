@@ -3845,10 +3845,6 @@ public class DocumentTest extends WebDriverTestCase {
      */
     @Test
     @Alerts({"about:blank", "about:blank", "undefined", "null", "null"})
-    @HtmlUnitNYI(CHROME = "TypeError",
-            EDGE = "TypeError",
-            FF = "TypeError",
-            FF_ESR = "TypeError")
     public void newDoc() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html>\n"
@@ -4491,6 +4487,206 @@ public class DocumentTest extends WebDriverTestCase {
             + "</head>\n"
             + "<body onload='test()'></body>\n"
             + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The document created by the constructor is an empty xml document.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"[object\\sDocument]", "about:blank", "application/xml", "null", "0", "null", "null", "null"})
+    public void newDocument() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION_NORMALIZE
+            + "  function test() {\n"
+            + "    var doc = new Document();\n"
+            + "    log(doc);\n"
+            + "    log(doc.URL);\n"
+            + "    log(doc.contentType);\n"
+            + "    log(doc.documentElement);\n"
+            + "    log(doc.childNodes.length);\n"
+            + "    log(doc.defaultView);\n"
+            + "    log(doc.body);\n"
+            + "    log(doc.doctype);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The document is not a HTMLDocument.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true", "false", "false", "true"})
+    public void newDocumentInstance() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION_NORMALIZE
+            + "  function test() {\n"
+            + "    var doc = new Document();\n"
+            + "    log(doc instanceof Document);\n"
+            + "    log(doc instanceof HTMLDocument);\n"
+            + "    log(doc instanceof XMLDocument);\n"
+            + "    log(Object.getPrototypeOf(doc) === Document.prototype);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The document can be filled.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"[object\\sElement]", "Root", "null", "true", "<Root>a&lt;</Root>", "1",
+             "HierarchyRequestError/DOMException"})
+    public void newDocumentAppend() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION_NORMALIZE
+            + "  function error(f) {\n"
+            + "    try { f(); log('no error'); } catch(e) { logEx(e); }\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    var doc = new Document();\n"
+            + "    var root = doc.createElement('Root');\n"
+            + "    log(root);\n"
+            + "    log(root.nodeName);\n"
+            + "    log(root.namespaceURI);\n"
+            + "    doc.appendChild(root);\n"
+            + "    root.appendChild(doc.createTextNode('a<'));\n"
+            + "    log(doc.documentElement === root);\n"
+            + "    log(new XMLSerializer().serializeToString(doc));\n"
+            + "    log(doc.getElementsByTagName('Root').length);\n"
+            + "    error(() => doc.appendChild(doc.createElement('b')));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * A node of another document can be used.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"[object\\sHTMLParagraphElement]", "true", "[object\\sHTMLParagraphElement]"})
+    public void newDocumentAdopt() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION_NORMALIZE
+            + "  function test() {\n"
+            + "    var doc = new Document();\n"
+            + "    var p = doc.adoptNode(document.createElement('p'));\n"
+            + "    log(p);\n"
+            + "    log(p.ownerDocument === doc);\n"
+            + "    doc.appendChild(p);\n"
+            + "    log(doc.documentElement);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The document can be cloned.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"[object\\sDocument]", "Root", "false", "0"})
+    public void newDocumentClone() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION_NORMALIZE
+            + "  function test() {\n"
+            + "    var doc = new Document();\n"
+            + "    doc.appendChild(doc.createElement('Root'));\n"
+            + "    var clone = doc.cloneNode(true);\n"
+            + "    log(clone);\n"
+            + "    log(clone.documentElement.nodeName);\n"
+            + "    log(clone.documentElement === doc.documentElement);\n"
+            + "    log(doc.cloneNode(false).childNodes.length);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * write() is not supported.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"InvalidStateError/DOMException", "InvalidStateError/DOMException"})
+    public void newDocumentWrite() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION_NORMALIZE
+            + "  function error(f) {\n"
+            + "    try { f(); log('no error'); } catch(e) { logEx(e); }\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    var doc = new Document();\n"
+            + "    error(() => doc.write('x'));\n"
+            + "    error(() => doc.open());\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * A xml document can be cloned.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"[object\\sXMLDocument]", "<r><a/></r>", "false"})
+    public void xmlDocumentClone() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION_NORMALIZE
+            + "  function test() {\n"
+            + "    var doc = new DOMParser().parseFromString('<r><a/></r>', 'text/xml');\n"
+            + "    var clone = doc.cloneNode(true);\n"
+            + "    log(clone);\n"
+            + "    log(new XMLSerializer().serializeToString(clone));\n"
+            + "    log(clone.documentElement === doc.documentElement);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body></html>";
 
         loadPageVerifyTitle2(html);
     }

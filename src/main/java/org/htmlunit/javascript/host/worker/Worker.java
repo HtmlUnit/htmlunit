@@ -169,7 +169,7 @@ public class Worker extends EventTarget {
      * @return the new {@code Worker} instance
      * @throws Exception in case of problem
      */
-    @JsxConstructor
+    @JsxConstructor(requiredArguments = 1)
     public static Worker jsConstructor(final Context cx, final VarScope scope,
             final Object[] args, final Function ctorObj, final boolean inNewExpr) throws Exception {
         if (args.length < 1 || args.length > 2) {

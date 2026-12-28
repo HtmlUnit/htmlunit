@@ -33,7 +33,7 @@ public class DynamicsCompressorNode extends AudioNode {
      * @param baCtx the required audio context
      */
     @Override
-    @JsxConstructor
+    @JsxConstructor(requiredArguments = 1)
     public void jsConstructor(final Object baCtx) {
         super.jsConstructor(baCtx);
     }

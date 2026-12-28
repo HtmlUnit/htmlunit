@@ -16,7 +16,6 @@ package org.htmlunit.javascript.host.event;
 
 import org.htmlunit.WebDriverTestCase;
 import org.htmlunit.junit.annotation.Alerts;
-import org.htmlunit.junit.annotation.HtmlUnitNYI;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
 import org.openqa.selenium.Keys;
@@ -83,14 +82,6 @@ public class MouseEventTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("TypeError")
-    @HtmlUnitNYI(CHROME = {"[object MouseEvent]", "undefined", "false", "false", "false", "false",
-                           "0", "0", "0", "0", "false", "false", "false", "false", "0", "0", "1"},
-                EDGE = {"[object MouseEvent]", "undefined", "false", "false", "false", "false",
-                        "0", "0", "0", "0", "false", "false", "false", "false", "0", "0", "1"},
-                FF = {"[object MouseEvent]", "undefined", "false", "false", "false", "false",
-                      "0", "0", "0", "0", "false", "false", "false", "false", "0", "0", "1"},
-                FF_ESR = {"[object MouseEvent]", "undefined", "false", "false", "false", "false",
-                          "0", "0", "0", "0", "false", "false", "false", "false", "0", "0", "1"})
     public void create_ctorWithoutType() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"

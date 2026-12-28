@@ -35,7 +35,7 @@ public class OfflineAudioContext extends BaseAudioContext {
      * Creates an instance.
      * @param optionsOrNumberOfChannels the input
      */
-    @JsxConstructor
+    @JsxConstructor(requiredArguments = 1)
     public void jsConstructor(final ScriptableObject optionsOrNumberOfChannels) {
         if (optionsOrNumberOfChannels == null) {
             throw JavaScriptEngine.typeErrorIllegalConstructor();

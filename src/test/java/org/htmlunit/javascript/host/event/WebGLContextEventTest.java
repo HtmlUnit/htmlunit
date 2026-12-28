@@ -88,10 +88,6 @@ public class WebGLContextEventTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("TypeError")
-    @HtmlUnitNYI(CHROME = {"[object WebGLContextEvent]", "", "true", "true", "false"},
-            EDGE = {"[object WebGLContextEvent]", "", "true", "true", "false"},
-            FF = {"[object WebGLContextEvent]", "", "true", "true", "false"},
-            FF_ESR = {"[object WebGLContextEvent]", "", "true", "true", "false"})
     public void create_ctorWithoutType() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"

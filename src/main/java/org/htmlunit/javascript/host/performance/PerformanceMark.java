@@ -32,8 +32,8 @@ public class PerformanceMark extends PerformanceEntry {
      * Creates an instance of this object.
      */
     @Override
-    @JsxConstructor
+    @JsxConstructor(requiredArguments = 1)
     public void jsConstructor() {
-        super.jsConstructor();
+        // nothing to do
     }
 }

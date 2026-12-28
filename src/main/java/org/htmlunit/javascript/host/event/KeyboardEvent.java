@@ -1320,7 +1320,7 @@ public class KeyboardEvent extends UIEvent {
      * @param type the event type
      * @param details the event details (optional)
      */
-    @JsxConstructor
+    @JsxConstructor(requiredArguments = 1)
     @Override
     public void jsConstructor(final String type, final ScriptableObject details) {
         super.jsConstructor(type, details);

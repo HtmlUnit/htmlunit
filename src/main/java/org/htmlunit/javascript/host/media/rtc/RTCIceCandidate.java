@@ -14,7 +14,10 @@
  */
 package org.htmlunit.javascript.host.media.rtc;
 
+import org.htmlunit.corejs.javascript.Scriptable;
+import org.htmlunit.corejs.javascript.ScriptableObject;
 import org.htmlunit.javascript.HtmlUnitScriptable;
+import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
 
@@ -31,9 +34,28 @@ public class RTCIceCandidate extends HtmlUnitScriptable {
 
     /**
      * JavaScript constructor.
+     *
+     * @param candidateInit the object with the properties of the candidate; {@code sdpMid} or
+     *        {@code sdpMLineIndex} is required
+     * @see <a href="https://w3c.github.io/webrtc-pc/#rtcicecandidate-interface">WebRTC - RTCIceCandidate</a>
      */
     @JsxConstructor
-    public void jsConstructor() {
-        // nothing to do
+    public void jsConstructor(final Object candidateInit) {
+        if (!(candidateInit instanceof Scriptable init)
+                || isMissing(ScriptableObject.getProperty(init, "sdpMid"))
+                    && isMissing(ScriptableObject.getProperty(init, "sdpMLineIndex"))) {
+            throw JavaScriptEngine.typeError(
+                    "Failed to construct 'RTCIceCandidate': sdpMid and sdpMLineIndex are both null.");
+        }
+    }
+
+    /**
+     * Returns whether there is no value.
+     *
+     * @param value the value of the property
+     * @return {@code true} if the property is missing, null, or undefined
+     */
+    private static boolean isMissing(final Object value) {
+        return value == null || value == Scriptable.NOT_FOUND || JavaScriptEngine.isUndefined(value);
     }
 }

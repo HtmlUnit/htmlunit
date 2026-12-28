@@ -238,7 +238,6 @@ import org.htmlunit.javascript.host.geo.Geolocation;
 import org.htmlunit.javascript.host.geo.GeolocationCoordinates;
 import org.htmlunit.javascript.host.geo.GeolocationPosition;
 import org.htmlunit.javascript.host.geo.GeolocationPositionError;
-import org.htmlunit.javascript.host.html.Audio;
 import org.htmlunit.javascript.host.html.HTMLAllCollection;
 import org.htmlunit.javascript.host.html.HTMLAnchorElement;
 import org.htmlunit.javascript.host.html.HTMLAreaElement;
@@ -680,7 +679,7 @@ public final class JavaScriptConfiguration extends AbstractJavaScriptConfigurati
         SVGLinearGradientElement.class, SVGRadialGradientElement.class, SVGSVGElement.class, SVGSetElement.class,
         SVGSwitchElement.class, SVGSymbolElement.class, SVGTextContentElement.class, SVGUseElement.class,
         // level 7
-        Audio.class, SVGCircleElement.class, SVGEllipseElement.class, SVGLineElement.class, SVGPathElement.class,
+        SVGCircleElement.class, SVGEllipseElement.class, SVGLineElement.class, SVGPathElement.class,
         SVGPolygonElement.class, SVGPolylineElement.class, SVGRectElement.class, SVGTextPathElement.class,
         SVGTextPositioningElement.class,
         // level 8

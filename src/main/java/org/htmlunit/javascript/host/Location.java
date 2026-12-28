@@ -30,8 +30,6 @@ import org.htmlunit.Page;
 import org.htmlunit.WebClient;
 import org.htmlunit.WebRequest;
 import org.htmlunit.WebWindow;
-import org.htmlunit.corejs.javascript.Context;
-import org.htmlunit.corejs.javascript.Function;
 import org.htmlunit.corejs.javascript.FunctionObject;
 import org.htmlunit.corejs.javascript.Scriptable;
 import org.htmlunit.corejs.javascript.ScriptableObject;
@@ -157,26 +155,11 @@ public class Location extends HtmlUnitScriptable {
     private String hash_;
 
     /**
-     * Creates an instance of this object.
-     *
-     * @param cx the current context
-     * @param scope the scope
-     * @param args the constructor arguments
-     * @param ctorObj the function object
-     * @param inNewExpr whether invoked via {@code new}
-     * @return the new {@code Location} instance
+     * JavaScript constructor.
      */
     @JsxConstructor
-    public static Location jsConstructor(final Context cx, final VarScope scope,
-            final Object[] args, final Function ctorObj, final boolean inNewExpr) {
-
-        final Location location = new Location();
-        location.setParentScope(scope);
-        location.setPrototype(((FunctionObject) ctorObj).getClassPrototype());
-
-        location.initialize(scope, null, null);
-
-        return location;
+    public void jsConstructor() {
+        throw JavaScriptEngine.typeErrorIllegalConstructor();
     }
 
     /**

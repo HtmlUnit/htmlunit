@@ -63,7 +63,7 @@ public class MediaRecorder extends EventTarget {
      * JavaScript constructor.
      */
     @Override
-    @JsxConstructor
+    @JsxConstructor(requiredArguments = 1)
     public void jsConstructor() {
         super.jsConstructor();
     }

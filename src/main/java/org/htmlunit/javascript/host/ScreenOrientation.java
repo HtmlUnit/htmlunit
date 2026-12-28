@@ -15,6 +15,7 @@
 package org.htmlunit.javascript.host;
 
 import org.htmlunit.corejs.javascript.Function;
+import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxGetter;
@@ -39,7 +40,7 @@ public class ScreenOrientation extends EventTarget {
     @Override
     @JsxConstructor
     public void jsConstructor() {
-        super.jsConstructor();
+        throw JavaScriptEngine.typeErrorIllegalConstructor();
     }
 
     /**

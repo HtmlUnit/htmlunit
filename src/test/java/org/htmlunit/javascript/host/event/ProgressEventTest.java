@@ -68,10 +68,6 @@ public class ProgressEventTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("TypeError")
-    @HtmlUnitNYI(CHROME = {"[object ProgressEvent]", "undefined", "false", "false", "false", "false", "0", "0"},
-                EDGE = {"[object ProgressEvent]", "undefined", "false", "false", "false", "false", "0", "0"},
-                FF = {"[object ProgressEvent]", "undefined", "false", "false", "false", "false", "0", "0"},
-                FF_ESR = {"[object ProgressEvent]", "undefined", "false", "false", "false", "false", "0", "0"})
     public void create_ctorWithoutType() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"

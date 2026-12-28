@@ -61,10 +61,6 @@ public class TrackEventTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("TypeError")
-    @HtmlUnitNYI(CHROME = {"[object TrackEvent]", "undefined", "false", "false", "false"},
-                EDGE = {"[object TrackEvent]", "undefined", "false", "false", "false"},
-                FF = {"[object TrackEvent]", "undefined", "false", "false", "false"},
-                FF_ESR = {"[object TrackEvent]", "undefined", "false", "false", "false"})
     public void create_ctorWithoutType() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"

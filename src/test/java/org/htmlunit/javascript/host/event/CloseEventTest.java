@@ -16,7 +16,6 @@ package org.htmlunit.javascript.host.event;
 
 import org.htmlunit.WebDriverTestCase;
 import org.htmlunit.junit.annotation.Alerts;
-import org.htmlunit.junit.annotation.HtmlUnitNYI;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -144,10 +143,6 @@ public class CloseEventTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("TypeError")
-    @HtmlUnitNYI(CHROME = {"[object CloseEvent]", "undefined", "false", "false", "false", "0", "", "false"},
-            EDGE = {"[object CloseEvent]", "undefined", "false", "false", "false", "0", "", "false"},
-            FF = {"[object CloseEvent]", "undefined", "false", "false", "false", "0", "", "false"},
-            FF_ESR = {"[object CloseEvent]", "undefined", "false", "false", "false", "0", "", "false"})
     public void create_ctorWithoutType() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"

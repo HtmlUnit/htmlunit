@@ -32,7 +32,8 @@ import org.junit.jupiter.api.Test;
  * Tests the general host tests have all JavaScript objects names defined in all the other tests.
  * <p>
  * This classes parses all the test code, searching for [object some_name], and ensures that
- * {@link HostClassNameTest}, {@link HostTypeOfTest}, and {@link HostStaticPropertiesTest} include those objects.
+ * {@link HostClassNameTest}, {@link HostTypeOfTest}, {@link HostStaticPropertiesTest}, and
+ * {@link HostConstructorTest} include those objects.
  *
  * @author Ahmed Ashour
  * @author Ronald Brill
@@ -60,6 +61,7 @@ public class HostTestsTest {
 
         set.remove("Iterator");
         set.remove("Locale");
+        set.remove("V8BreakIterator");
         set.remove("URLSearchParamsIterator");
 
         // Worker
@@ -70,6 +72,7 @@ public class HostTestsTest {
         ensure(new File(testRoot, HostClassNameTest.class.getName().replace('.', '/') + ".java"), set);
         ensure(new File(testRoot, HostTypeOfTest.class.getName().replace('.', '/') + ".java"), set);
         ensure(new File(testRoot, HostStaticPropertiesTest.class.getName().replace('.', '/') + ".java"), set);
+        ensure(new File(testRoot, HostConstructorTest.class.getName().replace('.', '/') + ".java"), set);
     }
 
     private void collectionObjectNames(final File dir, final Set<String> set) throws IOException {

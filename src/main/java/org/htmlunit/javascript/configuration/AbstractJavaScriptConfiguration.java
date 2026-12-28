@@ -302,7 +302,7 @@ public abstract class AbstractJavaScriptConfiguration {
                             else {
                                 name = jsxConstructor.functionName();
                             }
-                            classConfiguration.setJSConstructor(name, method);
+                            classConfiguration.setJSConstructor(name, method, jsxConstructor.requiredArguments());
                         }
                     }
                     else if (annotation instanceof JsxConstructorAlias jsxConstructorAlias) {

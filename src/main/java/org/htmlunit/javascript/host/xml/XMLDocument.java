@@ -23,20 +23,13 @@ import org.apache.commons.logging.LogFactory;
 import org.htmlunit.StringWebResponse;
 import org.htmlunit.WebResponse;
 import org.htmlunit.WebWindow;
-import org.htmlunit.html.DomAttr;
-import org.htmlunit.html.DomElement;
 import org.htmlunit.html.DomNode;
-import org.htmlunit.html.HtmlElement;
-import org.htmlunit.javascript.HtmlUnitScriptable;
 import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxFunction;
-import org.htmlunit.javascript.host.Element;
-import org.htmlunit.javascript.host.dom.Attr;
 import org.htmlunit.javascript.host.dom.Document;
 import org.htmlunit.javascript.host.html.HTMLCollection;
-import org.htmlunit.svg.SvgElement;
 import org.htmlunit.util.StringUtils;
 import org.htmlunit.xml.XmlPage;
 
@@ -71,7 +64,7 @@ public class XMLDocument extends Document {
     @Override
     @JsxConstructor
     public void jsConstructor() {
-        super.jsConstructor();
+        throw JavaScriptEngine.typeErrorIllegalConstructor();
     }
 
     /**
@@ -140,42 +133,6 @@ public class XMLDocument extends Document {
         final WebResponse webResponse = new StringWebResponse(xml, webWindow.getEnclosedPage().getUrl());
 
         return new XmlPage(webResponse, webWindow, false);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public HtmlUnitScriptable makeScriptableFor(final DomNode domNode) {
-        final HtmlUnitScriptable scriptable;
-
-        // TODO: cleanup, getScriptObject() should be used!!!
-        if (domNode instanceof DomElement && !(domNode instanceof HtmlElement)) {
-            if (domNode instanceof SvgElement) {
-                final Class<? extends HtmlUnitScriptable> javaScriptClass
-                    = ((JavaScriptEngine) getWindow().getWebWindow().getWebClient()
-                        .getJavaScriptEngine()).getJavaScriptClass(domNode.getClass());
-                try {
-                    scriptable = javaScriptClass.getDeclaredConstructor().newInstance();
-                }
-                catch (final Exception e) {
-                    throw JavaScriptEngine.throwAsScriptRuntimeEx(e);
-                }
-            }
-            else {
-                scriptable = new Element();
-            }
-        }
-        else if (domNode instanceof DomAttr) {
-            scriptable = new Attr();
-        }
-        else {
-            return super.makeScriptableFor(domNode);
-        }
-
-        initHostObject(scriptable);
-        scriptable.setDomNode(domNode);
-        return scriptable;
     }
 
     /**

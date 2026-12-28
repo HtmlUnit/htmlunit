@@ -142,10 +142,6 @@ public class CtorPrototypeTest extends WebDriverTestCase {
     }
 
     @Alerts("true")
-    @HtmlUnitNYI(CHROME = "false",
-            EDGE = "false",
-            FF = "false",
-            FF_ESR = "false")
     void _Audio() throws Exception {
         test("Audio");
     }
@@ -2094,7 +2090,6 @@ public class CtorPrototypeTest extends WebDriverTestCase {
     @Alerts(DEFAULT = "false",
             FF = "exception",
             FF_ESR = "exception")
-    @HtmlUnitNYI(FF = "false")
     void _webkitSpeechRecognitionError() throws Exception {
         test("webkitSpeechRecognitionError");
     }
@@ -2102,7 +2097,6 @@ public class CtorPrototypeTest extends WebDriverTestCase {
     @Alerts(DEFAULT = "false",
             FF = "exception",
             FF_ESR = "exception")
-    @HtmlUnitNYI(FF = "false")
     void _webkitSpeechRecognitionEvent() throws Exception {
         test("webkitSpeechRecognitionEvent");
     }

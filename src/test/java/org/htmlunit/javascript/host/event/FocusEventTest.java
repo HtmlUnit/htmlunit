@@ -63,10 +63,6 @@ public class FocusEventTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("TypeError")
-    @HtmlUnitNYI(CHROME = {"[object FocusEvent]", "undefined", "false", "false", "false"},
-            EDGE = {"[object FocusEvent]", "undefined", "false", "false", "false"},
-            FF = {"[object FocusEvent]", "undefined", "false", "false", "false"},
-            FF_ESR = {"[object FocusEvent]", "undefined", "false", "false", "false"})
     public void create_ctorWithoutType() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"

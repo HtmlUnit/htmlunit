@@ -30,7 +30,7 @@ public class WaveShaperNode extends AudioNode {
      * Creates an instance.
      */
     @Override
-    @JsxConstructor
+    @JsxConstructor(requiredArguments = 1)
     public void jsConstructor(final Object baCtx) {
         super.jsConstructor(baCtx);
     }

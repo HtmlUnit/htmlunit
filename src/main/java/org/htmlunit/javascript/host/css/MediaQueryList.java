@@ -17,6 +17,7 @@ package org.htmlunit.javascript.host.css;
 import org.htmlunit.WebWindow;
 import org.htmlunit.css.CssStyleSheet;
 import org.htmlunit.cssparser.dom.MediaListImpl;
+import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxFunction;
@@ -49,7 +50,7 @@ public class MediaQueryList extends EventTarget {
     @Override
     @JsxConstructor
     public void jsConstructor() {
-        super.jsConstructor();
+        throw JavaScriptEngine.typeErrorIllegalConstructor();
     }
 
     /**

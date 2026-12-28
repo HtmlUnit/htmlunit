@@ -62,10 +62,6 @@ public class SubmitEventTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("TypeError")
-    @HtmlUnitNYI(CHROME = {"[object SubmitEvent]", "undefined", "false", "false", "false", "null"},
-                EDGE = {"[object SubmitEvent]", "undefined", "false", "false", "false", "null"},
-                FF = {"[object SubmitEvent]", "undefined", "false", "false", "false", "null"},
-                FF_ESR = {"[object SubmitEvent]", "undefined", "false", "false", "false", "null"})
     public void create_ctorWithoutType() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"

@@ -60,7 +60,7 @@ public class BroadcastChannel extends EventTarget {
      * @param inNewExpr whether invoked via {@code new}
      * @return the new {@code BroadcastChannel} instance
      */
-    @JsxConstructor
+    @JsxConstructor(requiredArguments = 1)
     public static BroadcastChannel jsConstructor(final Context cx, final VarScope scope,
             final Object[] args, final Function ctorObj, final boolean inNewExpr) {
         if (args.length < 1 || JavaScriptEngine.isUndefined(args[0])) {

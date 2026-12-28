@@ -33,7 +33,7 @@ public class IIRFilterNode extends AudioNode {
      * @param baCtx the required audio context
      */
     @Override
-    @JsxConstructor
+    @JsxConstructor(requiredArguments = 2)
     public void jsConstructor(final Object baCtx) {
         super.jsConstructor(baCtx);
     }

@@ -65,10 +65,6 @@ public class SpeechRecognitionErrorEventTest extends WebDriverTestCase {
     @Test
     @Alerts(DEFAULT = "TypeError",
             FF_ESR = "ReferenceError")
-    @HtmlUnitNYI(
-            CHROME = {"[object SpeechRecognitionErrorEvent]", "undefined", "false", "false", "false"},
-            EDGE = {"[object SpeechRecognitionErrorEvent]", "undefined", "false", "false", "false"},
-            FF = {"[object SpeechRecognitionErrorEvent]", "undefined", "false", "false", "false"})
     public void create_ctorWithoutType() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"

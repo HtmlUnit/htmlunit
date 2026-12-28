@@ -45,7 +45,7 @@ public class Notification extends EventTarget {
      *
      * @param title the notification title
      */
-    @JsxConstructor
+    @JsxConstructor(requiredArguments = 1)
     public void jsConstructor(final String title) {
         // Empty.
     }

@@ -32,7 +32,7 @@ public class MediaKeyMessageEvent extends Event {
      * {@inheritDoc}
      */
     @Override
-    @JsxConstructor
+    @JsxConstructor(requiredArguments = 2)
     public void jsConstructor(final String type, final ScriptableObject details) {
         throw JavaScriptEngine.typeErrorIllegalConstructor();
     }

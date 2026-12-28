@@ -17,7 +17,6 @@ package org.htmlunit.general.huge;
 import java.util.Collection;
 
 import org.htmlunit.junit.annotation.Alerts;
-import org.htmlunit.junit.annotation.HtmlUnitNYI;
 import org.junit.jupiter.params.provider.Arguments;
 
 /**
@@ -237,7 +236,6 @@ public class HostParentOfWTest extends HostParentOf {
     @Alerts(DEFAULT = "false/false",
             CHROME = "true/false",
             EDGE = "true/false")
-    @HtmlUnitNYI(FF = "true/false")
     void _webkitSpeechRecognitionError_SpeechRecognitionErrorEvent() throws Exception {
         test("webkitSpeechRecognitionError", "SpeechRecognitionErrorEvent");
     }
@@ -251,7 +249,6 @@ public class HostParentOfWTest extends HostParentOf {
     @Alerts(DEFAULT = "false/false",
             CHROME = "true/false",
             EDGE = "true/false")
-    @HtmlUnitNYI(FF = "true/false")
     void _webkitSpeechRecognitionError_webkitSpeechRecognitionError() throws Exception {
         test("webkitSpeechRecognitionError", "webkitSpeechRecognitionError");
     }
@@ -259,7 +256,6 @@ public class HostParentOfWTest extends HostParentOf {
     @Alerts(DEFAULT = "false/false",
             CHROME = "true/false",
             EDGE = "true/false")
-    @HtmlUnitNYI(FF = "true/false")
     void _webkitSpeechRecognitionEvent_SpeechRecognitionEvent() throws Exception {
         test("webkitSpeechRecognitionEvent", "SpeechRecognitionEvent");
     }
@@ -267,7 +263,6 @@ public class HostParentOfWTest extends HostParentOf {
     @Alerts(DEFAULT = "false/false",
             CHROME = "true/false",
             EDGE = "true/false")
-    @HtmlUnitNYI(FF = "true/false")
     void _webkitSpeechRecognitionEvent_webkitSpeechRecognitionEvent() throws Exception {
         test("webkitSpeechRecognitionEvent", "webkitSpeechRecognitionEvent");
     }

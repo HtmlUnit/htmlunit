@@ -14,6 +14,7 @@
  */
 package org.htmlunit.javascript.host.media;
 
+import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
 
@@ -27,11 +28,11 @@ import org.htmlunit.javascript.configuration.JsxConstructor;
 public class ScriptProcessorNode extends AudioNode {
 
     /**
-     * Creates an instance.
+     * JavaScript constructor.
      */
     @Override
     @JsxConstructor
-    public void jsConstructor(final Object baCtx) {
-        super.jsConstructor(baCtx);
+    public void jsConstructor() {
+        throw JavaScriptEngine.typeErrorIllegalConstructor();
     }
 }

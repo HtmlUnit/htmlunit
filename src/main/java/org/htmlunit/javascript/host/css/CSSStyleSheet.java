@@ -76,7 +76,6 @@ public class CSSStyleSheet extends StyleSheet {
     @Override
     @JsxConstructor
     public void jsConstructor() {
-        super.jsConstructor();
         styleSheet_ = new CssStyleSheet(null, (InputSource) null, null);
     }
 

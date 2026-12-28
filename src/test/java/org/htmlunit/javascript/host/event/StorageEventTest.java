@@ -64,10 +64,6 @@ public class StorageEventTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("TypeError")
-    @HtmlUnitNYI(CHROME = {"[object StorageEvent]", "undefined", "false", "false", "false"},
-                EDGE = {"[object StorageEvent]", "undefined", "false", "false", "false"},
-                FF = {"[object StorageEvent]", "undefined", "false", "false", "false"},
-                FF_ESR = {"[object StorageEvent]", "undefined", "false", "false", "false"})
     public void create_ctorWithoutType() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"

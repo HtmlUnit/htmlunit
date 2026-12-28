@@ -153,7 +153,7 @@ public class MouseEvent extends UIEvent {
      * @param details the event details (optional)
      */
     @Override
-    @JsxConstructor
+    @JsxConstructor(requiredArguments = 1)
     public void jsConstructor(final String type, final ScriptableObject details) {
         super.jsConstructor(JavaScriptEngine.toString(type), details);
         if (details != null && !JavaScriptEngine.isUndefined(details)) {

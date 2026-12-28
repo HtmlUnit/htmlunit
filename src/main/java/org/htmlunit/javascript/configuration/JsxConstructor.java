@@ -51,4 +51,11 @@ public @interface JsxConstructor {
      * @return the function property name
      */
     String functionName() default "";
+
+    /**
+     * The number of required arguments. With fewer arguments the constructor throws a TypeError; this is also
+     * the value of the property {@code length} of the constructor.
+     * @return the number of required arguments
+     */
+    int requiredArguments() default 0;
 }

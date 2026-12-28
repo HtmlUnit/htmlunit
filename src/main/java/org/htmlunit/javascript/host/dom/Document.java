@@ -51,6 +51,7 @@ import org.htmlunit.corejs.javascript.RhinoException;
 import org.htmlunit.corejs.javascript.Scriptable;
 import org.htmlunit.corejs.javascript.ScriptableObject;
 import org.htmlunit.corejs.javascript.VarScope;
+import org.htmlunit.html.DomAttr;
 import org.htmlunit.html.DomComment;
 import org.htmlunit.html.DomDocumentFragment;
 import org.htmlunit.html.DomElement;
@@ -121,8 +122,10 @@ import org.htmlunit.javascript.host.html.HTMLBodyElement;
 import org.htmlunit.javascript.host.html.HTMLCollection;
 import org.htmlunit.javascript.host.html.HTMLElement;
 import org.htmlunit.javascript.host.html.HTMLFrameSetElement;
+import org.htmlunit.svg.SvgElement;
 import org.htmlunit.util.StringUtils;
 import org.htmlunit.util.UrlUtils;
+import org.htmlunit.xml.XmlPage;
 import org.w3c.dom.CDATASection;
 import org.w3c.dom.DOMException;
 import org.w3c.dom.DocumentType;
@@ -269,12 +272,53 @@ public class Document extends Node {
     }
 
     /**
-     * JavaScript constructor.
+     * JavaScript constructor; creates an empty xml document without a window.
+     * @see <a href="https://dom.spec.whatwg.org/#dom-document-document">DOM Standard - new Document()</a>
      */
     @Override
     @JsxConstructor
     public void jsConstructor() {
-        throw JavaScriptEngine.typeErrorIllegalConstructor();
+        setDomNode(new XmlPage((org.w3c.dom.Node) null, getWindow().getWebWindow()));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public HtmlUnitScriptable makeScriptableFor(final DomNode domNode) {
+        if (!(getDomNodeOrNull() instanceof XmlPage)) {
+            return super.makeScriptableFor(domNode);
+        }
+
+        final HtmlUnitScriptable scriptable;
+
+        // TODO: cleanup, getScriptObject() should be used!!!
+        if (domNode instanceof DomElement && !(domNode instanceof HtmlElement)) {
+            if (domNode instanceof SvgElement) {
+                final Class<? extends HtmlUnitScriptable> javaScriptClass
+                    = ((JavaScriptEngine) getWindow().getWebWindow().getWebClient()
+                        .getJavaScriptEngine()).getJavaScriptClass(domNode.getClass());
+                try {
+                    scriptable = javaScriptClass.getDeclaredConstructor().newInstance();
+                }
+                catch (final Exception e) {
+                    throw JavaScriptEngine.throwAsScriptRuntimeEx(e);
+                }
+            }
+            else {
+                scriptable = new Element();
+            }
+        }
+        else if (domNode instanceof DomAttr) {
+            scriptable = new Attr();
+        }
+        else {
+            return super.makeScriptableFor(domNode);
+        }
+
+        initHostObject(scriptable);
+        scriptable.setDomNode(domNode);
+        return scriptable;
     }
 
     /**

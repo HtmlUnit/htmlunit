@@ -88,6 +88,7 @@ import org.htmlunit.javascript.host.WindowOrWorkerGlobalScope;
 import org.htmlunit.javascript.host.dom.DOMException;
 import org.htmlunit.javascript.host.fetch.Headers;
 import org.htmlunit.javascript.host.html.HTMLElement;
+import org.htmlunit.javascript.host.html.HTMLAudioElement;
 import org.htmlunit.javascript.host.html.HTMLImageElement;
 import org.htmlunit.javascript.host.html.HTMLOptionElement;
 import org.htmlunit.javascript.host.intl.Intl;
@@ -251,7 +252,8 @@ public class JavaScriptEngine implements AbstractJavaScriptEngine<Script> {
         final Map<String, Scriptable> prototypesPerJSName = new HashMap<>();
 
         final ClassConfiguration windowConfig = jsConfig_.getWindowClassConfiguration();
-        final FunctionObject functionObject = new FunctionObject(jsWindow.getClassName(), windowConfig.getJsConstructor().getValue(), scope);
+        final FunctionObject functionObject = new HostConstructor(jsWindow.getClassName(),
+                windowConfig.getJsConstructor().getValue(), scope, windowConfig.getJsConstructorRequiredArguments());
         ScriptableObject.defineProperty(jsWindow, "constructor", functionObject,
                 ScriptableObject.DONTENUM  | ScriptableObject.PERMANENT | ScriptableObject.READONLY);
 
@@ -278,8 +280,12 @@ public class JavaScriptEngine implements AbstractJavaScriptEngine<Script> {
             jsWindow.put("InstallTrigger", jsWindow, null);
         }
 
-        // special handling for image/option
-        final Method imageCtor = HTMLImageElement.class.getDeclaredMethod("jsConstructorImage");
+        // special handling for audio/image/option
+        final Method audioCtor = HTMLAudioElement.class.getDeclaredMethod("jsConstructorAudio", Object.class);
+        additionalCtor(scope, jsWindow, prototypesPerJSName.get("HTMLAudioElement"), audioCtor,
+                "Audio", "HTMLAudioElement");
+        final Method imageCtor = HTMLImageElement.class.getDeclaredMethod("jsConstructorImage",
+                Object.class, Object.class);
         additionalCtor(scope, jsWindow, prototypesPerJSName.get("HTMLImageElement"), imageCtor, "Image", "HTMLImageElement");
         final Method optionCtor = HTMLOptionElement.class.getDeclaredMethod("jsConstructorOption",
                 Object.class, String.class, boolean.class, boolean.class);
@@ -379,7 +385,8 @@ public class JavaScriptEngine implements AbstractJavaScriptEngine<Script> {
                         }
                     }
                     else {
-                        final FunctionObject function = new FunctionObject(jsConstructor.getKey(), jsConstructor.getValue(), scope);
+                        final FunctionObject function = new HostConstructor(jsConstructor.getKey(),
+                                jsConstructor.getValue(), scope, config.getJsConstructorRequiredArguments());
                         ctorPrototypesPerJSName.put(jsClassName, function);
 
                         addAsConstructorAndAlias(function, scope, globalThis, prototype, config);
@@ -473,7 +480,7 @@ public class JavaScriptEngine implements AbstractJavaScriptEngine<Script> {
 
     private static void additionalCtor(final VarScope scope, final Window window, final Scriptable proto,
             final Method ctorMethod, final String prop, final String clazzName) throws Exception {
-        final FunctionObject function = new FunctionObject(prop, ctorMethod, scope);
+        final FunctionObject function = new HostConstructor(prop, ctorMethod, scope, 0);
         final Object prototypeProperty = ScriptableObject.getProperty(window, clazzName);
         try {
             function.addAsConstructor(scope, proto, ScriptableObject.DONTENUM);
@@ -489,6 +496,8 @@ public class JavaScriptEngine implements AbstractJavaScriptEngine<Script> {
         }
         ScriptableObject.defineProperty(window, prop, function, ScriptableObject.DONTENUM);
         ScriptableObject.defineProperty(window, clazzName, prototypeProperty, ScriptableObject.DONTENUM);
+        // the prototype still belongs to the constructor of the element
+        ScriptableObject.defineProperty(proto, "constructor", prototypeProperty, ScriptableObject.DONTENUM);
     }
 
     /**

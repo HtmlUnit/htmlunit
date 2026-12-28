@@ -31,7 +31,7 @@ public class KeyframeEffect extends HtmlUnitScriptable {
     /**
      * JavaScript constructor.
      */
-    @JsxConstructor
+    @JsxConstructor(requiredArguments = 1)
     public void jsConstructor() {
         // nothing to do
     }

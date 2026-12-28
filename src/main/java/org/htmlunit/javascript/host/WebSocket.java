@@ -267,7 +267,7 @@ public class WebSocket extends EventTarget implements AutoCloseable {
      * @param inNewExpr whether invoked via {@code new}
      * @return the new {@code WebSocket} instance
      */
-    @JsxConstructor
+    @JsxConstructor(requiredArguments = 1)
     public static Scriptable jsConstructor(final Context cx, final VarScope scope, final Object[] args,
             final Function ctorObj, final boolean inNewExpr) {
         if (!inNewExpr) {

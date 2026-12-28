@@ -38,7 +38,7 @@ public class SpeechSynthesisEvent extends Event {
      * @param details the event details
      */
     @Override
-    @JsxConstructor
+    @JsxConstructor(requiredArguments = 2)
     public void jsConstructor(final String type, final ScriptableObject details) {
         throw JavaScriptEngine.typeErrorIllegalConstructor();
     }

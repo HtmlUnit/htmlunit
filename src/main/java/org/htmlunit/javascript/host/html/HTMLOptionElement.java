@@ -49,13 +49,21 @@ public class HTMLOptionElement extends HTMLElement {
 
     /**
      * JavaScript constructor.
+     */
+    @Override
+    @JsxConstructor
+    public void jsConstructor() {
+        super.jsConstructor();
+    }
+
+    /**
+     * The constructor {@code Option()}.
      * @param newText the text
      * @param newValue the value
      * @param defaultSelected whether the option is initially selected
      * @param selected the current selection state of the option
      */
-    @JsxConstructor
-    public void jsConstructor(final Object newText, final String newValue,
+    public void jsConstructorOption(final Object newText, final String newValue,
             final boolean defaultSelected, final boolean selected) {
         final SgmlPage page = (SgmlPage) getWindow().getWebWindow().getEnclosedPage();
         AttributesImpl attributes = null;
@@ -78,18 +86,6 @@ public class HTMLOptionElement extends HTMLElement {
         if (!"undefined".equals(newValue)) {
             htmlOption.setValueAttribute(newValue);
         }
-    }
-
-    /**
-     * JavaScript constructor.
-     * @param newText the text
-     * @param newValue the value
-     * @param defaultSelected whether the option is initially selected
-     * @param selected the current selection state of the option
-     */
-    public void jsConstructorOption(final Object newText, final String newValue,
-            final boolean defaultSelected, final boolean selected) {
-        jsConstructor(newText, newValue, defaultSelected, selected);
     }
 
     /**

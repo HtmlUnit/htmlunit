@@ -1385,7 +1385,6 @@ public class HostParentOfDTest extends HostParentOf {
     @Alerts(DEFAULT = "false/false",
             CHROME = "true/true",
             EDGE = "true/true")
-    @HtmlUnitNYI(FF = "true/true")
     void _Event_webkitSpeechRecognitionError() throws Exception {
         test("Event", "webkitSpeechRecognitionError");
     }
@@ -1393,7 +1392,6 @@ public class HostParentOfDTest extends HostParentOf {
     @Alerts(DEFAULT = "false/false",
             CHROME = "true/true",
             EDGE = "true/true")
-    @HtmlUnitNYI(FF = "true/true")
     void _Event_webkitSpeechRecognitionEvent() throws Exception {
         test("Event", "webkitSpeechRecognitionEvent");
     }

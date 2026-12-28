@@ -54,15 +54,27 @@ public class HTMLImageElement extends HTMLElement {
     }
 
     /**
-     * JavaScript constructor.
+     * The constructor {@code Image()}.
+     *
+     * @param width the optional width
+     * @param height the optional height
+     * @see <a href="https://html.spec.whatwg.org/multipage/embedded-content.html#dom-image">HTML Standard -
+     *        Image()</a>
      */
-    public void jsConstructorImage() {
+    public void jsConstructorImage(final Object width, final Object height) {
         final SgmlPage page = (SgmlPage) getWindow().getWebWindow().getEnclosedPage();
         final DomElement fake =
                 page.getWebClient().getPageCreator().getHtmlParser()
                     .getFactory(HtmlImage.TAG_NAME)
                     .createElement(page, HtmlImage.TAG_NAME, null);
         setDomNode(fake);
+
+        if (!JavaScriptEngine.isUndefined(width)) {
+            fake.setAttribute("width", Integer.toString(Math.max(0, JavaScriptEngine.toInt32(width))));
+        }
+        if (!JavaScriptEngine.isUndefined(height)) {
+            fake.setAttribute("height", Integer.toString(Math.max(0, JavaScriptEngine.toInt32(height))));
+        }
     }
 
     /**

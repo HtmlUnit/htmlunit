@@ -14,6 +14,7 @@
  */
 package org.htmlunit.javascript.host;
 
+import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.host.media.AudioNode;
@@ -29,13 +30,11 @@ import org.htmlunit.javascript.host.media.AudioNode;
 public class AudioScheduledSourceNode extends AudioNode {
 
     /**
-     * Creates an instance of this object.
-     *
-     * @param baCtx the base audio context
+     * JavaScript constructor.
      */
-    @JsxConstructor
     @Override
-    public void jsConstructor(final Object baCtx) {
-        super.jsConstructor(baCtx);
+    @JsxConstructor
+    public void jsConstructor() {
+        throw JavaScriptEngine.typeErrorIllegalConstructor();
     }
 }

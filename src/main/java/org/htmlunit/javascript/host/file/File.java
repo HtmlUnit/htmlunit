@@ -120,7 +120,7 @@ public class File extends Blob {
      * @param properties the properties
      * @throws IOException in case of error
      */
-    @JsxConstructor
+    @JsxConstructor(requiredArguments = 2)
     public void jsConstructor(final NativeArray fileBits, final String fileName,
             final ScriptableObject properties) throws IOException {
         if (fileBits == null

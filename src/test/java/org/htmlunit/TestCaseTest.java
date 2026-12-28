@@ -126,6 +126,7 @@ public final class TestCaseTest {
             }
         }
 
+        names.add("Audio");
         names.add("Image");
         names.add("Option");
 

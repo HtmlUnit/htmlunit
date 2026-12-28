@@ -17172,8 +17172,7 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
             FF = "ReferenceError",
             FF_ESR = "ReferenceError")
     @HtmlUnitNYI(CHROME = "constructor()",
-            EDGE = "constructor()",
-            FF = "constructor()")
+            EDGE = "constructor()")
     public void webkitSpeechRecognitionError() throws Exception {
         testString("", "new webkitSpeechRecognitionError('webkitSpeechRecognition')");
     }
@@ -17189,8 +17188,7 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
             FF = "ReferenceError",
             FF_ESR = "ReferenceError")
     @HtmlUnitNYI(CHROME = "constructor()",
-            EDGE = "constructor()",
-            FF = "constructor()")
+            EDGE = "constructor()")
     public void webkitSpeechRecognitionEvent() throws Exception {
         testString("", "new webkitSpeechRecognitionEvent('webkitSpeechRecognition')");
     }
@@ -17479,10 +17477,144 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "selectedStyleSheetSet[GSCE],startViewTransition(),styleSheets[GCE],styleSheetSets[GCE],"
                 + "timeline[GCE],title[GSCE],URL[GCE],visibilityState[GCE],vlinkColor[GSCE],write(),"
                 + "writeln()")
-    @HtmlUnitNYI(CHROME = "TypeError",
-            EDGE = "TypeError",
-            FF_ESR = "TypeError",
-            FF = "TypeError")
+    @HtmlUnitNYI(CHROME = "activeElement[GCE],adoptNode(),alinkColor[GSCE],all[GCE],anchors[GCE],append(),"
+                + "applets[GCE],bgColor[GSCE],body[GSCE],captureEvents(),characterSet[GCE],charset[GCE],"
+                + "childElementCount[GCE],children[GCE],clear(),close(),compatMode[GCE],constructor(),"
+                + "contentType[GCE],cookie[GSCE],createAttribute(),createCDATASection(),createComment(),"
+                + "createDocumentFragment(),createElement(),createElementNS(),createEvent(),"
+                + "createExpression(),createNodeIterator(),createNSResolver(),"
+                + "createProcessingInstruction(),createRange(),createTextNode(),createTreeWalker(),"
+                + "currentScript[GCE],defaultView[GCE],designMode[GSCE],doctype[GCE],documentElement[GCE],"
+                + "documentURI[GCE],domain[GSCE],elementFromPoint(),embeds[GCE],evaluate(),execCommand(),"
+                + "fgColor[GSCE],firstElementChild[GCE],fonts[GCE],forms[GCE],getElementById(),"
+                + "getElementsByClassName(),getElementsByName(),getElementsByTagName(),"
+                + "getElementsByTagNameNS(),getSelection(),hasFocus(),head[GCE],hidden[GCE],images[GCE],"
+                + "implementation[GCE],importNode(),inputEncoding[GCE],lastElementChild[GCE],"
+                + "lastModified[GCE],linkColor[GSCE],links[GCE],location[GSCE],moveBefore(),onabort[GSCE],"
+                + "onauxclick[GSCE],onbeforecopy[GSCE],onbeforecut[GSCE],onbeforepaste[GSCE],onblur[GSCE],"
+                + "oncancel[GSCE],oncanplay[GSCE],oncanplaythrough[GSCE],onchange[GSCE],onclick[GSCE],"
+                + "onclose[GSCE],oncontextmenu[GSCE],oncopy[GSCE],oncuechange[GSCE],oncut[GSCE],"
+                + "ondblclick[GSCE],ondrag[GSCE],ondragend[GSCE],ondragenter[GSCE],ondragleave[GSCE],"
+                + "ondragover[GSCE],ondragstart[GSCE],ondrop[GSCE],ondurationchange[GSCE],onemptied[GSCE],"
+                + "onended[GSCE],onerror[GSCE],onfocus[GSCE],ongotpointercapture[GSCE],oninput[GSCE],"
+                + "oninvalid[GSCE],onkeydown[GSCE],onkeypress[GSCE],onkeyup[GSCE],onload[GSCE],"
+                + "onloadeddata[GSCE],onloadedmetadata[GSCE],onloadstart[GSCE],onlostpointercapture[GSCE],"
+                + "onmousedown[GSCE],onmouseenter[GSCE],onmouseleave[GSCE],onmousemove[GSCE],"
+                + "onmouseout[GSCE],onmouseover[GSCE],onmouseup[GSCE],onmousewheel[GSCE],onpaste[GSCE],"
+                + "onpause[GSCE],onplay[GSCE],onplaying[GSCE],onpointercancel[GSCE],onpointerdown[GSCE],"
+                + "onpointerenter[GSCE],onpointerleave[GSCE],onpointerlockchange[GSCE],"
+                + "onpointerlockerror[GSCE],onpointermove[GSCE],onpointerout[GSCE],onpointerover[GSCE],"
+                + "onpointerup[GSCE],onprogress[GSCE],onratechange[GSCE],onreadystatechange[GSCE],"
+                + "onreset[GSCE],onresize[GSCE],onscroll[GSCE],onsearch[GSCE],onseeked[GSCE],"
+                + "onseeking[GSCE],onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],"
+                + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],"
+                + "onvolumechange[GSCE],onwaiting[GSCE],onwebkitfullscreenchange[GSCE],"
+                + "onwebkitfullscreenerror[GSCE],onwheel[GSCE],open(),plugins[GCE],prepend(),"
+                + "queryCommandEnabled(),queryCommandSupported(),querySelector(),querySelectorAll(),"
+                + "readyState[GCE],referrer[GCE],releaseEvents(),replaceChildren(),rootElement[GCE],"
+                + "scripts[GCE],styleSheets[GCE],title[GSCE],URL[GCE],vlinkColor[GSCE],write(),writeln(),"
+                + "xmlEncoding[GCE],xmlStandalone[GCE],xmlVersion[GCE]",
+            EDGE = "activeElement[GCE],adoptNode(),alinkColor[GSCE],all[GCE],anchors[GCE],append(),"
+                + "applets[GCE],bgColor[GSCE],body[GSCE],captureEvents(),characterSet[GCE],charset[GCE],"
+                + "childElementCount[GCE],children[GCE],clear(),close(),compatMode[GCE],constructor(),"
+                + "contentType[GCE],cookie[GSCE],createAttribute(),createCDATASection(),createComment(),"
+                + "createDocumentFragment(),createElement(),createElementNS(),createEvent(),"
+                + "createExpression(),createNodeIterator(),createNSResolver(),"
+                + "createProcessingInstruction(),createRange(),createTextNode(),createTreeWalker(),"
+                + "currentScript[GCE],defaultView[GCE],designMode[GSCE],doctype[GCE],documentElement[GCE],"
+                + "documentURI[GCE],domain[GSCE],elementFromPoint(),embeds[GCE],evaluate(),execCommand(),"
+                + "fgColor[GSCE],firstElementChild[GCE],fonts[GCE],forms[GCE],getElementById(),"
+                + "getElementsByClassName(),getElementsByName(),getElementsByTagName(),"
+                + "getElementsByTagNameNS(),getSelection(),hasFocus(),head[GCE],hidden[GCE],images[GCE],"
+                + "implementation[GCE],importNode(),inputEncoding[GCE],lastElementChild[GCE],"
+                + "lastModified[GCE],linkColor[GSCE],links[GCE],location[GSCE],moveBefore(),onabort[GSCE],"
+                + "onauxclick[GSCE],onbeforecopy[GSCE],onbeforecut[GSCE],onbeforepaste[GSCE],onblur[GSCE],"
+                + "oncancel[GSCE],oncanplay[GSCE],oncanplaythrough[GSCE],onchange[GSCE],onclick[GSCE],"
+                + "onclose[GSCE],oncontextmenu[GSCE],oncopy[GSCE],oncuechange[GSCE],oncut[GSCE],"
+                + "ondblclick[GSCE],ondrag[GSCE],ondragend[GSCE],ondragenter[GSCE],ondragleave[GSCE],"
+                + "ondragover[GSCE],ondragstart[GSCE],ondrop[GSCE],ondurationchange[GSCE],onemptied[GSCE],"
+                + "onended[GSCE],onerror[GSCE],onfocus[GSCE],ongotpointercapture[GSCE],oninput[GSCE],"
+                + "oninvalid[GSCE],onkeydown[GSCE],onkeypress[GSCE],onkeyup[GSCE],onload[GSCE],"
+                + "onloadeddata[GSCE],onloadedmetadata[GSCE],onloadstart[GSCE],onlostpointercapture[GSCE],"
+                + "onmousedown[GSCE],onmouseenter[GSCE],onmouseleave[GSCE],onmousemove[GSCE],"
+                + "onmouseout[GSCE],onmouseover[GSCE],onmouseup[GSCE],onmousewheel[GSCE],onpaste[GSCE],"
+                + "onpause[GSCE],onplay[GSCE],onplaying[GSCE],onpointercancel[GSCE],onpointerdown[GSCE],"
+                + "onpointerenter[GSCE],onpointerleave[GSCE],onpointerlockchange[GSCE],"
+                + "onpointerlockerror[GSCE],onpointermove[GSCE],onpointerout[GSCE],onpointerover[GSCE],"
+                + "onpointerup[GSCE],onprogress[GSCE],onratechange[GSCE],onreadystatechange[GSCE],"
+                + "onreset[GSCE],onresize[GSCE],onscroll[GSCE],onsearch[GSCE],onseeked[GSCE],"
+                + "onseeking[GSCE],onselect[GSCE],onselectionchange[GSCE],onselectstart[GSCE],"
+                + "onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],ontoggle[GSCE],"
+                + "onvolumechange[GSCE],onwaiting[GSCE],onwebkitfullscreenchange[GSCE],"
+                + "onwebkitfullscreenerror[GSCE],onwheel[GSCE],open(),plugins[GCE],prepend(),"
+                + "queryCommandEnabled(),queryCommandSupported(),querySelector(),querySelectorAll(),"
+                + "readyState[GCE],referrer[GCE],releaseEvents(),replaceChildren(),rootElement[GCE],"
+                + "scripts[GCE],styleSheets[GCE],title[GSCE],URL[GCE],vlinkColor[GSCE],write(),writeln(),"
+                + "xmlEncoding[GCE],xmlStandalone[GCE],xmlVersion[GCE]",
+            FF = "activeElement[GCE],adoptNode(),alinkColor[GSCE],all[GCE],anchors[GCE],append(),"
+                + "applets[GCE],bgColor[GSCE],body[GSCE],captureEvents(),characterSet[GCE],charset[GCE],"
+                + "childElementCount[GCE],children[GCE],clear(),close(),compatMode[GCE],constructor(),"
+                + "contentType[GCE],cookie[GSCE],createAttribute(),createCDATASection(),createComment(),"
+                + "createDocumentFragment(),createElement(),createElementNS(),createEvent(),"
+                + "createExpression(),createNodeIterator(),createNSResolver(),"
+                + "createProcessingInstruction(),createRange(),createTextNode(),createTreeWalker(),"
+                + "currentScript[GCE],defaultView[GCE],designMode[GSCE],doctype[GCE],documentElement[GCE],"
+                + "documentURI[GCE],domain[GSCE],elementFromPoint(),embeds[GCE],evaluate(),execCommand(),"
+                + "fgColor[GSCE],firstElementChild[GCE],fonts[GCE],forms[GCE],getElementById(),"
+                + "getElementsByClassName(),getElementsByName(),getElementsByTagName(),"
+                + "getElementsByTagNameNS(),getSelection(),hasFocus(),head[GCE],hidden[GCE],images[GCE],"
+                + "implementation[GCE],importNode(),inputEncoding[GCE],lastElementChild[GCE],"
+                + "lastModified[GCE],linkColor[GSCE],links[GCE],location[GSCE],moveBefore(),onabort[GSCE],"
+                + "onafterscriptexecute[GSCE],onbeforescriptexecute[GSCE],onblur[GSCE],oncanplay[GSCE],"
+                + "oncanplaythrough[GSCE],onchange[GSCE],onclick[GSCE],oncontextmenu[GSCE],oncopy[GSCE],"
+                + "oncut[GSCE],ondblclick[GSCE],ondrag[GSCE],ondragend[GSCE],ondragenter[GSCE],"
+                + "ondragleave[GSCE],ondragover[GSCE],ondragstart[GSCE],ondrop[GSCE],"
+                + "ondurationchange[GSCE],onemptied[GSCE],onended[GSCE],onerror[GSCE],onfocus[GSCE],"
+                + "oninput[GSCE],oninvalid[GSCE],onkeydown[GSCE],onkeypress[GSCE],onkeyup[GSCE],"
+                + "onload[GSCE],onloadeddata[GSCE],onloadedmetadata[GSCE],onloadstart[GSCE],"
+                + "onmousedown[GSCE],onmouseenter[GSCE],onmouseleave[GSCE],onmousemove[GSCE],"
+                + "onmouseout[GSCE],onmouseover[GSCE],onmouseup[GSCE],onmozfullscreenchange[GSCE],"
+                + "onmozfullscreenerror[GSCE],onpaste[GSCE],onpause[GSCE],onplay[GSCE],onplaying[GSCE],"
+                + "onprogress[GSCE],onratechange[GSCE],onreadystatechange[GSCE],onreset[GSCE],"
+                + "onresize[GSCE],onscroll[GSCE],onseeked[GSCE],onseeking[GSCE],onselect[GSCE],"
+                + "onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
+                + "onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],open(),plugins[GCE],prepend(),"
+                + "queryCommandEnabled(),queryCommandSupported(),querySelector(),querySelectorAll(),"
+                + "readyState[GCE],referrer[GCE],releaseCapture(),releaseEvents(),replaceChildren(),"
+                + "rootElement[GCE],scripts[GCE],styleSheets[GCE],title[GSCE],URL[GCE],vlinkColor[GSCE],"
+                + "write(),writeln()",
+            FF_ESR = "activeElement[GCE],adoptNode(),alinkColor[GSCE],all[GCE],anchors[GCE],append(),"
+                + "applets[GCE],bgColor[GSCE],body[GSCE],captureEvents(),characterSet[GCE],charset[GCE],"
+                + "childElementCount[GCE],children[GCE],clear(),close(),compatMode[GCE],constructor(),"
+                + "contentType[GCE],cookie[GSCE],createAttribute(),createCDATASection(),createComment(),"
+                + "createDocumentFragment(),createElement(),createElementNS(),createEvent(),"
+                + "createExpression(),createNodeIterator(),createNSResolver(),"
+                + "createProcessingInstruction(),createRange(),createTextNode(),createTreeWalker(),"
+                + "currentScript[GCE],defaultView[GCE],designMode[GSCE],doctype[GCE],documentElement[GCE],"
+                + "documentURI[GCE],domain[GSCE],elementFromPoint(),embeds[GCE],evaluate(),execCommand(),"
+                + "fgColor[GSCE],firstElementChild[GCE],fonts[GCE],forms[GCE],getElementById(),"
+                + "getElementsByClassName(),getElementsByName(),getElementsByTagName(),"
+                + "getElementsByTagNameNS(),getSelection(),hasFocus(),head[GCE],hidden[GCE],images[GCE],"
+                + "implementation[GCE],importNode(),inputEncoding[GCE],lastElementChild[GCE],"
+                + "lastModified[GCE],linkColor[GSCE],links[GCE],location[GSCE],moveBefore(),onabort[GSCE],"
+                + "onafterscriptexecute[GSCE],onbeforescriptexecute[GSCE],onblur[GSCE],oncanplay[GSCE],"
+                + "oncanplaythrough[GSCE],onchange[GSCE],onclick[GSCE],oncontextmenu[GSCE],oncopy[GSCE],"
+                + "oncut[GSCE],ondblclick[GSCE],ondrag[GSCE],ondragend[GSCE],ondragenter[GSCE],"
+                + "ondragleave[GSCE],ondragover[GSCE],ondragstart[GSCE],ondrop[GSCE],"
+                + "ondurationchange[GSCE],onemptied[GSCE],onended[GSCE],onerror[GSCE],onfocus[GSCE],"
+                + "oninput[GSCE],oninvalid[GSCE],onkeydown[GSCE],onkeypress[GSCE],onkeyup[GSCE],"
+                + "onload[GSCE],onloadeddata[GSCE],onloadedmetadata[GSCE],onloadstart[GSCE],"
+                + "onmousedown[GSCE],onmouseenter[GSCE],onmouseleave[GSCE],onmousemove[GSCE],"
+                + "onmouseout[GSCE],onmouseover[GSCE],onmouseup[GSCE],onmozfullscreenchange[GSCE],"
+                + "onmozfullscreenerror[GSCE],onpaste[GSCE],onpause[GSCE],onplay[GSCE],onplaying[GSCE],"
+                + "onprogress[GSCE],onratechange[GSCE],onreadystatechange[GSCE],onreset[GSCE],"
+                + "onresize[GSCE],onscroll[GSCE],onseeked[GSCE],onseeking[GSCE],onselect[GSCE],"
+                + "onselectstart[GSCE],onstalled[GSCE],onsubmit[GSCE],onsuspend[GSCE],ontimeupdate[GSCE],"
+                + "onvolumechange[GSCE],onwaiting[GSCE],onwheel[GSCE],open(),plugins[GCE],prepend(),"
+                + "queryCommandEnabled(),queryCommandSupported(),querySelector(),querySelectorAll(),"
+                + "readyState[GCE],referrer[GCE],releaseCapture(),releaseEvents(),replaceChildren(),"
+                + "rootElement[GCE],scripts[GCE],styleSheets[GCE],title[GSCE],URL[GCE],vlinkColor[GSCE],"
+                + "write(),writeln()")
     public void document() throws Exception {
         testString("", "new Document()");
     }

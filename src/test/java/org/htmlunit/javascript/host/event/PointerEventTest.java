@@ -16,7 +16,6 @@ package org.htmlunit.javascript.host.event;
 
 import org.htmlunit.WebDriverTestCase;
 import org.htmlunit.junit.annotation.Alerts;
-import org.htmlunit.junit.annotation.HtmlUnitNYI;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -106,14 +105,6 @@ public class PointerEventTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("TypeError")
-    @HtmlUnitNYI(CHROME = {"[object PointerEvent]", "", "false", "false", "false",
-            "0", "0", "0", "0", "0", "0", "", "false", "1.5707963267948966", "0", "0"},
-            EDGE = {"[object PointerEvent]", "", "false", "false", "false",
-                "0", "0", "0", "0", "0", "0", "", "false", "1.5707963267948966", "0", "0"},
-            FF = {"[object PointerEvent]", "", "false", "false", "false",
-                "0", "0", "0", "0", "0", "0", "", "false", "1.5707963267948966", "0", "0"},
-            FF_ESR = {"[object PointerEvent]", "", "false", "false", "false",
-                "0", "0", "0", "0", "0", "0", "", "false", "1.5707963267948966", "0", "0"})
     public void create_ctorWithoutType() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"

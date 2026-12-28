@@ -112,6 +112,10 @@ public void messageEventOrigin() throws Exception {
 - Members are exposed with `@JsxConstructor`, `@JsxFunction`, `@JsxGetter`, `@JsxSetter`,
   `@JsxConstant`, `@JsxSymbol`. Restrict a member to some browsers with
   `@JsxGetter({CHROME, EDGE})` and so on.
+- Every host class needs a `@JsxConstructor`. If the class has no public constructor in the
+  browsers, the method does `throw JavaScriptEngine.typeErrorIllegalConstructor()`. Use
+  `@JsxConstructor(requiredArguments = 1)` for the number of required arguments; this is
+  also the `length` of the constructor, and calls with fewer arguments throw a TypeError.
 - When the Java method name clashes with an existing Java method or starts with `is`,
   use the `_js` suffix and give the JavaScript name explicitly:
   `@JsxGetter(propertyName = "isPrimary") public boolean isPrimary_js()`.
@@ -127,18 +131,19 @@ public void messageEventOrigin() throws Exception {
   `org.htmlunit.general` (e.g. `ElementOwnPropertiesTest`). Update them. The static members
   (`@JsxStaticFunction`, `@JsxStaticGetter`) are only visible in `HostStaticPropertiesTest`.
 - A new `@JsxClass` class needs entries in the tests of `org.htmlunit.general`:
-  - `HostClassNameTest`, `HostTypeOfTest`, `HostStaticPropertiesTest`,
+  - `HostClassNameTest`, `HostTypeOfTest`, `HostStaticPropertiesTest`, `HostConstructorTest`,
     `DedicatedWorkerGlobalScopeClassNameTest` and `DedicatedWorkerGlobalScopeTypeOfTest`:
-    one test per class with the same name in all five files (`Architecture2Test` checks
-    this, `HostTestsTest` checks the first three for missing classes). Insert it at the same
+    one test per class with the same name in all six files (`Architecture2Test` checks
+    this, `HostTestsTest` checks the first four for missing classes). Insert it at the same
     position as in `HostClassNameTest`. In `HostStaticPropertiesTest` a class without static
     members has the expectation `"-"`, a class not available in a browser `"ReferenceError"`.
+    `HostConstructorTest` calls the constructor without an argument (usually `"TypeError"`).
   - `ElementPropertiesTest`, `ElementOwnPropertiesTest` and `ElementOwnPropertySymbolsTest`:
     one test per class with the same name in all three files. Use an instance
     (`testString("", "navigator.credentials")`); if there is no instance without async
     code or user interaction, use the prototype
     (`testString("", "PublicKeyCredential.prototype")`).
-  - `HostClassScopeTest`, `HostConstantsTest`, `HostConstructorTest` and the huge tests
+  - `HostClassScopeTest`, `HostConstantsTest` and the huge tests
     (`huge/CtorPrototypeTest`, `huge/HostParentOf*Test`) run all configured classes with a
     default expectation; add a `_ClassName` method (sorted case insensitive) only where
     the browsers differ from the default. For `HostParentOf*Test` (the file is chosen by

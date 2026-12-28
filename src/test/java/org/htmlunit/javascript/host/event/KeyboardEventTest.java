@@ -79,14 +79,6 @@ public class KeyboardEventTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("TypeError")
-    @HtmlUnitNYI(CHROME = {"[object KeyboardEvent]", "undefined", "false", "false", "false",
-                           ",,0,false,false,false,false,false,false,0,0"},
-            EDGE = {"[object KeyboardEvent]", "undefined", "false", "false", "false",
-                    ",,0,false,false,false,false,false,false,0,0"},
-            FF = {"[object KeyboardEvent]", "undefined", "false", "false", "false",
-                  ",,0,false,false,false,false,false,false,0,0"},
-            FF_ESR = {"[object KeyboardEvent]", "undefined", "false", "false", "false",
-                      ",,0,false,false,false,false,false,false,0,0"})
     public void create_ctorWithoutType() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"

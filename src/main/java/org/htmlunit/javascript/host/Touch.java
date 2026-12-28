@@ -35,7 +35,7 @@ public class Touch extends HtmlUnitScriptable {
     /**
      * Creates an instance of this object.
      */
-    @JsxConstructor
+    @JsxConstructor(requiredArguments = 1)
     public void jsConstructor() {
         // nothing to do
     }

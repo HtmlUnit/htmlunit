@@ -16,6 +16,7 @@ package org.htmlunit.javascript.host.speech;
 
 import static org.htmlunit.javascript.configuration.SupportedBrowser.FF;
 
+import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.host.event.EventTarget;
@@ -36,6 +37,6 @@ public class SpeechRecognitionResultList extends EventTarget {
     @Override
     @JsxConstructor
     public void jsConstructor() {
-        super.jsConstructor();
+        throw JavaScriptEngine.typeErrorIllegalConstructor();
     }
 }

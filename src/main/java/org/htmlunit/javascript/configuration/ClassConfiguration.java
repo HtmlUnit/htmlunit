@@ -50,6 +50,7 @@ public final class ClassConfiguration {
      * The constructor method in the {@link #hostClass_}.
      */
     private Map.Entry<String, Member> jsConstructor_;
+    private int jsConstructorRequiredArguments_;
     private String jsConstructorAlias_;
     private final Class<?>[] domClasses_;
     private final boolean jsObject_;
@@ -79,12 +80,13 @@ public final class ClassConfiguration {
         extendedClassName_ = extendedClassName;
     }
 
-    void setJSConstructor(final String name, final Member jsConstructor) {
+    void setJSConstructor(final String name, final Member jsConstructor, final int requiredArguments) {
         if (jsConstructor_ != null) {
             throw new IllegalStateException("Can not have two constructors for "
                     + jsConstructor_.getValue().getDeclaringClass().getName());
         }
         jsConstructor_ = new AbstractMap.SimpleImmutableEntry<>(name, jsConstructor);
+        jsConstructorRequiredArguments_ = requiredArguments;
     }
 
     void setJSConstructorAlias(final String alias) {
@@ -277,6 +279,15 @@ public final class ClassConfiguration {
      */
     public Map.Entry<String, Member> getJsConstructor() {
         return jsConstructor_;
+    }
+
+    /**
+     * Returns the number of required arguments of the JavaScript constructor.
+     *
+     * @return the number of required arguments
+     */
+    public int getJsConstructorRequiredArguments() {
+        return jsConstructorRequiredArguments_;
     }
 
     /**

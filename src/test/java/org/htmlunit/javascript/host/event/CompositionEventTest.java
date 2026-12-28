@@ -65,10 +65,6 @@ public class CompositionEventTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("TypeError")
-    @HtmlUnitNYI(CHROME = {"[object CompositionEvent]", "undefined", "false", "false", "false", "false", ""},
-            EDGE = {"[object CompositionEvent]", "undefined", "false", "false", "false", "false", ""},
-            FF = {"[object CompositionEvent]", "undefined", "false", "false", "false", "false", ""},
-            FF_ESR = {"[object CompositionEvent]", "undefined", "false", "false", "false", "false", ""})
     public void create_ctorWithoutType() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"

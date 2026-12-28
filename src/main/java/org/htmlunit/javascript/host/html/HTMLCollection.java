@@ -68,7 +68,7 @@ public class HTMLCollection extends AbstractList {
      */
     @JsxConstructor
     public void jsConstructor() {
-        // nothing to do
+        throw JavaScriptEngine.typeErrorIllegalConstructor();
     }
 
     /**

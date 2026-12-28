@@ -629,7 +629,7 @@ public class Event extends HtmlUnitScriptable {
      * @param type the event type
      * @param details the event details (optional)
      */
-    @JsxConstructor
+    @JsxConstructor(requiredArguments = 1)
     public void jsConstructor(final String type, final ScriptableObject details) {
         isTrusted_ = false;
 

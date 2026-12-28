@@ -61,10 +61,6 @@ public class TransitionEventTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("TypeError")
-    @HtmlUnitNYI(CHROME = {"[object TransitionEvent]", "undefined", "false", "false", "false"},
-                EDGE = {"[object TransitionEvent]", "undefined", "false", "false", "false"},
-                FF = {"[object TransitionEvent]", "undefined", "false", "false", "false"},
-                FF_ESR = {"[object TransitionEvent]", "undefined", "false", "false", "false"})
     public void create_ctorWithoutType() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"

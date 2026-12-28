@@ -36,7 +36,7 @@ public class DOMError extends HtmlUnitScriptable {
     /**
      * JavaScript constructor.
      */
-    @JsxConstructor({CHROME, EDGE})
+    @JsxConstructor(value = {CHROME, EDGE}, requiredArguments = 1)
     public void jsConstructor() {
         throw JavaScriptEngine.typeErrorIllegalConstructor();
     }

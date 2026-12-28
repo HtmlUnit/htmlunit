@@ -95,10 +95,6 @@ public class UIEventTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("TypeError")
-    @HtmlUnitNYI(CHROME = {"[object UIEvent]", "undefined", "false", "false", "false", "0", "false", "0"},
-            EDGE = {"[object UIEvent]", "undefined", "false", "false", "false", "0", "false", "0"},
-            FF = {"[object UIEvent]", "undefined", "false", "false", "false", "0", "false", "0"},
-            FF_ESR = {"[object UIEvent]", "undefined", "false", "false", "false", "0", "false", "0"})
     public void create_ctorWithoutType() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"

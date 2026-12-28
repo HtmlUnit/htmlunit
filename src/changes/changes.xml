@@ -13,6 +13,18 @@
                 are no longer included.
             </action>
             <action type="fix" dev="rbri">
+                Audio is an additional constructor of HTMLAudioElement (like Image and Option), Image() supports the
+                width and the height; new CustomElementRegistry() is allowed.
+            </action>
+            <action type="add" dev="rbri">
+                new Document() implemented, xml documents can be cloned.
+            </action>
+            <action type="fix" dev="rbri">
+                Classes without a public constructor throw a TypeError if created by a script (e.g. new Element()), a
+                missing required argument of a constructor or calling it without 'new' throws a TypeError also; the
+                length of the constructors is the number of required arguments.
+            </action>
+            <action type="fix" dev="rbri">
                 XPathResult: the string value is no longer normalized, the conversion of numbers, strings, and
                 booleans is like the XPath specification requires. evaluate() and createExpression() throw a
                 SyntaxError or a NamespaceError for invalid expressions and a TypeError for invalid arguments; the

@@ -41,8 +41,8 @@ public class SpeechRecognitionErrorEvent extends Event {
      * @param details the event details
      */
     @Override
-    @JsxConstructor
-    @JsxConstructorAlias(alias = "webkitSpeechRecognitionError")
+    @JsxConstructor(requiredArguments = 1)
+    @JsxConstructorAlias(value = {CHROME, EDGE}, alias = "webkitSpeechRecognitionError")
     public void jsConstructor(final String type, final ScriptableObject details) {
         super.jsConstructor(type, details);
     }

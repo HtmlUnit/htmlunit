@@ -43,6 +43,7 @@ import org.htmlunit.corejs.javascript.TopLevel;
 import org.htmlunit.corejs.javascript.VarScope;
 import org.htmlunit.html.HtmlPage;
 import org.htmlunit.javascript.AbstractJavaScriptEngine;
+import org.htmlunit.javascript.HostConstructor;
 import org.htmlunit.javascript.HtmlUnitContextFactory;
 import org.htmlunit.javascript.HtmlUnitScriptable;
 import org.htmlunit.javascript.JavaScriptEngine;
@@ -164,8 +165,8 @@ public class DedicatedWorkerGlobalScope extends WorkerGlobalScope {
 
         // configureGlobalThis() adds the function as constructor
         final FunctionObject functionObject =
-                new FunctionObject(DedicatedWorkerGlobalScope.class.getSimpleName(),
-                        config.getJsConstructor().getValue(), scope);
+                new HostConstructor(DedicatedWorkerGlobalScope.class.getSimpleName(),
+                        config.getJsConstructor().getValue(), scope, config.getJsConstructorRequiredArguments());
 
         JavaScriptEngine.configureGlobalThis(scope, this, config, functionObject, jsConfig,
                 browserVersion, prototypes, prototypesPerJSName);

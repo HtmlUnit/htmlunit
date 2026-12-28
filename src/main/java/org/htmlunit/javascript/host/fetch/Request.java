@@ -101,7 +101,7 @@ public class Request extends HtmlUnitScriptable {
      * @return the new {@code Request} instance
      * @see <a href="https://fetch.spec.whatwg.org/#dom-request">Fetch Standard - new Request()</a>
      */
-    @JsxConstructor
+    @JsxConstructor(requiredArguments = 1)
     public static Request jsConstructor(final Context cx, final VarScope scope,
             final Object[] args, final Function ctorObj, final boolean inNewExpr) {
         if (!inNewExpr) {

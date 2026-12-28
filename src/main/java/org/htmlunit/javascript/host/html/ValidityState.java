@@ -17,6 +17,7 @@ package org.htmlunit.javascript.host.html;
 import org.htmlunit.html.DomNode;
 import org.htmlunit.html.ValidatableHtmlElement;
 import org.htmlunit.javascript.HtmlUnitScriptable;
+import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxGetter;
@@ -37,7 +38,7 @@ public class ValidityState extends HtmlUnitScriptable {
      */
     @JsxConstructor
     public void jsConstructor() {
-        // nothing to do
+        throw JavaScriptEngine.typeErrorIllegalConstructor();
     }
 
     private ValidatableHtmlElement getValidatableElementOrDie() {

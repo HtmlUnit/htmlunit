@@ -32,7 +32,7 @@ public class FontFace extends HtmlUnitScriptable {
     /**
      * Creates an instance of this object.
      */
-    @JsxConstructor
+    @JsxConstructor(requiredArguments = 2)
     public void jsConstructor() {
         // nothing to do
     }

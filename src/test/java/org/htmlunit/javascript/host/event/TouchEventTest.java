@@ -65,8 +65,6 @@ public class TouchEventTest extends WebDriverTestCase {
     @Alerts(DEFAULT = "TypeError",
             FF = "ReferenceError",
             FF_ESR = "ReferenceError")
-    @HtmlUnitNYI(CHROME = {"[object TouchEvent]", "undefined", "false", "false", "false"},
-                EDGE = {"[object TouchEvent]", "undefined", "false", "false", "false"})
     public void create_ctorWithoutType() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"

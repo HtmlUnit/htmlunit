@@ -47,7 +47,7 @@ public class BlobEvent extends Event {
      * @param details the event details (optional)
      */
     @Override
-    @JsxConstructor
+    @JsxConstructor(requiredArguments = 2)
     public void jsConstructor(final String type, final ScriptableObject details) {
         super.jsConstructor(JavaScriptEngine.toString(type), details);
 

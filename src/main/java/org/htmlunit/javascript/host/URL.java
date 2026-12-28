@@ -69,7 +69,7 @@ public class URL extends HtmlUnitScriptable {
      * @param base a string representing the base URL to use when {@code url}
      *        is a relative URL. If not specified, it defaults to {@code ''}.
      */
-    @JsxConstructor
+    @JsxConstructor(requiredArguments = 1)
     @JsxConstructorAlias(alias = "webkitURL")
     public void jsConstructor(final String url, final Object base) {
         try {

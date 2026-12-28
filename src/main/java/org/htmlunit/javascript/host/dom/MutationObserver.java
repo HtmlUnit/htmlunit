@@ -63,7 +63,7 @@ public class MutationObserver extends HtmlUnitScriptable implements HtmlAttribut
      * Creates an instance.
      * @param callback the function to observe
      */
-    @JsxConstructor
+    @JsxConstructor(requiredArguments = 1)
     @JsxConstructorAlias(value = {CHROME, EDGE}, alias = "WebKitMutationObserver")
     public void jsConstructor(final Object callback) {
         if (!(callback instanceof Function function)) {

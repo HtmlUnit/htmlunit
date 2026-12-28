@@ -2938,7 +2938,6 @@ public class ElementOwnPropertySymbolsTest extends WebDriverTestCase {
             EDGE = "Symbol(Symbol.toStringTag) [C] [SpeechRecognitionErrorEvent]",
             FF = "ReferenceError",
             FF_ESR = "ReferenceError")
-    @HtmlUnitNYI(FF = "Symbol(Symbol.toStringTag) [C] [SpeechRecognitionErrorEvent]")
     public void webkitSpeechRecognitionError() throws Exception {
         testString("", "new webkitSpeechRecognitionError('webkitSpeechRecognition')");
     }
@@ -2953,7 +2952,6 @@ public class ElementOwnPropertySymbolsTest extends WebDriverTestCase {
             EDGE = "Symbol(Symbol.toStringTag) [C] [SpeechRecognitionEvent]",
             FF = "ReferenceError",
             FF_ESR = "ReferenceError")
-    @HtmlUnitNYI(FF = "Symbol(Symbol.toStringTag) [C] [SpeechRecognitionEvent]")
     public void webkitSpeechRecognitionEvent() throws Exception {
         testString("", "new webkitSpeechRecognitionEvent('webkitSpeechRecognition')");
     }
@@ -3023,10 +3021,10 @@ public class ElementOwnPropertySymbolsTest extends WebDriverTestCase {
             FF_ESR = "Symbol(Symbol.toStringTag) [C] [Document],"
                     + "Symbol(Symbol.unscopables) [C] [{\"fullscreen\":true,\"prepend\":true,"
                     + "\"append\":true,\"replaceChildren\":true}]")
-    @HtmlUnitNYI(CHROME = "TypeError",
-            EDGE = "TypeError",
-            FF = "TypeError",
-            FF_ESR = "TypeError")
+    @HtmlUnitNYI(CHROME = "Symbol(Symbol.toStringTag) [C] [Document]",
+            EDGE = "Symbol(Symbol.toStringTag) [C] [Document]",
+            FF = "Symbol(Symbol.toStringTag) [C] [Document]",
+            FF_ESR = "Symbol(Symbol.toStringTag) [C] [Document]")
     public void document() throws Exception {
         testString("", "new Document()");
     }

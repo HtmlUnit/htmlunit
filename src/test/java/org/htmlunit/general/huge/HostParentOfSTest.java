@@ -162,6 +162,7 @@ public class HostParentOfSTest extends HostParentOf {
     }
 
     @Alerts(DEFAULT = "true/false",
+            FF = "false/false",
             FF_ESR = "false/false")
     void _SpeechRecognitionErrorEvent_webkitSpeechRecognitionError() throws Exception {
         test("SpeechRecognitionErrorEvent", "webkitSpeechRecognitionError");
@@ -176,7 +177,6 @@ public class HostParentOfSTest extends HostParentOf {
     @Alerts(DEFAULT = "true/false",
             FF = "false/false",
             FF_ESR = "false/false")
-    @HtmlUnitNYI(FF = "true/false")
     void _SpeechRecognitionEvent_webkitSpeechRecognitionEvent() throws Exception {
         test("SpeechRecognitionEvent", "webkitSpeechRecognitionEvent");
     }

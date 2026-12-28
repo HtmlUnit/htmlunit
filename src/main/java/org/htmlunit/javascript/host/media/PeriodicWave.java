@@ -30,7 +30,7 @@ public class PeriodicWave extends HtmlUnitScriptable {
     /**
      * JavaScript constructor.
      */
-    @JsxConstructor
+    @JsxConstructor(requiredArguments = 1)
     public void jsConstructor() {
         // nothing to do
     }

@@ -15,6 +15,7 @@
 package org.htmlunit.javascript.host.media;
 
 import org.htmlunit.javascript.HtmlUnitScriptable;
+import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxGetter;
@@ -36,9 +37,17 @@ public class AudioParam extends HtmlUnitScriptable {
     /**
      * Creates a new instance.
      */
+    public AudioParam() {
+        super();
+        value_ = 1;
+    }
+
+    /**
+     * JavaScript constructor.
+     */
     @JsxConstructor
     public void jsConstructor() {
-        value_ = getDefaultValue();
+        throw JavaScriptEngine.typeErrorIllegalConstructor();
     }
 
     /**

@@ -11760,7 +11760,6 @@ public class HostStaticPropertiesTest extends WebDriverTestCase {
     @Alerts(DEFAULT = "ReferenceError",
             CHROME = "-",
             EDGE = "-")
-    @HtmlUnitNYI(FF = "-")
     public void webkitSpeechRecognitionError() throws Exception {
         test("webkitSpeechRecognitionError");
     }
@@ -11774,7 +11773,6 @@ public class HostStaticPropertiesTest extends WebDriverTestCase {
     @Alerts(DEFAULT = "ReferenceError",
             CHROME = "-",
             EDGE = "-")
-    @HtmlUnitNYI(FF = "-")
     public void webkitSpeechRecognitionEvent() throws Exception {
         test("webkitSpeechRecognitionEvent");
     }

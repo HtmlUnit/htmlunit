@@ -90,7 +90,7 @@ public class SecurityPolicyViolationEvent extends Event {
      * @param inNewExpr whether invoked via {@code new}
      * @return the new event
      */
-    @JsxConstructor
+    @JsxConstructor(requiredArguments = 1)
     public static SecurityPolicyViolationEvent jsConstructor(final Context cx, final VarScope scope,
             final Object[] args, final Function ctorObj, final boolean inNewExpr) {
         if (!inNewExpr) {

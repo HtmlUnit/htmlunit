@@ -45,7 +45,7 @@ public class EventSource extends EventTarget {
      * Creates an instance of this object.
      */
     @Override
-    @JsxConstructor
+    @JsxConstructor(requiredArguments = 1)
     public void jsConstructor() {
         super.jsConstructor();
     }

@@ -14,6 +14,7 @@
  */
 package org.htmlunit.javascript.host.media;
 
+import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
 
@@ -29,12 +30,11 @@ import org.htmlunit.javascript.configuration.JsxConstructor;
 public class AudioDestinationNode extends AudioNode {
 
     /**
-     * Creates an instance.
-     * @param baCtx the required audio context
+     * JavaScript constructor.
      */
     @Override
     @JsxConstructor
-    public void jsConstructor(final Object baCtx) {
-        super.jsConstructor(baCtx);
+    public void jsConstructor() {
+        throw JavaScriptEngine.typeErrorIllegalConstructor();
     }
 }

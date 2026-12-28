@@ -30,8 +30,8 @@ public class VTTCue extends TextTrackCue {
      * JavaScript constructor.
      */
     @Override
-    @JsxConstructor
+    @JsxConstructor(requiredArguments = 3)
     public void jsConstructor() {
-        super.jsConstructor();
+        // nothing to do
     }
 }

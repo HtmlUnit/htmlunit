@@ -36,13 +36,11 @@ public class GainNode extends AudioNode {
      * @param baCtx the required audio context
      */
     @Override
-    @JsxConstructor
+    @JsxConstructor(requiredArguments = 1)
     public void jsConstructor(final Object baCtx) {
         super.jsConstructor(baCtx);
 
-        final AudioParam node = initHostObject(new AudioParam());
-        node.jsConstructor();
-        gain_ = node;
+        gain_ = initHostObject(new AudioParam());
     }
 
     /**

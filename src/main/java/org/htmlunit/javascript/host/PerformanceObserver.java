@@ -71,7 +71,7 @@ public class PerformanceObserver extends HtmlUnitScriptable {
      * Creates an instance of this object.
      * @param callback the function called when observed entries are recorded
      */
-    @JsxConstructor
+    @JsxConstructor(requiredArguments = 1)
     public void jsConstructor(final Object callback) {
         if (!(callback instanceof Function)) {
             throw JavaScriptEngine.typeError(
