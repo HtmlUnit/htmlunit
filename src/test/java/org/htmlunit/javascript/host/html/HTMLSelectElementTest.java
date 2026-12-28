@@ -2650,6 +2650,409 @@ public class HTMLSelectElementTest extends WebDriverTestCase {
     }
 
     /**
+     * The default is the first option that is not disabled.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("1-b")
+    public void defaultSelectionDisabledOption() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<select>\n"
+            + "  <option value='a' disabled>a</option>\n"
+            + "  <option value='b'>b</option>\n"
+            + "</select>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var select = document.querySelector('select');\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * There is no default if all options are disabled.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("-1-")
+    public void defaultSelectionAllOptionsDisabled() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<select>\n"
+            + "  <option value='a' disabled>a</option>\n"
+            + "  <option value='a' disabled>a</option>\n"
+            + "</select>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var select = document.querySelector('select');\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The options of a disabled optgroup are disabled also.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("1-b")
+    public void defaultSelectionDisabledOptgroup() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<select>\n"
+            + "  <optgroup disabled>\n"
+            + "    <option value='a'>a</option>\n"
+            + "  </optgroup>\n"
+            + "  <option value='b'>b</option>\n"
+            + "</select>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var select = document.querySelector('select');\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * A disabled select has no influence on the default.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("0-b")
+    public void defaultSelectionDisabledSelect() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<select disabled>\n"
+            + "  <option value='b'>b</option>\n"
+            + "  <option value='c'>c</option>\n"
+            + "</select>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var select = document.querySelector('select');\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * A disabled fieldset has no influence on the default.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("1-b")
+    public void defaultSelectionDisabledFieldset() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<fieldset disabled>\n"
+            + "<select>\n"
+            + "  <option value='a' disabled>a</option>\n"
+            + "  <option value='b'>b</option>\n"
+            + "</select>\n"
+            + "</fieldset>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var select = document.querySelector('select');\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * A disabled option can be selected by the attribute.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("1-a")
+    public void defaultSelectionDisabledSelected() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<select>\n"
+            + "  <option value='b'>b</option>\n"
+            + "  <option value='a' selected disabled>a</option>\n"
+            + "</select>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var select = document.querySelector('select');\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The reset of the form selects the first option that is not disabled.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"2-c", "1-b"})
+    public void defaultSelectionFormReset() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<form>\n"
+            + "<select>\n"
+            + "  <option value='a' disabled>a</option>\n"
+            + "  <option value='b'>b</option>\n"
+            + "  <option value='c'>c</option>\n"
+            + "</select>\n"
+            + "</form>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var select = document.querySelector('select');\n"
+            + "  select.selectedIndex = 2;\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "  document.forms[0].reset();\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Removing the selected option selects the first one that is not disabled.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1-b", "1-c", "-1-"})
+    public void defaultSelectionRemoveSelected() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<select>\n"
+            + "  <option value='a' disabled>a</option>\n"
+            + "  <option value='b'>b</option>\n"
+            + "  <option value='c'>c</option>\n"
+            + "</select>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var select = document.querySelector('select');\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "  select.remove(1);\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "  select.remove(1);\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Appending an option selects it if all the others are disabled.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"-1-", "1-n"})
+    public void defaultSelectionAppend() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<select>\n"
+            + "  <option value='a' disabled>a</option>\n"
+            + "</select>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var select = document.querySelector('select');\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "  var option = document.createElement('option');\n"
+            + "  option.value = 'n';\n"
+            + "  select.appendChild(option);\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Appending a disabled option does not select it.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("-1-")
+    public void defaultSelectionAppendDisabled() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<select>\n"
+            + "</select>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var select = document.querySelector('select');\n"
+            + "  var option = document.createElement('option');\n"
+            + "  option.disabled = true;\n"
+            + "  select.appendChild(option);\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Unselecting the option selects the first one that is not disabled.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"2-c", "1-b"})
+    public void defaultSelectionUnselect() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<select>\n"
+            + "  <option value='a' disabled>a</option>\n"
+            + "  <option value='b'>b</option>\n"
+            + "  <option value='c' selected>c</option>\n"
+            + "</select>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var select = document.querySelector('select');\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "  select.options[2].selected = false;\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Enabling an option selects it if there is no selected one.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"-1-", "1-a"},
+            FF = {"-1-", "-1-"},
+            FF_ESR = {"-1-", "-1-"})
+    public void defaultSelectionEnableOption() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<select>\n"
+            + "  <option value='a' disabled>a</option>\n"
+            + "  <option value='a' disabled>a</option>\n"
+            + "</select>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var select = document.querySelector('select');\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "  select.options[1].disabled = false;\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Enabling an option does not change an existing selection.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1-b", "1-b"})
+    public void defaultSelectionEnableOptionOtherSelected() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<select>\n"
+            + "  <option value='a' disabled>a</option>\n"
+            + "  <option value='b'>b</option>\n"
+            + "</select>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var select = document.querySelector('select');\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "  select.options[0].disabled = false;\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Enabling an optgroup selects the first option if there is no selected one.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"-1-", "0-b"},
+            FF = {"-1-", "-1-"},
+            FF_ESR = {"-1-", "-1-"})
+    public void defaultSelectionEnableOptgroup() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<select>\n"
+            + "  <optgroup disabled>\n"
+            + "  <option value='b'>b</option>\n"
+            + "  </optgroup>\n"
+            + "</select>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var select = document.querySelector('select');\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "  select.firstElementChild.removeAttribute('disabled');\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * There is no default if multiple options can be selected.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"-1-", "-1-"})
+    public void defaultSelectionEnableOptionMultiple() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<select multiple>\n"
+            + "  <option value='a' disabled>a</option>\n"
+            + "</select>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var select = document.querySelector('select');\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "  select.options[0].disabled = false;\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * There is no default if more than one option is visible.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"-1-", "-1-"})
+    public void defaultSelectionEnableOptionSize() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<select size='3'>\n"
+            + "  <option value='a' disabled>a</option>\n"
+            + "</select>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var select = document.querySelector('select');\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "  select.options[0].disabled = false;\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
      * @throws Exception if an error occurs
      */
     @Test

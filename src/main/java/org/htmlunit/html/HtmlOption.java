@@ -137,6 +137,43 @@ public class HtmlOption extends HtmlElement implements DisabledElement {
     }
 
     /**
+     * Returns whether this option is disabled; in contrast to {@link #isDisabled()} a disabled select or
+     * fieldset is ignored.
+     *
+     * @return {@code true} if this option or its optgroup is disabled
+     * @see <a href="https://html.spec.whatwg.org/#concept-option-disabled">HTML Standard - disabled option</a>
+     */
+    boolean isDisabledOption() {
+        if (hasAttribute(ATTRIBUTE_DISABLED)) {
+            return true;
+        }
+
+        DomNode node = getParentNode();
+        while (node != null && !(node instanceof HtmlSelect)) {
+            if (node instanceof HtmlOptionGroup group) {
+                return group.hasAttribute(ATTRIBUTE_DISABLED);
+            }
+            node = node.getParentNode();
+        }
+        return false;
+    }
+
+    /**
+     * {@inheritDoc}
+     * If the option is enabled, this can be the new default option of the select.
+     */
+    @Override
+    public void removeAttribute(final String attributeName) {
+        final boolean enabled = ATTRIBUTE_DISABLED.equals(attributeName) && hasAttribute(ATTRIBUTE_DISABLED);
+        super.removeAttribute(attributeName);
+
+        final HtmlSelect select = enabled ? getEnclosingSelect() : null;
+        if (select != null) {
+            select.selectDefaultOption();
+        }
+    }
+
+    /**
      * Resets the option to its original selected state.
      */
     public void reset() {

@@ -8,6 +8,10 @@
 
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
+            <action type="fix" dev="rbri">
+                The default selection of a select is the first option that is not disabled; if all options are
+                disabled, no option is selected.
+            </action>
             <action type="fix" dev="Eduardo Afonso">
                 Form submission and FormData: selected options that are disabled, or part of a disabled optgroup,
                 are no longer included.

@@ -71,18 +71,31 @@ public class HtmlSelect extends HtmlElement implements DisabledElement, Submitta
 
     /**
      * Set a default selected option if none was specified and the size is 1 or less
-     * and this isn't a multiple selection input.
+     * and this isn't a multiple selection input. This is the first option that is not disabled.
      * @param postponed unused in this implementation; kept to satisfy the overridden signature,
      *     see {@link org.htmlunit.javascript.PostponedAction}
      */
     @Override
     public void onAllChildrenAddedToPage(final boolean postponed) {
-        // Set a default selected option if necessary.
-        if (getSelectedOptions().isEmpty() && getSize() <= 1 && !isMultipleSelectEnabled()) {
-            final List<HtmlOption> options = getOptions();
-            if (!options.isEmpty()) {
-                final HtmlOption first = options.get(0);
-                first.setSelectedInternal(true);
+        selectDefaultOption();
+    }
+
+    /**
+     * Selects the first option that is not disabled if no option is selected, the size is 1 or less,
+     * and this isn't a multiple selection input.
+     *
+     * @see <a href="https://html.spec.whatwg.org/#selectedness-setting-algorithm">HTML Standard -
+     *        selectedness setting algorithm</a>
+     */
+    void selectDefaultOption() {
+        if (getSize() > 1 || isMultipleSelectEnabled() || !getSelectedOptions().isEmpty()) {
+            return;
+        }
+
+        for (final HtmlOption option : getOptions()) {
+            if (!option.isDisabledOption()) {
+                option.setSelectedInternal(true);
+                return;
             }
         }
     }
@@ -662,8 +675,8 @@ public class HtmlSelect extends HtmlElement implements DisabledElement, Submitta
         if (getOptionSize() == 0) {
             setSelectedIndex(-1);
         }
-        else if (getSelectedIndex() == -1 && !isMultipleSelectEnabled()) {
-            setSelectedIndex(0);
+        else {
+            selectDefaultOption();
         }
     }
 

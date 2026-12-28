@@ -169,7 +169,9 @@ public class HTMLOptionElement extends HTMLElement {
                 && enclosingSelect != null
                 && enclosingSelect.getSize() <= 1
                 && !enclosingSelect.isMultipleSelectEnabled()) {
-            enclosingSelect.getOption(0).setSelectedFromJavaScript(true);
+            // back to the default, this is the first option that is not disabled
+            optionNode.setSelectedFromJavaScript(false);
+            enclosingSelect.ensureSelectedIndex();
             return;
         }
 

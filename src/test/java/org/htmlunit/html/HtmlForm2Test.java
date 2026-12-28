@@ -1509,6 +1509,32 @@ public class HtmlForm2Test extends WebDriverTestCase {
     }
 
     /**
+     * The first option that is not disabled is the selected one, if there is no selected attribute.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"first#one", "group#two", "submit#submit"})
+    public void submit_defaultOptionIsNotDisabled() throws Exception {
+        final String controls =
+                "  <select name='first'>\n"
+                + "    <option value='none' disabled>Please select</option>\n"
+                + "    <option value='one'>One</option>\n"
+                + "  </select>\n"
+                + "  <select name='group'>\n"
+                + "    <optgroup label='group' disabled>\n"
+                + "      <option value='one'>One</option>\n"
+                + "    </optgroup>\n"
+                + "    <option value='two'>Two</option>\n"
+                + "  </select>\n"
+                + "  <select name='all'>\n"
+                + "    <option value='none' disabled>Please select</option>\n"
+                + "  </select>\n"
+                + "  <input type='submit' name='submit' id='mySubmit' value='submit'/>\n";
+
+        submitParams(controls);
+    }
+
+    /**
      * Reset buttons should not be submitted.
      * @see <a href="http://www.w3.org/TR/html4/interact/forms.html#h-17.13.2">Spec</a>
      * @throws Exception if the test fails

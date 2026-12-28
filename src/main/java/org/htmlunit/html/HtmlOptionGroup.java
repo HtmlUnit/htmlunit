@@ -56,6 +56,21 @@ public class HtmlOptionGroup extends HtmlElement implements DisabledElement {
     }
 
     /**
+     * {@inheritDoc}
+     * If the group is enabled, one of the options can be the new default option of the select.
+     */
+    @Override
+    public void removeAttribute(final String attributeName) {
+        final boolean enabled = ATTRIBUTE_DISABLED.equals(attributeName) && hasAttribute(ATTRIBUTE_DISABLED);
+        super.removeAttribute(attributeName);
+
+        final HtmlSelect select = enabled ? getEnclosingSelect() : null;
+        if (select != null) {
+            select.selectDefaultOption();
+        }
+    }
+
+    /**
      * Returns the value of the attribute {@code label}. Refer to the
      * <a href="http://www.w3.org/TR/html401/">HTML 4.01</a>
      * documentation for details on the use of this attribute.
