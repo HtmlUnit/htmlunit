@@ -27,6 +27,8 @@ import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.net.URI;
 import java.net.URL;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -816,6 +818,119 @@ public class WebClientTest extends SimpleWebTestCase {
                 "%e6%aa%94%e6%a1%88%ed%8c%8c%ec%9d%bc%e3%83%95%e3%82%a1%e3%82%a4%e3%83%ab%d9%85%d9%84%d9%81.txt");
         page = client.getPage(url);
         assertEquals("", page.getWebResponse().getContentAsString());
+    }
+
+    /**
+     * A plus sign in the path of a file url is not a blank (issue #1245).
+     *
+     * @throws Exception if something goes wrong
+     */
+    @Test
+    public void loadFilePagePlusSign() throws Exception {
+        final Path dir = Files.createTempDirectory("htmlunit");
+        try {
+            final String base = createFiles(dir, "a+b.html", "a b.html");
+
+            assertFilePage("a+b.html", base + "a+b.html");
+            assertFilePage("a+b.html", base + "a%2Bb.html");
+            assertFilePage("a+b.html", base + "a%2bb.html?with=query#ref");
+            assertFilePage("a b.html", base + "a b.html");
+            assertFilePage("a b.html", base + "a%20b.html");
+        }
+        finally {
+            FileUtils.deleteDirectory(dir.toFile());
+        }
+    }
+
+    /**
+     * There is no fallback to the file with the blank, if the file with the plus sign does not exist.
+     *
+     * @throws Exception if something goes wrong
+     */
+    @Test
+    public void loadFilePagePlusSignNotFound() throws Exception {
+        final Path dir = Files.createTempDirectory("htmlunit");
+        try {
+            final String base = createFiles(dir, "a b.html");
+
+            final WebClient client = getWebClient();
+            client.getOptions().setThrowExceptionOnFailingStatusCode(false);
+            assertEquals(404, client.getPage(base + "a+b.html").getWebResponse().getStatusCode());
+        }
+        finally {
+            FileUtils.deleteDirectory(dir.toFile());
+        }
+    }
+
+    /**
+     * A percent sign that is not part of an escape sequence is part of the file name; the path is decoded only once.
+     *
+     * @throws Exception if something goes wrong
+     */
+    @Test
+    public void loadFilePagePercentSign() throws Exception {
+        final Path dir = Files.createTempDirectory("htmlunit");
+        try {
+            final String base = createFiles(dir, "100%.html", "a%2Bb.html", "a+b.html");
+
+            assertFilePage("100%.html", base + "100%.html");
+            assertFilePage("100%.html", base + "100%25.html");
+            assertFilePage("a%2Bb.html", base + "a%252Bb.html");
+        }
+        finally {
+            FileUtils.deleteDirectory(dir.toFile());
+        }
+    }
+
+    /**
+     * Follows a link to a file with a plus sign.
+     *
+     * @throws Exception if something goes wrong
+     */
+    @Test
+    public void loadFilePagePlusSignLink() throws Exception {
+        final Path dir = Files.createTempDirectory("htmlunit");
+        try {
+            final String base = createFiles(dir, "a+b.html", "a b.html");
+            Files.writeString(dir.resolve("start.html"),
+                    DOCTYPE_HTML + "<html><body><a href='a+b.html'>link</a></body></html>");
+
+            final HtmlPage page = getWebClient().getPage(base + "start.html");
+            final HtmlPage target = page.getAnchors().get(0).click();
+            assertEquals("a+b.html", target.getTitleText());
+        }
+        finally {
+            FileUtils.deleteDirectory(dir.toFile());
+        }
+    }
+
+    /**
+     * Creates html files with the file name as title.
+     *
+     * @param dir the directory
+     * @param names the names of the files
+     * @return the file url of the directory
+     * @throws IOException in case of error
+     */
+    private static String createFiles(final Path dir, final String... names) throws IOException {
+        for (final String name : names) {
+            Files.writeString(dir.resolve(name),
+                    DOCTYPE_HTML + "<html><head><title>" + name + "</title></head><body></body></html>");
+        }
+        return dir.toUri().toString();
+    }
+
+    /**
+     * Loads the url and checks the title.
+     *
+     * @param expectedTitle the expected title
+     * @param url the file url
+     * @throws IOException in case of error
+     */
+    private void assertFilePage(final String expectedTitle, final String url) throws IOException {
+        final HtmlPage page = getWebClient().getPage(url);
+        assertEquals(200, page.getWebResponse().getStatusCode());
+        assertEquals(expectedTitle, page.getTitleText());
     }
 
     /**

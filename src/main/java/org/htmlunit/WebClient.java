@@ -31,7 +31,6 @@ import java.lang.ref.WeakReference;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.net.URLConnection;
-import java.net.URLDecoder;
 import java.nio.charset.Charset;
 import java.nio.file.Files;
 import java.util.ArrayList;
@@ -1723,9 +1722,9 @@ public class WebClient implements Serializable, AutoCloseable {
             return new WebResponseFromCache(fromCache, webRequest);
         }
 
-        String fileUrl = cleanUrl.toExternalForm();
-        fileUrl = URLDecoder.decode(fileUrl, UTF_8);
-        final File file = new File(fileUrl.substring(5));
+        // only the percent encoding has to be decoded; a '+' is part of the file name (this is not form data)
+        final byte[] fileUrl = cleanUrl.toExternalForm().getBytes(UTF_8);
+        final File file = new File(new String(UrlUtils.decodeDataUrl(fileUrl, false), UTF_8).substring(5));
         if (!file.exists()) {
             // construct 404
             final List<NameValuePair> compiledHeaders = new ArrayList<>();
