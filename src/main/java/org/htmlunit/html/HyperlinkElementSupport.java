@@ -35,6 +35,7 @@ import org.htmlunit.WebClient;
 import org.htmlunit.WebRequest;
 import org.htmlunit.WebWindow;
 import org.htmlunit.html.csp.ContentSecurityPolicy;
+import org.htmlunit.javascript.host.CrossOriginAccess;
 import org.htmlunit.protocol.javascript.JavaScriptURLConnection;
 import org.htmlunit.util.ArrayUtils;
 import org.htmlunit.util.StringUtils;
@@ -113,6 +114,15 @@ public final class HyperlinkElementSupport {
             else {
                 target = page.getResolvedTarget(element.getTargetAttribute());
             }
+            // like the browsers, the script is only run if the page of the link is same
+            // origin-domain with the document of the window navigated by the link
+            final WebWindow targetWindow = page.getWebClient().findTargetWindow(page.getEnclosingWindow(), target);
+            if (targetWindow != null && !CrossOriginAccess.allowsJavaScriptUrl(targetWindow)) {
+                page.getWebClient().getIncorrectnessListener().notify("Unsafe attempt to run the javascript: url '"
+                        + href + "' in a document of another origin.", htmlElement);
+                return;
+            }
+
             final WebWindow win = page.getWebClient().openTargetWindow(page.getEnclosingWindow(),
                     target, WebClient.TARGET_SELF);
             Page enclosedPage = win.getEnclosedPage();

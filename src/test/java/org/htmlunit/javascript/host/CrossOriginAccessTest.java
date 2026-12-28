@@ -252,6 +252,79 @@ public class CrossOriginAccessTest extends WebDriverTestCase {
     }
 
     /**
+     * Setting the location of a cross-origin window to a javascript: url does not run the script.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("set")
+    public void locationJavaScriptUrlWrite() throws Exception {
+        loadPageVerify(FRAME_HTML,
+                "t(function() { win.location = \"javascript:parent.postMessage('executed', '*')\";"
+                + " return 'set'; });\n");
+    }
+
+    /**
+     * The replace() method of a cross-origin location does not run a javascript: url.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("replaced")
+    public void locationReplaceJavaScriptUrl() throws Exception {
+        loadPageVerify(FRAME_HTML,
+                "t(function() { win.location.replace(\"javascript:parent.postMessage('executed', '*')\");"
+                + " return 'replaced'; });\n");
+    }
+
+    /**
+     * Setting the src of a frame with a document of another origin to a javascript: url
+     * does not run the script.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("set")
+    public void frameSrcJavaScriptUrl() throws Exception {
+        loadPageVerify(FRAME_HTML,
+                "t(function() { frame.src = \"javascript:parent.postMessage('executed', '*')\";"
+                + " return 'set'; });\n");
+    }
+
+    /**
+     * Calling window.open() with a javascript: url for the cross-origin top window does not run
+     * the script.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("done")
+    public void frameWindowOpenJavaScriptUrlTop() throws Exception {
+        loadPageVerify(frameScript("window.open(\"javascript:top.log('executed')\", '_top');\n"
+                + "r('done');\n"), "");
+    }
+
+    /**
+     * A link of a frame with a javascript: url and the cross-origin top window as target
+     * does not run the script.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("done")
+    public void frameAnchorJavaScriptUrlTop() throws Exception {
+        loadPageVerify(DOCTYPE_HTML
+                + "<html><head><script>\n"
+                + REPORT_JS
+                + "</script></head><body>\n"
+                + "<a id='a' href=\"javascript:top.log('executed')\" target='_top'>a</a>\n"
+                + "<script>\n"
+                + "  document.getElementById('a').click();\n"
+                + "  r('done');\n"
+                + "</script></body></html>", "");
+    }
+
+    /**
      * The frame has no access to the document of the cross-origin parent.
      *
      * @throws Exception if the test fails
