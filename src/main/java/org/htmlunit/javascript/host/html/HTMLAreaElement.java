@@ -418,14 +418,10 @@ public class HTMLAreaElement extends HTMLElement {
      */
     @JsxGetter
     public String getOrigin() {
-        if (!getDomNodeOrDie().hasAttribute("href")) {
-            return "";
-        }
-
         try {
-            return UrlUtils.serializeOrigin(getUrl());
+            return UrlUtils.getOriginOfUrl(getUrl(), getBrowserVersion());
         }
-        catch (final Exception e) {
+        catch (final MalformedURLException e) {
             return "";
         }
     }

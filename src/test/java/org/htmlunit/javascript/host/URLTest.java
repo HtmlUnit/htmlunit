@@ -2734,4 +2734,24 @@ public class URLTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * The origin of a file url is opaque in Firefox.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = "file://",
+            FF = "null",
+            FF_ESR = "null")
+    public void originFile() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  log(new URL('file:///x/y').origin);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

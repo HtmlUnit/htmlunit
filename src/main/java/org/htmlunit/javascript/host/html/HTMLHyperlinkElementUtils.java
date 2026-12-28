@@ -58,7 +58,7 @@ final class HTMLHyperlinkElementUtils {
      */
     static String getSearch(final URL url) {
         final String query = url.getQuery();
-        if (query == null) {
+        if (StringUtils.isEmptyOrNull(query)) {
             return "";
         }
         return "?" + query;
@@ -94,7 +94,7 @@ final class HTMLHyperlinkElementUtils {
      */
     static String getHash(final URL url) {
         final String hash = url.getRef();
-        if (hash == null) {
+        if (StringUtils.isEmptyOrNull(hash)) {
             return "";
         }
         return "#" + hash;
@@ -103,12 +103,12 @@ final class HTMLHyperlinkElementUtils {
     /**
      * Returns a new URL with the {@code hash} component set.
      * @param url the current URL
-     * @param hash the new hash value
+     * @param hash the new hash value; an empty value removes the hash
      * @return the new URL
      * @throws MalformedURLException if an error occurs
      */
     static URL setHash(final URL url, final String hash) throws MalformedURLException {
-        return UrlUtils.getUrlWithNewRef(url, hash);
+        return UrlUtils.getUrlWithNewRef(url, StringUtils.isEmptyOrNull(hash) ? null : hash);
     }
 
     /**

@@ -358,21 +358,7 @@ public class URL extends HtmlUnitScriptable {
             return null;
         }
 
-        final String protocol = url_.getProtocol();
-        if ("blob".equals(protocol)) {
-            // the origin of the url following 'blob:'
-            try {
-                final java.net.URL blobUrl =
-                        UrlUtils.parseAbsoluteUrl(url_.toExternalForm().substring("blob:".length()));
-                return blobUrl.getProtocol().startsWith("http") ? UrlUtils.serializeOrigin(blobUrl) : "null";
-            }
-            catch (final MalformedURLException e) {
-                return "null";
-            }
-        }
-
-        // an opaque origin is serialized as 'null'
-        return UrlUtils.isSpecialScheme(protocol) ? UrlUtils.serializeOrigin(url_) : "null";
+        return UrlUtils.getOriginOfUrl(url_, getBrowserVersion());
     }
 
     /**

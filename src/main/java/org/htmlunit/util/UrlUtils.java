@@ -16,6 +16,7 @@ package org.htmlunit.util;
 
 import static java.nio.charset.StandardCharsets.US_ASCII;
 import static java.nio.charset.StandardCharsets.UTF_8;
+import static org.htmlunit.BrowserVersionFeatures.URL_FILE_ORIGIN_OPAQUE;
 import static org.htmlunit.BrowserVersionFeatures.URL_PATH_ENCODES_PIPE;
 
 import java.io.ByteArrayOutputStream;
@@ -58,7 +59,11 @@ public final class UrlUtils {
 
     /** "about". */
     private static final String FILE = "file";
+
     private static final String HTTPS = "https";
+
+    /** The serialization of an opaque origin. */
+    private static final String OPAQUE_ORIGIN = "null";
 
     public static final String ABOUT = "about";
     /** "about:". */
@@ -2470,6 +2475,37 @@ public final class UrlUtils {
             origin.append(':').append(port);
         }
         return origin.toString();
+    }
+
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Returns the value of the {@code origin} property of the objects that represent an url (URL, a, and area).
+     * An opaque origin (e.g. of a {@code mailto:} url) is {@code null}, the origin of a {@code blob:} url is
+     * the origin of the url following the scheme.
+     *
+     * @param url the url
+     * @param browserVersion the browser version
+     * @return the origin
+     * @see <a href="https://url.spec.whatwg.org/#origin">URL Standard - origin</a>
+     */
+    public static String getOriginOfUrl(final URL url, final BrowserVersion browserVersion) {
+        final String protocol = url.getProtocol();
+        if ("blob".equals(protocol)) {
+            try {
+                final URL blobUrl = parseAbsoluteUrl(url.toExternalForm().substring("blob:".length()));
+                return blobUrl.getProtocol().startsWith("http") ? serializeOrigin(blobUrl) : OPAQUE_ORIGIN;
+            }
+            catch (final MalformedURLException e) {
+                return OPAQUE_ORIGIN;
+            }
+        }
+
+        if (!isSpecialScheme(protocol)
+                || FILE.equals(protocol) && browserVersion.hasFeature(URL_FILE_ORIGIN_OPAQUE)) {
+            return OPAQUE_ORIGIN;
+        }
+        return serializeOrigin(url);
     }
 
     /**

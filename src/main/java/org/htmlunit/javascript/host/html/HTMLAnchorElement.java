@@ -158,12 +158,16 @@ public class HTMLAnchorElement extends HTMLElement {
     /**
      * Returns this link's current URL.
      * @return this link's current URL
-     * @throws MalformedURLException if an error occurs
+     * @throws MalformedURLException if there is no href attribute or the url is invalid
      */
     private URL getUrl() throws MalformedURLException {
         final HtmlAnchor anchor = (HtmlAnchor) getDomNodeOrDie();
+        final String href = anchor.getHrefAttribute();
+        if (!isAttributeDefined(href)) {
+            throw new MalformedURLException("no href attribute");
+        }
         return UrlUtils.encodePipeInPath(
-                ((HtmlPage) anchor.getPage()).getFullyQualifiedUrl(anchor.getHrefAttribute()), getBrowserVersion());
+                ((HtmlPage) anchor.getPage()).getFullyQualifiedUrl(href), getBrowserVersion());
     }
 
     /**
@@ -420,11 +424,7 @@ public class HTMLAnchorElement extends HTMLElement {
             return getUrl().getPath();
         }
         catch (final MalformedURLException e) {
-            final HtmlAnchor anchor = (HtmlAnchor) getDomNodeOrDie();
-            if (anchor.getHrefAttribute().startsWith("http")) {
-                return "";
-            }
-            return "/";
+            return "";
         }
     }
 
@@ -499,11 +499,7 @@ public class HTMLAnchorElement extends HTMLElement {
             return getUrl().getProtocol() + ":";
         }
         catch (final MalformedURLException e) {
-            final HtmlAnchor anchor = (HtmlAnchor) getDomNodeOrDie();
-            if (anchor.getHrefAttribute().startsWith("http")) {
-                return ":";
-            }
-            return StringUtils.substringBefore(anchor.getHrefAttribute(), "/");
+            return ":";
         }
     }
 
@@ -635,14 +631,10 @@ public class HTMLAnchorElement extends HTMLElement {
      */
     @JsxGetter
     public String getOrigin() {
-        if (!getDomNodeOrDie().hasAttribute("href")) {
-            return "";
-        }
-
         try {
-            return UrlUtils.serializeOrigin(getUrl());
+            return UrlUtils.getOriginOfUrl(getUrl(), getBrowserVersion());
         }
-        catch (final Exception e) {
+        catch (final MalformedURLException e) {
             return "";
         }
     }

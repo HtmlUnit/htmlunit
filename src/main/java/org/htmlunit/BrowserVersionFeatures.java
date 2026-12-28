@@ -703,6 +703,10 @@ public enum BrowserVersionFeatures {
     @BrowserFeature({FF, FF_ESR})
     REFERRER_POLICY_IGNORE_CROSS_SITE_RELAXING,
 
+    /** The origin of a file url is 'null' instead of 'file://'. */
+    @BrowserFeature({FF, FF_ESR})
+    URL_FILE_ORIGIN_OPAQUE,
+
     /** The '|' in the path of an url is percent-encoded; the URL Standard does not encode it. */
     @BrowserFeature({CHROME, EDGE})
     URL_PATH_ENCODES_PIPE,

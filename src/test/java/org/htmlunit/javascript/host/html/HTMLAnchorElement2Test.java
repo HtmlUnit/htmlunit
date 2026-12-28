@@ -2124,4 +2124,164 @@ public class HTMLAnchorElement2Test extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * Without a href there is no url.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("[] [:, , , , , , , , , ]")
+    public void propertiesWithoutHref() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var elem = document.createElement('a');\n"
+            + "  var values = ['protocol', 'host', 'hostname', 'port', 'pathname',\n"
+            + "      'search', 'hash', 'origin', 'username', 'password']\n"
+            + "    .map(name => elem[name]);\n"
+            + "  log('[' + elem.href + '] [' + values.join(', ') + ']');\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The same if the url is invalid.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("[http://] [:, , , , , , , , , ]")
+    public void propertiesInvalidHref() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var elem = document.createElement('a');\n"
+            + "  elem.href = 'http://';\n"
+            + "  var values = ['protocol', 'host', 'hostname', 'port', 'pathname',\n"
+            + "      'search', 'hash', 'origin', 'username', 'password']\n"
+            + "    .map(name => elem[name]);\n"
+            + "  log('[' + elem.href + '] [' + values.join(', ') + ']');\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * An empty value removes the hash.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"http://h/p?q", "http://h/p?q#", "http://h/p?q", "mailto:x"})
+    public void setHashEmpty() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var elem = document.createElement('a');\n"
+            + "  elem.href = 'http://h/p?q#r';\n"
+            + "  elem.hash = '';\n"
+            + "  log(elem.getAttribute('href'));\n"
+            + "  elem.hash = '#';\n"
+            + "  log(elem.getAttribute('href'));\n"
+            + "  elem.hash = '';\n"
+            + "  log(elem.getAttribute('href'));\n"
+            + "  elem.href = 'mailto:x#y';\n"
+            + "  elem.hash = '';\n"
+            + "  log(elem.getAttribute('href'));\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The value is empty if there is nothing after the delimiter.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("http://h/?# [] []")
+    public void emptySearchAndHash() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var elem = document.createElement('a');\n"
+            + "  elem.href = 'http://h/?#';\n"
+            + "  log(elem.href + ' [' + elem.search + '] [' + elem.hash + ']');\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The origin of the urls without a tuple origin is null.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"null", "null", "null", "null", "null", "null", "null", "http://h", "null"})
+    public void originOpaque() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var elem = document.createElement('a');\n"
+            + "  ['mailto:a@b.c', 'javascript:void(0)', 'tel:1', 'data:,x', 'about:blank', 'foo://h:1/x', 'urn:x',\n"
+            + "      'blob:http://h/x', 'blob:x'].forEach(url => {\n"
+            + "    elem.href = url;\n"
+            + "    log(elem.origin);\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The origin of a file url is opaque in Firefox.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = "file://",
+            FF = "null",
+            FF_ESR = "null")
+    public void originFile() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var elem = document.createElement('a');\n"
+            + "  elem.href = 'file:///x/y';\n"
+            + "  log(elem.origin);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The origin contains only a port that is not the default one.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"http://h", "http://h:81", "https://h", "ftp://h"})
+    public void originTuple() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var elem = document.createElement('a');\n"
+            + "  ['http://u:p@h:80/x', 'http://h:81/', 'https://h:443/', 'ftp://h/x'].forEach(url => {\n"
+            + "    elem.href = url;\n"
+            + "    log(elem.origin);\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }
