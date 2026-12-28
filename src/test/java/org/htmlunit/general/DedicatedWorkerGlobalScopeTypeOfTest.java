@@ -1907,7 +1907,7 @@ public class DedicatedWorkerGlobalScopeTypeOfTest extends WebDriverTestCase {
     }
 
     /**
-     * Test {@link org.htmlunit.javascript.host.DOMRect}.
+     * Test {@link org.htmlunit.javascript.host.dom.DOMRect}.
      *
      * @throws Exception if an error occurs
      */

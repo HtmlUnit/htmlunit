@@ -12,19 +12,19 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.htmlunit.javascript.host;
+package org.htmlunit.javascript.host.dom;
 
 import org.htmlunit.WebDriverTestCase;
-import org.htmlunit.javascript.host.dom.DOMRectReadOnly;
 import org.htmlunit.junit.annotation.Alerts;
 import org.junit.jupiter.api.Test;
 
 /**
- * Tests for {@link DOMRectReadOnly}.
+ * Tests for {@link DOMRect}.
  *
+ * @author Ahmed Ashour
  * @author Ronald Brill
  */
-public class DOMRectReadOnlyTest extends WebDriverTestCase {
+public class DOMRectTest extends WebDriverTestCase {
 
     /**
      * @throws Exception if the test fails
@@ -37,7 +37,7 @@ public class DOMRectReadOnlyTest extends WebDriverTestCase {
                 + "<body>\n"
                 + "<script>\n"
                 + LOG_TITLE_FUNCTION
-                + "  log(typeof DOMRectReadOnly);\n"
+                + "  log(typeof DOMRect);\n"
                 + "</script>\n"
                 + "</body></html>";
 
@@ -55,7 +55,7 @@ public class DOMRectReadOnlyTest extends WebDriverTestCase {
             + "<body>\n"
             + "<script>\n"
             + LOG_TITLE_FUNCTION
-            + "  let rect = new DOMRectReadOnly();\n"
+            + "  let rect = new DOMRect();\n"
             + "  log(rect.x);\n"
             + "  log(rect.y);\n"
             + "  log(rect.width);\n"
@@ -82,7 +82,7 @@ public class DOMRectReadOnlyTest extends WebDriverTestCase {
             + "<body>\n"
             + "<script>\n"
             + LOG_TITLE_FUNCTION
-            + "  let rect = new DOMRectReadOnly(4);\n"
+            + "  let rect = new DOMRect(4);\n"
             + "  log(rect.x);\n"
             + "  log(rect.y);\n"
             + "  log(rect.width);\n"
@@ -109,7 +109,7 @@ public class DOMRectReadOnlyTest extends WebDriverTestCase {
             + "<body>\n"
             + "<script>\n"
             + LOG_TITLE_FUNCTION
-            + "  let rect = new DOMRectReadOnly(4, 7);\n"
+            + "  let rect = new DOMRect(4, 7);\n"
             + "  log(rect.x);\n"
             + "  log(rect.y);\n"
             + "  log(rect.width);\n"
@@ -136,7 +136,7 @@ public class DOMRectReadOnlyTest extends WebDriverTestCase {
             + "<body>\n"
             + "<script>\n"
             + LOG_TITLE_FUNCTION
-            + "  let rect = new DOMRectReadOnly(4, 7, 11);\n"
+            + "  let rect = new DOMRect(4, 7, 11);\n"
             + "  log(rect.x);\n"
             + "  log(rect.y);\n"
             + "  log(rect.width);\n"
@@ -163,7 +163,7 @@ public class DOMRectReadOnlyTest extends WebDriverTestCase {
             + "<body>\n"
             + "<script>\n"
             + LOG_TITLE_FUNCTION
-            + "  let rect = new DOMRectReadOnly(4, 7, 11, 42);\n"
+            + "  let rect = new DOMRect(4, 7, 11, 42);\n"
             + "  log(rect.x);\n"
             + "  log(rect.y);\n"
             + "  log(rect.width);\n"
@@ -190,7 +190,7 @@ public class DOMRectReadOnlyTest extends WebDriverTestCase {
             + "<body>\n"
             + "<script>\n"
             + LOG_TITLE_FUNCTION
-            + "  let rect = new DOMRectReadOnly(4, 7, 11, 42, 13);\n"
+            + "  let rect = new DOMRect(4, 7, 11, 42, 13);\n"
             + "  log(rect.x);\n"
             + "  log(rect.y);\n"
             + "  log(rect.width);\n"
@@ -217,7 +217,7 @@ public class DOMRectReadOnlyTest extends WebDriverTestCase {
             + "<body>\n"
             + "<script>\n"
             + LOG_TITLE_FUNCTION
-            + "  let rect = new DOMRectReadOnly(-4, 7.2, -11, -42, -13);\n"
+            + "  let rect = new DOMRect(-4, 7.2, -11, -42, -13);\n"
             + "  log(rect.x);\n"
             + "  log(rect.y);\n"
             + "  log(rect.width);\n"
@@ -245,19 +245,63 @@ public class DOMRectReadOnlyTest extends WebDriverTestCase {
             + "<script>\n"
             + LOG_TITLE_FUNCTION
             + "  try {\n"
-            + "    let rect = new DOMRectReadOnly(undefind);\n"
+            + "    let rect = new DOMRect(undefind);\n"
             + "    log(rect.x);\n"
             + "  } catch(e) { logEx(e);}\n"
             + "  try {\n"
-            + "    let rect = new DOMRectReadOnly(null);\n"
+            + "    let rect = new DOMRect(null);\n"
             + "    log(rect.x);\n"
             + "  } catch(e) { logEx(e);}\n"
             + "  try {\n"
-            + "    let rect = new DOMRectReadOnly('42');\n"
+            + "    let rect = new DOMRect('42');\n"
             + "    log(rect.x);\n"
             + "  } catch(e) { logEx(e);}\n"
             + "</script>\n"
             + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"4", "7", "11", "42", "7", "4", "49", "15",
+             "2", "5", "100", "-8", "-3", "2", "5", "102"})
+    public void setter() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head></head>\n"
+            + "<body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  let rect = new DOMRect(4, 7, 11, 42, 13);\n"
+            + "  log(rect.x);\n"
+            + "  log(rect.y);\n"
+            + "  log(rect.width);\n"
+            + "  log(rect.height);\n"
+
+            + "  log(rect.top);\n"
+            + "  log(rect.left);\n"
+            + "  log(rect.bottom);\n"
+            + "  log(rect.right);\n"
+
+            + "  rect.x = 2;\n"
+            + "  rect.y = 5;\n"
+            + "  rect.width = 100;\n"
+            + "  rect.height = -8;\n"
+
+            + "  log(rect.x);\n"
+            + "  log(rect.y);\n"
+            + "  log(rect.width);\n"
+            + "  log(rect.height);\n"
+
+            + "  log(rect.top);\n"
+            + "  log(rect.left);\n"
+            + "  log(rect.bottom);\n"
+            + "  log(rect.right);\n"
+            + "</script>\n"
+            + "</body></html>";
+
         loadPageVerifyTitle2(html);
     }
 
@@ -277,12 +321,12 @@ public class DOMRectReadOnlyTest extends WebDriverTestCase {
             + "<body>\n"
             + "<script>\n"
             + LOG_TITLE_FUNCTION
-            + "  let rect = new DOMRectReadOnly();\n"
+            + "  let rect = new DOMRect();\n"
             + "  log(JSON.stringify(rect));\n"
             + "  log(JSON.stringify(rect.toJSON()));\n"
             + "  log(rect === rect.toJSON());\n"
 
-            + "  rect = new DOMRectReadOnly(4, 7, 11, 42);\n"
+            + "  rect = new DOMRect(4, 7, 11, 42);\n"
             + "  log(JSON.stringify(rect));\n"
             + "  log(JSON.stringify(rect.toJSON()));\n"
             + "  log(rect === rect.toJSON());\n"

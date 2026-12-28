@@ -8,6 +8,10 @@
 
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
+            <action type="update" dev="rbri">
+                The host classes DOMRect and DOMRectList are moved from the package org.htmlunit.javascript.host
+                to org.htmlunit.javascript.host.dom, like all the other geometry classes.
+            </action>
             <action type="fix" dev="rbri">
                 Selection.toString() uses the line breaks of the platform in Firefox (e.g. '\r\n' for Windows).
             </action>

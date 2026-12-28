@@ -38,8 +38,6 @@ import org.htmlunit.javascript.configuration.JsxConstant;
 import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxFunction;
 import org.htmlunit.javascript.configuration.JsxGetter;
-import org.htmlunit.javascript.host.DOMRect;
-import org.htmlunit.javascript.host.DOMRectList;
 import org.htmlunit.javascript.host.html.HTMLElement;
 
 /**
