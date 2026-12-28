@@ -1698,4 +1698,146 @@ public class HTMLOptionElement2Test extends WebDriverTestCase {
 
         verifyTextArea2(driver, getExpectedAlerts());
     }
+
+    /**
+     * Setting the text does not create a label attribute.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"false", "x-x", "l-x"})
+    public void textDoesNotSetLabel() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var option = document.createElement('option');\n"
+            + "  option.text = 'x';\n"
+            + "  log(option.hasAttribute('label'));\n"
+            + "  log(option.label + '-' + option.text);\n"
+            + "  option.setAttribute('label', 'l');\n"
+            + "  log(option.label + '-' + option.text);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Setting the text replaces all the children.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1-x", "0-", "1-null", "1-<b>"})
+    public void textReplacesAllChildren() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var option = document.createElement('option');\n"
+            + "  option.append('a', document.createElement('i'), document.createComment('c'), 'b');\n"
+            + "  option.text = 'x';\n"
+            + "  log(option.childNodes.length + '-' + option.text);\n"
+            + "  option.text = '';\n"
+            + "  log(option.childNodes.length + '-' + option.text);\n"
+            + "  option.text = null;\n"
+            + "  log(option.childNodes.length + '-' + option.text);\n"
+            + "  option.text = '<b>';\n"
+            + "  log(option.childNodes.length + '-' + option.text);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The label is the text if there is no label attribute.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"a b", "", "l", "null"})
+    public void labelWithoutAttribute() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var option = document.createElement('option');\n"
+            + "  option.textContent = ' a   b ';\n"
+            + "  log(option.label);\n"
+            + "  option.label = '';\n"
+            + "  log(option.label);\n"
+            + "  option.label = 'l';\n"
+            + "  log(option.label);\n"
+            + "  option.label = null;\n"
+            + "  log(option.label);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The constructor does not create a label attribute.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"<option></option>", "<option>x</option>", "<option></option> 0", "<option></option>",
+            "<option>null</option>", "<option>undefined</option>"})
+    public void ctorText() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  log(new Option().outerHTML);\n"
+            + "  log(new Option('x').outerHTML);\n"
+            + "  log(new Option('').outerHTML + ' ' + new Option('').childNodes.length);\n"
+            + "  log(new Option(undefined).outerHTML);\n"
+            + "  log(new Option(null).outerHTML);\n"
+            + "  log(new Option('undefined').outerHTML);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The value attribute is only created if there is a second argument.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"<option value=\"v\">x</option>", "<option>x</option>", "<option value=\"undefined\">x</option>",
+            "<option value=\"null\">x</option>", "<option value=\"\">x</option>"})
+    public void ctorValue() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  ['v', undefined, 'undefined', null, ''].forEach(value => log(new Option('x', value).outerHTML));\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The third argument is the selected attribute, the fourth one the current state.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"<option value=\"v\" selected=\"\">x</option> false true",
+            "<option value=\"v\" selected=\"\">x</option> true true",
+            "<option value=\"v\">x</option> true false"})
+    public void ctorSelected() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  [[true, false], [true, true], [false, true]].forEach(args => {\n"
+            + "    var option = new Option('x', 'v', args[0], args[1]);\n"
+            + "    log(option.outerHTML + ' ' + option.selected + ' ' + option.defaultSelected);\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

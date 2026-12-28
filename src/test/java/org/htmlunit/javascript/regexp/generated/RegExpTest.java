@@ -813,7 +813,9 @@ public class RegExpTest extends AbstractRegExpTest {
     // =================================================================
 
     @Test
-    @Alerts("error")
+    @Alerts(DEFAULT = "error",
+            FF = "ok")
+    @HtmlUnitNYI(FF = "error")
     public void flagUnicodeInvalidEscapeThrows() throws Exception {
         final String script = "try { new RegExp('\\\\z', 'u'); log('ok'); }"
                             + " catch(e) { log('error'); }";

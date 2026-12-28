@@ -288,7 +288,7 @@ public class JavaScriptEngine implements AbstractJavaScriptEngine<Script> {
                 Object.class, Object.class);
         additionalCtor(scope, jsWindow, prototypesPerJSName.get("HTMLImageElement"), imageCtor, "Image", "HTMLImageElement");
         final Method optionCtor = HTMLOptionElement.class.getDeclaredMethod("jsConstructorOption",
-                Object.class, String.class, boolean.class, boolean.class);
+                Object.class, Object.class, boolean.class, boolean.class);
         additionalCtor(scope, jsWindow, prototypesPerJSName.get("HTMLOptionElement"), optionCtor, "Option", "HTMLOptionElement");
 
         if (!webClient.getOptions().isWebSocketEnabled()) {

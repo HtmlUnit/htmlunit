@@ -19,7 +19,6 @@ import static org.htmlunit.html.DomElement.isAttributeDefined;
 import org.htmlunit.SgmlPage;
 import org.htmlunit.html.DomElement;
 import org.htmlunit.html.DomNode;
-import org.htmlunit.html.DomText;
 import org.htmlunit.html.HtmlForm;
 import org.htmlunit.html.HtmlOption;
 import org.htmlunit.html.HtmlOptionGroup;
@@ -29,7 +28,6 @@ import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxGetter;
 import org.htmlunit.javascript.configuration.JsxSetter;
-import org.xml.sax.helpers.AttributesImpl;
 
 /**
  * The JavaScript object for {@link HtmlOption}.
@@ -63,29 +61,24 @@ public class HTMLOptionElement extends HTMLElement {
      * @param defaultSelected whether the option is initially selected
      * @param selected the current selection state of the option
      */
-    public void jsConstructorOption(final Object newText, final String newValue,
+    public void jsConstructorOption(final Object newText, final Object newValue,
             final boolean defaultSelected, final boolean selected) {
         final SgmlPage page = (SgmlPage) getWindow().getWebWindow().getEnclosedPage();
-        AttributesImpl attributes = null;
-        if (defaultSelected) {
-            attributes = new AttributesImpl();
-            attributes.addAttribute(null, "selected", "selected", null, "selected");
-        }
-
         final HtmlOption htmlOption = (HtmlOption) page.getWebClient().getPageCreator().getHtmlParser()
                                                     .getFactory(HtmlOption.TAG_NAME)
-                                                    .createElement(page, HtmlOption.TAG_NAME, attributes);
-        htmlOption.setSelected(selected);
+                                                    .createElement(page, HtmlOption.TAG_NAME, null);
         setDomNode(htmlOption);
 
         if (!JavaScriptEngine.isUndefined(newText)) {
-            final String newTextString = JavaScriptEngine.toString(newText);
-            htmlOption.appendChild(new DomText(page, newTextString));
-            htmlOption.setLabelAttribute(newTextString);
+            htmlOption.setText(JavaScriptEngine.toString(newText));
         }
-        if (!"undefined".equals(newValue)) {
-            htmlOption.setValueAttribute(newValue);
+        if (!JavaScriptEngine.isUndefined(newValue)) {
+            htmlOption.setValueAttribute(JavaScriptEngine.toString(newValue));
         }
+        if (defaultSelected) {
+            htmlOption.setAttribute("selected", "");
+        }
+        htmlOption.setSelected(selected);
     }
 
     /**
@@ -136,10 +129,6 @@ public class HTMLOptionElement extends HTMLElement {
         final DomNode dom = getDomNodeOrNull();
         if (dom instanceof HtmlOption option) {
             option.setText(newText);
-
-            if (!hasAttribute("label")) {
-                setLabel(newText);
-            }
         }
     }
 
@@ -192,14 +181,14 @@ public class HTMLOptionElement extends HTMLElement {
     }
 
     /**
-     * Returns the value of the {@code label} property.
+     * Returns the value of the {@code label} property. This is the text if the option has no label attribute.
      * @return the label property
      */
     @JsxGetter
     public String getLabel() {
         final DomNode domNode = getDomNodeOrNull();
         if (domNode instanceof HtmlOption option) {
-            return option.getLabelAttribute();
+            return option.hasAttribute("label") ? option.getLabelAttribute() : option.getText();
         }
         return ((HtmlOptionGroup) domNode).getLabelAttribute();
     }

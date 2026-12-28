@@ -65,6 +65,6 @@ public class HTMLOptionElementTest extends SimpleWebTestCase {
         assertEquals("label1", select.getOption(0).getLabelAttribute());
         assertEquals("value2", select.getOption(1).getValueAttribute());
         assertEquals("text2", select.getOption(1).getTextContent());
-        assertEquals("text2", select.getOption(1).getLabelAttribute());
+        assertFalse(select.getOption(1).hasAttribute("label"));
     }
 }

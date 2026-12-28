@@ -9,6 +9,10 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                Setting the text of an option (option.text or new Option('text')) no longer creates a label attribute;
+                the text replaces all the children, and option.label is the text if there is no label attribute.
+            </action>
+            <action type="fix" dev="rbri">
                 The properties of a and area can be set without an exception if there is no (valid) href.
             </action>
             <action type="fix" dev="rbri">

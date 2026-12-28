@@ -322,21 +322,13 @@ public class HtmlOption extends HtmlElement implements DisabledElement {
     }
 
     /**
-     * Sets the text for this HtmlOption.
+     * Sets the text for this HtmlOption; this replaces all the children.
      * @param text the text
      */
     public void setText(final String text) {
-        if (text == null || text.isEmpty()) {
-            removeAllChildren();
-        }
-        else {
-            final DomNode child = getFirstChild();
-            if (child == null) {
-                appendChild(new DomText(getPage(), text));
-            }
-            else {
-                child.setNodeValue(text);
-            }
+        removeAllChildren();
+        if (text != null && !text.isEmpty()) {
+            appendChild(new DomText(getPage(), text));
         }
     }
 
