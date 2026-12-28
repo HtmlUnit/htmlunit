@@ -8,6 +8,10 @@
 
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
+            <action type="add" dev="Sannidhya TheGuyDangerous" issue="#813">
+                WebClientOptions.setUseSystemProxyProperties() added; if enabled, the proxy is taken from the Java system
+                properties (e.g. http.proxyHost) if there is no proxy in the ProxyConfig.
+            </action>
             <action type="fix" dev="rbri">
                 location.reload() and HtmlPage.refresh() always ask the server for the page; before there was
                 no request if the page was stored in the cache.

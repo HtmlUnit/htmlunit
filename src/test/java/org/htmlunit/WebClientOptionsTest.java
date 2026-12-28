@@ -44,6 +44,7 @@ import org.junit.jupiter.api.Test;
  * {@link #defaults()}.</p>
  *
  * @author Ronald Brill
+ * @author Sannidhya TheGuyDangerous (github.com/TheGuyDangerous)
  */
 public class WebClientOptionsTest extends SimpleWebTestCase {
 
@@ -96,6 +97,7 @@ public class WebClientOptionsTest extends SimpleWebTestCase {
         assertFalse(options.isDoNotTrackEnabled());
         assertEquals("https://www.htmlunit.org/", options.getHomePage());
         assertNull(options.getProxyConfig());
+        assertFalse(options.isUseSystemProxyProperties());
         assertEquals(90_000, options.getTimeout());
         assertEquals(-1L, options.getConnectionTimeToLive());
 
@@ -305,6 +307,7 @@ public class WebClientOptionsTest extends SimpleWebTestCase {
         proxyConfig.setProxyAutoConfigUrl("https://www.example.com/proxy.pac");
         proxyConfig.setProxyAutoConfigContent("function FindProxyForURL(url, host) { return 'DIRECT'; }");
         options.setProxyConfig(proxyConfig);
+        options.setUseSystemProxyProperties(true);
         options.setTimeout(1234);
         options.setConnectionTimeToLive(4321L);
 
@@ -369,6 +372,7 @@ public class WebClientOptionsTest extends SimpleWebTestCase {
         assertEquals("https://www.example.com/proxy.pac", proxyConfig.getProxyAutoConfigUrl());
         assertEquals("function FindProxyForURL(url, host) { return 'DIRECT'; }",
                 proxyConfig.getProxyAutoConfigContent());
+        assertTrue(options.isUseSystemProxyProperties());
         assertEquals(1234, options.getTimeout());
         assertEquals(4321L, options.getConnectionTimeToLive());
 
