@@ -18,6 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.htmlunit.AlertHandler;
+import org.htmlunit.BrowserVersion;
 import org.htmlunit.CollectingAlertHandler;
 import org.htmlunit.MockWebConnection;
 import org.htmlunit.SimpleWebTestCase;
@@ -289,4 +290,36 @@ public class Selection2Test extends SimpleWebTestCase {
         assertEquals(getExpectedAlerts(), actual);
     }
 
+    /**
+     * The line break is only the Windows one, if a browser running on Windows is simulated.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("a\nb")
+    public void stringValueLineBreakLinux() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body><div id='d'>a<br>b</div>\n"
+            + "<script>\n"
+            + "  var selection = window.getSelection();\n"
+            + "  selection.selectAllChildren(document.getElementById('d'));\n"
+            + "  alert(selection.toString());\n"
+            + "</script></body></html>";
+
+        final BrowserVersion linux = new BrowserVersion.BrowserVersionBuilder(getBrowserVersion())
+                .setPlatform("Linux x86_64")
+                .build();
+
+        try (WebClient client = new WebClient(linux)) {
+            final MockWebConnection conn = new MockWebConnection();
+            conn.setDefaultResponse(html);
+            client.setWebConnection(conn);
+
+            final List<String> actual = new ArrayList<>();
+            client.setAlertHandler(new CollectingAlertHandler(actual));
+
+            client.getPage(URL_FIRST);
+            assertEquals(getExpectedAlerts(), actual);
+        }
+    }
 }

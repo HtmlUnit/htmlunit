@@ -560,6 +560,10 @@ public enum BrowserVersionFeatures {
     @BrowserFeature({CHROME, EDGE})
     JS_SCRIPT_SUPPORTS_SPECULATIONRULES,
 
+    /** The line breaks of Selection.toString() are the ones of the platform (e.g. '\r\n' for Windows). */
+    @BrowserFeature({FF, FF_ESR})
+    JS_SELECTION_STRING_PLATFORM_LINE_BREAK,
+
     /** Javascript selectorText property returns selectors in lower case. */
     @BrowserFeature({CHROME, EDGE})
     JS_SELECTOR_TEXT_LOWERCASE,

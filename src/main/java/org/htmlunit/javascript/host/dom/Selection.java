@@ -14,9 +14,12 @@
  */
 package org.htmlunit.javascript.host.dom;
 
+import static org.htmlunit.BrowserVersionFeatures.JS_SELECTION_STRING_PLATFORM_LINE_BREAK;
+
 import java.util.ArrayList;
 import java.util.List;
 
+import org.htmlunit.BrowserVersion;
 import org.htmlunit.html.HtmlPage;
 import org.htmlunit.html.impl.SimpleRange;
 import org.htmlunit.javascript.HtmlUnitScriptable;
@@ -61,6 +64,12 @@ public class Selection extends HtmlUnitScriptable {
         final StringBuilder sb = new StringBuilder();
         for (final SimpleRange r : getRanges()) {
             sb.append(r.toString());
+        }
+
+        final BrowserVersion browserVersion = getBrowserVersion();
+        if (browserVersion.getPlatform().startsWith("Win")
+                && browserVersion.hasFeature(JS_SELECTION_STRING_PLATFORM_LINE_BREAK)) {
+            return sb.toString().replace("\n", "\r\n");
         }
         return sb.toString();
     }

@@ -9,6 +9,9 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                Selection.toString() uses the line breaks of the platform in Firefox (e.g. '\r\n' for Windows).
+            </action>
+            <action type="fix" dev="rbri">
                 The named properties of a form and the document can't be deleted by a script in Firefox.
             </action>
             <action type="fix" dev="rbri">
