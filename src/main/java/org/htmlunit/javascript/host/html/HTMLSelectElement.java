@@ -35,7 +35,6 @@ import org.htmlunit.javascript.configuration.JsxFunction;
 import org.htmlunit.javascript.configuration.JsxGetter;
 import org.htmlunit.javascript.configuration.JsxSetter;
 import org.htmlunit.javascript.configuration.JsxSymbol;
-import org.htmlunit.javascript.host.dom.Node;
 import org.htmlunit.javascript.host.dom.NodeList;
 import org.htmlunit.util.StringUtils;
 
@@ -136,26 +135,6 @@ public class HTMLSelectElement extends HTMLElement {
     @JsxFunction
     public void add(final HTMLOptionElement newOptionObject, final Object beforeOptionObject) {
         getOptions().add(newOptionObject, beforeOptionObject);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public Node appendChild(final Object childObject) {
-        final Node node = super.appendChild(childObject);
-        getDomNodeOrDie().ensureSelectedIndex();
-        return node;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public Node insertBeforeImpl(final Object[] args) {
-        final Node node = super.insertBeforeImpl(args);
-        getDomNodeOrDie().ensureSelectedIndex();
-        return node;
     }
 
     /**

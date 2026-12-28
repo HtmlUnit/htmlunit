@@ -14,6 +14,8 @@
  */
 package org.htmlunit.html;
 
+import static org.htmlunit.BrowserVersionFeatures.HTMLSELECT_ATTRIBUTE_CHANGE_SELECTS_DEFAULT;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Iterator;
@@ -29,7 +31,6 @@ import org.htmlunit.javascript.host.event.MouseEvent;
 import org.htmlunit.util.HtmlUtils;
 import org.htmlunit.util.NameValuePair;
 import org.htmlunit.util.StringUtils;
-import org.w3c.dom.Node;
 
 /**
  * Wrapper for the HTML element "select".
@@ -70,14 +71,91 @@ public class HtmlSelect extends HtmlElement implements DisabledElement, Submitta
     }
 
     /**
-     * Set a default selected option if none was specified and the size is 1 or less
-     * and this isn't a multiple selection input. This is the first option that is not disabled.
-     * @param postponed unused in this implementation; kept to satisfy the overridden signature,
-     *     see {@link org.htmlunit.javascript.PostponedAction}
+     * Updates the selection if the inserted node is an option of a select or contains options of a select.
+     * If there are selected options, the last one of them is the new selection (if only one option can be
+     * selected); otherwise the default option is selected if needed.
+     *
+     * @param node the inserted node
      */
-    @Override
-    public void onAllChildrenAddedToPage(final boolean postponed) {
-        selectDefaultOption();
+    static void onNodeInserted(final DomNode node) {
+        final HtmlSelect select = getSelectOfOptions(node, node.getParentNode());
+        if (select == null || select.isMultipleSelectEnabled()) {
+            return;
+        }
+
+        HtmlOption lastSelected = null;
+        if (node instanceof HtmlOption option) {
+            lastSelected = option.isSelected() ? option : null;
+        }
+        else {
+            for (final HtmlElement element : node.getHtmlElementDescendants()) {
+                if (element instanceof HtmlOption option && option.isSelected()) {
+                    lastSelected = option;
+                }
+            }
+        }
+
+        if (lastSelected == null) {
+            select.selectDefaultOption();
+        }
+        else {
+            select.setOnlySelected(lastSelected, true);
+        }
+    }
+
+    /**
+     * Selects the default option if needed, if the removed node was an option of a select or contains
+     * options of a select.
+     *
+     * @param node the removed node
+     * @param exParent the former parent of the node
+     */
+    static void onNodeRemoved(final DomNode node, final DomNode exParent) {
+        final HtmlSelect select = getSelectOfOptions(node, exParent);
+        if (select != null) {
+            select.selectDefaultOption();
+        }
+    }
+
+    /**
+     * Returns the select the options of a node are part of. This is called for every inserted or removed
+     * node; therefore all the nodes that are not related to a select are sorted out first.
+     *
+     * @param node the node
+     * @param parent the (former) parent of the node
+     * @return the select or {@code null} if the node is no option (and contains no option) of a select
+     */
+    private static HtmlSelect getSelectOfOptions(final DomNode node, final DomNode parent) {
+        if (!(node instanceof HtmlOption)) {
+            if (!(parent instanceof HtmlSelect) && !(parent instanceof HtmlOptionGroup)
+                    || !containsOption(node)) {
+                return null;
+            }
+        }
+
+        DomNode ancestor = parent;
+        while (ancestor != null) {
+            if (ancestor instanceof HtmlSelect select) {
+                return select;
+            }
+            ancestor = ancestor.getParentNode();
+        }
+        return null;
+    }
+
+    /**
+     * Checks for options inside of a node.
+     *
+     * @param node the node
+     * @return {@code true} if at least one descendant of the node is an option
+     */
+    private static boolean containsOption(final DomNode node) {
+        for (final HtmlElement element : node.getHtmlElementDescendants()) {
+            if (element instanceof HtmlOption) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -88,15 +166,80 @@ public class HtmlSelect extends HtmlElement implements DisabledElement, Submitta
      *        selectedness setting algorithm</a>
      */
     void selectDefaultOption() {
-        if (getSize() > 1 || isMultipleSelectEnabled() || !getSelectedOptions().isEmpty()) {
+        if (getSize() > 1 || isMultipleSelectEnabled()) {
             return;
         }
 
-        for (final HtmlOption option : getOptions()) {
-            if (!option.isDisabledOption()) {
-                option.setSelectedInternal(true);
-                return;
+        HtmlOption firstEnabled = null;
+        for (final HtmlElement element : getHtmlElementDescendants()) {
+            if (element instanceof HtmlOption option) {
+                if (option.isSelected()) {
+                    return;
+                }
+                if (firstEnabled == null && !option.isDisabledOption()) {
+                    firstEnabled = option;
+                }
             }
+        }
+
+        if (firstEnabled != null) {
+            firstEnabled.setSelectedInternal(true);
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     * Changing the size can require a default selection.
+     */
+    @Override
+    protected void setAttributeNS(final String namespaceURI, final String qualifiedName,
+            final String attributeValue, final boolean notifyAttributeChangeListeners,
+            final boolean notifyMutationObservers) {
+        final int oldSize = getSize();
+        super.setAttributeNS(namespaceURI, qualifiedName, attributeValue,
+                notifyAttributeChangeListeners, notifyMutationObservers);
+        onSizeChanged(oldSize);
+    }
+
+    /**
+     * {@inheritDoc}
+     * If multiple options can no longer be selected, only the first one of the selected options stays selected.
+     */
+    @Override
+    public void removeAttribute(final String attributeName) {
+        final int oldSize = getSize();
+        final List<HtmlOption> selected = isMultipleSelectEnabled() ? getSelectedOptions() : null;
+        super.removeAttribute(attributeName);
+        onSizeChanged(oldSize);
+
+        if (selected != null && !isMultipleSelectEnabled()) {
+            if (selected.isEmpty()) {
+                selectDefaultOption();
+            }
+            else {
+                setOnlySelected(selected.get(0), true);
+            }
+        }
+    }
+
+    /**
+     * Updates the selection if the size was changed.
+     *
+     * @param oldSize the former size
+     */
+    private void onSizeChanged(final int oldSize) {
+        if (oldSize != getSize()) {
+            onAttributeChanged();
+        }
+    }
+
+    /**
+     * Called if the change of an attribute makes a default selection possible. Only some browsers update the
+     * selection in this case.
+     */
+    void onAttributeChanged() {
+        if (getPage().getWebClient().getBrowserVersion().hasFeature(HTMLSELECT_ATTRIBUTE_CHANGE_SELECTS_DEFAULT)) {
+            selectDefaultOption();
         }
     }
 
@@ -203,7 +346,6 @@ public class HtmlSelect extends HtmlElement implements DisabledElement, Submitta
             if (element instanceof HtmlOption) {
                 if (i == index) {
                     element.remove();
-                    ensureSelectedIndex();
                     return;
                 }
                 i++;
@@ -225,12 +367,6 @@ public class HtmlSelect extends HtmlElement implements DisabledElement, Submitta
             if (element instanceof HtmlOption) {
                 if (i == index) {
                     element.replace(newOption);
-
-                    if (newOption.isSelected() && !isMultipleSelectEnabled()) {
-                        setOnlySelected(newOption, true);
-                    }
-                    ensureSelectedIndex();
-
                     return;
                 }
                 i++;
@@ -244,25 +380,6 @@ public class HtmlSelect extends HtmlElement implements DisabledElement, Submitta
      */
     public void appendOption(final HtmlOption newOption) {
         appendChild(newOption);
-
-        ensureSelectedIndex();
-    }
-
-    /**
-     * {@inheritDoc}
-     * If the appended node is a selected {@link HtmlOption}, this select's
-     * selection state (and any related deselection of sibling options) is
-     * updated accordingly.
-     */
-    @Override
-    public DomNode appendChild(final Node node) {
-        final DomNode response = super.appendChild(node);
-        if (node instanceof HtmlOption option) {
-            if (option.isSelected()) {
-                doSelectOption(option, true, false, false, false);
-            }
-        }
-        return response;
     }
 
     /**
@@ -439,7 +556,7 @@ public class HtmlSelect extends HtmlElement implements DisabledElement, Submitta
         for (final HtmlOption option : getOptions()) {
             option.reset();
         }
-        onAllChildrenAddedToPage(false);
+        selectDefaultOption();
     }
 
     /**

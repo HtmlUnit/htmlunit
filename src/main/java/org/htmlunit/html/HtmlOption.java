@@ -116,16 +116,23 @@ public class HtmlOption extends HtmlElement implements DisabledElement {
     }
 
     /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Called by the parser if this option is complete, updates the selection of the select.
+     */
+    public void onParsed() {
+        HtmlSelect.onNodeInserted(this);
+    }
+
+    /**
      * {@inheritDoc}
+     * Like in the browsers, the clone has the default state and not the current one.
      */
     @Override
-    public void insertBefore(final DomNode newNode) {
-        super.insertBefore(newNode);
-        if (newNode instanceof HtmlOption option) {
-            if (option.isSelected()) {
-                getEnclosingSelect().setSelectedAttribute(option, true);
-            }
-        }
+    public DomNode cloneNode(final boolean deep) {
+        final HtmlOption clone = (HtmlOption) super.cloneNode(deep);
+        clone.reset();
+        return clone;
     }
 
     /**
@@ -164,12 +171,14 @@ public class HtmlOption extends HtmlElement implements DisabledElement {
      */
     @Override
     public void removeAttribute(final String attributeName) {
-        final boolean enabled = ATTRIBUTE_DISABLED.equals(attributeName) && hasAttribute(ATTRIBUTE_DISABLED);
+        final boolean wasDisabled = hasAttribute(ATTRIBUTE_DISABLED);
         super.removeAttribute(attributeName);
 
-        final HtmlSelect select = enabled ? getEnclosingSelect() : null;
-        if (select != null) {
-            select.selectDefaultOption();
+        if (wasDisabled && !hasAttribute(ATTRIBUTE_DISABLED)) {
+            final HtmlSelect select = getEnclosingSelect();
+            if (select != null) {
+                select.onAttributeChanged();
+            }
         }
     }
 
@@ -370,19 +379,5 @@ public class HtmlOption extends HtmlElement implements DisabledElement {
             return true;
         }
         return super.handles(event);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    protected void basicRemove() {
-        final DomNode parent = getParentNode();
-        super.basicRemove();
-
-        if (parent != null && isSelected()) {
-            // update selection and size if needed
-            parent.onAllChildrenAddedToPage(false);
-        }
     }
 }

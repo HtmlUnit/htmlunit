@@ -61,12 +61,14 @@ public class HtmlOptionGroup extends HtmlElement implements DisabledElement {
      */
     @Override
     public void removeAttribute(final String attributeName) {
-        final boolean enabled = ATTRIBUTE_DISABLED.equals(attributeName) && hasAttribute(ATTRIBUTE_DISABLED);
+        final boolean wasDisabled = hasAttribute(ATTRIBUTE_DISABLED);
         super.removeAttribute(attributeName);
 
-        final HtmlSelect select = enabled ? getEnclosingSelect() : null;
-        if (select != null) {
-            select.selectDefaultOption();
+        if (wasDisabled && !hasAttribute(ATTRIBUTE_DISABLED)) {
+            final HtmlSelect select = getEnclosingSelect();
+            if (select != null) {
+                select.onAttributeChanged();
+            }
         }
     }
 

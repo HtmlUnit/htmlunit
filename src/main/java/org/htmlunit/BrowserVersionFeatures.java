@@ -251,6 +251,13 @@ public enum BrowserVersionFeatures {
     @BrowserFeature({CHROME, EDGE})
     HTMLLINK_CHECK_TYPE_FOR_STYLESHEET,
 
+    /**
+     * Enabling an option or optgroup, or changing the size of the select, selects the default option
+     * of the select if no option is selected.
+     */
+    @BrowserFeature({CHROME, EDGE})
+    HTMLSELECT_ATTRIBUTE_CHANGE_SELECTS_DEFAULT,
+
     /** Should org.htmlunit.javascript.host.html.HTMLTrackElement#isEndTagForbidden(). */
     @BrowserFeature({FF, FF_ESR})
     HTMLTRACK_END_TAG_FORBIDDEN,

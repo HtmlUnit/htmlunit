@@ -19,6 +19,7 @@ import java.util.List;
 import org.htmlunit.HttpMethod;
 import org.htmlunit.WebDriverTestCase;
 import org.htmlunit.junit.annotation.Alerts;
+import org.htmlunit.junit.annotation.HtmlUnitNYI;
 import org.htmlunit.junit.annotation.BuggyWebDriver;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
@@ -3046,6 +3047,901 @@ public class HTMLSelectElementTest extends WebDriverTestCase {
             + "  var select = document.querySelector('select');\n"
             + "  log(select.selectedIndex + '-' + select.value);\n"
             + "  select.options[0].disabled = false;\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The default is selected after setting innerHTML.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"-1-", "1-b"})
+    public void defaultSelectionInnerHtml() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<select>\n"
+            + "</select>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var select = document.querySelector('select');\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "  select.innerHTML = '<option value=\"a\" disabled>a</option><option value=\"b\">b</option>';\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The new default is selected after replacing the options.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1-s", "0-n"})
+    public void defaultSelectionInnerHtmlReplaced() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<select>\n"
+            + "  <option value='b'>b</option>\n"
+            + "  <option value='s' selected>s</option>\n"
+            + "</select>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var select = document.querySelector('select');\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "  select.innerHTML = '<option>n</option><option>m</option>';\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The selected option is not changed by the following options.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("1-m")
+    public void defaultSelectionInnerHtmlSelected() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<select>\n"
+            + "</select>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var select = document.querySelector('select');\n"
+            + "  select.innerHTML = '<option>n</option><option selected>m</option><option>o</option>';\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * There is no default if more than one option is visible.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("-1-")
+    public void defaultSelectionInnerHtmlSize() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<select size='3'>\n"
+            + "</select>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var select = document.querySelector('select');\n"
+            + "  select.innerHTML = '<option>n</option>';\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Setting innerHTML of the optgroup.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"-1-", "0-n"})
+    public void defaultSelectionInnerHtmlOptgroup() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<select>\n"
+            + "  <optgroup></optgroup>\n"
+            + "</select>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var select = document.querySelector('select');\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "  select.firstElementChild.innerHTML = '<option>n</option>';\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The default is selected if html is inserted.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"-1-", "1-n"})
+    public void defaultSelectionInsertAdjacentHtml() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<select>\n"
+            + "  <option value='a' disabled>a</option>\n"
+            + "</select>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var select = document.querySelector('select');\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "  select.insertAdjacentHTML('beforeend', '<option>n</option>');\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The new selected option replaces the selected one.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("0-n 1")
+    public void defaultSelectionInsertAdjacentHtmlSelected() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<select>\n"
+            + "  <option value='s' selected>s</option>\n"
+            + "</select>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var select = document.querySelector('select');\n"
+            + "  select.insertAdjacentHTML('afterbegin', '<option selected>n</option>');\n"
+            + "  log(select.selectedIndex + '-' + select.value + ' ' + select.selectedOptions.length);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The default is selected if the selected option is replaced.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"0-s", "0-n"})
+    public void defaultSelectionOuterHtml() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<select>\n"
+            + "  <option value='s' selected>s</option>\n"
+            + "</select>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var select = document.querySelector('select');\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "  select.options[0].outerHTML = '<option>n</option><option>m</option>';\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The default is selected for all the functions inserting an option.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1-n", "1-n", "0-n", "1-n", "0-n", "0-n", "1-n"})
+    public void defaultSelectionInsertMethods() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<select>\n"
+            + "</select>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var select = document.querySelector('select');\n"
+            + "  function option(value, attribute) {\n"
+            + "    var elem = document.createElement('option');\n"
+            + "    elem.value = value;\n"
+            + "    if (attribute) {\n"
+            + "      elem.setAttribute(attribute, '');\n"
+            + "    }\n"
+            + "    return elem;\n"
+            + "  }\n"
+            + "  [() => select.append(option('n')),\n"
+            + "    () => select.appendChild(option('n')),\n"
+            + "    () => select.prepend(option('n')),\n"
+            + "    () => select.insertAdjacentElement('beforeend', option('n')),\n"
+            + "    () => select.firstChild.before(option('n')),\n"
+            + "    () => select.replaceChildren(option('n'), option('m')),\n"
+            + "    () => select.firstChild.after(option('n'))].forEach(insert => {\n"
+            + "      select.innerHTML = '<option disabled>a</option>';\n"
+            + "      insert();\n"
+            + "      log(select.selectedIndex + '-' + select.value);\n"
+            + "    });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Replacing the selected option.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1-s", "0-b"})
+    public void defaultSelectionReplaceSelected() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<select>\n"
+            + "  <option value='b'>b</option>\n"
+            + "  <option value='s' selected>s</option>\n"
+            + "  <option value='c'>c</option>\n"
+            + "</select>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var select = document.querySelector('select');\n"
+            + "  function option(value, attribute) {\n"
+            + "    var elem = document.createElement('option');\n"
+            + "    elem.value = value;\n"
+            + "    if (attribute) {\n"
+            + "      elem.setAttribute(attribute, '');\n"
+            + "    }\n"
+            + "    return elem;\n"
+            + "  }\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "  select.replaceChild(option('n'), select.options[1]);\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The inserted selected option is the only selected one.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("0-n 1")
+    public void defaultSelectionInsertSelected() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<select>\n"
+            + "  <option value='s' selected>s</option>\n"
+            + "</select>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var select = document.querySelector('select');\n"
+            + "  function option(value, attribute) {\n"
+            + "    var elem = document.createElement('option');\n"
+            + "    elem.value = value;\n"
+            + "    if (attribute) {\n"
+            + "      elem.setAttribute(attribute, '');\n"
+            + "    }\n"
+            + "    return elem;\n"
+            + "  }\n"
+            + "  select.insertBefore(option('n', 'selected'), select.options[0]);\n"
+            + "  log(select.selectedIndex + '-' + select.value + ' ' + select.selectedOptions.length);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The last selected option of a fragment is the selected one.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("2-o 1")
+    public void defaultSelectionInsertFragment() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<select>\n"
+            + "  <option value='s' selected>s</option>\n"
+            + "</select>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var select = document.querySelector('select');\n"
+            + "  function option(value, attribute) {\n"
+            + "    var elem = document.createElement('option');\n"
+            + "    elem.value = value;\n"
+            + "    if (attribute) {\n"
+            + "      elem.setAttribute(attribute, '');\n"
+            + "    }\n"
+            + "    return elem;\n"
+            + "  }\n"
+            + "  var fragment = document.createDocumentFragment();\n"
+            + "  fragment.append(option('n'), option('m', 'selected'), option('o', 'selected'));\n"
+            + "  select.insertBefore(fragment, select.firstChild);\n"
+            + "  log(select.selectedIndex + '-' + select.value + ' ' + select.selectedOptions.length);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The last selected option of the optgroup is the selected one.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("2-o 1")
+    public void defaultSelectionInsertOptgroup() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<select>\n"
+            + "  <option value='s' selected>s</option>\n"
+            + "</select>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var select = document.querySelector('select');\n"
+            + "  function option(value, attribute) {\n"
+            + "    var elem = document.createElement('option');\n"
+            + "    elem.value = value;\n"
+            + "    if (attribute) {\n"
+            + "      elem.setAttribute(attribute, '');\n"
+            + "    }\n"
+            + "    return elem;\n"
+            + "  }\n"
+            + "  var group = document.createElement('optgroup');\n"
+            + "  group.append(option('n'), option('m', 'selected'), option('o', 'selected'));\n"
+            + "  select.prepend(group);\n"
+            + "  log(select.selectedIndex + '-' + select.value + ' ' + select.selectedOptions.length);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The option is added to an optgroup.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"-1-", "0-n"})
+    public void defaultSelectionOptgroupAppend() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<select>\n"
+            + "  <optgroup></optgroup>\n"
+            + "</select>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var select = document.querySelector('select');\n"
+            + "  function option(value, attribute) {\n"
+            + "    var elem = document.createElement('option');\n"
+            + "    elem.value = value;\n"
+            + "    if (attribute) {\n"
+            + "      elem.setAttribute(attribute, '');\n"
+            + "    }\n"
+            + "    return elem;\n"
+            + "  }\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "  select.firstElementChild.appendChild(option('n'));\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The selected option is removed from an optgroup.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1-s", "0-b"})
+    public void defaultSelectionOptgroupRemoveOption() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<select>\n"
+            + "  <option value='b'>b</option>\n"
+            + "  <optgroup>\n"
+            + "  <option value='s' selected>s</option>\n"
+            + "  </optgroup>\n"
+            + "</select>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var select = document.querySelector('select');\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "  select.options[1].remove();\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The optgroup with the selected option is removed.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1-s", "0-b"})
+    public void defaultSelectionRemoveOptgroup() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<select>\n"
+            + "  <option value='b'>b</option>\n"
+            + "  <optgroup>\n"
+            + "  <option value='s' selected>s</option>\n"
+            + "  </optgroup>\n"
+            + "</select>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var select = document.querySelector('select');\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "  select.querySelector('optgroup').remove();\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The selected option stays selected if it is moved.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"2-c", "0-c 1"})
+    public void defaultSelectionMoveSelected() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<select>\n"
+            + "  <option value='b'>b</option>\n"
+            + "  <option value='m'>m</option>\n"
+            + "  <option value='c'>c</option>\n"
+            + "</select>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var select = document.querySelector('select');\n"
+            + "  select.selectedIndex = 2;\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "  select.insertBefore(select.options[2], select.options[0]);\n"
+            + "  log(select.selectedIndex + '-' + select.value + ' ' + select.selectedOptions.length);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Only inserting or removing an option changes the selection.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"-1-", "-1-", "-1-", "-1-"})
+    public void defaultSelectionNothingSelectedInsertText() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<select>\n"
+            + "  <option value='b'>b</option>\n"
+            + "  <option value='c'>c</option>\n"
+            + "</select>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var select = document.querySelector('select');\n"
+            + "  select.selectedIndex = -1;\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "  select.append('text');\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "  select.appendChild(document.createElement('optgroup'));\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "  select.lastChild.remove();\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Inserting an option selects the default.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"-1-", "0-b"})
+    public void defaultSelectionNothingSelectedInsertOption() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<select>\n"
+            + "  <option value='b'>b</option>\n"
+            + "  <option value='c'>c</option>\n"
+            + "</select>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var select = document.querySelector('select');\n"
+            + "  function option(value, attribute) {\n"
+            + "    var elem = document.createElement('option');\n"
+            + "    elem.value = value;\n"
+            + "    if (attribute) {\n"
+            + "      elem.setAttribute(attribute, '');\n"
+            + "    }\n"
+            + "    return elem;\n"
+            + "  }\n"
+            + "  select.selectedIndex = -1;\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "  select.appendChild(option('n'));\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Removing an option selects the default.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"-1-", "0-b"})
+    public void defaultSelectionNothingSelectedRemoveOption() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<select>\n"
+            + "  <option value='b'>b</option>\n"
+            + "  <option value='c'>c</option>\n"
+            + "</select>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var select = document.querySelector('select');\n"
+            + "  select.selectedIndex = -1;\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "  select.options[1].remove();\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Moving the select does not change the selection.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"-1-", "-1-"})
+    public void defaultSelectionNothingSelectedMoveSelect() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<select>\n"
+            + "  <option value='b'>b</option>\n"
+            + "  <option value='c'>c</option>\n"
+            + "</select>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var select = document.querySelector('select');\n"
+            + "  select.selectedIndex = -1;\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "  document.body.appendChild(select);\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The default is selected if only one option can be selected.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"-1-", "1-b", "-1-", "1-b"})
+    public void defaultSelectionMultipleFalse() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<select multiple>\n"
+            + "  <option value='a' disabled>a</option>\n"
+            + "  <option value='b'>b</option>\n"
+            + "</select>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var select = document.querySelector('select');\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "  select.multiple = false;\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "  select.multiple = true;\n"
+            + "  select.selectedIndex = -1;\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "  select.removeAttribute('multiple');\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Only the first selected option stays selected.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1-s 2", "1-s 1"})
+    public void defaultSelectionMultipleFalseSelected() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<select multiple>\n"
+            + "  <option value='b'>b</option>\n"
+            + "  <option value='s' selected>s</option>\n"
+            + "  <option value='c' selected>c</option>\n"
+            + "</select>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var select = document.querySelector('select');\n"
+            + "  log(select.selectedIndex + '-' + select.value + ' ' + select.selectedOptions.length);\n"
+            + "  select.multiple = false;\n"
+            + "  log(select.selectedIndex + '-' + select.value + ' ' + select.selectedOptions.length);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * There is no default if more than one option is visible.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("-1-")
+    public void defaultSelectionMultipleFalseSize() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<select multiple size='3'>\n"
+            + "  <option value='b'>b</option>\n"
+            + "</select>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var select = document.querySelector('select');\n"
+            + "  select.multiple = false;\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Only Chrome and Edge select the default if the size is changed.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"-1-", "1-b"},
+            FF = {"-1-", "-1-"},
+            FF_ESR = {"-1-", "-1-"})
+    public void defaultSelectionSizeOne() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<select size='3'>\n"
+            + "  <option value='a' disabled>a</option>\n"
+            + "  <option value='b'>b</option>\n"
+            + "</select>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var select = document.querySelector('select');\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "  select.size = 1;\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Only Chrome and Edge select the default if the size is changed.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"-1-", "1-b"},
+            FF = {"-1-", "-1-"},
+            FF_ESR = {"-1-", "-1-"})
+    public void defaultSelectionSizeAttribute() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<select size='3'>\n"
+            + "  <option value='a' disabled>a</option>\n"
+            + "  <option value='b'>b</option>\n"
+            + "</select>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var select = document.querySelector('select');\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "  select.setAttribute('size', '0');\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Only Chrome and Edge select the default if the size is changed.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"-1-", "1-b"},
+            FF = {"-1-", "-1-"},
+            FF_ESR = {"-1-", "-1-"})
+    public void defaultSelectionSizeRemoved() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<select size='3'>\n"
+            + "  <option value='a' disabled>a</option>\n"
+            + "  <option value='b'>b</option>\n"
+            + "</select>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var select = document.querySelector('select');\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "  select.removeAttribute('size');\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * There is no default if more than one option is visible.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("-1-")
+    public void defaultSelectionSizeTwo() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<select size='3'>\n"
+            + "  <option value='b'>b</option>\n"
+            + "</select>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var select = document.querySelector('select');\n"
+            + "  select.size = 2;\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Changing the size does not change the selected option.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("2-c")
+    public void defaultSelectionSizeSelected() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<select size='3'>\n"
+            + "  <option value='a' disabled>a</option>\n"
+            + "  <option value='b'>b</option>\n"
+            + "  <option value='c' selected>c</option>\n"
+            + "</select>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var select = document.querySelector('select');\n"
+            + "  select.size = 1;\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The clone has the default selection.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1-c", "0-b", "2-o 1"})
+    public void defaultSelectionClone() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<select>\n"
+            + "  <option value='b'>b</option>\n"
+            + "  <option value='c'>c</option>\n"
+            + "</select>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var select = document.querySelector('select');\n"
+            + "  function option(value, attribute) {\n"
+            + "    var elem = document.createElement('option');\n"
+            + "    elem.value = value;\n"
+            + "    if (attribute) {\n"
+            + "      elem.setAttribute(attribute, '');\n"
+            + "    }\n"
+            + "    return elem;\n"
+            + "  }\n"
+            + "  select.selectedIndex = 1;\n"
+            + "  log(select.selectedIndex + '-' + select.value);\n"
+            + "  var clone = select.cloneNode(true);\n"
+            + "  log(clone.selectedIndex + '-' + clone.value);\n"
+            + "  select.append(option('o', 'selected'));\n"
+            + "  select.selectedIndex = 0;\n"
+            + "  clone = select.cloneNode(true);\n"
+            + "  log(clone.selectedIndex + '-' + clone.value + ' ' + clone.selectedOptions.length);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The clone of an option has the state of the attribute.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true false", "false true"})
+    public void cloneSelectedOption() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<select>\n"
+            + "  <option value='b'>b</option>\n"
+            + "  <option value='s' selected>s</option>\n"
+            + "</select>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var select = document.querySelector('select');\n"
+            + "  select.selectedIndex = 0;\n"
+            + "  [0, 1].forEach(i => {\n"
+            + "    var option = select.options[i];\n"
+            + "    log(option.selected + ' ' + option.cloneNode(true).selected);\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Chrome ignores a disabled option.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = "-1-",
+            FF = "0-b",
+            FF_ESR = "0-b")
+    @HtmlUnitNYI(CHROME = "0-b",
+            EDGE = "0-b")
+    public void defaultSelectionNothingSelectedInsertDisabled() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<select>\n"
+            + "  <option value='b'>b</option>\n"
+            + "</select>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var select = document.querySelector('select');\n"
+            + "  function option(value, attribute) {\n"
+            + "    var elem = document.createElement('option');\n"
+            + "    elem.value = value;\n"
+            + "    if (attribute) {\n"
+            + "      elem.setAttribute(attribute, '');\n"
+            + "    }\n"
+            + "    return elem;\n"
+            + "  }\n"
+            + "  select.selectedIndex = -1;\n"
+            + "  select.appendChild(option('n', 'disabled'));\n"
             + "  log(select.selectedIndex + '-' + select.value);\n"
             + "</script></body></html>";
 

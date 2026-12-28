@@ -49,6 +49,7 @@ import org.htmlunit.html.HtmlElement;
 import org.htmlunit.html.HtmlForm;
 import org.htmlunit.html.HtmlHiddenInput;
 import org.htmlunit.html.HtmlImage;
+import org.htmlunit.html.HtmlOption;
 import org.htmlunit.html.HtmlPage;
 import org.htmlunit.html.HtmlSvg;
 import org.htmlunit.html.HtmlTable;
@@ -579,6 +580,10 @@ final class HtmlUnitNekoDOMBuilder extends AbstractSAXParser
             templateDepth_--;
         }
         previousNode.setEndLocation(locator_.getLineNumber(), locator_.getColumnNumber());
+
+        if (previousNode instanceof HtmlOption option) {
+            option.onParsed();
+        }
 
         if ("form".equals(tagLower) && !lastTagWasSynthesized_) {
             // We get here if the </form> was on the same DOM tree depth as the <form> that started it,

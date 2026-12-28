@@ -1169,6 +1169,10 @@ public abstract class DomNode implements Cloneable, Serializable, Node {
             }
 
             basicAppend(domNode);
+            // the parser does this if the option is complete
+            if (!domNode.isBodyParsed()) {
+                HtmlSelect.onNodeInserted(domNode);
+            }
 
             fireAddition(domNode);
         }
@@ -1254,6 +1258,10 @@ public abstract class DomNode implements Cloneable, Serializable, Node {
         }
 
         basicInsertBefore(newNode);
+        // the parser does this if the option is complete
+        if (!newNode.isBodyParsed()) {
+            HtmlSelect.onNodeInserted(newNode);
+        }
 
         fireAddition(newNode);
     }
@@ -1414,6 +1422,7 @@ public abstract class DomNode implements Cloneable, Serializable, Node {
         final DomNode exParent = parent_;
 
         basicRemove();
+        HtmlSelect.onNodeRemoved(this, exParent);
 
         fireRemoval(exParent);
     }
@@ -1650,6 +1659,7 @@ public abstract class DomNode implements Cloneable, Serializable, Node {
 
         movedDomNode.detach();
         basicInsertBefore(movedDomNode);
+        HtmlSelect.onNodeInserted(movedDomNode);
 
         fireAddition(movedDomNode);
     }
