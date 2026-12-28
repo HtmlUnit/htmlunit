@@ -532,4 +532,58 @@ public class HtmlUnitScriptable2Test extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * Only Firefox does not allow this.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"true object", "true object", "true undefined", "true", "1 true undefined"},
+            FF = {"false object", "false object", "true undefined", "TypeError", "1 true undefined"},
+            FF_ESR = {"false object", "false object", "true undefined", "TypeError", "1 true undefined"})
+    public void deleteNamedPropertyForm() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var div = document.createElement('div');\n"
+            + "  div.innerHTML = '<form><input name=\"in\">'\n"
+            + "    + '<input type=\"radio\" name=\"r\"><input type=\"radio\" name=\"r\"></form>';\n"
+            + "  var form = div.firstChild;\n"
+            + "  ['in', 'r', 'unknown'].forEach(name => log(delete form[name] + ' ' + typeof form[name]));\n"
+            + "  log((function() { 'use strict'; try { return delete form.in; } catch(e) { return e.name; } })());\n"
+            + "  form.expando = 1;\n"
+            + "  log(form.expando + ' ' + delete form.expando + ' ' + form.expando);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Only Firefox does not allow this; in Chrome the property is really removed.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"true undefined", "true undefined", "true"},
+            FF = {"false object", "true undefined", "TypeError"},
+            FF_ESR = {"false object", "true undefined", "TypeError"})
+    @HtmlUnitNYI(CHROME = {"true object", "true undefined", "true"},
+            EDGE = {"true object", "true undefined", "true"})
+    public void deleteNamedPropertyDocument() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var div = document.createElement('div');\n"
+            + "  div.innerHTML = '<form name=\"myForm\"></form>';\n"
+            + "  document.body.append(div);\n"
+            + "  ['myForm', 'unknown'].forEach(name => log(delete document[name] + ' ' + typeof document[name]));\n"
+            + "  log((function() { 'use strict';\n"
+            + "    try { return delete document.myForm; } catch(e) { return e.name; } })());\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

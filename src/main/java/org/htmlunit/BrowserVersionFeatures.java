@@ -487,6 +487,10 @@ public enum BrowserVersionFeatures {
     @BrowserFeature({CHROME, EDGE})
     JS_INTL_V8_BREAK_ITERATOR,
 
+    /** The named properties of a form and the document (e.g. {@code form.inputName}) can't be deleted by a script. */
+    @BrowserFeature({FF, FF_ESR})
+    JS_LEGACY_NAMED_PROPERTIES_PERMANENT,
+
     /** Setting location.protocol does not navigate if the url is not changed (e.g. 'file:' for an url with port). */
     @BrowserFeature({FF, FF_ESR})
     JS_LOCATION_PROTOCOL_UNCHANGED_NO_NAVIGATION,

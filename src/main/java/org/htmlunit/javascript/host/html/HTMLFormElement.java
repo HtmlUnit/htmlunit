@@ -15,6 +15,7 @@
 package org.htmlunit.javascript.host.html;
 
 import static org.htmlunit.BrowserVersionFeatures.JS_FORM_DISPATCHEVENT_SUBMITS;
+import static org.htmlunit.BrowserVersionFeatures.JS_LEGACY_NAMED_PROPERTIES_PERMANENT;
 
 import java.io.Serializable;
 import java.net.MalformedURLException;
@@ -456,6 +457,17 @@ public class HTMLFormElement extends HTMLElement implements Function {
         }
 
         return null;
+    }
+
+    /**
+     * Overridden because in some browsers the named properties can't be deleted.
+     * {@inheritDoc}
+     */
+    @Override
+    protected boolean isPermanent(final String name) {
+        return getDomNodeOrNull() != null
+                && getBrowserVersion().hasFeature(JS_LEGACY_NAMED_PROPERTIES_PERMANENT)
+                && (findFirstElement(name) != null || getHtmlForm().getNamedElement(name) != null);
     }
 
     List<HtmlElement> findElements(final String name) {

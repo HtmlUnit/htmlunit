@@ -15,6 +15,7 @@
 package org.htmlunit.javascript.host.html;
 
 import static org.htmlunit.BrowserVersionFeatures.HTMLDOCUMENT_ELEMENTS_BY_NAME_EMPTY;
+import static org.htmlunit.BrowserVersionFeatures.JS_LEGACY_NAMED_PROPERTIES_PERMANENT;
 
 import java.io.IOException;
 import java.io.Serializable;
@@ -261,6 +262,16 @@ public class HTMLDocument extends Document {
             }
         }
         return getIt(name);
+    }
+
+    /**
+     * Overridden because in some browsers the named properties can't be deleted.
+     * {@inheritDoc}
+     */
+    @Override
+    protected boolean isPermanent(final String name) {
+        return super.isPermanent(name)
+                || getBrowserVersion().hasFeature(JS_LEGACY_NAMED_PROPERTIES_PERMANENT) && getIt(name) != NOT_FOUND;
     }
 
     private Object getIt(final String name) {

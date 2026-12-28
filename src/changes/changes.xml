@@ -9,6 +9,9 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                The named properties of a form and the document can't be deleted by a script in Firefox.
+            </action>
+            <action type="fix" dev="rbri">
                 insertAdjacentHTML() and setting outerHTML parse the html like content of the parent; e.g. rows and
                 cells are no longer lost. Setting outerHTML of tr, td, th, and col no longer throws an error.
             </action>
