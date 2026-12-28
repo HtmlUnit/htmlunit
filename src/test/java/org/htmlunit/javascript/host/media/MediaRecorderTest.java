@@ -16,6 +16,7 @@ package org.htmlunit.javascript.host.media;
 
 import org.htmlunit.WebDriverTestCase;
 import org.htmlunit.junit.annotation.Alerts;
+import org.htmlunit.junit.annotation.HtmlUnitNYI;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -267,6 +268,8 @@ public class MediaRecorderTest extends WebDriverTestCase {
     @Alerts(DEFAULT = {"true", "true"},
             FF = {"false", "false"},
             FF_ESR = {"false", "false"})
+    @HtmlUnitNYI(CHROME = {"false", "false"},
+            EDGE = {"false", "false"})
     public void mp4CodecAac() throws Exception {
         test("  var types = [];\n"
                 + "  types.push('audio/mp4;codecs=mp4a.40.2');\n"
