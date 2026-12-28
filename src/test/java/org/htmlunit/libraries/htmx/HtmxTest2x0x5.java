@@ -33,8 +33,8 @@ public class HtmxTest2x0x5 extends HtmxTest {
      */
     @Test
     @Alerts(DEFAULT = "passes:725failures:1",
-            FF = "passes:722failures:1",
-            FF_ESR = "passes:722failures:1")
+            FF = "passes:720failures:3",
+            FF_ESR = "passes:720failures:3")
     @HtmlUnitNYI(
             CHROME = "passes:719failures:6",
             EDGE = "passes:719failures:6",
