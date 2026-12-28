@@ -4639,7 +4639,7 @@ public class DocumentTest extends WebDriverTestCase {
     }
 
     /**
-     * write() is not supported.
+     * The function write() is not supported.
      *
      * @throws Exception if the test fails
      */
