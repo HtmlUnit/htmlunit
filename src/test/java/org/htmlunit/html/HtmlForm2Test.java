@@ -57,6 +57,7 @@ import jakarta.servlet.http.HttpServletResponse;
  * @author Ahmed Ashour
  * @author Ronald Brill
  * @author Anton Demydenko
+ * @author Eduardo Afonso
  */
 public class HtmlForm2Test extends WebDriverTestCase {
 
@@ -1464,6 +1465,44 @@ public class HtmlForm2Test extends WebDriverTestCase {
                 "  <input type='text' name='textfield' value='blah' disabled />\n"
                 + "  <input type='hidden' name='disabledHidden' value='blah' disabled />\n"
                 + "  <input type='hidden' name='hidden' value='blah' />\n"
+                + "  <input type='submit' name='submit' id='mySubmit' value='submit'/>\n";
+
+        submitParams(controls);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"multi#two", "submit#submit"})
+    public void submit_IgnoresDisabledOptions() throws Exception {
+        final String controls =
+                "  <select name='placeholder'>\n"
+                + "    <option value='none' selected disabled>Please select</option>\n"
+                + "    <option value='one'>One</option>\n"
+                + "  </select>\n"
+                + "  <select name='multi' multiple>\n"
+                + "    <option value='one' selected disabled>One</option>\n"
+                + "    <option value='two' selected>Two</option>\n"
+                + "  </select>\n"
+                + "  <input type='submit' name='submit' id='mySubmit' value='submit'/>\n";
+
+        submitParams(controls);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("submit#submit")
+    public void submit_IgnoresOptionsOfDisabledOptgroup() throws Exception {
+        final String controls =
+                "  <select name='group'>\n"
+                + "    <optgroup label='group' disabled>\n"
+                + "      <option value='one' selected>One</option>\n"
+                + "    </optgroup>\n"
+                + "    <option value='two'>Two</option>\n"
+                + "  </select>\n"
                 + "  <input type='submit' name='submit' id='mySubmit' value='submit'/>\n";
 
         submitParams(controls);
