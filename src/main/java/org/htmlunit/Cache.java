@@ -15,23 +15,30 @@
 package org.htmlunit;
 
 import java.io.Serializable;
-import java.net.URL;
-import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import org.htmlunit.cssparser.dom.CSSStyleSheetImpl;
 import org.htmlunit.http.HttpUtils;
-import org.htmlunit.util.HeaderUtils;
 import org.htmlunit.util.UrlUtils;
 
 /**
- * Simple cache implementation which caches compiled JavaScript files and parsed CSS snippets. Caching
- * compiled JavaScript files avoids unnecessary web requests and additional compilation overhead, while
- * caching parsed CSS snippets avoids very expensive CSS parsing.
+ * The cache of the {@link WebClient}; it is used to avoid unnecessary web requests, unnecessary
+ * compilation of JavaScript files and very expensive CSS parsing. There are two independent parts:
+ * <ul>
+ *   <li>the responses by url, together with everything already made from the content of the response (e.g. the
+ *       compiled script), see {@link #getCachedContent(WebResponse, Class, String)}</li>
+ *   <li>the parsed style sheets of the {@code style} elements by the source</li>
+ * </ul>
+ *
+ * <p>The cache is only the storage. The rules of HTTP caching (is a response allowed to be stored, how long is it
+ * fresh) are implemented by {@code HttpCacheRules}, and the {@code CachingResponseLoader} decides
+ * whether a stored response is used, has to be validated, or a new one is requested.</p>
+ *
+ * <p>If the cache is full, the least recently used entries are removed.</p>
  *
  * @author Marc Guillemot
  * @author Daniel Gredler
@@ -45,163 +52,184 @@ public class Cache implements Serializable {
     /** The maximum size of the cache (volatile, the cache is shared by all threads of the client). */
     private volatile int maxSize_ = 40;
 
-    private static final Pattern DATE_HEADER_PATTERN = Pattern.compile("-?\\d+");
-    static final long DELAY = 10 * org.apache.commons.lang3.time.DateUtils.MILLIS_PER_MINUTE;
-
-    // for taking ten percent of a number in milliseconds and converting that to the amount in seconds
-    private static final double TEN_PERCENT_OF_MILLISECONDS_IN_SECONDS = 0.0001;
-
     /**
-     * The map which holds the cached responses. Note that when keying on URLs, we key on the string version
-     * of the URLs, rather than on the URLs themselves. This is done for performance, because a) the
+     * The cached responses, the least recently used one first. Note that when keying on URLs, we key on the
+     * string version of the URLs, rather than on the URLs themselves. This is done for performance, because a) the
      * {@link java.net.URL#hashCode()} method is synchronized, and b) the {@link java.net.URL#hashCode()}
-     * method triggers DNS lookups of the URL hostnames' IPs. As of this writing, the HtmlUnit unit tests
-     * run ~20% faster whey keying on strings rather than on {@link java.net.URL} instances.
+     * method triggers DNS lookups of the URL hostnames' IPs.
+     * All access is synchronized on this map (this includes the {@link #styleSheets_}).
      */
-    private final Map<String, Entry> entries_ = Collections.synchronizedMap(new HashMap<>(maxSize_));
+    private final Map<String, Entry> entries_ = new LinkedHashMap<>(16, 0.75f, true);
+
+    /** The parsed inline style sheets by the source, the least recently used one first. */
+    private final Map<String, CSSStyleSheetImpl> styleSheets_ = new LinkedHashMap<>(16, 0.75f, true);
 
     /**
-     * A cache entry.
+     * A cache entry; the response with everything made from the content.
+     *
+     * <p>The content of a (large) response is maybe stored in a temporary file. As long as the response is part of
+     * the cache, {@link WebResponse#cleanUp()} only says that this user of the response is done. The file is deleted
+     * if the response is no longer part of the cache <b>and</b> all the users are done.</p>
      */
-    private static class Entry implements Comparable<Entry>, Serializable {
-        private final String key_;
-        private final WebResponse response_;
+    static final class Entry implements Serializable {
+        /** The response as received, this one has the content. */
+        private final WebResponse original_;
+        /** The object provided by the caller of {@link Cache#cacheIfPossible(WebRequest, WebResponse, Object)}. */
         private final Object value_;
-        private long lastAccess_;
-        private final long createdAt_;
+        /** The response with the headers updated by the last validation. */
+        private WebResponse response_;
+        private long responseTime_;
+        private Map<String, String> varyValues_ = Map.of();
+        private final Map<String, Object> contents_ = new HashMap<>();
+        /** The number of responses with this content still in use; the first one is the original. */
+        private int userCount_ = 1;
+        private boolean removed_;
 
-        Entry(final String key, final WebResponse response, final Object value) {
-            key_ = key;
+        Entry(final WebResponse response, final Object value, final long responseTime) {
+            original_ = response;
             response_ = response;
             value_ = value;
-            createdAt_ = System.currentTimeMillis();
-            lastAccess_ = createdAt_;
+            responseTime_ = responseTime;
+            response.setCacheEntry(this);
         }
 
         /**
-         * {@inheritDoc}
+         * Returns the stored response.
+         *
+         * @return the stored response with the current headers
          */
-        @Override
-        public int compareTo(final Entry other) {
-            return Long.compare(lastAccess_, other.lastAccess_);
+        synchronized WebResponse getResponse() {
+            return response_;
+        }
+
+        private synchronized long getResponseTime() {
+            return responseTime_;
         }
 
         /**
-         * {@inheritDoc}
+         * Creates a response with the stored content for the given request.
+         *
+         * @param request the request
+         * @return the response
          */
-        @Override
-        public boolean equals(final Object obj) {
-            return obj instanceof Entry e && lastAccess_ == e.lastAccess_;
+        synchronized WebResponse createResponse(final WebRequest request) {
+            userCount_++;
+            final WebResponse response = new WebResponseFromCache(response_, request);
+            response.setCacheEntry(this);
+            return response;
         }
 
         /**
-         * {@inheritDoc}
+         * Compares the values of the request headers named by the {@code Vary} header with the stored ones.
+         *
+         * @param values the values of the request, {@code null} if the response never matches
+         * @return {@code true} if the values are the same
          */
-        @Override
-        public int hashCode() {
-            return ((Long) lastAccess_).hashCode();
+        synchronized boolean hasVaryValues(final Map<String, String> values) {
+            return values != null && values.equals(varyValues_);
         }
 
         /**
-         * Updates the last access date.
+         * Sets the values of the request headers named by the {@code Vary} header.
+         *
+         * @param values the values, {@code null} if the response never matches
          */
-        void touch() {
-            lastAccess_ = System.currentTimeMillis();
+        synchronized void setVaryValues(final Map<String, String> values) {
+            varyValues_ = values;
+        }
+
+        private synchronized void validated(final WebResponse notModified, final Map<String, String> varyValues,
+                    final long now) {
+            response_ = new WebResponseFromCache(original_, HttpCacheRules.updateHeaders(response_, notModified),
+                                                    original_.getWebRequest());
+            response_.setCacheEntry(this);
+            varyValues_ = varyValues;
+            responseTime_ = now;
+        }
+
+        private synchronized Object getContent(final String key) {
+            return contents_.get(key);
+        }
+
+        private synchronized void putContent(final String key, final Object content) {
+            contents_.put(key, content);
         }
 
         /**
-         * Check, if this cached entry still fresh.
-         * @param now the current time
-         * @return <code>true</code> if can keep in the cache
-         * @see #isWithinCacheWindow(WebResponse, long, long)
+         * One of the users of the content is done.
          */
-        boolean isStillFresh(final long now) {
-            return Cache.isWithinCacheWindow(response_, now, createdAt_);
+        void release() {
+            final boolean delete;
+            synchronized (this) {
+                userCount_--;
+                delete = removed_ && userCount_ <= 0;
+            }
+            if (delete) {
+                deleteContent();
+            }
+        }
+
+        /**
+         * The entry is no longer part of the cache; the content is still available
+         * for the current users.
+         */
+        private void removed() {
+            final boolean delete;
+            synchronized (this) {
+                removed_ = true;
+                delete = userCount_ <= 0;
+            }
+            if (delete) {
+                deleteContent();
+            }
+        }
+
+        private void deleteContent() {
+            // a connection is able to return the same response object again
+            if (original_.getCacheEntry() == this) {
+                original_.setCacheEntry(null);
+                original_.cleanUp();
+            }
         }
     }
 
     /**
-     * Find expiry time using
-     * a) s-maxage specified<br />
-     * b) max-age specified<br />
-     * c) expired specified<br />
-     * d) A Last-Update is specified and the time is now within 10% of the difference between download time and update
-     * time.
+     * Stores the response, if this is possible for the request and the response. This is done automatically for all
+     * responses loaded by the {@link WebClient}; use this method only to put a response into the cache by hand.
      *
-     * @see <a href="https://datatracker.ietf.org/doc/html/rfc7234#section-4.2.2">RFC 7234</a>
-     *
-     * @param response {@link WebResponse}
-     * @param now the current time
-     * @param createdAt when the request was downloaded
-     * @return true if still fresh
-     */
-    static boolean isWithinCacheWindow(final WebResponse response, final long now, final long createdAt) {
-        long freshnessLifetime = 0;
-        if (!HeaderUtils.containsPrivate(response) && HeaderUtils.containsSMaxage(response)) {
-            // check s-maxage
-            freshnessLifetime = HeaderUtils.sMaxage(response);
-        }
-        else if (HeaderUtils.containsMaxAge(response)) {
-            // check max-age
-            freshnessLifetime = HeaderUtils.maxAge(response);
-        }
-        else if (response.getResponseHeaderValue(HttpHeader.EXPIRES) != null) {
-            final Date expires = parseDateHeader(response, HttpHeader.EXPIRES);
-            if (expires != null) {
-                // use the same logic as in isCacheableContent()
-                return expires.getTime() - now > DELAY;
-            }
-        }
-        else if (response.getResponseHeaderValue(HttpHeader.LAST_MODIFIED) != null) {
-            final Date lastModified = parseDateHeader(response, HttpHeader.LAST_MODIFIED);
-            if (lastModified != null) {
-                freshnessLifetime = (long) ((createdAt - lastModified.getTime())
-                        * TEN_PERCENT_OF_MILLISECONDS_IN_SECONDS);
-            }
-        }
-        return now - createdAt < freshnessLifetime * org.apache.commons.lang3.time.DateUtils.MILLIS_PER_SECOND;
-    }
-
-    /**
-     * Caches the specified object, if the corresponding request and response objects indicate
-     * that it is cacheable.
-     *
-     * @param request the request corresponding to the specified compiled script
-     * @param response the response corresponding to the specified compiled script
-     * @param toCache the object that is to be cached, if possible (for instance a compiled script or
-     *        simply a WebResponse)
+     * @param request the request; the url of this request is the key
+     * @param response the response
+     * @param toCache an object returned by {@link #getCachedObject(WebRequest)}, maybe {@code null}
      * @return whether the response was cached or not
      */
     public boolean cacheIfPossible(final WebRequest request, final WebResponse response, final Object toCache) {
-        if (isCacheable(request, response)) {
-            final URL url = request.getUrl();
-            if (url == null) {
-                return false;
-            }
-
-            final Entry entry = new Entry(UrlUtils.normalize(url), response, toCache);
-            entries_.put(entry.key_, entry);
-            deleteOverflow();
-            return true;
+        if (maxSize_ == 0 || request.getUrl() == null || !isCacheable(request, response)) {
+            return false;
         }
 
-        return false;
+        final Entry previous;
+        synchronized (entries_) {
+            final Entry entry = new Entry(response, toCache, getCurrentTimestamp());
+            previous = entries_.put(getKey(request), entry);
+        }
+        if (previous != null) {
+            previous.removed();
+        }
+        deleteOverflow();
+        return true;
     }
 
     /**
-     * Caches the parsed version of the specified CSS snippet. We key the cache based on CSS snippets (rather
-     * than requests and responses as is done above) because a) this allows us to cache inline CSS, b) CSS is
-     * extremely expensive to parse, so we want to avoid it as much as possible, c) CSS files aren't usually
-     * nearly as large as JavaScript files, so memory bloat won't be too bad, and d) caching on requests and
-     * responses requires checking dynamically (see {@link #isCacheableContent(WebResponse)}), and headers often
-     * aren't set up correctly, disallowing caching when in fact it should be allowed.
+     * Caches the parsed version of the specified CSS snippet. The key is the CSS snippet, because this is
+     * for the content of the {@code style} elements; there is no url and there are no headers.
      *
      * @param css the CSS snippet from which <code>styleSheet</code> is derived
      * @param styleSheet the parsed version of <code>css</code>
      */
     public void cache(final String css, final CSSStyleSheetImpl styleSheet) {
-        final Entry entry = new Entry(css, null, styleSheet);
-        entries_.put(entry.key_, entry);
+        synchronized (entries_) {
+            styleSheets_.put(css, styleSheet);
+        }
         deleteOverflow();
     }
 
@@ -210,12 +238,17 @@ public class Cache implements Serializable {
      */
     protected void deleteOverflow() {
         synchronized (entries_) {
+            final Iterator<Entry> entries = entries_.values().iterator();
             while (entries_.size() > maxSize_) {
-                final Entry oldestEntry = Collections.min(entries_.values());
-                entries_.remove(oldestEntry.key_);
-                if (oldestEntry.response_ != null) {
-                    oldestEntry.response_.cleanUp();
-                }
+                final Entry leastRecentlyUsed = entries.next();
+                entries.remove();
+                leastRecentlyUsed.removed();
+            }
+
+            final Iterator<CSSStyleSheetImpl> styleSheets = styleSheets_.values().iterator();
+            while (styleSheets_.size() > maxSize_) {
+                styleSheets.next();
+                styleSheets.remove();
             }
         }
     }
@@ -228,36 +261,23 @@ public class Cache implements Serializable {
      * @return {@code true} if the response can be cached
      */
     protected boolean isCacheable(final WebRequest request, final WebResponse response) {
-        return HttpMethod.GET == response.getWebRequest().getHttpMethod()
-            && UrlUtils.URL_ABOUT_BLANK != request.getUrl()
+        return HttpMethod.GET == request.getHttpMethod()
+            && HttpMethod.GET == response.getWebRequest().getHttpMethod()
+            && !UrlUtils.ABOUT.equals(request.getUrl().getProtocol())
             && isCacheableContent(response);
     }
 
     /**
-     * <p>Perform prior validation for 'no-store' directive in Cache-Control header.</p>
+     * Determines whether the headers and the status of the response allow to store the response. The response must
+     * be fresh for some time, or the server is able to validate it later because there
+     * is an {@code ETag} or a {@code Last-Modified} header.
      *
-     * <p>Tries to guess if the content is dynamic or not.</p>
-     *
-     * <p>"Since origin servers do not always provide explicit expiration times, HTTP caches typically
-     * assign heuristic expiration times, employing algorithms that use other header values (such as the
-     * <code>Last-Modified</code> time) to estimate a plausible expiration time".</p>
-     *
-     * <p>The current implementation considers as dynamic content everything except responses with a
-     * <code>Last-Modified</code> header with a date older than 10 minutes or with an <code>Expires</code> header
-     * specifying expiration in more than 10 minutes.</p>
-     *
-     * @see <a href="https://tools.ietf.org/html/rfc7234">RFC 7234</a>
-     * @see <a href="http://www.w3.org/Protocols/rfc2616/rfc2616-sec13.html">RFC 2616</a>
+     * @see <a href="https://www.rfc-editor.org/rfc/rfc9111">RFC 9111</a>
      * @param response the response to examine
      * @return {@code true} if the response should be considered as cacheable
      */
     protected boolean isCacheableContent(final WebResponse response) {
-        if (HeaderUtils.containsNoStore(response)) {
-            return false;
-        }
-
-        final long now = getCurrentTimestamp();
-        return isWithinCacheWindow(response, now, now);
+        return HttpCacheRules.isStorable(response, getCurrentTimestamp());
     }
 
     /**
@@ -270,7 +290,7 @@ public class Cache implements Serializable {
 
     /**
      * Parses and returns the specified date header of the specified response. This method
-     * returns {@code null} if the specified header cannot be found or cannot be parsed as a date.
+     * returns {@code null} if the specified header cannot be found or cannot be parsed as a date (e.g. 0 or -1).
      *
      * @param response the response
      * @param headerName the header name
@@ -281,73 +301,137 @@ public class Cache implements Serializable {
         if (value == null) {
             return null;
         }
-        final Matcher matcher = DATE_HEADER_PATTERN.matcher(value);
-        if (matcher.matches()) {
-            return new Date();
-        }
         return HttpUtils.parseDate(value);
     }
 
     /**
-     * Returns the cached response corresponding to the specified request. If there is
-     * no corresponding cached object, this method returns {@code null}.
+     * Returns the cached response for the url of the specified request, if this response
+     * can be used without asking the server (it is still fresh).
      *
-     * <p>Calculates and check if object still fresh(RFC 7234) otherwise returns {@code null}.</p>
-     * @see <a href="https://tools.ietf.org/html/rfc7234">RFC 7234</a>
+     * @see <a href="https://www.rfc-editor.org/rfc/rfc9111#section-4.2">RFC 9111</a>
      *
      * @param request the request whose corresponding response is sought
-     * @return the cached response corresponding to the specified request if any
+     * @return the cached response corresponding to the specified request or {@code null}
      */
     public WebResponse getCachedResponse(final WebRequest request) {
-        final Entry cachedEntry = getCacheEntry(request);
-        if (cachedEntry == null) {
+        final Entry entry = getEntry(request);
+        if (entry == null || !isFresh(entry)) {
             return null;
         }
-        return cachedEntry.response_;
+        return entry.getResponse();
     }
 
     /**
-     * Returns the cached object corresponding to the specified request. If there is
-     * no corresponding cached object, this method returns {@code null}.
+     * Returns the object provided to {@link #cacheIfPossible(WebRequest, WebResponse, Object)} for
+     * the url of the specified request, if the response is still fresh.
      *
-     * <p>Calculates and check if object still fresh(RFC 7234) otherwise returns {@code null}.</p>
-     * @see <a href="https://tools.ietf.org/html/rfc7234">RFC 7234</a>
+     * @param request the request whose corresponding cached object is sought
+     * @return the cached object corresponding to the specified request or {@code null}
      *
-     * @param request the request whose corresponding cached compiled script is sought
-     * @return the cached object corresponding to the specified request if any
+     * @deprecated as of version 5.11.0; use {@link #getCachedContent(WebResponse, Class, String)} instead
      */
+    @Deprecated
     public Object getCachedObject(final WebRequest request) {
-        final Entry cachedEntry = getCacheEntry(request);
-        if (cachedEntry == null) {
+        final Entry entry = getEntry(request);
+        if (entry == null || !isFresh(entry)) {
             return null;
         }
-        return cachedEntry.value_;
+        return entry.value_;
     }
 
-    private Entry getCacheEntry(final WebRequest request) {
-        if (HttpMethod.GET != request.getHttpMethod()) {
+    /**
+     * Returns the entry for the url of the request, also if this one is stale.
+     *
+     * @param request the request
+     * @return the entry or {@code null}
+     */
+    Entry getEntry(final WebRequest request) {
+        if (HttpMethod.GET != request.getHttpMethod() || request.getUrl() == null) {
             return null;
         }
 
-        final URL url = request.getUrl();
-        if (url == null) {
+        synchronized (entries_) {
+            return entries_.get(getKey(request));
+        }
+    }
+
+    /**
+     * Determines whether the response of the entry can be used without asking the server.
+     *
+     * @param entry the entry
+     * @return {@code true} if the response is still fresh
+     */
+    boolean isFresh(final Entry entry) {
+        return HttpCacheRules.isFresh(entry.getResponse(), entry.getResponseTime(), getCurrentTimestamp());
+    }
+
+    /**
+     * The server has confirmed that the stored response is still valid.
+     *
+     * @param entry the entry with the stored response
+     * @param notModified the 304 response with the updated headers
+     * @param varyValues the values of the request headers named by the {@code Vary} header
+     */
+    void validated(final Entry entry, final WebResponse notModified, final Map<String, String> varyValues) {
+        entry.validated(notModified, varyValues, getCurrentTimestamp());
+    }
+
+    /**
+     * Removes the response for the url of the request (for all methods).
+     *
+     * @param request the request
+     */
+    void remove(final WebRequest request) {
+        final Entry entry;
+        synchronized (entries_) {
+            entry = entries_.remove(getKey(request));
+        }
+        if (entry != null) {
+            entry.removed();
+        }
+    }
+
+    private static String getKey(final WebRequest request) {
+        return UrlUtils.normalize(request.getUrl());
+    }
+
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Returns the object made from the content of the response (e.g. the compiled script), if there is one.
+     *
+     * @param response the response returned by the {@link WebClient}
+     * @param type the type of the object
+     * @param variant everything else the object depends on, e.g. the charset
+     * @param <T> the type of the object
+     * @return the object stored by {@link #cacheContent(WebResponse, Class, String, Object)} or {@code null}
+     */
+    public <T> T getCachedContent(final WebResponse response, final Class<T> type, final String variant) {
+        final Entry entry = response.getCacheEntry();
+        if (entry == null) {
             return null;
         }
+        return type.cast(entry.getContent(type.getName() + ' ' + variant));
+    }
 
-        final String normalizedUrl = UrlUtils.normalize(url);
-        final Entry cachedEntry = entries_.get(normalizedUrl);
-        if (cachedEntry == null) {
-            return null;
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Stores an object made from the content of the response together with the response. Nothing happens
+     * if the response is not cached.
+     *
+     * @param response the response returned by the {@link WebClient}
+     * @param type the type of the object
+     * @param variant everything else the object depends on, e.g. the charset
+     * @param content the object
+     * @param <T> the type of the object
+     */
+    public <T> void cacheContent(final WebResponse response, final Class<T> type,
+                final String variant, final T content) {
+        final Entry entry = response.getCacheEntry();
+        if (entry != null) {
+            entry.putContent(type.getName() + ' ' + variant, content);
         }
-
-        if (cachedEntry.isStillFresh(getCurrentTimestamp())) {
-            synchronized (entries_) {
-                cachedEntry.touch();
-            }
-            return cachedEntry;
-        }
-        entries_.remove(UrlUtils.normalize(url));
-        return null;
     }
 
     /**
@@ -358,19 +442,14 @@ public class Cache implements Serializable {
      * @return the cached stylesheet corresponding to the specified CSS snippet
      */
     public CSSStyleSheetImpl getCachedStyleSheet(final String css) {
-        final Entry cachedEntry = entries_.get(css);
-        if (cachedEntry == null) {
-            return null;
-        }
         synchronized (entries_) {
-            cachedEntry.touch();
+            return styleSheets_.get(css);
         }
-        return (CSSStyleSheetImpl) cachedEntry.value_;
     }
 
     /**
-     * Returns the cache's maximum size. This is the maximum number of files that will
-     * be cached. The default is <code>25</code>.
+     * Returns the cache's maximum size. This is the maximum number of responses, and also the
+     * maximum number of inline style sheets that will be cached. The default is <code>40</code>.
      *
      * @return the cache's maximum size
      */
@@ -379,10 +458,10 @@ public class Cache implements Serializable {
     }
 
     /**
-     * Sets the cache's maximum size. This is the maximum number of files that will
-     * be cached. The default is <code>25</code>.
+     * Sets the cache's maximum size. This is the maximum number of responses, and also the
+     * maximum number of inline style sheets that will be cached. The default is <code>40</code>.
      *
-     * @param maxSize the cache's maximum size (must be &gt;= 0)
+     * @param maxSize the cache's maximum size (must be &gt;= 0; 0 disables the cache)
      */
     public void setMaxSize(final int maxSize) {
         if (maxSize < 0) {
@@ -393,37 +472,42 @@ public class Cache implements Serializable {
     }
 
     /**
-     * Returns the number of entries in the cache.
+     * Returns the number of entries in the cache (responses and inline style sheets).
      *
      * @return the number of entries in the cache
      */
     public int getSize() {
-        return entries_.size();
-    }
-
-    /**
-     * Clears the cache.
-     */
-    public void clear() {
         synchronized (entries_) {
-            for (final Entry entry : entries_.values()) {
-                if (entry.response_ != null) {
-                    entry.response_.cleanUp();
-                }
-            }
-            entries_.clear();
+            return entries_.size() + styleSheets_.size();
         }
     }
 
     /**
-     * Removes outdated entries from the cache.
+     * Clears the cache. This also deletes the temporary files with the content of large responses.
+     */
+    public void clear() {
+        synchronized (entries_) {
+            for (final Entry entry : entries_.values()) {
+                entry.deleteContent();
+            }
+            entries_.clear();
+            styleSheets_.clear();
+        }
+    }
+
+    /**
+     * Removes the responses that are not fresh, and all inline style sheets from the cache.
      */
     public void clearOutdated() {
         synchronized (entries_) {
-            final long now = getCurrentTimestamp();
-
-            entries_.entrySet().removeIf(entry -> entry.getValue().response_ == null
-                    || !entry.getValue().isStillFresh(now));
+            entries_.values().removeIf(entry -> {
+                final boolean outdated = !isFresh(entry);
+                if (outdated) {
+                    entry.removed();
+                }
+                return outdated;
+            });
+            styleSheets_.clear();
         }
     }
 }

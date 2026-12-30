@@ -8,6 +8,30 @@
 
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
+            <action type="update" dev="rbri">
+                Cache: the caching of the responses is rewritten and follows RFC 9111 like the browsers. Stale responses
+                (and responses with an ETag or Last-Modified header only) are now stored also, and validated by a
+                conditional request (If-None-Match/If-Modified-Since). A script or style sheet is not
+                compiled/parsed again if the server responds with 304.
+            </action>
+            <action type="fix" dev="rbri">
+                Cache: respect the headers Vary, Age, Date, must-revalidate and Pragma; ignore s-maxage (only for shared
+                caches); Expires dates within the next ten minutes are no longer ignored; the names of the Cache-Control
+                directives have to match, and all Cache-Control headers are used.
+            </action>
+            <action type="fix" dev="rbri">
+                Cache: a successful POST, PUT, DELETE or PATCH request removes the stored response for this url; partial
+                responses (206) are no longer stored; the request headers Cache-Control, Pragma, Range and
+                If-None-Match (and similar) are respected.
+            </action>
+            <action type="fix" dev="rbri">
+                Cache: a temporary redirect is no longer skipped the next time if the target (script, style sheet) is
+                stored; permanent redirects are stored.
+            </action>
+            <action type="fix" dev="rbri">
+                Cache: the content of a large response is no longer deleted if the response is removed from the cache but
+                still in use (e.g. by a page); a cached script used with another charset is compiled again.
+            </action>
             <action type="fix" dev="rbri">
                 CSS: changing the rules of a style sheet by a script (e.g. insertRule()) no longer changes other style
                 sheets with the same content or the same (cached) url; this includes the style sheets of the pages

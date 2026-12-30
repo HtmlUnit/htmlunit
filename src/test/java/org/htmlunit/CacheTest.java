@@ -20,10 +20,13 @@ import static org.htmlunit.HttpHeader.EXPIRES;
 import static org.htmlunit.HttpHeader.IF_MODIFIED_SINCE;
 import static org.htmlunit.HttpHeader.IF_NONE_MATCH;
 import static org.htmlunit.HttpHeader.LAST_MODIFIED;
-import static org.htmlunit.http.HttpUtils.formatDate;
 
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.InputStream;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -32,14 +35,14 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.apache.commons.lang3.time.DateUtils;
+import org.htmlunit.cssparser.dom.CSSStyleSheetImpl;
 import org.htmlunit.html.HtmlPage;
 import org.htmlunit.http.HttpStatus;
 import org.htmlunit.junit.annotation.Alerts;
-import org.htmlunit.util.HeaderUtils;
 import org.htmlunit.util.MimeType;
 import org.htmlunit.util.NameValuePair;
-import org.htmlunit.util.mocks.WebResponseMock;
+import org.htmlunit.util.UrlUtils;
+import org.htmlunit.util.WebConnectionWrapper;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -55,220 +58,6 @@ import org.junit.jupiter.api.Test;
  * @author Enez Meriç Karakaya
  */
 public class CacheTest extends SimpleWebTestCase {
-
-    private static final long ONE_MINUTE = 60_000L;
-    private static final long ONE_HOUR = ONE_MINUTE * 60;
-
-    private final long now_ = new Date().getTime();
-    private final String tomorrow_ = formatDate(DateUtils.addDays(new Date(), 1));
-
-    /**
-     * Composite test of {@link Cache#isCacheableContent(WebResponse)}.
-     */
-    @Test
-    public void isCacheableContent() {
-        final Cache cache = new Cache();
-        final Map<String, String> headers = new HashMap<>();
-        final WebResponse response = new WebResponseMock(null, headers);
-
-        assertFalse(cache.isCacheableContent(response));
-
-        headers.put(LAST_MODIFIED, "Sun, 15 Jul 2007 20:46:27 GMT");
-        assertTrue(cache.isCacheableContent(response));
-
-        headers.put(LAST_MODIFIED, formatDate(DateUtils.addMinutes(new Date(), -5)));
-        assertTrue(cache.isCacheableContent(response));
-
-        headers.put(LAST_MODIFIED, formatDate(new Date()));
-        assertFalse(cache.isCacheableContent(response));
-
-        headers.put(LAST_MODIFIED, formatDate(DateUtils.addMinutes(new Date(), 10)));
-        assertFalse(cache.isCacheableContent(response));
-
-        headers.put(EXPIRES, formatDate(DateUtils.addMinutes(new Date(), 5)));
-        assertFalse(cache.isCacheableContent(response));
-
-        headers.put(EXPIRES, formatDate(DateUtils.addHours(new Date(), 1)));
-        assertTrue(cache.isCacheableContent(response));
-
-        headers.remove(LAST_MODIFIED);
-        assertTrue(cache.isCacheableContent(response));
-
-        headers.put(EXPIRES, "0");
-        assertFalse(cache.isCacheableContent(response));
-
-        headers.put(EXPIRES, "-1");
-        assertFalse(cache.isCacheableContent(response));
-
-        headers.put(CACHE_CONTROL, "no-store");
-        assertFalse(cache.isCacheableContent(response));
-    }
-
-    /**
-     * @throws Exception if the test fails
-     */
-    @Test
-    public void contentWithNoHeadersIsNotCached() {
-        assertFalse(Cache.isWithinCacheWindow(new WebResponseMock(null, null), now_, now_));
-    }
-
-    /**
-     * @throws Exception if the test fails
-     */
-    @Test
-    public void contentWithExpiryDateIsCached() {
-        final Map<String, String> headers = new HashMap<>();
-        headers.put(EXPIRES, tomorrow_);
-
-        assertTrue(Cache.isWithinCacheWindow(new WebResponseMock(null, headers), now_, now_));
-    }
-
-    /**
-     * @throws Exception if the test fails
-     */
-    @Test
-    public void contentWithExpiryDateInFutureButShortMaxAgeIsNotInCacheWindow() {
-        final Map<String, String> headers = new HashMap<>();
-        headers.put(EXPIRES, tomorrow_);
-        // max age is 1 second, so will have expired after a minute
-        headers.put(CACHE_CONTROL, "some-other-value, max-age=1");
-
-        assertFalse(Cache.isWithinCacheWindow(new WebResponseMock(null, headers), now_ + ONE_MINUTE, now_));
-    }
-
-    /**
-     * @throws Exception if the test fails
-     */
-    @Test
-    public void contentWithExpiryDateInFutureButShortSMaxAgeIsNotInCacheWindow() {
-        final Map<String, String> headers = new HashMap<>();
-        headers.put(EXPIRES, tomorrow_);
-        // s max age is 1 second, so will have expired after a minute
-        headers.put(CACHE_CONTROL, "some-other-value, s-maxage=1");
-
-        assertFalse(Cache.isWithinCacheWindow(new WebResponseMock(null, headers), now_ + ONE_MINUTE, now_));
-    }
-
-    /**
-     * @throws Exception if the test fails
-     */
-    @Test
-    public void contentWithBothMaxAgeAndSMaxUsesSMaxAsPriority() {
-        final Map<String, String> headers = new HashMap<>();
-        headers.put(CACHE_CONTROL, "some-other-value, max-age=1200, s-maxage=1");
-
-        assertFalse(Cache.isWithinCacheWindow(new WebResponseMock(null, headers), now_ + ONE_MINUTE, now_));
-    }
-
-    /**
-     * @throws Exception if the test fails
-     */
-    @Test
-    public void contentWithMaxAgeInFutureWillBeCached() {
-        final Map<String, String> headers = new HashMap<>();
-        headers.put(CACHE_CONTROL, "some-other-value, max-age=1200");
-
-        assertTrue(Cache.isWithinCacheWindow(new WebResponseMock(null, headers), now_, now_));
-
-        headers.clear();
-        headers.put(CACHE_CONTROL, "some-other-value, max-age=1200");
-
-        assertTrue(Cache.isWithinCacheWindow(new WebResponseMock(null, headers), now_ + ONE_MINUTE, now_));
-    }
-
-    /**
-     * @throws Exception if the test fails
-     */
-    @Test
-    public void contentWithTooLargeMaxAgeIsSaturated() {
-        // too large for a long, and too large to be converted into milliseconds
-        for (final String age : new String[] {"99999999999999999999", "9999999999999999", "2147483649"}) {
-            final Map<String, String> headers = new HashMap<>();
-            headers.put(CACHE_CONTROL, "max-age=" + age);
-            WebResponse response = new WebResponseMock(null, headers);
-
-            assertEquals(2_147_483_648L, HeaderUtils.maxAge(response));
-            assertTrue(Cache.isWithinCacheWindow(response, now_ + ONE_MINUTE, now_));
-
-            headers.put(CACHE_CONTROL, "s-maxage=" + age);
-            response = new WebResponseMock(null, headers);
-
-            assertEquals(2_147_483_648L, HeaderUtils.sMaxage(response));
-            assertTrue(Cache.isWithinCacheWindow(response, now_ + ONE_MINUTE, now_));
-        }
-    }
-
-    /**
-     * The names of the directives are case insensitive.
-     */
-    @Test
-    public void contentWithMixedCaseMaxAgeIsCached() {
-        final Map<String, String> headers = new HashMap<>();
-        headers.put(CACHE_CONTROL, "Max-Age=600");
-
-        final WebResponse response = new WebResponseMock(null, headers);
-        assertTrue(Cache.isWithinCacheWindow(response, now_ + ONE_MINUTE, now_));
-        assertFalse(Cache.isWithinCacheWindow(response, now_ + 11 * ONE_MINUTE, now_));
-    }
-
-    /**
-     * The names of the directives are case insensitive.
-     */
-    @Test
-    public void contentWithMixedCaseSMaxageIsCached() {
-        final Map<String, String> headers = new HashMap<>();
-        headers.put(CACHE_CONTROL, "S-MaxAge=600");
-
-        final WebResponse response = new WebResponseMock(null, headers);
-        assertTrue(Cache.isWithinCacheWindow(response, now_ + ONE_MINUTE, now_));
-        assertFalse(Cache.isWithinCacheWindow(response, now_ + 11 * ONE_MINUTE, now_));
-    }
-
-    /**
-     * The value of a directive may be quoted.
-     */
-    @Test
-    public void contentWithQuotedMaxAgeIsCached() {
-        final Map<String, String> headers = new HashMap<>();
-        headers.put(CACHE_CONTROL, "max-age=\"600\"");
-
-        final WebResponse response = new WebResponseMock(null, headers);
-        assertTrue(Cache.isWithinCacheWindow(response, now_ + ONE_MINUTE, now_));
-        assertFalse(Cache.isWithinCacheWindow(response, now_ + 11 * ONE_MINUTE, now_));
-    }
-
-    /**
-     * @throws Exception if the test fails
-     */
-    @Test
-    public void contentWithLongLastModifiedTimeComparedToNowIsCachedOnDownload() {
-        final Map<String, String> headers = new HashMap<>();
-        headers.put(LAST_MODIFIED, formatDate(DateUtils.addDays(new Date(), -1)));
-
-        assertTrue(Cache.isWithinCacheWindow(new WebResponseMock(null, headers), now_, now_));
-    }
-
-    /**
-     * @throws Exception if the test fails
-     */
-    @Test
-    public void contentWithLastModifiedTimeIsCachedAfterAFewPercentOfCreationAge() {
-        final Map<String, String> headers = new HashMap<>();
-        headers.put(LAST_MODIFIED, formatDate(DateUtils.addDays(new Date(), -1)));
-
-        assertTrue(Cache.isWithinCacheWindow(new WebResponseMock(null, headers), now_ + ONE_HOUR, now_));
-    }
-
-    /**
-     * @throws Exception if the test fails
-     */
-    @Test
-    public void contentWithLastModifiedTimeIsNotCachedAfterALongerPeriod() {
-        final Map<String, String> headers = new HashMap<>();
-        headers.put(LAST_MODIFIED, formatDate(DateUtils.addDays(new Date(), -1)));
-
-        assertFalse(Cache.isWithinCacheWindow(new WebResponseMock(null, headers), now_ + (ONE_HOUR * 5), now_));
-    }
 
     /**
      * @throws Exception if the test fails
@@ -748,7 +537,9 @@ public class CacheTest extends SimpleWebTestCase {
         assertEquals(lastModified, lastRequest.getAdditionalHeader(IF_MODIFIED_SINCE));
         assertEquals(1, client.getCache().getSize());
 
-        WebResponse cached = client.getCache().getCachedResponse(connection.getLastWebRequest());
+        // the response has to be validated every time
+        assertNull(client.getCache().getCachedResponse(connection.getLastWebRequest()));
+        WebResponse cached = client.getCache().getEntry(connection.getLastWebRequest()).getResponse();
         assertEquals(updatedDate, cached.getResponseHeaderValue("Date"));
         assertEquals(null, cached.getResponseHeaderValue("Proxy-Authorization"));
         assertEquals(null, cached.getResponseHeaderValue("X-Content-Type-Options"));
@@ -766,7 +557,7 @@ public class CacheTest extends SimpleWebTestCase {
         assertEquals(3, connection.getRequestCount());
         assertEquals(1, client.getCache().getSize());
 
-        cached = client.getCache().getCachedResponse(connection.getLastWebRequest());
+        cached = client.getCache().getEntry(connection.getLastWebRequest()).getResponse();
         assertEquals(null, cached.getResponseHeaderValue("Date"));
         assertEquals(updatedEtag, cached.getResponseHeaderValue(ETAG));
         assertEquals(updatedLastModified, cached.getResponseHeaderValue(LAST_MODIFIED));
@@ -849,17 +640,11 @@ public class CacheTest extends SimpleWebTestCase {
         client.getPage(pageUrl);
         assertEquals(2, client.getCache().getSize());
         assertEquals(2, connection.getRequestCount());
-        // wait for s-maxage seconds + 1 for recache
+        // s-maxage is only for shared caches; the browsers ignore it
         Thread.sleep(2 * 1000);
         client.getPage(pageUrl);
         assertEquals(2, client.getCache().getSize());
-        assertEquals(4, connection.getRequestCount());
-
-        // wait for s-maxage seconds + 1 for recache
-        Thread.sleep(2 * 1000);
-        client.getCache().clearOutdated();
-        assertEquals(0, client.getCache().getSize());
-        assertEquals(4, connection.getRequestCount());
+        assertEquals(2, connection.getRequestCount());
     }
 
     /**
@@ -881,7 +666,7 @@ public class CacheTest extends SimpleWebTestCase {
 
         final List<NameValuePair> headers = new ArrayList<>();
         headers.add(new NameValuePair(LAST_MODIFIED, "Tue, 20 Feb 2018 10:00:00 GMT"));
-        final Date expi = new Date(System.currentTimeMillis() + 2 * 1000 + 10 * DateUtils.MILLIS_PER_MINUTE);
+        final Date expi = new Date(System.currentTimeMillis() + 4 * 1000);
         headers.add(new NameValuePair(EXPIRES, new SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss zzz").format(expi)));
         headers.add(new NameValuePair(CACHE_CONTROL, "public, some-other-value"));
 
@@ -896,10 +681,10 @@ public class CacheTest extends SimpleWebTestCase {
         client.getPage(pageUrl);
         assertEquals(2, client.getCache().getSize());
         assertEquals(2, connection.getRequestCount());
-        // wait for expires
-        Thread.sleep(2 * 1000);
+        // wait for expires; the responses are requested again and stored, because they can be validated
+        Thread.sleep(4 * 1000);
         client.getPage(pageUrl);
-        assertEquals(0, client.getCache().getSize());
+        assertEquals(2, client.getCache().getSize());
         assertEquals(4, connection.getRequestCount());
     }
 
@@ -939,57 +724,398 @@ public class CacheTest extends SimpleWebTestCase {
     }
 
     /**
-     * Ensures {@link WebResponse#cleanUp()} is called for overflow deleted entries.
-     * @throws Exception if the test fails
+     * The content of a removed response is deleted if it is no longer used.
      */
     @Test
-    public void cleanUpOverflow() throws Exception {
-        final WebRequest request1 = new WebRequest(URL_FIRST, HttpMethod.GET);
-
+    public void cleanUpOverflow() {
         final Map<String, String> headers = new HashMap<>();
-        headers.put(HttpHeader.EXPIRES, formatDate(DateUtils.addHours(new Date(), 1)));
+        headers.put(CACHE_CONTROL, "max-age=600");
 
-        final WebResponseMock response1 = new WebResponseMock(request1, headers);
-
+        final WebRequest request1 = new WebRequest(URL_FIRST, HttpMethod.GET);
+        final WebResponse response1 = response(request1, headers);
         final WebRequest request2 = new WebRequest(URL_SECOND, HttpMethod.GET);
-        final WebResponseMock response2 = new WebResponseMock(request2, headers);
+        final WebResponse response2 = response(request2, headers);
 
         final Cache cache = new Cache();
         cache.setMaxSize(1);
-        cache.cacheIfPossible(request1, response1, null);
-        assertEquals(0, response1.getCallCount("cleanUp"));
-        assertEquals(0, response2.getCallCount("cleanUp"));
-        assertEquals(6, response1.getCallCount("getResponseHeaderValue"));
-        assertEquals(0, response2.getCallCount("getResponseHeaderValue"));
+        assertTrue(cache.cacheIfPossible(request1, response1, null));
+        assertTrue(cache.cacheIfPossible(request2, response2, null));
+        assertEquals(1, cache.getSize());
 
-        Thread.sleep(10);
-        cache.cacheIfPossible(request2, response2, null);
-        assertEquals(1, response1.getCallCount("cleanUp"));
-        assertEquals(0, response2.getCallCount("cleanUp"));
-        assertEquals(6, response1.getCallCount("getResponseHeaderValue"));
-        assertEquals(6, response2.getCallCount("getResponseHeaderValue"));
+        // removed but still in use
+        assertNull(cache.getCachedResponse(request1));
+        assertEquals("content", response1.getContentAsString());
+
+        response1.cleanUp();
+        assertEquals("deleted", response1.getContentAsString());
+        assertEquals("content", response2.getContentAsString());
     }
 
     /**
-     * Ensures {@link WebResponse#cleanUp()} is called on calling {@link Cache#clear()}.
+     * The content of a stored response is not deleted if one of the users is done.
+     */
+    @Test
+    public void cleanUpStored() {
+        final Map<String, String> headers = new HashMap<>();
+        headers.put(CACHE_CONTROL, "max-age=600");
+        final WebRequest request = new WebRequest(URL_FIRST, HttpMethod.GET);
+        final WebResponse response = response(request, headers);
+
+        final Cache cache = new Cache();
+        cache.cacheIfPossible(request, response, null);
+        response.cleanUp();
+        assertEquals("content", cache.getCachedResponse(request).getContentAsString());
+    }
+
+    /**
+     * There are more users of a removed response.
+     */
+    @Test
+    public void cleanUpMoreUsers() {
+        final Map<String, String> headers = new HashMap<>();
+        headers.put(CACHE_CONTROL, "max-age=600");
+        final WebRequest request = new WebRequest(URL_FIRST, HttpMethod.GET);
+        final WebResponse response1 = response(request, headers);
+
+        final Cache cache = new Cache();
+        cache.cacheIfPossible(request, response1, null);
+        final WebResponse response2 = cache.getEntry(request).createResponse(request);
+        cache.setMaxSize(0);
+        assertEquals(0, cache.getSize());
+
+        response1.cleanUp();
+        // done twice, but this is still only one user
+        response1.cleanUp();
+        assertEquals("content", response2.getContentAsString());
+
+        response2.cleanUp();
+        assertEquals("deleted", response2.getContentAsString());
+    }
+
+    /**
+     * The content is deleted if the cache is cleared.
      */
     @Test
     public void cleanUpOnClear() {
-        final WebRequest request1 = new WebRequest(URL_FIRST, HttpMethod.GET);
-
         final Map<String, String> headers = new HashMap<>();
-        headers.put(HttpHeader.EXPIRES, formatDate(DateUtils.addHours(new Date(), 1)));
-
-        final WebResponseMock response1 = new WebResponseMock(request1, headers);
+        headers.put(CACHE_CONTROL, "max-age=600");
+        final WebRequest request = new WebRequest(URL_FIRST, HttpMethod.GET);
+        final WebResponse response = response(request, headers);
 
         final Cache cache = new Cache();
-        cache.cacheIfPossible(request1, response1, null);
-        assertEquals(0, response1.getCallCount("cleanUp"));
-        assertEquals(6, response1.getCallCount("getResponseHeaderValue"));
-
+        cache.cacheIfPossible(request, response, null);
         cache.clear();
 
-        assertEquals(1, response1.getCallCount("cleanUp"));
-        assertEquals(6, response1.getCallCount("getResponseHeaderValue"));
+        assertEquals(0, cache.getSize());
+        assertEquals("deleted", response.getContentAsString());
+    }
+
+    /**
+     * Without space nothing is stored, and the response is still usable.
+     */
+    @Test
+    public void maxSizeZero() {
+        final Map<String, String> headers = new HashMap<>();
+        headers.put(CACHE_CONTROL, "max-age=600");
+        final WebRequest request = new WebRequest(URL_FIRST, HttpMethod.GET);
+        final WebResponse response = response(request, headers);
+
+        final Cache cache = new Cache();
+        cache.setMaxSize(0);
+        assertFalse(cache.cacheIfPossible(request, response, null));
+        assertEquals("content", response.getContentAsString());
+    }
+
+    /**
+     * The least recently used response is removed first.
+     */
+    @Test
+    public void leastRecentlyUsed() {
+        final Map<String, String> headers = new HashMap<>();
+        headers.put(CACHE_CONTROL, "max-age=600");
+        final WebRequest request1 = new WebRequest(URL_FIRST, HttpMethod.GET);
+        final WebRequest request2 = new WebRequest(URL_SECOND, HttpMethod.GET);
+        final WebRequest request3 = new WebRequest(URL_THIRD, HttpMethod.GET);
+
+        final Cache cache = new Cache();
+        cache.setMaxSize(2);
+        cache.cacheIfPossible(request1, response(request1, headers), null);
+        cache.cacheIfPossible(request2, response(request2, headers), null);
+        assertNotNull(cache.getCachedResponse(request1));
+        cache.cacheIfPossible(request3, response(request3, headers), null);
+
+        assertNotNull(cache.getCachedResponse(request1));
+        assertNull(cache.getCachedResponse(request2));
+        assertNotNull(cache.getCachedResponse(request3));
+    }
+
+    /**
+     * The inline style sheets do not displace the responses.
+     */
+    @Test
+    public void inlineStyleSheetsHaveOwnSpace() {
+        final Map<String, String> headers = new HashMap<>();
+        headers.put(CACHE_CONTROL, "max-age=600");
+        final WebRequest request = new WebRequest(URL_FIRST, HttpMethod.GET);
+
+        final Cache cache = new Cache();
+        cache.setMaxSize(1);
+        cache.cacheIfPossible(request, response(request, headers), null);
+        cache.cache(".a {}", new CSSStyleSheetImpl());
+        cache.cache(".b {}", new CSSStyleSheetImpl());
+
+        assertNotNull(cache.getCachedResponse(request));
+        assertNull(cache.getCachedStyleSheet(".a {}"));
+        assertNotNull(cache.getCachedStyleSheet(".b {}"));
+        assertEquals(2, cache.getSize());
+    }
+
+    /**
+     * A css snippet looking like the key of a response.
+     */
+    @Test
+    public void inlineStyleSheetIsNotAnUrl() {
+        final Map<String, String> headers = new HashMap<>();
+        headers.put(CACHE_CONTROL, "max-age=600");
+        final WebRequest request = new WebRequest(URL_FIRST, HttpMethod.GET);
+
+        final Cache cache = new Cache();
+        cache.cacheIfPossible(request, response(request, headers), "script");
+
+        assertNull(cache.getCachedStyleSheet(UrlUtils.normalize(URL_FIRST)));
+    }
+
+    /**
+     * The deprecated way to store an object.
+     */
+    @Test
+    @SuppressWarnings("deprecation")
+    public void getCachedObject() {
+        final Map<String, String> headers = new HashMap<>();
+        headers.put(CACHE_CONTROL, "max-age=600");
+        final WebRequest request = new WebRequest(URL_FIRST, HttpMethod.GET);
+
+        final Cache cache = new Cache();
+        cache.cacheIfPossible(request, response(request, headers), "object");
+
+        assertEquals("object", cache.getCachedObject(request));
+        assertNull(cache.getCachedObject(new WebRequest(URL_SECOND)));
+    }
+
+    /**
+     * The objects made from the content depend on the type and the variant.
+     */
+    @Test
+    public void cacheContent() {
+        final Map<String, String> headers = new HashMap<>();
+        headers.put(CACHE_CONTROL, "max-age=600");
+        final WebRequest request = new WebRequest(URL_FIRST, HttpMethod.GET);
+        final WebResponse response = response(request, headers);
+
+        final Cache cache = new Cache();
+        cache.cacheContent(response, String.class, "UTF-8", "ignored");
+        assertNull(cache.getCachedContent(response, String.class, "UTF-8"));
+
+        cache.cacheIfPossible(request, response, null);
+        cache.cacheContent(response, String.class, "UTF-8", "one");
+
+        final WebResponse fromCache = cache.getEntry(request).createResponse(request);
+        assertEquals("one", cache.getCachedContent(fromCache, String.class, "UTF-8"));
+        assertNull(cache.getCachedContent(fromCache, String.class, "ISO-8859-1"));
+        assertNull(cache.getCachedContent(fromCache, Integer.class, "UTF-8"));
+    }
+
+    /**
+     * A page with a large content (stored in a temporary file) is still usable
+     * after the response was displaced from the cache.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void largePageDisplaced() throws Exception {
+        final WebClient client = getWebClientWithMockWebConnection();
+        client.getCache().setMaxSize(1);
+
+        final Map<String, String> headers = new HashMap<>();
+        headers.put(CACHE_CONTROL, "max-age=600");
+        client.setWebConnection(new WebConnectionWrapper(client) {
+            @Override
+            public WebResponse getResponse(final WebRequest request) {
+                return response(request, headers);
+            }
+        });
+
+        final Page page1 = client.getPage(client.openWindow(null, "one"), new WebRequest(URL_FIRST));
+        final Page page2 = client.getPage(client.openWindow(null, "two"), new WebRequest(URL_SECOND));
+
+        assertEquals("content", page1.getWebResponse().getContentAsString());
+        assertEquals("content", page2.getWebResponse().getContentAsString());
+    }
+
+    /**
+     * The compiled script is used again after the validation of the response.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void scriptIsCompiledOnce() throws Exception {
+        final MockWebConnection connection = getMockWebConnection();
+        final URL scriptUrl = new URL(URL_FIRST, "script.js");
+        final List<NameValuePair> headers = new ArrayList<>();
+        headers.add(new NameValuePair(CACHE_CONTROL, "no-cache"));
+        headers.add(new NameValuePair(ETAG, "a"));
+        connection.setResponse(scriptUrl, "alert('one')", 200, "OK", MimeType.TEXT_JAVASCRIPT, headers);
+        connection.setDefaultResponse(DOCTYPE_HTML + "<html><head><script src='script.js'></script></head></html>");
+
+        final List<Object> compiled = new ArrayList<>();
+        final WebClient client = getWebClientWithMockWebConnection();
+        client.setCache(new Cache() {
+            @Override
+            public <T> void cacheContent(final WebResponse response, final Class<T> type,
+                        final String variant, final T content) {
+                compiled.add(content);
+                super.cacheContent(response, type, variant, content);
+            }
+        });
+        final List<String> collectedAlerts = new ArrayList<>();
+        client.setAlertHandler(new CollectingAlertHandler(collectedAlerts));
+
+        client.getPage(URL_FIRST);
+        // no content, the script has to come from the cache
+        connection.setResponse(scriptUrl, "", 304, "Not Modified", MimeType.TEXT_JAVASCRIPT, headers);
+        client.getPage(URL_FIRST);
+        assertEquals(new String[] {"one", "one"}, collectedAlerts);
+
+        assertEquals(1, compiled.size());
+    }
+
+    /**
+     * The charset of the script tag is used also for a cached script.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void scriptCharset() throws Exception {
+        final MockWebConnection connection = getMockWebConnection();
+        final List<NameValuePair> headers = new ArrayList<>();
+        headers.add(new NameValuePair(CACHE_CONTROL, "max-age=600"));
+        connection.setResponse(new URL(URL_FIRST, "script.js"), "alert('\u00e4')".getBytes(StandardCharsets.UTF_8),
+                200, "OK", MimeType.TEXT_JAVASCRIPT, headers);
+        connection.setResponse(URL_FIRST, DOCTYPE_HTML
+                + "<html><head><script src='script.js' charset='utf-8'></script></head></html>");
+        connection.setResponse(new URL(URL_FIRST, "page2.html"), DOCTYPE_HTML
+                + "<html><head><script src='script.js' charset='iso-8859-1'></script></head></html>");
+
+        final WebClient client = getWebClientWithMockWebConnection();
+        final List<String> collectedAlerts = new ArrayList<>();
+        client.setAlertHandler(new CollectingAlertHandler(collectedAlerts));
+
+        client.getPage(URL_FIRST);
+        client.getPage(new URL(URL_FIRST, "page2.html"));
+        client.getPage(URL_FIRST);
+        assertEquals(new String[] {"\u00e4", "\u00c3\u00a4", "\u00e4"}, collectedAlerts);
+        assertEquals(4, connection.getRequestCount());
+    }
+
+    /**
+     * A local file is used from the cache until it is changed.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void localFile() throws Exception {
+        final File file = File.createTempFile("htmlunit", ".txt");
+        try {
+            final WebRequest request = new WebRequest(file.toURI().toURL());
+            Files.writeString(file.toPath(), "one");
+            assertTrue(file.setLastModified(System.currentTimeMillis() - 60_000));
+
+            final WebClient client = getWebClient();
+            assertEquals("one", client.loadWebResponse(request).getContentAsString());
+            final Cache.Entry entry = client.getCache().getEntry(request);
+            assertNotNull(entry);
+            assertEquals("one", client.loadWebResponse(request).getContentAsString());
+            assertSame(entry, client.getCache().getEntry(request));
+
+            Files.writeString(file.toPath(), "two");
+            assertTrue(file.setLastModified(System.currentTimeMillis() - 30_000));
+            assertEquals("two", client.loadWebResponse(request).getContentAsString());
+            assertNotSame(entry, client.getCache().getEntry(request));
+        }
+        finally {
+            assertTrue(file.delete());
+        }
+    }
+
+    /**
+     * A local file changed right now is maybe changed again within the same second.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void localFileChangedRightNow() throws Exception {
+        final File file = File.createTempFile("htmlunit", ".txt");
+        try {
+            final WebRequest request = new WebRequest(file.toURI().toURL());
+            Files.writeString(file.toPath(), "one");
+            assertTrue(file.setLastModified(System.currentTimeMillis()));
+
+            final WebClient client = getWebClient();
+            assertEquals("one", client.loadWebResponse(request).getContentAsString());
+            assertNull(client.getCache().getEntry(request));
+        }
+        finally {
+            assertTrue(file.delete());
+        }
+    }
+
+    /**
+     * Creates a response with a content that can be deleted like a temporary file.
+     */
+    private static WebResponse response(final WebRequest request, final Map<String, String> headers) {
+        final List<NameValuePair> responseHeaders = new ArrayList<>();
+        headers.forEach((name, value) -> responseHeaders.add(new NameValuePair(name, value)));
+        final DownloadedContent content = new DownloadedContent() {
+            private String content_ = "content";
+
+            @Override
+            public InputStream getInputStream() {
+                return new ByteArrayInputStream(content_.getBytes(StandardCharsets.UTF_8));
+            }
+
+            @Override
+            public void cleanUp() {
+                content_ = "deleted";
+            }
+
+            @Override
+            public boolean isEmpty() {
+                return false;
+            }
+
+            @Override
+            public long length() {
+                return content_.length();
+            }
+        };
+        return new WebResponse(new WebResponseData(content, 200, "OK", responseHeaders), request, 0);
+    }
+
+    /**
+     * Test for {@link Cache#parseDateHeader(WebResponse, String)}.
+     */
+    @Test
+    public void parseDateHeader() {
+        final Map<String, String> headers = new HashMap<>();
+        final WebRequest request = new WebRequest(URL_FIRST);
+        assertNull(Cache.parseDateHeader(response(request, headers), EXPIRES));
+
+        for (final String invalid : new String[] {"0", "-1", "17", "", "tomorrow"}) {
+            headers.put(EXPIRES, invalid);
+            assertNull(Cache.parseDateHeader(response(request, headers), EXPIRES));
+        }
+
+        headers.put(EXPIRES, "Sun, 15 Jul 2007 20:46:27 GMT");
+        assertEquals(1184532387000L, Cache.parseDateHeader(response(request, headers), EXPIRES).getTime());
     }
 }

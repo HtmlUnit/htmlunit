@@ -414,9 +414,6 @@ public class CssStyleSheet implements Serializable {
                     request.setRedirectFilter(trackingFilter);
                 }
 
-                // our cache is a bit strange;
-                // loadWebResponse check the cache for the web response
-                // AND also fixes the request url for the following cache lookups
                 response = client.loadWebResponse(request);
                 if (response == null) {
                     // redirect blocked by the Content-Security-Policy
@@ -445,9 +442,6 @@ public class CssStyleSheet implements Serializable {
                 }
                 request.setRedirectFilter(trackingFilter);
 
-                // our cache is a bit strange;
-                // loadWebResponse check the cache for the web response
-                // AND also fixes the request url for the following cache lookups
                 response = link.getWebResponse(true, request, true, type);
                 if (response == null) {
                     return new CssStyleSheet(element, "", uri);
@@ -457,19 +451,22 @@ public class CssStyleSheet implements Serializable {
             final boolean originClean = isCorsSameOrigin(link, response, origin, request.getUrl(),
                                                         crossOriginRedirect[0]);
 
-            // now we can look into the cache with the fixed request for
-            // a cached style sheet
+            uri = response.getWebRequest().getUrl().toExternalForm();
+
+            // maybe the style sheet was already parsed; the result depends on the charset
+            // (at least the one from the request is not part of the response)
             final Cache cache = client.getCache();
-            final Object fromCache = cache.getCachedObject(request);
-            if (fromCache instanceof CSSStyleSheetImpl impl) {
-                uri = request.getUrl().toExternalForm();
-                final CssStyleSheet cached = new CssStyleSheet(element, impl, uri);
+            final String cacheVariant = request.getDefaultResponseContentCharset().name();
+            final CSSStyleSheetImpl fromCache =
+                    cache.getCachedContent(response, CSSStyleSheetImpl.class, cacheVariant);
+            if (fromCache != null) {
+                final CssStyleSheet cached = new CssStyleSheet(element, fromCache, uri);
                 cached.share();
                 cached.originClean_ = originClean;
+                response.cleanUp();
                 return cached;
             }
 
-            uri = response.getWebRequest().getUrl().toExternalForm();
             client.printContentIfNecessary(response);
             client.throwFailingHttpStatusCodeExceptionIfNecessary(response);
             // CSS content must have downloaded OK; go ahead and build the corresponding stylesheet.
@@ -503,9 +500,10 @@ public class CssStyleSheet implements Serializable {
             sheet.originClean_ = originClean;
 
             // cache the style sheet
-            if (!sheet.share() || !cache.cacheIfPossible(request, response, sheet.getWrappedSheet())) {
-                response.cleanUp();
+            if (sheet.share()) {
+                cache.cacheContent(response, CSSStyleSheetImpl.class, cacheVariant, sheet.getWrappedSheet());
             }
+            response.cleanUp();
 
             return sheet;
         }

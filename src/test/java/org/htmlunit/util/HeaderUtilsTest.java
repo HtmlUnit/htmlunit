@@ -15,12 +15,18 @@
 package org.htmlunit.util;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.htmlunit.HttpHeader;
+import org.htmlunit.WebRequest;
 import org.htmlunit.WebResponse;
+import org.htmlunit.WebResponseData;
 import org.htmlunit.util.mocks.WebResponseMock;
 import org.junit.jupiter.api.Test;
 
@@ -363,5 +369,90 @@ public class HeaderUtilsTest {
     @Test
     public void sMaxageQuotedTooLarge() {
         assertEquals(2_147_483_648L, HeaderUtils.sMaxage(response("s-maxage=\"99999999999999999999\"")));
+    }
+
+    /**
+     * The names of the directives have to match.
+     */
+    @Test
+    public void containsOtherName() {
+        final WebResponse response = responseWith("Cache-Control", "x-no-store, x-no-cache, x-max-age=4");
+        assertFalse(HeaderUtils.containsNoStore(response));
+        assertFalse(HeaderUtils.containsNoCache(response));
+        assertFalse(HeaderUtils.containsMaxAge(response));
+        assertEquals(0, HeaderUtils.maxAge(response));
+    }
+
+    /**
+     * There can be more than one header.
+     */
+    @Test
+    public void moreHeaders() {
+        final WebResponse response = responseWith("Cache-Control", "public", "cache-control", "no-cache, max-age=4");
+        assertTrue(HeaderUtils.containsPublic(response));
+        assertTrue(HeaderUtils.containsNoCache(response));
+        assertEquals(4, HeaderUtils.maxAge(response));
+    }
+
+    /**
+     * The first one is used.
+     */
+    @Test
+    public void maxAgeTwice() {
+        assertEquals(4, HeaderUtils.maxAge(responseWith("Cache-Control", "max-age=4, max-age=8")));
+    }
+
+    /**
+     * A directive is not found inside of a quoted value.
+     */
+    @Test
+    public void quotedValue() {
+        final WebResponse response = responseWith("Cache-Control", "private=\"a, no-store\", max-age=4");
+        assertTrue(HeaderUtils.containsPrivate(response));
+        assertFalse(HeaderUtils.containsNoStore(response));
+        assertEquals(4, HeaderUtils.maxAge(response));
+    }
+
+    /**
+     * Test for {@link HeaderUtils#containsMustRevalidate(WebResponse)}.
+     */
+    @Test
+    public void containsMustRevalidate() {
+        assertTrue(HeaderUtils.containsMustRevalidate(responseWith("Cache-Control", "public, Must-Revalidate")));
+        assertFalse(HeaderUtils.containsMustRevalidate(responseWith("Cache-Control", "proxy-revalidate")));
+        assertFalse(HeaderUtils.containsMustRevalidate(responseWith()));
+    }
+
+    /**
+     * Test for {@link HeaderUtils#age(WebResponse)}.
+     */
+    @Test
+    public void age() {
+        assertEquals(17, HeaderUtils.age(responseWith("Age", "17")));
+        assertEquals(0, HeaderUtils.age(responseWith()));
+        assertEquals(0, HeaderUtils.age(responseWith("Age", "-17")));
+        assertEquals(0, HeaderUtils.age(responseWith("Age", "old")));
+        assertEquals(2147483648L, HeaderUtils.age(responseWith("Age", "99999999999999999999")));
+    }
+
+    /**
+     * Test for {@link HeaderUtils#getHeaderTokens(WebResponse, String)}.
+     */
+    @Test
+    public void getHeaderTokens() {
+        assertEquals(List.of(), HeaderUtils.getHeaderTokens(responseWith(), "Vary"));
+        assertEquals(List.of(), HeaderUtils.getHeaderTokens(responseWith("Vary", " , "), "Vary"));
+        assertEquals(List.of("Accept", "Origin", "*"),
+                HeaderUtils.getHeaderTokens(responseWith("vary", "Accept,, Origin ", "Vary", "*"), "Vary"));
+        assertEquals(List.of("a=\"b, c\"", "d"),
+                HeaderUtils.getHeaderTokens(responseWith("X-Test", "a=\"b, c\", d"), "X-Test"));
+    }
+
+    private static WebResponse responseWith(final String... namesAndValues) {
+        final List<NameValuePair> headers = new ArrayList<>();
+        for (int i = 0; i < namesAndValues.length; i += 2) {
+            headers.add(new NameValuePair(namesAndValues[i], namesAndValues[i + 1]));
+        }
+        return new WebResponse(new WebResponseData(new byte[0], 200, "OK", headers), (WebRequest) null, 0);
     }
 }

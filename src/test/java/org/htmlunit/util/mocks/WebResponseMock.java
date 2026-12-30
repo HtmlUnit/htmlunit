@@ -17,12 +17,14 @@ package org.htmlunit.util.mocks;
 
 import java.io.InputStream;
 import java.nio.charset.Charset;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import org.htmlunit.WebRequest;
 import org.htmlunit.WebResponse;
+import org.htmlunit.http.HttpStatus;
 import org.htmlunit.util.NameValuePair;
 
 /**
@@ -78,7 +80,9 @@ public class WebResponseMock extends WebResponse {
 
     @Override
     public List<NameValuePair> getResponseHeaders() {
-        throw new RuntimeException("not implemented");
+        final List<NameValuePair> headers = new ArrayList<>();
+        headers_.forEach((name, value) -> headers.add(new NameValuePair(name, value)));
+        return headers;
     }
 
     @Override
@@ -94,7 +98,7 @@ public class WebResponseMock extends WebResponse {
 
     @Override
     public int getStatusCode() {
-        throw new RuntimeException("not implemented");
+        return HttpStatus.OK_200;
     }
 
     @Override

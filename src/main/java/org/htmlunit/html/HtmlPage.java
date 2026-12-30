@@ -1473,20 +1473,20 @@ public class HtmlPage extends SgmlPage {
                 redirectUrl -> ContentSecurityPolicy.allowsExternalScript(this, element, redirectUrl, url));
         }
 
-        // our cache is a bit strange;
-        // loadWebResponse check the cache for the web response
-        // AND also fixes the request url for the following cache lookups
         final WebResponse response = client.loadWebResponse(request);
         if (response == null) {
             throw new IOException("Redirect of the script '" + url
                     + "' blocked by the Content-Security-Policy.");
         }
 
-        // now we can look into the cache with the fixed request for
-        // a cached script
+        // maybe the script was already compiled; the result depends on the charset (at least the one from the script
+        // tag is not part of the response), the url (part of the error messages), and the browser
         final Cache cache = client.getCache();
-        final Object cachedScript = cache.getCachedObject(request);
-        if (cachedScript instanceof Script) {
+        final String cacheVariant = request.getDefaultResponseContentCharset().name() + ' ' + url.toExternalForm()
+                                        + ' ' + client.getBrowserVersion().getNickname();
+        final Script cachedScript = cache.getCachedContent(response, Script.class, cacheVariant);
+        if (cachedScript != null) {
+            response.cleanUp();
             return cachedScript;
         }
 
@@ -1529,9 +1529,8 @@ public class HtmlPage extends SgmlPage {
             final VarScope scope = ScriptableObject.getTopLevelScope(window.getParentScope());
 
             final Object script = javaScriptEngine.compile(this, scope, scriptCode, url.toExternalForm(), 1);
-            if (script != null && cache.cacheIfPossible(request, response, script)) {
-                // no cleanup if the response is stored inside the cache
-                return script;
+            if (script instanceof Script compiled) {
+                cache.cacheContent(response, Script.class, cacheVariant, compiled);
             }
 
             response.cleanUp();

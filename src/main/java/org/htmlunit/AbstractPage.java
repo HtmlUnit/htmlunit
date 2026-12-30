@@ -51,9 +51,7 @@ public class AbstractPage implements Page {
      */
     @Override
     public void cleanUp() {
-        if (getEnclosingWindow().getWebClient().getCache().getCachedResponse(webResponse_.getWebRequest()) == null) {
-            webResponse_.cleanUp();
-        }
+        webResponse_.cleanUp();
     }
 
     /**

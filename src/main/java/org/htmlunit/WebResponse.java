@@ -65,6 +65,9 @@ public class WebResponse implements Serializable {
     private String blockReason_;
     private transient ContentDisposition contentDisposition_;
     private transient boolean contentDispositionParsed_;
+    /** The cache entry if the content of this response is part of the cache. */
+    private Cache.Entry cacheEntry_;
+    private boolean released_;
 
     /**
      * Constructs a web response.
@@ -206,8 +209,17 @@ public class WebResponse implements Serializable {
      * </p>
      * @return the content charset for this response
      */
-    @SuppressWarnings("PMD.CloseResource") // the BOMInputStream is the stream closed by the try-with-resources
     public Charset getContentCharset() {
+        return determineContentCharset();
+    }
+
+    /**
+     * Determines the content charset for this response, see {@link #getContentCharset()}.
+     *
+     * @return the content charset for this response
+     */
+    @SuppressWarnings("PMD.CloseResource") // the BOMInputStream is the stream closed by the try-with-resources
+    Charset determineContentCharset() {
         wasContentCharsetTentative_ = false;
 
         try (InputStream is = getContentAsStreamWithBomIfApplicable()) {
@@ -272,6 +284,15 @@ public class WebResponse implements Serializable {
      *     https://html.spec.whatwg.org/multipage/parsing.html#concept-encoding-confidence</a>
      */
     public boolean wasContentCharsetTentative() {
+        return isContentCharsetTentative();
+    }
+
+    /**
+     * Returns whether the charset determined by {@link #determineContentCharset()} was "tentative".
+     *
+     * @return {@code true} if tentative
+     */
+    boolean isContentCharsetTentative() {
         return wasContentCharsetTentative_;
     }
 
@@ -407,9 +428,50 @@ public class WebResponse implements Serializable {
     }
 
     /**
-     * Clean up the response data.
+     * Returns the cache entry the content of this response belongs to.
+     *
+     * @return the cache entry or {@code null} if this response is not cached
+     */
+    Cache.Entry getCacheEntry() {
+        return cacheEntry_;
+    }
+
+    /**
+     * Sets the cache entry the content of this response belongs to.
+     *
+     * @param cacheEntry the cache entry or {@code null} if this response is no longer cached
+     */
+    void setCacheEntry(final Cache.Entry cacheEntry) {
+        cacheEntry_ = cacheEntry;
+        released_ = false;
+    }
+
+    /**
+     * Informs the cache that the content is no longer needed by this response.
+     *
+     * @return {@code false} if the content is not part of the cache
+     */
+    boolean releaseCacheEntry() {
+        final Cache.Entry entry = cacheEntry_;
+        if (entry == null) {
+            return false;
+        }
+
+        if (!released_) {
+            released_ = true;
+            entry.release();
+        }
+        return true;
+    }
+
+    /**
+     * Clean up the response data. If this response is cached, then the data is still available for the cache.
      */
     public void cleanUp() {
+        if (releaseCacheEntry()) {
+            return;
+        }
+
         if (responseData_ != null) {
             responseData_.cleanUp();
         }

@@ -14,6 +14,7 @@
  */
 package org.htmlunit;
 
+import java.nio.charset.Charset;
 import java.util.Collections;
 import java.util.List;
 
@@ -55,6 +56,42 @@ class WebResponseFromCache extends WebResponseWrapper {
         super(cachedResponse);
         request_ = currentRequest;
         responseHeaders_ = null;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void cleanUp() {
+        // the methods are not visible in the super class, because this one is part of another package
+        if (!((WebResponse) this).releaseCacheEntry()) {
+            super.cleanUp();
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     * The charset maybe depends on the request, therefore the one of the cached response can't be used.
+     */
+    @Override
+    public Charset getContentCharset() {
+        return ((WebResponse) this).determineContentCharset();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public boolean wasContentCharsetTentative() {
+        return ((WebResponse) this).isContentCharsetTentative();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public String getContentAsString() {
+        return getContentAsString(getContentCharset());
     }
 
     /**
