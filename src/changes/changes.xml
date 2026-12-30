@@ -8,6 +8,14 @@
 
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
+            <action type="update" dev="rbri">
+                A style sheet used more than once by a page (link or @import) is loaded only once as long as the page is
+                loading, independent of the caching headers; the same is done for scripts in Chrome and Edge.
+            </action>
+            <action type="fix" dev="rbri">
+                The content of an error page (e.g. 404) is no longer used as style sheet if
+                WebClientOptions.setThrowExceptionOnFailingStatusCode(false) is set.
+            </action>
             <action type="fix" dev="rbri">
                 Changing the content of a style element (textContent, innerHTML, text nodes) or the type attribute
                 has an effect also if the styles were already used; there is a new style sheet like in the browsers.

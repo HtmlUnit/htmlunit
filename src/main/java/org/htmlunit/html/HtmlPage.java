@@ -16,6 +16,7 @@ package org.htmlunit.html;
 
 import static org.htmlunit.BrowserVersionFeatures.EVENT_FOCUS_ON_LOAD;
 import static org.htmlunit.BrowserVersionFeatures.HTMLELEMENT_REMOVE_ACTIVE_TRIGGERS_BLUR_EVENT;
+import static org.htmlunit.BrowserVersionFeatures.HTMLSCRIPT_REUSED_WHILE_LOADING;
 import static org.htmlunit.BrowserVersionFeatures.HTTP_HEADER_CH_UA;
 import static org.htmlunit.html.DomElement.isAttributeDefined;
 
@@ -92,6 +93,7 @@ import org.htmlunit.javascript.host.event.EventTarget;
 import org.htmlunit.javascript.host.event.FocusEvent;
 import org.htmlunit.javascript.host.html.HTMLDocument;
 import org.htmlunit.protocol.javascript.JavaScriptURLConnection;
+import org.htmlunit.util.HeaderUtils;
 import org.htmlunit.util.MimeType;
 import org.htmlunit.util.NameValuePair;
 import org.htmlunit.util.SerializableLock;
@@ -212,6 +214,8 @@ public class HtmlPage extends SgmlPage {
     private boolean autofocusJobScheduled_;
 
     private transient ComputedStylesCache computedStylesCache_;
+    /** The scripts and style sheets loaded so far; {@code null} after the load event. */
+    private transient Map<String, Object> loadedResources_ = new HashMap<>();
 
     /**
      * The style and link elements of this page in document order; null if not yet determined
@@ -722,6 +726,9 @@ public class HtmlPage extends SgmlPage {
                 fireFocusOnLoad();
             }
         }
+
+        // from now on everything is loaded again (or taken from the cache)
+        loadedResources_ = null;
 
         // like in the browsers the autofocus is processed after the load event
         autofocusAfterLoad_ = true;
@@ -1481,6 +1488,14 @@ public class HtmlPage extends SgmlPage {
                 redirectUrl -> ContentSecurityPolicy.allowsExternalScript(this, element, redirectUrl, url));
         }
 
+        // Chrome uses a script more than once without another request, as long as the page is loading
+        final String loadedKey = "script " + UrlUtils.normalize(url) + ' ' + crossorigin
+                                        + ' ' + request.getDefaultResponseContentCharset().name();
+        if (hasFeature(HTMLSCRIPT_REUSED_WHILE_LOADING)
+                && getLoadedResource(loadedKey) instanceof Script loadedScript) {
+            return loadedScript;
+        }
+
         final WebResponse response = client.loadWebResponse(request);
         if (response == null) {
             throw new IOException("Redirect of the script '" + url
@@ -1494,6 +1509,7 @@ public class HtmlPage extends SgmlPage {
                                         + ' ' + client.getBrowserVersion().getNickname();
         final Script cachedScript = cache.getCachedContent(response, Script.class, cacheVariant);
         if (cachedScript != null) {
+            putLoadedResource(loadedKey, response, cachedScript);
             response.cleanUp();
             return cachedScript;
         }
@@ -1539,6 +1555,7 @@ public class HtmlPage extends SgmlPage {
             final Object script = javaScriptEngine.compile(this, scope, scriptCode, url.toExternalForm(), 1);
             if (script instanceof Script compiled) {
                 cache.cacheContent(response, Script.class, cacheVariant, compiled);
+                putLoadedResource(loadedKey, response, compiled);
             }
 
             response.cleanUp();
@@ -2763,6 +2780,7 @@ public class HtmlPage extends SgmlPage {
             result.documentWriteState_ = new DocumentWriteState(result);
             result.scriptsToExecuteAsSoonAsPossible_ = null;
             result.frameElements_ = new ArrayList<>();
+            result.loadedResources_ = null;
             for (DomNode child = getFirstChild(); child != null; child = child.getNextSibling()) {
                 result.appendChild(child.cloneNode(true));
             }
@@ -3579,6 +3597,36 @@ public class HtmlPage extends SgmlPage {
         }
         else if (node instanceof HtmlLink link) {
             link.resetSheet();
+        }
+    }
+
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Returns a script or style sheet already loaded by this page. Like in the browsers, a page uses the same
+     * resource more than once without another request (independent of the caching headers) until the load event
+     * is done.
+     *
+     * @param key the key
+     * @return the compiled script or the parsed style sheet, {@code null} if this is not loaded so far
+     */
+    public Object getLoadedResource(final String key) {
+        return loadedResources_ == null ? null : loadedResources_.get(key);
+    }
+
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Stores a script or style sheet, see {@link #getLoadedResource(String)}. This is ignored if the page
+     * is already loaded or if the server does not allow to store the response.
+     *
+     * @param key the key
+     * @param response the response
+     * @param resource the compiled script or the parsed style sheet
+     */
+    public void putLoadedResource(final String key, final WebResponse response, final Object resource) {
+        if (loadedResources_ != null && !HeaderUtils.containsNoStore(response)) {
+            loadedResources_.put(key, resource);
         }
     }
 

@@ -251,6 +251,10 @@ public enum BrowserVersionFeatures {
     @BrowserFeature({CHROME, EDGE})
     HTMLLINK_CHECK_TYPE_FOR_STYLESHEET,
 
+    /** A script already loaded by the page is used again without a request, as long as the page is loading. */
+    @BrowserFeature({CHROME, EDGE})
+    HTMLSCRIPT_REUSED_WHILE_LOADING,
+
     /**
      * Enabling an option or optgroup, or changing the size of the select, selects the default option
      * of the select if no option is selected.

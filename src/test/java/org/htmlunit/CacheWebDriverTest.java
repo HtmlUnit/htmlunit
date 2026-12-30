@@ -42,6 +42,8 @@ public class CacheWebDriverTest extends WebDriverTestCase {
      */
     private final String id_ = UUID.randomUUID().toString();
     private final String contentFile_ = "content-" + id_ + ".txt";
+    private final String scriptFile_ = "script-" + id_ + ".js";
+    private final String cssFile_ = "style-" + id_ + ".css";
 
     /**
      * Without headers there is nothing stored.
@@ -409,10 +411,9 @@ public class CacheWebDriverTest extends WebDriverTestCase {
     @Alerts({"2", "1"})
     public void reload() throws Exception {
         final String pageFile = "page-" + id_ + ".html";
-        final String scriptFile = "script-" + id_ + ".js";
 
         final String html = DOCTYPE_HTML
-            + "<html><head><script src='" + scriptFile + "'></script></head>\n"
+            + "<html><head><script src='" + scriptFile_ + "'></script></head>\n"
             + "<body><script>\n"
             + "  if (window.name == 'reloaded') {\n"
             + "    document.title = 'done';\n"
@@ -426,7 +427,7 @@ public class CacheWebDriverTest extends WebDriverTestCase {
         headers.add(new NameValuePair("Cache-Control", "max-age=600"));
         final MockWebConnection connection = getMockWebConnection();
         connection.setResponse(new URL(URL_FIRST, pageFile), html, 200, "OK", MimeType.TEXT_HTML, headers);
-        connection.setResponse(new URL(URL_FIRST, scriptFile), "", 200, "OK", MimeType.TEXT_JAVASCRIPT, headers);
+        connection.setResponse(new URL(URL_FIRST, scriptFile_), "", 200, "OK", MimeType.TEXT_JAVASCRIPT, headers);
 
         final WebDriver driver = loadPage2(new URL(URL_FIRST, pageFile), null);
         assertTitle(driver, "done");
@@ -434,7 +435,198 @@ public class CacheWebDriverTest extends WebDriverTestCase {
         final List<String> urls = connection.getRequestedUrls(URL_FIRST);
         final List<String> actual = new ArrayList<>();
         actual.add(Long.toString(urls.stream().filter(pageFile::equals).count()));
-        actual.add(Long.toString(urls.stream().filter(scriptFile::equals).count()));
+        actual.add(Long.toString(urls.stream().filter(scriptFile_::equals).count()));
         assertEquals(getExpectedAlerts(), actual);
+    }
+
+    /**
+     * The same script used two times by a page without caching headers.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = "1",
+            FF = "2",
+            FF_ESR = "2")
+    public void sameDocumentScript() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script src='" + scriptFile_ + "'></script>\n"
+            + "<script src='" + scriptFile_ + "'></script>\n"
+            + "<script>window.onload = function() { document.title = 'done'; }</script>\n"
+            + "</head><body></body></html>";
+        testSameDocument(html, scriptFile_, null);
+    }
+
+    /**
+     * The same style sheet used two times by a page without caching headers.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("1")
+    public void sameDocumentStyleSheet() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<link rel='stylesheet' href='" + cssFile_ + "'>\n"
+            + "<link rel='stylesheet' href='" + cssFile_ + "'>\n"
+            + "<script>window.onload = function() { document.title = 'done'; }</script>\n"
+            + "</head><body></body></html>";
+        testSameDocument(html, cssFile_, null);
+    }
+
+    /**
+     * With no-store there is a request for every use.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("2")
+    public void sameDocumentScriptNoStore() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script src='" + scriptFile_ + "'></script>\n"
+            + "<script src='" + scriptFile_ + "'></script>\n"
+            + "<script>window.onload = function() { document.title = 'done'; }</script>\n"
+            + "</head><body></body></html>";
+        testSameDocument(html, scriptFile_, "no-store");
+    }
+
+    /**
+     * With no-store there is a request for every use.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = "2",
+            FF = "1",
+            FF_ESR = "1")
+    @HtmlUnitNYI(FF = "2",
+            FF_ESR = "2")
+    public void sameDocumentStyleSheetNoStore() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + "  function load(callback) {\n"
+            + "    var elem = document.createElement('link');\n"
+            + "    elem.rel = 'stylesheet';\n"
+            + "    elem.href = '" + cssFile_ + "';\n"
+            + "    elem.onload = callback;\n"
+            + "    document.head.appendChild(elem);\n"
+            + "  }\n"
+            + "  load(function() { load(function() { document.title = 'done'; }); });\n"
+            + "</script>\n"
+            + "</head><body></body></html>";
+        testSameDocument(html, cssFile_, "no-store");
+    }
+
+    /**
+     * The style sheet is imported two times.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("1")
+    public void sameDocumentImport() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<style>@import url('" + cssFile_ + "');</style>\n"
+            + "<style>@import url('" + cssFile_ + "'); p { }</style>\n"
+            + "<script>window.onload = function() {\n"
+            + "  getComputedStyle(document.body).color;\n"
+            + "  document.title = 'done';\n"
+            + "}</script>\n"
+            + "</head><body></body></html>";
+        testSameDocument(html, cssFile_, null);
+    }
+
+    /**
+     * The script is added by a script; the page is still loading.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = "1",
+            FF = "2",
+            FF_ESR = "2")
+    public void sameDocumentAddedScript() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + "  function load(callback) {\n"
+            + "    var elem = document.createElement('script'); elem.src = '" + scriptFile_ + "';\n"
+            + "    elem.onload = callback;\n"
+            + "    document.head.appendChild(elem);\n"
+            + "  }\n"
+            + "  load(function() { load(function() { document.title = 'done'; }); });\n"
+            + "</script>\n"
+            + "</head><body></body></html>";
+        testSameDocument(html, scriptFile_, null);
+    }
+
+    /**
+     * The load handler of the page is still part of the loading.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = "1",
+            FF = "2",
+            FF_ESR = "2")
+    public void sameDocumentScriptAddedByLoadHandler() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script src='" + scriptFile_ + "'></script>\n"
+            + "<script>\n"
+            + "  function load(callback) {\n"
+            + "    var elem = document.createElement('script'); elem.src = '" + scriptFile_ + "';\n"
+            + "    elem.onload = callback;\n"
+            + "    document.head.appendChild(elem);\n"
+            + "  }\n"
+            + "  window.onload = function() { load(function() { document.title = 'done'; }); };\n"
+            + "</script>\n"
+            + "</head><body></body></html>";
+        testSameDocument(html, scriptFile_, null);
+    }
+
+    /**
+     * The page is already loaded.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("2")
+    public void sameDocumentScriptAddedLater() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script src='" + scriptFile_ + "'></script>\n"
+            + "<script>\n"
+            + "  function load(callback) {\n"
+            + "    var elem = document.createElement('script'); elem.src = '" + scriptFile_ + "';\n"
+            + "    elem.onload = callback;\n"
+            + "    document.head.appendChild(elem);\n"
+            + "  }\n"
+            + "  window.onload = function() {\n"
+            + "    setTimeout(function() { load(function() { document.title = 'done'; }); }, 100);\n"
+            + "  };\n"
+            + "</script>\n"
+            + "</head><body></body></html>";
+        testSameDocument(html, scriptFile_, null);
+    }
+
+    private void testSameDocument(final String html, final String file, final String cacheControl) throws Exception {
+        final MockWebConnection connection = getMockWebConnection();
+        final List<NameValuePair> headers = new ArrayList<>();
+        if (cacheControl != null) {
+            headers.add(new NameValuePair("Cache-Control", cacheControl));
+        }
+        connection.setResponse(new URL(URL_FIRST, scriptFile_), "", 200, "OK", MimeType.TEXT_JAVASCRIPT, headers);
+        connection.setResponse(new URL(URL_FIRST, cssFile_), "p { color: red }", 200, "OK", MimeType.TEXT_CSS, headers);
+
+        final WebDriver driver = loadPage2(html);
+        assertTitle(driver, "done");
+
+        assertEquals(getExpectedAlerts()[0], Long.toString(connection.getRequestedUrls(URL_FIRST).stream()
+                                                            .filter(file::equals).count()));
     }
 }

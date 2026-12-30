@@ -445,6 +445,15 @@ public class HtmlLink extends HtmlElement {
     }
 
     /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * The style sheet was already loaded by another element of the page; there is no request but a load event.
+     */
+    public void styleSheetLoaded() {
+        pendingStylesheetEvent_ = Event.TYPE_LOAD;
+    }
+
+    /**
      * The link was removed from the page; like in the browsers the style sheet is loaded again
      * if the link is added again.
      */
