@@ -686,7 +686,7 @@ public class Event extends HtmlUnitScriptable {
      * Sets the object that fired the event.
      *
      * @param srcElement the object that fired the event
-     * @deprecated as of version 5.11.0; use {@link #setTarget(EventTarget)} instead
+     * @deprecated as of version 6.0.0; use {@link #setTarget(EventTarget)} instead
      */
     @Deprecated
     public void setSrcElement(final Object srcElement) {

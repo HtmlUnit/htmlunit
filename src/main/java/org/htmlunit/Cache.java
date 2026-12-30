@@ -328,7 +328,7 @@ public class Cache implements Serializable {
      * @param request the request whose corresponding cached object is sought
      * @return the cached object corresponding to the specified request or {@code null}
      *
-     * @deprecated as of version 5.11.0; use {@link #getCachedContent(WebResponse, Class, String)} instead
+     * @deprecated as of version 6.0.0; use {@link #getCachedContent(WebResponse, Class, String)} instead
      */
     @Deprecated
     public Object getCachedObject(final WebRequest request) {

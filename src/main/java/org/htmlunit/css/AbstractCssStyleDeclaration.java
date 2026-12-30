@@ -100,7 +100,7 @@ public abstract class AbstractCssStyleDeclaration implements Serializable {
      * @param definition2 the definition of the shorthand (ignored)
      * @return the value, empty if it is not found
      *
-     * @deprecated as of version 5.11.0; use {@link #getStyleAttribute(Definition, boolean)} instead
+     * @deprecated as of version 6.0.0; use {@link #getStyleAttribute(Definition, boolean)} instead
      */
     @Deprecated
     public String getStyleAttribute(final Definition definition1, final Definition definition2) {

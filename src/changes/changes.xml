@@ -7,7 +7,7 @@
     </properties>
 
     <body>
-        <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
+        <release version="6.0.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
                 element.click(): like in the browsers the click event has no position (clientX, offsetX, screenX, ...
                 are 0), no click count and no pointer; and there are no longer mousedown and mouseup events.
