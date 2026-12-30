@@ -137,7 +137,10 @@ public class DebuggingWebConnection extends WebConnectionWrapper {
                     responseHeaders.remove(i);
                 }
             }
-            final WebResponseData wrd = new WebResponseData(decompileScript.getBytes(), response.getStatusCode(),
+
+            // the byte order mark overwrites all the other information about the charset
+            final byte[] content = ('\uFEFF' + decompileScript).getBytes(StandardCharsets.UTF_8);
+            final WebResponseData wrd = new WebResponseData(content, response.getStatusCode(),
                 response.getStatusMessage(), responseHeaders);
             return new WebResponse(wrd, response.getWebRequest().getUrl(),
                 response.getWebRequest().getHttpMethod(), response.getLoadTime());

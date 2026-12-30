@@ -34,6 +34,10 @@
                 a link with a target, and the src of a frame no longer run the script in a document of
                 another origin.
             </action>
+            <action type="fix" dev="rbri">
+                DebuggingWebConnection: scripts with non ASCII characters are no longer broken if
+                uncompressJavaScript is enabled; the content was encoded using the default charset of the platform.
+            </action>
             <action type="update" dev="rbri">
                 INCOMPATIBLE CHANGE: Apache HttpClient 4.5 is replaced by Apache HttpClient 5.7
                 (httpclient5 5.7, httpcore5 5.5.1); the dependency org.apache.httpcomponents:httpmime
