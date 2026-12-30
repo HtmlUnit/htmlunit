@@ -8,6 +8,21 @@
 
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
+            <action type="fix" dev="rbri">
+                core-js: RegExp: fix loops before $ that wrongly skipped backtracking. Patterns like /^(?:\b\w+)+$/
+                did not match, matched the wrong text or never ended.
+            </action>
+            <action type="fix" dev="rbri">
+                core-js: Parser: allow declarations (let, const, function) in functions and catch blocks inside of
+                unbraced loop and if bodies (#2622).
+            </action>
+            <action type="fix" dev="RhinoTeam">
+                core-js: RegExp: allow a trailing '-' after an escape in unicode mode (e.g. /[\w-]/u).
+            </action>
+            <action type="fix" dev="RhinoTeam">
+                core-js: Find the home object for a direct eval in a nested scope; eval('super.x') is no longer a
+                SyntaxError inside of a catch clause, a with statement or a block with a lexical declaration.
+            </action>
             <action type="update" dev="rbri">
                 The host classes DOMRect and DOMRectList are moved from the package org.htmlunit.javascript.host
                 to org.htmlunit.javascript.host.dom, like all the other geometry classes.
