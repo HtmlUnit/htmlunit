@@ -361,8 +361,18 @@ public class Location extends HtmlUnitScriptable {
      */
     public void setHref(final String newLocation) throws IOException {
         if (newLocation.startsWith(JavaScriptURLConnection.JAVASCRIPT_PREFIX)) {
+            // like the browsers, the script is only run if the page starting the navigation is
+            // same origin-domain with the document of the navigated window
+            final WebWindow targetWindow = window_.getWebWindow();
+            if (!CrossOriginAccess.allowsJavaScriptUrl(targetWindow)) {
+                targetWindow.getWebClient().getIncorrectnessListener().notify(
+                        "Unsafe attempt to run the javascript: url '" + newLocation
+                        + "' in a document of another origin.", this);
+                return;
+            }
+
             final String script = newLocation.substring(11);
-            final HtmlPage page = (HtmlPage) window_.getWebWindow().getEnclosedPage();
+            final HtmlPage page = (HtmlPage) targetWindow.getEnclosedPage();
             // like the browsers, the javascript: url is checked against the policy of the page
             // starting the navigation (e.g. the parent setting the location of a frame)
             // and against the policy of the page in the navigated window (the script runs there)

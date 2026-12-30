@@ -18,6 +18,7 @@ import java.util.Set;
 
 import org.htmlunit.DocumentOrigin;
 import org.htmlunit.Page;
+import org.htmlunit.WebWindow;
 import org.htmlunit.corejs.javascript.ACallFrame;
 import org.htmlunit.corejs.javascript.Context;
 import org.htmlunit.corejs.javascript.RhinoException;
@@ -132,6 +133,26 @@ public final class CrossOriginAccess {
         }
         final String domain = getExplicitDomain(accessingOriginPage);
         return domain != null && domain.equals(getExplicitDomain(targetOriginPage));
+    }
+
+    /**
+     * Returns whether the {@code javascript:} url of a navigation may be run in the document of
+     * the given window. Like in the browsers the initiator of the navigation, the window of the
+     * running script, has to be same origin-domain with the document of the navigated window;
+     * otherwise the navigation is aborted and the document is left untouched. If no script is
+     * running (a navigation started from Java) the script is run.
+     *
+     * @param targetWindow the window to be navigated
+     * @return true if the script may be run
+     * @see <a href="https://html.spec.whatwg.org/multipage/browsing-the-web.html#navigate-to-a-javascript:-url">
+     *     HTML Living Standard - navigate to a javascript: URL</a>
+     */
+    public static boolean allowsJavaScriptUrl(final WebWindow targetWindow) {
+        final Object target = targetWindow.getScriptableObject();
+        if (target instanceof Window window) {
+            return isAccessAllowed(window, null);
+        }
+        return true;
     }
 
     /**

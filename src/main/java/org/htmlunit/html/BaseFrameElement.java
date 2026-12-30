@@ -36,6 +36,7 @@ import org.htmlunit.WebWindow;
 import org.htmlunit.html.csp.ContentSecurityPolicy;
 import org.htmlunit.javascript.AbstractJavaScriptEngine;
 import org.htmlunit.javascript.PostponedAction;
+import org.htmlunit.javascript.host.CrossOriginAccess;
 import org.htmlunit.protocol.javascript.JavaScriptURLConnection;
 import org.htmlunit.util.UrlUtils;
 import org.w3c.dom.Attr;
@@ -290,12 +291,13 @@ public abstract class BaseFrameElement extends HtmlElement {
             // done if the javascript: url is blocked (the frame keeps its about:blank document)
             enclosedWindow_.setSandboxTokens(getEffectiveSandboxTokens((HtmlPage) page));
 
-            // about:blank is not fetched and javascript: urls are checked against script-src;
-            // both are not checked against frame-src
+            // about:blank is not fetched and javascript: urls are checked against script-src and
+            // against the origin of the document of the frame; both are not checked against frame-src
             final String protocol = url.getProtocol();
             if ("javascript".equals(protocol)
-                    && !ContentSecurityPolicy.allowsJavaScriptUrl((HtmlPage) page, this, url.toExternalForm())) {
-                // like the browsers, the frame keeps its initial about:blank document
+                    && (!ContentSecurityPolicy.allowsJavaScriptUrl((HtmlPage) page, this, url.toExternalForm())
+                        || !CrossOriginAccess.allowsJavaScriptUrl(enclosedWindow_))) {
+                // like the browsers, the frame keeps the document it has (initially about:blank)
                 return;
             }
             final boolean[] redirectBlocked = {false};

@@ -580,6 +580,17 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
             return getProxy(webClient.openWindow(UrlUtils.URL_ABOUT_BLANK, windowName, webWindow_));
         }
 
+        // like the browsers, a javascript: url is only run in a window that is same origin-domain
+        // with this one; the window with the given name (e.g. '_top') is returned, but not navigated
+        if (newUrl != null && "javascript".equals(newUrl.getProtocol())) {
+            final WebWindow existingWindow = webClient.findTargetWindow(webWindow_, windowName);
+            if (existingWindow != null && !CrossOriginAccess.allowsJavaScriptUrl(existingWindow)) {
+                webClient.getIncorrectnessListener().notify("Unsafe attempt to run the javascript: url '"
+                        + newUrl + "' in a document of another origin.", this);
+                return getProxy(existingWindow);
+            }
+        }
+
         final WebWindow newWebWindow = webClient.openWindow(newUrl, windowName, webWindow_);
         return getProxy(newWebWindow);
     }
