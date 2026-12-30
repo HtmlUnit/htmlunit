@@ -22,6 +22,7 @@ import java.util.UUID;
 
 import org.htmlunit.http.HttpUtils;
 import org.htmlunit.junit.annotation.Alerts;
+import org.htmlunit.junit.annotation.HtmlUnitNYI;
 import org.htmlunit.util.MimeType;
 import org.htmlunit.util.NameValuePair;
 import org.junit.jupiter.api.Test;
@@ -142,12 +143,17 @@ public class CacheWebDriverTest extends WebDriverTestCase {
     }
 
     /**
-     * There is no heuristic lifetime.
+     * Chrome ignores the heuristic lifetime if there is a {@code must-revalidate}. Firefox uses it,
+     * because this directive is only for stale responses; both are valid for RFC 9111.
      *
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"2", "If-Modified-Since"})
+    @Alerts(DEFAULT = {"2", "If-Modified-Since"},
+            FF = "1",
+            FF_ESR = "1")
+    @HtmlUnitNYI(FF = {"2", "If-Modified-Since"},
+            FF_ESR = {"2", "If-Modified-Since"})
     public void mustRevalidateLastModified() throws Exception {
         test("Cache-Control", "must-revalidate", "Last-Modified", "Sun, 15 Jul 2007 20:46:27 GMT");
     }
@@ -242,12 +248,17 @@ public class CacheWebDriverTest extends WebDriverTestCase {
     }
 
     /**
-     * An error is stored if there is a lifetime.
+     * An error is stored if there is a lifetime. Firefox never uses a stored error (except 410) without
+     * asking the server.
      *
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts("1")
+    @Alerts(DEFAULT = "1",
+            FF = "2",
+            FF_ESR = "2")
+    @HtmlUnitNYI(FF = "1",
+            FF_ESR = "1")
     public void status404MaxAge() throws Exception {
         final String html = html(null, null, null, null);
         test(html, 404, "Cache-Control", "max-age=600");
