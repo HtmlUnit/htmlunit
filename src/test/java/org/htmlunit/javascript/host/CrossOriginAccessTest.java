@@ -743,4 +743,28 @@ public class CrossOriginAccessTest extends WebDriverTestCase {
         final WebDriver driver = loadPage2(html);
         verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
     }
+
+    /**
+     * The script of a form action runs in the target window; this is not done for a document of another origin.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("done")
+    public void userSubmitsFormToFrame() throws Exception {
+        userClick(URL_THIRD, "",
+                "<form target='frame' action=\"javascript:void(top.postMessage('executed', '*'))\">"
+                + "<button id='a'>submit</button></form>\n", false);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"executed", "done"})
+    public void userSubmitsFormToFrameSameOrigin() throws Exception {
+        userClick(URL_FIRST, "",
+                "<form target='frame' action=\"javascript:void(top.postMessage('executed', '*'))\">"
+                + "<button id='a'>submit</button></form>\n", false);
+    }
 }

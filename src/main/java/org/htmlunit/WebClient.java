@@ -101,6 +101,7 @@ import org.htmlunit.javascript.host.event.FocusEvent;
 import org.htmlunit.javascript.host.file.Blob;
 import org.htmlunit.javascript.host.html.HTMLIFrameElement;
 import org.htmlunit.protocol.data.DataURLConnection;
+import org.htmlunit.protocol.javascript.JavaScriptURLConnection;
 import org.htmlunit.util.MimeType;
 import org.htmlunit.util.NameValuePair;
 import org.htmlunit.util.SerializableLock;
@@ -1806,7 +1807,8 @@ public class WebClient implements Serializable, AutoCloseable {
         if (page == null) {
             page = getPage(webWindow, WebRequest.newAboutBlankRequest());
         }
-        final ScriptResult r = page.executeJavaScript(url.toExternalForm(), "JavaScript URL", 1);
+        final ScriptResult r = page.executeJavaScript(
+                JavaScriptURLConnection.decodeScript(url.toExternalForm()), "JavaScript URL", 1);
         if (r.getJavaScriptResult() == null || ScriptResult.isUndefined(r)) {
             // No new WebResponse to produce.
             return webWindow.getEnclosedPage().getWebResponse();

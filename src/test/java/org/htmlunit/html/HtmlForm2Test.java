@@ -2263,4 +2263,76 @@ public class HtmlForm2Test extends WebDriverTestCase {
         assertTitle(driver, "second");
         assertEquals(URL_SECOND + getExpectedAlerts()[0], driver.getCurrentUrl());
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("frame")
+    public void javaScriptUrlActionTarget() throws Exception {
+        javaScriptUrlAction("<form action='javascript:void(top.log(window.name))' target='frame'><button id='b'>b</button></form>");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("frame")
+    public void javaScriptUrlActionTargetPost() throws Exception {
+        javaScriptUrlAction("<form method='post' action='javascript:void(top.log(window.name))' target='frame'><button id='b'>b</button></form>");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("frame")
+    public void javaScriptUrlActionFormTarget() throws Exception {
+        javaScriptUrlAction("<form action='javascript:void(top.log(window.name))'><button id='b' formtarget='frame'>b</button></form>");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("frame")
+    public void javaScriptUrlFormAction() throws Exception {
+        javaScriptUrlAction("<form action='other.html'><button id='b' formaction='javascript:void(top.log(window.name))' formtarget='frame'>b</button></form>");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("top")
+    public void javaScriptUrlActionSpelling() throws Exception {
+        javaScriptUrlAction("<form action=' Java&#9;Script:void(top.log(window.name))'><button id='b'>b</button></form>");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"a b", "1", "%"})
+    public void javaScriptUrlActionEncoded() throws Exception {
+        javaScriptUrlAction("<form action='javascript:log(\"a%20b\");log(\"%C3%A4\".length);void(log(\"%\"))'><button id='b'>b</button></form>");
+    }
+
+    private void javaScriptUrlAction(final String form) throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  window.name = 'top';\n"
+            + "</script>\n"
+            + "</head><body>\n"
+            + form + "\n"
+            + "<iframe name='frame' src='frame.html'></iframe>\n"
+            + "</body></html>";
+
+        getMockWebConnection().setDefaultResponse(DOCTYPE_HTML + "<html><body>frame</body></html>");
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("b")).click();
+        verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+    }
 }

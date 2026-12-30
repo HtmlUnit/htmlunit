@@ -9,6 +9,14 @@
     <body>
         <release version="6.0.0" date="xxxx xx, 2026" description="HttpClient 5, HTTP/2, JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                The percent-encoded characters of a javascript: url are decoded as UTF-8 (location, window.open(), links, forms, and
+                the src of a frame).
+            </action>
+            <action type="fix" dev="rbri">
+                The script of a form with a javascript: url as action runs in the target window; the attributes formaction
+                and formtarget of the submit button are supported also.
+            </action>
+            <action type="fix" dev="rbri">
                 The javascript: url of a sandboxed frame without 'allow-same-origin' is not run.
             </action>
             <action type="fix" dev="rbri">

@@ -49,4 +49,15 @@ public class JavaScriptURLConnectionTest extends SimpleWebTestCase {
         assertNull(JavaScriptURLConnection.getScript("xjavascript:alert(1)"));
         assertNull(JavaScriptURLConnection.getScript("https://www.htmlunit.org/?javascript:alert(1)"));
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void decodeScript() throws Exception {
+        assertEquals("alert(1)", JavaScriptURLConnection.decodeScript("alert(1)"));
+        assertEquals("a b+c", JavaScriptURLConnection.decodeScript("a%20b+c"));
+        assertEquals("\u00e4 \u20ac", JavaScriptURLConnection.decodeScript("%C3%A4 %e2%82%ac"));
+        assertEquals("5 % 3 %2 %zz", JavaScriptURLConnection.decodeScript("5 % 3 %2 %zz"));
+    }
 }

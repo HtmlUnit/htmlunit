@@ -388,7 +388,7 @@ public class Location extends HtmlUnitScriptable {
             if (ContentSecurityPolicy.allowsJavaScriptUrl(initiatorPage, null, jsUrl)
                     && (initiatorPage == page
                         || ContentSecurityPolicy.allowsJavaScriptUrl(page, null, jsUrl))) {
-                page.executeJavaScript(script, "new location value", 1);
+                page.executeJavaScript(JavaScriptURLConnection.decodeScript(script), "new location value", 1);
             }
             return;
         }

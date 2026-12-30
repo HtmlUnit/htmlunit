@@ -14,12 +14,15 @@
  */
 package org.htmlunit.protocol.javascript;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
+
 import java.io.InputStream;
 import java.net.URL;
 import java.net.URLConnection;
 import java.nio.charset.StandardCharsets;
 
 import org.apache.commons.io.IOUtils;
+import org.htmlunit.util.UrlUtils;
 
 /**
  * A URLConnection for supporting JavaScript URLs.
@@ -70,6 +73,21 @@ public class JavaScriptURLConnection extends URLConnection {
             }
         }
         return matched == JAVASCRIPT_PREFIX.length() ? url.substring(i) : null;
+    }
+
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Decodes the percent-encoded bytes (as UTF-8) of the script of a {@code javascript:} url.
+     *
+     * @param script the script
+     * @return the decoded script
+     */
+    public static String decodeScript(final String script) {
+        if (script.indexOf('%') < 0) {
+            return script;
+        }
+        return new String(UrlUtils.decodeDataUrl(script.getBytes(UTF_8), false), UTF_8);
     }
 
     /**

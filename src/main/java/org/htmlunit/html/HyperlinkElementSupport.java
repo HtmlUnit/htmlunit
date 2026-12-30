@@ -30,7 +30,6 @@ import org.htmlunit.DocumentOrigin;
 import org.htmlunit.FormEncodingType;
 import org.htmlunit.HttpHeader;
 import org.htmlunit.HttpMethod;
-import org.htmlunit.Page;
 import org.htmlunit.WebClient;
 import org.htmlunit.WebRequest;
 import org.htmlunit.WebWindow;
@@ -59,6 +58,41 @@ public final class HyperlinkElementSupport {
     }
 
     /**
+     * Runs the script of a {@code javascript:} url in the window with the given name; like in the browsers
+     * the script is only run if the page of the element (the initiator of the navigation) is same origin-domain
+     * with the document of this window.
+     *
+     * @param page the page of the element
+     * @param element the link or the form
+     * @param target the name of the window to be navigated
+     * @param script the script (not decoded)
+     * @param sourceName the name of the script
+     * @throws IOException if an IO error occurs
+     */
+    static void runJavaScriptUrl(final HtmlPage page, final HtmlElement element, final String target,
+            final String script, final String sourceName) throws IOException {
+        final WebClient webClient = page.getWebClient();
+        final WebWindow window = page.getEnclosingWindow();
+
+        final WebWindow existingWindow = webClient.findTargetWindow(window, target);
+        if (existingWindow != null
+                && !CrossOriginAccess.allowsJavaScriptUrl(window.getScriptableObject(), existingWindow,
+                        JavaScriptURLConnection.JAVASCRIPT_PREFIX + script, element)) {
+            return;
+        }
+
+        final WebWindow targetWindow = webClient.openTargetWindow(window, target, WebClient.TARGET_SELF);
+        if (targetWindow.getEnclosedPage() == null) {
+            webClient.getPage(targetWindow, WebRequest.newAboutBlankRequest());
+        }
+        if (targetWindow.getEnclosedPage() instanceof HtmlPage targetPage) {
+            targetPage.executeJavaScript(
+                    JavaScriptURLConnection.JAVASCRIPT_PREFIX + JavaScriptURLConnection.decodeScript(script),
+                    sourceName, element.getStartLineNumber());
+        }
+    }
+
+    /**
      * Support method that is called from {@link HtmlAnchor#doClickStateUpdate(boolean, boolean, String)}
      * and {@link HtmlArea#doClickStateUpdate(boolean, boolean)}: resolves the target URL, sends the
      * hyperlink-auditing ("ping") request if applicable, builds the navigation {@link WebRequest}
@@ -84,29 +118,12 @@ public final class HyperlinkElementSupport {
             return;
         }
         final String downloadAttribute = element.getDownloadAttribute();
-        HtmlPage page = (HtmlPage) htmlElement.getPage();
+        final HtmlPage page = (HtmlPage) htmlElement.getPage();
         final String script = JavaScriptURLConnection.getScript(href);
         if (script != null) {
             final String jsUrl = JavaScriptURLConnection.JAVASCRIPT_PREFIX + script;
             if (!ContentSecurityPolicy.allowsJavaScriptUrl(page, htmlElement, jsUrl)) {
                 return;
-            }
-
-            final StringBuilder builder = new StringBuilder(jsUrl.length());
-            builder.append(JavaScriptURLConnection.JAVASCRIPT_PREFIX);
-            for (int i = 0; i < script.length(); i++) {
-                final char ch = script.charAt(i);
-                if (ch == '%' && i + 2 < script.length()) {
-                    final char ch1 = Character.toUpperCase(script.charAt(i + 1));
-                    final char ch2 = Character.toUpperCase(script.charAt(i + 2));
-                    if ((Character.isDigit(ch1) || ch1 >= 'A' && ch1 <= 'F')
-                            && (Character.isDigit(ch2) || ch2 >= 'A' && ch2 <= 'F')) {
-                        builder.append((char) Integer.parseInt(script.substring(i + 1, i + 3), 16));
-                        i += 2;
-                        continue;
-                    }
-                }
-                builder.append(ch);
             }
 
             final String target;
@@ -116,26 +133,7 @@ public final class HyperlinkElementSupport {
             else {
                 target = page.getResolvedTarget(element.getTargetAttribute());
             }
-            // like the browsers, the script is only run if the page of the link is same
-            // origin-domain with the document of the window navigated by the link
-            final WebWindow targetWindow = page.getWebClient().findTargetWindow(page.getEnclosingWindow(), target);
-            if (targetWindow != null
-                    && !CrossOriginAccess.allowsJavaScriptUrl(page.getEnclosingWindow().getScriptableObject(),
-                            targetWindow, jsUrl, htmlElement)) {
-                return;
-            }
-
-            final WebWindow win = page.getWebClient().openTargetWindow(page.getEnclosingWindow(),
-                    target, WebClient.TARGET_SELF);
-            Page enclosedPage = win.getEnclosedPage();
-            if (enclosedPage == null) {
-                win.getWebClient().getPage(win, WebRequest.newAboutBlankRequest());
-                enclosedPage = win.getEnclosedPage();
-            }
-            if (enclosedPage != null && enclosedPage.isHtmlPage()) {
-                page = (HtmlPage) enclosedPage;
-                page.executeJavaScript(builder.toString(), "javascript url", htmlElement.getStartLineNumber());
-            }
+            runJavaScriptUrl(page, htmlElement, target, script, "javascript url");
             return;
         }
 
