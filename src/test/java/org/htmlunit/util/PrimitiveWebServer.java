@@ -154,7 +154,7 @@ public class PrimitiveWebServer implements Closeable {
                             if (contentLength > 0) {
                                 final byte[] charArray = new byte[contentLength];
                                 IOUtils.readFully(in, charArray);
-                                requestString += new String(charArray);
+                                requestString += new String(charArray, StandardCharsets.UTF_8);
                             }
                         }
 
