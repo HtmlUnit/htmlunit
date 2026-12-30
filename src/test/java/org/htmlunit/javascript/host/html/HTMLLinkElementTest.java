@@ -446,4 +446,160 @@ public class HTMLLinkElementTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * The style sheet is available in the load handler.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"load 1", "true", "true"})
+    public void sheetInLoadHandler() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head></head><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var link = document.createElement('link');\n"
+            + "  link.rel = 'stylesheet';\n"
+            + "  link.href = 'style.css';\n"
+            + "  link.onload = function() {\n"
+            + "    log('load ' + link.sheet.cssRules.length);\n"
+            + "    log(link.sheet === document.styleSheets[0]);\n"
+            + "    log(link.sheet.ownerNode === link);\n"
+            + "  };\n"
+            + "  document.head.appendChild(link);\n"
+            + "</script></body></html>";
+
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "style.css"), ".a { color: red }", MimeType.TEXT_CSS);
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * There is only a sheet if the link is part of the document.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"null", "true", "null"})
+    public void sheetNotAttached() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head></head><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var link = document.createElement('link');\n"
+            + "  link.rel = 'stylesheet';\n"
+            + "  link.href = 'style.css';\n"
+            + "  log(link.sheet);\n"
+            + "  link.onload = function() {\n"
+            + "    log(link.sheet != null);\n"
+            + "    link.remove();\n"
+            + "    log(link.sheet);\n"
+            + "  };\n"
+            + "  document.head.appendChild(link);\n"
+            + "</script></body></html>";
+
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "style.css"), ".a { color: red }", MimeType.TEXT_CSS);
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * A disabled link has no sheet.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true", "null"})
+    public void sheetDisabled() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head></head><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var link = document.createElement('link');\n"
+            + "  link.rel = 'stylesheet';\n"
+            + "  link.href = 'style.css';\n"
+            + "  link.onload = function() {\n"
+            + "    log(link.sheet != null);\n"
+            + "    link.disabled = true;\n"
+            + "    log(link.sheet);\n"
+            + "  };\n"
+            + "  document.head.appendChild(link);\n"
+            + "</script></body></html>";
+
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "style.css"), ".a { color: red }", MimeType.TEXT_CSS);
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Only a link to a style sheet has a sheet.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"null", "null"})
+    public void sheetOtherRel() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head></head><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var link = document.createElement('link');\n"
+            + "  log(link.sheet);\n"
+            + "  link.rel = 'help';\n"
+            + "  link.href = 'style.css';\n"
+            + "  document.head.appendChild(link);\n"
+            + "  log(link.sheet);\n"
+            + "</script></body></html>";
+
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "style.css"), ".a { color: red }", MimeType.TEXT_CSS);
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The link is part of the html code.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "a", "true"})
+    public void sheetOfParsedLink() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><link id='a' rel='stylesheet' href='style.css'></head><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var link = document.getElementById('a');\n"
+            + "  log(link.sheet.cssRules.length);\n"
+            + "  log(link.sheet.ownerNode.id);\n"
+            + "  log(link.sheet === link.sheet);\n"
+            + "</script></body></html>";
+
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "style.css"), ".a { color: red }", MimeType.TEXT_CSS);
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The style sheet is loaded later; there is no sheet up to this point.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"null", "appended", "load true"})
+    public void sheetNotLoaded() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head></head><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  window.onload = function() {\n"
+            + "    var link = document.createElement('link');\n"
+            + "    link.rel = 'stylesheet';\n"
+            + "    link.href = 'style.css';\n"
+            + "    link.onload = function() { log('load ' + (link.sheet != null)); };\n"
+            + "    document.head.appendChild(link);\n"
+            + "    log(link.sheet);\n"
+            + "    log('appended');\n"
+            + "  }\n"
+            + "</script></body></html>";
+
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "style.css"), ".a { color: red }", MimeType.TEXT_CSS);
+        loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, getWebDriver(), getExpectedAlerts());
+    }
 }

@@ -2482,11 +2482,13 @@ public class HtmlPage extends SgmlPage {
                 frameElements_.remove(node);
             }
             resetStyleElementsIfNeeded(node);
+            resetSheet(node);
             for (final HtmlElement child : node.getHtmlElementDescendants()) {
                 if (child instanceof BaseFrameElement) {
                     frameElements_.remove(child);
                 }
                 resetStyleElementsIfNeeded(child);
+                resetSheet(child);
             }
 
             if ("base".equals(node.getNodeName())) {
@@ -3539,7 +3541,9 @@ public class HtmlPage extends SgmlPage {
         if (getWebClient().getOptions().isCssEnabled()) {
             for (final HtmlElement htmlElement : getStyleElements()) {
                 if (htmlElement instanceof HtmlStyle style) {
-                    styles.add(style.getSheet());
+                    if (style.isStyleSheet()) {
+                        styles.add(style.getSheet());
+                    }
                     continue;
                 }
 
@@ -3561,6 +3565,20 @@ public class HtmlPage extends SgmlPage {
     private void resetStyleElementsIfNeeded(final DomNode node) {
         if (node instanceof HtmlStyle || node instanceof HtmlLink) {
             styleElements_ = null;
+        }
+    }
+
+    /**
+     * The style sheet of a style or link element is gone if the element is removed.
+     *
+     * @param node the removed node
+     */
+    private static void resetSheet(final DomNode node) {
+        if (node instanceof HtmlStyle style) {
+            style.contentChanged();
+        }
+        else if (node instanceof HtmlLink link) {
+            link.resetSheet();
         }
     }
 

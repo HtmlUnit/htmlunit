@@ -1134,4 +1134,293 @@ public class HTMLStyleElementTest extends WebDriverTestCase {
 
         loadPageVerifyTextArea2(html);
     }
+
+    /**
+     * There is only a sheet if the element is part of the document.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"null", "1", "null"})
+    public void sheetNotAttached() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var style = document.createElement('style');\n"
+            + "  style.textContent = '.a { color: red }';\n"
+            + "  log(style.sheet);\n"
+            + "  document.head.appendChild(style);\n"
+            + "  log(style.sheet.cssRules.length);\n"
+            + "  style.remove();\n"
+            + "  log(style.sheet);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Only css is supported.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"null", "true", "true", "null"})
+    public void sheetType() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var style = document.createElement('style');\n"
+            + "  style.type = 'text/x';\n"
+            + "  document.head.appendChild(style);\n"
+            + "  log(style.sheet);\n"
+            + "  style.type = 'TEXT/css';\n"
+            + "  log(style.sheet != null);\n"
+            + "  style.type = '';\n"
+            + "  log(style.sheet != null);\n"
+            + "  style.type = 'css';\n"
+            + "  log(style.sheet);\n"
+            + "  style.remove();\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * There is a new sheet if the content is changed.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true", "false", "2"})
+    public void sheetNewAfterContentChange() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var style = document.createElement('style');\n"
+            + "  style.textContent = '.a { color: red }';\n"
+            + "  document.head.appendChild(style);\n"
+            + "  var sheet = style.sheet;\n"
+            + "  log(sheet === style.sheet);\n"
+            + "  style.textContent = '.b { } .c { }';\n"
+            + "  log(sheet === style.sheet);\n"
+            + "  log(style.sheet.cssRules.length);\n"
+            + "  style.remove();\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The changes done by a script are lost if the element is removed.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"2", "false", "1"})
+    public void sheetNewAfterAddedAgain() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var style = document.createElement('style');\n"
+            + "  style.textContent = '.a { color: red }';\n"
+            + "  document.head.appendChild(style);\n"
+            + "  var sheet = style.sheet;\n"
+            + "  sheet.insertRule('.b { }', 0);\n"
+            + "  log(sheet.cssRules.length);\n"
+            + "  style.remove();\n"
+            + "  document.head.appendChild(style);\n"
+            + "  log(sheet === style.sheet);\n"
+            + "  log(style.sheet.cssRules.length);\n"
+            + "  style.remove();\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Disabled is a property of the sheet.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"false", "false", "true", "false"})
+    public void disabledNotAttached() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var style = document.createElement('style');\n"
+            + "  style.disabled = true;\n"
+            + "  log(style.disabled);\n"
+            + "  document.head.appendChild(style);\n"
+            + "  log(style.disabled);\n"
+            + "  style.disabled = true;\n"
+            + "  log(style.disabled);\n"
+            + "  style.textContent = '.a { }';\n"
+            + "  log(style.disabled);\n"
+            + "  style.remove();\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The new content is used.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"rgb(0, 0, 0)", "rgb(255, 0, 0)", "rgb(0, 128, 0)", "rgb(0, 0, 0)"})
+    public void changeTextContent() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var div = document.createElement('div');\n"
+            + "  div.className = 'a';\n"
+            + "  document.body.appendChild(div);\n"
+            + "  var style = document.createElement('style');\n"
+            + "  function color() { return getComputedStyle(div).color; }\n"
+            + "  document.head.appendChild(style);\n"
+            + "  log(color());\n"
+            + "  style.textContent = '.a { color: red }';\n"
+            + "  log(color());\n"
+            + "  style.textContent = '.a { color: green }';\n"
+            + "  log(color());\n"
+            + "  style.textContent = '';\n"
+            + "  log(color());\n"
+            + "  style.remove();\n"
+            + "  div.remove();\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The new content is used.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"rgb(255, 0, 0)", "rgb(0, 128, 0)"})
+    public void changeInnerHTML() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var div = document.createElement('div');\n"
+            + "  div.className = 'a';\n"
+            + "  document.body.appendChild(div);\n"
+            + "  var style = document.createElement('style');\n"
+            + "  function color() { return getComputedStyle(div).color; }\n"
+            + "  document.head.appendChild(style);\n"
+            + "  style.innerHTML = '.a { color: red }';\n"
+            + "  log(color());\n"
+            + "  style.innerHTML = '.a { color: green }';\n"
+            + "  log(color());\n"
+            + "  style.remove();\n"
+            + "  div.remove();\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Many libraries add the css this way.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"rgb(255, 0, 0)", "rgb(0, 128, 0)", "rgb(255, 0, 0)"})
+    public void appendTextNode() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var div = document.createElement('div');\n"
+            + "  div.className = 'a';\n"
+            + "  document.body.appendChild(div);\n"
+            + "  var style = document.createElement('style');\n"
+            + "  function color() { return getComputedStyle(div).color; }\n"
+            + "  document.head.appendChild(style);\n"
+            + "  style.appendChild(document.createTextNode('.a { color: red }'));\n"
+            + "  log(color());\n"
+            + "  style.appendChild(document.createTextNode('.a { color: green }'));\n"
+            + "  log(color());\n"
+            + "  style.lastChild.remove();\n"
+            + "  log(color());\n"
+            + "  style.remove();\n"
+            + "  div.remove();\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The text node itself is changed.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"rgb(255, 0, 0)", "rgb(0, 128, 0)", "rgb(0, 0, 255)"})
+    public void changeCharacterData() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var div = document.createElement('div');\n"
+            + "  div.className = 'a';\n"
+            + "  document.body.appendChild(div);\n"
+            + "  var style = document.createElement('style');\n"
+            + "  function color() { return getComputedStyle(div).color; }\n"
+            + "  style.textContent = '.a { color: red }';\n"
+            + "  document.head.appendChild(style);\n"
+            + "  log(color());\n"
+            + "  style.firstChild.data = '.a { color: green }';\n"
+            + "  log(color());\n"
+            + "  style.firstChild.appendData('.a { color: blue }');\n"
+            + "  log(color());\n"
+            + "  style.remove();\n"
+            + "  div.remove();\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The type decides whether the content is used.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"rgb(255, 0, 0)", "rgb(0, 0, 0)", "1", "rgb(255, 0, 0)"})
+    public void changeType() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var div = document.createElement('div');\n"
+            + "  div.className = 'a';\n"
+            + "  document.body.appendChild(div);\n"
+            + "  var style = document.createElement('style');\n"
+            + "  function color() { return getComputedStyle(div).color; }\n"
+            + "  style.textContent = '.a { color: red }';\n"
+            + "  document.head.appendChild(style);\n"
+            + "  log(color());\n"
+            + "  var count = document.styleSheets.length;\n"
+            + "  style.type = 'text/x';\n"
+            + "  log(color());\n"
+            + "  log(count - document.styleSheets.length);\n"
+            + "  style.type = 'text/css';\n"
+            + "  log(color());\n"
+            + "  style.remove();\n"
+            + "  div.remove();\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

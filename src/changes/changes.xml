@@ -9,6 +9,14 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                Changing the content of a style element (textContent, innerHTML, text nodes) or the type attribute
+                has an effect also if the styles were already used; there is a new style sheet like in the browsers.
+            </action>
+            <action type="add" dev="rbri">
+                HTMLLinkElement.sheet implemented; HTMLStyleElement.sheet is null if the element is not part of the
+                document or the type is not css. A style sheet link removed and added again loads the style sheet again.
+            </action>
+            <action type="fix" dev="rbri">
                 location.reload() and HtmlPage.refresh() always ask the server for the page; before there was
                 no request if the page was stored in the cache.
             </action>

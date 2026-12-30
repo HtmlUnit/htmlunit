@@ -26,6 +26,7 @@ import org.htmlunit.css.CssStyleSheet;
 import org.htmlunit.cssparser.dom.CSSStyleSheetImpl;
 import org.htmlunit.cssparser.parser.InputSource;
 import org.htmlunit.html.csp.ContentSecurityPolicy;
+import org.htmlunit.util.MimeType;
 
 /**
  * Wrapper for the HTML element "style".
@@ -130,6 +131,43 @@ public class HtmlStyle extends HtmlElement {
         cspAllowed_ = !(getPage() instanceof HtmlPage htmlPage)
                 || ContentSecurityPolicy.allowsInlineStyle(htmlPage, this, content);
         return cspAllowed_;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    protected void setAttributeNS(final String namespaceURI, final String qualifiedName,
+            final String attributeValue, final boolean notifyAttributeChangeListeners,
+            final boolean notifyMutationObservers) {
+        super.setAttributeNS(namespaceURI, qualifiedName, attributeValue,
+                                notifyAttributeChangeListeners, notifyMutationObservers);
+
+        if (TYPE_ATTRIBUTE.equalsIgnoreCase(qualifiedName)) {
+            contentChanged();
+        }
+    }
+
+    /**
+     * The content (or the type) was changed; like in the browsers there is a new style sheet from now on.
+     */
+    void contentChanged() {
+        if (sheet_ != null) {
+            sheet_ = null;
+            if (getPage() instanceof HtmlPage htmlPage) {
+                htmlPage.clearComputedStyles();
+            }
+        }
+    }
+
+    /**
+     * Returns whether the content of this element is css; the browsers ignore a style element with another type.
+     *
+     * @return {@code true} if there is no type or if the type is {@code text/css}
+     */
+    public boolean isStyleSheet() {
+        final String type = getTypeAttribute();
+        return type.isEmpty() || MimeType.TEXT_CSS.equalsIgnoreCase(type);
     }
 
     /**

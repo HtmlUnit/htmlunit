@@ -53,19 +53,31 @@ public class HTMLStyleElement extends HTMLElement {
     }
 
     /**
-     * Gets the associated sheet.
+     * Returns the {@code sheet} property.
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLStyleElement/sheet">MDN Documentation</a>
+     * @return the associated sheet or {@code null} if this element is not part of the document or the
+     *         type is not {@code text/css}
+     */
+    @JsxGetter(propertyName = "sheet")
+    public CSSStyleSheet getSheet_js() {
+        return hasSheet() ? getSheet() : null;
+    }
+
+    private boolean hasSheet() {
+        final HtmlStyle style = (HtmlStyle) getDomNodeOrDie();
+        return style.isAttachedToPage() && style.isStyleSheet();
+    }
+
+    /**
+     * Gets the associated sheet.
      * @return the sheet
      */
-    @JsxGetter
     public CSSStyleSheet getSheet() {
-        if (sheet_ != null) {
-            return sheet_;
+        final CssStyleSheet sheet = ((HtmlStyle) getDomNodeOrDie()).getSheet();
+        // there is a new one if the content was changed
+        if (sheet_ == null || sheet_.getCssStyleSheet() != sheet) {
+            sheet_ = new CSSStyleSheet(this, getTopLevelScope(getParentScope()), sheet);
         }
-
-        final HtmlStyle style = (HtmlStyle) getDomNodeOrDie();
-        sheet_ = new CSSStyleSheet(this, getTopLevelScope(getParentScope()), style.getSheet());
-
         return sheet_;
     }
 
@@ -116,7 +128,7 @@ public class HTMLStyleElement extends HTMLElement {
     @Override
     @JsxGetter
     public boolean isDisabled() {
-        return !getSheet().getCssStyleSheet().isEnabled();
+        return hasSheet() && !getSheet().getCssStyleSheet().isEnabled();
     }
 
     /**
@@ -126,6 +138,10 @@ public class HTMLStyleElement extends HTMLElement {
     @Override
     @JsxSetter
     public void setDisabled(final boolean disabled) {
+        if (!hasSheet()) {
+            return;
+        }
+
         final CssStyleSheet sheet = getSheet().getCssStyleSheet();
         final boolean modified = disabled == sheet.isEnabled();
         sheet.setEnabled(!disabled);

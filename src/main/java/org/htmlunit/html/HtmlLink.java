@@ -407,8 +407,10 @@ public class HtmlLink extends HtmlElement {
      * @return the associated style sheet
      */
     public CssStyleSheet getSheet() {
-        if (sheet_ == null) {
-            sheet_ = CssStyleSheet.loadStylesheet(this, this, null);
+        CssStyleSheet sheet = sheet_;
+        if (sheet == null) {
+            sheet = CssStyleSheet.loadStylesheet(this, this, null);
+            sheet_ = sheet;
 
             // fire the load/error event after the stylesheet is stored; otherwise
             // an event handler accessing the styles would load the stylesheet again
@@ -417,9 +419,9 @@ public class HtmlLink extends HtmlElement {
 
             // like the browsers, the error event is fired if an @import is blocked by the
             // Content-Security-Policy (the imports are loaded before the load event)
-            if (Event.TYPE_LOAD.equals(event) && sheet_ != null
+            if (Event.TYPE_LOAD.equals(event) && sheet != null
                     && getPage() instanceof HtmlPage htmlPage && htmlPage.getContentSecurityPolicy() != null
-                    && !sheet_.loadImports()) {
+                    && !sheet.loadImports()) {
                 event = Event.TYPE_ERROR;
             }
 
@@ -427,7 +429,27 @@ public class HtmlLink extends HtmlElement {
                 executeEvent(getPage().getWebClient(), event);
             }
         }
-        return sheet_;
+        // the event handler is able to remove the link
+        return sheet;
+    }
+
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Returns whether the style sheet is already loaded.
+     *
+     * @return {@code true} if {@link #getSheet()} returns the style sheet without loading it
+     */
+    public boolean isSheetLoaded() {
+        return sheet_ != null;
+    }
+
+    /**
+     * The link was removed from the page; like in the browsers the style sheet is loaded again
+     * if the link is added again.
+     */
+    void resetSheet() {
+        sheet_ = null;
     }
 
     /**

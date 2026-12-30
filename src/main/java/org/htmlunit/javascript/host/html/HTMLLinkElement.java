@@ -154,26 +154,46 @@ public class HTMLLinkElement extends HTMLElement {
     }
 
     /**
+     * Returns the {@code sheet} property.
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLLinkElement/sheet">MDN Documentation</a>
+     * @return the associated style sheet or {@code null} if this is not a link to a style sheet, the link
+     *         is disabled or not part of the document, or the style sheet is not loaded so far
+     */
+    @JsxGetter(propertyName = "sheet")
+    public CSSStyleSheet getSheet_js() {
+        final HtmlLink link = getDomNodeOrDie();
+        if (link.isAttachedToPage()
+                && link.isStyleSheetLink()
+                && !isDisabled()
+                && link.isSheetLoaded()
+                && link.getPage().getWebClient().getOptions().isCssEnabled()) {
+            return getSheet();
+        }
+        return null;
+    }
+
+    /**
      * Returns the associated style sheet (only valid for links of type
      * <code>&lt;link rel="stylesheet" type="text/css" href="..." /&gt;</code>).
      * @return the associated style sheet
      */
     public CSSStyleSheet getSheet() {
-        if (sheet_ == null) {
-            try {
-                final CssStyleSheet sheet = getDomNodeOrDie().getSheet();
+        try {
+            final CssStyleSheet sheet = getDomNodeOrDie().getSheet();
+            // there is a new one if the link was removed and added again
+            if (sheet_ == null || sheet_.getCssStyleSheet() != sheet) {
                 sheet_ = new CSSStyleSheet(this, getTopLevelScope(getParentScope()), sheet);
             }
-            catch (final RuntimeException e) {
-                // Got something unexpected; we can throw an exception in this case.
-                LOG.error("RuntimeException loading stylesheet", e);
-                throw JavaScriptEngine.reportRuntimeError("Exception: " + e, e);
-            }
-            catch (final Exception e) {
-                // Got something unexpected; we can throw an exception in this case.
-                LOG.error("Exception loading stylesheet", e);
-                throw JavaScriptEngine.reportRuntimeError("Exception: " + e, e);
-            }
+        }
+        catch (final RuntimeException e) {
+            // Got something unexpected; we can throw an exception in this case.
+            LOG.error("RuntimeException loading stylesheet", e);
+            throw JavaScriptEngine.reportRuntimeError("Exception: " + e, e);
+        }
+        catch (final Exception e) {
+            // Got something unexpected; we can throw an exception in this case.
+            LOG.error("Exception loading stylesheet", e);
+            throw JavaScriptEngine.reportRuntimeError("Exception: " + e, e);
         }
         return sheet_;
     }
