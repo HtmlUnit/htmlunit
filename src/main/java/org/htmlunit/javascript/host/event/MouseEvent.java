@@ -116,6 +116,12 @@ public class MouseEvent extends UIEvent {
     private Integer clientX_;
     private Integer clientY_;
 
+    /** True if there is no position because the event is created by element.click(). */
+    private boolean positionless_;
+
+    /** The event forwarded by a label; the position is the same. */
+    private MouseEvent positionSource_;
+
     /** The button code according to W3C (0: left button, 1: middle button, 2: right button). */
     private int button_;
 
@@ -233,13 +239,40 @@ public class MouseEvent extends UIEvent {
     }
 
     /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Marks this event as created by the {@code click()} method of an element. There is no pointing
+     * device involved, therefore the event has no position and no click count.
+     */
+    public void initByClickMethod() {
+        positionless_ = true;
+        clientX_ = 0;
+        clientY_ = 0;
+        screenX_ = 0;
+        screenY_ = 0;
+        setDetail(0);
+    }
+
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Marks this event as created by a label; the label forwards the click to the labeled element.
+     *
+     * @param labelEvent the click event of the label
+     */
+    public void initByLabel(final MouseEvent labelEvent) {
+        positionSource_ = labelEvent;
+        setDetail(labelEvent instanceof PointerEvent ? (int) labelEvent.getDetail() : 0);
+    }
+
+    /**
      * The horizontal coordinate at which the event occurred relative to the DOM implementation's client area.
      * @return the horizontal coordinate
      */
     @JsxGetter
     public int getClientX() {
         if (clientX_ == null) {
-            clientX_ = Integer.valueOf(getScreenX());
+            clientX_ = positionSource_ == null ? getScreenX() : positionSource_.getClientX();
         }
         return clientX_.intValue();
     }
@@ -261,6 +294,9 @@ public class MouseEvent extends UIEvent {
      */
     @JsxGetter
     public int getScreenX() {
+        if (screenX_ == null && positionSource_ != null) {
+            screenX_ = positionSource_.getScreenX();
+        }
         if (screenX_ == null) {
             // e.g. svg elements don't have a position
             screenX_ = getTarget() instanceof HTMLElement target ? target.getPosX() + 10 : 0;
@@ -275,6 +311,9 @@ public class MouseEvent extends UIEvent {
      */
     @JsxGetter
     public int getPageX() {
+        if (isPageZero()) {
+            return 0;
+        }
         final Window view = getView();
         return view == null ? getClientX() : getClientX() + view.getPageXOffset();
     }
@@ -286,7 +325,7 @@ public class MouseEvent extends UIEvent {
     @JsxGetter
     public int getClientY() {
         if (clientY_ == null) {
-            clientY_ = Integer.valueOf(getScreenY());
+            clientY_ = positionSource_ == null ? getScreenY() : positionSource_.getClientY();
         }
         return clientY_.intValue();
     }
@@ -308,6 +347,9 @@ public class MouseEvent extends UIEvent {
      */
     @JsxGetter
     public int getScreenY() {
+        if (screenY_ == null && positionSource_ != null) {
+            screenY_ = positionSource_.getScreenY();
+        }
         if (screenY_ == null) {
             // e.g. svg elements don't have a position
             screenY_ = getTarget() instanceof HTMLElement target ? target.getPosY() + 10 : 0;
@@ -322,6 +364,9 @@ public class MouseEvent extends UIEvent {
      */
     @JsxGetter
     public int getPageY() {
+        if (isPageZero()) {
+            return 0;
+        }
         final Window view = getView();
         return view == null ? getClientY() : getClientY() + view.getPageYOffset();
     }
@@ -378,6 +423,9 @@ public class MouseEvent extends UIEvent {
      */
     @JsxGetter
     public int getOffsetX() {
+        if (positionless_) {
+            return 0;
+        }
         if (getTarget() instanceof HTMLElement element) {
             return getPageX() - element.getPosX() - element.getClientLeft();
         }
@@ -392,6 +440,9 @@ public class MouseEvent extends UIEvent {
      */
     @JsxGetter
     public int getOffsetY() {
+        if (positionless_) {
+            return 0;
+        }
         if (getTarget() instanceof HTMLElement element) {
             return getPageY() - element.getPosY() - element.getClientTop();
         }
@@ -428,6 +479,15 @@ public class MouseEvent extends UIEvent {
         }
         final HTMLElement layer = getLayer();
         return layer == null ? getPageY() : getPageY() - layer.getPosY();
+    }
+
+    /**
+     * Returns whether the coordinates relative to the document are zero, also if the page is scrolled.
+     *
+     * @return {@code true} if there is no position and the browser ignores the scroll offset then
+     */
+    private boolean isPageZero() {
+        return positionless_ && getBrowserVersion().hasFeature(EVENT_MOUSE_CREATED_BY_SCRIPT_LAYER_ZERO);
     }
 
     /**

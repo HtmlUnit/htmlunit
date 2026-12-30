@@ -138,7 +138,10 @@ public enum BrowserVersionFeatures {
     @BrowserFeature({CHROME, EDGE})
     EVENT_LISTENER_SIGNAL_REMOVES_BY_CALLBACK,
 
-    /** The properties layerX and layerY of a mouse event created by a script are always zero. */
+    /**
+     * The properties layerX and layerY of a mouse event created by a script are always zero; the same is true
+     * for pageX and pageY if the event is created by element.click().
+     */
     @BrowserFeature({FF, FF_ESR})
     EVENT_MOUSE_CREATED_BY_SCRIPT_LAYER_ZERO,
 
