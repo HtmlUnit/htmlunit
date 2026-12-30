@@ -296,7 +296,7 @@ int remainingJobs = webClient.waitForBackgroundJavaScriptStartingBefore(10_000, 
             </question>
             <answer>
                 <p>
-                    HtmlUnit relies on <a href="http://hc.apache.org/">HttpClient 4</a> for Cookie handling. 
+                    HtmlUnit relies on <a href="http://hc.apache.org/">HttpClient 5</a> for Cookie handling. 
                     If you have an issue, please post it to the HtmlUnit mailing list.
                 </p>
             </answer>

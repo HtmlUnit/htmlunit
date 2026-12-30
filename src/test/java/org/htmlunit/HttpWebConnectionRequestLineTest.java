@@ -12,25 +12,20 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.htmlunit.httpclient;
+package org.htmlunit;
 
 import java.net.URL;
 
-import org.htmlunit.DefaultCredentialsProvider;
-import org.htmlunit.HttpMethod;
-import org.htmlunit.ProxyConfig;
-import org.htmlunit.SimpleWebTestCase;
-import org.htmlunit.WebClient;
-import org.htmlunit.WebRequest;
 import org.htmlunit.util.PrimitiveWebServer;
 import org.junit.jupiter.api.Test;
 
 /**
- * Tests for {@link HtmlUnitHttpRequestExecutor}.
+ * Tests for the request line sent by {@link HttpWebConnection}: it contains the path and the query of the url
+ * without any change.
  *
  * @author Ronald Brill
  */
-public class HtmlUnitHttpRequestExecutorTest extends SimpleWebTestCase {
+public class HttpWebConnectionRequestLineTest extends SimpleWebTestCase {
 
     private static final String RESPONSE = "HTTP/1.1 200 OK\r\n"
             + "Content-Length: 2\r\n"
@@ -51,7 +46,10 @@ public class HtmlUnitHttpRequestExecutorTest extends SimpleWebTestCase {
             webClient.getOptions().setProxyConfig(new ProxyConfig("localhost", server.getPort(), "http"));
             webClient.getPage("http://htmlunit.invalid/a%//b?c%");
 
-            assertEquals("GET http://htmlunit.invalid/a%//b?c% HTTP/1.1", requestLine(server.getRequests().get(0)));
+            final String sent = server.getRequests().get(0);
+            assertEquals("GET http://htmlunit.invalid/a%//b?c% HTTP/1.1", requestLine(sent));
+            assertTrue(sent, sent.contains("\r\nProxy-Connection: keep-alive\r\n"));
+            assertFalse(sent, sent.contains("\r\nConnection:"));
         }
     }
 
@@ -117,8 +115,8 @@ public class HtmlUnitHttpRequestExecutorTest extends SimpleWebTestCase {
 
             assertEquals("GET /a% HTTP/1.1", requestLine(server.getRequests().get(0)));
             final String sent = server.getRequests().get(1);
-            assertEquals("GET /a%25 HTTP/1.1", requestLine(sent));
-            assertTrue(sent, sent.contains("uri=\"/a%25\""));
+            assertEquals("GET /a% HTTP/1.1", requestLine(sent));
+            assertTrue(sent, sent.contains("uri=\"/a%\""));
         }
     }
 

@@ -32,22 +32,15 @@ import java.nio.charset.StandardCharsets;
 import java.security.KeyStore;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import javax.net.ssl.KeyManagerFactory;
 import javax.net.ssl.SSLContext;
 
-import org.apache.http.client.config.RequestConfig;
-import org.apache.http.client.methods.HttpGet;
-import org.apache.http.config.Registry;
-import org.apache.http.config.RegistryBuilder;
-import org.apache.http.conn.ConnectTimeoutException;
-import org.apache.http.conn.DnsResolver;
-import org.apache.http.conn.socket.ConnectionSocketFactory;
-import org.apache.http.impl.client.CloseableHttpClient;
-import org.apache.http.impl.client.HttpClientBuilder;
-import org.apache.http.impl.conn.PoolingHttpClientConnectionManager;
-import org.htmlunit.httpclient.HtmlUnitSSLConnectionSocketFactory;
+import org.apache.hc.client5.http.SystemDefaultDnsResolver;
+import org.apache.hc.client5.http.impl.nio.PoolingAsyncClientConnectionManagerBuilder;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -157,28 +150,29 @@ public class HttpWebConnectionTimeoutTest {
      */
     @Test
     public void httpsHandshakeManyAddresses() throws Exception {
-        final int port = startSilentServer();
-
-        final WebClientOptions options = new WebClientOptions();
-        options.setUseInsecureSSL(true);
-
-        final Registry<ConnectionSocketFactory> registry = RegistryBuilder.<ConnectionSocketFactory>create()
-                .register("https", HtmlUnitSSLConnectionSocketFactory.buildSSLSocketFactory(options))
-                .build();
+        final URL url = new URL("https://htmlunit.test:" + startSilentServer() + "/");
         final InetAddress address = InetAddress.getByName("127.0.0.1");
-        final DnsResolver dnsResolver = host -> new InetAddress[] {address, address};
 
-        final RequestConfig requestConfig = RequestConfig.custom()
-                .setConnectTimeout(TIMEOUT)
-                .setSocketTimeout(TIMEOUT)
-                .build();
-        try (CloseableHttpClient client = HttpClientBuilder.create()
-                .setConnectionManager(new PoolingHttpClientConnectionManager(registry, dnsResolver))
-                .setDefaultRequestConfig(requestConfig)
-                .build()) {
+        try (WebClient webClient = new WebClient()) {
+            webClient.getOptions().setTimeout(TIMEOUT);
+            webClient.getOptions().setUseInsecureSSL(true);
+
+            webClient.setWebConnection(new HttpWebConnection(webClient) {
+                @Override
+                protected PoolingAsyncClientConnectionManagerBuilder createConnectionManagerBuilder(
+                        final WebRequest webRequest) {
+                    return super.createConnectionManagerBuilder(webRequest)
+                            .setDnsResolver(new SystemDefaultDnsResolver() {
+                                @Override
+                                public InetAddress[] resolve(final String host) {
+                                    return new InetAddress[] {address, address};
+                                }
+                            });
+                }
+            });
+
             final long start = System.nanoTime();
-            assertThrows(ConnectTimeoutException.class,
-                    () -> client.execute(new HttpGet("https://htmlunit.test:" + port + "/")));
+            assertThrows(IOException.class, () -> webClient.getPage(url));
             final long duration = (System.nanoTime() - start) / 1_000_000;
             assertTrue(duration >= TIMEOUT - 100 && duration < MAX_DURATION, "timeout after " + duration + "ms");
         }
@@ -238,6 +232,75 @@ public class HttpWebConnectionTimeoutTest {
             request.setProxyPort(proxyPort);
             request.setTimeout(TIMEOUT);
             assertTimeout(webClient, request);
+        }
+    }
+
+    /**
+     * The http proxy confirms the CONNECT request, but the TLS handshake is not answered; the client was
+     * already used with a different timeout.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void httpsProxyHandshakeUsedClient() throws Exception {
+        final String workingUrl = startServer(true);
+        final int proxyPort = start(new ServerSocket(0), HttpWebConnectionTimeoutTest::confirmConnect);
+
+        try (WebClient webClient = createWebClient(LONG_TIMEOUT)) {
+            assertEquals("abcd", load(webClient, workingUrl, -1));
+
+            final WebRequest request = new WebRequest(new URL("https://localhost:1/"));
+            request.setProxyHost("localhost");
+            request.setProxyPort(proxyPort);
+            request.setTimeout(TIMEOUT);
+            assertTimeout(webClient, request);
+        }
+    }
+
+    /**
+     * The SOCKS proxy does not answer.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void httpSocksProxy() throws Exception {
+        socksProxy("http://localhost:1/");
+    }
+
+    /**
+     * The SOCKS proxy does not answer.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void httpsSocksProxy() throws Exception {
+        socksProxy("https://localhost:1/");
+    }
+
+    private void socksProxy(final String url) throws Exception {
+        final CountDownLatch closed = new CountDownLatch(2);
+        final int proxyPort = start(new ServerSocket(0), socket -> {
+            while (socket.getInputStream().read() != -1) {
+                // ignore the request
+            }
+            closed.countDown();
+        });
+
+        try (WebClient webClient = createWebClient(LONG_TIMEOUT)) {
+            final WebRequest request = new WebRequest(new URL(url));
+            request.setProxyHost("localhost");
+            request.setProxyPort(proxyPort);
+            request.setSocksProxy(true);
+            request.setTimeout(TIMEOUT);
+            assertTimeout(webClient, request);
+
+            // the same (already used) client, now with a different timeout
+            webClient.getOptions().setTimeout(TIMEOUT / 2);
+            request.setTimeout(-1);
+            final long start = System.nanoTime();
+            assertThrows(InterruptedIOException.class, () -> webClient.getWebConnection().getResponse(request));
+            final long duration = (System.nanoTime() - start) / 1_000_000;
+            assertTrue(duration < TIMEOUT, "timeout after " + duration + "ms");
+
+            // no open connections left
+            assertTrue(closed.await(STALL, TimeUnit.MILLISECONDS));
         }
     }
 
@@ -356,6 +419,20 @@ public class HttpWebConnectionTimeoutTest {
 
             requestLine = reader.readLine();
         }
+    }
+
+    private static void confirmConnect(final Socket socket) throws Exception {
+        final BufferedReader reader = new BufferedReader(
+                new InputStreamReader(socket.getInputStream(), StandardCharsets.US_ASCII));
+        String header = reader.readLine();
+        while (header != null && !header.isEmpty()) {
+            header = reader.readLine();
+        }
+
+        final OutputStream out = socket.getOutputStream();
+        out.write("HTTP/1.1 200 Connection established\r\n\r\n".getBytes(StandardCharsets.US_ASCII));
+        out.flush();
+        Thread.sleep(STALL);
     }
 
     private interface SocketHandler {

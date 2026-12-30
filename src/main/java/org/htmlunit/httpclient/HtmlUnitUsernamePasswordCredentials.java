@@ -14,22 +14,19 @@
  */
 package org.htmlunit.httpclient;
 
-import java.io.Serializable;
-import java.security.Principal;
+import java.util.Objects;
 
-import org.apache.http.auth.Credentials;
-import org.apache.http.auth.UsernamePasswordCredentials;
-import org.apache.http.util.LangUtils;
+import org.apache.hc.client5.http.auth.UsernamePasswordCredentials;
 
 /**
- * Wrapper for {@link UsernamePasswordCredentials} to avoid direct references spread around.
+ * Extension of {@link UsernamePasswordCredentials} to avoid direct references spread around.
+ * The authentication schemes of HttpClient (e.g. basic and digest) only support
+ * {@link UsernamePasswordCredentials}.
  *
  * @author Ronald Brill
  * @author Lai Quang Duong
  */
-public class HtmlUnitUsernamePasswordCredentials implements Credentials, Serializable {
-
-    private final UsernamePasswordCredentials httpClientUsernamePasswordCredentials_;
+public class HtmlUnitUsernamePasswordCredentials extends UsernamePasswordCredentials {
 
     /**
      * The constructor with the username and password arguments.
@@ -38,19 +35,7 @@ public class HtmlUnitUsernamePasswordCredentials implements Credentials, Seriali
      * @param password the password
      */
     public HtmlUnitUsernamePasswordCredentials(final String userName, final char[] password) {
-        httpClientUsernamePasswordCredentials_ = new UsernamePasswordCredentials(
-                userName,
-                password == null ? null : String.valueOf(password));
-    }
-
-    @Override
-    public String getPassword() {
-        return httpClientUsernamePasswordCredentials_.getPassword();
-    }
-
-    @Override
-    public Principal getUserPrincipal() {
-        return httpClientUsernamePasswordCredentials_.getUserPrincipal();
+        super(userName, password);
     }
 
     @Override
@@ -64,7 +49,7 @@ public class HtmlUnitUsernamePasswordCredentials implements Credentials, Seriali
             return true;
         }
         if (o instanceof HtmlUnitUsernamePasswordCredentials that) {
-            if (LangUtils.equals(this.getUserPrincipal(), that.getUserPrincipal())) {
+            if (Objects.equals(this.getUserPrincipal(), that.getUserPrincipal())) {
                 return true;
             }
         }

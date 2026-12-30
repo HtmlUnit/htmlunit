@@ -26,6 +26,11 @@ import java.io.OutputStream;
 import java.io.Writer;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.net.InetAddress;
+import java.net.ServerSocket;
+import java.net.Socket;
+import java.net.SocketException;
+import java.net.SocketTimeoutException;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -35,22 +40,21 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.http.HttpEntity;
-import org.apache.http.HttpResponse;
-import org.apache.http.ProtocolVersion;
-import org.apache.http.StatusLine;
-import org.apache.http.client.methods.HttpUriRequest;
-import org.apache.http.entity.StringEntity;
-import org.apache.http.entity.mime.MultipartEntityBuilder;
-import org.apache.http.impl.client.HttpClientBuilder;
-import org.apache.http.message.BasicHttpResponse;
-import org.apache.http.message.BasicStatusLine;
+import org.apache.hc.client5.http.classic.methods.HttpUriRequest;
+import org.apache.hc.client5.http.entity.mime.MultipartEntityBuilder;
+import org.apache.hc.client5.http.impl.async.HttpAsyncClientBuilder;
+import org.apache.hc.core5.http.ClassicHttpResponse;
+import org.apache.hc.core5.http.HttpResponse;
+import org.apache.hc.core5.http.HttpVersion;
+import org.apache.hc.core5.http.io.entity.StringEntity;
+import org.apache.hc.core5.http.message.BasicClassicHttpResponse;
 import org.htmlunit.html.HtmlPage;
 import org.htmlunit.http.HttpStatus;
 import org.htmlunit.util.KeyDataPair;
@@ -203,12 +207,9 @@ public class HttpWebConnectionTest extends WebServerTestCase {
         final boolean[] tabCalled = {false};
         final WebConnection myWebConnection = new HttpWebConnection(webClient) {
             @Override
-            protected HttpClientBuilder createHttpClientBuilder() {
+            protected HttpAsyncClientBuilder createHttpClientBuilder() {
                 tabCalled[0] = true;
-
-                final HttpClientBuilder builder = HttpClientBuilder.create();
-                builder.setConnectionManagerShared(true);
-                return builder;
+                return super.createHttpClientBuilder();
             }
         };
 
@@ -530,6 +531,87 @@ public class HttpWebConnectionTest extends WebServerTestCase {
     }
 
     /**
+     * The connections (and the I/O thread) are closed also if the {@link WebClient} is garbage collected
+     * without calling {@link WebClient#close()}.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    public void webClientNotClosed() throws Exception {
+        try (ServerSocket serverSocket = new ServerSocket(0, 50, InetAddress.getLoopbackAddress())) {
+            final URL url = new URL("http://localhost:" + serverSocket.getLocalPort() + "/");
+
+            final AtomicReference<Socket> socketRef = new AtomicReference<>();
+            final Thread server = new Thread(() -> {
+                try {
+                    final Socket socket = serverSocket.accept();
+                    socketRef.set(socket);
+                    final StringBuilder request = new StringBuilder();
+                    while (request.indexOf("\r\n\r\n") == -1) {
+                        request.append((char) socket.getInputStream().read());
+                    }
+                    socket.getOutputStream().write(
+                            "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 2\r\n\r\nok"
+                                .getBytes(StandardCharsets.US_ASCII));
+                }
+                catch (final IOException e) {
+                    // the test will fail
+                }
+            });
+            server.start();
+
+            loadWithoutClose(url);
+            server.join();
+
+            try (Socket socket = socketRef.get()) {
+                socket.setSoTimeout(100);
+                boolean closed = false;
+                for (int i = 0; i < 100 && !closed; i++) {
+                    System.gc();
+                    try {
+                        closed = socket.getInputStream().read() == -1;
+                    }
+                    catch (final SocketTimeoutException e) {
+                        // still open
+                    }
+                    catch (final SocketException e) {
+                        closed = true;
+                    }
+                }
+                assertTrue("connection still open", closed);
+            }
+        }
+    }
+
+    @SuppressWarnings("resource")
+    private static void loadWithoutClose(final URL url) throws IOException {
+        assertEquals("ok", new WebClient().loadWebResponse(new WebRequest(url)).getContentAsString());
+    }
+
+    /**
+     * The server closes the connection without sending the last chunk.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    public void lastChunkMissing() throws Exception {
+        final String html = DOCTYPE_HTML + "<html><body><p>visible text</p></body></html>";
+        final String response = "HTTP/1.1 200 OK\r\n"
+                + "Transfer-Encoding: chunked\r\n"
+                + "Content-Type: text/html\r\n"
+                + "\r\n"
+                + Integer.toHexString(html.length()) + "\r\n"
+                + html + "\r\n";
+
+        try (PrimitiveWebServer primitiveWebServer = new PrimitiveWebServer(null, response, null)) {
+            final WebClient client = getWebClient();
+
+            final HtmlPage page = client.getPage("http://localhost:" + primitiveWebServer.getPort());
+            assertEquals("visible text", page.asNormalizedText());
+        }
+    }
+
+    /**
      * Test for bug #1861.
      *
      * @throws Exception if the test fails
@@ -538,7 +620,7 @@ public class HttpWebConnectionTest extends WebServerTestCase {
     public void userAgent() throws Exception {
         final WebClient webClient = getWebClient();
         final HttpWebConnection connection = (HttpWebConnection) webClient.getWebConnection();
-        final HttpClientBuilder builder = connection.getHttpClientBuilder();
+        final HttpAsyncClientBuilder builder = connection.getHttpClientBuilder();
         final String userAgent = get(builder, "userAgent");
         assertEquals(webClient.getBrowserVersion().getUserAgent(), userAgent);
     }
@@ -561,12 +643,9 @@ public class HttpWebConnectionTest extends WebServerTestCase {
         final DownloadedContent downloadedContent = new DownloadedContent.InMemory(content.getBytes());
         final long loadTime = 500L;
 
-        final ProtocolVersion protocolVersion = new ProtocolVersion("HTTP", 1, 0);
-        final StatusLine statusLine = new BasicStatusLine(protocolVersion, HttpStatus.OK_200, null);
-        final HttpResponse httpResponse = new BasicHttpResponse(statusLine);
-
-        final HttpEntity responseEntity = new StringEntity(content);
-        httpResponse.setEntity(responseEntity);
+        final BasicClassicHttpResponse httpResponse = new BasicClassicHttpResponse(HttpStatus.OK_200);
+        httpResponse.setVersion(HttpVersion.HTTP_1_0);
+        httpResponse.setEntity(new StringEntity(content));
 
         try (HttpWebConnection connection = new HttpWebConnection(getWebClient())) {
             final Method method = connection.getClass().getDeclaredMethod("makeWebResponse",
@@ -624,7 +703,7 @@ public class HttpWebConnectionTest extends WebServerTestCase {
 
     /**
      * Test for overwriting the
-     * {@link HttpWebConnection#downloadResponse(HttpUriRequest, WebRequest, HttpResponse, long)}
+     * {@link HttpWebConnection#downloadResponse(HttpUriRequest, WebRequest, ClassicHttpResponse, long)}
      * method.
      *
      * @throws Exception if the test fails
@@ -645,7 +724,7 @@ public class HttpWebConnectionTest extends WebServerTestCase {
         client.setWebConnection(new HttpWebConnection(client) {
             @Override
             protected WebResponse downloadResponse(final HttpUriRequest httpMethod,
-                    final WebRequest webRequest, final HttpResponse httpResponse,
+                    final WebRequest webRequest, final ClassicHttpResponse httpResponse,
                     final long startTime) {
 
                 httpMethod.abort();
@@ -665,7 +744,7 @@ public class HttpWebConnectionTest extends WebServerTestCase {
 
     /**
      * Test for overwriting the
-     * {@link HttpWebConnection#downloadResponse(HttpUriRequest, WebRequest, HttpResponse, long)}
+     * {@link HttpWebConnection#downloadResponse(HttpUriRequest, WebRequest, ClassicHttpResponse, long)}
      * method.
      *
      * @throws Exception if the test fails
@@ -681,12 +760,13 @@ public class HttpWebConnectionTest extends WebServerTestCase {
         startWebServer("./", servlets);
 
         BigContentServlet.CANCEL_ = false;
+        BigContentServlet.SENT_ = 0;
 
         final WebClient client = getWebClient();
         client.setWebConnection(new HttpWebConnection(client) {
             @Override
             protected WebResponse downloadResponse(final HttpUriRequest httpMethod,
-                    final WebRequest webRequest, final HttpResponse httpResponse,
+                    final WebRequest webRequest, final ClassicHttpResponse httpResponse,
                     final long startTime) throws IOException {
 
                 final int contentLength = Integer.parseInt(

@@ -7,7 +7,48 @@
     </properties>
 
     <body>
-        <release version="6.0.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
+        <release version="6.0.0" date="xxxx xx, 2026" description="HttpClient 5, HTTP/2, JS Threading, docu, WebAuthn, styling, Bugfixes">
+            <action type="update" dev="rbri">
+                INCOMPATIBLE CHANGE: Apache HttpClient 4.5 is replaced by Apache HttpClient 5.7
+                (httpclient5 5.7, httpcore5 5.5.1); the dependency org.apache.httpcomponents:httpmime
+                is replaced by org.apache.httpcomponents.client5:httpclient5. The public api uses the
+                HttpClient 5 types (e.g. org.apache.hc.client5.http.auth.AuthScope and Credentials);
+                WebClient.getCredentialsProvider()/setCredentialsProvider() use a CredentialsStore,
+                Credentials.getPassword() returns a char[]. The protected methods of HttpWebConnection
+                are changed (createHttpClientBuilder() returns a HttpAsyncClientBuilder, downloadResponse()
+                and downloadResponseBody() use a ClassicHttpResponse, createConnectionManagerBuilder() is new).
+                See the migration guide for more.
+            </action>
+            <action type="add" dev="rbri" issue="#370">
+                HTTP/2 support: https requests use HTTP/2 if the server supports it (negotiated by ALPN),
+                like the browsers plain http requests are always HTTP/1.1. The request headers have the
+                same order as for HTTP/1.1 without the connection specific headers (e.g. Host, Connection).
+                The status message of a HTTP/2 response is empty.
+            </action>
+            <action type="update" dev="rbri">
+                multipart/form-data requests are more like the ones of the browsers: the boundary has the same format,
+                the names of the fields are encoded using the charset of the form (this was only done if there was
+                also a file with a non ASCII name), and the Content-Type has no charset parameter anymore.
+            </action>
+            <action type="update" dev="rbri">
+                The user name and password for the basic authentication are encoded as UTF-8 like in the browsers.
+                The cookies of a response asking for the authentication are part of the request with the credentials.
+            </action>
+            <action type="update" dev="rbri">
+                CORS preflight requests and DELETE requests without content have no Content-Length header anymore.
+            </action>
+            <action type="fix" dev="rbri">
+                The path of the request url is compared with the path of the cookies without decoding it.
+            </action>
+            <action type="remove" dev="rbri">
+                Not supported anymore because of HttpClient 5: the authentication schemes Negotiate and Kerberos,
+                versioned cookies (RFC 2965 Cookie2/Set-Cookie2, the version and comment attributes; the browsers
+                ignore them too), SOCKS proxies supporting version 4 only, and the retry using SSLv3 only (if the
+                SSLv3 handshake failed). The classes HtmlUnitSSLConnectionSocketFactory,
+                SocksConnectionSocketFactory, HtmlUnitRedirectStrategie, HtmlUnitHttpRequestExecutor, HttpDelete,
+                HttpOptions, HtmlUnitVersionAttributeHandler and HtmlUnitBrowserCompatCookieHeaderValueFormatter
+                of the package org.htmlunit.httpclient are removed; HtmlUnitTlsStrategy is new.
+            </action>
             <action type="fix" dev="rbri">
                 element.click(): like in the browsers the click event has no position (clientX, offsetX, screenX, ...
                 are 0), no click count and no pointer; and there are no longer mousedown and mouseup events.

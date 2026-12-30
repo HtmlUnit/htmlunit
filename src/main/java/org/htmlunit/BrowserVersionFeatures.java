@@ -302,6 +302,10 @@ public enum BrowserVersionFeatures {
     @BrowserFeature({FF, FF_ESR})
     HTTP_HEADER_PRIORITY,
 
+    /** The boundary of a multipart/form-data request starts with '----geckoformboundary'. */
+    @BrowserFeature({FF, FF_ESR})
+    HTTP_MULTIPART_BOUNDARY_GECKO,
+
     /**
      * The anchor pathname detects url's starting with one letter as file url's
      * and replaces them with the file protocol. */
