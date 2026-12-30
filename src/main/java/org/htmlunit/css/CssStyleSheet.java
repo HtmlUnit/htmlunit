@@ -41,6 +41,7 @@ import java.util.function.Predicate;
 import java.util.regex.Pattern;
 
 import org.apache.commons.io.IOUtils;
+import org.apache.commons.lang3.SerializationUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.htmlunit.BrowserVersion;
@@ -165,7 +166,10 @@ public class CssStyleSheet implements Serializable {
     private static final Pattern UNESCAPE_SELECTOR = Pattern.compile("\\\\([\\[\\].:])");
 
     /** The parsed stylesheet which this host object wraps. */
-    private final CSSStyleSheetImpl wrapped_;
+    private CSSStyleSheetImpl wrapped_;
+
+    /** True if the parsed stylesheet is stored in the cache and maybe used by other style sheets also. */
+    private boolean shared_;
 
     /** The HTML element which owns this stylesheet. */
     private final HtmlElement owner_;
@@ -277,6 +281,40 @@ public class CssStyleSheet implements Serializable {
      */
     public CSSStyleSheetImpl getWrappedSheet() {
         return wrapped_;
+    }
+
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Marks the parsed stylesheet as shared: it is stored in the cache, and maybe other style sheets
+     * with the same source are using it too. A script never changes a shared stylesheet,
+     * see {@link #ensureNotShared()}.
+     * A stylesheet with imports is not shareable, because the imported stylesheets depend on the page.
+     *
+     * @return {@code true} if the parsed stylesheet can be shared
+     */
+    public boolean share() {
+        for (final AbstractCSSRuleImpl rule : wrapped_.getCssRules().getRules()) {
+            if (rule instanceof CSSImportRuleImpl) {
+                return false;
+            }
+        }
+        shared_ = true;
+        return true;
+    }
+
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Replaces a shared parsed stylesheet by an own copy. This has to be called before
+     * the rules are changed or passed to a script (that is able to change them).
+     */
+    public void ensureNotShared() {
+        if (shared_) {
+            wrapped_ = SerializationUtils.clone(wrapped_);
+            declarations_ = null;
+            shared_ = false;
+        }
     }
 
     /**
@@ -426,6 +464,7 @@ public class CssStyleSheet implements Serializable {
             if (fromCache instanceof CSSStyleSheetImpl impl) {
                 uri = request.getUrl().toExternalForm();
                 final CssStyleSheet cached = new CssStyleSheet(element, impl, uri);
+                cached.share();
                 cached.originClean_ = originClean;
                 return cached;
             }
@@ -464,7 +503,7 @@ public class CssStyleSheet implements Serializable {
             sheet.originClean_ = originClean;
 
             // cache the style sheet
-            if (!cache.cacheIfPossible(request, response, sheet.getWrappedSheet())) {
+            if (!sheet.share() || !cache.cacheIfPossible(request, response, sheet.getWrappedSheet())) {
                 response.cleanUp();
             }
 

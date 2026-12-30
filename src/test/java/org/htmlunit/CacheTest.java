@@ -488,7 +488,7 @@ public class CacheTest extends SimpleWebTestCase {
     }
 
     /**
-     * TODO: improve CSS caching to cache a COPY of the object as stylesheet objects can be modified dynamically.
+     * The parsed css is cached (inline and external).
      * @throws Exception if the test fails
      */
     @Test

@@ -169,12 +169,15 @@ public class HtmlStyle extends HtmlElement {
 
         if (cached != null) {
             sheet_ = new CssStyleSheet(this, cached, uri);
+            sheet_.share();
         }
         else {
             final String css = getTextContent();
             try (InputSource source = new InputSource(new StringReader(css))) {
                 sheet_ = new CssStyleSheet(this, source, uri);
-                cache.cache(css, sheet_.getWrappedSheet());
+                if (sheet_.share()) {
+                    cache.cache(css, sheet_.getWrappedSheet());
+                }
             }
             catch (final IOException e) {
                 LOG.error(e.getMessage(), e);

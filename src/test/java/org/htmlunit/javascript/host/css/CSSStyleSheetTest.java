@@ -2445,4 +2445,206 @@ public class CSSStyleSheetTest extends WebDriverTestCase {
         getMockWebConnection().setResponse(new URL(URL_FIRST, "imp.css"), "p { color: blue; }", MimeType.TEXT_CSS);
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * Two style elements with the same content are independent (the parsed css is cached).
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"3", "2", "2"})
+    public void sameInlineStyleInsertRule() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var css = '.x { color: red; } @media screen { .x { margin: 1px; } }';\n"
+            + "  for (var i = 0; i < 2; i++) {\n"
+            + "    var style = document.createElement('style');\n"
+            + "    style.appendChild(document.createTextNode(css));\n"
+            + "    document.body.appendChild(style);\n"
+            + "  }\n"
+            + "  var div = document.createElement('div');\n"
+            + "  div.className = 'x';\n"
+            + "  document.body.appendChild(div);\n"
+            + "  var sheet1 = document.styleSheets[0];\n"
+            + "  var sheet2 = document.styleSheets[1];\n"
+            + "  sheet1.insertRule('.y { color: blue; }', 0);\n"
+            + "  log(sheet1.cssRules.length);\n"
+            + "  log(sheet2.cssRules.length);\n"
+            + "  sheet2.deleteRule(0);\n"
+            + "  sheet2.insertRule('.z { }', 0);\n"
+            + "  sheet1.deleteRule(0);\n"
+            + "  log(sheet1.cssRules.length);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Two style elements with the same content are independent (the parsed css is cached).
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({".x { color: red; }", "rgb(255, 0, 0)", ".x { color: green; }", "rgb(0, 0, 255)"})
+    public void sameInlineStyleChangeRule() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var css = '.x { color: red; } @media screen { .x { margin: 1px; } }';\n"
+            + "  for (var i = 0; i < 2; i++) {\n"
+            + "    var style = document.createElement('style');\n"
+            + "    style.appendChild(document.createTextNode(css));\n"
+            + "    document.body.appendChild(style);\n"
+            + "  }\n"
+            + "  var div = document.createElement('div');\n"
+            + "  div.className = 'x';\n"
+            + "  document.body.appendChild(div);\n"
+            + "  var sheet1 = document.styleSheets[0];\n"
+            + "  var sheet2 = document.styleSheets[1];\n"
+            + "  sheet1.cssRules[0].style.color = 'green';\n"
+            + "  log(sheet2.cssRules[0].cssText);\n"
+            + "  log(getComputedStyle(div).color);\n"
+            + "  sheet2.cssRules[0].style.color = 'blue';\n"
+            + "  log(sheet1.cssRules[0].cssText);\n"
+            + "  log(getComputedStyle(div).color);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Two style elements with the same content are independent (the parsed css is cached).
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "0", "1px"})
+    public void sameInlineStyleChangeMediaRule() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var css = '.x { color: red; } @media screen { .x { margin: 1px; } }';\n"
+            + "  for (var i = 0; i < 2; i++) {\n"
+            + "    var style = document.createElement('style');\n"
+            + "    style.appendChild(document.createTextNode(css));\n"
+            + "    document.body.appendChild(style);\n"
+            + "  }\n"
+            + "  var div = document.createElement('div');\n"
+            + "  div.className = 'x';\n"
+            + "  document.body.appendChild(div);\n"
+            + "  var sheet1 = document.styleSheets[0];\n"
+            + "  var sheet2 = document.styleSheets[1];\n"
+            + "  sheet1.cssRules[1].deleteRule(0);\n"
+            + "  log(sheet2.cssRules[1].cssRules.length);\n"
+            + "  log(sheet1.cssRules[1].cssRules.length);\n"
+            + "  log(getComputedStyle(div).marginTop);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Two link elements with the same (cached) stylesheet are independent.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"2", "1"})
+    public void sameCachedLinkInsertRule() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<link rel='stylesheet' href='style.css'>\n"
+            + "<link rel='stylesheet' href='style.css'>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    document.styleSheets[0].insertRule('.y { color: blue; }', 0);\n"
+            + "    log(document.styleSheets[0].cssRules.length);\n"
+            + "    log(document.styleSheets[1].cssRules.length);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'></body></html>";
+
+        final List<NameValuePair> headers = new ArrayList<>();
+        headers.add(new NameValuePair("Cache-Control", "max-age=600"));
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "style.css"), ".x { color: red; }",
+                200, "OK", MimeType.TEXT_CSS, headers);
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The changes made by a script are not visible for the next page using the same (cached) stylesheet.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "2", "1", "2"})
+    public void cachedLinkChangedByPreviousPage() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<link rel='stylesheet' href='style.css'>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var sheet = document.styleSheets[0];\n"
+            + "    log(sheet.cssRules.length);\n"
+            + "    sheet.insertRule('.y { color: blue; }', 0);\n"
+            + "    log(sheet.cssRules.length);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'></body></html>";
+
+        final List<NameValuePair> headers = new ArrayList<>();
+        headers.add(new NameValuePair("Cache-Control", "max-age=600"));
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "style.css"), ".x { color: red; }",
+                200, "OK", MimeType.TEXT_CSS, headers);
+
+        final String[] expected = getExpectedAlerts();
+        final WebDriver driver = loadPage2(html);
+        verifyTitle2(driver, expected[0], expected[1]);
+
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "page2.html"), html);
+        driver.get(new URL(URL_FIRST, "page2.html").toExternalForm());
+        verifyTitle2(driver, expected[2], expected[3]);
+
+        // the stylesheet is taken from the cache
+        assertEquals(1L, getMockWebConnection().getRequestedUrls(URL_FIRST).stream()
+                            .filter("style.css"::equals).count());
+    }
+
+    /**
+     * The same inline style on two pages imports different stylesheets, because the url is relative.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"rgb(255, 0, 0)", "rgb(0, 128, 0)"})
+    public void sameInlineStyleWithImport() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<style>@import url('imp.css');</style>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    log(getComputedStyle(document.getElementById('tester')).color);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'><p id='tester'>HtmlUnit</p></body></html>";
+
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "a/imp.css"), "p { color: red; }", MimeType.TEXT_CSS);
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "b/imp.css"), "p { color: green; }", MimeType.TEXT_CSS);
+
+        final String[] expected = getExpectedAlerts();
+        final WebDriver driver = loadPage2(html, new URL(URL_FIRST, "a/index.html"));
+        verifyTitle2(driver, expected[0]);
+
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "b/index.html"), html);
+        driver.get(new URL(URL_FIRST, "b/index.html").toExternalForm());
+        verifyTitle2(driver, expected[1]);
+    }
 }

@@ -9,6 +9,12 @@
     <body>
         <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                CSS: changing the rules of a style sheet by a script (e.g. insertRule()) no longer changes other style
+                sheets with the same content or the same (cached) url; this includes the style sheets of the pages
+                loaded later. The same inline style with an @import on two pages no longer uses the imported style
+                sheet of the first page.
+            </action>
+            <action type="fix" dev="rbri">
                 core-js: RegExp: fix loops before $ that wrongly skipped backtracking. Patterns like /^(?:\b\w+)+$/
                 did not match, matched the wrong text or never ended.
             </action>
