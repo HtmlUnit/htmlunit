@@ -45,6 +45,34 @@ public class JavaScriptURLConnection extends URLConnection {
     }
 
     /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Returns the script of a {@code javascript:} url. Like in the browsers the case of the protocol, leading
+     * whitespace (and control characters) as well as tabs and line breaks inside of the protocol are ignored.
+     *
+     * @param url the url
+     * @return the script or {@code null} if this is no {@code javascript:} url
+     */
+    public static String getScript(final String url) {
+        int i = 0;
+        while (i < url.length() && url.charAt(i) <= ' ') {
+            i++;
+        }
+
+        int matched = 0;
+        while (i < url.length() && matched < JAVASCRIPT_PREFIX.length()) {
+            final char ch = url.charAt(i++);
+            if (ch != '\t' && ch != '\n' && ch != '\r') {
+                if (Character.toLowerCase(ch) != JAVASCRIPT_PREFIX.charAt(matched)) {
+                    return null;
+                }
+                matched++;
+            }
+        }
+        return matched == JAVASCRIPT_PREFIX.length() ? url.substring(i) : null;
+    }
+
+    /**
      * This method does nothing in this implementation but is required to be implemented.
      */
     @Override

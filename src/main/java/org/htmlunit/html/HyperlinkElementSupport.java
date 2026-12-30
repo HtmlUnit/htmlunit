@@ -85,21 +85,23 @@ public final class HyperlinkElementSupport {
         }
         final String downloadAttribute = element.getDownloadAttribute();
         HtmlPage page = (HtmlPage) htmlElement.getPage();
-        if (StringUtils.startsWithIgnoreCase(href, JavaScriptURLConnection.JAVASCRIPT_PREFIX)) {
-            if (!ContentSecurityPolicy.allowsJavaScriptUrl(page, htmlElement, href)) {
+        final String script = JavaScriptURLConnection.getScript(href);
+        if (script != null) {
+            final String jsUrl = JavaScriptURLConnection.JAVASCRIPT_PREFIX + script;
+            if (!ContentSecurityPolicy.allowsJavaScriptUrl(page, htmlElement, jsUrl)) {
                 return;
             }
 
-            final StringBuilder builder = new StringBuilder(href.length());
+            final StringBuilder builder = new StringBuilder(jsUrl.length());
             builder.append(JavaScriptURLConnection.JAVASCRIPT_PREFIX);
-            for (int i = JavaScriptURLConnection.JAVASCRIPT_PREFIX.length(); i < href.length(); i++) {
-                final char ch = href.charAt(i);
-                if (ch == '%' && i + 2 < href.length()) {
-                    final char ch1 = Character.toUpperCase(href.charAt(i + 1));
-                    final char ch2 = Character.toUpperCase(href.charAt(i + 2));
+            for (int i = 0; i < script.length(); i++) {
+                final char ch = script.charAt(i);
+                if (ch == '%' && i + 2 < script.length()) {
+                    final char ch1 = Character.toUpperCase(script.charAt(i + 1));
+                    final char ch2 = Character.toUpperCase(script.charAt(i + 2));
                     if ((Character.isDigit(ch1) || ch1 >= 'A' && ch1 <= 'F')
                             && (Character.isDigit(ch2) || ch2 >= 'A' && ch2 <= 'F')) {
-                        builder.append((char) Integer.parseInt(href.substring(i + 1, i + 3), 16));
+                        builder.append((char) Integer.parseInt(script.substring(i + 1, i + 3), 16));
                         i += 2;
                         continue;
                     }
@@ -117,9 +119,9 @@ public final class HyperlinkElementSupport {
             // like the browsers, the script is only run if the page of the link is same
             // origin-domain with the document of the window navigated by the link
             final WebWindow targetWindow = page.getWebClient().findTargetWindow(page.getEnclosingWindow(), target);
-            if (targetWindow != null && !CrossOriginAccess.allowsJavaScriptUrl(targetWindow)) {
-                page.getWebClient().getIncorrectnessListener().notify("Unsafe attempt to run the javascript: url '"
-                        + href + "' in a document of another origin.", htmlElement);
+            if (targetWindow != null
+                    && !CrossOriginAccess.allowsJavaScriptUrl(page.getEnclosingWindow().getScriptableObject(),
+                            targetWindow, jsUrl, htmlElement)) {
                 return;
             }
 

@@ -137,22 +137,30 @@ public final class CrossOriginAccess {
 
     /**
      * Returns whether the {@code javascript:} url of a navigation may be run in the document of
-     * the given window. Like in the browsers the initiator of the navigation, the window of the
-     * running script, has to be same origin-domain with the document of the navigated window;
-     * otherwise the navigation is aborted and the document is left untouched. If no script is
-     * running (a navigation started from Java) the script is run.
+     * the given window. Like in the browsers the initiator of the navigation has to be same
+     * origin-domain with the document of the navigated window; otherwise the navigation is aborted
+     * and the document is left untouched (the {@link org.htmlunit.IncorrectnessListener} is notified).
      *
+     * @param initiator the window starting the navigation: the window of the page of the link, form, or frame
+     *        element or the window of the running script (see {@link #getCurrentWindow()});
+     *        if this is no {@link Window} (a navigation started from Java) the script is run
      * @param targetWindow the window to be navigated
+     * @param url the {@code javascript:} url
+     * @param origin the object reported to the {@link org.htmlunit.IncorrectnessListener}
      * @return true if the script may be run
      * @see <a href="https://html.spec.whatwg.org/multipage/browsing-the-web.html#navigate-to-a-javascript:-url">
      *     HTML Living Standard - navigate to a javascript: URL</a>
      */
-    public static boolean allowsJavaScriptUrl(final WebWindow targetWindow) {
+    public static boolean allowsJavaScriptUrl(final Object initiator, final WebWindow targetWindow,
+            final String url, final Object origin) {
         final Object target = targetWindow.getScriptableObject();
-        if (target instanceof Window window) {
-            return isAccessAllowed(window, null);
+        if (!(initiator instanceof Window initiatorWindow) || !(target instanceof Window window)
+                || isSameOriginDomain(initiatorWindow, window)) {
+            return true;
         }
-        return true;
+        targetWindow.getWebClient().getIncorrectnessListener().notify(
+                "Unsafe attempt to run the javascript: url '" + url + "' in a document of another origin.", origin);
+        return false;
     }
 
     /**

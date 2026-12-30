@@ -296,7 +296,7 @@ public abstract class BaseFrameElement extends HtmlElement {
             final String protocol = url.getProtocol();
             if ("javascript".equals(protocol)
                     && (!ContentSecurityPolicy.allowsJavaScriptUrl((HtmlPage) page, this, url.toExternalForm())
-                        || !CrossOriginAccess.allowsJavaScriptUrl(enclosedWindow_))) {
+                        || !isJavaScriptUrlAllowed(url))) {
                 // like the browsers, the frame keeps the document it has (initially about:blank)
                 return;
             }
@@ -347,6 +347,26 @@ public abstract class BaseFrameElement extends HtmlElement {
                 loadDeniedPage(webClient);
             }
         }
+    }
+
+    /**
+     * Returns whether the script of the {@code javascript:} url may be run in the current document of
+     * this frame; the document containing this frame is the initiator of the navigation.
+     *
+     * @param url the {@code javascript:} url
+     * @return true if the script may be run
+     */
+    private boolean isJavaScriptUrlAllowed(final URL url) {
+        // the initial about:blank document is created before the sandbox attribute is evaluated
+        final Page pageInFrame = getEnclosedPage();
+        final Set<String> sandboxTokens = enclosedWindow_.getSandboxTokens();
+        if (sandboxTokens != null && !sandboxTokens.contains("allow-same-origin")
+                && pageInFrame != null && UrlUtils.URL_ABOUT_BLANK.equals(pageInFrame.getUrl())) {
+            return false;
+        }
+
+        return CrossOriginAccess.allowsJavaScriptUrl(getPage().getEnclosingWindow().getScriptableObject(),
+                enclosedWindow_, url.toExternalForm(), this);
     }
 
     /**
@@ -635,7 +655,7 @@ public abstract class BaseFrameElement extends HtmlElement {
         // in fact this implementation is probably wrong: JavaScript URL should be
         // first evaluated and only loading, when any, should be postponed.
         if (jsEngine == null || !jsEngine.isScriptRunning()
-                || src.startsWith(JavaScriptURLConnection.JAVASCRIPT_PREFIX)) {
+                || JavaScriptURLConnection.getScript(src) != null) {
             loadInnerPageIfPossible(src, jsEngine != null && jsEngine.isScriptRunning());
         }
         else {

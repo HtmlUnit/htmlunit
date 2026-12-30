@@ -36,6 +36,9 @@ public class CrossOriginAccessTest extends WebDriverTestCase {
     private static final String FRAME_HTML = DOCTYPE_HTML
             + "<html><body><p>frame</p></body></html>";
 
+    private static final String LINK =
+            "<a id='a' target='%s' href=\"javascript:void(top.postMessage('executed', '*'))\">link</a>\n";
+
     // posts the result of the function (or the name of the exception) to the parent
     private static final String REPORT_JS =
             "function r(v) { parent.postMessage(String(v), '*'); }\n"
@@ -257,7 +260,9 @@ public class CrossOriginAccessTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts("set")
+    @Alerts(DEFAULT = "SecurityError",
+            FF = "set",
+            FF_ESR = "set")
     public void locationJavaScriptUrlWrite() throws Exception {
         loadPageVerify(FRAME_HTML,
                 "t(function() { win.location = \"javascript:parent.postMessage('executed', '*')\";"
@@ -270,7 +275,9 @@ public class CrossOriginAccessTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts("replaced")
+    @Alerts(DEFAULT = "SecurityError",
+            FF = "replaced",
+            FF_ESR = "replaced")
     public void locationReplaceJavaScriptUrl() throws Exception {
         loadPageVerify(FRAME_HTML,
                 "t(function() { win.location.replace(\"javascript:parent.postMessage('executed', '*')\");"
@@ -537,6 +544,200 @@ public class CrossOriginAccessTest extends WebDriverTestCase {
             + "</script>\n"
             + "</head><body>\n"
             + "<iframe src='" + new URL(URL_THIRD, "frame.html") + "' onload='test(this)'></iframe>\n"
+            + "</body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+    }
+
+    /**
+     * The case of the protocol, leading whitespace, and tabs or line breaks inside of the protocol are ignored.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"SecurityError", "SecurityError", "SecurityError", "SecurityError", "SecurityError"},
+            FF = {"set", "set", "set", "set", "set"},
+            FF_ESR = {"set", "set", "set", "set", "set"})
+    public void locationJavaScriptUrlSpelling() throws Exception {
+        loadPageVerify(FRAME_HTML, spellings("win.location = url;"));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"set", "set", "set", "set", "set"})
+    public void frameSrcJavaScriptUrlSpelling() throws Exception {
+        loadPageVerify(FRAME_HTML, spellings("frame.src = url;"));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"executed", "executed", "executed", "executed", "executed"})
+    public void locationJavaScriptUrlSpellingSameOrigin() throws Exception {
+        loadPageSameOriginVerify(spellings("win.location = url;"));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"executed", "executed", "executed", "executed", "executed"})
+    public void frameSrcJavaScriptUrlSpellingSameOrigin() throws Exception {
+        loadPageSameOriginVerify(spellings("frame.src = url;"));
+    }
+
+    private static String spellings(final String js) {
+        return "['javascript:', 'JavaScript:', ' javascript:', 'java\\tscript:', 'java\\nscript:'].forEach("
+                + "function(protocol) {\n"
+                + "  var url = protocol + \"void(parent.postMessage('executed', '*'))\";\n"
+                + "  t(function() { " + js + " return 'set'; });\n"
+                + "});\n";
+    }
+
+    /**
+     * If the user clicks a link no script is running; the initiator of the navigation is the page of the link.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("done")
+    public void userClicksFrameLinkTop() throws Exception {
+        userClick(URL_THIRD, LINK.formatted("_top"), "", true);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"executed", "done"})
+    public void userClicksFrameLinkTopSameOrigin() throws Exception {
+        userClick(URL_FIRST, LINK.formatted("_top"), "", true);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"executed", "done"})
+    public void userClicksFrameLinkSelf() throws Exception {
+        userClick(URL_THIRD, LINK.formatted("_self"), "", true);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("done")
+    public void userClicksLinkToFrame() throws Exception {
+        userClick(URL_THIRD, "", LINK.formatted("frame"), false);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"executed", "done"})
+    public void userClicksLinkToFrameSameOrigin() throws Exception {
+        userClick(URL_FIRST, "", LINK.formatted("frame"), false);
+    }
+
+    // clicks the element with the id 'a'; the click on the button is the end of the test
+    private void userClick(final URL frameOrigin, final String frameBody, final String body,
+            final boolean clickInFrame) throws Exception {
+        final URL frameUrl = new URL(frameOrigin, "frame.html");
+        getMockWebConnection().setResponse(frameUrl,
+                DOCTYPE_HTML + "<html><body><p>frame</p>\n" + frameBody + "</body></html>");
+
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  window.addEventListener('message', function(e) { log(e.data); });\n"
+            + "</script>\n"
+            + "</head><body>\n"
+            + "<button id='done' onclick=\"window.postMessage('done', '*')\">done</button>\n"
+            + body
+            + "<iframe name='frame' src='" + frameUrl + "'></iframe>\n"
+            + "</body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        if (clickInFrame) {
+            driver.switchTo().frame("frame");
+        }
+        driver.findElement(By.id("a")).click();
+        driver.switchTo().defaultContent();
+        driver.findElement(By.id("done")).click();
+        verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+    }
+
+    /**
+     * The document of a sandboxed frame has an opaque origin if there is no 'allow-same-origin'.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"allow-scripts allow-same-origin", "done"})
+    public void sandboxedFrameJavaScriptUrl() throws Exception {
+        final StringBuilder frames = new StringBuilder();
+        for (final String sandbox : new String[] {"allow-scripts", "allow-scripts allow-same-origin"}) {
+            frames.append("<iframe sandbox='").append(sandbox)
+                .append("' src=\"javascript:void(parent.postMessage('").append(sandbox).append("', '*'))\"></iframe>\n");
+        }
+
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  window.addEventListener('message', function(e) { log(e.data); });\n"
+            + "</script>\n"
+            + "</head><body onload=\"setTimeout(function() { log('done'); }, 200)\">\n"
+            + frames
+            + "</body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+    }
+
+    /**
+     * A script loads a page of another origin into a frame; the initiator of the navigation of the
+     * inner frame is this page and not the one of the running script.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"set", "executed"})
+    public void innerFrameJavaScriptUrl() throws Exception {
+        final URL innerUrl = new URL(URL_THIRD, "inner.html");
+        getMockWebConnection().setResponse(innerUrl, DOCTYPE_HTML
+                + "<html><body><iframe src=\"javascript:void(top.postMessage('executed', '*'))\"></iframe>"
+                + "</body></html>");
+        loadPageVerify(FRAME_HTML, "t(function() { frame.src = '" + innerUrl + "'; return 'set'; });\n");
+    }
+
+    private void loadPageSameOriginVerify(final String testJs) throws Exception {
+        final URL frameUrl = new URL(URL_FIRST, "frame.html");
+        getMockWebConnection().setResponse(frameUrl, FRAME_HTML);
+
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function t(f) { try { f(); } catch(e) { log(e.name); } }\n"
+            + "  window.addEventListener('message', function(e) { log(e.data); });\n"
+            + "  var done = false;\n"
+            + "  function test(frame) {\n"
+            + "    if (done) { return; }\n"
+            + "    done = true;\n"
+            + "    var win = frame.contentWindow;\n"
+            + testJs
+            + "  }\n"
+            + "</script>\n"
+            + "</head><body>\n"
+            + "<iframe name='frame' src='" + frameUrl + "' onload='test(this)'></iframe>\n"
             + "</body></html>";
 
         final WebDriver driver = loadPage2(html);

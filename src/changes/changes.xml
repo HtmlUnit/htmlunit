@@ -8,6 +8,18 @@
 
     <body>
         <release version="6.0.0" date="xxxx xx, 2026" description="HttpClient 5, HTTP/2, JS Threading, docu, WebAuthn, styling, Bugfixes">
+            <action type="fix" dev="rbri">
+                The javascript: url of a sandboxed frame without 'allow-same-origin' is not run.
+            </action>
+            <action type="fix" dev="rbri">
+                The case of the protocol, leading whitespace, and tabs or line breaks inside of the protocol of a javascript: url
+                are ignored (location, links, and the src of a frame).
+            </action>
+            <action type="fix" dev="rbri">
+                The page of the link or the frame element is the one that has to be same origin-domain with the document of
+                the window navigated to a javascript: url; so the script is also not run in a document of another origin if
+                the user clicks a link. Chrome and Edge throw a SecurityError if the location is set.
+            </action>
             <action type="fix" dev="Vidya m">
                 Like the browsers, a javascript: url is only run if the page starting the navigation is same
                 origin-domain with the document of the navigated window; setting the location, window.open(),

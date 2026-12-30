@@ -584,9 +584,9 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
         // with this one; the window with the given name (e.g. '_top') is returned, but not navigated
         if (newUrl != null && "javascript".equals(newUrl.getProtocol())) {
             final WebWindow existingWindow = webClient.findTargetWindow(webWindow_, windowName);
-            if (existingWindow != null && !CrossOriginAccess.allowsJavaScriptUrl(existingWindow)) {
-                webClient.getIncorrectnessListener().notify("Unsafe attempt to run the javascript: url '"
-                        + newUrl + "' in a document of another origin.", this);
+            if (existingWindow != null
+                    && !CrossOriginAccess.allowsJavaScriptUrl(CrossOriginAccess.getCurrentWindow(),
+                            existingWindow, newUrl.toExternalForm(), this)) {
                 return getProxy(existingWindow);
             }
         }

@@ -507,6 +507,10 @@ public enum BrowserVersionFeatures {
     @BrowserFeature({FF, FF_ESR})
     JS_LEGACY_NAMED_PROPERTIES_PERMANENT,
 
+    /** Setting the location of a cross-origin window to a javascript: url throws a SecurityError. */
+    @BrowserFeature({CHROME, EDGE})
+    JS_LOCATION_JAVASCRIPT_URL_CROSS_ORIGIN_THROWS,
+
     /** Setting location.protocol does not navigate if the url is not changed (e.g. 'file:' for an url with port). */
     @BrowserFeature({FF, FF_ESR})
     JS_LOCATION_PROTOCOL_UNCHANGED_NO_NAVIGATION,
