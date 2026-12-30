@@ -903,42 +903,40 @@ public class WebClientOptions implements Serializable {
     }
 
     /**
-     * Returns the maximum size in bytes for WebSocket text messages. Set to -1 to
-     * use the default.
+     * Returns the maximum size in bytes for WebSocket text messages. There is
+     * no limit if the value is not positive (this is the default).
      *
-     * @return the maximum text message size in bytes, or -1 for default
+     * @return the maximum text message size in bytes, -1 for no limit
      */
     public int getWebSocketMaxTextMessageSize() {
         return webSocketMaxTextMessageSize_;
     }
 
     /**
-     * Sets the maximum size in bytes for WebSocket text messages. This limit
-     * applies to individual text frames received by the WebSocket.
+     * Sets the maximum size in bytes for WebSocket text messages. The connection fails
+     * if a longer message is received.
      *
-     * @param webSocketMaxTextMessageSize the maximum size in bytes, or -1 for
-     *                                    default
+     * @param webSocketMaxTextMessageSize the maximum size in bytes, -1 for no limit
      */
     public void setWebSocketMaxTextMessageSize(final int webSocketMaxTextMessageSize) {
         webSocketMaxTextMessageSize_ = webSocketMaxTextMessageSize;
     }
 
     /**
-     * Returns the maximum size in bytes for WebSocket binary messages. Set to -1 to
-     * use the default.
+     * Returns the maximum size in bytes for WebSocket binary messages. There is
+     * no limit if the value is not positive (this is the default).
      *
-     * @return the maximum binary message size in bytes, or -1 for default
+     * @return the maximum binary message size in bytes, -1 for no limit
      */
     public int getWebSocketMaxBinaryMessageSize() {
         return webSocketMaxBinaryMessageSize_;
     }
 
     /**
-     * Sets the maximum size in bytes for WebSocket binary messages. This limit
-     * applies to individual binary frames received by the WebSocket.
+     * Sets the maximum size in bytes for WebSocket binary messages. The connection fails
+     * if a longer message is received.
      *
-     * @param webSocketMaxBinaryMessageSize the maximum size in bytes, or -1 for
-     *                                      default
+     * @param webSocketMaxBinaryMessageSize the maximum size in bytes, -1 for no limit
      */
     public void setWebSocketMaxBinaryMessageSize(final int webSocketMaxBinaryMessageSize) {
         webSocketMaxBinaryMessageSize_ = webSocketMaxBinaryMessageSize;

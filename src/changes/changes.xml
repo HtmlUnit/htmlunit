@@ -56,6 +56,19 @@
                 The status message of a HTTP/2 response is empty.
             </action>
             <action type="update" dev="rbri">
+                INCOMPATIBLE CHANGE: the WebSocket support is based on the Apache HttpClient/HttpCore, the dependency
+                htmlunit-websocket-client (our shaded version of Jetty) is no longer needed. It is no longer
+                possible to use a different implementation; WebClient.buildWebSocketAdapter()/setWebSocketAdapter(),
+                WebSocketAdapter, WebSocketAdapterFactory, WebSocketListener, and JettyWebSocketAdapter are removed.
+            </action>
+            <action type="fix" dev="rbri">
+                WebSocket: the handshake request has the same headers as the one from the browsers (e.g. Origin and the
+                User-Agent of the simulated browser), the cookies of the response are stored, all the TLS options of the
+                WebClient are supported, an idle connection is no longer closed after 30 seconds, and the size of
+                the messages is only limited (was 64 KB) if the WebClientOptions define a limit. The extensions
+                property returns the negotiated extensions.
+            </action>
+            <action type="update" dev="rbri">
                 multipart/form-data requests are more like the ones of the browsers: the boundary has the same format,
                 the names of the fields are encoded using the charset of the form (this was only done if there was
                 also a file with a non ASCII name), and the Content-Type has no charset parameter anymore.

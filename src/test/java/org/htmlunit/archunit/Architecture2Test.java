@@ -290,7 +290,6 @@ public class Architecture2Test {
     public static final ArchRule javaLogginPackageRule = noClasses()
         .that()
             .resideOutsideOfPackage("org.htmlunit.archunit..")
-            .and().resideOutsideOfPackage("org.htmlunit.jetty..")
        .should()
             .dependOnClassesThat().resideInAnyPackage("java.util.logging..");
 }

@@ -47,7 +47,6 @@
         <htmlunit-cssparser.version>5.11.0-SNAPSHOT</htmlunit-cssparser.version>
         <htmlunit-corejs.version>5.11.0-SNAPSHOT</htmlunit-corejs.version>
         <htmlunit-neko.version>5.11.0-SNAPSHOT</htmlunit-neko.version>
-        <htmlunit-websocketclient.version>5.10.0</htmlunit-websocketclient.version>
         <htmlunit-xpath.version>5.10.0</htmlunit-xpath.version>
 
         <httpclient5.version>5.7</httpclient5.version>
@@ -1497,17 +1496,6 @@
             <groupId>org.htmlunit</groupId>
             <artifactId>htmlunit-csp</artifactId>
             <version>${htmlunit-csp.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.htmlunit</groupId>
-            <artifactId>htmlunit-websocket-client</artifactId>
-            <version>${htmlunit-websocketclient.version}</version>
-            <exclusions>
-                <exclusion>
-                    <groupId>org.slf4j</groupId>
-                    <artifactId>slf4j-api</artifactId>
-                </exclusion>
-            </exclusions>
         </dependency>
 
         <dependency>

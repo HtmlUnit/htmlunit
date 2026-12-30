@@ -88,10 +88,6 @@ public class ArchitectureTest {
         .and().doNotHaveFullyQualifiedName("org.htmlunit.csp.Utils")
         .and().doNotHaveFullyQualifiedName("org.htmlunit.cyberneko.util.StringUtils")
 
-        .and().resideOutsideOfPackage("org.htmlunit.jetty.util..")
-        .and().resideOutsideOfPackage("org.htmlunit.jetty.http..")
-        .and().resideOutsideOfPackage("org.htmlunit.jetty.websocket.core.util..")
-
         .and().resideOutsideOfPackage("org.htmlunit.corejs..")
 
         .should().resideInAPackage("org.htmlunit.util");
@@ -104,7 +100,6 @@ public class ArchitectureTest {
         .that()
             .resideOutsideOfPackage("org.htmlunit.platform..")
             .and().resideOutsideOfPackage("org.htmlunit.corejs.javascript.tools..")
-            .and().resideOutsideOfPackage("org.htmlunit.jetty..")
         .should().dependOnClassesThat().resideInAnyPackage("java.awt..");
 
     /**
@@ -183,20 +178,6 @@ public class ArchitectureTest {
     @ArchTest
     public static final ArchRule apacheNumberUtilsRule = noClasses()
         .should().dependOnClassesThat().haveFullyQualifiedName("org.apache.commons.lang3.math.NumberUtils");
-
-    /**
-     * The jetty websocket stuff is only used by one class.
-     */
-    @ArchTest
-    public static final ArchRule webSocketPackageRule = noClasses()
-            .that()
-                .resideOutsideOfPackage("org.htmlunit.jetty..")
-                .and().doNotHaveFullyQualifiedName("org.htmlunit.websocket.JettyWebSocketAdapter")
-                .and().doNotHaveFullyQualifiedName("org.htmlunit.websocket.JettyWebSocketAdapter$JettyWebSocketAdapterFactory")
-                .and().doNotHaveFullyQualifiedName("org.htmlunit.websocket.JettyWebSocketAdapter$JettyWebSocketAdapterImpl")
-                .and().doNotHaveFullyQualifiedName("org.htmlunit.websocket.JettyWebSocketAdapter$WebSocketCookieStore")
-            .should()
-                .dependOnClassesThat().resideInAnyPackage("org.htmlunit.jetty..");
 
     /**
      * JsxClasses are always in the javascript package.
@@ -507,7 +488,6 @@ public class ArchitectureTest {
             .and().doNotHaveFullyQualifiedName("org.htmlunit.platform.image.ImageIOImageData$ImageIOImageDataCleaningAction")
             .and().doNotHaveFullyQualifiedName("org.htmlunit.platform.canvas.rendering.AwtRenderingBackend")
             .and().doNotHaveFullyQualifiedName("org.htmlunit.platform.canvas.rendering.AwtRenderingBackend")
-            .and().resideOutsideOfPackage("org.htmlunit.jetty..")
         .should().dependOnClassesThat().resideInAnyPackage("javax.imageio..");
 
     /**
@@ -541,6 +521,7 @@ public class ArchitectureTest {
             .and().doNotHaveFullyQualifiedName("org.htmlunit.WebClient")
             .and().doNotHaveFullyQualifiedName("org.htmlunit.WebRequest")
             .and().doNotHaveFullyQualifiedName("org.htmlunit.DefaultCredentialsProvider")
+            .and().doNotHaveFullyQualifiedName("org.htmlunit.websocket.WebSocketConnection")
 
             .and().resideOutsideOfPackage("org.htmlunit.httpclient..")
         .should().dependOnClassesThat().resideInAnyPackage("org.apache.hc..");
@@ -558,6 +539,7 @@ public class ArchitectureTest {
             .and().doNotHaveFullyQualifiedName("org.htmlunit.WebClient")
             .and().doNotHaveFullyQualifiedName("org.htmlunit.WebRequest")
             .and().doNotHaveFullyQualifiedName("org.htmlunit.DefaultCredentialsProvider")
+            .and().doNotHaveFullyQualifiedName("org.htmlunit.websocket.WebSocketConnection")
 
             .and().resideOutsideOfPackage("org.htmlunit.httpclient..")
         .should().dependOnClassesThat().resideInAnyPackage("org.htmlunit.httpclient..");
@@ -677,14 +659,11 @@ public class ArchitectureTest {
             .and().doNotHaveFullyQualifiedName("org.htmlunit.html.DomNode") // strange but reports method fireAddition() on jenkins
             .and().doNotHaveFullyQualifiedName("org.htmlunit.html.HtmlPage") // strange but reports method notifyNodeAdded() on jenkins
 
-            .and().resideOutsideOfPackage("org.htmlunit.jetty..")
-
         .should().callMethod(Objects.class, "requireNonNull", Object.class); // Objects.requireNonNull(Object) is forbidden, always add a message
 
     /**
      * The classes of HtmlUnit itself. The dependencies in the 'org.htmlunit' package (core-js, neko,
-     * cssparser, xpath, csp, websocket client) are imported from their jars; the websocket client
-     * shares the package 'org.htmlunit.websocket' with HtmlUnit, so a package filter is not enough.
+     * cssparser, xpath, csp) are imported from their jars.
      */
     private static final DescribedPredicate<JavaClass> HTMLUNIT_CLASSES = DescribedPredicate.describe(
             "are HtmlUnit classes",

@@ -109,10 +109,6 @@ import org.htmlunit.util.StringUtils;
 import org.htmlunit.util.UrlUtils;
 import org.htmlunit.webauthn.VirtualAuthenticator;
 import org.htmlunit.webauthn.VirtualAuthenticatorOptions;
-import org.htmlunit.websocket.JettyWebSocketAdapter.JettyWebSocketAdapterFactory;
-import org.htmlunit.websocket.WebSocketAdapter;
-import org.htmlunit.websocket.WebSocketAdapterFactory;
-import org.htmlunit.websocket.WebSocketListener;
 import org.htmlunit.webstart.WebStartHandler;
 
 /**
@@ -179,7 +175,6 @@ public class WebClient implements Serializable, AutoCloseable {
     private transient WebConnection webConnection_;
     private CredentialsStore credentialsProvider_ = new DefaultCredentialsProvider();
     private CookieManager cookieManager_ = new CookieManager();
-    private WebSocketAdapterFactory webSocketAdapterFactory_;
     private transient AbstractJavaScriptEngine<?> scriptEngine_;
     private transient List<LoadJob> loadQueue_;
     private final Map<String, String> requestHeaders_ = Collections.synchronizedMap(new HashMap<>(89));
@@ -331,8 +326,6 @@ public class WebClient implements Serializable, AutoCloseable {
             scriptEngine_ = new JavaScriptEngine(this);
         }
         loadQueue_ = new ArrayList<>();
-
-        webSocketAdapterFactory_ = new JettyWebSocketAdapterFactory();
 
         // The window must be constructed AFTER the script engine.
         currentWindowTracker_ = new CurrentWindowTracker(this, true);
@@ -3396,25 +3389,6 @@ public class WebClient implements Serializable, AutoCloseable {
 
         htmlParser.parse(this, webResponse, page, true, false);
         return page;
-    }
-
-    /**
-     * Creates a new {@link WebSocketAdapter}.
-     *
-     * @param webSocketListener the {@link WebSocketListener}
-     * @return a new {@link WebSocketAdapter}
-     */
-    public WebSocketAdapter buildWebSocketAdapter(final WebSocketListener webSocketListener) {
-        return webSocketAdapterFactory_.buildWebSocketAdapter(this, webSocketListener);
-    }
-
-    /**
-     * Defines a new factory method to create a new WebSocketAdapter.
-     *
-     * @param factory a {@link WebSocketAdapterFactory}
-     */
-    public void setWebSocketAdapter(final WebSocketAdapterFactory factory) {
-        webSocketAdapterFactory_ = factory;
     }
 
     /**

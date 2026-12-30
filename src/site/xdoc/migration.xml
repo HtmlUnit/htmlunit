@@ -53,6 +53,18 @@
                     <li>Versioned cookies (<code>Set-Cookie2</code>).</li>
                 </ul>
             </subsection>
+
+            <subsection name="4. WebSocket" id="httpclient5_websocket">
+                <p>
+                    The WebSocket support is also based on HttpClient 5; the dependency
+                    <code>org.htmlunit:htmlunit-websocket-client</code> (a shaded version of Jetty) is gone.
+                    It is no longer possible to replace the implementation: the methods
+                    <code>WebClient.buildWebSocketAdapter()</code> and <code>WebClient.setWebSocketAdapter()</code>,
+                    the interfaces <code>WebSocketAdapter</code>, <code>WebSocketAdapterFactory</code>, and
+                    <code>WebSocketListener</code>, and the class <code>JettyWebSocketAdapter</code> are removed.
+                    The options for WebSockets are part of the <code>WebClientOptions</code>.
+                </p>
+            </subsection>
         </section>
 
         <section name="Migrating from HtmlUnit 2.x.x to HtmlUnit 3.x.x" id="migrating_2x_to_3x">
