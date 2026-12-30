@@ -1939,6 +1939,7 @@ public class HttpWebConnection implements WebConnection {
         private volatile Long lastActivity_;
 
         /**
+         * Creates an instance (not started).
          * @param millis the timeout in milliseconds, 0 for no timeout
          */
         InactivityTimeout(final int millis) {
@@ -1984,13 +1985,15 @@ public class HttpWebConnection implements WebConnection {
         }
 
         /**
-         * @return the timeout for reading the content or null
+         * Returns the timeout for reading the content.
+         * @return the timeout or null if there is no timeout or this is not started
          */
         Timeout getReadTimeout() {
             return millis_ <= 0 || lastActivity_ == null ? null : Timeout.ofMilliseconds(millis_);
         }
 
         /**
+         * Creates the exception for a timeout.
          * @return the same exception HttpClient uses for HTTP/1.1
          */
         SocketTimeoutException createException() {
