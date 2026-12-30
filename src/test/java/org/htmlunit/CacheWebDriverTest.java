@@ -18,6 +18,7 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.UUID;
 
 import org.htmlunit.http.HttpUtils;
 import org.htmlunit.junit.annotation.Alerts;
@@ -33,6 +34,13 @@ import org.openqa.selenium.WebDriver;
  * @author Ronald Brill
  */
 public class CacheWebDriverTest extends WebDriverTestCase {
+
+    /**
+     * The real browsers (and their caches) are used for all the tests, therefore
+     * every test needs its own urls.
+     */
+    private final String id_ = UUID.randomUUID().toString();
+    private final String contentFile_ = "content-" + id_ + ".txt";
 
     /**
      * Without headers there is nothing stored.
@@ -316,7 +324,7 @@ public class CacheWebDriverTest extends WebDriverTestCase {
             + "<html><body><script>\n"
             + "  function load(method) {\n"
             + "    var xhr = new XMLHttpRequest();\n"
-            + "    xhr.open(method, 'content.txt', false);\n"
+            + "    xhr.open(method, '" + contentFile_ + "', false);\n"
             + "    xhr.send(method == 'POST' ? 'data' : null);\n"
             + "  }\n"
             + "  load('GET');\n"
@@ -337,7 +345,7 @@ public class CacheWebDriverTest extends WebDriverTestCase {
             headers.add(new NameValuePair(namesAndValues[i], namesAndValues[i + 1]));
         }
         final MockWebConnection connection = getMockWebConnection();
-        connection.setResponse(new URL(URL_FIRST, "content.txt"), "content", status, "Status",
+        connection.setResponse(new URL(URL_FIRST, contentFile_), "content", status, "Status",
                 MimeType.TEXT_PLAIN, headers);
 
         final WebDriver driver = loadPage2(html);
@@ -345,7 +353,7 @@ public class CacheWebDriverTest extends WebDriverTestCase {
 
         final List<String> actual = new ArrayList<>();
         actual.add(Long.toString(connection.getRequestedUrls(URL_FIRST).stream()
-                                    .filter("content.txt"::equals).count()));
+                                    .filter(contentFile_::equals).count()));
 
         final WebRequest last = connection.getLastWebRequest();
         final String eTag = last.getAdditionalHeader(HttpHeader.IF_NONE_MATCH);
@@ -358,12 +366,12 @@ public class CacheWebDriverTest extends WebDriverTestCase {
         assertEquals(getExpectedAlerts(), actual);
     }
 
-    private static String html(final String name1, final String value1, final String name2, final String value2) {
+    private String html(final String name1, final String value1, final String name2, final String value2) {
         return DOCTYPE_HTML
             + "<html><body><script>\n"
             + "  function load(name, value) {\n"
             + "    var xhr = new XMLHttpRequest();\n"
-            + "    xhr.open('GET', 'content.txt', false);\n"
+            + "    xhr.open('GET', '" + contentFile_ + "', false);\n"
             + "    if (name) { xhr.setRequestHeader(name, value); }\n"
             + "    xhr.send(null);\n"
             + "  }\n"
@@ -389,8 +397,11 @@ public class CacheWebDriverTest extends WebDriverTestCase {
     @Test
     @Alerts({"2", "1"})
     public void reload() throws Exception {
+        final String pageFile = "page-" + id_ + ".html";
+        final String scriptFile = "script-" + id_ + ".js";
+
         final String html = DOCTYPE_HTML
-            + "<html><head><script src='script.js'></script></head>\n"
+            + "<html><head><script src='" + scriptFile + "'></script></head>\n"
             + "<body><script>\n"
             + "  if (window.name == 'reloaded') {\n"
             + "    document.title = 'done';\n"
@@ -403,16 +414,16 @@ public class CacheWebDriverTest extends WebDriverTestCase {
         final List<NameValuePair> headers = new ArrayList<>();
         headers.add(new NameValuePair("Cache-Control", "max-age=600"));
         final MockWebConnection connection = getMockWebConnection();
-        connection.setResponse(new URL(URL_FIRST, "page.html"), html, 200, "OK", MimeType.TEXT_HTML, headers);
-        connection.setResponse(new URL(URL_FIRST, "script.js"), "", 200, "OK", MimeType.TEXT_JAVASCRIPT, headers);
+        connection.setResponse(new URL(URL_FIRST, pageFile), html, 200, "OK", MimeType.TEXT_HTML, headers);
+        connection.setResponse(new URL(URL_FIRST, scriptFile), "", 200, "OK", MimeType.TEXT_JAVASCRIPT, headers);
 
-        final WebDriver driver = loadPage2(new URL(URL_FIRST, "page.html"), null);
+        final WebDriver driver = loadPage2(new URL(URL_FIRST, pageFile), null);
         assertTitle(driver, "done");
 
         final List<String> urls = connection.getRequestedUrls(URL_FIRST);
         final List<String> actual = new ArrayList<>();
-        actual.add(Long.toString(urls.stream().filter("page.html"::equals).count()));
-        actual.add(Long.toString(urls.stream().filter("script.js"::equals).count()));
+        actual.add(Long.toString(urls.stream().filter(pageFile::equals).count()));
+        actual.add(Long.toString(urls.stream().filter(scriptFile::equals).count()));
         assertEquals(getExpectedAlerts(), actual);
     }
 }

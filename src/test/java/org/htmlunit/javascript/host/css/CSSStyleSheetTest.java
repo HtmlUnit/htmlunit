@@ -17,6 +17,7 @@ package org.htmlunit.javascript.host.css;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 import org.apache.commons.lang3.StringUtils;
 import org.htmlunit.MockWebConnection;
@@ -1755,6 +1756,11 @@ public class CSSStyleSheetTest extends WebDriverTestCase {
     @Test
     @Alerts("rgb(255, 0, 0)")
     public void veryBig() throws Exception {
+        // the cache of the real browsers is used for all the tests
+        final String id = UUID.randomUUID().toString();
+        final String cssFile = "style-" + id + ".css";
+        final String targetFile = "style2-" + id + ".css";
+
         final WebDriver driver = getWebDriver();
 
         int maxInMemory = 0;
@@ -1766,7 +1772,7 @@ public class CSSStyleSheetTest extends WebDriverTestCase {
         final String html = DOCTYPE_HTML
             + "<html>\n"
             + "  <head>\n"
-            + "    <link href='" + URL_FIRST + "style.css' rel='stylesheet'></link>\n"
+            + "    <link href='" + URL_FIRST + cssFile + "' rel='stylesheet'></link>\n"
             + "  </head>\n"
             + "  <body>\n"
             + "    <a href='second.html'>second page</a>\n"
@@ -1775,7 +1781,7 @@ public class CSSStyleSheetTest extends WebDriverTestCase {
 
         final String html2 = "<html>\n"
                 + "  <head>\n"
-                + "    <link href='" + URL_FIRST + "style.css' rel='stylesheet'></link>\n"
+                + "    <link href='" + URL_FIRST + cssFile + "' rel='stylesheet'></link>\n"
                 + "  </head>\n"
                 + "  <body class='someRed'>\n"
                 + "    <script>\n"
@@ -1791,12 +1797,12 @@ public class CSSStyleSheetTest extends WebDriverTestCase {
         final List<NameValuePair> headers2 = new ArrayList<>();
         headers2.add(new NameValuePair("Last-Modified", "Sun, 15 Jul 2007 20:46:27 GMT"));
         final String bigContent = ".someRed { color: red; }" + StringUtils.repeat(' ', maxInMemory);
-        conn.setResponse(new URL(URL_FIRST, "style2.css"), bigContent, 200, "OK", MimeType.TEXT_CSS, headers2);
+        conn.setResponse(new URL(URL_FIRST, targetFile), bigContent, 200, "OK", MimeType.TEXT_CSS, headers2);
         conn.setResponse(new URL(URL_FIRST, "second.html"), html2);
 
         final List<NameValuePair> headers1 = new ArrayList<>();
-        headers1.add(new NameValuePair("Location", "style2.css"));
-        conn.setResponse(new URL(URL_FIRST, "style.css"), "", 302, "Moved", MimeType.TEXT_CSS, headers1);
+        headers1.add(new NameValuePair("Location", targetFile));
+        conn.setResponse(new URL(URL_FIRST, cssFile), "", 302, "Moved", MimeType.TEXT_CSS, headers1);
 
         loadPage2(html, new URL(URL_FIRST, "test.html"));
         driver.findElement(By.linkText("second page")).click();
@@ -2555,10 +2561,13 @@ public class CSSStyleSheetTest extends WebDriverTestCase {
     @Test
     @Alerts({"2", "1"})
     public void sameCachedLinkInsertRule() throws Exception {
+        // the cache of the real browsers is used for all the tests
+        final String cssFile = "style-" + UUID.randomUUID() + ".css";
+
         final String html = DOCTYPE_HTML
             + "<html><head>\n"
-            + "<link rel='stylesheet' href='style.css'>\n"
-            + "<link rel='stylesheet' href='style.css'>\n"
+            + "<link rel='stylesheet' href='" + cssFile + "'>\n"
+            + "<link rel='stylesheet' href='" + cssFile + "'>\n"
             + "<script>\n"
             + LOG_TITLE_FUNCTION
             + "  function test() {\n"
@@ -2571,7 +2580,7 @@ public class CSSStyleSheetTest extends WebDriverTestCase {
 
         final List<NameValuePair> headers = new ArrayList<>();
         headers.add(new NameValuePair("Cache-Control", "max-age=600"));
-        getMockWebConnection().setResponse(new URL(URL_FIRST, "style.css"), ".x { color: red; }",
+        getMockWebConnection().setResponse(new URL(URL_FIRST, cssFile), ".x { color: red; }",
                 200, "OK", MimeType.TEXT_CSS, headers);
 
         loadPageVerifyTitle2(html);
@@ -2585,9 +2594,12 @@ public class CSSStyleSheetTest extends WebDriverTestCase {
     @Test
     @Alerts({"1", "2", "1", "2"})
     public void cachedLinkChangedByPreviousPage() throws Exception {
+        // the cache of the real browsers is used for all the tests
+        final String cssFile = "style-" + UUID.randomUUID() + ".css";
+
         final String html = DOCTYPE_HTML
             + "<html><head>\n"
-            + "<link rel='stylesheet' href='style.css'>\n"
+            + "<link rel='stylesheet' href='" + cssFile + "'>\n"
             + "<script>\n"
             + LOG_TITLE_FUNCTION
             + "  function test() {\n"
@@ -2601,7 +2613,7 @@ public class CSSStyleSheetTest extends WebDriverTestCase {
 
         final List<NameValuePair> headers = new ArrayList<>();
         headers.add(new NameValuePair("Cache-Control", "max-age=600"));
-        getMockWebConnection().setResponse(new URL(URL_FIRST, "style.css"), ".x { color: red; }",
+        getMockWebConnection().setResponse(new URL(URL_FIRST, cssFile), ".x { color: red; }",
                 200, "OK", MimeType.TEXT_CSS, headers);
 
         final String[] expected = getExpectedAlerts();
@@ -2614,7 +2626,7 @@ public class CSSStyleSheetTest extends WebDriverTestCase {
 
         // the stylesheet is taken from the cache
         assertEquals(1L, getMockWebConnection().getRequestedUrls(URL_FIRST).stream()
-                            .filter("style.css"::equals).count());
+                            .filter(cssFile::equals).count());
     }
 
     /**
