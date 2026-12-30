@@ -19,6 +19,7 @@ import static java.nio.charset.StandardCharsets.ISO_8859_1;
 import org.apache.commons.io.IOUtils;
 import org.htmlunit.WebDriverTestCase;
 import org.htmlunit.junit.annotation.Alerts;
+import org.htmlunit.junit.annotation.HtmlUnitNYI;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 
@@ -1273,5 +1274,171 @@ public class RegExp3Test extends WebDriverTestCase {
     @Alerts("http://m.youtu.be/abcd,http,abcd")
     public void realWorld2() throws Exception {
         testEvaluate("'http://m.youtu.be/abcd'.match(/^(?:(https?):\\/\\/)?(?:(?:www|m)\\.)?youtu\\.be\\/([a-zA-Z0-9_-]+)/)");
+    }
+
+    /**
+     * A loop starting with an assertion followed by $.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"[\"ab\"]", "[\"foo bar\"]", "[\"ab\",\"ab\"]", "[\"abc\"]"})
+    public void loopBeforeEndWordBoundary() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  log(JSON.stringify(/^(?:\\b\\w+)+$/.exec('ab')));\n"
+            + "  log(JSON.stringify(/^(?:\\b\\w+\\s*)+$/.exec('foo bar')));\n"
+            + "  log(JSON.stringify(/^(?:\\b(\\w+))+$/.exec('ab')));\n"
+            + "  log(JSON.stringify(/^a(?:\\B\\w+)+$/.exec('abc')));\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * These loops never ended.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"[\"ab\"]", "[\"ab\"]", "[\"a\"]"})
+    public void loopBeforeEndNeverEnding() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  log(JSON.stringify(/(?:^\\w*)+$/.exec('ab')));\n"
+            + "  log(JSON.stringify(/a(?:(?:)b*)+$/.exec('ab')));\n"
+            + "  log(JSON.stringify(/a(?:\\b)+$/.exec('a')));\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The loop has to give back characters.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"[\"aaaaaa\"] 2", "null", "[\"a\",\"\"] 1"})
+    public void loopBeforeEndBacktracking() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var m = /(?:..??){1,3}$/.exec('aaaaaaaa');\n"
+            + "  log(JSON.stringify(m) + ' ' + m.index);\n"
+            + "  log(/a*(?:ab{0,2}a{2,}){3,}$/.exec('aaaaaaa'));\n"
+            + "  m = /(a?)(?:\\1a)+$/.exec('ba');\n"
+            + "  log(JSON.stringify(m) + ' ' + m.index);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Inside of a lookbehind the loop is matched backward.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"3", "null", "[\"b\"]"})
+    public void loopBeforeEndInLookbehind() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  log(/(?<=a[ab]+$)/.exec('aab').index);\n"
+            + "  log(/(?<!a[ab]+$)$/.exec('aab'));\n"
+            + "  log(JSON.stringify(/(?<=^(?=[ab]+$)a+)b/.exec('aab')));\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The line breaks are respected.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"[\"a\"]", "[\"a\"]", "null"})
+    public void loopBeforeEndMultiline() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  log(JSON.stringify(/[^b]+$/m.exec('a\\nb')));\n"
+            + "  log(JSON.stringify(/\\w+$/m.exec('a\\nb')));\n"
+            + "  log(JSON.stringify(/[^b]+$/.exec('a\\nb')));\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * RegExp.multiline is not a standard property.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("null")
+    @HtmlUnitNYI(CHROME = "a", EDGE = "a", FF = "a", FF_ESR = "a")
+    public void loopBeforeEndMultilineProperty() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  RegExp.multiline = true;\n"
+            + "  var m = /[^b]+$/.exec('a\\nb');\n"
+            + "  delete RegExp.multiline;\n"
+            + "  log(m);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * A hyphen before the end of the class is a literal.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"a-b_c", "2026-12-29", "true", "true"})
+    public void unicodeHyphenAtEndOfClass() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  log(/[\\w-]+/u.exec('!a-b_c d')[0]);\n"
+            + "  log(/[\\d-]+/u.exec('on 2026-12-29')[0]);\n"
+            + "  log(/^[\\p{L}-]+$/u.test('\\u00e9-\\u00df'));\n"
+            + "  log(new RegExp('^[\\\\s-]$', 'u').test('-'));\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * A class escape is not a valid bound of a range.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"SyntaxError", "SyntaxError", "SyntaxError", "SyntaxError"})
+    public void unicodeEscapeAsRangeBound() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  ['[\\\\w-a]', '[\\\\w--]', '[\\\\w-\\\\d]', '[a-\\\\d]'].forEach(p => {\n"
+            + "    try { new RegExp(p, 'u'); log('no error'); } catch (e) { log(e.name); }\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
     }
 }
