@@ -18,6 +18,8 @@ import org.htmlunit.WebDriverTestCase;
 import org.htmlunit.junit.annotation.Alerts;
 import org.htmlunit.junit.annotation.HtmlUnitNYI;
 import org.junit.jupiter.api.Test;
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
 
 /**
  * Tests for {@link PointerEvent}.
@@ -558,12 +560,14 @@ public class PointerEventTest extends WebDriverTestCase {
     }
 
     /**
-     * The label forwards the position to the checkbox.
+     * The label forwards the position to the checkbox; Firefox does this only for the clicks of the user.
      *
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"label 11 22 false", "input 11 22 false"})
+    @Alerts(DEFAULT = {"label 11 22 false", "input 11 22 false"},
+            FF = {"label 11 22 false", "input 0 0 false"},
+            FF_ESR = {"label 11 22 false", "input 0 0 false"})
     public void dispatchedClickLabel() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><body>\n"
@@ -616,5 +620,35 @@ public class PointerEventTest extends WebDriverTestCase {
             + "</script></body></html>";
 
         loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The click of the user on the label; the label forwards the position to the checkbox.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"label true", "input true", "true"})
+    public void userClickLabel() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<label id='lbl' for='chk'>label</label>\n"
+            + "<input id='chk' type='checkbox'>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var position;\n"
+            + "  document.getElementById('lbl').onclick = function(e) {\n"
+            + "    position = e.clientX + '/' + e.clientY;\n"
+            + "    log('label ' + e.isTrusted);\n"
+            + "  };\n"
+            + "  document.getElementById('chk').onclick = function(e) {\n"
+            + "    log('input ' + e.isTrusted);\n"
+            + "    log(position == e.clientX + '/' + e.clientY && position != '0/0');\n"
+            + "  };\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("lbl")).click();
+        verifyTitle2(driver, getExpectedAlerts());
     }
 }

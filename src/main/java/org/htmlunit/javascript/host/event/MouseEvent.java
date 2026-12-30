@@ -261,7 +261,17 @@ public class MouseEvent extends UIEvent {
      * @param labelEvent the click event of the label
      */
     public void initByLabel(final MouseEvent labelEvent) {
-        positionSource_ = labelEvent;
+        if (!labelEvent.isIsTrusted()
+                && getBrowserVersion().hasFeature(EVENT_MOUSE_CREATED_BY_SCRIPT_LAYER_ZERO)) {
+            // the position provided by a script is not forwarded
+            clientX_ = 0;
+            clientY_ = 0;
+            screenX_ = 0;
+            screenY_ = 0;
+        }
+        else {
+            positionSource_ = labelEvent;
+        }
         setMetaKey(labelEvent.isMetaKey());
         setDetail(labelEvent instanceof PointerEvent ? (int) labelEvent.getDetail() : 0);
     }

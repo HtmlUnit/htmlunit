@@ -140,7 +140,8 @@ public enum BrowserVersionFeatures {
 
     /**
      * The properties layerX and layerY of a mouse event created by a script are always zero; the same is true
-     * for pageX and pageY if the event is created by element.click().
+     * for pageX and pageY if the event is created by element.click(), and for the position of the event
+     * forwarded by a label.
      */
     @BrowserFeature({FF, FF_ESR})
     EVENT_MOUSE_CREATED_BY_SCRIPT_LAYER_ZERO,
