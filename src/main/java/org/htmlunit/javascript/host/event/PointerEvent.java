@@ -147,6 +147,42 @@ public class PointerEvent extends MouseEvent {
         height_ = 1;
         pointerType_ = "mouse";
         isPrimary_ = true;
+        altitudeAngle_ = Math.PI / 2d;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void initByClickMethod() {
+        super.initByClickMethod();
+        removePointer();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void initByLabel(final MouseEvent labelEvent) {
+        super.initByLabel(labelEvent);
+
+        if (labelEvent instanceof PointerEvent pointerEvent) {
+            pointerId_ = pointerEvent.pointerId_;
+            pointerType_ = pointerEvent.pointerType_;
+            isPrimary_ = pointerEvent.isPrimary_;
+        }
+        else {
+            removePointer();
+        }
+    }
+
+    /**
+     * There is no pointing device; the id -1 is reserved for this.
+     */
+    private void removePointer() {
+        pointerId_ = -1;
+        pointerType_ = "";
+        isPrimary_ = false;
     }
 
     /**

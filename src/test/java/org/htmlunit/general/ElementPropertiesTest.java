@@ -2417,19 +2417,6 @@ public class ElementPropertiesTest extends WebDriverTestCase {
             FF_ESR = "as,charset,crossOrigin,disabled,fetchPriority,href,hreflang,imageSizes,imageSrcset,integrity,"
                 + "media,referrerPolicy,rel,relList,rev,sheet,sizes,target,"
                 + "type")
-    @HtmlUnitNYI(CHROME = "as,blocking,charset,crossOrigin,disabled,fetchPriority,href,hreflang,imageSizes,imageSrcset,"
-                + "integrity,"
-                + "media,referrerPolicy,rel,relList,rev,sizes,target,"
-                + "type",
-            EDGE = "as,blocking,charset,crossOrigin,disabled,fetchPriority,href,hreflang,imageSizes,imageSrcset,"
-                + "integrity,"
-                + "media,referrerPolicy,rel,relList,rev,sizes,target,type",
-            FF_ESR = "as,charset,crossOrigin,disabled,fetchPriority,href,hreflang,imageSizes,imageSrcset,integrity,"
-                + "media,referrerPolicy,rel,relList,rev,sizes,target,"
-                + "type",
-            FF = "as,blocking,charset,crossOrigin,disabled,fetchPriority,href,hreflang,imageSizes,imageSrcset,"
-                + "integrity,"
-                + "media,referrerPolicy,rel,relList,rev,sizes,target,type")
     public void link() throws Exception {
         test("link");
     }

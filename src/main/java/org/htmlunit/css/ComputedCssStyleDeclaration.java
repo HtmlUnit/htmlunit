@@ -2111,7 +2111,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
     /**
      * Returns the CSS {@code top} attribute, replacing inherited values with the actual parent values.
      * @return the CSS {@code top} attribute, replacing inherited values with the actual parent values
-     * @deprecated as of version 5.11.0; use {@link #getTop()} instead,
+     * @deprecated as of version 6.0.0; use {@link #getTop()} instead,
      *             the CSS-wide keywords (e.g. {@code inherit}) are resolved by the computed style
      */
     @Deprecated
@@ -2134,7 +2134,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
     /**
      * Returns the CSS {@code bottom} attribute, replacing inherited values with the actual parent values.
      * @return the CSS {@code bottom} attribute, replacing inherited values with the actual parent values
-     * @deprecated as of version 5.11.0; use {@link #getBottom()} instead,
+     * @deprecated as of version 6.0.0; use {@link #getBottom()} instead,
      *             the CSS-wide keywords (e.g. {@code inherit}) are resolved by the computed style
      */
     @Deprecated
@@ -2355,7 +2355,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
     /**
      * Returns the CSS {@code position} attribute, replacing inherited values with the actual parent values.
      * @return the CSS {@code position} attribute, replacing inherited values with the actual parent values
-     * @deprecated as of version 5.11.0; use {@link #getPosition()} instead,
+     * @deprecated as of version 6.0.0; use {@link #getPosition()} instead,
      *             the CSS-wide keywords (e.g. {@code inherit}) are resolved by the computed style
      */
     @Deprecated
@@ -2378,7 +2378,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
     /**
      * Returns the CSS {@code left} attribute, replacing inherited values with the actual parent values.
      * @return the CSS {@code left} attribute, replacing inherited values with the actual parent values
-     * @deprecated as of version 5.11.0; use {@link #getLeft()} instead,
+     * @deprecated as of version 6.0.0; use {@link #getLeft()} instead,
      *             the CSS-wide keywords (e.g. {@code inherit}) are resolved by the computed style
      */
     @Deprecated
@@ -2401,7 +2401,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
     /**
      * Returns the CSS {@code right} attribute, replacing inherited values with the actual parent values.
      * @return the CSS {@code right} attribute, replacing inherited values with the actual parent values
-     * @deprecated as of version 5.11.0; use {@link #getRight()} instead,
+     * @deprecated as of version 6.0.0; use {@link #getRight()} instead,
      *             the CSS-wide keywords (e.g. {@code inherit}) are resolved by the computed style
      */
     @Deprecated

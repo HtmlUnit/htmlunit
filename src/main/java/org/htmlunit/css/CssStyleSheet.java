@@ -41,6 +41,7 @@ import java.util.function.Predicate;
 import java.util.regex.Pattern;
 
 import org.apache.commons.io.IOUtils;
+import org.apache.commons.lang3.SerializationUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.htmlunit.BrowserVersion;
@@ -165,7 +166,10 @@ public class CssStyleSheet implements Serializable {
     private static final Pattern UNESCAPE_SELECTOR = Pattern.compile("\\\\([\\[\\].:])");
 
     /** The parsed stylesheet which this host object wraps. */
-    private final CSSStyleSheetImpl wrapped_;
+    private CSSStyleSheetImpl wrapped_;
+
+    /** True if the parsed stylesheet is stored in the cache and maybe used by other style sheets also. */
+    private boolean shared_;
 
     /** The HTML element which owns this stylesheet. */
     private final HtmlElement owner_;
@@ -280,6 +284,40 @@ public class CssStyleSheet implements Serializable {
     }
 
     /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Marks the parsed stylesheet as shared: it is stored in the cache, and maybe other style sheets
+     * with the same source are using it too. A script never changes a shared stylesheet,
+     * see {@link #ensureNotShared()}.
+     * A stylesheet with imports is not shareable, because the imported stylesheets depend on the page.
+     *
+     * @return {@code true} if the parsed stylesheet can be shared
+     */
+    public boolean share() {
+        for (final AbstractCSSRuleImpl rule : wrapped_.getCssRules().getRules()) {
+            if (rule instanceof CSSImportRuleImpl) {
+                return false;
+            }
+        }
+        shared_ = true;
+        return true;
+    }
+
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Replaces a shared parsed stylesheet by an own copy. This has to be called before
+     * the rules are changed or passed to a script (that is able to change them).
+     */
+    public void ensureNotShared() {
+        if (shared_) {
+            wrapped_ = SerializationUtils.clone(wrapped_);
+            declarations_ = null;
+            shared_ = false;
+        }
+    }
+
+    /**
      * Returns this stylesheet's URI (used to resolved contained @import rules).
      * For inline styles this is the page uri.
      * @return this stylesheet's URI (used to resolved contained @import rules)
@@ -315,6 +353,52 @@ public class CssStyleSheet implements Serializable {
      */
     public void setEnabled(final boolean enabled) {
         enabled_ = enabled;
+    }
+
+    /**
+     * A style sheet already loaded by the page.
+     *
+     * @param styleSheet the parsed (and shared) style sheet
+     * @param uri the uri of the style sheet
+     * @param originClean the origin-clean flag
+     */
+    private record LoadedStyleSheet(CSSStyleSheetImpl styleSheet, String uri, boolean originClean) {
+    }
+
+    /**
+     * Returns the style sheet if this was already loaded by the page and the page is still loading.
+     *
+     * @param page the page
+     * @param element the owner of the style sheet
+     * @param link the link or {@code null} for an import
+     * @param request the request for the style sheet
+     * @return the style sheet or {@code null} if this has to be loaded
+     */
+    private static CssStyleSheet getLoadedStyleSheet(final HtmlPage page, final HtmlElement element,
+            final HtmlLink link, final WebRequest request) {
+        // the policy has to be checked for every use
+        if (page.getContentSecurityPolicy() == null
+                && page.getLoadedResource(getLoadedKey(link, request)) instanceof LoadedStyleSheet loaded) {
+            final CssStyleSheet styleSheet = new CssStyleSheet(element, loaded.styleSheet(), loaded.uri());
+            styleSheet.share();
+            styleSheet.originClean_ = loaded.originClean();
+            return styleSheet;
+        }
+        return null;
+    }
+
+    /**
+     * Returns the key of a style sheet loaded by the page; a request with CORS is a different one.
+     *
+     * @param link the link or {@code null} for an import
+     * @param request the request for the style sheet
+     * @return the key
+     */
+    private static String getLoadedKey(final HtmlLink link, final WebRequest request) {
+        final String crossOrigin = link != null && link.hasAttribute("crossorigin")
+                                        ? "cors-" + link.getAttributeDirect("crossorigin") : "no-cors";
+        return "css " + UrlUtils.normalize(request.getUrl()) + ' ' + crossOrigin
+                + ' ' + request.getDefaultResponseContentCharset().name();
     }
 
     /**
@@ -376,9 +460,11 @@ public class CssStyleSheet implements Serializable {
                     request.setRedirectFilter(trackingFilter);
                 }
 
-                // our cache is a bit strange;
-                // loadWebResponse check the cache for the web response
-                // AND also fixes the request url for the following cache lookups
+                final CssStyleSheet loaded = getLoadedStyleSheet(page, element, link, request);
+                if (loaded != null) {
+                    return loaded;
+                }
+
                 response = client.loadWebResponse(request);
                 if (response == null) {
                     // redirect blocked by the Content-Security-Policy
@@ -407,9 +493,12 @@ public class CssStyleSheet implements Serializable {
                 }
                 request.setRedirectFilter(trackingFilter);
 
-                // our cache is a bit strange;
-                // loadWebResponse check the cache for the web response
-                // AND also fixes the request url for the following cache lookups
+                final CssStyleSheet loaded = getLoadedStyleSheet(page, element, link, request);
+                if (loaded != null) {
+                    link.styleSheetLoaded();
+                    return loaded;
+                }
+
                 response = link.getWebResponse(true, request, true, type);
                 if (response == null) {
                     return new CssStyleSheet(element, "", uri);
@@ -419,24 +508,31 @@ public class CssStyleSheet implements Serializable {
             final boolean originClean = isCorsSameOrigin(link, response, origin, request.getUrl(),
                                                         crossOriginRedirect[0]);
 
-            // now we can look into the cache with the fixed request for
-            // a cached style sheet
+            uri = response.getWebRequest().getUrl().toExternalForm();
+
+            // maybe the style sheet was already parsed; the result depends on the charset
+            // (at least the one from the request is not part of the response)
             final Cache cache = client.getCache();
-            final Object fromCache = cache.getCachedObject(request);
-            if (fromCache instanceof CSSStyleSheetImpl impl) {
-                uri = request.getUrl().toExternalForm();
-                final CssStyleSheet cached = new CssStyleSheet(element, impl, uri);
+            final String cacheVariant = request.getDefaultResponseContentCharset().name();
+            final CSSStyleSheetImpl fromCache =
+                    cache.getCachedContent(response, CSSStyleSheetImpl.class, cacheVariant);
+            if (fromCache != null) {
+                final CssStyleSheet cached = new CssStyleSheet(element, fromCache, uri);
+                cached.share();
                 cached.originClean_ = originClean;
+                page.putLoadedResource(getLoadedKey(link, request), response,
+                        new LoadedStyleSheet(fromCache, uri, originClean));
+                response.cleanUp();
                 return cached;
             }
 
-            uri = response.getWebRequest().getUrl().toExternalForm();
             client.printContentIfNecessary(response);
             client.throwFailingHttpStatusCodeExceptionIfNecessary(response);
             // CSS content must have downloaded OK; go ahead and build the corresponding stylesheet.
 
-            // like the browsers, a content that can't be decoded is a network error
-            if (response.isContentEncodingError()) {
+            // like the browsers, a content that can't be decoded is a network error;
+            // the content of an error page is not a style sheet
+            if (!response.isSuccess() || response.isContentEncodingError()) {
                 return new CssStyleSheet(element, "", uri);
             }
 
@@ -464,9 +560,12 @@ public class CssStyleSheet implements Serializable {
             sheet.originClean_ = originClean;
 
             // cache the style sheet
-            if (!cache.cacheIfPossible(request, response, sheet.getWrappedSheet())) {
-                response.cleanUp();
+            if (sheet.share()) {
+                cache.cacheContent(response, CSSStyleSheetImpl.class, cacheVariant, sheet.getWrappedSheet());
+                page.putLoadedResource(getLoadedKey(link, request), response,
+                        new LoadedStyleSheet(sheet.getWrappedSheet(), uri, originClean));
             }
+            response.cleanUp();
 
             return sheet;
         }

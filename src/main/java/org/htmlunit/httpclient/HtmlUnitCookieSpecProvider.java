@@ -14,9 +14,9 @@
  */
 package org.htmlunit.httpclient;
 
-import org.apache.http.cookie.CookieSpec;
-import org.apache.http.cookie.CookieSpecProvider;
-import org.apache.http.protocol.HttpContext;
+import org.apache.hc.client5.http.cookie.CookieSpec;
+import org.apache.hc.client5.http.cookie.CookieSpecFactory;
+import org.apache.hc.core5.http.protocol.HttpContext;
 import org.htmlunit.BrowserVersion;
 
 /**
@@ -24,7 +24,7 @@ import org.htmlunit.BrowserVersion;
  *
  * @author Ronald Brill
  */
-public final class HtmlUnitCookieSpecProvider implements CookieSpecProvider {
+public final class HtmlUnitCookieSpecProvider implements CookieSpecFactory {
 
     private final BrowserVersion browserVersion_;
 

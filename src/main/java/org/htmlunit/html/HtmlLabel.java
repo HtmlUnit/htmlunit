@@ -156,7 +156,11 @@ public class HtmlLabel extends HtmlElement {
         }
 
         // not sure which page we should return
-        return element.click(false, false, false, false, true, true, true, true);
+        if (event == null) {
+            // there is no event if javascript is disabled
+            return element.click(false, false, false, false, true, true, true, true);
+        }
+        return element.clickByLabel(event);
     }
 
     /**

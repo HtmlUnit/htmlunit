@@ -33,7 +33,7 @@ import java.util.Set;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 
-import org.apache.http.auth.Credentials;
+import org.apache.hc.client5.http.auth.Credentials;
 import org.htmlunit.http.HttpUtils;
 import org.htmlunit.httpclient.HtmlUnitUsernamePasswordCredentials;
 import org.htmlunit.util.NameValuePair;
@@ -316,6 +316,40 @@ public class WebRequest implements Serializable {
     }
 
     /**
+     * Creates a copy of the given request.
+     *
+     * @param request the request to be copied
+     */
+    WebRequest(final WebRequest request) {
+        url_ = request.url_;
+        proxyHost_ = request.proxyHost_;
+        proxyPort_ = request.proxyPort_;
+        proxyScheme_ = request.proxyScheme_;
+        isSocksProxy_ = request.isSocksProxy_;
+        httpMethod_ = request.httpMethod_;
+        encodingType_ = request.encodingType_;
+        additionalHeaders_ = new HashMap<>(request.additionalHeaders_);
+        urlCredentials_ = request.urlCredentials_;
+        credentials_ = request.credentials_;
+        timeout_ = request.timeout_;
+        httpHints_ = request.httpHints_ == null ? null : EnumSet.copyOf(request.httpHints_);
+        charset_ = request.charset_;
+        defaultResponseContentCharset_ = request.defaultResponseContentCharset_;
+        requestParameters_ = request.requestParameters_;
+        requestBody_ = request.requestBody_;
+        fetchDestination_ = request.fetchDestination_;
+        fetchModeOverride_ = request.fetchModeOverride_;
+        userActivation_ = request.userActivation_;
+        cacheMode_ = request.cacheMode_;
+        requestingUrl_ = request.requestingUrl_;
+        referrer_ = request.referrer_;
+        referrerPolicy_ = request.referrerPolicy_;
+        siteForCookies_ = request.siteForCookies_;
+        redirectFilter_ = request.redirectFilter_;
+        redirectUrlMapper_ = request.redirectUrlMapper_;
+    }
+
+    /**
      * Returns the target URL.
      *
      * @return the target URL
@@ -523,7 +557,7 @@ public class WebRequest implements Serializable {
      */
     public List<NameValuePair> getParameters() {
         // developer note:
-        // this has to be in sync with org.htmlunit.HttpWebConnection.makeHttpMethod(WebRequest, HttpClientBuilder)
+        // this has to be in sync with org.htmlunit.HttpWebConnection.makeHttpMethod(WebRequest)
 
         // developer note:
         // the spring org.springframework.test.web.servlet.htmlunitHtmlUnitRequestBuilder uses

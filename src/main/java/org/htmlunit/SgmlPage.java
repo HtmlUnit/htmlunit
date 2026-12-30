@@ -87,9 +87,7 @@ public abstract class SgmlPage extends DomNode implements Page, Document {
      */
     @Override
     public void cleanUp() {
-        if (getWebClient().getCache().getCachedResponse(webResponse_.getWebRequest()) == null) {
-            webResponse_.cleanUp();
-        }
+        webResponse_.cleanUp();
     }
 
     /**

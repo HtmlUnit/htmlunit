@@ -40,7 +40,6 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
-import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -59,9 +58,9 @@ import java.util.function.UnaryOperator;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
-import org.apache.http.NoHttpResponseException;
-import org.apache.http.client.CredentialsProvider;
-import org.apache.http.cookie.MalformedCookieException;
+import org.apache.hc.client5.http.auth.CredentialsStore;
+import org.apache.hc.client5.http.cookie.MalformedCookieException;
+import org.apache.hc.core5.http.NoHttpResponseException;
 import org.htmlunit.attachment.Attachment;
 import org.htmlunit.attachment.AttachmentHandler;
 import org.htmlunit.csp.Policy;
@@ -102,7 +101,7 @@ import org.htmlunit.javascript.host.event.FocusEvent;
 import org.htmlunit.javascript.host.file.Blob;
 import org.htmlunit.javascript.host.html.HTMLIFrameElement;
 import org.htmlunit.protocol.data.DataURLConnection;
-import org.htmlunit.util.HeaderUtils;
+import org.htmlunit.protocol.javascript.JavaScriptURLConnection;
 import org.htmlunit.util.MimeType;
 import org.htmlunit.util.NameValuePair;
 import org.htmlunit.util.SerializableLock;
@@ -177,39 +176,8 @@ public class WebClient implements Serializable, AutoCloseable {
 
     static final Cleaner CLEANER = Cleaner.create();
 
-    /**
-     * These response headers are not copied from a 304 response to the cached
-     * response headers. This list is based on Chromium http_response_headers.cc
-     */
-    private static final String[] DISCARDING_304_RESPONSE_HEADER_NAMES = {
-        "connection",
-        "proxy-connection",
-        "keep-alive",
-        "www-authenticate",
-        "proxy-authenticate",
-        "proxy-authorization",
-        "te",
-        "trailer",
-        "transfer-encoding",
-        "upgrade",
-        "content-location",
-        "content-md5",
-        "etag",
-        "content-encoding",
-        "content-range",
-        "content-type",
-        "content-length",
-        "x-frame-options",
-        "x-xss-protection",
-    };
-
-    private static final String[] DISCARDING_304_HEADER_PREFIXES = {
-        "x-content-",
-        "x-webkit-"
-    };
-
     private transient WebConnection webConnection_;
-    private CredentialsProvider credentialsProvider_ = new DefaultCredentialsProvider();
+    private CredentialsStore credentialsProvider_ = new DefaultCredentialsProvider();
     private CookieManager cookieManager_ = new CookieManager();
     private WebSocketAdapterFactory webSocketAdapterFactory_;
     private transient AbstractJavaScriptEngine<?> scriptEngine_;
@@ -993,7 +961,7 @@ public class WebClient implements Serializable, AutoCloseable {
      * or Digest authentication.
      * @param credentialsProvider the new credentials provider to use to authenticate
      */
-    public void setCredentialsProvider(final CredentialsProvider credentialsProvider) {
+    public void setCredentialsProvider(final CredentialsStore credentialsProvider) {
         WebAssert.notNull("credentialsProvider", credentialsProvider);
         credentialsProvider_ = credentialsProvider;
     }
@@ -1003,7 +971,7 @@ public class WebClient implements Serializable, AutoCloseable {
      * method returns an instance of {@link DefaultCredentialsProvider}.
      * @return the credentials provider for this client instance
      */
-    public CredentialsProvider getCredentialsProvider() {
+    public CredentialsStore getCredentialsProvider() {
         return credentialsProvider_;
     }
 
@@ -1717,11 +1685,6 @@ public class WebClient implements Serializable, AutoCloseable {
             cleanUrl = UrlUtils.getUrlWithNewRef(cleanUrl, null);
         }
 
-        final WebResponse fromCache = getCache().getCachedResponse(webRequest);
-        if (fromCache != null) {
-            return new WebResponseFromCache(fromCache, webRequest);
-        }
-
         // only the percent encoding has to be decoded; a '+' is part of the file name (this is not form data)
         final byte[] fileUrl = cleanUrl.toExternalForm().getBytes(UTF_8);
         final File file = new File(new String(UrlUtils.decodeDataUrl(fileUrl, false), UTF_8).substring(5));
@@ -1737,16 +1700,26 @@ public class WebClient implements Serializable, AutoCloseable {
             return new WebResponse(responseData, webRequest, 0);
         }
 
+        // a local file is never stale, the cached one is used until the file is changed
+        final String lastModified = HttpUtils.formatDate(new Date(file.lastModified()));
+        final Cache.Entry cacheEntry = getCache().getEntry(webRequest);
+        if (cacheEntry != null
+                && lastModified.equals(cacheEntry.getResponse().getResponseHeaderValue(HttpHeader.LAST_MODIFIED))) {
+            return cacheEntry.createResponse(webRequest);
+        }
+
         final String contentType = guessContentType(file);
 
         final DownloadedContent content = new DownloadedContent.OnFile(file, false);
         final List<NameValuePair> compiledHeaders = new ArrayList<>();
         compiledHeaders.add(new NameValuePair(HttpHeader.CONTENT_TYPE, contentType));
-        compiledHeaders.add(new NameValuePair(HttpHeader.LAST_MODIFIED,
-                HttpUtils.formatDate(new Date(file.lastModified()))));
+        compiledHeaders.add(new NameValuePair(HttpHeader.LAST_MODIFIED, lastModified));
         final WebResponseData responseData = new WebResponseData(content, 200, "OK", compiledHeaders);
         final WebResponse webResponse = new WebResponse(responseData, webRequest, 0);
-        getCache().cacheIfPossible(webRequest, webResponse, null);
+        // the date has no milliseconds, another change within the same second is not detected
+        if (System.currentTimeMillis() - file.lastModified() > 2_000) {
+            getCache().cacheIfPossible(webRequest, webResponse, null);
+        }
         return webResponse;
     }
 
@@ -1834,7 +1807,8 @@ public class WebClient implements Serializable, AutoCloseable {
         if (page == null) {
             page = getPage(webWindow, WebRequest.newAboutBlankRequest());
         }
-        final ScriptResult r = page.executeJavaScript(url.toExternalForm(), "JavaScript URL", 1);
+        final ScriptResult r = page.executeJavaScript(
+                JavaScriptURLConnection.decodeScript(url.toExternalForm()), "JavaScript URL", 1);
         if (r.getJavaScriptResult() == null || ScriptResult.isUndefined(r)) {
             // No new WebResponse to produce.
             return webWindow.getEnclosedPage().getWebResponse();
@@ -1957,17 +1931,7 @@ public class WebClient implements Serializable, AutoCloseable {
         addDefaultHeaders(webRequest);
 
         // Retrieve the response, either from the cache or from the server.
-        final WebRequest.CacheMode cacheMode = webRequest.getCacheMode();
-        addCacheModeHeaders(webRequest, cacheMode);
-        final WebResponse fromCache = cacheMode == WebRequest.CacheMode.NO_STORE
-                                        || cacheMode == WebRequest.CacheMode.RELOAD
-                                    ? null
-                                    : getCache().getCachedResponse(webRequest);
-        if (fromCache == null && cacheMode == WebRequest.CacheMode.ONLY_IF_CACHED) {
-            throw new IOException("No cached response for '" + webRequest.getUrl()
-                    + "' (cache mode 'only-if-cached').");
-        }
-        final WebResponse webResponse = getWebResponseOrUseCached(webRequest, fromCache);
+        final WebResponse webResponse = new CachingResponseHandler(this).load(webRequest);
 
         // Continue according to the HTTP status code.
         final int status = webResponse.getStatusCode();
@@ -2037,109 +2001,7 @@ public class WebClient implements Serializable, AutoCloseable {
             }
         }
 
-        if (fromCache == null && cacheMode != WebRequest.CacheMode.NO_STORE) {
-            getCache().cacheIfPossible(webRequest, webResponse, null);
-        }
         return webResponse;
-    }
-
-    /**
-     * Adds the headers the fetch standard requires for the cache mode
-     * (only if the request does not already have them).
-     *
-     * @param webRequest the request
-     * @param cacheMode the cache mode
-     * @see <a href="https://fetch.spec.whatwg.org/#http-network-or-cache-fetch">Fetch Standard
-     *      - HTTP-network-or-cache fetch</a>
-     */
-    private static void addCacheModeHeaders(final WebRequest webRequest, final WebRequest.CacheMode cacheMode) {
-        if (cacheMode == WebRequest.CacheMode.NO_STORE || cacheMode == WebRequest.CacheMode.RELOAD) {
-            if (webRequest.getAdditionalHeader("Pragma") == null) {
-                webRequest.setAdditionalHeader("Pragma", "no-cache");
-            }
-            if (webRequest.getAdditionalHeader(HttpHeader.CACHE_CONTROL) == null) {
-                webRequest.setAdditionalHeader(HttpHeader.CACHE_CONTROL, "no-cache");
-            }
-        }
-        else if (cacheMode == WebRequest.CacheMode.NO_CACHE
-                && webRequest.getAdditionalHeader(HttpHeader.CACHE_CONTROL) == null) {
-            webRequest.setAdditionalHeader(HttpHeader.CACHE_CONTROL, "max-age=0");
-        }
-    }
-
-    /**
-     * Returns the cached response provided for the request if usable otherwise makes the
-     * request and returns the response.
-     * @param webRequest the request
-     * @param cached a previous cached response for the request, or {@code null}
-     */
-    private WebResponse getWebResponseOrUseCached(
-            final WebRequest webRequest, final WebResponse cached) throws IOException {
-        if (cached == null) {
-            return getWebConnection().getResponse(webRequest);
-        }
-
-        final WebRequest.CacheMode cacheMode = webRequest.getCacheMode();
-        if (cacheMode == WebRequest.CacheMode.FORCE_CACHE || cacheMode == WebRequest.CacheMode.ONLY_IF_CACHED
-                || cacheMode != WebRequest.CacheMode.NO_CACHE && !HeaderUtils.containsNoCache(cached)) {
-            return new WebResponseFromCache(cached, webRequest);
-        }
-
-        // implementation based on rfc9111 https://www.rfc-editor.org/rfc/rfc9111#name-validation
-        if (HeaderUtils.containsETag(cached)) {
-            webRequest.setAdditionalHeader(HttpHeader.IF_NONE_MATCH, cached.getResponseHeaderValue(HttpHeader.ETAG));
-        }
-        if (HeaderUtils.containsLastModified(cached)) {
-            webRequest.setAdditionalHeader(HttpHeader.IF_MODIFIED_SINCE,
-                    cached.getResponseHeaderValue(HttpHeader.LAST_MODIFIED));
-        }
-
-        final WebResponse webResponse = getWebConnection().getResponse(webRequest);
-
-        if (webResponse.getStatusCode() >= HttpStatus.INTERNAL_SERVER_ERROR_500) {
-            return new WebResponseFromCache(cached, webRequest);
-        }
-
-        if (webResponse.getStatusCode() == HttpStatus.NOT_MODIFIED_304) {
-            final Map<String, NameValuePair> header2NameValuePair = new LinkedHashMap<>();
-            for (final NameValuePair pair : cached.getResponseHeaders()) {
-                header2NameValuePair.put(pair.getName(), pair);
-            }
-            for (final NameValuePair pair : webResponse.getResponseHeaders()) {
-                if (preferHeaderFrom304Response(pair.getName())) {
-                    header2NameValuePair.put(pair.getName(), pair);
-                }
-            }
-            // WebResponse headers is unmodifiableList so we cannot update it directly
-            // instead, create a new WebResponseFromCache with updated headers
-            // then use it to replace the old cached value
-            final WebResponse updatedCached =
-                    new WebResponseFromCache(cached, new ArrayList<>(header2NameValuePair.values()), webRequest);
-            getCache().cacheIfPossible(webRequest, updatedCached, null);
-            return updatedCached;
-        }
-
-        getCache().cacheIfPossible(webRequest, webResponse, null);
-        return webResponse;
-    }
-
-    /**
-     * Returns true if the value of the specified header in a 304 Not Modified response should be
-     * adopted over any previously cached value.
-     */
-    private static boolean preferHeaderFrom304Response(final String name) {
-        final String lcName = name.toLowerCase(Locale.ROOT);
-        for (final String header : DISCARDING_304_RESPONSE_HEADER_NAMES) {
-            if (lcName.equals(header)) {
-                return false;
-            }
-        }
-        for (final String prefix : DISCARDING_304_HEADER_PREFIXES) {
-            if (lcName.startsWith(prefix)) {
-                return false;
-            }
-        }
-        return true;
     }
 
     /**

@@ -7,10 +7,151 @@
     </properties>
 
     <body>
-        <release version="5.11.0" date="xxxx xx, 2026" description="JS Threading, docu, WebAuthn, styling, Bugfixes">
+        <release version="6.0.0" date="xxxx xx, 2026" description="HttpClient 5, HTTP/2, JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri" due-to="dayfarer">
                 input type number: step='any' disables the step check; a step that is not greater than zero uses the
                 default step (1), a step of zero no longer throws an ArithmeticException.
+            </action>
+            <action type="fix" dev="rbri">
+                The percent-encoded characters of a javascript: url are decoded as UTF-8 (location, window.open(), links, forms, and
+                the src of a frame).
+            </action>
+            <action type="fix" dev="rbri">
+                The script of a form with a javascript: url as action runs in the target window; the attributes formaction
+                and formtarget of the submit button are supported also.
+            </action>
+            <action type="fix" dev="rbri">
+                The javascript: url of a sandboxed frame without 'allow-same-origin' is not run.
+            </action>
+            <action type="fix" dev="rbri">
+                The case of the protocol, leading whitespace, and tabs or line breaks inside of the protocol of a javascript: url
+                are ignored (location, links, and the src of a frame).
+            </action>
+            <action type="fix" dev="rbri">
+                The page of the link or the frame element is the one that has to be same origin-domain with the document of
+                the window navigated to a javascript: url; so the script is also not run in a document of another origin if
+                the user clicks a link. Chrome and Edge throw a SecurityError if the location is set.
+            </action>
+            <action type="fix" dev="Vidya m">
+                Like the browsers, a javascript: url is only run if the page starting the navigation is same
+                origin-domain with the document of the navigated window; setting the location, window.open(),
+                a link with a target, and the src of a frame no longer run the script in a document of
+                another origin.
+            </action>
+            <action type="update" dev="rbri">
+                INCOMPATIBLE CHANGE: Apache HttpClient 4.5 is replaced by Apache HttpClient 5.7
+                (httpclient5 5.7, httpcore5 5.5.1); the dependency org.apache.httpcomponents:httpmime
+                is replaced by org.apache.httpcomponents.client5:httpclient5. The public api uses the
+                HttpClient 5 types (e.g. org.apache.hc.client5.http.auth.AuthScope and Credentials);
+                WebClient.getCredentialsProvider()/setCredentialsProvider() use a CredentialsStore,
+                Credentials.getPassword() returns a char[]. The protected methods of HttpWebConnection
+                are changed (createHttpClientBuilder() returns a HttpAsyncClientBuilder, downloadResponse()
+                and downloadResponseBody() use a ClassicHttpResponse, createConnectionManagerBuilder() is new).
+                See the migration guide for more.
+            </action>
+            <action type="add" dev="rbri" issue="#370">
+                HTTP/2 support: https requests use HTTP/2 if the server supports it (negotiated by ALPN),
+                like the browsers plain http requests are always HTTP/1.1. The request headers have the
+                same order as for HTTP/1.1 without the connection specific headers (e.g. Host, Connection).
+                The status message of a HTTP/2 response is empty.
+            </action>
+            <action type="update" dev="rbri">
+                multipart/form-data requests are more like the ones of the browsers: the boundary has the same format,
+                the names of the fields are encoded using the charset of the form (this was only done if there was
+                also a file with a non ASCII name), and the Content-Type has no charset parameter anymore.
+            </action>
+            <action type="update" dev="rbri">
+                The user name and password for the basic authentication are encoded as UTF-8 like in the browsers.
+                The cookies of a response asking for the authentication are part of the request with the credentials.
+            </action>
+            <action type="update" dev="rbri">
+                CORS preflight requests and DELETE requests without content have no Content-Length header anymore.
+            </action>
+            <action type="fix" dev="rbri">
+                The path of the request url is compared with the path of the cookies without decoding it.
+            </action>
+            <action type="remove" dev="rbri">
+                Not supported anymore because of HttpClient 5: the authentication schemes Negotiate and Kerberos,
+                versioned cookies (RFC 2965 Cookie2/Set-Cookie2, the version and comment attributes; the browsers
+                ignore them too), SOCKS proxies supporting version 4 only, and the retry using SSLv3 only (if the
+                SSLv3 handshake failed). The classes HtmlUnitSSLConnectionSocketFactory,
+                SocksConnectionSocketFactory, HtmlUnitRedirectStrategie, HtmlUnitHttpRequestExecutor, HttpDelete,
+                HttpOptions, HtmlUnitVersionAttributeHandler and HtmlUnitBrowserCompatCookieHeaderValueFormatter
+                of the package org.htmlunit.httpclient are removed; HtmlUnitTlsStrategy is new.
+            </action>
+            <action type="fix" dev="rbri">
+                element.click(): like in the browsers the click event has no position (clientX, offsetX, screenX, ...
+                are 0), no click count and no pointer; and there are no longer mousedown and mouseup events.
+            </action>
+            <action type="fix" dev="rbri">
+                The click event a label forwards to the labeled element has the position, the modifier keys and the
+                pointer of the click on the label, and is only trusted if the click on the label is trusted. A label
+                ignores the click in Firefox if a modifier key is pressed.
+            </action>
+            <action type="update" dev="rbri">
+                A style sheet used more than once by a page (link or @import) is loaded only once as long as the page is
+                loading, independent of the caching headers; the same is done for scripts in Chrome and Edge.
+            </action>
+            <action type="fix" dev="rbri">
+                The content of an error page (e.g. 404) is no longer used as style sheet if
+                WebClientOptions.setThrowExceptionOnFailingStatusCode(false) is set.
+            </action>
+            <action type="fix" dev="rbri">
+                Changing the content of a style element (textContent, innerHTML, text nodes) or the type attribute
+                has an effect also if the styles were already used; there is a new style sheet like in the browsers.
+            </action>
+            <action type="add" dev="rbri">
+                HTMLLinkElement.sheet implemented; HTMLStyleElement.sheet is null if the element is not part of the
+                document or the type is not css. A style sheet link removed and added again loads the style sheet again.
+            </action>
+            <action type="fix" dev="rbri">
+                location.reload() and HtmlPage.refresh() always ask the server for the page; before there was
+                no request if the page was stored in the cache.
+            </action>
+            <action type="update" dev="rbri">
+                Cache: the caching of the responses is rewritten and follows RFC 9111 like the browsers. Stale responses
+                (and responses with an ETag or Last-Modified header only) are now stored also, and validated by a
+                conditional request (If-None-Match/If-Modified-Since). A script or style sheet is not
+                compiled/parsed again if the server responds with 304.
+            </action>
+            <action type="fix" dev="rbri">
+                Cache: respect the headers Vary, Age, Date, must-revalidate and Pragma; ignore s-maxage (only for shared
+                caches); Expires dates within the next ten minutes are no longer ignored; the names of the Cache-Control
+                directives have to match, and all Cache-Control headers are used.
+            </action>
+            <action type="fix" dev="rbri">
+                Cache: a successful POST, PUT, DELETE or PATCH request removes the stored response for this url; partial
+                responses (206) are no longer stored; the request headers Cache-Control, Pragma, Range and
+                If-None-Match (and similar) are respected.
+            </action>
+            <action type="fix" dev="rbri">
+                Cache: a temporary redirect is no longer skipped the next time if the target (script, style sheet) is
+                stored; permanent redirects are stored.
+            </action>
+            <action type="fix" dev="rbri">
+                Cache: the content of a large response is no longer deleted if the response is removed from the cache but
+                still in use (e.g. by a page); a cached script used with another charset is compiled again.
+            </action>
+            <action type="fix" dev="rbri">
+                CSS: changing the rules of a style sheet by a script (e.g. insertRule()) no longer changes other style
+                sheets with the same content or the same (cached) url; this includes the style sheets of the pages
+                loaded later. The same inline style with an @import on two pages no longer uses the imported style
+                sheet of the first page.
+            </action>
+            <action type="fix" dev="rbri">
+                core-js: RegExp: fix loops before $ that wrongly skipped backtracking. Patterns like /^(?:\b\w+)+$/
+                did not match, matched the wrong text or never ended.
+            </action>
+            <action type="fix" dev="rbri">
+                core-js: Parser: allow declarations (let, const, function) in functions and catch blocks inside of
+                unbraced loop and if bodies (#2622).
+            </action>
+            <action type="fix" dev="RhinoTeam">
+                core-js: RegExp: allow a trailing '-' after an escape in unicode mode (e.g. /[\w-]/u).
+            </action>
+            <action type="fix" dev="RhinoTeam">
+                core-js: Find the home object for a direct eval in a nested scope; eval('super.x') is no longer a
+                SyntaxError inside of a catch clause, a with statement or a block with a lexical declaration.
             </action>
             <action type="update" dev="rbri">
                 The host classes DOMRect and DOMRectList are moved from the package org.htmlunit.javascript.host

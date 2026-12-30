@@ -1489,6 +1489,31 @@ public class CookieManagerTest extends WebDriverTestCase {
                 "__Host-c=1; Secure; Domain=127.0.0.1; Path=/");
     }
 
+    /**
+     * The path is compared without any decoding.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"c1=1; c3=3", "c1=1; c3=3"})
+    public void pathEncoded() throws Exception {
+        final List<NameValuePair> responseHeader = new ArrayList<>();
+        responseHeader.add(new NameValuePair("Set-Cookie", "c1=1; Path=/a%20b"));
+        responseHeader.add(new NameValuePair("Set-Cookie", "c2=2; Path=/a b"));
+        responseHeader.add(new NameValuePair("Set-Cookie", "c3=3"));
+        getMockWebConnection().setDefaultResponse(HTML_ALERT_COOKIE, 200, "OK", MimeType.TEXT_HTML, responseHeader);
+        loadPage2(new URL(URL_FIRST, "/a%20b/first"), StandardCharsets.ISO_8859_1);
+
+        getMockWebConnection().setDefaultResponse(HTML_ALERT_COOKIE);
+        loadPage2(new URL(URL_FIRST, "/a%20b/second"), StandardCharsets.ISO_8859_1);
+        verifyTitle2(getWebDriver(), getExpectedAlerts()[0]);
+
+        // there is no fixed order
+        final String[] sent = getMockWebConnection().getLastAdditionalHeaders().get(HttpHeader.COOKIE).split("; ");
+        Arrays.sort(sent);
+        assertEquals(getExpectedAlerts()[1], String.join("; ", sent));
+    }
+
     // the page served from an ip address (same server as localhost)
     private static URL urlIp() throws MalformedURLException {
         return new URL("http://127.0.0.1:" + PORT + "/");

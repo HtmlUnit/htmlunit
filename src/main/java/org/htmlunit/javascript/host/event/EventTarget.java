@@ -381,8 +381,7 @@ public class EventTarget extends HtmlUnitScriptable {
                 final HtmlElement element = label.getLabeledElement();
                 if (element != null && element != getDomNodeOrNull()) {
                     try {
-                        element.click(event.isShiftKey(), event.isCtrlKey(), event.isAltKey(),
-                                        false, true, true, true, true);
+                        element.clickByLabel(event);
                     }
                     catch (final IOException ignored) {
                         // ignore for now

@@ -138,7 +138,11 @@ public enum BrowserVersionFeatures {
     @BrowserFeature({CHROME, EDGE})
     EVENT_LISTENER_SIGNAL_REMOVES_BY_CALLBACK,
 
-    /** The properties layerX and layerY of a mouse event created by a script are always zero. */
+    /**
+     * The properties layerX and layerY of a mouse event created by a script are always zero; the same is true
+     * for pageX and pageY if the event is created by element.click(), and for the position of the event
+     * forwarded by a label.
+     */
     @BrowserFeature({FF, FF_ESR})
     EVENT_MOUSE_CREATED_BY_SCRIPT_LAYER_ZERO,
 
@@ -239,6 +243,10 @@ public enum BrowserVersionFeatures {
     @BrowserFeature({CHROME, EDGE})
     HTMLINPUT_TYPE_WEEK_SUPPORTED,
 
+    /** A label ignores the click (the labeled element is not clicked) if a modifier key is pressed. */
+    @BrowserFeature({FF, FF_ESR})
+    HTMLLABEL_MODIFIER_KEY_IGNORES_CLICK,
+
     /** The {@code as} property of a link supports audio and video. */
     @BrowserFeature({FF, FF_ESR})
     HTMLLINK_AS_AUDIO_VIDEO,
@@ -250,6 +258,10 @@ public enum BrowserVersionFeatures {
     /** If the type is present for a link only use if type is text/css. */
     @BrowserFeature({CHROME, EDGE})
     HTMLLINK_CHECK_TYPE_FOR_STYLESHEET,
+
+    /** A script already loaded by the page is used again without a request, as long as the page is loading. */
+    @BrowserFeature({CHROME, EDGE})
+    HTMLSCRIPT_REUSED_WHILE_LOADING,
 
     /**
      * Enabling an option or optgroup, or changing the size of the select, selects the default option
@@ -289,6 +301,10 @@ public enum BrowserVersionFeatures {
     /** Browser sends Priority headers. */
     @BrowserFeature({FF, FF_ESR})
     HTTP_HEADER_PRIORITY,
+
+    /** The boundary of a multipart/form-data request starts with '----geckoformboundary'. */
+    @BrowserFeature({FF, FF_ESR})
+    HTTP_MULTIPART_BOUNDARY_GECKO,
 
     /**
      * The anchor pathname detects url's starting with one letter as file url's
@@ -490,6 +506,10 @@ public enum BrowserVersionFeatures {
     /** The named properties of a form and the document (e.g. {@code form.inputName}) can't be deleted by a script. */
     @BrowserFeature({FF, FF_ESR})
     JS_LEGACY_NAMED_PROPERTIES_PERMANENT,
+
+    /** Setting the location of a cross-origin window to a javascript: url throws a SecurityError. */
+    @BrowserFeature({CHROME, EDGE})
+    JS_LOCATION_JAVASCRIPT_URL_CROSS_ORIGIN_THROWS,
 
     /** Setting location.protocol does not navigate if the url is not changed (e.g. 'file:' for an url with port). */
     @BrowserFeature({FF, FF_ESR})

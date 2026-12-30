@@ -16,7 +16,10 @@ package org.htmlunit.javascript.host.event;
 
 import org.htmlunit.WebDriverTestCase;
 import org.htmlunit.junit.annotation.Alerts;
+import org.htmlunit.junit.annotation.HtmlUnitNYI;
 import org.junit.jupiter.api.Test;
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
 
 /**
  * Tests for {@link PointerEvent}.
@@ -391,5 +394,261 @@ public class PointerEventTest extends WebDriverTestCase {
             + "</html>";
 
         loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * There is no position if the event is created by the click() method.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"0 0", "0 0", "0 0", "0 0"})
+    public void clickMethodCoordinates() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var div = document.createElement('div');\n"
+            + "  div.style = 'position: absolute; left: 50px; top: 40px; width: 100px; height: 20px';\n"
+            + "  document.body.appendChild(div);\n"
+            + "  div.onclick = function(e) {\n"
+            + "    log(e.clientX + ' ' + e.clientY);\n"
+            + "    log(e.x + ' ' + e.y);\n"
+            + "    log(e.offsetX + ' ' + e.offsetY);\n"
+            + "    log(e.screenX + ' ' + e.screenY);\n"
+            + "  };\n"
+            + "  div.click();\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * There is no pointing device if the event is created by the click() method.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"0", "-1", "\"\"", "0", "false"})
+    public void clickMethodNoPointer() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var div = document.createElement('div');\n"
+            + "  div.style = 'position: absolute; left: 50px; top: 40px; width: 100px; height: 20px';\n"
+            + "  document.body.appendChild(div);\n"
+            + "  div.onclick = function(e) {\n"
+            + "    log(e.detail);\n"
+            + "    log(e.pointerId);\n"
+            + "    log('\"' + e.pointerType + '\"');\n"
+            + "    log(e.button);\n"
+            + "    log(e.isTrusted);\n"
+            + "  };\n"
+            + "  div.click();\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The pointer has the default size.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1 1", "0", "1.5707963267948966 0"})
+    public void clickMethodSize() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var div = document.createElement('div');\n"
+            + "  div.style = 'position: absolute; left: 50px; top: 40px; width: 100px; height: 20px';\n"
+            + "  document.body.appendChild(div);\n"
+            + "  div.onclick = function(e) {\n"
+            + "    log(e.width + ' ' + e.height);\n"
+            + "    log(e.pressure);\n"
+            + "    log(e.altitudeAngle + ' ' + e.azimuthAngle);\n"
+            + "  };\n"
+            + "  div.click();\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * A pointer event without a pointer.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = "false",
+            FF = "true",
+            FF_ESR = "true")
+    @HtmlUnitNYI(FF = "false",
+            FF_ESR = "false")
+    public void clickMethodIsPrimary() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var div = document.createElement('div');\n"
+            + "  div.style = 'position: absolute; left: 50px; top: 40px; width: 100px; height: 20px';\n"
+            + "  document.body.appendChild(div);\n"
+            + "  div.onclick = function(e) { log(e.isPrimary); };\n"
+            + "  div.click();\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The click() method only fires the click event.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("click")
+    public void clickMethodNoMouseEvents() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var div = document.createElement('div');\n"
+            + "  div.style = 'position: absolute; left: 50px; top: 40px; width: 100px; height: 20px';\n"
+            + "  document.body.appendChild(div);\n"
+            + "  ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click'].forEach(\n"
+            + "      t => div.addEventListener(t, e => log(e.type)));\n"
+            + "  div.click();\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The label forwards the event to the checkbox.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"label 0 0 0 -1 false", "input 0 0 0 -1 false", "true"})
+    public void clickMethodLabel() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var label = document.createElement('label');\n"
+            + "  var input = document.createElement('input');\n"
+            + "  input.type = 'checkbox';\n"
+            + "  input.id = 'chk';\n"
+            + "  label.htmlFor = 'chk';\n"
+            + "  label.textContent = 'label';\n"
+            + "  document.body.appendChild(label);\n"
+            + "  document.body.appendChild(input);\n"
+            + "  function handler(e) {\n"
+            + "    log(e.target.localName + ' ' + e.clientX + ' ' + e.clientY + ' ' + e.detail\n"
+            + "        + ' ' + e.pointerId + ' ' + e.isTrusted);\n"
+            + "  }\n"
+            + "  label.onclick = handler;\n"
+            + "  input.onclick = handler;\n"
+            + "  label.click();\n"
+            + "  log(input.checked);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The label forwards the position to the checkbox; Firefox does this only for the clicks of the user.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"label 11 22 false", "input 11 22 false"},
+            FF = {"label 11 22 false", "input 0 0 false"},
+            FF_ESR = {"label 11 22 false", "input 0 0 false"})
+    public void dispatchedClickLabel() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var label = document.createElement('label');\n"
+            + "  var input = document.createElement('input');\n"
+            + "  input.type = 'checkbox';\n"
+            + "  label.appendChild(input);\n"
+            + "  document.body.appendChild(label);\n"
+            + "  function handler(e) {\n"
+            + "    if (e.eventPhase == 2) {\n"
+            + "      log(e.target.localName + ' ' + e.clientX + ' ' + e.clientY + ' ' + e.isTrusted);\n"
+            + "    }\n"
+            + "  }\n"
+            + "  label.onclick = handler;\n"
+            + "  input.onclick = handler;\n"
+            + "  label.dispatchEvent(new MouseEvent('click',\n"
+            + "      { bubbles: true, cancelable: true, clientX: 11, clientY: 22 }));\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Firefox does not forward the click if a modifier key is pressed.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"ctrlKey true true", "shiftKey true true", "altKey true true", "metaKey true true"},
+            FF = {"ctrlKey false -", "shiftKey false -", "altKey false -", "metaKey false -"},
+            FF_ESR = {"ctrlKey false -", "shiftKey false -", "altKey false -", "metaKey false -"})
+    public void dispatchedClickLabelModifierKeys() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  ['ctrlKey', 'shiftKey', 'altKey', 'metaKey'].forEach(key => {\n"
+            + "    var label = document.createElement('label');\n"
+            + "    var input = document.createElement('input');\n"
+            + "    input.type = 'checkbox';\n"
+            + "    label.appendChild(input);\n"
+            + "    document.body.appendChild(label);\n"
+            + "    var pressed = '-';\n"
+            + "    input.onclick = function(e) { pressed = e[key]; };\n"
+            + "    label.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, [key]: true }));\n"
+            + "    log(key + ' ' + input.checked + ' ' + pressed);\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The click of the user on the label; the label forwards the position to the checkbox.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"label true", "input true", "true"})
+    public void userClickLabel() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<label id='lbl' for='chk'>label</label>\n"
+            + "<input id='chk' type='checkbox'>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var position;\n"
+            + "  document.getElementById('lbl').onclick = function(e) {\n"
+            + "    position = e.clientX + '/' + e.clientY;\n"
+            + "    log('label ' + e.isTrusted);\n"
+            + "  };\n"
+            + "  document.getElementById('chk').onclick = function(e) {\n"
+            + "    log('input ' + e.isTrusted);\n"
+            + "    log(position == e.clientX + '/' + e.clientY && position != '0/0');\n"
+            + "  };\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("lbl")).click();
+        verifyTitle2(driver, getExpectedAlerts());
     }
 }

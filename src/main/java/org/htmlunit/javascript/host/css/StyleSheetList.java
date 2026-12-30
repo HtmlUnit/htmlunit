@@ -128,14 +128,17 @@ public class StyleSheetList extends HtmlUnitScriptable {
                                     || (!allMedia && "media".equalsIgnoreCase(event.getName())))) {
                         return EffectOnCache.RESET;
                     }
+                    if (node instanceof HtmlStyle && "type".equalsIgnoreCase(event.getName())) {
+                        return EffectOnCache.RESET;
+                    }
                     return EffectOnCache.NONE;
                 });
 
         nodes.setIsMatchingPredicate(
                 (Predicate<DomNode> & Serializable)
                 node -> {
-                    if (node instanceof HtmlStyle) {
-                        return true;
+                    if (node instanceof HtmlStyle style) {
+                        return style.isStyleSheet();
                     }
                     if (node instanceof HtmlLink link) {
                         return allMedia ? link.isStyleSheetLink() : link.isActiveStyleSheetLink();

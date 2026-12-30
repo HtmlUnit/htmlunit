@@ -18,6 +18,8 @@ import static org.htmlunit.BrowserVersionFeatures.CSP_FORM_ACTION_REDIRECTS_NOT_
 import static org.htmlunit.BrowserVersionFeatures.FORM_IGNORE_REL_NOREFERRER;
 import static org.htmlunit.BrowserVersionFeatures.FORM_SUBMISSION_HEADER_CACHE_CONTROL_MAX_AGE;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.nio.charset.Charset;
@@ -182,32 +184,34 @@ public class HtmlForm extends HtmlElement {
         }
         final WebClient webClient = htmlPage.getWebClient();
 
-        if (webClient.isJavaScriptEnabled()) {
-            if (validateAndFireEvent && !validateAndFireSubmitEvent(submitElement)) {
-                return;
-            }
-
-            final String action = getActionAttribute().trim();
-            if (StringUtils.startsWithIgnoreCase(action, JavaScriptURLConnection.JAVASCRIPT_PREFIX)) {
-                // form-action is checked before the script-src check of the javascript url
-                final URL actionUrl = UrlUtils.toUrlSafe(action);
-                if (ContentSecurityPolicy.allowsFormAction(htmlPage, actionUrl, actionUrl)
-                        && ContentSecurityPolicy.allowsJavaScriptUrl(htmlPage, this, action)) {
-                    htmlPage.executeJavaScript(action, "Form action", getStartLineNumber());
-                }
-                return;
-            }
-        }
-        else {
-            if (StringUtils.startsWithIgnoreCase(getActionAttribute(), JavaScriptURLConnection.JAVASCRIPT_PREFIX)) {
-                // The action is JavaScript but JavaScript isn't enabled.
-                return;
-            }
+        if (webClient.isJavaScriptEnabled()
+                && validateAndFireEvent && !validateAndFireSubmitEvent(submitElement)) {
+            return;
         }
 
         // html5 attribute's support
         if (submitElement != null) {
             updateHtml5Attributes(submitElement);
+        }
+
+        final String script = JavaScriptURLConnection.getScript(getActionAttribute());
+        if (script != null) {
+            if (webClient.isJavaScriptEnabled()) {
+                final String jsUrl = JavaScriptURLConnection.JAVASCRIPT_PREFIX + script;
+                // form-action is checked before the script-src check of the javascript url
+                final URL actionUrl = UrlUtils.toUrlSafe(jsUrl);
+                if (ContentSecurityPolicy.allowsFormAction(htmlPage, actionUrl, actionUrl)
+                        && ContentSecurityPolicy.allowsJavaScriptUrl(htmlPage, this, jsUrl)) {
+                    try {
+                        HyperlinkElementSupport.runJavaScriptUrl(htmlPage, this,
+                                htmlPage.getResolvedTarget(getTargetAttribute()), script, "Form action");
+                    }
+                    catch (final IOException e) {
+                        throw new UncheckedIOException(e);
+                    }
+                }
+            }
+            return;
         }
 
         // dialog support

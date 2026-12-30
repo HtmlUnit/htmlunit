@@ -246,7 +246,7 @@ Add the snapshot repository and dependency to your `pom.xml`:
       <dependency>
           <groupId>org.htmlunit</groupId>
           <artifactId>htmlunit</artifactId>
-          <version>5.11.0-SNAPSHOT</version>
+          <version>6.0.0-SNAPSHOT</version>
       </dependency>
       <!-- ... -->
     </dependencies>
@@ -265,7 +265,7 @@ repositories {
 }
 // ...
 dependencies {
-    implementation group: 'org.htmlunit', name: 'htmlunit', version: '5.11.0-SNAPSHOT'
+    implementation group: 'org.htmlunit', name: 'htmlunit', version: '6.0.0-SNAPSHOT'
   // ...
 }
 ```

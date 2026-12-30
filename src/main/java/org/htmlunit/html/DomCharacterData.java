@@ -61,6 +61,10 @@ public abstract class DomCharacterData extends DomNode implements CharacterData 
         final String oldData = data_;
         data_ = data;
 
+        if (getParentNode() instanceof HtmlStyle style) {
+            style.contentChanged();
+        }
+
         final SgmlPage page = getPage();
         if (page == null || page.isCharacterDataChangeListenerInUse()) {
             fireCharacterDataChanged(this, oldData);

@@ -51,6 +51,18 @@ public final class HttpHeader {
     /** If-Modified-Since. */
     public static final String IF_MODIFIED_SINCE = "If-Modified-Since";
 
+    /** Age. */
+    public static final String AGE = "Age";
+
+    /** Date. */
+    public static final String DATE = "Date";
+
+    /** Pragma. */
+    public static final String PRAGMA = "Pragma";
+
+    /** Vary. */
+    public static final String VARY = "Vary";
+
     /** Expires. */
     public static final String EXPIRES = "Expires";
 

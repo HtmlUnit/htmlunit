@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.net.URL;
 
-import org.apache.http.cookie.MalformedCookieException;
+import org.apache.hc.client5.http.cookie.MalformedCookieException;
 import org.htmlunit.BrowserVersion;
 import org.junit.jupiter.api.Test;
 

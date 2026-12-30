@@ -371,6 +371,9 @@ public class CSSStyleSheet extends StyleSheet {
 
     private void initCssRules() {
         if (cssRules_ == null) {
+            // from now on the script is able to change the rules
+            getCssStyleSheet().ensureNotShared();
+
             cssRules_ = new CSSRuleList(this);
             cssRulesIndexFix_ = new ArrayList<>();
             refreshCssRules();

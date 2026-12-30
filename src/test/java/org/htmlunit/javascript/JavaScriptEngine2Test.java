@@ -1893,4 +1893,331 @@ public class JavaScriptEngine2Test extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * The minified code from the issue.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"a", "a"})
+    public void functionInFor() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  for(var n=0;n<2;n++)!function(){function a(){log('a')}a()}();\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * A function called by a loop without braces.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "2", "ab"})
+    public void letAndConstInFunction() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  for (var i of [1, 2]) (function() { let x = i; const y = x; log(y); })();\n"
+            + "  var s = '';\n"
+            + "  for (var k in { a: 1, b: 2 }) [k].forEach(e => { const c = e; s += c; });\n"
+            + "  log(s);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * A function called by an if statement without braces.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"if", "else"})
+    public void functionInIfElse() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  if (true) (function() { let x = 'if'; log(x); })();\n"
+            + "  if (false); else (function() { function f() { log('else'); } f(); })();\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * A function called by a while loop without braces.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"3", "6"})
+    public void functionInWhile() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var i = 0;\n"
+            + "  while (i < 3) (function() { let x = 1; function f() { i += x; } f(); })();\n"
+            + "  log(i);\n"
+            + "  do (() => { const x = 1; i += x; })(); while (i < 6);\n"
+            + "  log(i);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * All kinds of declarations inside of a catch block.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"e0", "e1"})
+    public void catchBlockInFor() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  for (var i = 0; i < 2; i++) try { throw 'e' + i; } catch (e) {\n"
+            + "    let x = e; const y = x; function f() { return y; }\n"
+            + "    log(f());\n"
+            + "  }\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * All kinds of declarations inside of a catch block.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("if")
+    public void catchBlockInIf() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  if (true) try { throw 'if'; } catch (e) { let x = e; const y = x; log(y); }\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The closures have their own variables.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("0,1,2")
+    public void newVariableForEveryIteration() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var l = [];\n"
+            + "  for (var i = 0; i < 3; i++) (function() { let x = i; l.push(() => x); })();\n"
+            + "  log(l.map(f => f()).join());\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The declaration itself is still not allowed as body.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"SyntaxError", "SyntaxError", "SyntaxError", "SyntaxError", "SyntaxError"})
+    public void declarationAsBody() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  ['while (false) let x = 1;', 'for (;false;) const x = 1;', 'if (false) let x = 1;', 'for (;false;) function f() {}',\n"
+            + "    'while (false) try { throw 1; } catch (e) { let a; } while (false) let x = 1;'].forEach(code => {\n"
+            + "    try { new Function(code); log('no error'); } catch (e) { log(e.name); }\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Directly inside of the method.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("proto")
+    public void evalInMethod() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var obj = {\n"
+            + "    f() {\n"
+            + "      return eval('super.x');\n"
+            + "    }\n"
+            + "  };\n"
+            + "  Object.setPrototypeOf(obj, { x: 'proto' });\n"
+            + "  log(obj.f());\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Inside of a catch block.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("proto")
+    public void evalInCatch() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var obj = {\n"
+            + "    f() {\n"
+            + "      try { throw 1; } catch (e) { return eval('super.x'); }\n"
+            + "    }\n"
+            + "  };\n"
+            + "  Object.setPrototypeOf(obj, { x: 'proto' });\n"
+            + "  log(obj.f());\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Inside of a with statement.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("proto")
+    public void evalInWith() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var obj = {\n"
+            + "    f() {\n"
+            + "      with ({ }) { return eval('super.x'); }\n"
+            + "    }\n"
+            + "  };\n"
+            + "  Object.setPrototypeOf(obj, { x: 'proto' });\n"
+            + "  log(obj.f());\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Inside of a block with a lexical declaration.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("proto")
+    public void evalInBlock() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var obj = {\n"
+            + "    f() {\n"
+            + "      { let n = 0; return eval('super.x'); }\n"
+            + "    }\n"
+            + "  };\n"
+            + "  Object.setPrototypeOf(obj, { x: 'proto' });\n"
+            + "  log(obj.f());\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Inside of a loop with a lexical declaration.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("proto")
+    public void evalInForLet() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var obj = {\n"
+            + "    f() {\n"
+            + "      for (let i = 0; i < 1; i++) { return eval('super.x'); }\n"
+            + "    }\n"
+            + "  };\n"
+            + "  Object.setPrototypeOf(obj, { x: 'proto' });\n"
+            + "  log(obj.f());\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * An arrow function uses the home object of the method.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("proto")
+    public void evalInArrowFunction() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var obj = {\n"
+            + "    f() {\n"
+            + "      { let n = 0; return (() => eval('super.x'))(); }\n"
+            + "    }\n"
+            + "  };\n"
+            + "  Object.setPrototypeOf(obj, { x: 'proto' });\n"
+            + "  log(obj.f());\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * A nested function has no home object.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("SyntaxError")
+    public void evalInNestedFunction() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var obj = {\n"
+            + "    f() {\n"
+            + "      { let n = 0; return (function() { try { return eval('super.x'); } catch (e) { return e.name; } })(); }\n"
+            + "    }\n"
+            + "  };\n"
+            + "  log(obj.f());\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

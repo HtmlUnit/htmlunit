@@ -14,13 +14,13 @@
  */
 package org.htmlunit.httpclient;
 
-import java.util.Date;
+import java.time.Instant;
 import java.util.regex.Pattern;
 
-import org.apache.http.cookie.MalformedCookieException;
-import org.apache.http.cookie.SetCookie;
-import org.apache.http.impl.cookie.BasicMaxAgeHandler;
-import org.apache.http.util.Args;
+import org.apache.hc.client5.http.cookie.MalformedCookieException;
+import org.apache.hc.client5.http.cookie.SetCookie;
+import org.apache.hc.client5.http.impl.cookie.BasicMaxAgeHandler;
+import org.apache.hc.core5.util.Args;
 
 /**
  * Customized BasicMaxAgeHandler for HtmlUnit.
@@ -47,7 +47,7 @@ final class HtmlUnitMaxAgeHandler extends BasicMaxAgeHandler {
             throw new MalformedCookieException("Invalid 'max-age' attribute: " + value);
         }
         if (value.startsWith("-")) {
-            cookie.setExpiryDate(new Date(0L));
+            cookie.setExpiryDate(Instant.EPOCH);
             return;
         }
         int age;
@@ -57,7 +57,7 @@ final class HtmlUnitMaxAgeHandler extends BasicMaxAgeHandler {
         catch (final NumberFormatException e) {
             age = MAX_MAX_AGE;
         }
-        cookie.setExpiryDate(new Date(System.currentTimeMillis() + age * 1000L));
+        cookie.setExpiryDate(Instant.now().plusSeconds(age));
     }
 
 }

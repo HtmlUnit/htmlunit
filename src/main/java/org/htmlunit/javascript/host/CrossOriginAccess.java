@@ -18,6 +18,7 @@ import java.util.Set;
 
 import org.htmlunit.DocumentOrigin;
 import org.htmlunit.Page;
+import org.htmlunit.WebWindow;
 import org.htmlunit.corejs.javascript.ACallFrame;
 import org.htmlunit.corejs.javascript.Context;
 import org.htmlunit.corejs.javascript.RhinoException;
@@ -132,6 +133,34 @@ public final class CrossOriginAccess {
         }
         final String domain = getExplicitDomain(accessingOriginPage);
         return domain != null && domain.equals(getExplicitDomain(targetOriginPage));
+    }
+
+    /**
+     * Returns whether the {@code javascript:} url of a navigation may be run in the document of
+     * the given window. Like in the browsers the initiator of the navigation has to be same
+     * origin-domain with the document of the navigated window; otherwise the navigation is aborted
+     * and the document is left untouched (the {@link org.htmlunit.IncorrectnessListener} is notified).
+     *
+     * @param initiator the window starting the navigation: the window of the page of the link, form, or frame
+     *        element or the window of the running script (see {@link #getCurrentWindow()});
+     *        if this is no {@link Window} (a navigation started from Java) the script is run
+     * @param targetWindow the window to be navigated
+     * @param url the {@code javascript:} url
+     * @param origin the object reported to the {@link org.htmlunit.IncorrectnessListener}
+     * @return true if the script may be run
+     * @see <a href="https://html.spec.whatwg.org/multipage/browsing-the-web.html#navigate-to-a-javascript:-url">
+     *     HTML Living Standard - navigate to a javascript: URL</a>
+     */
+    public static boolean allowsJavaScriptUrl(final Object initiator, final WebWindow targetWindow,
+            final String url, final Object origin) {
+        final Object target = targetWindow.getScriptableObject();
+        if (!(initiator instanceof Window initiatorWindow) || !(target instanceof Window window)
+                || isSameOriginDomain(initiatorWindow, window)) {
+            return true;
+        }
+        targetWindow.getWebClient().getIncorrectnessListener().notify(
+                "Unsafe attempt to run the javascript: url '" + url + "' in a document of another origin.", origin);
+        return false;
     }
 
     /**

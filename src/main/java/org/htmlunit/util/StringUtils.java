@@ -350,11 +350,11 @@ public final class StringUtils {
      *
      * @param s the string to escape
      * @return the escaped form of the specified string
-     * @deprecated as of version 5.11.0; use {@link XmlUtils#escapeXmlText(String)} for the XML serialization
+     * @deprecated as of version 6.0.0; use {@link XmlUtils#escapeXmlText(String)} for the XML serialization
      *             (innerHTML, outerHTML, XMLSerializer) or {@link XmlUtils#escapeTextForAsXml(String)}
      *             for asXml()
      */
-    @Deprecated(since = "5.11.0", forRemoval = true)
+    @Deprecated(since = "6.0.0", forRemoval = true)
     public static String escapeXmlChars(final String s) {
         return XmlUtils.escapeXmlText(s);
     }
@@ -366,10 +366,10 @@ public final class StringUtils {
      *
      * @param text the text to escape
      * @return the escaped value, or {@code null} if the input is {@code null}
-     * @deprecated as of version 5.11.0; use {@link XmlUtils#escapeTextForAsXml(String)} (quotes are not
+     * @deprecated as of version 6.0.0; use {@link XmlUtils#escapeTextForAsXml(String)} (quotes are not
      *             escaped in text) or {@link XmlUtils#escapeAttributeValueForAsXml(String)}
      */
-    @Deprecated(since = "5.11.0", forRemoval = true)
+    @Deprecated(since = "6.0.0", forRemoval = true)
     public static String escapeXml(final String text) {
         if (text == null) {
             return null;
@@ -450,11 +450,11 @@ public final class StringUtils {
      *
      * @param attValue the attribute value to escape
      * @return the escaped value, or {@code null} if the input is {@code null}
-     * @deprecated as of version 5.11.0; use {@link XmlUtils#escapeAttributeValueForAsXml(String)} for asXml()
+     * @deprecated as of version 6.0.0; use {@link XmlUtils#escapeAttributeValueForAsXml(String)} for asXml()
      *             or {@link XmlUtils#escapeXmlAttributeValue(String)} for the XML serialization
      *             (outerHTML, XMLSerializer)
      */
-    @Deprecated(since = "5.11.0", forRemoval = true)
+    @Deprecated(since = "6.0.0", forRemoval = true)
     public static String escapeXmlAttributeValue(final String attValue) {
         return XmlUtils.escapeAttributeValueForAsXml(attValue);
     }
@@ -977,7 +977,7 @@ public final class StringUtils {
      *
      * @param text the text to escape
      * @return the escaped value, or {@code null} if the input is {@code null}
-     * @deprecated as of version 5.11.0; use {@link XmlUtils#escapeHtmlText(String)}
+     * @deprecated as of version 6.0.0; use {@link XmlUtils#escapeHtmlText(String)}
      */
     @Deprecated
     public static String escapeHtmlText(final String text) {

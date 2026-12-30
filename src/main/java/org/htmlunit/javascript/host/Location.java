@@ -14,6 +14,7 @@
  */
 package org.htmlunit.javascript.host;
 
+import static org.htmlunit.BrowserVersionFeatures.JS_LOCATION_JAVASCRIPT_URL_CROSS_ORIGIN_THROWS;
 import static org.htmlunit.BrowserVersionFeatures.JS_LOCATION_PROTOCOL_UNCHANGED_NO_NAVIGATION;
 import static org.htmlunit.BrowserVersionFeatures.JS_LOCATION_RELOAD_REFERRER;
 import static org.htmlunit.BrowserVersionFeatures.JS_URL_PORT_HEX_LETTER_INVALID;
@@ -283,6 +284,9 @@ public class Location extends HtmlUnitScriptable {
             request.setReferrerPolicy(htmlPage.getReferrerPolicy());
         }
 
+        // the browsers always ask the server for the page (not for the scripts, ...)
+        request.setCacheMode(WebRequest.CacheMode.NO_CACHE);
+
         webWindow.getWebClient().download(webWindow, "", request, false, null, "JS location.reload");
     }
 
@@ -357,17 +361,34 @@ public class Location extends HtmlUnitScriptable {
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Location/href">MDN Documentation</a>
      */
     public void setHref(final String newLocation) throws IOException {
-        if (newLocation.startsWith(JavaScriptURLConnection.JAVASCRIPT_PREFIX)) {
-            final String script = newLocation.substring(11);
-            final HtmlPage page = (HtmlPage) window_.getWebWindow().getEnclosedPage();
+        final String script = JavaScriptURLConnection.getScript(newLocation);
+        if (script != null) {
+            final String jsUrl = JavaScriptURLConnection.JAVASCRIPT_PREFIX + script;
+
+            // like the browsers, the script is only run if the page starting the navigation is
+            // same origin-domain with the document of the navigated window
+            final WebWindow targetWindow = window_.getWebWindow();
+            if (!CrossOriginAccess.allowsJavaScriptUrl(CrossOriginAccess.getCurrentWindow(),
+                    targetWindow, jsUrl, this)) {
+                if (getBrowserVersion().hasFeature(JS_LOCATION_JAVASCRIPT_URL_CROSS_ORIGIN_THROWS)) {
+                    throw JavaScriptEngine.asJavaScriptException(CrossOriginAccess.getCurrentWindow(),
+                            "The current window does not have permission to navigate the target frame to '"
+                            + jsUrl + "'.", DOMException.SECURITY_ERR);
+                }
+                return;
+            }
+
+            if (!(targetWindow.getEnclosedPage() instanceof HtmlPage page)) {
+                return;
+            }
             // like the browsers, the javascript: url is checked against the policy of the page
             // starting the navigation (e.g. the parent setting the location of a frame)
             // and against the policy of the page in the navigated window (the script runs there)
             final HtmlPage initiatorPage = getInitiatorPage(page);
-            if (ContentSecurityPolicy.allowsJavaScriptUrl(initiatorPage, null, newLocation)
+            if (ContentSecurityPolicy.allowsJavaScriptUrl(initiatorPage, null, jsUrl)
                     && (initiatorPage == page
-                        || ContentSecurityPolicy.allowsJavaScriptUrl(page, null, newLocation))) {
-                page.executeJavaScript(script, "new location value", 1);
+                        || ContentSecurityPolicy.allowsJavaScriptUrl(page, null, jsUrl))) {
+                page.executeJavaScript(JavaScriptURLConnection.decodeScript(script), "new location value", 1);
             }
             return;
         }

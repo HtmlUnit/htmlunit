@@ -1318,6 +1318,10 @@ public abstract class DomNode implements Cloneable, Serializable, Node {
             onAddedToDocumentFragment();
         }
 
+        if (this instanceof HtmlStyle style) {
+            style.contentChanged();
+        }
+
         if (page == null || page.isDomChangeListenerInUse()) {
             fireNodeAdded(this, domNode);
         }
@@ -1468,6 +1472,10 @@ public abstract class DomNode implements Cloneable, Serializable, Node {
             parent_ = exParent;
             htmlPage.notifyNodeRemoved(this);
             parent_ = null;
+        }
+
+        if (exParent instanceof HtmlStyle style) {
+            style.contentChanged();
         }
 
         if (exParent != null && (page == null || page.isDomChangeListenerInUse())) {
