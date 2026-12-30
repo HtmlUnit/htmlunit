@@ -1434,6 +1434,14 @@ public class HtmlPage extends SgmlPage {
             request.removeAdditionalHeader("Authorization");
         }
 
+        // the validation of the page (e.g. reload) is not a validation of the scripts
+        if (referringRequest.getCacheMode() != WebRequest.CacheMode.DEFAULT) {
+            request.removeAdditionalHeader(HttpHeader.CACHE_CONTROL);
+            request.removeAdditionalHeader(HttpHeader.PRAGMA);
+        }
+        request.removeAdditionalHeader(HttpHeader.IF_NONE_MATCH);
+        request.removeAdditionalHeader(HttpHeader.IF_MODIFIED_SINCE);
+
         // at least overwrite this headers
         request.setAdditionalHeader(HttpHeader.ACCEPT, client.getBrowserVersion().getScriptAcceptHeader());
 
@@ -3003,11 +3011,14 @@ public class HtmlPage extends SgmlPage {
 
     /**
      * Refreshes the page by sending the same parameters as previously sent to get this page.
+     * Like in the browsers, the server is always asked for the page, also if this page is part of the cache.
      * @return the newly loaded page.
      * @throws IOException if an IO problem occurs
      */
     public Page refresh() throws IOException {
-        return getWebClient().getPage(getWebResponse().getWebRequest());
+        final WebRequest request = getWebResponse().getWebRequest();
+        request.setCacheMode(WebRequest.CacheMode.NO_CACHE);
+        return getWebClient().getPage(request);
     }
 
     /**

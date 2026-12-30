@@ -23,6 +23,7 @@ import static org.htmlunit.HttpHeader.LAST_MODIFIED;
 
 import java.io.ByteArrayInputStream;
 import java.io.File;
+import java.io.IOException;
 import java.io.InputStream;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
@@ -1099,6 +1100,43 @@ public class CacheTest extends SimpleWebTestCase {
             }
         };
         return new WebResponse(new WebResponseData(content, 200, "OK", responseHeaders), request, 0);
+    }
+
+    /**
+     * The server is always asked for the page; the headers to validate the page are not
+     * sent with the request for the script.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void refresh() throws Exception {
+        final List<NameValuePair> headers = new ArrayList<>();
+        headers.add(new NameValuePair(CACHE_CONTROL, "max-age=600"));
+        headers.add(new NameValuePair(ETAG, "a"));
+
+        final MockWebConnection connection = getMockWebConnection();
+        connection.setResponse(URL_FIRST, DOCTYPE_HTML + "<html><head><script src='script.js'></script></head></html>",
+                200, "OK", MimeType.TEXT_HTML, headers);
+        connection.setResponse(new URL(URL_FIRST, "script.js"), "", MimeType.TEXT_JAVASCRIPT);
+
+        final WebClient client = getWebClientWithMockWebConnection();
+        final List<String> requests = new ArrayList<>();
+        client.setWebConnection(new WebConnectionWrapper(connection) {
+            @Override
+            public WebResponse getResponse(final WebRequest request) throws IOException {
+                requests.add(request.getUrl().getPath() + ' ' + request.getAdditionalHeader(CACHE_CONTROL)
+                                + ' ' + request.getAdditionalHeader(IF_NONE_MATCH));
+                return super.getResponse(request);
+            }
+        });
+
+        final HtmlPage page = client.getPage(URL_FIRST);
+        ((HtmlPage) page.refresh()).refresh();
+        assertEquals(new String[] {
+            "/ null null", "/script.js null null",
+            "/ max-age=0 a", "/script.js null null",
+            "/ max-age=0 a", "/script.js null null"
+        }, requests);
     }
 
     /**

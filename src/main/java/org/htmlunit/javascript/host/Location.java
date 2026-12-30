@@ -283,6 +283,9 @@ public class Location extends HtmlUnitScriptable {
             request.setReferrerPolicy(htmlPage.getReferrerPolicy());
         }
 
+        // the browsers always ask the server for the page (not for the scripts, ...)
+        request.setCacheMode(WebRequest.CacheMode.NO_CACHE);
+
         webWindow.getWebClient().download(webWindow, "", request, false, null, "JS location.reload");
     }
 

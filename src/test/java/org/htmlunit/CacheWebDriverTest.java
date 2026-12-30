@@ -380,4 +380,39 @@ public class CacheWebDriverTest extends WebDriverTestCase {
     private static String date(final int secondsFromNow) {
         return HttpUtils.formatDate(new Date(System.currentTimeMillis() + secondsFromNow * 1000L));
     }
+
+    /**
+     * The server is always asked for the page, but the script is taken from the cache.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"2", "1"})
+    public void reload() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script src='script.js'></script></head>\n"
+            + "<body><script>\n"
+            + "  if (window.name == 'reloaded') {\n"
+            + "    document.title = 'done';\n"
+            + "  } else {\n"
+            + "    window.name = 'reloaded';\n"
+            + "    window.onload = function() { setTimeout(function() { location.reload(); }, 10); }\n"
+            + "  }\n"
+            + "</script></body></html>";
+
+        final List<NameValuePair> headers = new ArrayList<>();
+        headers.add(new NameValuePair("Cache-Control", "max-age=600"));
+        final MockWebConnection connection = getMockWebConnection();
+        connection.setResponse(new URL(URL_FIRST, "page.html"), html, 200, "OK", MimeType.TEXT_HTML, headers);
+        connection.setResponse(new URL(URL_FIRST, "script.js"), "", 200, "OK", MimeType.TEXT_JAVASCRIPT, headers);
+
+        final WebDriver driver = loadPage2(new URL(URL_FIRST, "page.html"), null);
+        assertTitle(driver, "done");
+
+        final List<String> urls = connection.getRequestedUrls(URL_FIRST);
+        final List<String> actual = new ArrayList<>();
+        actual.add(Long.toString(urls.stream().filter("page.html"::equals).count()));
+        actual.add(Long.toString(urls.stream().filter("script.js"::equals).count()));
+        assertEquals(getExpectedAlerts(), actual);
+    }
 }
