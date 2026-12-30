@@ -8405,29 +8405,6 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "href[GSCE],hreflang[GSCE],imageSizes[GSCE],imageSrcset[GSCE],integrity[GSCE],media[GSCE],"
                 + "referrerPolicy[GSCE],rel[GSCE],relList[GSCE],rev[GSCE],sheet[GCE],sizes[GSCE],target[GSCE],"
                 + "type[GSCE]")
-    @HtmlUnitNYI(CHROME = "as[GSCE],blocking[GSCE],charset[GSCE],constructor(),crossOrigin[GSCE],disabled[GSCE],"
-                + "fetchPriority[GSCE],"
-                + "href[GSCE],hreflang[GSCE],imageSizes[GSCE],"
-                + "imageSrcset[GSCE],integrity[GSCE],media[GSCE],referrerPolicy[GSCE],rel[GSCE],relList[GSCE],"
-                + "rev[GSCE],sizes[GSCE],target[GSCE],"
-                + "type[GSCE]",
-            EDGE = "as[GSCE],blocking[GSCE],charset[GSCE],constructor(),crossOrigin[GSCE],disabled[GSCE],"
-                + "fetchPriority[GSCE],"
-                + "href[GSCE],hreflang[GSCE],imageSizes[GSCE],"
-                + "imageSrcset[GSCE],integrity[GSCE],media[GSCE],referrerPolicy[GSCE],rel[GSCE],relList[GSCE],"
-                + "rev[GSCE],sizes[GSCE],target[GSCE],"
-                + "type[GSCE]",
-            FF = "as[GSCE],blocking[GSCE],charset[GSCE],constructor(),crossOrigin[GSCE],disabled[GSCE],"
-                + "fetchPriority[GSCE],"
-                + "href[GSCE],hreflang[GSCE],imageSizes[GSCE],"
-                + "imageSrcset[GSCE],integrity[GSCE],media[GSCE],referrerPolicy[GSCE],rel[GSCE],relList[GSCE],"
-                + "rev[GSCE],sizes[GSCE],target[GSCE],"
-                + "type[GSCE]",
-            FF_ESR = "as[GSCE],charset[GSCE],constructor(),crossOrigin[GSCE],disabled[GSCE],fetchPriority[GSCE],"
-                + "href[GSCE],hreflang[GSCE],imageSizes[GSCE],"
-                + "imageSrcset[GSCE],integrity[GSCE],media[GSCE],referrerPolicy[GSCE],rel[GSCE],relList[GSCE],"
-                + "rev[GSCE],sizes[GSCE],target[GSCE],"
-                + "type[GSCE]")
     public void link() throws Exception {
         test("link");
     }
