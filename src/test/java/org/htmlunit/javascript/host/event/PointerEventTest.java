@@ -558,12 +558,12 @@ public class PointerEventTest extends WebDriverTestCase {
     }
 
     /**
-     * The label forwards the position and the modifier keys to the checkbox.
+     * The label forwards the position to the checkbox.
      *
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"label 11 22 true false", "input 11 22 true false"})
+    @Alerts({"label 11 22 false", "input 11 22 false"})
     public void dispatchedClickLabel() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><body>\n"
@@ -576,14 +576,43 @@ public class PointerEventTest extends WebDriverTestCase {
             + "  document.body.appendChild(label);\n"
             + "  function handler(e) {\n"
             + "    if (e.eventPhase == 2) {\n"
-            + "      log(e.target.localName + ' ' + e.clientX + ' ' + e.clientY\n"
-            + "          + ' ' + e.ctrlKey + ' ' + e.isTrusted);\n"
+            + "      log(e.target.localName + ' ' + e.clientX + ' ' + e.clientY + ' ' + e.isTrusted);\n"
             + "    }\n"
             + "  }\n"
             + "  label.onclick = handler;\n"
             + "  input.onclick = handler;\n"
             + "  label.dispatchEvent(new MouseEvent('click',\n"
-            + "      { bubbles: true, cancelable: true, clientX: 11, clientY: 22, ctrlKey: true }));\n"
+            + "      { bubbles: true, cancelable: true, clientX: 11, clientY: 22 }));\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Firefox does not forward the click if a modifier key is pressed.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"ctrlKey true true", "shiftKey true true", "altKey true true", "metaKey true true"},
+            FF = {"ctrlKey false -", "shiftKey false -", "altKey false -", "metaKey false -"},
+            FF_ESR = {"ctrlKey false -", "shiftKey false -", "altKey false -", "metaKey false -"})
+    public void dispatchedClickLabelModifierKeys() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  ['ctrlKey', 'shiftKey', 'altKey', 'metaKey'].forEach(key => {\n"
+            + "    var label = document.createElement('label');\n"
+            + "    var input = document.createElement('input');\n"
+            + "    input.type = 'checkbox';\n"
+            + "    label.appendChild(input);\n"
+            + "    document.body.appendChild(label);\n"
+            + "    var pressed = '-';\n"
+            + "    input.onclick = function(e) { pressed = e[key]; };\n"
+            + "    label.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, [key]: true }));\n"
+            + "    log(key + ' ' + input.checked + ' ' + pressed);\n"
+            + "  });\n"
             + "</script></body></html>";
 
         loadPageVerifyTitle2(html);

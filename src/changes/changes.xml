@@ -14,7 +14,8 @@
             </action>
             <action type="fix" dev="rbri">
                 The click event a label forwards to the labeled element has the position, the modifier keys and the
-                pointer of the click on the label, and is only trusted if the click on the label is trusted.
+                pointer of the click on the label, and is only trusted if the click on the label is trusted. A label
+                ignores the click in Firefox if a modifier key is pressed.
             </action>
             <action type="update" dev="rbri">
                 A style sheet used more than once by a page (link or @import) is loaded only once as long as the page is

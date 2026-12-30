@@ -262,6 +262,7 @@ public class MouseEvent extends UIEvent {
      */
     public void initByLabel(final MouseEvent labelEvent) {
         positionSource_ = labelEvent;
+        setMetaKey(labelEvent.isMetaKey());
         setDetail(labelEvent instanceof PointerEvent ? (int) labelEvent.getDetail() : 0);
     }
 

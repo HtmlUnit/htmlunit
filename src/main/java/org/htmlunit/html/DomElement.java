@@ -15,6 +15,7 @@
 package org.htmlunit.html;
 
 import static org.htmlunit.BrowserVersionFeatures.EVENT_CONTEXT_MENU_HAS_DETAIL_1;
+import static org.htmlunit.BrowserVersionFeatures.HTMLLABEL_MODIFIER_KEY_IGNORES_CLICK;
 import static org.htmlunit.BrowserVersionFeatures.JS_AREA_WITHOUT_HREF_FOCUSABLE;
 
 import java.io.IOException;
@@ -1240,14 +1241,22 @@ public class DomElement extends DomNamespaceNode implements Element {
      * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
      *
      * Simulates the click of a label on this (labeled) element; like in the browsers the position, the modifier keys
-     * and whether the event is trusted are taken from the click event of the label.
+     * and whether the event is trusted are taken from the click event of the label. Firefox ignores the click
+     * if one of the modifier keys is pressed.
      *
      * @param labelEvent the click event of the label
      * @param <P> the page type
      * @return the page contained in the current window as returned by {@link WebClient#getCurrentWindow()}
      * @throws IOException if an IO error occurs
      */
+    @SuppressWarnings("unchecked")
     public <P extends Page> P clickByLabel(final Event labelEvent) throws IOException {
+        if ((labelEvent.isShiftKey() || labelEvent.isCtrlKey() || labelEvent.isAltKey()
+                    || labelEvent instanceof MouseEvent mouseEvent && mouseEvent.isMetaKey())
+                && hasFeature(HTMLLABEL_MODIFIER_KEY_IGNORES_CLICK)) {
+            return (P) getPage().getWebClient().getCurrentWindow().getEnclosedPage();
+        }
+
         return click(labelEvent.isShiftKey(), labelEvent.isCtrlKey(), labelEvent.isAltKey(),
                         false, true, true, true, labelEvent.isIsTrusted(), labelEvent);
     }

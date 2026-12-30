@@ -242,6 +242,10 @@ public enum BrowserVersionFeatures {
     @BrowserFeature({CHROME, EDGE})
     HTMLINPUT_TYPE_WEEK_SUPPORTED,
 
+    /** A label ignores the click (the labeled element is not clicked) if a modifier key is pressed. */
+    @BrowserFeature({FF, FF_ESR})
+    HTMLLABEL_MODIFIER_KEY_IGNORES_CLICK,
+
     /** The {@code as} property of a link supports audio and video. */
     @BrowserFeature({FF, FF_ESR})
     HTMLLINK_AS_AUDIO_VIDEO,
