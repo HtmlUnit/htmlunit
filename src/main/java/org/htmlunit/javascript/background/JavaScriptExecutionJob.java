@@ -37,6 +37,9 @@ abstract class JavaScriptExecutionJob extends BasicJavaScriptJob {
     /** The label for this job. */
     private final String label_;
 
+    /** True if this job was removed, maybe while it is already waiting for the script lock. */
+    private volatile boolean canceled_;
+
     /** The window to which this job belongs (weakly referenced, so as not to leak memory). */
     private final WeakReference<WebWindow> window_;
 
@@ -92,13 +95,31 @@ abstract class JavaScriptExecutionJob extends BasicJavaScriptJob {
                 return;
             }
 
-            runJavaScript((HtmlPage) enclosedPage);
+            // wait for the running script, maybe this one cancels the job;
+            // don't hold the lock for the whole run because the postponed actions have to be processed without
+            final HtmlPage page = (HtmlPage) enclosedPage;
+            synchronized (page.getScriptLock()) {
+                if (canceled_) {
+                    LOG.debug("The job was removed before the start. Execution cancelled.");
+                    return;
+                }
+            }
+
+            runJavaScript(page);
         }
         finally {
             if (LOG.isDebugEnabled()) {
                 LOG.debug("Finished executing " + this + ".");
             }
         }
+    }
+
+    /**
+     * Cancels this job. This has no effect on a script already running, but the script
+     * is not started anymore (e.g. if the job is still waiting for the end of another script).
+     */
+    void cancel() {
+        canceled_ = true;
     }
 
     /** {@inheritDoc} */

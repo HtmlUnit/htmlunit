@@ -4226,4 +4226,116 @@ public class Window2Test extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"cleared", "done"})
+    public void clearTimeoutTimerAlreadyDue() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function busy(ms) { var end = Date.now() + ms; while (Date.now() < end) { } }\n"
+            + "\n"
+            + "  function test() {\n"
+            + "    var id = setTimeout(function() { log('timer'); }, 0);\n"
+            + "    busy(100);\n"
+            + "    clearTimeout(id);\n"
+            + "    log('cleared');\n"
+            + "    setTimeout(function() { log('done'); }, 50);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"cleared", "done"})
+    public void clearIntervalTimerAlreadyDue() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function busy(ms) { var end = Date.now() + ms; while (Date.now() < end) { } }\n"
+            + "\n"
+            + "  function test() {\n"
+            + "    var id = setInterval(function() { log('interval'); }, 10);\n"
+            + "    busy(100);\n"
+            + "    clearInterval(id);\n"
+            + "    log('cleared');\n"
+            + "    setTimeout(function() { log('done'); }, 50);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"cleared", "timer1", "done"})
+    public void clearTimeoutOtherTimerAlreadyDue() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function busy(ms) { var end = Date.now() + ms; while (Date.now() < end) { } }\n"
+            + "\n"
+            + "  function test() {\n"
+            + "    var id1 = setTimeout(function() { log('timer1'); }, 0);\n"
+            + "    var id2 = setTimeout(function() { log('timer2'); }, 0);\n"
+            + "    busy(100);\n"
+            + "    clearTimeout(id2);\n"
+            + "    log('cleared');\n"
+            + "    setTimeout(function() { log('done'); }, 50);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"start 1", "end 1", "start 2", "end 2", "done"})
+    public void clearIntervalFromCallback() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var count = 0;\n"
+            + "    var id = setInterval(function() {\n"
+            + "      count++;\n"
+            + "      log('start ' + count);\n"
+            + "      if (count == 2) {\n"
+            + "        clearInterval(id);\n"
+            + "      }\n"
+            + "      log('end ' + count);\n"
+            + "    }, 10);\n"
+            + "    setTimeout(function() { log('done'); }, 100);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+    }
 }

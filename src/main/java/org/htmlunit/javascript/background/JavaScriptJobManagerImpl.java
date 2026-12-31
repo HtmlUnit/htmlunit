@@ -153,6 +153,12 @@ class JavaScriptJobManagerImpl implements JavaScriptJobManager {
     /** {@inheritDoc} */
     @Override
     public synchronized void removeJob(final int id) {
+        // the current job is maybe still waiting for the end of the script calling this
+        if (currentlyRunningJob_ instanceof JavaScriptExecutionJob executionJob
+                && executionJob.getId().intValue() == id) {
+            executionJob.cancel();
+        }
+
         for (final JavaScriptJob job : scheduledJobsQ_) {
             final int jobId = job.getId().intValue();
             if (jobId == id) {
