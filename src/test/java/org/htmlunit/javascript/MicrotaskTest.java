@@ -16,7 +16,7 @@ package org.htmlunit.javascript;
 
 import org.htmlunit.WebDriverTestCase;
 import org.htmlunit.junit.annotation.Alerts;
-import org.htmlunit.junit.annotation.HtmlUnitNYI;
+import org.htmlunit.junit.annotation.BuggyWebDriver;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
@@ -530,18 +530,17 @@ public class MicrotaskTest extends WebDriverTestCase {
     }
 
     /**
-     * In real Firefox a click done by hand gives the same result as in Chrome. Here the click is
-     * triggered by the driver from privileged JavaScript code, therefore the microtasks have to wait
-     * (see https://bugzilla.mozilla.org/show_bug.cgi?id=1965183). HtmlUnit behaves like for the real click.
+     * The user clicks, there is no running script; the microtasks are processed after every listener.
+     * For Firefox the driver triggers the click from privileged JavaScript code, therefore the microtasks
+     * have to wait (see https://bugzilla.mozilla.org/show_bug.cgi?id=1965183).
      *
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(DEFAULT = {"listener 1", "microtask 1", "listener 2", "microtask 2", "body"},
+    @Alerts({"listener 1", "microtask 1", "listener 2", "microtask 2", "body"})
+    @BuggyWebDriver(
             FF = {"listener 1", "listener 2", "body", "microtask 1", "microtask 2"},
             FF_ESR = {"listener 1", "listener 2", "body", "microtask 1", "microtask 2"})
-    @HtmlUnitNYI(FF = {"listener 1", "microtask 1", "listener 2", "microtask 2", "body"},
-            FF_ESR = {"listener 1", "microtask 1", "listener 2", "microtask 2", "body"})
     public void userClick() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><body>\n"

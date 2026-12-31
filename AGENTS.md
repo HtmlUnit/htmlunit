@@ -84,12 +84,7 @@ public void messageEventOrigin() throws Exception {
 - Output is collected with the `log()` function from `LOG_TITLE_FUNCTION` (or
   `LOG_TEXTAREA_FUNCTION` for long output) and verified with `loadPageVerifyTitle2`,
   `verifyTitle2`, `loadPageVerifyTextArea2` and friends. Don't use `alert()` in new tests.
-- `@Alerts` holds the expected values. Use `DEFAULT` when all browsers agree, and
-  `CHROME`, `EDGE`, `FF`, `FF_ESR` for browser-specific values. A single value is written
-  `@Alerts("x")`, not `@Alerts(DEFAULT = "x")`.
-- When HtmlUnit doesn't behave like the browsers yet, keep the real browser values in
-  `@Alerts` and add the current HtmlUnit result with `@HtmlUnitNYI(CHROME = ..., FF = ...)`.
-  Never change `@Alerts` to match HtmlUnit.
+- The expectations are defined with annotations, see "Annotations for the expectations" below.
 - Real browser runs need a `test.properties` file in the project root (see the Javadoc of
   `WebDriverTestCase`). Agents usually don't have real browsers: when you can't verify
   the expectations, say so clearly so a maintainer can check them with real browsers.
@@ -102,6 +97,51 @@ public void messageEventOrigin() throws Exception {
   `startWebServer(...)`; for simple cases use `getMockWebConnection()`.
 - Tests that only test the Java API (no page behaviour) can extend `SimpleWebTestCase` or
   be plain JUnit tests.
+
+### Annotations for the expectations
+
+The annotations are in `org.htmlunit.junit.annotation`:
+
+| Annotation | Content | Used for |
+|------------|---------|----------|
+| `@Alerts` | What a user sees in the real browser | all browsers and HtmlUnit |
+| `@HtmlUnitNYI` | The current (wrong) result of HtmlUnit; "not yet implemented" | HtmlUnit only, replaces `@Alerts` |
+| `@BuggyWebDriver` | The (wrong) result if the real browser is driven by WebDriver | real browsers only, replaces `@Alerts` |
+
+- `@Alerts`: a single list, `@Alerts("x")` or `@Alerts({"x", "y"})`, if all browsers agree.
+  Otherwise use `CHROME`, `EDGE`, `FF`, `FF_ESR` for the browser-specific values and
+  `DEFAULT` for the others. Don't write `@Alerts(DEFAULT = "x")` without a browser-specific
+  value.
+- `@HtmlUnitNYI`: use it when HtmlUnit doesn't behave like the browsers yet. Keep the real
+  browser values in `@Alerts`; never change `@Alerts` to match HtmlUnit. There is no
+  `DEFAULT`, list every browser that differs. Remove the annotation when HtmlUnit is fixed.
+- `@BuggyWebDriver`: use it when the page gives the values of `@Alerts` if a person uses the
+  browser by hand, but a different result if WebDriver controls it (e.g. for clicks, keys,
+  focus or window sizes). This is a problem of the driver, HtmlUnit must not simulate it.
+  A single list and `DEFAULT` are possible like for `@Alerts`. Explain the reason in the
+  Javadoc of the test, with a link to the driver or browser bug if there is one.
+- Browsers not listed in `@HtmlUnitNYI` or `@BuggyWebDriver` use the values of `@Alerts`.
+  A value identical to the one from `@Alerts` is an error, the test fails with
+  "BuggyWebDriver duplicates expectations" (the same message for both annotations).
+- If a real browser reports something unexpected, first find out whether the browser or the
+  driver is the reason (open the page by hand), then choose the annotation.
+
+```java
+// Firefox differs only because the click is done by the driver
+@Test
+@Alerts({"listener 1", "microtask 1", "listener 2", "microtask 2"})
+@BuggyWebDriver(
+        FF = {"listener 1", "listener 2", "microtask 1", "microtask 2"},
+        FF_ESR = {"listener 1", "listener 2", "microtask 1", "microtask 2"})
+
+// Chrome and Edge differ from Firefox, HtmlUnit is wrong for Firefox
+@Test
+@Alerts(DEFAULT = "true",
+        FF = "false",
+        FF_ESR = "false")
+@HtmlUnitNYI(FF = "true",
+        FF_ESR = "true")
+```
 
 ## JavaScript host objects
 
