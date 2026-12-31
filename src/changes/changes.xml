@@ -17,6 +17,14 @@
                 that can't be caught by the script. For null and undefined the ones of the window are called for the window.
             </action>
             <action type="fix" dev="rbri">
+                The 'this' of the callbacks of queueMicrotask(), DataTransferItem.getAsString(), of the function used as
+                NodeFilter and the one used as XPathNSResolver is undefined like in the browsers.
+            </action>
+            <action type="fix" dev="rbri">
+                URLSearchParams.forEach(), FormData.forEach() and Headers.forEach() support the thisArg argument (also for
+                primitive values).
+            </action>
+            <action type="fix" dev="rbri">
                 The percent-encoded characters of a javascript: url are decoded as UTF-8 (location, window.open(), links, forms, and
                 the src of a frame).
             </action>

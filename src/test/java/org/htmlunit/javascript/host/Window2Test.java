@@ -4115,4 +4115,27 @@ public class Window2Test extends WebDriverTestCase {
         final WebDriver driver = loadPage2(html);
         assertTitle(driver, "hello");
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"undefined", "true", "true"})
+    public void queueMicrotaskThis() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    queueMicrotask(function() { 'use strict'; log(this); });\n"
+            + "    queueMicrotask(function() { log(this === window); });\n"
+            + "    setTimeout(function() { 'use strict'; log(this === window); }, 10);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+    }
 }

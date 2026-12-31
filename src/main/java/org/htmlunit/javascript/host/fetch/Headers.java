@@ -374,7 +374,7 @@ public class Headers extends HtmlUnitScriptable {
                     + "parameter 1 is not of type 'Function'.");
         }
 
-        final Scriptable thisScriptable = thisArg instanceof Scriptable s ? s : null;
+        final Object thisObj = JavaScriptEngine.isUndefined(thisArg) ? null : thisArg;
         // like the browsers, the list is determined again for every step
         for (int i = 0;; i++) {
             final List<NameValuePair> list = sortAndCombine();
@@ -382,7 +382,7 @@ public class Headers extends HtmlUnitScriptable {
                 break;
             }
             final NameValuePair header = list.get(i);
-            fun.call(Context.getCurrentContext(), getParentScope(), thisScriptable,
+            fun.call(Context.getCurrentContext(), getParentScope(), thisObj,
                         new Object[] {header.getValue(), header.getName(), this});
         }
     }

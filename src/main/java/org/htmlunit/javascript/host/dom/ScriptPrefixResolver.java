@@ -90,7 +90,7 @@ class ScriptPrefixResolver implements PrefixResolver {
             final Object[] args = {prefix};
             final Object result;
             if (resolver_ instanceof Callable function) {
-                result = function.call(Context.getCurrentContext(), scope_, null, args);
+                result = function.call(Context.getCurrentContext(), scope_, JavaScriptEngine.UNDEFINED, args);
             }
             else if (ScriptableObject.getProperty(resolver_, "lookupNamespaceURI") instanceof Callable function) {
                 result = function.call(Context.getCurrentContext(), scope_, resolver_, args);

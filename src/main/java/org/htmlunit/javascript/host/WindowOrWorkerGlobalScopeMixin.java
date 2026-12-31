@@ -183,7 +183,7 @@ public final class WindowOrWorkerGlobalScopeMixin {
         final Context cx = Context.getCurrentContext();
         cx.enqueueMicrotask(() -> {
             try {
-                callback.call(cx, scope, thisObj, JavaScriptEngine.EMPTY_ARGS);
+                callback.call(cx, scope, JavaScriptEngine.UNDEFINED, JavaScriptEngine.EMPTY_ARGS);
             }
             catch (final Exception e) {
                 // an uncaught exception in a microtask is reported (window.onerror, JavaScriptErrorListener)

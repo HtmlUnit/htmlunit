@@ -17,6 +17,7 @@ package org.htmlunit.javascript.host.draganddrop;
 import org.htmlunit.WebDriverTestCase;
 import org.htmlunit.junit.annotation.Alerts;
 import org.junit.jupiter.api.Test;
+import org.openqa.selenium.WebDriver;
 
 /**
  * Tests for {@link DataTransferItem}.
@@ -161,5 +162,29 @@ public class DataTransferItemTest extends WebDriverTestCase {
             + "</body></html>";
 
         loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"a undefined", "a true"})
+    public void getAsStringThis() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var data = new DataTransfer();\n"
+            + "    data.items.add('a', 'text/plain');\n"
+            + "    data.items[0].getAsString(function(s) { 'use strict'; log(s + ' ' + this); });\n"
+            + "    data.items[0].getAsString(function(s) { log(s + ' ' + (this === window)); });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
     }
 }

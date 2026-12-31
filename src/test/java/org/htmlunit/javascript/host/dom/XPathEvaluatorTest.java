@@ -394,4 +394,30 @@ public class XPathEvaluatorTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"undefined", "true", "true"})
+    public void thisOfResolver() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    document.evaluate('//x:a', document, function() { 'use strict'; log(this); return 'urn:x'; }, 0, null);\n"
+            + "    document.evaluate('//x:a', document, function() { log(this === window); return 'urn:x'; }, 0, null);\n"
+            + "\n"
+            + "    var resolver = {\n"
+            + "      lookupNamespaceURI() { 'use strict'; log(this === resolver); return 'urn:x'; }\n"
+            + "    };\n"
+            + "    document.evaluate('//x:a', document, resolver, 0, null);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }
