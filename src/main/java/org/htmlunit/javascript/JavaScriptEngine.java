@@ -971,7 +971,7 @@ public class JavaScriptEngine implements AbstractJavaScriptEngine<Script> {
      * @return the function result
      */
     public Object callFunction(final HtmlPage page, final Function function,
-            final VarScope scope, final Scriptable thisObject, final Object[] args) {
+            final VarScope scope, final Object thisObject, final Object[] args) {
         if (shutdownPending_ || webClient_ == null) {
             // shutdown was already called
             return null;

@@ -4021,10 +4021,10 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
             FF_ESR = "captureStream(),constructor(),getContext(),height[GSCE],mozOpaque[GSCE],mozPrintCallback[GSCE],"
                 + "toBlob(),toDataURL(),transferControlToOffscreen(),"
                 + "width[GSCE]")
-    @HtmlUnitNYI(CHROME = "constructor(),getContext(),height[GSCE],toDataURL(),width[GSCE]",
-            EDGE = "constructor(),getContext(),height[GSCE],toDataURL(),width[GSCE]",
-            FF_ESR = "constructor(),getContext(),height[GSCE],toDataURL(),width[GSCE]",
-            FF = "constructor(),getContext(),height[GSCE],toDataURL(),width[GSCE]")
+    @HtmlUnitNYI(CHROME = "constructor(),getContext(),height[GSCE],toBlob(),toDataURL(),width[GSCE]",
+            EDGE = "constructor(),getContext(),height[GSCE],toBlob(),toDataURL(),width[GSCE]",
+            FF_ESR = "constructor(),getContext(),height[GSCE],toBlob(),toDataURL(),width[GSCE]",
+            FF = "constructor(),getContext(),height[GSCE],toBlob(),toDataURL(),width[GSCE]")
     public void canvas() throws Exception {
         test("canvas");
     }

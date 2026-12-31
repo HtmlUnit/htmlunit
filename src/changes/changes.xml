@@ -8,6 +8,9 @@
 
     <body>
         <release version="6.0.0" date="xxxx xx, 2026" description="HttpClient 5, HTTP/2, JS Threading, docu, WebAuthn, styling, Bugfixes">
+            <action type="add" dev="rbri">
+                HTMLCanvasElement.toBlob() implemented.
+            </action>
             <action type="fix" dev="rbri">
                 HTMLCanvasElement.toDataURL() supports jpeg images (including the quality), this was an empty image; png is used for
                 all the unsupported types. The result for a canvas without any pixels is 'data:,' and the size is no longer

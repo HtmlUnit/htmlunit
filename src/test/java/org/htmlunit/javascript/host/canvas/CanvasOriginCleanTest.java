@@ -546,4 +546,19 @@ public class CanvasOriginCleanTest extends WebDriverTestCase {
         loadPage2(html);
         verifyTitle2(DEFAULT_WAIT_TIME, getWebDriver(), getExpectedAlerts());
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"load", "getImageData SecurityError", "toDataURL SecurityError", "toBlob SecurityError"})
+    public void toBlobCrossOrigin() throws Exception {
+        setImage(URL_CROSS_ORIGIN_BASE, "img.png");
+        loadPageVerify("", URL_CROSS_ORIGIN_BASE + "img.png",
+                "var canvas = draw(img);\n"
+                + "try {\n"
+                + "  canvas.toBlob(function() { log('callback'); });\n"
+                + "  log('toBlob ok');\n"
+                + "} catch(e) { log('toBlob ' + e.name); }\n");
+    }
 }

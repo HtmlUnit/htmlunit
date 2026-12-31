@@ -19,9 +19,15 @@ import static org.htmlunit.BrowserVersionFeatures.JS_CANVAS_RESIZE_RESETS_ORIGIN
 
 import java.util.Base64;
 
+import org.htmlunit.Page;
+import org.htmlunit.WebWindow;
+import org.htmlunit.corejs.javascript.Function;
 import org.htmlunit.html.HtmlCanvas;
+import org.htmlunit.html.HtmlPage;
 import org.htmlunit.javascript.HtmlUnitScriptable;
 import org.htmlunit.javascript.JavaScriptEngine;
+import org.htmlunit.javascript.background.BackgroundJavaScriptFactory;
+import org.htmlunit.javascript.background.JavaScriptJob;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxFunction;
@@ -29,6 +35,7 @@ import org.htmlunit.javascript.configuration.JsxGetter;
 import org.htmlunit.javascript.configuration.JsxSetter;
 import org.htmlunit.javascript.host.canvas.CanvasRenderingContext2D;
 import org.htmlunit.javascript.host.dom.DOMException;
+import org.htmlunit.javascript.host.file.Blob;
 import org.htmlunit.protocol.data.DataURLConnection;
 import org.htmlunit.util.HtmlUtils;
 import org.htmlunit.util.MimeType;
@@ -185,6 +192,45 @@ public class HTMLCanvasElement extends HTMLElement {
         final byte[] image = encode(mimeType, toQuality(quality));
         return DataURLConnection.DATA_PREFIX + mimeType + ";base64,"
                 + (image == null ? "" : Base64.getEncoder().encodeToString(image));
+    }
+
+    /**
+     * Creates a {@link Blob} with the image of the canvas; the callback is called asynchronously.
+     * The callback gets {@code null} if the canvas has no pixels.
+     * @param callback the function called with the blob
+     * @param type the type (optional), see {@link #toDataURL(Object, Object)}
+     * @param quality the quality (optional, a number between 0 and 1)
+     */
+    @JsxFunction
+    public void toBlob(final Object callback, final Object type, final Object quality) {
+        if (!(callback instanceof Function function)) {
+            throw JavaScriptEngine.typeError(
+                    "Failed to execute 'toBlob' on 'HTMLCanvasElement': parameter 1 is not of type 'Function'.");
+        }
+        final String mimeType = toImageType(type);
+        checkOriginClean("toBlob");
+
+        // the content of the canvas might be changed before the callback is called
+        final byte[] image;
+        if (getWidth() == 0 || getHeight() == 0) {
+            image = null;
+        }
+        else {
+            image = encode(mimeType, toQuality(quality));
+        }
+
+        final WebWindow webWindow = getWindow().getWebWindow();
+        final Page page = webWindow.getEnclosedPage();
+        final JavaScriptJob job = BackgroundJavaScriptFactory.theFactory().createJavaScriptJob(0, null,
+            () -> {
+                if (webWindow.getWebClient().getJavaScriptEngine() instanceof JavaScriptEngine engine
+                        && page instanceof HtmlPage htmlPage) {
+                    final Blob blob = image == null ? null : initHostObject(new Blob(image, mimeType));
+                    engine.callFunction(htmlPage, function, function.getDeclarationScope(),
+                            JavaScriptEngine.UNDEFINED, new Object[] {blob});
+                }
+            });
+        webWindow.getJobManager().addJob(job, page);
     }
 
     private void checkOriginClean(final String functionName) {

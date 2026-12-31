@@ -1735,10 +1735,10 @@ public class ElementPropertiesTest extends WebDriverTestCase {
             FF_ESR = "captureStream(),getContext(),height,mozOpaque,mozPrintCallback,toBlob(),toDataURL(),"
                 + "transferControlToOffscreen(),"
                 + "width")
-    @HtmlUnitNYI(CHROME = "getContext(),height,toDataURL(),width",
-            EDGE = "getContext(),height,toDataURL(),width",
-            FF_ESR = "getContext(),height,toDataURL(),width",
-            FF = "getContext(),height,toDataURL(),width")
+    @HtmlUnitNYI(CHROME = "getContext(),height,toBlob(),toDataURL(),width",
+            EDGE = "getContext(),height,toBlob(),toDataURL(),width",
+            FF_ESR = "getContext(),height,toBlob(),toDataURL(),width",
+            FF = "getContext(),height,toBlob(),toDataURL(),width")
     public void canvas() throws Exception {
         test("canvas");
     }
