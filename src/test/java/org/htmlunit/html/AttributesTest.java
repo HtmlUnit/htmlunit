@@ -103,7 +103,7 @@ public class AttributesTest {
             "HtmlProgress",
             "HtmlRb", "HtmlRp", "HtmlRt", "HtmlRtc", "HtmlRuby",
             "HtmlS", "HtmlSample",
-            "HtmlScript", "HtmlSection", "HtmlSelect", "HtmlSlot", "HtmlSmall",
+            "HtmlScript", "HtmlSearch", "HtmlSection", "HtmlSelect", "HtmlSlot", "HtmlSmall",
             "HtmlSource", "HtmlSpan",
             "HtmlStrike", "HtmlStrong", "HtmlStyle",
             "HtmlSubscript", "HtmlSummary", "HtmlSuperscript",

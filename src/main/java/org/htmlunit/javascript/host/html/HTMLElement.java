@@ -103,6 +103,7 @@ import org.htmlunit.html.HtmlRtc;
 import org.htmlunit.html.HtmlRuby;
 import org.htmlunit.html.HtmlS;
 import org.htmlunit.html.HtmlSample;
+import org.htmlunit.html.HtmlSearch;
 import org.htmlunit.html.HtmlSection;
 import org.htmlunit.html.HtmlSelect;
 import org.htmlunit.html.HtmlSmall;
@@ -202,6 +203,7 @@ import org.htmlunit.util.UrlUtils;
 @JsxClass(domClass = HtmlRtc.class, value = {CHROME, EDGE})
 @JsxClass(domClass = HtmlS.class)
 @JsxClass(domClass = HtmlSample.class)
+@JsxClass(domClass = HtmlSearch.class)
 @JsxClass(domClass = HtmlSection.class)
 @JsxClass(domClass = HtmlSmall.class)
 @JsxClass(domClass = HtmlStrike.class)

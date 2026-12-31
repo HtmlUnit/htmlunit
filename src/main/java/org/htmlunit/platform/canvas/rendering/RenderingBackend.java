@@ -16,6 +16,9 @@ package org.htmlunit.platform.canvas.rendering;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
+import java.util.Base64;
+
+import org.htmlunit.util.StringUtils;
 
 /**
  * Interface to the rendering context used by
@@ -184,6 +187,19 @@ public interface RenderingBackend {
      * @throws IOException in case o problems
      */
     String encodeToString(String type) throws IOException;
+
+    /**
+     * Encodes the image data.
+     *
+     * @param mimeType the mime type of the image format
+     * @param quality the quality (between 0 and 1) for formats with lossy compression
+     * @return the bytes of the image or {@code null} if the image can't be encoded
+     * @throws IOException in case of problems
+     */
+    default byte[] encode(final String mimeType, final double quality) throws IOException {
+        final String encoded = encodeToString(mimeType);
+        return StringUtils.isEmptyOrNull(encoded) ? null : Base64.getDecoder().decode(encoded);
+    }
 
     /**
      * Creates an elliptical arc centered at (x, y) with the radii radiusX and radiusY.

@@ -18,6 +18,7 @@ import org.htmlunit.WebDriverTestCase;
 import org.htmlunit.junit.annotation.Alerts;
 import org.htmlunit.junit.annotation.HtmlUnitNYI;
 import org.junit.jupiter.api.Test;
+import org.openqa.selenium.WebDriver;
 
 /**
  * Unit tests for {@link HTMLCanvasElement}.
@@ -458,6 +459,479 @@ public class HTMLCanvasElementTest extends WebDriverTestCase {
             + "  });\n"
             + "</script>\n"
             + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"data:image/png;base64,iVBO", "data:image/jpeg;base64,/9j", "data:image/jpeg;base64,/9j",
+                "data:image/png;base64,iVBO", "data:image/png;base64,iVBO", "data:image/png;base64,iVBO",
+                "data:image/png;base64,iVBO", "data:image/png;base64,iVBO", "data:image/png;base64,iVBO",
+                "data:image/png;base64,iVBO"})
+    public void toDataUrlTypes() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var canvas = document.createElement('canvas');\n"
+            + "    canvas.width = 5;\n"
+            + "    canvas.height = 5;\n"
+            + "    canvas.getContext('2d').fillRect(0, 0, 5, 5);\n"
+            + "\n"
+            + "    log(canvas.toDataURL('image/png').substring(0, 26));\n"
+            + "    log(canvas.toDataURL('image/jpeg').substring(0, 26));\n"
+            + "    log(canvas.toDataURL('IMAGE/JPEG').substring(0, 26));\n"
+            + "    for (var type of ['image/jpg', 'image/gif', 'image/bmp', 'x/y', '', null, undefined]) {\n"
+            + "      log(canvas.toDataURL(type).substring(0, 26));\n"
+            + "    }\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("data:image/webp;base64,")
+    @HtmlUnitNYI(CHROME = "data:image/png;base64,",
+            EDGE = "data:image/png;base64,",
+            FF = "data:image/png;base64,",
+            FF_ESR = "data:image/png;base64,")
+    public void toDataUrlWebp() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var canvas = document.createElement('canvas');\n"
+            + "    log(canvas.toDataURL('image/webp').split(',')[0] + ',');\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"data:,", "data:,", "data:,", "data:,", "data:,", "data:,", "data:,", "data:,", "data:,"})
+    public void toDataUrlSize0() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    for (var size of [[0, 0], [0, 5], [5, 0]]) {\n"
+            + "      var canvas = document.createElement('canvas');\n"
+            + "      canvas.width = size[0];\n"
+            + "      canvas.height = size[1];\n"
+            + "      log(canvas.toDataURL());\n"
+            + "      log(canvas.toDataURL('image/jpeg'));\n"
+            + "      canvas.getContext('2d');\n"
+            + "      log(canvas.toDataURL());\n"
+            + "    }\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"7x3", "data:image/jpeg;base64,/9j", "true"})
+    public void toDataUrlWithoutContext() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var canvas = document.createElement('canvas');\n"
+            + "    canvas.width = 7;\n"
+            + "    canvas.height = 3;\n"
+            + "\n"
+            + "    // the size is part of the png header\n"
+            + "    var png = atob(canvas.toDataURL().split(',')[1]);\n"
+            + "    log(png.charCodeAt(19) + 'x' + png.charCodeAt(23));\n"
+            + "    log(canvas.toDataURL('image/jpeg').substring(0, 26));\n"
+            + "    log(canvas.getContext('2d') !== null);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true", "true", "true", "true", "true", "true", "true", "true", "true", "true"})
+    public void toDataUrlQuality() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var canvas = document.createElement('canvas');\n"
+            + "    canvas.width = 50;\n"
+            + "    canvas.height = 50;\n"
+            + "    var ctx = canvas.getContext('2d');\n"
+            + "    for (var i = 0; i < 50; i++) {\n"
+            + "      ctx.fillStyle = 'rgb(' + i * 5 + ',' + (255 - i * 5) + ',99)';\n"
+            + "      ctx.fillRect(i, i % 7, 3, 50);\n"
+            + "    }\n"
+            + "\n"
+            + "    var size = quality => canvas.toDataURL('image/jpeg', quality).length;\n"
+            + "    log(size(0.1) < size());\n"
+            + "    log(size(1) > size());\n"
+            + "    log(size(0.92) === size());\n"
+            + "    for (var quality of [-1, 2, NaN, '0.1', null, {}]) {\n"
+            + "      log(size(quality) === size());\n"
+            + "    }\n"
+            + "    log(canvas.toDataURL('image/png', 0.1) === canvas.toDataURL());\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * There is no transparency; the background of a jpeg is black.
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"0,0,0,255", "true"})
+    public void toDataUrlJpegBackground() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var canvas = document.createElement('canvas');\n"
+            + "    canvas.width = 32;\n"
+            + "    canvas.height = 16;\n"
+            + "    var ctx = canvas.getContext('2d');\n"
+            + "    ctx.fillStyle = 'white';\n"
+            + "    ctx.fillRect(16, 0, 16, 16);\n"
+            + "\n"
+            + "    var img = new Image();\n"
+            + "    img.onload = function() {\n"
+            + "      var ctx2 = document.createElement('canvas').getContext('2d');\n"
+            + "      ctx2.drawImage(img, 0, 0);\n"
+            + "      log(Array.from(ctx2.getImageData(4, 4, 1, 1).data).join());\n"
+            + "      log(ctx2.getImageData(28, 8, 1, 1).data[0] > 250);\n"
+            + "    };\n"
+            + "    img.src = canvas.toDataURL('image/jpeg');\n"
+            + "  }\n"
+            + "</script>\n"
+            + "</head>\n"
+            + "<body onload='test()'></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"undefined: [object Blob] image/png true", "image/png: [object Blob] image/png true",
+                "image/jpeg: [object Blob] image/jpeg true", "IMAGE/JPEG: [object Blob] image/jpeg true",
+                "image/gif: [object Blob] image/png true", "x/y: [object Blob] image/png true",
+                "null: [object Blob] image/png true"})
+    public void toBlobTypes() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function create(width, height) {\n"
+            + "    var canvas = document.createElement('canvas');\n"
+            + "    canvas.width = width;\n"
+            + "    canvas.height = height;\n"
+            + "    canvas.getContext('2d').fillRect(0, 0, width, height);\n"
+            + "    return canvas;\n"
+            + "  }\n"
+            + "\n"
+            + "  function desc(blob) {\n"
+            + "    return blob === null ? 'null' : blob.toString() + ' ' + blob.type + ' ' + (blob.size > 0);\n"
+            + "  }\n"
+            + "\n"
+            + "\n"
+            + "  function next(types) {\n"
+            + "    if (types.length > 0) {\n"
+            + "      create(5, 5).toBlob(function(blob) {\n"
+            + "        log(types[0] + ': ' + desc(blob));\n"
+            + "        next(types.slice(1));\n"
+            + "      }, types[0]);\n"
+            + "    }\n"
+            + "  }\n"
+            + "\n"
+            + "  function test() {\n"
+            + "    next([undefined, 'image/png', 'image/jpeg', 'IMAGE/JPEG', 'image/gif', 'x/y', null]);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"null", "null"})
+    public void toBlobSize0() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function create(width, height) {\n"
+            + "    var canvas = document.createElement('canvas');\n"
+            + "    canvas.width = width;\n"
+            + "    canvas.height = height;\n"
+            + "    canvas.getContext('2d').fillRect(0, 0, width, height);\n"
+            + "    return canvas;\n"
+            + "  }\n"
+            + "\n"
+            + "  function desc(blob) {\n"
+            + "    return blob === null ? 'null' : blob.toString() + ' ' + blob.type + ' ' + (blob.size > 0);\n"
+            + "  }\n"
+            + "\n"
+            + "\n"
+            + "  function test() {\n"
+            + "    create(0, 0).toBlob(function(blob) {\n"
+            + "      log(desc(blob));\n"
+            + "      create(5, 0).toBlob(function(blob) {\n"
+            + "        log(desc(blob));\n"
+            + "      }, 'image/jpeg');\n"
+            + "    });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("[object Blob] image/png true")
+    public void toBlobWithoutContext() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function create(width, height) {\n"
+            + "    var canvas = document.createElement('canvas');\n"
+            + "    canvas.width = width;\n"
+            + "    canvas.height = height;\n"
+            + "    canvas.getContext('2d').fillRect(0, 0, width, height);\n"
+            + "    return canvas;\n"
+            + "  }\n"
+            + "\n"
+            + "  function desc(blob) {\n"
+            + "    return blob === null ? 'null' : blob.toString() + ' ' + blob.type + ' ' + (blob.size > 0);\n"
+            + "  }\n"
+            + "\n"
+            + "\n"
+            + "  function test() {\n"
+            + "    document.createElement('canvas').toBlob(function(blob) { log(desc(blob)); });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"result undefined", "callback undefined 1"})
+    public void toBlobIsAsync() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function create(width, height) {\n"
+            + "    var canvas = document.createElement('canvas');\n"
+            + "    canvas.width = width;\n"
+            + "    canvas.height = height;\n"
+            + "    canvas.getContext('2d').fillRect(0, 0, width, height);\n"
+            + "    return canvas;\n"
+            + "  }\n"
+            + "\n"
+            + "  function desc(blob) {\n"
+            + "    return blob === null ? 'null' : blob.toString() + ' ' + blob.type + ' ' + (blob.size > 0);\n"
+            + "  }\n"
+            + "\n"
+            + "\n"
+            + "  function test() {\n"
+            + "    var res = create(5, 5).toBlob(function(blob) {\n"
+            + "      'use strict';\n"
+            + "      log('callback ' + this + ' ' + arguments.length);\n"
+            + "    });\n"
+            + "    log('result ' + res);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"false", "true"})
+    public void toBlobSnapshot() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function create(width, height) {\n"
+            + "    var canvas = document.createElement('canvas');\n"
+            + "    canvas.width = width;\n"
+            + "    canvas.height = height;\n"
+            + "    canvas.getContext('2d').fillRect(0, 0, width, height);\n"
+            + "    return canvas;\n"
+            + "  }\n"
+            + "\n"
+            + "  function desc(blob) {\n"
+            + "    return blob === null ? 'null' : blob.toString() + ' ' + blob.type + ' ' + (blob.size > 0);\n"
+            + "  }\n"
+            + "\n"
+            + "\n"
+            + "  function test() {\n"
+            + "    var canvas = create(5, 5);\n"
+            + "    var url = canvas.toDataURL();\n"
+            + "    canvas.toBlob(function(blob) {\n"
+            + "      log(canvas.toDataURL() === url);\n"
+            + "      var reader = new FileReader();\n"
+            + "      reader.onload = function() { log(reader.result === url); };\n"
+            + "      reader.readAsDataURL(blob);\n"
+            + "    });\n"
+            + "    canvas.getContext('2d').clearRect(0, 0, 5, 5);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("true")
+    public void toBlobQuality() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function create(width, height) {\n"
+            + "    var canvas = document.createElement('canvas');\n"
+            + "    canvas.width = width;\n"
+            + "    canvas.height = height;\n"
+            + "    canvas.getContext('2d').fillRect(0, 0, width, height);\n"
+            + "    return canvas;\n"
+            + "  }\n"
+            + "\n"
+            + "  function desc(blob) {\n"
+            + "    return blob === null ? 'null' : blob.toString() + ' ' + blob.type + ' ' + (blob.size > 0);\n"
+            + "  }\n"
+            + "\n"
+            + "\n"
+            + "  function test() {\n"
+            + "    var canvas = create(50, 50);\n"
+            + "    var ctx = canvas.getContext('2d');\n"
+            + "    for (var i = 0; i < 50; i++) {\n"
+            + "      ctx.fillStyle = 'rgb(' + i * 5 + ',' + (255 - i * 5) + ',99)';\n"
+            + "      ctx.fillRect(i, i % 7, 3, 50);\n"
+            + "    }\n"
+            + "    canvas.toBlob(function(low) {\n"
+            + "      canvas.toBlob(function(blob) {\n"
+            + "        log(low.size < blob.size);\n"
+            + "      }, 'image/jpeg');\n"
+            + "    }, 'image/jpeg', 0.1);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"TypeError", "TypeError", "TypeError", "TypeError", "TypeError", "TypeError"})
+    public void toBlobInvalidCallback() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function create(width, height) {\n"
+            + "    var canvas = document.createElement('canvas');\n"
+            + "    canvas.width = width;\n"
+            + "    canvas.height = height;\n"
+            + "    canvas.getContext('2d').fillRect(0, 0, width, height);\n"
+            + "    return canvas;\n"
+            + "  }\n"
+            + "\n"
+            + "  function desc(blob) {\n"
+            + "    return blob === null ? 'null' : blob.toString() + ' ' + blob.type + ' ' + (blob.size > 0);\n"
+            + "  }\n"
+            + "\n"
+            + "\n"
+            + "  function test() {\n"
+            + "    var canvas = create(5, 5);\n"
+            + "    try {\n"
+            + "      canvas.toBlob();\n"
+            + "      log('no error');\n"
+            + "    } catch(e) { log(e.name); }\n"
+            + "\n"
+            + "    for (var callback of [undefined, null, 5, 'a', {}]) {\n"
+            + "      try {\n"
+            + "        canvas.toBlob(callback);\n"
+            + "        log('no error');\n"
+            + "      } catch(e) { log(e.name); }\n"
+            + "    }\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
 
         loadPageVerifyTitle2(html);
     }

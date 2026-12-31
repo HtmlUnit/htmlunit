@@ -136,6 +136,7 @@ import org.htmlunit.html.HtmlRtc;
 import org.htmlunit.html.HtmlRuby;
 import org.htmlunit.html.HtmlS;
 import org.htmlunit.html.HtmlSample;
+import org.htmlunit.html.HtmlSearch;
 import org.htmlunit.html.HtmlSection;
 import org.htmlunit.html.HtmlSelect;
 import org.htmlunit.html.HtmlSlot;
@@ -373,6 +374,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
             HtmlRtc.class,
             HtmlS.class,
             HtmlSample.class,
+            HtmlSearch.class,
             HtmlSection.class,
             HtmlSlot.class,
             HtmlSmall.class,

@@ -1447,6 +1447,17 @@ public class ElementClientHeightTest extends WebDriverTestCase {
     }
 
     /**
+     * Test {@link org.htmlunit.html.HtmlSearch}.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("0")
+    public void search() throws Exception {
+        loadPageVerifyTitle2(test("search"));
+    }
+
+    /**
      * Test {@link org.htmlunit.html.HtmlSection}.
      *
      * @throws Exception if the test fails

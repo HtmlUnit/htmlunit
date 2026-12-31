@@ -98,7 +98,8 @@ public class DefaultElementFactory implements ElementFactory {
             HtmlProgress.TAG_NAME,
             HtmlRb.TAG_NAME, HtmlRp.TAG_NAME, HtmlRt.TAG_NAME, HtmlRtc.TAG_NAME, HtmlRuby.TAG_NAME,
             HtmlS.TAG_NAME, HtmlSample.TAG_NAME,
-            HtmlScript.TAG_NAME, HtmlSection.TAG_NAME, HtmlSelect.TAG_NAME, HtmlSlot.TAG_NAME, HtmlSmall.TAG_NAME,
+            HtmlScript.TAG_NAME, HtmlSearch.TAG_NAME, HtmlSection.TAG_NAME, HtmlSelect.TAG_NAME, HtmlSlot.TAG_NAME,
+            HtmlSmall.TAG_NAME,
             HtmlSource.TAG_NAME, HtmlSpan.TAG_NAME,
             HtmlStrike.TAG_NAME, HtmlStrong.TAG_NAME, HtmlStyle.TAG_NAME,
             HtmlSubscript.TAG_NAME, HtmlSummary.TAG_NAME, HtmlSuperscript.TAG_NAME,
@@ -577,6 +578,10 @@ public class DefaultElementFactory implements ElementFactory {
 
             case HtmlScript.TAG_NAME:
                 element = new HtmlScript(qualifiedName, page, attributeMap);
+                break;
+
+            case HtmlSearch.TAG_NAME:
+                element = new HtmlSearch(qualifiedName, page, attributeMap);
                 break;
 
             case HtmlSection.TAG_NAME:
