@@ -51,6 +51,10 @@
                         supported). They are deprecated and no longer supported by HttpClient 5.</li>
                     <li>SOCKS proxies that only support version 4 of the protocol; version 5 is required.</li>
                     <li>Versioned cookies (<code>Set-Cookie2</code>).</li>
+                    <li>The Java system properties <code>socksProxyHost</code> and <code>socksProxyPort</code>. HttpClient 4
+                        was based on <code>java.net.Socket</code>, therefore Java itself used this proxy for all the
+                        connections. The connections of HttpClient 5 ignore the properties and connect <b>directly</b>;
+                        use <code>ProxyConfig</code> to define the SOCKS proxy.</li>
                 </ul>
             </subsection>
 
