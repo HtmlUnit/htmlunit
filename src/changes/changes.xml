@@ -8,6 +8,14 @@
 
     <body>
         <release version="6.0.0" date="xxxx xx, 2026" description="HttpClient 5, HTTP/2, JS Threading, docu, WebAuthn, styling, Bugfixes">
+            <action type="fix" dev="rbri">
+                Proxy auto-config: the entries HTTPS, HTTP, and SOCKS5 are supported, the port is optional, and unsupported
+                entries are skipped. If there is no supported entry, the request fails; there is no longer a direct connection.
+            </action>
+            <action type="fix" dev="rbri">
+                Proxy auto-config: the script is no longer loaded into the current window (additional entry in the history),
+                and the url of the script may be redirected.
+            </action>
             <action type="fix" dev="RhinoTeam">
                 core-js: Object literal: the spread of a number (e.g. {...127} or {...(list.length - 1 &amp;&amp; obj)}) no longer adds
                 the members of an internal java object.

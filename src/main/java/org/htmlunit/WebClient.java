@@ -182,6 +182,8 @@ public class WebClient implements Serializable, AutoCloseable {
     private CookieManager cookieManager_ = new CookieManager();
     private transient AbstractJavaScriptEngine<?> scriptEngine_;
     private transient List<LoadJob> loadQueue_;
+    // true during the load of the proxy auto-config script; guarded by the ProxyConfig
+    private transient boolean proxyAutoConfigLoading_;
     private final Map<String, String> requestHeaders_ = Collections.synchronizedMap(new HashMap<>(89));
     private IncorrectnessListener incorrectnessListener_ = new IncorrectnessListenerImpl();
     private WebConsole webConsole_;
@@ -1886,48 +1888,7 @@ public class WebClient implements Serializable, AutoCloseable {
 
         // If the request settings don't specify a custom proxy, use the default client proxy...
         if (webRequest.getProxyHost() == null) {
-            final ProxyConfig proxyConfig = getOptions().getProxyConfig();
-            if (proxyConfig.getProxyAutoConfigUrl() != null) {
-                if (!UrlUtils.sameFile(new URL(proxyConfig.getProxyAutoConfigUrl()), url)) {
-                    String content = proxyConfig.getProxyAutoConfigContent();
-                    if (content == null) {
-                        content = getPage(proxyConfig.getProxyAutoConfigUrl())
-                            .getWebResponse().getContentAsString();
-                        proxyConfig.setProxyAutoConfigContent(content);
-                    }
-                    final String allValue = JavaScriptEngine.evaluateProxyAutoConfig(getBrowserVersion(), content, url);
-                    if (LOG.isDebugEnabled()) {
-                        LOG.debug("Proxy Auto-Config: value '" + allValue + "' for URL " + url);
-                    }
-                    String value = allValue.split(";")[0].trim();
-                    if (value.startsWith("PROXY")) {
-                        value = value.substring(6);
-                        final int colonIndex = value.indexOf(':');
-                        webRequest.setSocksProxy(false);
-                        webRequest.setProxyHost(value.substring(0, colonIndex));
-                        webRequest.setProxyPort(Integer.parseInt(value.substring(colonIndex + 1)));
-                    }
-                    else if (value.startsWith("SOCKS")) {
-                        value = value.substring(6);
-                        final int colonIndex = value.indexOf(':');
-                        webRequest.setSocksProxy(true);
-                        webRequest.setProxyHost(value.substring(0, colonIndex));
-                        webRequest.setProxyPort(Integer.parseInt(value.substring(colonIndex + 1)));
-                    }
-                }
-            }
-            // ...unless the host needs to bypass the configured client proxy!
-            else if (!proxyConfig.shouldBypassProxy(webRequest.getUrl().getHost())) {
-                if (proxyConfig.getProxyHost() == null && getOptions().isUseSystemProxyProperties()) {
-                    applySystemProxy(webRequest);
-                }
-                else {
-                    webRequest.setProxyHost(proxyConfig.getProxyHost());
-                    webRequest.setProxyPort(proxyConfig.getProxyPort());
-                    webRequest.setProxyScheme(proxyConfig.getProxyScheme());
-                    webRequest.setSocksProxy(proxyConfig.isSocksProxy());
-                }
-            }
+            selectProxy(webRequest);
         }
 
         // Add the headers that are sent with every request.
@@ -2007,6 +1968,107 @@ public class WebClient implements Serializable, AutoCloseable {
         return webResponse;
     }
 
+    /**
+     * Sets the proxy of the request based on the options.
+     *
+     * @param webRequest the request
+     * @throws IOException if the proxy can't be determined
+     */
+    private void selectProxy(final WebRequest webRequest) throws IOException {
+        final ProxyConfig proxyConfig = getOptions().getProxyConfig();
+        if (proxyConfig.getProxyAutoConfigUrl() != null) {
+            applyProxyAutoConfig(webRequest, proxyConfig);
+        }
+        // ...unless the host needs to bypass the configured client proxy!
+        else if (!proxyConfig.shouldBypassProxy(webRequest.getUrl().getHost())) {
+            if (proxyConfig.getProxyHost() == null && getOptions().isUseSystemProxyProperties()) {
+                applySystemProxy(webRequest);
+            }
+            else {
+                webRequest.setProxyHost(proxyConfig.getProxyHost());
+                webRequest.setProxyPort(proxyConfig.getProxyPort());
+                webRequest.setProxyScheme(proxyConfig.getProxyScheme());
+                webRequest.setSocksProxy(proxyConfig.isSocksProxy());
+            }
+        }
+    }
+
+    /**
+     * Sets the proxy of the request based on the result of the proxy auto-config script.
+     *
+     * @param webRequest the request
+     * @param proxyConfig the configuration
+     * @throws IOException if the script can't be loaded or there is no supported proxy
+     */
+    private void applyProxyAutoConfig(final WebRequest webRequest, final ProxyConfig proxyConfig) throws IOException {
+        final String content = getProxyAutoConfigContent(webRequest, proxyConfig);
+        if (content == null) {
+            return;
+        }
+
+        final URL url = webRequest.getUrl();
+        final String result = JavaScriptEngine.evaluateProxyAutoConfig(getBrowserVersion(), content, url);
+        if (LOG.isDebugEnabled()) {
+            LOG.debug("Proxy Auto-Config: value '" + result + "' for URL " + url);
+        }
+
+        final ProxyAutoConfigResult proxy = ProxyAutoConfigResult.parse(result);
+        if (proxy.host() != null) {
+            webRequest.setProxyHost(proxy.host());
+            webRequest.setProxyPort(proxy.port());
+            webRequest.setProxyScheme(proxy.scheme());
+            webRequest.setSocksProxy(proxy.socks());
+        }
+    }
+
+    /**
+     * Returns the proxy auto-config script, loads the script if required.
+     *
+     * @param webRequest the request
+     * @param proxyConfig the configuration
+     * @return the script or {@code null} if this is the request for the script itself
+     * @throws IOException if the script can't be loaded
+     */
+    private String getProxyAutoConfigContent(final WebRequest webRequest, final ProxyConfig proxyConfig)
+            throws IOException {
+        final URL scriptUrl = new URL(proxyConfig.getProxyAutoConfigUrl());
+        if (UrlUtils.sameFile(scriptUrl, webRequest.getUrl())) {
+            return null;
+        }
+
+        // the requests of the other threads have to wait for the script
+        synchronized (proxyConfig) {
+            String content = proxyConfig.getProxyAutoConfigContent();
+            if (content == null) {
+                if (proxyAutoConfigLoading_) {
+                    // the request for the script was redirected
+                    return null;
+                }
+
+                proxyAutoConfigLoading_ = true;
+                try {
+                    // do not use getPage(), this replaces the content of the current window
+                    final WebResponse response = loadWebResponse(new WebRequest(scriptUrl));
+                    if (!response.isSuccess()) {
+                        throw new FailingHttpStatusCodeException(response);
+                    }
+                    content = response.getContentAsString();
+                    proxyConfig.setProxyAutoConfigContent(content);
+                }
+                finally {
+                    proxyAutoConfigLoading_ = false;
+                }
+            }
+            return content;
+        }
+    }
+
+    /**
+     * Sets the proxy of the request based on the Java system properties.
+     *
+     * @param webRequest the request
+     * @throws IOException if the proxy can't be determined
+     */
     private static void applySystemProxy(final WebRequest webRequest) throws IOException {
         final ProxySelector proxySelector = ProxySelector.getDefault();
         if (proxySelector == null) {

@@ -160,12 +160,14 @@ webClient.getOptions().getProxyConfig().setProxyAutoConfigUrl("http://wpad.examp
             <ul>
                 <li>The proxy and the bypass list of the <code>ProxyConfig</code> and the Java system properties are
                     ignored if there is a script.</li>
-                <li>Only the first entry of the result is used. For <code>PROXY a:8080; PROXY b:8080; DIRECT</code>
-                    there is no second attempt if the proxy <code>a</code> is not available.</li>
-                <li>The supported entries are <code>PROXY host:port</code>, <code>SOCKS host:port</code>, and
-                    <code>DIRECT</code>; the port is required. For the entries <code>HTTP</code> and
-                    <code>HTTPS</code> HtmlUnit <b>connects directly</b>, <code>SOCKS4</code> and
-                    <code>SOCKS5</code> fail.</li>
+                <li>The supported entries are <code>PROXY</code> (or <code>HTTP</code>), <code>HTTPS</code>,
+                    <code>SOCKS</code> (or <code>SOCKS5</code>), and <code>DIRECT</code>. The default
+                    ports are 80, 443, and 1080.</li>
+                <li>The first supported entry of the result is used. For
+                    <code>PROXY a:8080; PROXY b:8080; DIRECT</code> there is no second attempt if the proxy
+                    <code>a</code> is not available.</li>
+                <li>If there are only unsupported entries (e.g. <code>SOCKS4 host:1080</code>), the request fails.
+                    HtmlUnit does not connect directly in this case.</li>
                 <li>HtmlUnit does not search for a script automatically (WPAD).</li>
             </ul>
         </section>

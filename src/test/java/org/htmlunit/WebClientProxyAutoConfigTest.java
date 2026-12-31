@@ -1,0 +1,207 @@
+/*
+ * Copyright (c) 2002-2026 Gargoyle Software Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ * https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.htmlunit;
+
+import java.io.IOException;
+import java.net.URL;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Collections;
+import java.util.List;
+
+import org.htmlunit.util.MimeType;
+import org.htmlunit.util.NameValuePair;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/**
+ * Tests for the proxy auto-config support of the {@link WebClient}.
+ *
+ * @author Ronald Brill
+ */
+public class WebClientProxyAutoConfigTest extends SimpleWebTestCase {
+
+    private static final String SCRIPT_URL = "http://wpad.example.com/proxy.pac";
+    private static final String PAGE_URL = "http://www.example.com/";
+
+    /**
+     * Creates the script.
+     *
+     * @param result the result of the function
+     * @return the script
+     */
+    private static String script(final String result) {
+        return "function FindProxyForURL(url, host) { return " + result + "; }";
+    }
+
+    /**
+     * Configures the client.
+     *
+     * @param result the result of the script
+     * @return the connection
+     * @throws Exception in case of error
+     */
+    private MockWebConnection setup(final String result) throws Exception {
+        final MockWebConnection connection = new MockWebConnection();
+        connection.setResponse(new URL(SCRIPT_URL), script(result), "application/x-ns-proxy-autoconfig");
+        connection.setDefaultResponse(DOCTYPE_HTML + "<html></html>");
+
+        final WebClient webClient = getWebClient();
+        webClient.setWebConnection(connection);
+        webClient.getOptions().getProxyConfig().setProxyAutoConfigUrl(SCRIPT_URL);
+        return connection;
+    }
+
+    /**
+     * Checks the proxy of the last request.
+     *
+     * @param connection the connection
+     * @param host the expected host
+     * @param port the expected port
+     * @param scheme the expected scheme
+     * @param socks the expected SOCKS flag
+     */
+    private void assertProxy(final MockWebConnection connection, final String host, final int port,
+            final String scheme, final boolean socks) {
+        final WebRequest request = connection.getLastWebRequest();
+        assertEquals(PAGE_URL, request.getUrl());
+        assertEquals(host, request.getProxyHost());
+        assertEquals(port, request.getProxyPort());
+        assertEquals(scheme, request.getProxyScheme());
+        assertEquals(socks, request.isSocksProxy());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void proxy() throws Exception {
+        final MockWebConnection connection = setup("'PROXY proxy:8080; DIRECT'");
+        getWebClient().getPage(PAGE_URL);
+        assertProxy(connection, "proxy", 8080, null, false);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void https() throws Exception {
+        final MockWebConnection connection = setup("'HTTPS proxy:8443'");
+        getWebClient().getPage(PAGE_URL);
+        assertProxy(connection, "proxy", 8443, "https", false);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void socks5() throws Exception {
+        final MockWebConnection connection = setup("'SOCKS5 proxy:1080'");
+        getWebClient().getPage(PAGE_URL);
+        assertProxy(connection, "proxy", 1080, null, true);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void nullResult() throws Exception {
+        final MockWebConnection connection = setup("null");
+        getWebClient().getPage(PAGE_URL);
+        assertProxy(connection, null, 0, null, false);
+    }
+
+    /**
+     * There is no direct connection if the proxy is not supported.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void notSupported() throws Exception {
+        final MockWebConnection connection = setup("'SOCKS4 proxy:1080'");
+        Assertions.assertThrows(IOException.class, () -> getWebClient().getPage(PAGE_URL));
+        assertEquals(1, connection.getRequestCount());
+    }
+
+    /**
+     * The script is loaded only once, without a proxy, and not into the current window.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void scriptIsNotPartOfTheHistory() throws Exception {
+        final MockWebConnection connection = setup("'PROXY proxy:8080'");
+        final WebClient webClient = getWebClient();
+        webClient.getPage(PAGE_URL);
+        assertEquals(2, connection.getRequestCount());
+        assertEquals(1, webClient.getCurrentWindow().getHistory().getLength());
+
+        webClient.getPage(PAGE_URL + "?second");
+        assertEquals(3, connection.getRequestCount());
+        assertEquals(2, webClient.getCurrentWindow().getHistory().getLength());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void scriptRedirected() throws Exception {
+        final MockWebConnection connection = setup("''");
+        final String location = "http://wpad.example.com/other.pac";
+        final List<NameValuePair> headers = Collections.singletonList(new NameValuePair("Location", location));
+        connection.setResponse(new URL(SCRIPT_URL), "", 302, "Found", MimeType.TEXT_HTML, headers);
+        connection.setResponse(new URL(location), script("'PROXY proxy:8080'"), MimeType.TEXT_PLAIN);
+
+        getWebClient().getPage(PAGE_URL);
+        assertProxy(connection, "proxy", 8080, null, false);
+        assertEquals(3, connection.getRequestCount());
+    }
+
+    /**
+     * The error page is not used as script, regardless of the options.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void scriptNotFound() throws Exception {
+        final MockWebConnection connection = setup("''");
+        connection.setResponse(new URL(SCRIPT_URL), "", 404, "Not Found", MimeType.TEXT_HTML, Collections.emptyList());
+
+        final WebClient webClient = getWebClient();
+        webClient.getOptions().setThrowExceptionOnFailingStatusCode(false);
+        Assertions.assertThrows(FailingHttpStatusCodeException.class, () -> webClient.getPage(PAGE_URL));
+        assertEquals(1, connection.getRequestCount());
+
+        // available again
+        connection.setResponse(new URL(SCRIPT_URL), script("'PROXY proxy:8080'"), MimeType.TEXT_PLAIN);
+        webClient.getPage(PAGE_URL);
+        assertProxy(connection, "proxy", 8080, null, false);
+    }
+
+    /**
+     * @param dir the folder for the script
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void scriptFromFile(@TempDir final Path dir) throws Exception {
+        final MockWebConnection connection = setup("''");
+        final Path file = Files.writeString(dir.resolve("proxy.pac"), script("'PROXY proxy:8080'"));
+        getWebClient().getOptions().getProxyConfig().setProxyAutoConfigUrl(file.toUri().toURL().toExternalForm());
+
+        getWebClient().getPage(PAGE_URL);
+        assertProxy(connection, "proxy", 8080, null, false);
+    }
+}
