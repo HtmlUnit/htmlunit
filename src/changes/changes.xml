@@ -172,6 +172,26 @@
                 sheet of the first page.
             </action>
             <action type="fix" dev="rbri">
+                core-js: Promise: call the executor with undefined as 'this'.
+            </action>
+            <action type="fix" dev="rbri">
+                core-js: Pass the thisArg unchanged to the callbacks of the Array and TypedArray methods, Array.from(), and Map.forEach();
+                primitive values are no longer converted into an object for functions in strict mode.
+            </action>
+            <action type="fix" dev="rbri">
+                core-js: eval: keep a primitive 'this'.
+            </action>
+            <action type="fix" dev="RhinoTeam">
+                core-js: Set and Map iterators created before the first add see later entries.
+            </action>
+            <action type="fix" dev="RhinoTeam">
+                core-js: 'this' can be any value; functions in strict mode called as method of a primitive value or bound to one get
+                this value instead of an object.
+            </action>
+            <action type="fix" dev="RhinoTeam">
+                core-js: RegExp: accept an empty match in lookaheads and lookbehinds (e.g. /(?=)/ or /(?!)/).
+            </action>
+            <action type="fix" dev="rbri">
                 core-js: RegExp: fix loops before $ that wrongly skipped backtracking. Patterns like /^(?:\b\w+)+$/
                 did not match, matched the wrong text or never ended.
             </action>
@@ -555,9 +575,6 @@
             </action>
             <action type="fix" dev="rbri">
                 core-js: delete: support optional chaining.
-            </action>
-            <action type="fix" dev="RhinoTeam">
-                core-js: Don't make functions with a rest parameter direct-call targets.
             </action>
             <action type="fix" dev="RhinoTeam">
                 core-js: Stop forcing an activation for functions that use super.
