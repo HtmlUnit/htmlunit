@@ -1152,6 +1152,10 @@
             <action type="fix" dev="rbri">
                 core-js: Object.assign/entries/values: use [[GetOwnProperty]] for proxies.
             </action>
+            <action type="fix" dev="Eduardo Afonso">
+                insertAdjacentHTML(), insertAdjacentElement(), and insertAdjacentText() with 'beforebegin' or 'afterend' for an
+                element without a parent no longer end in a java exception.
+            </action>
         </release>
 
 

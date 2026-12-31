@@ -3108,4 +3108,42 @@ public class ElementTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"beforebegin NoModificationAllowedError null undefined", "<p></p>",
+             "afterend NoModificationAllowedError null undefined", "<p></p>",
+             "root beforebegin NoModificationAllowedError", "root afterend NoModificationAllowedError",
+             "fragment 2"})
+    public void insertAdjacentWithoutParent() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function html(e, pos) {\n"
+            + "    try { e.insertAdjacentHTML(pos, '<b>1</b>'); return 'inserted'; } catch(ex) { return ex.name; }\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    ['beforebegin', 'afterend'].forEach(function(pos) {\n"
+            + "      var e = document.createElement('p');\n"
+            + "      log(pos + ' ' + html(e, pos)\n"
+            + "          + ' ' + e.insertAdjacentElement(pos, document.createElement('i'))\n"
+            + "          + ' ' + e.insertAdjacentText(pos, 'text'));\n"
+            + "      log(e.outerHTML);\n"
+            + "    });\n"
+            + "    log('root beforebegin ' + html(document.documentElement, 'beforebegin'));\n"
+            + "    log('root afterend ' + html(document.documentElement, 'afterend'));\n"
+            + "    var fragment = document.createDocumentFragment();\n"
+            + "    fragment.appendChild(document.createElement('p'));\n"
+            + "    fragment.firstChild.insertAdjacentHTML('afterend', '<b>1</b>');\n"
+            + "    log('fragment ' + fragment.childNodes.length);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }
