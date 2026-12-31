@@ -63,7 +63,7 @@ public class CustomEvent extends Event {
      * @param cancelable whether the event can be canceled
      * @param detail the custom detail data for the event
      */
-    @JsxFunction
+    @JsxFunction(length = 1)
     public void initCustomEvent(
             final String type,
             final boolean bubbles,

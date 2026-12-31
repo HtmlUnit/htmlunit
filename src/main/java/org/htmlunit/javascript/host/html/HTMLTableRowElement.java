@@ -183,7 +183,7 @@ public class HTMLTableRowElement extends HTMLElement {
      *        The default value is -1, which appends the new cell to the end of the cells collection
      * @return the newly-created cell
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public HtmlUnitScriptable insertCell(final Object index) {
         int position = -1;
         if (!JavaScriptEngine.isUndefined(index)) {

@@ -70,7 +70,7 @@ public class Path2D extends HtmlUnitScriptable {
      * @param path the path to add
      * @param transform the transformation (a DOMMatrix2DInit) to be applied to the added path
      */
-    @JsxFunction
+    @JsxFunction(length = 1)
     public void addPath(final Object path, final Object transform) {
         if (!(path instanceof Path2D other)) {
             throw JavaScriptEngine.typeError(
@@ -211,7 +211,7 @@ public class Path2D extends HtmlUnitScriptable {
      * @param endAngle the end angle
      * @param anticlockwise is anti-clockwise
      */
-    @JsxFunction
+    @JsxFunction(length = 5)
     public void arc(final double x, final double y, final double radius, final double startAngle,
             final double endAngle, final boolean anticlockwise) {
         if (!areFinite(x, y, radius, startAngle, endAngle)) {
@@ -249,7 +249,7 @@ public class Path2D extends HtmlUnitScriptable {
      * @param endAngle the endAngle
      * @param anticlockwise is anti-clockwise
      */
-    @JsxFunction
+    @JsxFunction(length = 7)
     public void ellipse(final double x, final double y, final double radiusX, final double radiusY,
             final double rotation, final double startAngle, final double endAngle, final boolean anticlockwise) {
         if (!areFinite(x, y, radiusX, radiusY, rotation, startAngle, endAngle)) {
@@ -282,7 +282,7 @@ public class Path2D extends HtmlUnitScriptable {
      * @param h the height
      * @param radii a radius, a DOMPointInit or an array of up to four of them
      */
-    @JsxFunction
+    @JsxFunction(length = 4)
     public void roundRect(final double x, final double y, final double w, final double h, final Object radii) {
         roundRect(path_, TYPE, x, y, w, h, radii);
     }

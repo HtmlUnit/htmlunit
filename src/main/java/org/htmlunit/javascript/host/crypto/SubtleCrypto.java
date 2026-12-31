@@ -799,7 +799,7 @@ public class SubtleCrypto extends HtmlUnitScriptable {
      *
      * @return a Promise which will be fulfilled with a CryptoKey object representing the new key
      */
-    @JsxFunction
+    @JsxFunction(length = 5)
     public NativePromise deriveKey() {
         return notImplemented();
     }
@@ -809,7 +809,7 @@ public class SubtleCrypto extends HtmlUnitScriptable {
      *
      * @return a Promise which will be fulfilled with an ArrayBuffer containing the derived bits
      */
-    @JsxFunction
+    @JsxFunction(length = 2)
     public NativePromise deriveBits() {
         return notImplemented();
     }
@@ -1562,7 +1562,7 @@ public class SubtleCrypto extends HtmlUnitScriptable {
      *
      * @return a Promise that fulfills with an ArrayBuffer containing the encrypted exported key
      */
-    @JsxFunction
+    @JsxFunction(length = 4)
     public NativePromise wrapKey() {
         return notImplemented();
     }
@@ -1572,7 +1572,7 @@ public class SubtleCrypto extends HtmlUnitScriptable {
      *
      * @return a Promise that fulfills with the unwrapped key as a CryptoKey object
      */
-    @JsxFunction
+    @JsxFunction(length = 7)
     public NativePromise unwrapKey() {
         return notImplemented();
     }

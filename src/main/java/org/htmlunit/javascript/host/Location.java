@@ -37,6 +37,7 @@ import org.htmlunit.corejs.javascript.VarScope;
 import org.htmlunit.html.FrameWindow;
 import org.htmlunit.html.HtmlPage;
 import org.htmlunit.html.csp.ContentSecurityPolicy;
+import org.htmlunit.javascript.HostFunction;
 import org.htmlunit.javascript.HtmlUnitScriptable;
 import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.javascript.configuration.JsxClass;
@@ -176,7 +177,7 @@ public class Location extends HtmlUnitScriptable {
         FunctionObject functionObject = new FunctionObject(METHOD_ASSIGN.getName(), METHOD_ASSIGN, scope);
         defineProperty(METHOD_ASSIGN.getName(), functionObject, attributes);
 
-        functionObject = new FunctionObject(METHOD_RELOAD.getName(), METHOD_RELOAD, scope);
+        functionObject = new HostFunction(METHOD_RELOAD.getName(), METHOD_RELOAD, scope, 0);
         defineProperty(METHOD_RELOAD.getName(), functionObject, attributes);
 
         functionObject = new FunctionObject(METHOD_REPLACE.getName(), METHOD_REPLACE, scope);

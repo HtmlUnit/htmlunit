@@ -229,7 +229,7 @@ public class Selection extends HtmlUnitScriptable {
      * @param parentNode the caret location will be within this node
      * @param offset the caret will be placed this number of characters from the beginning of the parentNode's text
      */
-    @JsxFunction
+    @JsxFunction(length = 1)
     public void collapse(final Node parentNode, final int offset) {
         final List<SimpleRange> ranges = getRanges();
         ranges.clear();
@@ -283,7 +283,7 @@ public class Selection extends HtmlUnitScriptable {
      * @param parentNode the node within which the focus will be moved
      * @param offset the number of characters from the beginning of parentNode's text the focus will be placed
      */
-    @JsxFunction
+    @JsxFunction(length = 1)
     public void extend(final Node parentNode, final int offset) {
         final SimpleRange last = getLastRange();
         if (last != null) {

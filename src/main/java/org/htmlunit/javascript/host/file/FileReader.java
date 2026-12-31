@@ -169,7 +169,7 @@ public class FileReader extends EventTarget {
      * @param object the {@link Blob} or {@link File} from which to read
      * @param encoding the encoding
      */
-    @JsxFunction
+    @JsxFunction(length = 1)
     public void readAsText(final Object object, final Object encoding) {
         readyState_ = LOADING;
 

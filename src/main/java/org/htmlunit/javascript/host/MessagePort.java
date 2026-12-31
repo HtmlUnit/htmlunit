@@ -108,7 +108,7 @@ public class MessagePort extends EventTarget {
      * @param transfer an optional sequence of transferable objects
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/MessagePort/postMessage">MDN Documentation</a>
      */
-    @JsxFunction
+    @JsxFunction(length = 1)
     public void postMessage(final String message, final Object transfer) {
         if (port_ != null) {
             final Window w = getWindow();

@@ -1841,7 +1841,7 @@ public class CSSStyleDeclaration extends HtmlUnitScriptable {
      * @param value the value to assign to the attribute
      * @param important the priority; may be null or undefined (no priority)
      */
-    @JsxFunction
+    @JsxFunction(length = 2)
     public void setProperty(final String name, final Object value, final Object important) {
         String imp = "";
         // the priority is optional (undefined) and null is converted to an empty string

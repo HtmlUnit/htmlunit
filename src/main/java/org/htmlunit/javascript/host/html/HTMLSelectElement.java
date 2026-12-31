@@ -99,7 +99,7 @@ public class HTMLSelectElement extends HTMLElement {
      * @param args the arguments
      * @param function the function
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public static void remove(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
         if (!(thisObj instanceof HTMLSelectElement htmlSelect)) {
@@ -135,7 +135,7 @@ public class HTMLSelectElement extends HTMLElement {
      *        (at the end if missing)
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLSelectElement/add">MDN Documentation</a>
      */
-    @JsxFunction
+    @JsxFunction(length = 1)
     public void add(final Object newOptionObject, final Object beforeOptionObject) {
         getOptions().add(newOptionObject, beforeOptionObject);
     }

@@ -122,7 +122,7 @@ public class DOMRectReadOnly extends HtmlUnitScriptable {
      *
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/DOMRectReadOnly/fromRect_static">MDN Documentation</a>
      */
-    @JsxStaticFunction
+    @JsxStaticFunction(length = 0)
     public static DOMRectReadOnly fromRect(final Context cx, final VarScope scope, final Scriptable thisObj,
             final Object[] args, final Function funObj) {
         final DOMRectReadOnly rect = new DOMRectReadOnly();

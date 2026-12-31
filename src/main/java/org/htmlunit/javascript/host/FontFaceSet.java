@@ -50,7 +50,7 @@ public class FontFaceSet extends EventTarget {
      *             of the characters in this text
      * @return a {@code Promise} of an array of loaded {@code FontFace} objects
      */
-    @JsxFunction
+    @JsxFunction(length = 1)
     public NativePromise load(final String font, final String text) {
         return setupPromise(() -> "");
     }

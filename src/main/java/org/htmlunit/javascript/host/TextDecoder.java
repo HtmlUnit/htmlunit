@@ -81,7 +81,7 @@ public class TextDecoder extends HtmlUnitScriptable {
      * @param buffer the buffer to decode
      * @return the decoded string
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public String decode(final Object buffer) {
         if (JavaScriptEngine.isUndefined(buffer)) {
             return "";

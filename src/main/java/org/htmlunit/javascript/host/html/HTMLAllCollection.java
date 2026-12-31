@@ -74,7 +74,7 @@ public class HTMLAllCollection extends AbstractList implements Callable {
      * @return the element or elements corresponding to the specified index or key
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLAllCollection/item">MDN Documentation</a>
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     @JsxAnyReturnType
     public Object item(final Object index) {
         final double numb;

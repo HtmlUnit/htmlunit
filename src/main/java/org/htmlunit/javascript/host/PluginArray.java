@@ -133,7 +133,7 @@ public class PluginArray extends HtmlUnitScriptable {
      * @param reloadDocuments whether to reload all documents if the plugin list has changed
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/PluginArray/refresh">MDN Documentation</a>
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public void refresh(final boolean reloadDocuments) {
         // nothing
     }

@@ -114,7 +114,7 @@ public class History extends HtmlUnitScriptable {
      *
      * @param relativeIndex the relative number of steps to navigate (positive or negative)
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public void go(final int relativeIndex) {
         try {
             getWindow().getWebWindow().getHistory().go(relativeIndex);
@@ -131,7 +131,7 @@ public class History extends HtmlUnitScriptable {
      * @param title the title (currently ignored by most browsers)
      * @param url an optional new URL for the history entry
      */
-    @JsxFunction
+    @JsxFunction(length = 2)
     public void replaceState(final Object object, final String title, final Object url) {
         final WebWindow w = getWindow().getWebWindow();
         try {
@@ -149,7 +149,7 @@ public class History extends HtmlUnitScriptable {
      * @param title the title (currently ignored by most browsers)
      * @param url an optional new URL for the new history entry
      */
-    @JsxFunction
+    @JsxFunction(length = 2)
     public void pushState(final Object object, final String title, final Object url) {
         final WebWindow w = getWindow().getWebWindow();
         try {

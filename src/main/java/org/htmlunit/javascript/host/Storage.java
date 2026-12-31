@@ -426,7 +426,7 @@ public class Storage extends HtmlUnitScriptable {
      * @param args the arguments
      * @param function the function
      */
-    @JsxFunction(functionName = "setItem")
+    @JsxFunction(functionName = "setItem", length = 2)
     public static void jsSetItem(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
         checkArguments(args, 2, "setItem");

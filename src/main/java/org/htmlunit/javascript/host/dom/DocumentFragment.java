@@ -64,7 +64,7 @@ public class DocumentFragment extends Node {
      * @param args the arguments
      * @param function the function
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public static void append(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
         appendImpl(thisObj, args);
@@ -79,7 +79,7 @@ public class DocumentFragment extends Node {
      * @param args the arguments
      * @param function the function
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public static void prepend(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
         prependImpl(thisObj, args);
@@ -94,7 +94,7 @@ public class DocumentFragment extends Node {
      * @param args the arguments
      * @param function the function
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public static void replaceChildren(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
         replaceChildrenImpl(thisObj, args);
@@ -109,7 +109,7 @@ public class DocumentFragment extends Node {
      * @param args the arguments passed into the method
      * @param function the function
      */
-    @JsxFunction
+    @JsxFunction(length = 2)
     public static void moveBefore(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
         moveBeforeImpl(thisObj, args, "DocumentFragment");

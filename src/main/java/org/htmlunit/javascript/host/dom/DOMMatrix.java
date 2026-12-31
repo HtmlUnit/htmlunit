@@ -503,7 +503,7 @@ public class DOMMatrix extends DOMMatrixReadOnly {
      *     are treated as identity matrix
      * @return this matrix
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public DOMMatrix multiplySelf(final Object other) {
         multiplySelfInternal(fromMatrixInitForMultiply(other, "multiplySelf", getClassName()));
         return this;
@@ -517,7 +517,7 @@ public class DOMMatrix extends DOMMatrixReadOnly {
      *     are treated as identity matrix
      * @return this matrix
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public DOMMatrix preMultiplySelf(final Object other) {
         preMultiplySelfInternal(fromMatrixInitForMultiply(other, "preMultiplySelf", getClassName()));
         return this;
@@ -532,7 +532,7 @@ public class DOMMatrix extends DOMMatrixReadOnly {
      *     than 0, the matrix will be 3D
      * @return this matrix
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public DOMMatrix translateSelf(final Object tx, final Object ty, final Object tz) {
         translateSelfInternal(toDouble(tx, 0), toDouble(ty, 0), toDouble(tz, 0));
         return this;
@@ -549,7 +549,7 @@ public class DOMMatrix extends DOMMatrixReadOnly {
      * @param originZ the z-coordinate of the origin (default 0)
      * @return this matrix
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public DOMMatrix scaleSelf(final Object scaleX, final Object scaleY, final Object scaleZ,
                 final Object originX, final Object originY, final Object originZ) {
         final double sx = toDouble(scaleX, 1);
@@ -567,7 +567,7 @@ public class DOMMatrix extends DOMMatrixReadOnly {
      * @param originZ the z-coordinate of the origin (default 0)
      * @return this matrix
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public DOMMatrix scale3dSelf(final Object scale, final Object originX, final Object originY,
                 final Object originZ) {
         scale3dSelfInternal(toDouble(scale, 1), toDouble(originX, 0), toDouble(originY, 0), toDouble(originZ, 0));
@@ -586,7 +586,7 @@ public class DOMMatrix extends DOMMatrixReadOnly {
      * @param rotZ the rotation angle around the z-axis in degrees
      * @return this matrix
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public DOMMatrix rotateSelf(final Object rotX, final Object rotY, final Object rotZ) {
         rotateSelfInternal(rotX, rotY, rotZ);
         return this;
@@ -599,7 +599,7 @@ public class DOMMatrix extends DOMMatrixReadOnly {
      * @param y the y component of the vector (default 0)
      * @return this matrix
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public DOMMatrix rotateFromVectorSelf(final Object x, final Object y) {
         rotateFromVectorSelfInternal(toDouble(x, 0), toDouble(y, 0));
         return this;
@@ -614,7 +614,7 @@ public class DOMMatrix extends DOMMatrixReadOnly {
      * @param angle the rotation angle in degrees (default 0)
      * @return this matrix
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public DOMMatrix rotateAxisAngleSelf(final Object x, final Object y, final Object z, final Object angle) {
         rotateAxisAngleSelfInternal(toDouble(x, 0), toDouble(y, 0), toDouble(z, 0), toDouble(angle, 0));
         return this;
@@ -626,7 +626,7 @@ public class DOMMatrix extends DOMMatrixReadOnly {
      * @param sx the angle in degrees (default 0)
      * @return this matrix
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public DOMMatrix skewXSelf(final Object sx) {
         skewXSelfInternal(toDouble(sx, 0));
         return this;
@@ -638,7 +638,7 @@ public class DOMMatrix extends DOMMatrixReadOnly {
      * @param sy the angle in degrees (default 0)
      * @return this matrix
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public DOMMatrix skewYSelf(final Object sy) {
         skewYSelfInternal(toDouble(sy, 0));
         return this;
@@ -668,7 +668,7 @@ public class DOMMatrix extends DOMMatrixReadOnly {
      * @param funObj the function object
      * @return the new matrix
      */
-    @JsxStaticFunction(functionName = "fromMatrix")
+    @JsxStaticFunction(functionName = "fromMatrix", length = 0)
     public static DOMMatrix fromMatrix(final Context cx, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function funObj) {
         final DOMMatrixReadOnly init = fromMatrixInit(args.length > 0 ? args[0] : null,

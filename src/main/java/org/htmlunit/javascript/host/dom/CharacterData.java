@@ -111,7 +111,7 @@ public class CharacterData extends Node {
      * @param function the function
      * @see <a href="https://dom.spec.whatwg.org/#dom-characterdata-deletedata">DOM Standard - deleteData()</a>
      */
-    @JsxFunction
+    @JsxFunction(length = 2)
     public static void deleteData(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
         final CharacterData node = getThis(thisObj, args, 2, "deleteData");
@@ -128,7 +128,7 @@ public class CharacterData extends Node {
      * @param function the function
      * @see <a href="https://dom.spec.whatwg.org/#dom-characterdata-insertdata">DOM Standard - insertData()</a>
      */
-    @JsxFunction
+    @JsxFunction(length = 2)
     public static void insertData(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
         final CharacterData node = getThis(thisObj, args, 2, "insertData");
@@ -145,7 +145,7 @@ public class CharacterData extends Node {
      * @param function the function
      * @see <a href="https://dom.spec.whatwg.org/#dom-characterdata-replacedata">DOM Standard - replaceData()</a>
      */
-    @JsxFunction
+    @JsxFunction(length = 3)
     public static void replaceData(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
         final CharacterData node = getThis(thisObj, args, 3, "replaceData");
@@ -163,7 +163,7 @@ public class CharacterData extends Node {
      * @return the selected part of the data
      * @see <a href="https://dom.spec.whatwg.org/#dom-characterdata-substringdata">DOM Standard - substringData()</a>
      */
-    @JsxFunction
+    @JsxFunction(length = 2)
     public static String substringData(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
         final CharacterData node = getThis(thisObj, args, 2, "substringData");
@@ -302,7 +302,7 @@ public class CharacterData extends Node {
      * @param args the arguments
      * @param function the function
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public static void before(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args,  final Function function) {
         beforeImpl(thisObj, args);
@@ -317,7 +317,7 @@ public class CharacterData extends Node {
      * @param args the arguments
      * @param function the function
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public static void after(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
         afterImpl(thisObj, args);
@@ -331,7 +331,7 @@ public class CharacterData extends Node {
      * @param args the arguments
      * @param function the function
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public static void replaceWith(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
         replaceWithImpl(thisObj, args);

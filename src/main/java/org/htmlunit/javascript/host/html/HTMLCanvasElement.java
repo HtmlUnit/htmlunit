@@ -175,7 +175,7 @@ public class HTMLCanvasElement extends HTMLElement {
      * @param quality the quality (optional, a number between 0 and 1)
      * @return the data URL
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public String toDataURL(final Object type, final Object quality) {
         checkOriginClean("toDataURL");
 
@@ -201,7 +201,7 @@ public class HTMLCanvasElement extends HTMLElement {
      * @param type the type (optional), see {@link #toDataURL(Object, Object)}
      * @param quality the quality (optional, a number between 0 and 1)
      */
-    @JsxFunction
+    @JsxFunction(length = 1)
     public void toBlob(final Object callback, final Object type, final Object quality) {
         if (!(callback instanceof Function function)) {
             throw JavaScriptEngine.typeError(

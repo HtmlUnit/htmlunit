@@ -85,7 +85,7 @@ public class DOMRect extends DOMRectReadOnly {
      *
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/DOMRect/fromRect_static">MDN Documentation</a>
      */
-    @JsxStaticFunction
+    @JsxStaticFunction(length = 0)
     public static DOMRect fromRect(final Context cx, final VarScope scope, final Scriptable thisObj,
             final Object[] args, final Function funObj) {
         final DOMRect rect = new DOMRect();

@@ -508,7 +508,7 @@ public class Navigator extends HtmlUnitScriptable {
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Navigator/sendBeacon">
      *      MDN Documentation</a>
      */
-    @JsxFunction
+    @JsxFunction(length = 1)
     public boolean sendBeacon(final String url, final Object data) {
         final Window window = getWindow();
         final WebWindow webWindow = window.getWebWindow();

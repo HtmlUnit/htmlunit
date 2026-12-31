@@ -376,7 +376,7 @@ public class HTMLOptionsCollection extends HtmlUnitScriptable {
      * @see <a href="https://html.spec.whatwg.org/#dom-htmloptionscollection-add">HTML Standard -
      *        HTMLOptionsCollection.add()</a>
      */
-    @JsxFunction
+    @JsxFunction(length = 1)
     public void add(final Object newOptionObject, final Object beforeOptionObject) {
         if (!(newOptionObject instanceof HTMLOptionElement) && !(newOptionObject instanceof HTMLOptGroupElement)) {
             throw JavaScriptEngine.typeError("The new element has to be an HTMLOptionElement or HTMLOptGroupElement.");

@@ -158,7 +158,7 @@ public class UIEvent extends Event {
      * @param view the view to use for this event
      * @param detail the detail to set for the event
      */
-    @JsxFunction
+    @JsxFunction(length = 1)
     public void initUIEvent(
             final String type,
             final boolean bubbles,

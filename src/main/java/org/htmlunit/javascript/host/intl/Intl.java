@@ -16,7 +16,6 @@ package org.htmlunit.javascript.host.intl;
 
 import static org.htmlunit.BrowserVersionFeatures.JS_INTL_V8_BREAK_ITERATOR;
 
-import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -37,6 +36,7 @@ import org.htmlunit.corejs.javascript.ScriptableObject;
 import org.htmlunit.corejs.javascript.SymbolKey;
 import org.htmlunit.corejs.javascript.TopLevel;
 import org.htmlunit.corejs.javascript.VarScope;
+import org.htmlunit.javascript.HostFunction;
 import org.htmlunit.javascript.HtmlUnitScriptable;
 import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.javascript.configuration.AbstractJavaScriptConfiguration;
@@ -130,7 +130,7 @@ public class Intl extends HtmlUnitScriptable {
                 prototype.setAttributes(name, ScriptableObject.DONTENUM);
             }
         }
-        final Map<String, Method> functionMap = config.getFunctionMap();
+        final Map<String, ClassConfiguration.FunctionInfo> functionMap = config.getFunctionMap();
         if (functionMap != null) {
             for (final String name : functionMap.keySet()) {
                 prototype.setAttributes(name, ScriptableObject.DONTENUM);
@@ -140,10 +140,12 @@ public class Intl extends HtmlUnitScriptable {
 
     private static void defineStaticFunctions(final ClassConfiguration config,
             final VarScope scope, final ScriptableObject target) {
-        final Map<String, Method> staticFunctionMap = config.getStaticFunctionMap();
+        final Map<String, ClassConfiguration.FunctionInfo> staticFunctionMap = config.getStaticFunctionMap();
         if (staticFunctionMap != null) {
-            for (final Map.Entry<String, Method> entry : staticFunctionMap.entrySet()) {
-                final FunctionObject fn = new FunctionObject(entry.getKey(), entry.getValue(), scope);
+            for (final Map.Entry<String, ClassConfiguration.FunctionInfo> entry : staticFunctionMap.entrySet()) {
+                final ClassConfiguration.FunctionInfo info = entry.getValue();
+                final FunctionObject fn =
+                        new HostFunction(entry.getKey(), info.getMethod(), scope, info.getLength());
                 target.defineProperty(entry.getKey(), fn, ScriptableObject.DONTENUM);
             }
         }

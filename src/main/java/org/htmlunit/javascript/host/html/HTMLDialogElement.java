@@ -82,7 +82,7 @@ public class HTMLDialogElement extends HTMLElement {
      * Closes the dialog.
      * @param returnValue the return value
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public void close(final Object returnValue) {
         if (returnValue == null || JavaScriptEngine.isUndefined(returnValue)) {
             ((HtmlDialog) getDomNodeOrDie()).close("");

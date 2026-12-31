@@ -120,7 +120,7 @@ public class DOMPointReadOnly extends HtmlUnitScriptable {
      *
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/DOMPointReadOnly/fromPoint_static">MDN Documentation</a>
      */
-    @JsxStaticFunction
+    @JsxStaticFunction(length = 0)
     public static DOMPointReadOnly fromPoint(final Context cx, final VarScope scope, final Scriptable thisObj,
             final Object[] args, final Function funObj) {
         final DOMPointReadOnly point = new DOMPointReadOnly();

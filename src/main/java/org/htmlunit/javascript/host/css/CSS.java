@@ -46,7 +46,7 @@ public class CSS extends HtmlUnitScriptable {
      * Indicates whether the browser supports a given CSS feature.
      * @return a Boolean value indicating if the browser supports a given CSS feature, or not
      */
-    @JsxStaticFunction
+    @JsxStaticFunction(length = 1)
     public static boolean supports() {
         // for the moment we support everything :-)
         return true;

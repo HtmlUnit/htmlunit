@@ -349,7 +349,7 @@ public class DedicatedWorkerGlobalScope extends WorkerGlobalScope {
      * @return a promise for the {@code Response}
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/WorkerGlobalScope/fetch">MDN Documentation</a>
      */
-    @JsxFunction
+    @JsxFunction(length = 1)
     public NativePromise fetch(final Object input, final Object init) {
         return Fetch.fetch(this, input, init);
     }
@@ -397,7 +397,7 @@ public class DedicatedWorkerGlobalScope extends WorkerGlobalScope {
      * @param funObj the JS function called
      * @throws IOException in case of problem loading or executing the scripts
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public static void importScripts(final Context cx, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function funObj) throws IOException {
         final DedicatedWorkerGlobalScope workerScope =

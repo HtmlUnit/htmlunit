@@ -1177,6 +1177,10 @@
             <action type="fix" dev="rbri">
                 core-js: Object.assign/entries/values: use [[GetOwnProperty]] for proxies.
             </action>
+            <action type="fix" dev="rbri">
+                The property length of the functions of the host objects (e.g. Node.insertBefore.length) is the number
+                of required arguments; @JsxFunction and @JsxStaticFunction have the new optional attribute length for this.
+            </action>
         </release>
 
 

@@ -470,7 +470,7 @@ public class URLSearchParams extends HtmlUnitScriptable {
      * @param callback the function to call for each key/value pair
      * @param thisArg the value to use as {@code this} for the callback
      */
-    @JsxFunction
+    @JsxFunction(length = 1)
     public void forEach(final Object callback, final Object thisArg) {
         if (!(callback instanceof Function fun)) {
             throw JavaScriptEngine.typeError(

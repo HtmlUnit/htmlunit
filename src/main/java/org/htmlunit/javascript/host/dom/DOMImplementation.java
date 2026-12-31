@@ -69,7 +69,7 @@ public class DOMImplementation extends HtmlUnitScriptable {
      * @param version the version number of the feature to test
      * @return true if the feature is implemented in the specified version, false otherwise
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public boolean hasFeature(final String feature, final String version) {
         switch (feature) {
             case "Core":
@@ -194,7 +194,7 @@ public class DOMImplementation extends HtmlUnitScriptable {
      * @param doctype the document types of the document
      * @return the newly created {@link XMLDocument}
      */
-    @JsxFunction
+    @JsxFunction(length = 2)
     public XMLDocument createDocument(final Object namespaceURI, final String qualifiedName,
             final DocumentType doctype) {
         // null (and undefined) means no namespace; a String parameter converts null to 'null'
@@ -234,7 +234,7 @@ public class DOMImplementation extends HtmlUnitScriptable {
      * @param function the function
      * @return the newly created {@link DocumentType}
      */
-    @JsxFunction
+    @JsxFunction(length = 3)
     public static DocumentType createDocumentType(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
         if (args.length < 3) {
@@ -284,7 +284,7 @@ public class DOMImplementation extends HtmlUnitScriptable {
      * @param titleObj the document title
      * @return the newly created {@link HTMLDocument}
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public HTMLDocument createHTMLDocument(final Object titleObj) {
         // a similar impl is in
         // org.htmlunit.javascript.host.dom.DOMParser.parseFromString(String, Object)

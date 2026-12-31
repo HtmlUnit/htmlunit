@@ -68,7 +68,7 @@ public class CredentialsContainer extends HtmlUnitScriptable {
      * @param options the CredentialCreationOptions
      * @return a Promise that resolves with the new credential
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public NativePromise create(final Object options) {
         final Scriptable dictionary = toDictionary(options);
         if (dictionary == null) {
@@ -113,7 +113,7 @@ public class CredentialsContainer extends HtmlUnitScriptable {
      * @param options the CredentialRequestOptions
      * @return a Promise that resolves with the credential or {@code null}
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     @Override
     public NativePromise get(final Object options) {
         final Scriptable dictionary = toDictionary(options);

@@ -336,7 +336,7 @@ public class HTMLFormElement extends HTMLElement implements Function {
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLFormElement/requestSubmit">MDN
      *     Documentation</a>
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public void requestSubmit(final Object submitter) {
         if (submitter == null || JavaScriptEngine.isUndefined(submitter)) {
             getHtmlForm().requestSubmit(null);

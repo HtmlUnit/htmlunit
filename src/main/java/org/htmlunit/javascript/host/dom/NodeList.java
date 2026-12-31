@@ -145,7 +145,7 @@ public class NodeList extends AbstractList implements Callable {
      * @param callback the function to execute for each element
      * @param thisArg the optional {@code this} object of the callback
      */
-    @JsxFunction
+    @JsxFunction(length = 1)
     public void forEach(final Object callback, final Object thisArg) {
         ListForEach.forEach(this, getLength(), this::getEntry, callback, thisArg);
     }

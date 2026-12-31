@@ -86,7 +86,7 @@ public class ReadableStream extends HtmlUnitScriptable {
      * @param options the options; the mode 'byob' is not supported
      * @return the new reader
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public ReadableStreamDefaultReader getReader(final Object options) {
         if (options instanceof Scriptable scriptable) {
             final Object mode = ScriptableObject.getProperty(scriptable, "mode");
@@ -109,7 +109,7 @@ public class ReadableStream extends HtmlUnitScriptable {
      * @param reason the reason
      * @return a promise
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public NativePromise cancel(final Object reason) {
         if (isLocked()) {
             return setupRejectedPromise(() -> JavaScriptEngine.toErrorObject(

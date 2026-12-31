@@ -714,7 +714,7 @@ public class XMLHttpRequest extends XMLHttpRequestEventTarget {
      * @param user the username to use for authentication, if required
      * @param password the password to use for authentication, if required
      */
-    @JsxFunction
+    @JsxFunction(length = 2)
     public void open(final String method, final Object urlParam, final Object asyncParam,
         final Object user, final Object password) {
 
@@ -821,7 +821,7 @@ public class XMLHttpRequest extends XMLHttpRequestEventTarget {
      *
      * @param content the body of the message being sent with the request
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public void send(final Object content) {
         responseXML_ = null;
 

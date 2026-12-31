@@ -604,7 +604,7 @@ public class DOMMatrixReadOnly extends HtmlUnitScriptable {
      * @return a new matrix which is the dot product of the matrix and the other matrix.
      *     The original matrix is not modified.
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public DOMMatrix multiply(final Object other) {
         final DOMMatrixReadOnly otherMatrix = fromMatrixInitForMultiply(other, "multiply", getClassName());
 
@@ -626,7 +626,7 @@ public class DOMMatrixReadOnly extends HtmlUnitScriptable {
      * @return a new matrix which is the result of the original matrix rotated
      *     by the specified angles. The original matrix is not modified.
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public DOMMatrix rotate(final Object rotX, final Object rotY, final Object rotZ) {
         final DOMMatrix matrix = copyToDOMMatrix();
         matrix.rotateSelfInternal(rotX, rotY, rotZ);
@@ -641,7 +641,7 @@ public class DOMMatrixReadOnly extends HtmlUnitScriptable {
      * @return a new matrix which is the result of the original matrix rotated
      *     by the angle of the vector. The original matrix is not modified.
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public DOMMatrix rotateFromVector(final Object x, final Object y) {
         final DOMMatrix matrix = copyToDOMMatrix();
         matrix.rotateFromVectorSelfInternal(toDouble(x, 0), toDouble(y, 0));
@@ -658,7 +658,7 @@ public class DOMMatrixReadOnly extends HtmlUnitScriptable {
      * @return a new matrix which is the result of the original matrix rotated
      *     around the axis. The original matrix is not modified.
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public DOMMatrix rotateAxisAngle(final Object x, final Object y, final Object z, final Object angle) {
         final DOMMatrix matrix = copyToDOMMatrix();
         matrix.rotateAxisAngleSelfInternal(toDouble(x, 0), toDouble(y, 0), toDouble(z, 0), toDouble(angle, 0));
@@ -677,7 +677,7 @@ public class DOMMatrixReadOnly extends HtmlUnitScriptable {
      * @return a new matrix which is the result of the original matrix scaled.
      *     The original matrix is not modified.
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public DOMMatrix scale(final Object scaleX, final Object scaleY, final Object scaleZ,
                 final Object originX, final Object originY, final Object originZ) {
         final DOMMatrix matrix = copyToDOMMatrix();
@@ -698,7 +698,7 @@ public class DOMMatrixReadOnly extends HtmlUnitScriptable {
      * @return a new matrix which is the result of the original matrix scaled.
      *     The original matrix is not modified.
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public DOMMatrix scale3d(final Object scale, final Object originX, final Object originY, final Object originZ) {
         final DOMMatrix matrix = copyToDOMMatrix();
         matrix.scale3dSelfInternal(toDouble(scale, 1),
@@ -715,7 +715,7 @@ public class DOMMatrixReadOnly extends HtmlUnitScriptable {
      * @return a new matrix which is the result of the original matrix scaled.
      *     The original matrix is not modified.
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public DOMMatrix scaleNonUniform(final Object scaleX, final Object scaleY) {
         final DOMMatrix matrix = copyToDOMMatrix();
         matrix.scaleSelfInternal(toDouble(scaleX, 1), toDouble(scaleY, 1), 1, 0, 0, 0);
@@ -728,7 +728,7 @@ public class DOMMatrixReadOnly extends HtmlUnitScriptable {
      * @return returns a new DOMMatrix created by applying the specified skew transformation
      *     to the source matrix along its x-axis. The original matrix is not modified.
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public DOMMatrix skewX(final Object sx) {
         final DOMMatrix matrix = copyToDOMMatrix();
         matrix.skewXSelfInternal(toDouble(sx, 0));
@@ -741,7 +741,7 @@ public class DOMMatrixReadOnly extends HtmlUnitScriptable {
      * @return returns a new DOMMatrix created by applying the specified skew transformation
      *     to the source matrix along its y-axis. The original matrix is not modified.
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public DOMMatrix skewY(final Object sy) {
         final DOMMatrix matrix = copyToDOMMatrix();
         matrix.skewYSelfInternal(toDouble(sy, 0));
@@ -758,7 +758,7 @@ public class DOMMatrixReadOnly extends HtmlUnitScriptable {
      * @return a new matrix being the result of the matrix being translated
      *         by the given vector. The original matrix is not modified.
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public DOMMatrix translate(final Object tx, final Object ty, final Object tz) {
         final DOMMatrix matrix = copyToDOMMatrix();
         matrix.translateSelfInternal(toDouble(tx, 0), toDouble(ty, 0), toDouble(tz, 0));
@@ -773,7 +773,7 @@ public class DOMMatrixReadOnly extends HtmlUnitScriptable {
      *     {@code null} and {@code undefined} are treated as the point (0, 0, 0, 1)
      * @return a new {@link DOMPoint} with the transformed coordinates
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public DOMPoint transformPoint(final Object point) {
         double x = 0;
         double y = 0;
@@ -1628,7 +1628,7 @@ public class DOMMatrixReadOnly extends HtmlUnitScriptable {
      * @param funObj the function object
      * @return the new matrix
      */
-    @JsxStaticFunction(functionName = "fromMatrix")
+    @JsxStaticFunction(functionName = "fromMatrix", length = 0)
     public static DOMMatrixReadOnly fromMatrixReadOnly(final Context cx, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function funObj) {
         final DOMMatrixReadOnly init = fromMatrixInit(args.length > 0 ? args[0] : null,

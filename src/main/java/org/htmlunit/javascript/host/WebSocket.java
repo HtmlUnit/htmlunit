@@ -962,7 +962,7 @@ public class WebSocket extends EventTarget implements AutoCloseable {
      * @param code a numeric value indicating the status code explaining why the connection is being closed
      * @param reason a human-readable string explaining why the connection is closing
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public void close(final Object code, final Object reason) {
         int statusCode = NO_STATUS_CODE;
         if (!JavaScriptEngine.isUndefined(code)) {

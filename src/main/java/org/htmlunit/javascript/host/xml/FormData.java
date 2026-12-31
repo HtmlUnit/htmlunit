@@ -178,7 +178,7 @@ public class FormData extends HtmlUnitScriptable {
      * @param value the field's value
      * @param filename the filename reported to the server (optional)
      */
-    @JsxFunction
+    @JsxFunction(length = 2)
     public void append(final String name, final Object value, final Object filename) {
         requestParameters_.add(createEntry(name, value, filename));
     }
@@ -274,7 +274,7 @@ public class FormData extends HtmlUnitScriptable {
      * @param value the field's value
      * @param filename the filename reported to the server (optional)
      */
-    @JsxFunction
+    @JsxFunction(length = 2)
     public void set(final String name, final Object value, final Object filename) {
         if (StringUtils.isEmptyOrNull(name)) {
             return;
@@ -406,7 +406,7 @@ public class FormData extends HtmlUnitScriptable {
      * @param callback the function to execute for each key/value pair
      * @param thisArg the value to use as {@code this} for the callback
      */
-    @JsxFunction
+    @JsxFunction(length = 1)
     public void forEach(final Object callback, final Object thisArg) {
         if (!(callback instanceof Function fun)) {
             throw JavaScriptEngine.typeError(

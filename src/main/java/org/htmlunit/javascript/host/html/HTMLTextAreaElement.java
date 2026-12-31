@@ -210,7 +210,7 @@ public class HTMLTextAreaElement extends HTMLElement {
      * @param end the index of the character after the selection
      * @param direction the direction of the selection (optional)
      */
-    @JsxFunction
+    @JsxFunction(length = 2)
     public void setSelectionRange(final int start, final int end, final Object direction) {
         setSelectionStart(start);
         setSelectionEnd(end);

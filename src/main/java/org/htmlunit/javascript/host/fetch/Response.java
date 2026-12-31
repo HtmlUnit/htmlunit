@@ -252,7 +252,7 @@ public class Response extends HtmlUnitScriptable {
      * @param funObj the function
      * @return the error response
      */
-    @JsxStaticFunction
+    @JsxStaticFunction(length = 0)
     public static Response error(final Context cx, final VarScope scope, final Scriptable thisObj,
             final Object[] args, final Function funObj) {
         final Response response = newResponse(funObj);

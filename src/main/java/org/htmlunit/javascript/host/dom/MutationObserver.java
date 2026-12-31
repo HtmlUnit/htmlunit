@@ -78,7 +78,7 @@ public class MutationObserver extends HtmlUnitScriptable implements HtmlAttribut
      * @param node the node
      * @param options the options
      */
-    @JsxFunction
+    @JsxFunction(length = 1)
     public void observe(final Node node, final NativeObject options) {
         if (node == null) {
             throw JavaScriptEngine.typeError("Node is undefined");

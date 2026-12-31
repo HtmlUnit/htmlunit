@@ -123,7 +123,7 @@ public class MessageEvent extends Event {
      * @param source the window object that contains the document that caused the event
      * @param ports the message ports
      */
-    @JsxFunction
+    @JsxFunction(length = 1)
     public void initMessageEvent(
             final String type,
             final boolean canBubble,

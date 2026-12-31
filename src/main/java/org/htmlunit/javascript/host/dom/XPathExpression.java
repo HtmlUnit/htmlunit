@@ -146,7 +146,7 @@ public class XPathExpression extends HtmlUnitScriptable {
      * @return the result of the evaluation of the XPath expression
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/XPathExpression/evaluate">MDN Documentation</a>
      */
-    @JsxFunction
+    @JsxFunction(length = 1)
     public XPathResult evaluate(final Object contextNode, final int type, final Object result) {
         final DomNode node = checkArguments(contextNode, result);
         if (node instanceof DomDocumentFragment || node instanceof DomDocumentType) {

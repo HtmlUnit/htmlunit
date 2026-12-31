@@ -998,7 +998,7 @@ public class HTMLElement extends Element {
      * @param options the options (optional); an object with the {@code source}
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/showPopover">MDN Documentation</a>
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public void showPopover(final Object options) {
         checkPopover("showPopover", true);
         getDomNodeOrDie().showPopover(getPopoverSource(options));
@@ -1022,7 +1022,7 @@ public class HTMLElement extends Element {
      * @return {@code true} if the popover is open after the call
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/togglePopover">MDN Documentation</a>
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public boolean togglePopover(final Object options) {
         final HtmlElement element = getDomNodeOrDie();
 

@@ -54,7 +54,7 @@ public class AbortController extends HtmlUnitScriptable {
      *
      * @param reason the reason (an {@code AbortError} if {@code undefined})
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public void abort(final Object reason) {
         signal_.signalAbort(reason);
     }

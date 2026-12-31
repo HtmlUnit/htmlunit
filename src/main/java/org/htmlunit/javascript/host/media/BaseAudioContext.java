@@ -63,7 +63,7 @@ public class BaseAudioContext extends EventTarget {
      * @return new, empty AudioBuffer object, which can then be
      *         populated by data, and played via an AudioBufferSourceNode.
      */
-    @JsxFunction
+    @JsxFunction(length = 3)
     public AudioBuffer createBuffer() {
         return initHostObject(new AudioBuffer());
     }
@@ -95,7 +95,7 @@ public class BaseAudioContext extends EventTarget {
      *        when the audio data is being decoded.
      * @return the promise or null
      */
-    @JsxFunction
+    @JsxFunction(length = 1)
     public NativePromise decodeAudioData(final NativeArrayBuffer buffer, final Function success, final Function error) {
         final Window window = getWindow();
         final HtmlPage owningPage = (HtmlPage) window.getDocument().getPage();

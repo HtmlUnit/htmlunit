@@ -38,9 +38,9 @@ public final class ClassConfiguration {
     private Map<String, PropertyInfo> propertyMap_;
     private Map<SymbolKey, Method> symbolMap_;
     private Map<SymbolKey, String> symbolConstantMap_;
-    private Map<String, Method> functionMap_;
+    private Map<String, FunctionInfo> functionMap_;
     private Map<String, PropertyInfo> staticPropertyMap_;
-    private Map<String, Method> staticFunctionMap_;
+    private Map<String, FunctionInfo> staticFunctionMap_;
     private List<ConstantInfo> constants_;
     private final String extendedClassName_;
     private final Class<? extends HtmlUnitScriptable> hostClass_;
@@ -180,7 +180,7 @@ public final class ClassConfiguration {
      * Returns the set of entries for the defined functions.
      * @return a set
      */
-    public Map<String, Method> getFunctionMap() {
+    public Map<String, FunctionInfo> getFunctionMap() {
         return functionMap_;
     }
 
@@ -188,7 +188,7 @@ public final class ClassConfiguration {
      * Returns the set of entries for the defined static functions.
      * @return a set
      */
-    public Map<String, Method> getStaticFunctionMap() {
+    public Map<String, FunctionInfo> getStaticFunctionMap() {
         return staticFunctionMap_;
     }
 
@@ -228,24 +228,28 @@ public final class ClassConfiguration {
      * Add the function to the configuration.
      * @param name the method name
      * @param method the method
+     * @param length the value of the property {@code length} of the function or -1 to use the
+     *        number of parameters of the method
      */
-    public void addFunction(final String name, final Method method) {
+    public void addFunction(final String name, final Method method, final int length) {
         if (functionMap_ == null) {
             functionMap_ = new HashMap<>();
         }
-        functionMap_.put(name, method);
+        functionMap_.put(name, new FunctionInfo(method, length));
     }
 
     /**
      * Add the static function to the configuration.
      * @param name the function name
      * @param method the method
+     * @param length the value of the property {@code length} of the function or -1 to use the
+     *        number of parameters of the method
      */
-    public void addStaticFunction(final String name, final Method method) {
+    public void addStaticFunction(final String name, final Method method, final int length) {
         if (staticFunctionMap_ == null) {
             staticFunctionMap_ = new HashMap<>();
         }
-        staticFunctionMap_.put(name, method);
+        staticFunctionMap_.put(name, new FunctionInfo(method, length));
     }
 
     /**
@@ -361,6 +365,44 @@ public final class ClassConfiguration {
          */
         public Method getWriteMethod() {
             return writeMethod_;
+        }
+    }
+
+    /**
+     * Class used to contain the method implementing a function and the value of the property {@code length}.
+     */
+    public static class FunctionInfo {
+        private final Method method_;
+        private final int length_;
+
+        /**
+         * Constructor.
+         *
+         * @param method the method implementing the function
+         * @param length the value of the property {@code length} of the function or -1 to use the
+         *        number of parameters of the method
+         */
+        public FunctionInfo(final Method method, final int length) {
+            method_ = method;
+            length_ = length;
+        }
+
+        /**
+         * Returns the method implementing the function.
+         *
+         * @return the method
+         */
+        public Method getMethod() {
+            return method_;
+        }
+
+        /**
+         * Returns the value of the property {@code length} of the function.
+         *
+         * @return the length or -1 to use the number of parameters of the method
+         */
+        public int getLength() {
+            return length_;
         }
     }
 

@@ -61,7 +61,7 @@ public class TextEncoder extends HtmlUnitScriptable {
      * @param toEncode the string to encode
      * @return a {@code Uint8Array} containing the UTF-8 encoded bytes
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public NativeUint8Array encode(final Object toEncode) {
         if (JavaScriptEngine.isUndefined(toEncode)) {
             final NativeUint8Array result = new NativeUint8Array(0);

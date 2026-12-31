@@ -59,7 +59,7 @@ public class AudioNode extends EventTarget {
      * so that the node's output data is automatically used to change the value
      * of that parameter over time.
      */
-    @JsxFunction
+    @JsxFunction(length = 1)
     public void connect() {
         // nothing to do
     }

@@ -1063,7 +1063,7 @@ public class Event extends HtmlUnitScriptable {
      * @param cancelable whether or not the event should be cancelable
      * @see <a href="https://dom.spec.whatwg.org/#dom-event-initevent">DOM Standard - initEvent()</a>
      */
-    @JsxFunction
+    @JsxFunction(length = 1)
     public void initEvent(final String type, final boolean bubbles, final boolean cancelable) {
         if (isDispatched()) {
             return;

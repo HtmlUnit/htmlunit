@@ -103,7 +103,7 @@ public class ReadableStreamDefaultReader extends HtmlUnitScriptable {
      * @param reason the reason
      * @return a promise
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public NativePromise cancel(final Object reason) {
         if (stream_ == null) {
             return rejectWithTypeError("Failed to execute 'cancel' on "

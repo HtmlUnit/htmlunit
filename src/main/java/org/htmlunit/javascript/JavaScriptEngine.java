@@ -77,6 +77,7 @@ import org.htmlunit.javascript.background.JavaScriptExecutor;
 import org.htmlunit.javascript.configuration.AbstractJavaScriptConfiguration;
 import org.htmlunit.javascript.configuration.ClassConfiguration;
 import org.htmlunit.javascript.configuration.ClassConfiguration.ConstantInfo;
+import org.htmlunit.javascript.configuration.ClassConfiguration.FunctionInfo;
 import org.htmlunit.javascript.configuration.ClassConfiguration.PropertyInfo;
 import org.htmlunit.javascript.configuration.JavaScriptConfiguration;
 import org.htmlunit.javascript.configuration.ProxyAutoConfigJavaScriptConfiguration;
@@ -691,12 +692,13 @@ public class JavaScriptEngine implements AbstractJavaScriptEngine<Script> {
     private static void configureFunctions(final ClassConfiguration config,
             final TopLevel scope, final ScriptableObject scriptable) {
         // the functions
-        final Map<String, Method> functionMap = config.getFunctionMap();
+        final Map<String, FunctionInfo> functionMap = config.getFunctionMap();
         if (functionMap != null) {
-            for (final Entry<String, Method> functionInfo : functionMap.entrySet()) {
-                final String functionName = functionInfo.getKey();
-                final Method method = functionInfo.getValue();
-                final FunctionObject functionObject = new FunctionObject(functionName, method, scope);
+            for (final Entry<String, FunctionInfo> functionEntry : functionMap.entrySet()) {
+                final String functionName = functionEntry.getKey();
+                final FunctionInfo info = functionEntry.getValue();
+                final FunctionObject functionObject =
+                        new HostFunction(functionName, info.getMethod(), scope, info.getLength());
                 scriptable.defineProperty(functionName, functionObject, ScriptableObject.EMPTY);
             }
         }
@@ -741,12 +743,13 @@ public class JavaScriptEngine implements AbstractJavaScriptEngine<Script> {
 
     private static void configureStaticFunctions(final ClassConfiguration config,
             final TopLevel scope, final ScriptableObject scriptable) {
-        final Map<String, Method> staticFunctionMap = config.getStaticFunctionMap();
+        final Map<String, FunctionInfo> staticFunctionMap = config.getStaticFunctionMap();
         if (staticFunctionMap != null) {
-            for (final Entry<String, Method> staticFunctionInfo : staticFunctionMap.entrySet()) {
-                final String functionName = staticFunctionInfo.getKey();
-                final Method method = staticFunctionInfo.getValue();
-                final FunctionObject staticFunctionObject = new FunctionObject(functionName, method, scope);
+            for (final Entry<String, FunctionInfo> functionEntry : staticFunctionMap.entrySet()) {
+                final String functionName = functionEntry.getKey();
+                final FunctionInfo info = functionEntry.getValue();
+                final FunctionObject staticFunctionObject =
+                        new HostFunction(functionName, info.getMethod(), scope, info.getLength());
                 scriptable.defineProperty(functionName, staticFunctionObject, ScriptableObject.EMPTY);
             }
         }

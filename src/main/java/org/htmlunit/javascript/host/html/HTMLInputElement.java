@@ -438,7 +438,7 @@ public class HTMLInputElement extends HTMLElement {
      * @param end the index of the character after the selection
      * @param direction the direction of the selection (optional)
      */
-    @JsxFunction
+    @JsxFunction(length = 2)
     public void setSelectionRange(final int start, final int end, final Object direction) {
         setSelectionStart(start);
         setSelectionEnd(end);
@@ -931,7 +931,7 @@ public class HTMLInputElement extends HTMLElement {
      * @param count the number of steps (default 1)
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLInputElement/stepUp">MDN Documentation</a>
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public void stepUp(final Object count) {
         step("stepUp", JavaScriptEngine.isUndefined(count) ? 1 : JavaScriptEngine.toInt32(count));
     }
@@ -942,7 +942,7 @@ public class HTMLInputElement extends HTMLElement {
      * @param count the number of steps (default 1)
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLInputElement/stepDown">MDN Documentation</a>
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public void stepDown(final Object count) {
         step("stepDown", JavaScriptEngine.isUndefined(count) ? -1 : -JavaScriptEngine.toInt32(count));
     }

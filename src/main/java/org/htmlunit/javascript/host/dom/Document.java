@@ -593,7 +593,7 @@ public class Document extends Node {
      * @param deep Whether to recursively import the subtree under the specified node; or not
      * @return the imported node that belongs to this Document
      */
-    @JsxFunction
+    @JsxFunction(length = 1)
     public HtmlUnitScriptable importNode(final Node importedNode, final boolean deep) {
         if (importedNode instanceof Document) {
             throw JavaScriptEngine.asJavaScriptException(getWindow(), "The node provided is a document.",
@@ -694,7 +694,7 @@ public class Document extends Node {
      * @return the result of the evaluation of the XPath expression
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Document/evaluate">MDN Documentation</a>
      */
-    @JsxFunction
+    @JsxFunction(length = 2)
     public XPathResult evaluate(final String expression, final Object contextNode,
             final Object resolver, final int type, final Object result) {
         final DomNode node = XPathExpression.checkArguments(contextNode, result);
@@ -1037,7 +1037,7 @@ public class Document extends Node {
      * @see <a href="https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-document-write">
      *     HTML spec - document.write()</a>
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public static void write(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
         getDocumentForDynamicMarkupInsertion(thisObj).write(concatArgsAsString(args));
@@ -1053,7 +1053,7 @@ public class Document extends Node {
      * @see <a href="https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-document-writeln">
      *     HTML spec - document.writeln()</a>
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public static void writeln(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
         getDocumentForDynamicMarkupInsertion(thisObj).write(concatArgsAsString(args) + "\n");
@@ -1071,7 +1071,7 @@ public class Document extends Node {
      * @see <a href="https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-document-open">
      *     HTML spec - document.open()</a>
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     @JsxAnyReturnType
     public static Object open(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
@@ -1298,7 +1298,7 @@ public class Document extends Node {
      * @param value the string, number, or other value to assign (possible values depend on the command)
      * @return {@code true} if the command was successful, {@code false} otherwise
      */
-    @JsxFunction
+    @JsxFunction(length = 1)
     public boolean execCommand(final String cmd, final boolean userInterface, final Object value) {
         if (!hasCommand(cmd, false)) {
             return false;
@@ -1521,7 +1521,7 @@ public class Document extends Node {
      * @param filter an object implementing the {@link NodeFilter} interface
      * @return a new NodeIterator object
      */
-    @JsxFunction
+    @JsxFunction(length = 1)
     public NodeIterator createNodeIterator(final Object root, final Object whatToShow, final Scriptable filter) {
         return initHostObject(new NodeIterator(toRootNode(root, "createNodeIterator"),
                 toWhatToShow(whatToShow), ScriptableNodeFilter.of(filter)));
@@ -1563,7 +1563,7 @@ public class Document extends Node {
      * @throws DOMException on attempt to create a TreeWalker with a root that is {@code null}
      * @return a new TreeWalker
      */
-    @JsxFunction
+    @JsxFunction(length = 1)
     public TreeWalker createTreeWalker(final Object root, final Object whatToShow, final Scriptable filter,
             final boolean expandEntityReferences) throws DOMException {
         return initHostObject(new TreeWalker(toRootNode(root, "createTreeWalker"),
@@ -2334,7 +2334,7 @@ public class Document extends Node {
      * @param type the type of events to capture
      * @see Window#captureEvents(String)
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public void captureEvents(final String type) {
         // Empty.
     }
@@ -2345,7 +2345,7 @@ public class Document extends Node {
      * @param type the type of events to capture
      * @see Window#releaseEvents(String)
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public void releaseEvents(final String type) {
         // Empty.
     }
@@ -3885,7 +3885,7 @@ public class Document extends Node {
      * @param function the function
      * @return the new ProcessingInstruction
      */
-    @JsxFunction
+    @JsxFunction(length = 2)
     public static HtmlUnitScriptable createProcessingInstruction(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
         if (args.length < 2) {
@@ -3967,7 +3967,7 @@ public class Document extends Node {
      * @param args the arguments passed into the method
      * @param function the function
      */
-    @JsxFunction
+    @JsxFunction(length = 2)
     public static void moveBefore(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
         moveBeforeImpl(thisObj, args, "Document");
@@ -3982,7 +3982,7 @@ public class Document extends Node {
      * @param args the nodes or strings
      * @param function the function
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public static void append(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
         appendImpl(thisObj, args);
@@ -3997,7 +3997,7 @@ public class Document extends Node {
      * @param args the nodes or strings
      * @param function the function
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public static void prepend(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
         prependImpl(thisObj, args);
@@ -4012,7 +4012,7 @@ public class Document extends Node {
      * @param args the nodes or strings
      * @param function the function
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public static void replaceChildren(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
         replaceChildrenImpl(thisObj, args);

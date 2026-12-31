@@ -98,7 +98,7 @@ public class DocumentType extends Node {
      * @param args the arguments
      * @param function the function
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public static void before(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
         beforeImpl(thisObj, args);
@@ -113,7 +113,7 @@ public class DocumentType extends Node {
      * @param args the arguments
      * @param function the function
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public static void after(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
         afterImpl(thisObj, args);
@@ -127,7 +127,7 @@ public class DocumentType extends Node {
      * @param args the arguments
      * @param function the function
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public static void replaceWith(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
         replaceWithImpl(thisObj, args);

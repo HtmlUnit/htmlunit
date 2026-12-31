@@ -135,7 +135,7 @@ public class AbortSignal extends EventTarget {
      * @param funObj the function
      * @return the aborted signal
      */
-    @JsxStaticFunction(functionName = "abort")
+    @JsxStaticFunction(functionName = "abort", length = 0)
     public static AbortSignal jsAbort(final Context cx, final VarScope scope, final Scriptable thisObj,
             final Object[] args, final Function funObj) {
         final AbortSignal signal = newSignal(funObj);

@@ -222,7 +222,7 @@ public class CanvasRenderingContext2D extends HtmlUnitScriptable {
      * @param endAngle the end angle
      * @param anticlockwise is anti-clockwise
      */
-    @JsxFunction
+    @JsxFunction(length = 5)
     public void arc(final double x, final double y, final double radius, final double startAngle,
                 final double endAngle, final boolean anticlockwise) {
         if (!Path2D.areFinite(x, y, radius, startAngle, endAngle)) {
@@ -293,7 +293,7 @@ public class CanvasRenderingContext2D extends HtmlUnitScriptable {
      * @param args the arguments passed into the method
      * @param function the function
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public static void clip(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
         if (!(thisObj instanceof CanvasRenderingContext2D canvas)) {
@@ -507,7 +507,7 @@ public class CanvasRenderingContext2D extends HtmlUnitScriptable {
      * @param dWidth the width to draw the image in the destination canvas. This allows scaling of the drawn image
      * @param dHeight the height to draw the image in the destination canvas. This allows scaling of the drawn image
      */
-    @JsxFunction
+    @JsxFunction(length = 3)
     @SuppressWarnings("unused")
     public void drawImage(final Object image, final int sx, final int sy, final Object sWidth, final Object sHeight,
             final Object dx, final Object dy, final Object dWidth, final Object dHeight) {
@@ -600,7 +600,7 @@ public class CanvasRenderingContext2D extends HtmlUnitScriptable {
      * @param endAngle the endAngle
      * @param anticlockwise the anticlockwise
      */
-    @JsxFunction
+    @JsxFunction(length = 7)
     public void ellipse(final double x, final double y,
                     final double radiusX, final double radiusY,
                     final double rotation, final double startAngle, final double endAngle,
@@ -621,7 +621,7 @@ public class CanvasRenderingContext2D extends HtmlUnitScriptable {
      * @param args the arguments
      * @param function the function
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public static void fill(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
         if (!(thisObj instanceof CanvasRenderingContext2D renderingCtx)) {
@@ -777,7 +777,7 @@ public class CanvasRenderingContext2D extends HtmlUnitScriptable {
      * @param function the function
      * @return whether the point is inside the path
      */
-    @JsxFunction
+    @JsxFunction(length = 2)
     public static boolean isPointInPath(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
         if (!(thisObj instanceof CanvasRenderingContext2D canvas)) {
@@ -808,7 +808,7 @@ public class CanvasRenderingContext2D extends HtmlUnitScriptable {
      * @param function the function
      * @return whether the point is inside the stroke
      */
-    @JsxFunction
+    @JsxFunction(length = 2)
     public static boolean isPointInStroke(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
         if (!(thisObj instanceof CanvasRenderingContext2D canvas)) {
@@ -880,7 +880,7 @@ public class CanvasRenderingContext2D extends HtmlUnitScriptable {
      * @param dirtyHeight height of the rectangle to be painted.
      *        Defaults to the height of the image data.
      */
-    @JsxFunction
+    @JsxFunction(length = 3)
     public void putImageData(final ImageData imageData,
                 final int dx, final int dy, final Object dirtyX, final Object dirtyY,
                 final Object dirtyWidth, final Object dirtyHeight) {
@@ -941,7 +941,7 @@ public class CanvasRenderingContext2D extends HtmlUnitScriptable {
      * @param h the height
      * @param radii a radius, a DOMPointInit or an array of up to four of them
      */
-    @JsxFunction
+    @JsxFunction(length = 4)
     public void roundRect(final double x, final double y, final double w, final double h, final Object radii) {
         final RecordedPath path = new RecordedPath();
         Path2D.roundRect(path, TYPE, x, y, w, h, radii);
@@ -1026,7 +1026,7 @@ public class CanvasRenderingContext2D extends HtmlUnitScriptable {
      * @param dx Horizontal translation (moving)
      * @param dy Vertical translation (moving).
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public void setTransform(final double m11, final double m12,
                     final double m21, final double m22, final double dx, final double dy) {
         getRenderingBackend().setTransform(m11, m12, m21, m22, dx, dy);
@@ -1036,7 +1036,7 @@ public class CanvasRenderingContext2D extends HtmlUnitScriptable {
      * Calculates the strokes of all the subpaths of the current path or of the given path.
      * @param path the path to stroke or undefined to stroke the current path
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public void stroke(final Object path) {
         if (JavaScriptEngine.isUndefined(path)) {
             getRenderingBackend().stroke();

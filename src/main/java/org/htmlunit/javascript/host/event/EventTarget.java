@@ -78,7 +78,7 @@ public class EventTarget extends HtmlUnitScriptable {
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener">MDN Documentation</a>
      * @see <a href="https://dom.spec.whatwg.org/#dom-eventtarget-addeventlistener">DOM Standard</a>
      */
-    @JsxFunction
+    @JsxFunction(length = 2)
     public void addEventListener(final String type, final Scriptable listener, final Object options) {
         boolean capture = false;
         boolean once = false;
@@ -480,7 +480,7 @@ public class EventTarget extends HtmlUnitScriptable {
      * @param options a boolean (useCapture) or an object with the (optional) property {@code capture}
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/removeEventListener">MDN Documentation</a>
      */
-    @JsxFunction
+    @JsxFunction(length = 2)
     public void removeEventListener(final String type, final Scriptable listener, final Object options) {
         final boolean capture;
         if (options instanceof Scriptable optionsObject && !JavaScriptEngine.isUndefined(options)) {

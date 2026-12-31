@@ -270,7 +270,7 @@ public abstract class AbstractJavaScriptConfiguration {
                             else {
                                 name = jsxFunction.functionName();
                             }
-                            classConfiguration.addFunction(name, method);
+                            classConfiguration.addFunction(name, method, jsxFunction.length());
                         }
                     }
                     else if (annotation instanceof JsxStaticGetter jsxStaticGetter) {
@@ -290,7 +290,7 @@ public abstract class AbstractJavaScriptConfiguration {
                             else {
                                 name = jsxStaticFunction.functionName();
                             }
-                            classConfiguration.addStaticFunction(name, method);
+                            classConfiguration.addStaticFunction(name, method, jsxStaticFunction.length());
                         }
                     }
                     else if (annotation instanceof JsxConstructor jsxConstructor) {

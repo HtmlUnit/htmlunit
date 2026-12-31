@@ -638,7 +638,7 @@ public class MouseEvent extends UIEvent {
      * @param button what mouse button is pressed
      * @param relatedTarget is there a related target for the event
      */
-    @JsxFunction
+    @JsxFunction(length = 1)
     public void initMouseEvent(
             final String type,
             final boolean bubbles,

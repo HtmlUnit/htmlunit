@@ -263,7 +263,7 @@ public class HTMLTableElement extends HTMLElement {
      *        The default value is -1, which appends the new row to the end of the rows collection
      * @return the newly-created row
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public HtmlUnitScriptable insertRow(final Object index) {
         int rowIndex = -1;
         if (!JavaScriptEngine.isUndefined(index)) {

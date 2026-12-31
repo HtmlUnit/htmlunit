@@ -178,7 +178,7 @@ public class PublicKeyCredential extends Credential {
      * @param function the function
      * @return a Promise resolving to {@code false}
      */
-    @JsxStaticFunction(functionName = "isUserVerifyingPlatformAuthenticatorAvailable")
+    @JsxStaticFunction(functionName = "isUserVerifyingPlatformAuthenticatorAvailable", length = 0)
     public static NativePromise userVerifyingPlatformAuthenticatorAvailable(final Context context,
             final VarScope scope, final Scriptable thisObj, final Object[] args, final Function function) {
         return resolvedPromise(scope, Boolean.FALSE);
@@ -194,7 +194,7 @@ public class PublicKeyCredential extends Credential {
      * @param function the function
      * @return a Promise resolving to {@code false}
      */
-    @JsxStaticFunction(functionName = "isConditionalMediationAvailable")
+    @JsxStaticFunction(functionName = "isConditionalMediationAvailable", length = 0)
     public static NativePromise conditionalMediationAvailable(final Context context,
             final VarScope scope, final Scriptable thisObj, final Object[] args, final Function function) {
         return resolvedPromise(scope, Boolean.FALSE);

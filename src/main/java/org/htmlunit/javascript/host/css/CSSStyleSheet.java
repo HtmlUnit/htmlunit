@@ -197,7 +197,7 @@ public class CSSStyleSheet extends StyleSheet {
      * @see <a href="http://www.w3.org/TR/DOM-Level-2-Style/css.html#CSS-CSSStyleSheet">DOM level 2</a>
      * @return the position of the inserted rule
      */
-    @JsxFunction
+    @JsxFunction(length = 1)
     public int insertRule(final String rule, final int position) {
         checkOriginClean("execute 'insertRule' on");
         try {
@@ -296,7 +296,7 @@ public class CSSStyleSheet extends StyleSheet {
      * @param rule the rule
      * @return always -1
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public int addRule(final String selector, final String rule) {
         checkOriginClean("execute 'addRule' on");
         String completeRule = selector + " {" + rule + "}";
@@ -330,7 +330,7 @@ public class CSSStyleSheet extends StyleSheet {
      * @param position the position of the rule to be deleted
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleSheet/removeRule">MDN Documentation</a>
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public void removeRule(final int position) {
         checkOriginClean("execute 'removeRule' on");
         try {

@@ -822,7 +822,7 @@ public class Element extends Node {
      * @param function the function
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/insertAdjacentText">MDN Documentation</a>
      */
-    @JsxFunction
+    @JsxFunction(length = 2)
     public static void insertAdjacentText(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
         if (args.length < 2) {
@@ -941,7 +941,7 @@ public class Element extends Node {
      * @param function the function
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/insertAdjacentHTML">MDN Documentation</a>
      */
-    @JsxFunction
+    @JsxFunction(length = 2)
     public static void insertAdjacentHTML(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
         if (args.length < 2) {
@@ -989,7 +989,7 @@ public class Element extends Node {
      * @param args the arguments passed into the method
      * @param function the function
      */
-    @JsxFunction
+    @JsxFunction(length = 2)
     public static void moveBefore(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
         moveBeforeImpl(thisObj, args, "Element");
@@ -1499,7 +1499,7 @@ public class Element extends Node {
      * @param x the horizontal pixel value to scroll to
      * @param y the vertical pixel value to scroll to
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public void scroll(final Scriptable x, final Scriptable y) {
         scrollTo(x, y);
     }
@@ -1510,7 +1510,7 @@ public class Element extends Node {
      * @param x the horizontal pixel value to scroll by
      * @param y the vertical pixel value to scroll by
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public void scrollBy(final Scriptable x, final Scriptable y) {
         int xOff = 0;
         int yOff = 0;
@@ -1567,7 +1567,7 @@ public class Element extends Node {
      * @param x the horizontal pixel value to scroll to
      * @param y the vertical pixel value to scroll to
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public void scrollTo(final Scriptable x, final Scriptable y) {
         int xOff;
         int yOff;
@@ -1832,7 +1832,7 @@ public class Element extends Node {
      * @param args the arguments
      * @param function the function
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public static void before(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
         beforeImpl(thisObj, args);
@@ -1848,7 +1848,7 @@ public class Element extends Node {
      * @param args the arguments
      * @param function the function
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public static void after(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
         afterImpl(thisObj, args);
@@ -1863,7 +1863,7 @@ public class Element extends Node {
      * @param args the arguments
      * @param function the function
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public static void replaceWith(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
         replaceWithImpl(thisObj, args);
@@ -1986,7 +1986,7 @@ public class Element extends Node {
      * @return {@code true} if the attribute is present after the call, {@code false} otherwise
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/toggleAttribute">MDN Documentation</a>
      */
-    @JsxFunction
+    @JsxFunction(length = 1)
     public boolean toggleAttribute(final String name, final Object force) {
         if (JavaScriptEngine.isUndefined(force)) {
             if (hasAttribute(name)) {
@@ -2014,7 +2014,7 @@ public class Element extends Node {
      * @param args the arguments
      * @param function the function
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public static void append(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
         if (!(thisObj instanceof Element)) {
@@ -2034,7 +2034,7 @@ public class Element extends Node {
      * @param args the arguments
      * @param function the function
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public static void prepend(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
         if (!(thisObj instanceof Element)) {
@@ -2054,7 +2054,7 @@ public class Element extends Node {
      * @param args the arguments
      * @param function the function
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public static void replaceChildren(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
         if (!(thisObj instanceof Element)) {

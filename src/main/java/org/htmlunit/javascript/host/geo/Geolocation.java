@@ -54,7 +54,7 @@ public class Geolocation extends HtmlUnitScriptable {
      * @param errorCallback optional error callback
      * @param options optional options
      */
-    @JsxFunction
+    @JsxFunction(length = 1)
     public void getCurrentPosition(final Function successCallback, final Function errorCallback,
             final Object options) {
         successHandler_ = successCallback;
@@ -75,7 +75,7 @@ public class Geolocation extends HtmlUnitScriptable {
      * @param options optional options
      * @return the watch id
      */
-    @JsxFunction
+    @JsxFunction(length = 1)
     public int watchPosition(final Function successCallback, final Object errorCallback,
             final Object options) {
         return 0;

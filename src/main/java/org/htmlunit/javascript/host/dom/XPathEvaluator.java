@@ -72,7 +72,7 @@ public class XPathEvaluator extends HtmlUnitScriptable {
      * @return the result of the evaluation of the XPath expression
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/XPathEvaluator/evaluate">MDN Documentation</a>
      */
-    @JsxFunction
+    @JsxFunction(length = 2)
     public XPathResult evaluate(final String expression, final Object contextNode,
             final Object resolver, final int type, final Object result) {
         final DomNode node = XPathExpression.checkArguments(contextNode, result);

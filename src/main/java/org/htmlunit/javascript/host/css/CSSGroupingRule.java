@@ -84,7 +84,7 @@ public class CSSGroupingRule extends CSSRule {
      * @param position the position at which to insert the rule
      * @return the position of the inserted rule
      */
-    @JsxFunction
+    @JsxFunction(length = 1)
     public int insertRule(final String rule, final Object position) {
         final int positionInt;
         if (position == null) {

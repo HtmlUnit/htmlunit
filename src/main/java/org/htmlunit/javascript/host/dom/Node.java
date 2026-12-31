@@ -328,7 +328,7 @@ public class Node extends EventTarget {
      * @param function the function
      * @return the newly added child node
      */
-    @JsxFunction
+    @JsxFunction(length = 2)
     public static Node insertBefore(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
         return JavaScriptEngine.checkThis(thisObj, Node.class).insertBeforeImpl(args);
@@ -602,7 +602,7 @@ public class Node extends EventTarget {
      * @param deep if {@code true}, recursively clones all descendants
      * @return the newly cloned node
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public Node cloneNode(final boolean deep) {
         final DomNode domNode = getDomNodeOrDie();
         final DomNode clonedNode = domNode.cloneNode(deep);

@@ -173,7 +173,7 @@ public class DOMTokenList extends HtmlUnitScriptable {
      * @param args the arguments passed into the method
      * @param function the function
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public static void add(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
         if (!(thisObj instanceof DOMTokenList list)) {
@@ -206,7 +206,7 @@ public class DOMTokenList extends HtmlUnitScriptable {
      * @param args the arguments passed into the method
      * @param function the function
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public static void remove(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
         if (!(thisObj instanceof DOMTokenList list)) {
@@ -264,7 +264,7 @@ public class DOMTokenList extends HtmlUnitScriptable {
      *        if not specified, the token is toggled
      * @return whether the string now contains the token or not
      */
-    @JsxFunction
+    @JsxFunction(length = 1)
     public boolean toggle(final String token, final Object force) {
         checkTokens("toggle", List.of(token));
 
@@ -376,7 +376,7 @@ public class DOMTokenList extends HtmlUnitScriptable {
      * @param callback the function to execute for each element
      * @param thisArg the optional {@code this} object of the callback
      */
-    @JsxFunction
+    @JsxFunction(length = 1)
     public void forEach(final Object callback, final Object thisArg) {
         ListForEach.forEach(this, getLength(), this::item, callback, thisArg);
     }

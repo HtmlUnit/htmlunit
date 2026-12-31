@@ -129,7 +129,7 @@ public class IDBKeyRange extends HtmlUnitScriptable {
      *
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/IDBKeyRange/bound_static">MDN Documentation</a>
      */
-    @JsxStaticFunction
+    @JsxStaticFunction(length = 2)
     public static IDBKeyRange bound(final Context cx, final VarScope scope, final Scriptable thisObj,
             final Object[] args, final Function funObj) {
         checkArguments(args, 2, "bound");

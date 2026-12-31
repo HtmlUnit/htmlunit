@@ -381,7 +381,7 @@ public class Blob extends HtmlUnitScriptable {
      * @param contentType The content type to assign to the new Blob; this will be the value of its type property. The default value is an empty string.
      * @return a new Blob object which contains data from a subset of the blob on which it's called.
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public Blob slice(final Object start, final Object end, final Object contentType) {
         final Blob blob = new Blob();
         blob.setParentScope(getParentScope());

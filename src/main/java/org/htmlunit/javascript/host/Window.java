@@ -284,7 +284,7 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
      * The JavaScript function {@code alert()}.
      * @param message the message
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public void alert(final Object message) {
         // use Object as parameter and perform String conversion by ourself
         // this allows to place breakpoint here and "see" the message object and its properties
@@ -338,7 +338,7 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
      * @return a promise for the {@code Response}
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/fetch">MDN Documentation</a>
      */
-    @JsxFunction
+    @JsxFunction(length = 1)
     public NativePromise fetch(final Object input, final Object init) {
         return Fetch.fetch(this, input, init);
     }
@@ -359,7 +359,7 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
      * @param message the message
      * @return true if ok was pressed, false if cancel was pressed
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public boolean confirm(final String message) {
         if (cannotShowSimpleDialogs()) {
             if (LOG.isDebugEnabled()) {
@@ -385,7 +385,7 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
      * @param defaultValue the default value displayed in the text input field
      * @return the value typed in or {@code null} if the user pressed {@code cancel}
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public String prompt(final String message, final Object defaultValue) {
         if (cannotShowSimpleDialogs()) {
             if (LOG.isDebugEnabled()) {
@@ -465,7 +465,7 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
      * @see org.htmlunit.WebClientOptions#isPopupBlockerEnabled()
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/open">MDN documentation</a>
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public WindowProxy open(final Object url, final Object name, final Object features,
             final Object replace) {
         String urlString = null;
@@ -706,7 +706,7 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/clearTimeout">
      *      MDN Web Docs – clearTimeout</a>
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public void clearTimeout(final int timeoutId) {
         if (timeoutId > 0) {
             if (LOG.isDebugEnabled()) {
@@ -739,7 +739,7 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/clearInterval">
      *      MDN Web Docs – clearInterval</a>
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public void clearInterval(final int intervalID) {
         if (intervalID > 0) {
             if (LOG.isDebugEnabled()) {
@@ -1369,7 +1369,7 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
      * @param x the horizontal position to scroll to
      * @param y the vertical position to scroll to
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public void scroll(final Scriptable x, final Scriptable y) {
         scrollTo(x, y);
     }
@@ -1379,7 +1379,7 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
      * @param x the horizontal distance to scroll by
      * @param y the vertical distance to scroll by
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public void scrollBy(final Scriptable x, final Scriptable y) {
         final HTMLElement body = document_.getBody();
         if (body != null) {
@@ -1459,7 +1459,7 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
      * @param x the horizontal position to scroll to
      * @param y the vertical position to scroll to
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public void scrollTo(final Scriptable x, final Scriptable y) {
         final HTMLElement body = document_.getBody();
         if (body != null) {
@@ -2110,7 +2110,7 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
      * @param type the type of events to capture
      * @see HTMLDocument#captureEvents(String)
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public void captureEvents(final String type) {
         // Empty.
     }
@@ -2120,7 +2120,7 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
      * @param type the type of events to capture
      * @see HTMLDocument#releaseEvents(String)
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public void releaseEvents(final String type) {
         // Empty.
     }
@@ -2135,7 +2135,7 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
      *        e.g. ':before'
      * @return the computed style
      */
-    @JsxFunction
+    @JsxFunction(length = 1)
     public ComputedCSSStyleDeclaration getComputedStyle(final Object element, final String pseudoElement) {
         if (!(element instanceof Element e)) {
             throw JavaScriptEngine.typeError("parameter 1 is not of type 'Element'");
@@ -2522,7 +2522,7 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
      * @param showDialog if true, specifies a show Dialog.
      * @return false
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public boolean find(final String search, final boolean caseSensitive,
             final boolean backwards, final boolean wrapAround,
             final boolean wholeWord, final boolean searchInFrames, final boolean showDialog) {

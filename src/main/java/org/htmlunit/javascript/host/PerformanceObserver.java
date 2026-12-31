@@ -84,7 +84,7 @@ public class PerformanceObserver extends HtmlUnitScriptable {
      * Starts observing the given entry types.
      * @param options the options ({@code entryTypes}, or {@code type} and {@code buffered})
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public void observe(final Object options) {
         Object entryTypes = null;
         Object type = null;

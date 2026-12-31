@@ -50,4 +50,13 @@ public @interface JsxFunction {
      * @return the function property name
      */
     String functionName() default "";
+
+    /**
+     * The number of required arguments; this is the value of the property {@code length} of the function.
+     * If not set, the value is calculated from the signature of the method. This has to be set for functions
+     * with optional arguments and for functions getting the arguments as an array.
+     * The number of arguments is not checked when the function is called.
+     * @return the value of the property {@code length} or -1 if not set
+     */
+    int length() default -1;
 }

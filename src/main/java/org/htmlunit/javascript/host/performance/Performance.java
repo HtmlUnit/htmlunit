@@ -101,7 +101,7 @@ public class Performance extends EventTarget {
      *
      * @return a list of {@link PerformanceEntry} objects matching the given name
      */
-    @JsxFunction
+    @JsxFunction(length = 1)
     public Scriptable getEntriesByName() {
         return JavaScriptEngine.newArray(getParentScope(), 0);
     }
@@ -113,7 +113,7 @@ public class Performance extends EventTarget {
      *
      * @return a list of {@link PerformanceEntry} objects of the given type
      */
-    @JsxFunction
+    @JsxFunction(length = 1)
     public Scriptable getEntriesByType() {
         return JavaScriptEngine.newArray(getParentScope(), 0);
     }

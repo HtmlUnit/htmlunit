@@ -270,7 +270,7 @@ public class Headers extends HtmlUnitScriptable {
      * @param args the arguments (name and value)
      * @param funObj the function
      */
-    @JsxFunction
+    @JsxFunction(length = 2)
     public static void append(final Context cx, final VarScope scope, final Scriptable thisObj,
             final Object[] args, final Function funObj) {
         checkArguments("append", args, 2);
@@ -287,7 +287,7 @@ public class Headers extends HtmlUnitScriptable {
      * @param args the arguments (name and value)
      * @param funObj the function
      */
-    @JsxFunction(functionName = "set")
+    @JsxFunction(functionName = "set", length = 2)
     public static void jsSet(final Context cx, final VarScope scope, final Scriptable thisObj,
             final Object[] args, final Function funObj) {
         checkArguments("set", args, 2);
@@ -372,7 +372,7 @@ public class Headers extends HtmlUnitScriptable {
      * @param callback the function to call with the value, the name and this object
      * @param thisArg the value to use as {@code this} for the callback
      */
-    @JsxFunction
+    @JsxFunction(length = 1)
     public void forEach(final Object callback, final Object thisArg) {
         if (!(callback instanceof Function fun)) {
             throw JavaScriptEngine.typeError("Failed to execute 'forEach' on 'Headers': "

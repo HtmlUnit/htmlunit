@@ -350,7 +350,7 @@ public class Range extends AbstractRange {
      * Collapse a Range onto one of its boundaries.
      * @param toStart if {@code true}, collapses the Range onto its start; else collapses it onto its end
      */
-    @JsxFunction
+    @JsxFunction(length = 0)
     public void collapse(final boolean toStart) {
         if (toStart) {
             internSetEndContainer(internGetStartContainer());

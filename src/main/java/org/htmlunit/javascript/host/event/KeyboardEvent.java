@@ -1405,7 +1405,7 @@ public class KeyboardEvent extends UIEvent {
      * @param shiftKey whether the Shift key is pressed
      * @param metaKey whether the Meta key is pressed
      */
-    @JsxFunction
+    @JsxFunction(length = 1)
     public void initKeyboardEvent(
             final String type,
             final boolean bubbles,
