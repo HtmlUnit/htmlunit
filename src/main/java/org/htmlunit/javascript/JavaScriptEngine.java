@@ -165,6 +165,9 @@ public class JavaScriptEngine implements AbstractJavaScriptEngine<Script> {
      */
     static final String KEY_RUNNING_PAGE = "runningPage";
 
+    /** Key used to mark the context while the microtasks are processed. */
+    private static final String KEY_PROCESSING_MICROTASKS = "processingMicrotasks";
+
     /**
      * Creates an instance for the specified {@link WebClient}.
      *
@@ -1074,16 +1077,31 @@ public class JavaScriptEngine implements AbstractJavaScriptEngine<Script> {
             final Object runningPage = cx.getThreadLocal(KEY_RUNNING_PAGE);
             cx.putThreadLocal(KEY_RUNNING_PAGE, page_);
 
+            boolean errorHandled = false;
             try {
                 final Object response;
                 synchronized (page_.getScriptLock()) { // 2 scripts can't be executed in parallel for one page
                     if (page_ != page_.getEnclosingWindow().getEnclosedPage()) {
                         return null; // page has been unloaded
                     }
-                    response = doRun(cx);
-                }
+                    try {
+                        response = doRun(cx);
+                    }
+                    catch (final Exception e) {
+                        // like in the browsers, the error is reported before the microtasks are processed
+                        errorHandled = true;
+                        try {
+                            handleJavaScriptException(new ScriptException(page_, e, getSourceCode(cx)), true);
+                        }
+                        finally {
+                            processMicrotasks(cx);
+                        }
+                        return null;
+                    }
 
-                cx.processMicrotasks();
+                    // still part of the sync block, no other script (e.g. a timer) is allowed to run before
+                    processMicrotasks(cx);
+                }
 
                 if (javaScriptAlreadyRunning == null) {
                     // the outermost script has finished; fire the securitypolicyviolation
@@ -1102,6 +1120,10 @@ public class JavaScriptEngine implements AbstractJavaScriptEngine<Script> {
                 return response;
             }
             catch (final Exception e) {
+                if (errorHandled) {
+                    // thrown by the handler, see WebClientOptions.isThrowExceptionOnScriptError()
+                    throw e;
+                }
                 handleJavaScriptException(new ScriptException(page_, e, getSourceCode(cx)), true);
                 return null;
             }
@@ -1135,6 +1157,29 @@ public class JavaScriptEngine implements AbstractJavaScriptEngine<Script> {
         protected abstract Object doRun(Context cx);
 
         protected abstract String getSourceCode(Context cx);
+    }
+
+    /**
+     * Performs a microtask checkpoint: the microtasks (e.g. the callbacks of the promises) are processed as soon
+     * as no script is running anymore. This is not the case for a nested call, e.g. an event listener called because
+     * of a {@code dispatchEvent()} or {@code click()} of a script, or if this is called by a microtask.
+     *
+     * @param cx the current context
+     * @see <a href="https://html.spec.whatwg.org/multipage/webappapis.html#perform-a-microtask-checkpoint">
+     *     HTML Living Standard - perform a microtask checkpoint</a>
+     */
+    private static void processMicrotasks(final Context cx) {
+        if (ScriptRuntime.hasTopCall(cx) || cx.getThreadLocal(KEY_PROCESSING_MICROTASKS) != null) {
+            return;
+        }
+
+        cx.putThreadLocal(KEY_PROCESSING_MICROTASKS, Boolean.TRUE);
+        try {
+            cx.processMicrotasks();
+        }
+        finally {
+            cx.removeThreadLocal(KEY_PROCESSING_MICROTASKS);
+        }
     }
 
     private void doProcessPostponedActions() {

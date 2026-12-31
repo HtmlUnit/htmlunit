@@ -1419,4 +1419,38 @@ public class JavaScriptEngineTest extends SimpleWebTestCase {
         }
         assertEquals(rounds, ((Number) page.executeJavaScript("frames[0].x").getJavaScriptResult()).intValue());
     }
+
+    /**
+     * The microtasks are processed if the script fails; the error is reported only once.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void scriptErrorAndMicrotask() throws Exception {
+        final WebClient webClient = getWebClient();
+        final List<String> errors = new ArrayList<>();
+        webClient.setJavaScriptErrorListener(new SilentJavaScriptErrorListener() {
+            @Override
+            public void scriptException(final HtmlPage page, final ScriptException scriptException) {
+                errors.add(scriptException.getMessage());
+            }
+        });
+
+        final MockWebConnection webConnection = new MockWebConnection();
+        webConnection.setDefaultResponse(DOCTYPE_HTML + "<html><head><title>-</title></head><body></body></html>");
+        webClient.setWebConnection(webConnection);
+        final HtmlPage page = webClient.getPage(URL_FIRST);
+
+        final String js = "Promise.resolve().then(function() { document.title += 'microtask'; });"
+                + "throw new Error('test');";
+        assertTrue(webClient.getOptions().isThrowExceptionOnScriptError());
+        final ScriptException e = assertThrows(ScriptException.class, () -> page.executeJavaScript(js));
+        assertTrue(e.getMessage(), e.getMessage().startsWith("Error: test"));
+        assertEquals("-microtask", page.getTitleText());
+        assertEquals(1, errors.size());
+
+        webClient.getOptions().setThrowExceptionOnScriptError(false);
+        page.executeJavaScript(js);
+        assertEquals("-microtaskmicrotask", page.getTitleText());
+        assertEquals(2, errors.size());
+    }
 }

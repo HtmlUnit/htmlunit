@@ -9,6 +9,11 @@
     <body>
         <release version="6.0.0" date="xxxx xx, 2026" description="HttpClient 5, HTTP/2, JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                Microtasks (e.g. the callbacks of promises) are processed before any other script (e.g. a timer) is started,
+                not before the running script is finished (e.g. if it calls dispatchEvent() or click()), and also if the script
+                ends with an error.
+            </action>
+            <action type="fix" dev="rbri">
                 clearTimeout()/clearInterval() also stops a timer that is already due but still waiting for
                 the end of the running script.
             </action>
