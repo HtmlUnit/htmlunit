@@ -8,6 +8,15 @@
 
     <body>
         <release version="6.0.0" date="xxxx xx, 2026" description="HttpClient 5, HTTP/2, JS Threading, docu, WebAuthn, styling, Bugfixes">
+            <action type="add" dev="Rene Schwietzke">
+                neko: Support for the search element.
+            </action>
+            <action type="fix" dev="Rene Schwietzke">
+                neko: The DOCTYPE name and the system identifier are recognized also if the whitespace in front is missing.
+            </action>
+            <action type="fix" dev="Rene Schwietzke">
+                neko: Documents declaring UTF-16 in a meta tag or the xml declaration are decoded as UTF-8.
+            </action>
             <action type="add" dev="rbri">
                 Proxy auto-config: if a proxy is not available, the next entry of the result is used; the proxy is avoided
                 for the next five minutes.
