@@ -221,10 +221,11 @@ public final class WebSocketConnection {
         final Handshake handshake = new Handshake(url, protocols, origin);
         ioReactor_.start();
 
-        // the name lookup blocks the calling thread
+        // the name lookup blocks the calling thread;
+        // HttpHost decodes the punycode names, the lookup requires the encoded one
         webClient_.getExecutor().execute(() -> {
             try {
-                connect(handshake, InetAddress.getAllByName(handshake.target_.getHostName()), 0);
+                connect(handshake, InetAddress.getAllByName(handshake.url_.getHost()), 0);
             }
             catch (final Exception e) {
                 connectFailed(e);

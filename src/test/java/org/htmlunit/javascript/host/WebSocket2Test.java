@@ -314,6 +314,25 @@ public class WebSocket2Test extends WebDriverTestCase {
     }
 
     /**
+     * The name of the host is converted to punycode.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"ws://xn--mller-kva.invalid/path", "ws://xn--mller-kva.invalid/path"})
+    public void internationalizedHost() throws Exception {
+        final String html = DOCTYPE_HTML
+                + "<html><head><script>\n"
+                + LOG_TITLE_FUNCTION
+                + "  function test() {\n"
+                + "    log(new WebSocket('ws://m\\u00fcller.invalid/path').url);\n"
+                + "    log(new WebSocket('ws://xn--mller-kva.invalid/path').url);\n"
+                + "  }\n"
+                + "</script></head><body onload='test()'></body></html>";
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
      * @throws Exception if the test fails
      */
     @Test

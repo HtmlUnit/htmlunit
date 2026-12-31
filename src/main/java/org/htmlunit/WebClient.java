@@ -28,7 +28,11 @@ import java.io.Serializable;
 import java.lang.ref.Cleaner;
 import java.lang.ref.Cleaner.Cleanable;
 import java.lang.ref.WeakReference;
+import java.net.InetSocketAddress;
 import java.net.MalformedURLException;
+import java.net.Proxy;
+import java.net.ProxySelector;
+import java.net.URISyntaxException;
 import java.net.URL;
 import java.net.URLConnection;
 import java.nio.charset.Charset;
@@ -158,6 +162,7 @@ import org.htmlunit.webstart.WebStartHandler;
  * @author Sven Strickroth
  * @author Ashutosh Panda
  * @author Vidya m
+ * @author Sannidhya TheGuyDangerous
  */
 @SuppressWarnings("PMD.TooManyFields")
 public class WebClient implements Serializable, AutoCloseable {
@@ -1913,10 +1918,15 @@ public class WebClient implements Serializable, AutoCloseable {
             }
             // ...unless the host needs to bypass the configured client proxy!
             else if (!proxyConfig.shouldBypassProxy(webRequest.getUrl().getHost())) {
-                webRequest.setProxyHost(proxyConfig.getProxyHost());
-                webRequest.setProxyPort(proxyConfig.getProxyPort());
-                webRequest.setProxyScheme(proxyConfig.getProxyScheme());
-                webRequest.setSocksProxy(proxyConfig.isSocksProxy());
+                if (proxyConfig.getProxyHost() == null && getOptions().isUseSystemProxyProperties()) {
+                    applySystemProxy(webRequest);
+                }
+                else {
+                    webRequest.setProxyHost(proxyConfig.getProxyHost());
+                    webRequest.setProxyPort(proxyConfig.getProxyPort());
+                    webRequest.setProxyScheme(proxyConfig.getProxyScheme());
+                    webRequest.setSocksProxy(proxyConfig.isSocksProxy());
+                }
             }
         }
 
@@ -1995,6 +2005,28 @@ public class WebClient implements Serializable, AutoCloseable {
         }
 
         return webResponse;
+    }
+
+    private static void applySystemProxy(final WebRequest webRequest) throws IOException {
+        final ProxySelector proxySelector = ProxySelector.getDefault();
+        if (proxySelector == null) {
+            return;
+        }
+
+        final URL url = webRequest.getUrl();
+        final Proxy proxy;
+        try {
+            proxy = proxySelector.select(UrlUtils.toURI(url, url.getQuery())).get(0);
+        }
+        catch (final URISyntaxException e) {
+            throw new IOException("Unable to select the proxy for '" + url + "'", e);
+        }
+
+        if (proxy.address() instanceof InetSocketAddress address) {
+            webRequest.setProxyHost(address.getHostString());
+            webRequest.setProxyPort(address.getPort());
+            webRequest.setSocksProxy(proxy.type() == Proxy.Type.SOCKS);
+        }
     }
 
     /**

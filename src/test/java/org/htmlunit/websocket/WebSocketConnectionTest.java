@@ -24,6 +24,7 @@ import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.URI;
+import java.net.UnknownHostException;
 import java.nio.ByteBuffer;
 import java.security.KeyStore;
 import java.util.Arrays;
@@ -53,7 +54,7 @@ public class WebSocketConnectionTest extends SimpleWebTestCase {
     /**
      * Records the events.
      */
-    private static final class Listener implements WebSocketConnection.Listener {
+    private static class Listener implements WebSocketConnection.Listener {
         private final BlockingQueue<String> events_ = new LinkedBlockingQueue<>();
 
         @Override
@@ -253,6 +254,27 @@ public class WebSocketConnectionTest extends SimpleWebTestCase {
         listener.assertEvents("error connect");
         connection.shutdown();
         listener.assertNoMoreEvents();
+    }
+
+    /**
+     * The punycode name has to be used for the lookup, not the decoded one.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void unknownInternationalizedHost() throws Exception {
+        final BlockingQueue<Throwable> causes = new LinkedBlockingQueue<>();
+        final Listener listener = new Listener() {
+            @Override
+            public void onError(final Throwable cause) {
+                causes.add(cause);
+            }
+        };
+        final WebSocketConnection connection = connect(getWebClient(), listener, "ws://xn--mller-kva.invalid/");
+        final Throwable cause = causes.poll(10, TimeUnit.SECONDS);
+        connection.shutdown();
+        Assertions.assertInstanceOf(UnknownHostException.class, cause);
+        assertTrue(cause.getMessage(), cause.getMessage().contains("xn--mller-kva.invalid"));
     }
 
     /**

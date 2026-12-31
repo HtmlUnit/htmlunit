@@ -25,6 +25,7 @@ import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.OutputStreamWriter;
+import java.net.ProxySelector;
 import java.net.URI;
 import java.net.URL;
 import java.nio.file.Files;
@@ -32,8 +33,11 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
 
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
@@ -77,6 +81,7 @@ import org.junit.jupiter.api.Test;
  * @author Ronald Brill
  * @author Carsten Steul
  * @author Joerg Werner
+ * @author Sannidhya TheGuyDangerous
  */
 public class WebClientTest extends SimpleWebTestCase {
 
@@ -1105,6 +1110,132 @@ public class WebClientTest extends SimpleWebTestCase {
             assertEquals(defaultProxyPort2, webConnection.getLastWebRequest().getProxyPort());
             assertNull(webConnection.getLastWebRequest().getProxyScheme());
             assertFalse(webConnection.getLastWebRequest().isSocksProxy());
+        }
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void systemProxyPropertiesDisabled() throws Exception {
+        assertSystemProxy("http://www.example.com/", null, 0, client -> client.getOptions()
+                .setUseSystemProxyProperties(false));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void systemProxyPropertiesHttp() throws Exception {
+        assertSystemProxy("http://www.example.com/", "httpProxy", 8081, client -> { });
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void systemProxyPropertiesHttps() throws Exception {
+        assertSystemProxy("https://www.example.com/", "httpsProxy", 8082, client -> { });
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void systemProxyPropertiesNonProxyHosts() throws Exception {
+        assertSystemProxy("http://api.internal.org/", null, 0, client -> { });
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void systemProxyPropertiesProxyConfigWins() throws Exception {
+        assertSystemProxy("http://www.example.com/", "configProxy", 777, client -> client.getOptions()
+                .setProxyConfig(new ProxyConfig("configProxy", 777, null)));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void systemProxyPropertiesProxyBypass() throws Exception {
+        assertSystemProxy("http://www.example.com/", null, 0, client -> client.getOptions()
+                .getProxyConfig().addHostsToProxyBypass("example"));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void systemProxyPropertiesSocks() throws Exception {
+        final String oldProxyHost = System.setProperty("socksProxyHost", "socksProxy");
+        try (WebClient webClient = new WebClient(getBrowserVersion())) {
+            final MockWebConnection webConnection = new MockWebConnection();
+            webConnection.setDefaultResponse(DOCTYPE_HTML + "<html></html>");
+            webClient.setWebConnection(webConnection);
+            webClient.getOptions().setUseSystemProxyProperties(true);
+
+            webClient.getPage("http://www.example.com/");
+            assertEquals("socksProxy", webConnection.getLastWebRequest().getProxyHost());
+            assertEquals(1080, webConnection.getLastWebRequest().getProxyPort());
+            assertTrue(webConnection.getLastWebRequest().isSocksProxy());
+        }
+        finally {
+            if (oldProxyHost == null) {
+                System.clearProperty("socksProxyHost");
+            }
+            else {
+                System.setProperty("socksProxyHost", oldProxyHost);
+            }
+        }
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void systemProxyPropertiesWithoutProxySelector() throws Exception {
+        final ProxySelector oldProxySelector = ProxySelector.getDefault();
+        ProxySelector.setDefault(null);
+        try {
+            assertSystemProxy("http://www.example.com/", null, 0, client -> { });
+        }
+        finally {
+            ProxySelector.setDefault(oldProxySelector);
+        }
+    }
+
+    private void assertSystemProxy(final String url, final String expectedHost, final int expectedPort,
+            final Consumer<WebClient> setup) throws Exception {
+        final Map<String, String> properties = Map.of(
+                "http.proxyHost", "httpProxy", "http.proxyPort", "8081",
+                "https.proxyHost", "httpsProxy", "https.proxyPort", "8082",
+                "http.nonProxyHosts", "*.internal.org");
+        final Map<String, String> oldProperties = new HashMap<>();
+        properties.forEach((key, value) -> oldProperties.put(key, System.setProperty(key, value)));
+
+        try (WebClient webClient = new WebClient(getBrowserVersion())) {
+            final MockWebConnection webConnection = new MockWebConnection();
+            webConnection.setDefaultResponse(DOCTYPE_HTML + "<html></html>");
+            webClient.setWebConnection(webConnection);
+            webClient.getOptions().setUseSystemProxyProperties(true);
+            setup.accept(webClient);
+
+            webClient.getPage(url);
+            assertEquals(expectedHost, webConnection.getLastWebRequest().getProxyHost());
+            assertEquals(expectedPort, webConnection.getLastWebRequest().getProxyPort());
+            assertFalse(webConnection.getLastWebRequest().isSocksProxy());
+        }
+        finally {
+            oldProperties.forEach((key, value) -> {
+                if (value == null) {
+                    System.clearProperty(key);
+                }
+                else {
+                    System.setProperty(key, value);
+                }
+            });
         }
     }
 

@@ -17,10 +17,12 @@ package org.htmlunit.javascript.host;
 import static org.htmlunit.BrowserVersionFeatures.JS_WEBSOCKET_CSP_BLOCKED_NO_CLOSE_EVENT;
 
 import java.io.IOException;
+import java.net.IDN;
 import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -306,9 +308,14 @@ public class WebSocket extends EventTarget implements AutoCloseable {
 
             // upgrade-insecure-requests of the Content-Security-Policy
             url = ContentSecurityPolicy.upgradeInsecureRequest(htmlPage, url);
+
+            final String host = url.getHost();
+            if (!StandardCharsets.US_ASCII.newEncoder().canEncode(host)) {
+                url = UrlUtils.getUrlWithNewHost(url, IDN.toASCII(host));
+            }
             urlString = url.toExternalForm();
         }
-        catch (final MalformedURLException e) {
+        catch (final MalformedURLException | IllegalArgumentException e) {
             throw JavaScriptEngine.asJavaScriptException(
                     win,
                     "WebSocket Error: 'url' parameter '" + urlString + "' is not a valid url.",

@@ -46,6 +46,7 @@ import org.apache.commons.io.FileUtils;
  * @author Marc Guillemot
  * @author Madis Pärn
  * @author Ronald Brill
+ * @author Sannidhya TheGuyDangerous
  */
 @SuppressWarnings("PMD.TooManyFields")
 public class WebClientOptions implements Serializable {
@@ -79,6 +80,7 @@ public class WebClientOptions implements Serializable {
     private boolean doNotTrackEnabled_;
     private String homePage_ = "https://www.htmlunit.org/";
     private ProxyConfig proxyConfig_;
+    private boolean useSystemProxyProperties_;
     private int timeout_ = 90_000; // like Firefox 16 default's value for network.http.connection-timeout
     private long connectionTimeToLive_ = -1; // HttpClient default
 
@@ -580,6 +582,28 @@ public class WebClientOptions implements Serializable {
     public void setProxyConfig(final ProxyConfig proxyConfig) {
         WebAssert.notNull("proxyConfig", proxyConfig);
         proxyConfig_ = proxyConfig;
+    }
+
+    /**
+     * Returns whether the proxy is taken from the Java system properties if the {@link ProxyConfig}
+     * has no proxy.
+     *
+     * @return {@code true} if the proxy system properties are used
+     */
+    public boolean isUseSystemProxyProperties() {
+        return useSystemProxyProperties_;
+    }
+
+    /**
+     * Sets whether the proxy is taken from the Java system properties ({@code http.proxyHost},
+     * {@code http.proxyPort}, {@code https.proxyHost}, {@code https.proxyPort}, {@code http.nonProxyHosts}, ...)
+     * if the {@link ProxyConfig} has no proxy. By default, this property is disabled.
+     *
+     * @param useSystemProxyProperties {@code true} to use the proxy system properties
+     * @see java.net.ProxySelector#getDefault()
+     */
+    public void setUseSystemProxyProperties(final boolean useSystemProxyProperties) {
+        useSystemProxyProperties_ = useSystemProxyProperties;
     }
 
     /**
