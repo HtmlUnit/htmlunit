@@ -1242,6 +1242,17 @@ public class ElementDefaultStyleDisplayTest extends WebDriverTestCase {
     }
 
     /**
+     * Test {@link org.htmlunit.html.HtmlSearch}.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"", "block"})
+    public void search() throws Exception {
+        test("search");
+    }
+
+    /**
      * Test {@link org.htmlunit.html.HtmlSection}.
      *
      * @throws Exception if the test fails

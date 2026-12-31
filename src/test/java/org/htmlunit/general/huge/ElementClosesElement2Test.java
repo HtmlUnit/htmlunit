@@ -748,6 +748,11 @@ public class ElementClosesElement2Test extends WebDriverTestCase {
     }
 
     @Alerts("0")
+    void _body_search() throws Exception {
+        test("body", "search");
+    }
+
+    @Alerts("0")
     void _body_section() throws Exception {
         test("body", "section");
     }
@@ -1483,6 +1488,11 @@ public class ElementClosesElement2Test extends WebDriverTestCase {
     }
 
     @Alerts("0")
+    void _frameset_search() throws Exception {
+        test("frameset", "search");
+    }
+
+    @Alerts("0")
     void _frameset_section() throws Exception {
         test("frameset", "section");
     }
@@ -2198,6 +2208,11 @@ public class ElementClosesElement2Test extends WebDriverTestCase {
     }
 
     @Alerts("2")
+    void _head_search() throws Exception {
+        test("head", "search");
+    }
+
+    @Alerts("2")
     void _head_section() throws Exception {
         test("head", "section");
     }
@@ -2910,6 +2925,11 @@ public class ElementClosesElement2Test extends WebDriverTestCase {
     @Alerts("0")
     void _html_script() throws Exception {
         test("html", "script");
+    }
+
+    @Alerts("0")
+    void _html_search() throws Exception {
+        test("html", "search");
     }
 
     @Alerts("0")
@@ -3685,6 +3705,11 @@ public class ElementClosesElement2Test extends WebDriverTestCase {
     @Alerts("0")
     void _script_script() throws Exception {
         test("script", "script");
+    }
+
+    @Alerts("0")
+    void _script_search() throws Exception {
+        test("script", "search");
     }
 
     @Alerts("0")

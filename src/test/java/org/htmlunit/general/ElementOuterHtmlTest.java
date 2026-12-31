@@ -1039,6 +1039,15 @@ public class ElementOuterHtmlTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
+    @Alerts("<search></search>")
+    public void search() throws Exception {
+        test("search");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
     @Alerts("<section></section>")
     public void section() throws Exception {
         test("section");

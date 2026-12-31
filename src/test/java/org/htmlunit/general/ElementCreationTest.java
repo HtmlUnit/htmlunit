@@ -1165,6 +1165,17 @@ public class ElementCreationTest extends WebDriverTestCase {
     }
 
     /**
+     * Test {@link org.htmlunit.html.HtmlSearch}.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("[object HTMLElement]")
+    public void search() throws Exception {
+        test("search");
+    }
+
+    /**
      * Test {@link org.htmlunit.html.HtmlSection}.
      *
      * @throws Exception if an error occurs

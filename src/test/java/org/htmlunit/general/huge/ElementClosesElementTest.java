@@ -910,6 +910,11 @@ public class ElementClosesElementTest extends WebDriverTestCase {
     }
 
     @Alerts("0")
+    void _p_search() throws Exception {
+        test("p", "search");
+    }
+
+    @Alerts("0")
     void _p_section() throws Exception {
         test("p", "section");
     }
