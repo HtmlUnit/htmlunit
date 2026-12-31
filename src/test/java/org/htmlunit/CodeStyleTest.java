@@ -34,7 +34,6 @@ import java.util.regex.Pattern;
 
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.logging.Log;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
@@ -43,6 +42,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 import org.junitpioneer.jupiter.RetryingTest;
+import org.slf4j.Logger;
 
 /**
  * Test of coding style for issues which cannot be detected by Checkstyle.
@@ -531,16 +531,19 @@ public class CodeStyleTest {
      * Verifies that only static loggers exist.
      */
     private void staticLoggers(final List<String> lines, final String relativePath) {
+        // there are other classes with this name, e.g. WebConsole.Logger
+        if (!lines.contains("import " + Logger.class.getName() + ";")) {
+            return;
+        }
+
         int i = 0;
-        final String logClassName = Log.class.getSimpleName();
+        final String logClassName = Logger.class.getSimpleName();
         for (String line : lines) {
             line = line.trim();
             if (line.contains(" " + logClassName + " ")
                     && !line.contains(" LOG ")
                     && !line.contains(" static ")
                     && !line.startsWith("//")
-                    && !line.contains("webConsoleLogger_") // this one is there by design
-                    && !line.contains("(final Log logger)") // logger as parameter
                     && !line.contains("httpclient.wire")) {
                 addFailure(relativePath, i + 1, "Non-static logger detected");
             }

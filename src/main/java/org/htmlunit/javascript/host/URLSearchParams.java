@@ -23,8 +23,6 @@ import java.util.ListIterator;
 import java.util.Map;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.FormEncodingType;
 import org.htmlunit.WebRequest;
 import org.htmlunit.corejs.javascript.ClassDescriptor;
@@ -49,6 +47,8 @@ import org.htmlunit.javascript.configuration.JsxSymbol;
 import org.htmlunit.javascript.host.xml.FormData.FormDataIterator;
 import org.htmlunit.util.NameValuePair;
 import org.htmlunit.util.UrlUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * JavaScript host object for {@code URLSearchParams}.
@@ -64,7 +64,7 @@ import org.htmlunit.util.UrlUtils;
 @JsxClass
 public class URLSearchParams extends HtmlUnitScriptable {
 
-    private static final Log LOG = LogFactory.getLog(URLSearchParams.class);
+    private static final Logger LOG = LoggerFactory.getLogger(URLSearchParams.class);
 
     /** Constant used to register the prototype in the context. */
     private static final String URL_SEARCH_PARMS_ITERATOR_TAG = "URLSearchParams Iterator";
@@ -468,14 +468,16 @@ public class URLSearchParams extends HtmlUnitScriptable {
      * Iterates over all key/value pairs, calling the given callback for each.
      *
      * @param callback the function to call for each key/value pair
+     * @param thisArg the value to use as {@code this} for the callback
      */
     @JsxFunction
-    public void forEach(final Object callback) {
+    public void forEach(final Object callback, final Object thisArg) {
         if (!(callback instanceof Function fun)) {
             throw JavaScriptEngine.typeError(
                     "Foreach callback '" + JavaScriptEngine.toString(callback) + "' is not a function");
         }
 
+        final Object thisObj = JavaScriptEngine.isUndefined(thisArg) ? null : thisArg;
         String currentSearch = null;
         List<NameValuePair> params = null;
         // This must be indexes instead of iterator() for correct behavior when of list changes while iterating
@@ -490,7 +492,7 @@ public class URLSearchParams extends HtmlUnitScriptable {
             }
 
             final NameValuePair param = params.get(i);
-            fun.call(Context.getCurrentContext(), getParentScope(), this,
+            fun.call(Context.getCurrentContext(), getParentScope(), thisObj,
                         new Object[] {param.getValue(), param.getName(), this});
         }
     }

@@ -18,14 +18,13 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.Serializable;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.corejs.javascript.Context;
 import org.htmlunit.corejs.javascript.NativeConsole;
 import org.htmlunit.corejs.javascript.NativeConsole.ConsolePrinter;
 import org.htmlunit.corejs.javascript.NativeConsole.Level;
 import org.htmlunit.corejs.javascript.ScriptStackElement;
 import org.htmlunit.corejs.javascript.VarScope;
+import org.slf4j.LoggerFactory;
 
 /**
  * This class can be used to print messages to the logger. The first parameter
@@ -41,7 +40,7 @@ import org.htmlunit.corejs.javascript.VarScope;
  */
 public class WebConsole implements ConsolePrinter, Serializable {
 
-    private static final Log LOG = LogFactory.getLog(WebConsole.class);
+    private static final org.slf4j.Logger LOG = LoggerFactory.getLogger(WebConsole.class);
 
     private transient Logger logger_ = new DefaultLogger(LOG);
 
@@ -224,12 +223,12 @@ public class WebConsole implements ConsolePrinter, Serializable {
      */
     private static class DefaultLogger implements Logger {
 
-        private final Log webConsoleLogger_;
+        private final org.slf4j.Logger webConsoleLogger_;
 
         /**
          * Ctor.
          */
-        DefaultLogger(final Log logger) {
+        DefaultLogger(final org.slf4j.Logger logger) {
             webConsoleLogger_ = logger;
         }
 
@@ -240,7 +239,7 @@ public class WebConsole implements ConsolePrinter, Serializable {
 
         @Override
         public void trace(final Object message) {
-            webConsoleLogger_.trace(message);
+            webConsoleLogger_.trace(String.valueOf(message));
         }
 
         @Override
@@ -250,7 +249,7 @@ public class WebConsole implements ConsolePrinter, Serializable {
 
         @Override
         public void debug(final Object message) {
-            webConsoleLogger_.debug(message);
+            webConsoleLogger_.debug(String.valueOf(message));
         }
 
         @Override
@@ -260,7 +259,7 @@ public class WebConsole implements ConsolePrinter, Serializable {
 
         @Override
         public void info(final Object message) {
-            webConsoleLogger_.info(message);
+            webConsoleLogger_.info(String.valueOf(message));
         }
 
         @Override
@@ -270,7 +269,7 @@ public class WebConsole implements ConsolePrinter, Serializable {
 
         @Override
         public void warn(final Object message) {
-            webConsoleLogger_.warn(message);
+            webConsoleLogger_.warn(String.valueOf(message));
         }
 
         @Override
@@ -280,7 +279,7 @@ public class WebConsole implements ConsolePrinter, Serializable {
 
         @Override
         public void error(final Object message) {
-            webConsoleLogger_.error(message);
+            webConsoleLogger_.error(String.valueOf(message));
         }
     }
 }

@@ -31,8 +31,6 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.function.Consumer;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.BrowserVersion;
 import org.htmlunit.Page;
 import org.htmlunit.ScriptException;
@@ -45,6 +43,7 @@ import org.htmlunit.corejs.javascript.Callable;
 import org.htmlunit.corejs.javascript.Context;
 import org.htmlunit.corejs.javascript.ContextAction;
 import org.htmlunit.corejs.javascript.ContextFactory;
+import org.htmlunit.corejs.javascript.Delegator;
 import org.htmlunit.corejs.javascript.EcmaError;
 import org.htmlunit.corejs.javascript.Function;
 import org.htmlunit.corejs.javascript.FunctionObject;
@@ -97,6 +96,8 @@ import org.htmlunit.javascript.host.xml.FormData;
 import org.htmlunit.javascript.polyfill.Polyfill;
 import org.htmlunit.util.SerializableLock;
 import org.htmlunit.util.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * A wrapper for the <a href="http://www.mozilla.org/rhino">Rhino JavaScript engine</a>
@@ -125,7 +126,7 @@ import org.htmlunit.util.StringUtils;
  */
 public class JavaScriptEngine implements AbstractJavaScriptEngine<Script> {
 
-    private static final Log LOG = LogFactory.getLog(JavaScriptEngine.class);
+    private static final Logger LOG = LoggerFactory.getLogger(JavaScriptEngine.class);
 
     private static final String SANDBOX_ALLOW_SCRIPTS = "allow-scripts";
 
@@ -1447,6 +1448,26 @@ public class JavaScriptEngine implements AbstractJavaScriptEngine<Script> {
      */
     public static EcmaError syntaxError(final String message, final Throwable cause) {
         return withCause(ScriptRuntime.syntaxError(message), cause);
+    }
+
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Checks the {@code this} object of a call of a host function; scripts can call the functions for every
+     * object (e.g. {@code Headers.prototype.get.call(1, 'a')}).
+     *
+     * @param <T> the type of the host object
+     * @param thisObj the object the function is called for
+     * @param type the class the function belongs to
+     * @return the host object
+     * @throws EcmaError (TypeError) if the object has a different type
+     */
+    public static <T> T checkThis(final Object thisObj, final Class<T> type) {
+        final Object target = thisObj instanceof Delegator delegator ? delegator.getDelegee() : thisObj;
+        if (!type.isInstance(target)) {
+            throw typeError("Illegal invocation");
+        }
+        return type.cast(target);
     }
 
     /**

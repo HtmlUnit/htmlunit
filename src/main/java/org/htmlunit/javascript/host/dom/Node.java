@@ -331,7 +331,7 @@ public class Node extends EventTarget {
     @JsxFunction
     public static Node insertBefore(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
-        return ((Node) thisObj).insertBeforeImpl(args);
+        return JavaScriptEngine.checkThis(thisObj, Node.class).insertBeforeImpl(args);
     }
 
     /**
@@ -571,7 +571,7 @@ public class Node extends EventTarget {
                     "Failed to execute 'moveBefore' on '" + interfaceName + "': parameter 2 is not of type 'Node'.");
         }
 
-        final Node node = (Node) thisObj;
+        final Node node = JavaScriptEngine.checkThis(thisObj, Node.class);
         try {
             node.getDomNodeOrDie().moveBefore(movedNode.getDomNodeOrDie(),
                     referenceNodeObject instanceof Node referenceNode ? referenceNode.getDomNodeOrDie() : null);

@@ -53,10 +53,10 @@ import java.util.function.Supplier;
 import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.platform.image.ImageIOImageData;
 import org.htmlunit.util.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * The default implementation of {@link RenderingBackend}.
@@ -65,7 +65,7 @@ import org.htmlunit.util.StringUtils;
  */
 public class AwtRenderingBackend implements RenderingBackend {
 
-    private static final Log LOG = LogFactory.getLog(AwtRenderingBackend.class);
+    private static final Logger LOG = LoggerFactory.getLogger(AwtRenderingBackend.class);
     private static final AtomicInteger ID_GENERATOR = new AtomicInteger();
 
     private static final Map<String, Color> KNOWN_COLORS = new HashMap<>();

@@ -14,6 +14,6 @@
  */
 
 /**
- * WebSocket support.
+ * WebSocket support; for internal use only.
  */
 package org.htmlunit.websocket;

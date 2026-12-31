@@ -24,8 +24,6 @@ import java.lang.reflect.Method;
 import java.net.MalformedURLException;
 import java.net.URL;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.BrowserVersion;
 import org.htmlunit.Page;
 import org.htmlunit.WebClient;
@@ -49,6 +47,8 @@ import org.htmlunit.javascript.host.event.HashChangeEvent;
 import org.htmlunit.protocol.javascript.JavaScriptURLConnection;
 import org.htmlunit.util.StringUtils;
 import org.htmlunit.util.UrlUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * JavaScript host object for {@code Location}.
@@ -72,7 +72,7 @@ import org.htmlunit.util.UrlUtils;
 @JsxClass
 public class Location extends HtmlUnitScriptable {
 
-    private static final Log LOG = LogFactory.getLog(Location.class);
+    private static final Logger LOG = LoggerFactory.getLogger(Location.class);
     private static final String UNKNOWN = "null";
 
     /**

@@ -35,11 +35,11 @@ import java.io.OutputStream;
 //import java.util.logging.Level;
 //import java.util.logging.Logger;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.util.quercus.servlet.api.QuercusHttpServletRequestImpl;
 import org.htmlunit.util.quercus.servlet.api.QuercusHttpServletResponseImpl;
 import org.htmlunit.util.quercus.servlet.api.QuercusServletContextImpl;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.caucho.java.WorkDir;
 import com.caucho.quercus.QuercusContext;
@@ -76,7 +76,7 @@ public class QuercusServletImpl extends HttpServlet
 {
   private static final L10N L = new L10N(QuercusServletImpl.class);
   // private static final Logger log = Logger.getLogger(QuercusServletImpl.class.getName());
-  private static final Log log = LogFactory.getLog(QuercusServletImpl.class);
+  private static final Logger log = LoggerFactory.getLogger(QuercusServletImpl.class);
 
   protected QuercusContext _quercus;
   protected ServletConfig _config;

@@ -22,8 +22,6 @@ import java.util.List;
 
 import javax.xml.parsers.ParserConfigurationException;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.SgmlPage;
 import org.htmlunit.WebResponse;
 import org.htmlunit.WebWindow;
@@ -34,6 +32,8 @@ import org.htmlunit.javascript.HtmlUnitScriptable;
 import org.htmlunit.util.MimeType;
 import org.htmlunit.util.StringUtils;
 import org.htmlunit.util.XmlUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.w3c.dom.DOMException;
 import org.w3c.dom.Document;
 import org.w3c.dom.DocumentType;
@@ -52,7 +52,7 @@ import org.xml.sax.SAXException;
  */
 public class XmlPage extends SgmlPage {
 
-    private static final Log LOG = LogFactory.getLog(XmlPage.class);
+    private static final Logger LOG = LoggerFactory.getLogger(XmlPage.class);
 
     private Node node_;
     private String xmlVersion_ = "1.0";

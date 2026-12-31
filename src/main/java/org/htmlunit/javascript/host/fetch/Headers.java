@@ -274,7 +274,8 @@ public class Headers extends HtmlUnitScriptable {
     public static void append(final Context cx, final VarScope scope, final Scriptable thisObj,
             final Object[] args, final Function funObj) {
         checkArguments("append", args, 2);
-        ((Headers) thisObj).appendHeader(JavaScriptEngine.toString(args[0]), JavaScriptEngine.toString(args[1]));
+        final Headers headers = JavaScriptEngine.checkThis(thisObj, Headers.class);
+        headers.appendHeader(JavaScriptEngine.toString(args[0]), JavaScriptEngine.toString(args[1]));
     }
 
     /**
@@ -290,7 +291,8 @@ public class Headers extends HtmlUnitScriptable {
     public static void jsSet(final Context cx, final VarScope scope, final Scriptable thisObj,
             final Object[] args, final Function funObj) {
         checkArguments("set", args, 2);
-        ((Headers) thisObj).setHeader(JavaScriptEngine.toString(args[0]), JavaScriptEngine.toString(args[1]));
+        final Headers headers = JavaScriptEngine.checkThis(thisObj, Headers.class);
+        headers.setHeader(JavaScriptEngine.toString(args[0]), JavaScriptEngine.toString(args[1]));
     }
 
     /**
@@ -306,7 +308,8 @@ public class Headers extends HtmlUnitScriptable {
     public static void jsDelete(final Context cx, final VarScope scope, final Scriptable thisObj,
             final Object[] args, final Function funObj) {
         checkArguments("delete", args, 1);
-        ((Headers) thisObj).deleteHeader(JavaScriptEngine.toString(args[0]));
+        final Headers headers = JavaScriptEngine.checkThis(thisObj, Headers.class);
+        headers.deleteHeader(JavaScriptEngine.toString(args[0]));
     }
 
     /**
@@ -323,7 +326,8 @@ public class Headers extends HtmlUnitScriptable {
     public static String jsGet(final Context cx, final VarScope scope, final Scriptable thisObj,
             final Object[] args, final Function funObj) {
         checkArguments("get", args, 1);
-        return ((Headers) thisObj).getHeader(JavaScriptEngine.toString(args[0]));
+        final Headers headers = JavaScriptEngine.checkThis(thisObj, Headers.class);
+        return headers.getHeader(JavaScriptEngine.toString(args[0]));
     }
 
     /**
@@ -342,7 +346,8 @@ public class Headers extends HtmlUnitScriptable {
         checkArguments("has", args, 1);
         final String name = JavaScriptEngine.toString(args[0]);
         validateName(name);
-        return ((Headers) thisObj).contains(name);
+        final Headers headers = JavaScriptEngine.checkThis(thisObj, Headers.class);
+        return headers.contains(name);
     }
 
     /**
@@ -374,7 +379,7 @@ public class Headers extends HtmlUnitScriptable {
                     + "parameter 1 is not of type 'Function'.");
         }
 
-        final Scriptable thisScriptable = thisArg instanceof Scriptable s ? s : null;
+        final Object thisObj = JavaScriptEngine.isUndefined(thisArg) ? null : thisArg;
         // like the browsers, the list is determined again for every step
         for (int i = 0;; i++) {
             final List<NameValuePair> list = sortAndCombine();
@@ -382,7 +387,7 @@ public class Headers extends HtmlUnitScriptable {
                 break;
             }
             final NameValuePair header = list.get(i);
-            fun.call(Context.getCurrentContext(), getParentScope(), thisScriptable,
+            fun.call(Context.getCurrentContext(), getParentScope(), thisObj,
                         new Object[] {header.getValue(), header.getName(), this});
         }
     }

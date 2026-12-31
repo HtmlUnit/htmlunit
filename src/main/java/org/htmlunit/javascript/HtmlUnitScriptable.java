@@ -23,8 +23,6 @@ import java.util.List;
 import java.util.function.Supplier;
 
 import org.apache.commons.lang3.function.FailableSupplier;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.BrowserVersion;
 import org.htmlunit.WebAssert;
 import org.htmlunit.WebWindow;
@@ -46,6 +44,8 @@ import org.htmlunit.javascript.host.WindowOrWorkerGlobalScope;
 import org.htmlunit.javascript.host.dom.DOMException;
 import org.htmlunit.javascript.host.html.HTMLElement;
 import org.htmlunit.javascript.host.html.HTMLUnknownElement;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Base class for Rhino host objects in HtmlUnit (not bound to a DOM node).
@@ -61,7 +61,7 @@ import org.htmlunit.javascript.host.html.HTMLUnknownElement;
  */
 public class HtmlUnitScriptable extends ScriptableObject implements Cloneable {
 
-    private static final Log LOG = LogFactory.getLog(HtmlUnitScriptable.class);
+    private static final Logger LOG = LoggerFactory.getLogger(HtmlUnitScriptable.class);
 
     private DomNode domNode_;
     private String className_;

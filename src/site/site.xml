@@ -34,6 +34,7 @@
         <menu name="User Documentation">
             <item name="Getting Started" href="/gettingStarted.html"/>
             <item name="WebClient - The Browser" href="/webclient.html"/>
+            <item name="Proxy Configuration" href="/proxy-howto.html"/>
             <item name="Content Extraction" href="/contentExtraction.html"/>
             <item name="Form Inputs" href="/input-howto.html"/>
             <item name="Tables" href="/table-howto.html"/>

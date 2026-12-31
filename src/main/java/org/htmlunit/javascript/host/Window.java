@@ -39,8 +39,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.AlertHandler;
 import org.htmlunit.BrowserVersion;
 import org.htmlunit.ConfirmHandler;
@@ -128,6 +126,8 @@ import org.htmlunit.javascript.host.xml.XMLDocument;
 import org.htmlunit.util.StringUtils;
 import org.htmlunit.util.UrlUtils;
 import org.htmlunit.xml.XmlPage;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * JavaScript host object for {@code Window}.
@@ -157,7 +157,7 @@ import org.htmlunit.xml.XmlPage;
 @SuppressWarnings("PMD.TooManyFields")
 public class Window extends EventTarget implements WindowOrWorkerGlobalScope, AutoCloseable {
 
-    private static final Log LOG = LogFactory.getLog(Window.class);
+    private static final Logger LOG = LoggerFactory.getLogger(Window.class);
 
     /** To be documented. */
     @JsxConstant({CHROME, EDGE})
@@ -661,7 +661,7 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
     @JsxAnyReturnType
     public static Object queueMicrotask(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
-        return WindowOrWorkerGlobalScopeMixin.queueMicrotask(thisObj, args);
+        return WindowOrWorkerGlobalScopeMixin.queueMicrotask(JavaScriptEngine.checkThis(thisObj, Window.class), args);
     }
 
     /**
@@ -2381,7 +2381,7 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
         }
 
         final Window sender = (Window) getGlobalThis(scope);
-        final Window receiver = (Window) thisObj;
+        final Window receiver = JavaScriptEngine.checkThis(thisObj, Window.class);
 
         final WebWindow webWindow = sender.getWebWindow();
         final Page page = webWindow.getEnclosedPage();

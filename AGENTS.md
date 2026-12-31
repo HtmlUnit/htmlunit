@@ -27,9 +27,8 @@ disagree, the browsers win.
 
 HtmlUnit depends on sibling projects of the HtmlUnit organisation:
 `htmlunit-core-js` (the JavaScript engine, a repackaged fork of Rhino),
-`neko-htmlunit` (HTML parser), `htmlunit-cssparser`, `htmlunit-xpath`, `htmlunit-csp`
-and `htmlunit-websocket-client`. A bug may live in one of these. Fix it there, not with
-a workaround here.
+`neko-htmlunit` (HTML parser), `htmlunit-cssparser`, `htmlunit-xpath`, and `htmlunit-csp`.
+A bug may live in one of these. Fix it there, not with a workaround here.
 
 ## Build and test
 

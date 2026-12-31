@@ -1380,4 +1380,31 @@ public class URLSearchParamsTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true", "object false", "true", "object false", "true", "object true", "true",
+                "object false", "true", "1 a true"})
+    public void forEachThisArgPrimitive() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var obj = new URLSearchParams('a=1');\n"
+            + "    for (var receiver of [5, 'a', null, {}]) {\n"
+            + "      obj.forEach(function() { 'use strict'; log(this === receiver); }, receiver);\n"
+            + "      obj.forEach(function() { log(typeof this + ' ' + (this === window)); }, receiver);\n"
+            + "    }\n"
+            + "    obj.forEach(function() { log(this === window); });\n"
+            + "    obj.forEach(function(value, name, o) { log(value + ' ' + name + ' ' + (o === obj)); });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

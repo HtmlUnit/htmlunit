@@ -19,8 +19,6 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.WebDriverTestCase;
 import org.htmlunit.junit.annotation.Alerts;
 import org.htmlunit.junit.annotation.HtmlUnitNYI;
@@ -32,6 +30,8 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebDriverException;
 import org.openqa.selenium.WebElement;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Tests for compatibility with the <a href="http://developer.yahoo.com/yui/">YUI JavaScript library</a>.
@@ -43,7 +43,7 @@ import org.openqa.selenium.WebElement;
  * @author Ronald Brill
  */
 public class YuiTest extends WebDriverTestCase {
-    private static final Log LOG = LogFactory.getLog(YuiTest.class);
+    private static final Logger LOG = LoggerFactory.getLogger(YuiTest.class);
 
     /**
      * @throws Exception if an error occurs

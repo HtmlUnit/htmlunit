@@ -22,8 +22,6 @@ import java.net.URL;
 import java.util.Map;
 import java.util.function.Predicate;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.BrowserVersion;
 import org.htmlunit.SgmlPage;
 import org.htmlunit.WebClient;
@@ -40,6 +38,8 @@ import org.htmlunit.util.ArrayUtils;
 import org.htmlunit.util.MimeType;
 import org.htmlunit.util.StringUtils;
 import org.htmlunit.xml.XmlPage;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Wrapper for the HTML element "link". <b>Note:</b> This is not a clickable link,
@@ -54,7 +54,7 @@ import org.htmlunit.xml.XmlPage;
  * @author Ronald Brill
  */
 public class HtmlLink extends HtmlElement {
-    private static final Log LOG = LogFactory.getLog(HtmlLink.class);
+    private static final Logger LOG = LoggerFactory.getLogger(HtmlLink.class);
 
     /** The HTML tag represented by this element. */
     public static final String TAG_NAME = "link";

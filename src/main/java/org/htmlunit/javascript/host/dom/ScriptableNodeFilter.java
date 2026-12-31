@@ -65,7 +65,8 @@ final class ScriptableNodeFilter implements org.w3c.dom.traversal.NodeFilter, Se
         final Object[] args = {((DomNode) node).getScriptableObject()};
         final Object response;
         if (filter_ instanceof Callable callable) {
-            response = callable.call(Context.getCurrentContext(), filter_.getParentScope(), filter_, args);
+            response = callable.call(Context.getCurrentContext(), filter_.getParentScope(),
+                                        JavaScriptEngine.UNDEFINED, args);
         }
         else {
             response = ScriptableObject.callMethod(filter_, "acceptNode", args);

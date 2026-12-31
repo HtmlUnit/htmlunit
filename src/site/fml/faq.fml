@@ -47,13 +47,14 @@
     webClient.getOptions().setJavaScriptEnabled(...);
     webClient.getOptions().setThrowExceptionOnFailingStatusCode(...);
     webClient.getOptions().setThrowExceptionOnScriptError(...);
-    webClient.getOptions().getProxyConfig().set...();
+    webClient.getOptions().setProxyConfig(...);
             ]]></source>
                 </p>
+                <p>For the proxy see <a href="proxy-howto.html">Proxy Configuration</a>.</p>
             </answer>
         </faq>
 
-        <faq id="configurations">
+        <faq id="badCertificate">
             <question>
                 How to accept an old or bad website certificate?
             </question>

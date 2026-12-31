@@ -18,8 +18,6 @@ import java.io.IOException;
 import java.io.Serializable;
 import java.util.function.Predicate;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.StringWebResponse;
 import org.htmlunit.WebResponse;
 import org.htmlunit.WebWindow;
@@ -32,6 +30,8 @@ import org.htmlunit.javascript.host.dom.Document;
 import org.htmlunit.javascript.host.html.HTMLCollection;
 import org.htmlunit.util.StringUtils;
 import org.htmlunit.xml.XmlPage;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * JavaScript host object for {@code XMLDocument}.
@@ -49,7 +49,7 @@ import org.htmlunit.xml.XmlPage;
 @JsxClass
 public class XMLDocument extends Document {
 
-    private static final Log LOG = LogFactory.getLog(XMLDocument.class);
+    private static final Logger LOG = LoggerFactory.getLogger(XMLDocument.class);
 
     /**
      * Creates a new instance.

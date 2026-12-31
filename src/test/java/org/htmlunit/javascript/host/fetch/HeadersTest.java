@@ -915,4 +915,62 @@ public class HeadersTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true", "object false", "true", "object false", "true", "object true", "true",
+                "object false", "true", "1 a true"})
+    public void forEachThisArgPrimitive() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var obj = new Headers({a: '1'});\n"
+            + "    for (var receiver of [5, 'a', null, {}]) {\n"
+            + "      obj.forEach(function() { 'use strict'; log(this === receiver); }, receiver);\n"
+            + "      obj.forEach(function() { log(typeof this + ' ' + (this === window)); }, receiver);\n"
+            + "    }\n"
+            + "    obj.forEach(function() { log(this === window); });\n"
+            + "    obj.forEach(function(value, name, o) { log(value + ' ' + name + ' ' + (o === obj)); });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true", "true", "true", "true", "true", "true", "true", "true", "true", "true", "true",
+                "true", "true", "true", "true", "true", "true", "true", "true", "true", "true", "true",
+                "true", "true", "true", "1"})
+    public void illegalInvocation() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var headers = new Headers({a: '1'});\n"
+            + "    for (var name of ['append', 'set', 'delete', 'get', 'has']) {\n"
+            + "      for (var receiver of [5, 'a', {}, undefined, document]) {\n"
+            + "        try {\n"
+            + "          headers[name].call(receiver, 'a', 'b');\n"
+            + "          log(name);\n"
+            + "        } catch(e) { log(e instanceof TypeError); }\n"
+            + "      }\n"
+            + "    }\n"
+            + "    log(headers.get('a'));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

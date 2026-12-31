@@ -17,8 +17,8 @@ package org.htmlunit;
 import java.io.IOException;
 import java.net.URL;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * This refresh handler spawns a new thread that waits the specified
@@ -36,7 +36,7 @@ import org.apache.commons.logging.LogFactory;
 public class ThreadedRefreshHandler implements RefreshHandler {
 
     /** Logging support. */
-    private static final Log LOG = LogFactory.getLog(ThreadedRefreshHandler.class);
+    private static final Logger LOG = LoggerFactory.getLogger(ThreadedRefreshHandler.class);
 
     /**
      * Refreshes the specified page using the specified URL after the specified number

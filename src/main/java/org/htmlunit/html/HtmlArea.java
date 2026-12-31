@@ -18,8 +18,6 @@ import java.io.IOException;
 import java.util.Arrays;
 import java.util.Map;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.SgmlPage;
 import org.htmlunit.javascript.host.event.Event;
 import org.htmlunit.util.StringUtils;
@@ -27,6 +25,8 @@ import org.htmlunit.util.geometry.Circle2D;
 import org.htmlunit.util.geometry.Polygon2D;
 import org.htmlunit.util.geometry.Rectangle2D;
 import org.htmlunit.util.geometry.Shape2D;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Wrapper for the HTML element "area".
@@ -40,7 +40,7 @@ import org.htmlunit.util.geometry.Shape2D;
  * @author Ronald Brill
  */
 public class HtmlArea extends HtmlElement implements HyperlinkElement {
-    private static final Log LOG = LogFactory.getLog(HtmlArea.class);
+    private static final Logger LOG = LoggerFactory.getLogger(HtmlArea.class);
 
     /** The HTML tag represented by this element. */
     public static final String TAG_NAME = "area";

@@ -33,13 +33,13 @@ import java.util.zip.ZipException;
 import org.apache.commons.io.ByteOrderMark;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.io.input.BOMInputStream;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.util.ArrayUtils;
 import org.htmlunit.util.MimeType;
 import org.htmlunit.util.NameValuePair;
 import org.htmlunit.util.StringUtils;
 import org.htmlunit.util.brotli.BrotliInputStream;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Simple data object to simplify WebResponse creation.
@@ -51,7 +51,7 @@ import org.htmlunit.util.brotli.BrotliInputStream;
  * @author Sven Strickroth
  */
 public class WebResponseData implements Serializable {
-    private static final Log LOG = LogFactory.getLog(WebResponseData.class);
+    private static final Logger LOG = LoggerFactory.getLogger(WebResponseData.class);
 
     private static final String CONTENT_ENCODING_ERROR_HTML = """
             <!DOCTYPE html><html>

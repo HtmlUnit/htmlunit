@@ -17,11 +17,12 @@ package org.htmlunit.javascript.host;
 import static org.htmlunit.BrowserVersionFeatures.JS_WEBSOCKET_CSP_BLOCKED_NO_CLOSE_EVENT;
 
 import java.io.IOException;
+import java.net.IDN;
 import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
-import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -32,8 +33,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Supplier;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
+import org.htmlunit.DocumentOrigin;
 import org.htmlunit.WebClient;
 import org.htmlunit.corejs.javascript.Context;
 import org.htmlunit.corejs.javascript.Function;
@@ -64,13 +64,15 @@ import org.htmlunit.javascript.host.event.MessageEvent;
 import org.htmlunit.javascript.host.file.Blob;
 import org.htmlunit.util.StringUtils;
 import org.htmlunit.util.UrlUtils;
-import org.htmlunit.websocket.WebSocketAdapter;
-import org.htmlunit.websocket.WebSocketListener;
+import org.htmlunit.websocket.WebSocketConnection;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * JavaScript host object for {@code WebSocket}.
  *
- * <p>Event handling: the threads of the websocket adapter never change the ready state and never call a script.
+ * <p>Event handling: the threads of the {@link WebSocketConnection} never change the ready state and never
+ * call a script.
  * Everything they report is added to a queue (see queueEventTask()); the tasks of this queue are executed one after
  * the other in the order of the callbacks, each of them while holding the script lock of the page. Like in the
  * browsers, a running script therefore never sees a change of the state made by the connection, and an event is
@@ -102,7 +104,7 @@ import org.htmlunit.websocket.WebSocketListener;
 @JsxClass
 public class WebSocket extends EventTarget implements AutoCloseable {
 
-    private static final Log LOG = LogFactory.getLog(WebSocket.class);
+    private static final Logger LOG = LoggerFactory.getLogger(WebSocket.class);
 
     /** The connection has not yet been established. */
     @JsxConstant
@@ -132,9 +134,6 @@ public class WebSocket extends EventTarget implements AutoCloseable {
     /** The status code of a normal closure. */
     private static final int CLOSE_NORMAL = 1000;
 
-    /** The status code sent when the server violated the protocol, e.g. selected a sub-protocol nobody offered. */
-    private static final int CLOSE_PROTOCOL_ERROR = 1002;
-
     /** The status code reported locally for a connection that was lost or failed; it is never sent. */
     private static final int CLOSE_ABNORMAL = 1006;
 
@@ -144,9 +143,6 @@ public class WebSocket extends EventTarget implements AutoCloseable {
     /** Returned by switchToClosing() if the connection already is CLOSING or CLOSED. */
     private static final int NOT_CLOSABLE = -1;
 
-    /** Tells closeSessions() to close with the default status code of the adapter. */
-    private static final int DEFAULT_STATUS_CODE = -1;
-
     private final URI url_;
     private final String origin_;
 
@@ -155,23 +151,24 @@ public class WebSocket extends EventTarget implements AutoCloseable {
     private final AtomicLong bufferedAmount_ = new AtomicLong();
     private volatile String binaryType_ = "blob";
 
-    // the tasks for the callbacks of the adapter; guarded by itself, like eventTasksRunning_
+    // the tasks for the callbacks of the connection; guarded by itself, like eventTasksRunning_
     private final ArrayDeque<Runnable> eventTasks_ = new ArrayDeque<>();
     private boolean eventTasksRunning_;
 
     private HtmlPage containingPage_;
-    private WebSocketAdapter webSocketImpl_;
+    // null if blocked by the Content-Security-Policy
+    private WebSocketConnection connection_;
 
-    // the sub-protocols offered in the handshake, and the one the server selected
-    private final List<String> requestedProtocols_;
+    // the sub-protocol the server selected
     private volatile String protocol_ = "";
+    // the extensions the server selected
+    private volatile String extensions_ = "";
 
     /**
      * Creates a new instance.
      */
     public WebSocket() {
         super();
-        requestedProtocols_ = null;
         url_ = null;
         origin_ = null;
     }
@@ -191,7 +188,6 @@ public class WebSocket extends EventTarget implements AutoCloseable {
         url_ = url;
         origin_ = originOf(url);
 
-        requestedProtocols_ = protocols;
         containingPage_ = page;
 
         setParentScope(scope);
@@ -218,19 +214,18 @@ public class WebSocket extends EventTarget implements AutoCloseable {
         }
 
         final WebClient webClient = window.getWebWindow().getWebClient();
-        webSocketImpl_ = webClient.buildWebSocketAdapter(new AdapterListener(scope));
+        connection_ = new WebSocketConnection(webClient, new ConnectionListener(scope));
 
         try {
-            webSocketImpl_.start();
-            webSocketImpl_.connect(url_, requestedProtocols_);
+            connection_.connect(url_, protocols, DocumentOrigin.of(page).serialize());
         }
-        catch (final Exception e) {
+        catch (final RuntimeException e) {
             if (LOG.isErrorEnabled()) {
                 LOG.error("WebSocket Error: connecting to '" + url + "' failed.", e);
             }
 
-            // nothing was handed out yet, so nobody else will release the client
-            releaseClient();
+            // nothing was handed out yet, so nobody else will release the connection
+            connection_.shutdown();
 
             throw JavaScriptEngine.reportRuntimeError("WebSocket Error: connecting to '" + url + "' failed.", e);
         }
@@ -313,9 +308,14 @@ public class WebSocket extends EventTarget implements AutoCloseable {
 
             // upgrade-insecure-requests of the Content-Security-Policy
             url = ContentSecurityPolicy.upgradeInsecureRequest(htmlPage, url);
+
+            final String host = url.getHost();
+            if (!StandardCharsets.US_ASCII.newEncoder().canEncode(host)) {
+                url = UrlUtils.getUrlWithNewHost(url, IDN.toASCII(host));
+            }
             urlString = url.toExternalForm();
         }
-        catch (final MalformedURLException e) {
+        catch (final MalformedURLException | IllegalArgumentException e) {
             throw JavaScriptEngine.asJavaScriptException(
                     win,
                     "WebSocket Error: 'url' parameter '" + urlString + "' is not a valid url.",
@@ -561,69 +561,13 @@ public class WebSocket extends EventTarget implements AutoCloseable {
     }
 
     /**
-     * Starts the closing handshake with the default status code of the adapter.
-     *
-     * @return {@code false} if this failed, so that no answer of the server has to be waited for
+     * Closes the connection, if there is one, without waiting for the answer of the server.
      */
-    private boolean closeSessions() {
-        return closeSessions(DEFAULT_STATUS_CODE, null);
-    }
-
-    /**
-     * Starts the closing handshake: the sessions are asked to close, which sends the close frame. The outgoing
-     * session comes first because it is the one that takes the status code and the reason; the incoming session
-     * is the same connection and ignores the second close.
-     *
-     * @param statusCode the status code of the close frame, {@link #NO_STATUS_CODE} for a close frame without
-     *        status code, or {@link #DEFAULT_STATUS_CODE} for the default of the adapter
-     * @param reason the reason of the close frame
-     * @return {@code false} if this failed, so that no answer of the server has to be waited for
-     */
-    private boolean closeSessions(final int statusCode, final String reason) {
-        if (webSocketImpl_ == null) {
-            return false;
+    private void shutdownConnection() {
+        if (connection_ != null) {
+            connection_.close(CLOSE_NORMAL, "");
+            connection_.shutdown();
         }
-
-        boolean success = true;
-        try {
-            if (statusCode == DEFAULT_STATUS_CODE) {
-                webSocketImpl_.closeOutgoingSession();
-            }
-            else {
-                webSocketImpl_.closeOutgoingSession(statusCode, reason);
-            }
-        }
-        catch (final Exception e) {
-            LOG.error("WS close error - outgoingSession_.close() failed", e);
-            success = false;
-        }
-
-        try {
-            webSocketImpl_.closeIncomingSession();
-        }
-        catch (final Exception e) {
-            LOG.error("WS close error - incomingSession_.close() failed", e);
-            success = false;
-        }
-        return success;
-    }
-
-    private void releaseClient() {
-        if (webSocketImpl_ == null) {
-            return;
-        }
-
-        try {
-            webSocketImpl_.closeClient();
-        }
-        catch (final Exception e) {
-            LOG.error("WS close error - closeClient() failed", e);
-        }
-    }
-
-    private void shutdownAdapter() {
-        closeSessions();
-        releaseClient();
     }
 
     /**
@@ -720,30 +664,20 @@ public class WebSocket extends EventTarget implements AutoCloseable {
     }
 
     /**
-     * The handshake is finished: checks the sub-protocol the server selected, switches to OPEN and fires the
-     * open event. A server that selects a protocol that was not offered makes the connection fail.
+     * The handshake is finished: switches to OPEN and fires the open event.
      *
      * @param selected the sub-protocol the server selected, an empty string if there is none
+     * @param extensions the extensions the server selected, an empty string if there are none
      */
-    private void connectionOpened(final String selected) {
-        if (!selected.isEmpty() && !requestedProtocols_.contains(selected)) {
-            // the connection fails (error + close 1006) and must not stay open; the server is told about
-            // the protocol error (1002)
-            closeSessions(CLOSE_PROTOCOL_ERROR, "");
-            connectionEnded(CLOSE_ABNORMAL, "", true);
-            return;
-        }
-
+    private void connectionOpened(final String selected, final String extensions) {
         if (!switchToOpen()) {
-            // close() was called while the handshake was in flight: the connection must not stay open
-            // (the first shutdown may have run before there was a session) and no open event is fired
-            closeSessions();
-            releaseClientAsync();
+            // close() was called while the handshake was in flight, this has already ended the connection
             return;
         }
 
         // set before the open event, the handlers read it
         protocol_ = selected;
+        extensions_ = extensions;
         fireOpenEvent();
     }
 
@@ -764,9 +698,9 @@ public class WebSocket extends EventTarget implements AutoCloseable {
      * A connection that never was established, or that was aborted by close() while connecting, has failed
      * whatever the caller reports: error event, close event with code 1006 and an empty reason.
      *
-     * @param statusCode the status code reported by the adapter
-     * @param reason the reason reported by the adapter
-     * @param reportedAsFailure whether the adapter reported an error
+     * @param statusCode the status code reported by the connection
+     * @param reason the reason reported by the connection
+     * @param reportedAsFailure whether the connection reported an error
      */
     private void connectionEnded(final int statusCode, final String reason, final boolean reportedAsFailure) {
         connectionEnded(statusCode, reason, reportedAsFailure, true);
@@ -775,9 +709,9 @@ public class WebSocket extends EventTarget implements AutoCloseable {
     /**
      * Ends the connection like {@link #connectionEnded(int, String, boolean)}, optionally without the close event.
      *
-     * @param statusCode the status code reported by the adapter
-     * @param reason the reason reported by the adapter
-     * @param reportedAsFailure whether the adapter reported an error
+     * @param statusCode the status code reported by the connection
+     * @param reason the reason reported by the connection
+     * @param reportedAsFailure whether the connection reported an error
      * @param fireClose whether to fire the close event
      */
     private void connectionEnded(final int statusCode, final String reason, final boolean reportedAsFailure,
@@ -787,13 +721,11 @@ public class WebSocket extends EventTarget implements AutoCloseable {
             return;
         }
 
-        // The connection is over, release the client. close() does not do this for an open connection,
-        // because stopping the client right after the close frame was sent cuts the closing handshake.
-        // Not on this thread: it may be one of the adapter's own, and stopping a client from its own
-        // threads can stall.
-        releaseClientAsync();
+        // The connection is over, release its resources. close() does not do this for an open connection,
+        // because the closing handshake is not finished at this time.
+        releaseConnectionAsync();
 
-        // never established or aborted while connecting: failed, whatever the adapter reports
+        // never established or aborted while connecting: failed, whatever is reported
         final boolean failed = reportedAsFailure || previous == CONNECTING || previous == ABORTED;
 
         callInContext(() -> {
@@ -817,25 +749,21 @@ public class WebSocket extends EventTarget implements AutoCloseable {
     }
 
     /**
-     * Releases the client of the adapter without blocking the calling thread.
-     * <p>
-     * The release is handed to the executor of the {@link WebClient}, the one the adapter uses for its own
-     * work. It must not run on the calling thread: that may be one of the adapter's threads, and stopping
-     * a client from its own threads can stall. If the executor rejects the task because it is already shut
-     * down (the {@link WebClient} is closing), the release runs on a short-lived daemon thread instead, so
-     * it is never lost.
-     * </p>
-     * <p>
-     * {@link #releaseClient()} logs and swallows its own failures, so there is nothing to report here.
-     * </p>
+     * Releases the resources of the connection, if there is one, without blocking the calling thread.
+     * If the executor of the {@link WebClient} rejects the task because it is already shut down (the
+     * {@link WebClient} is closing), the release runs on a short-lived daemon thread instead, so it is
+     * never lost.
      */
-    private void releaseClientAsync() {
+    private void releaseConnectionAsync() {
+        if (connection_ == null) {
+            return;
+        }
+
         try {
-            containingPage_.getWebClient().getExecutor().execute(this::releaseClient);
+            containingPage_.getWebClient().getExecutor().execute(() -> connection_.shutdown());
         }
         catch (final RejectedExecutionException e) {
-            // the executor is already shut down, which means the WebClient is closing: don't lose the release
-            final Thread thread = new Thread(this::releaseClient, "WebSocket-release");
+            final Thread thread = new Thread(() -> connection_.shutdown(), "WebSocket-release");
             thread.setDaemon(true);
             thread.start();
         }
@@ -860,9 +788,9 @@ public class WebSocket extends EventTarget implements AutoCloseable {
     }
 
     /**
-     * Queues the task for a callback of the adapter. The tasks are executed in the order of the callbacks,
+     * Queues the task for a callback of the connection. The tasks are executed in the order of the callbacks,
      * each of them while holding the script lock of the page (see the description of this class). The calling
-     * thread is one of the adapter's own, it never waits for a script.
+     * thread belongs to the connection, it never waits for a script.
      *
      * @param task the task
      */
@@ -879,7 +807,7 @@ public class WebSocket extends EventTarget implements AutoCloseable {
             containingPage_.getWebClient().getExecutor().execute(this::runEventTasks);
         }
         catch (final RejectedExecutionException e) {
-            // the WebClient is closing, there is nobody left to be informed; the client of the adapter
+            // the WebClient is closing, there is nobody left to be informed; the connection
             // is released when the page is unloaded
             LOG.debug("WebSocket events ignored, the WebClient is closing.", e);
             synchronized (eventTasks_) {
@@ -970,20 +898,19 @@ public class WebSocket extends EventTarget implements AutoCloseable {
 
     /**
      * Returns the extensions negotiated with the server, or an empty string if no extensions are in use.
-     * The adapter does not report the negotiated extensions, so this is always an empty string.
      *
      * @return the extensions in use
      */
     @JsxGetter
     public String getExtensions() {
-        return "";
+        return extensions_;
     }
 
     /**
      * Returns the number of bytes of data that have been queued but not yet transmitted.
      * Once the connection is closing or closed this value only increases: every send() adds the size of its
-     * data, which is discarded. Data sent while the connection is open is handed over to the adapter at once
-     * and is not counted, because the adapter does not tell when the data has left.
+     * data, which is discarded. Data sent while the connection is open is not counted, because the connection
+     * does not tell when the data has left.
      *
      * @return the buffered amount in bytes
      */
@@ -1019,12 +946,10 @@ public class WebSocket extends EventTarget implements AutoCloseable {
      */
     @Override
     public void close() throws IOException {
-        // called when the page is unloaded: whatever the state is, the client has to be released.
+        // called when the page is unloaded: whatever the state is, the connection has to be released.
         // No events are fired here and the state does not reach CLOSED, the page is gone.
-        if (switchToClosing() != NOT_CLOSABLE) {
-            closeSessions();
-        }
-        releaseClient();
+        switchToClosing();
+        shutdownConnection();
     }
 
     /**
@@ -1070,22 +995,16 @@ public class WebSocket extends EventTarget implements AutoCloseable {
             return;
         }
 
-        if (previous == CONNECTING) {
-            // there is no connection to wait for
-            shutdownAdapter();
-        }
-        else if (closeSessions(statusCode, closeReason)) {
-            // OPEN: the closing handshake is under way. The adapter reports the end of the connection with the
-            // status code of the server, and connectionEnded() releases the client then.
+        if (previous == OPEN) {
+            // the closing handshake is under way; the connection reports the end with the status code of
+            // the server, and connectionEnded() releases the connection then
+            connection_.close(statusCode, closeReason);
             return;
         }
-        else {
-            // the close frame could not be sent, so there is no answer to wait for
-            releaseClient();
-        }
 
-        // the adapter has nothing to report for a cancelled attempt: fail the connection ourselves, after
+        // CONNECTING: nothing is reported for a cancelled attempt, fail the connection ourselves, after
         // the running script (error + close 1006)
+        shutdownConnection();
         queueTask(() -> connectionEnded(CLOSE_ABNORMAL, "", true));
     }
 
@@ -1114,20 +1033,21 @@ public class WebSocket extends EventTarget implements AutoCloseable {
             return;
         }
 
-        try {
-            final byte[] bytes = copyOfBinaryData(content);
-            if (bytes != null) {
-                webSocketImpl_.send(ByteBuffer.wrap(bytes));
-                return;
+        final byte[] bytes = copyOfBinaryData(content);
+        if (bytes != null) {
+            if (!connection_.send(bytes)) {
+                // already closed by the server, the event is on the way
+                bufferedAmount_.addAndGet(bytes.length);
             }
-
-            // everything else is sent as text, converted like a USVString: ToString (so 42, null, undefined
-            // and objects become "42", "null", "undefined" and "[object Object]") and every unpaired
-            // surrogate replaced by U+FFFD (the UTF-8 encoder of Java would write '?' for it)
-            webSocketImpl_.send(StringUtils.toUsvString(JavaScriptEngine.toString(content)));
+            return;
         }
-        catch (final IOException e) {
-            LOG.error("WS send error", e);
+
+        // everything else is sent as text, converted like a USVString: ToString (so 42, null, undefined
+        // and objects become "42", "null", "undefined" and "[object Object]") and every unpaired
+        // surrogate replaced by U+FFFD (the UTF-8 encoder of Java would write '?' for it)
+        final String text = StringUtils.toUsvString(JavaScriptEngine.toString(content));
+        if (!connection_.send(text)) {
+            bufferedAmount_.addAndGet(usvUtf8Length(text));
         }
     }
 
@@ -1176,58 +1096,42 @@ public class WebSocket extends EventTarget implements AutoCloseable {
     }
 
     /**
-     * Bridges the callbacks of the {@link WebSocketAdapter} to this WebSocket. The callbacks come from the
-     * threads of the adapter; they only read what is needed from the adapter, everything else is done by the
-     * queued tasks.
+     * Bridges the callbacks of the {@link WebSocketConnection} to this WebSocket. The callbacks come from the
+     * threads of the connection, everything is done by the queued tasks.
      */
-    private final class AdapterListener implements WebSocketListener {
+    private final class ConnectionListener implements WebSocketConnection.Listener {
 
         private final VarScope scope_;
 
-        AdapterListener(final VarScope scope) {
+        ConnectionListener(final VarScope scope) {
             scope_ = scope;
         }
 
         @Override
-        public void onWebSocketConnecting() {
-            // nothing to do, CONNECTING is the initial state and is never entered again
+        public void onOpen(final String protocol, final String extensions) {
+            queueEventTask(() -> connectionOpened(protocol, extensions));
         }
 
         @Override
-        public void onWebSocketOpen() {
-            // the session might be gone when the task is executed
-            final String protocol = webSocketImpl_.getSelectedProtocol();
-            queueEventTask(() -> connectionOpened(protocol == null ? "" : protocol));
-        }
-
-        @Override
-        public void onWebSocketClose(final int statusCode, final String reason) {
-            queueEventTask(() -> connectionEnded(statusCode, reason, false));
-        }
-
-        @Override
-        public void onWebSocketText(final String message) {
+        public void onText(final String message) {
             queueEventTask(() -> fireMessageEvent(scope_, () -> message));
         }
 
         @Override
-        public void onWebSocketBinary(final ByteBuffer payload) {
-            // the buffer is reused by the adapter
-            final byte[] bytes = new byte[payload.remaining()];
-            payload.get(bytes);
-            queueEventTask(() -> fireMessageEvent(scope_, () -> toBinaryData(bytes)));
+        public void onBinary(final byte[] message) {
+            queueEventTask(() -> fireMessageEvent(scope_, () -> toBinaryData(message)));
         }
 
         @Override
-        public void onWebSocketConnectError(final Throwable cause) {
+        public void onClose(final int statusCode, final String reason) {
+            queueEventTask(() -> connectionEnded(statusCode, reason, false));
+        }
+
+        @Override
+        public void onError(final Throwable cause) {
             if (LOG.isErrorEnabled()) {
-                LOG.error("WS connect error for url '" + url_ + "':", cause);
+                LOG.error("WebSocket connection to '" + url_ + "' failed.", cause);
             }
-            onWebSocketError(cause);
-        }
-
-        @Override
-        public void onWebSocketError(final Throwable cause) {
             queueEventTask(() -> connectionEnded(CLOSE_ABNORMAL, "", true));
         }
     }

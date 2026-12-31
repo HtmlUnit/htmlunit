@@ -23,12 +23,12 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.html.HtmlPage;
 import org.htmlunit.javascript.background.JavaScriptJobManager;
 import org.junit.jupiter.api.Test;
 import org.junitpioneer.jupiter.RetryingTest;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Tests for {@link WebClient#waitForBackgroundJavaScriptStartingBefore(long)},
@@ -760,7 +760,7 @@ public class WebClientWaitForBackgroundJobsTest extends SimpleWebTestCase {
      */
     static class ThreadSynchronizer {
         private String state_ = "initial";
-        private static final Log LOG = LogFactory.getLog(ThreadSynchronizer.class);
+        private static final Logger LOG = LoggerFactory.getLogger(ThreadSynchronizer.class);
 
         synchronized void setState(final String newState) {
             state_ = newState;

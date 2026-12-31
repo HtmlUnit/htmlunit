@@ -47,8 +47,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.Cache;
 import org.htmlunit.DocumentOrigin;
 import org.htmlunit.ElementNotFoundException;
@@ -98,6 +96,8 @@ import org.htmlunit.util.MimeType;
 import org.htmlunit.util.NameValuePair;
 import org.htmlunit.util.SerializableLock;
 import org.htmlunit.util.UrlUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.w3c.dom.Attr;
 import org.w3c.dom.Comment;
 import org.w3c.dom.DOMException;
@@ -157,7 +157,7 @@ import org.w3c.dom.ProcessingInstruction;
 @SuppressWarnings("PMD.TooManyFields")
 public class HtmlPage extends SgmlPage {
 
-    private static final Log LOG = LogFactory.getLog(HtmlPage.class);
+    private static final Logger LOG = LoggerFactory.getLogger(HtmlPage.class);
 
     private static final Comparator<DomElement> DOCUMENT_POSITION_COMPERATOR = new DocumentPositionComparator();
 

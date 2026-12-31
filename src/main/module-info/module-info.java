@@ -27,14 +27,13 @@ module org.htmlunit {
     requires org.htmlunit.corejs;
     requires org.htmlunit.csp;
     requires org.htmlunit.cyberneko;
-    requires org.htmlunit.websocket.client;
     requires org.htmlunit.xpath;
     requires org.apache.commons.io;
     requires org.apache.commons.lang3;
-    requires org.apache.commons.logging;
     requires org.apache.httpcomponents.core5.httpcore5;
     requires org.apache.httpcomponents.core5.httpcore5.h2;
     requires org.apache.httpcomponents.client5.httpclient5;
+    requires org.slf4j;
 
     exports org.htmlunit;
     exports org.htmlunit.attachment;
@@ -97,7 +96,6 @@ module org.htmlunit {
     exports org.htmlunit.util.brotli;
     exports org.htmlunit.util.geometry;
     exports org.htmlunit.webauthn;
-    exports org.htmlunit.websocket;
     exports org.htmlunit.webstart;
     exports org.htmlunit.xml;
 }

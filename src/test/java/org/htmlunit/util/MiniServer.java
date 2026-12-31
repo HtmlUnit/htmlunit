@@ -33,13 +33,13 @@ import java.util.Set;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.HttpMethod;
 import org.htmlunit.MockWebConnection;
 import org.htmlunit.MockWebConnection.RawResponseData;
 import org.htmlunit.WebRequest;
 import org.htmlunit.WebServerTestCase;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Mini server simulating some not standard behaviors.
@@ -50,7 +50,7 @@ import org.htmlunit.WebServerTestCase;
  * @author Sven Strickroth
  */
 public class MiniServer extends Thread implements Closeable {
-    private static final Log LOG = LogFactory.getLog(MiniServer.class);
+    private static final Logger LOG = LoggerFactory.getLogger(MiniServer.class);
 
     private final int port_;
     private volatile boolean shutdown_ = false;
@@ -142,7 +142,7 @@ public class MiniServer extends Thread implements Closeable {
                             }
                         }
                         catch (final IllegalStateException e) {
-                            LOG.error(e);
+                            LOG.error(e.getMessage(), e);
                         }
 
                         if (request == null
@@ -192,11 +192,11 @@ public class MiniServer extends Thread implements Closeable {
         }
         catch (final SocketException e) {
             if (!shutdown_) {
-                LOG.error(e);
+                LOG.error(e.getMessage(), e);
             }
         }
         catch (final IOException e) {
-            LOG.error(e);
+            LOG.error(e.getMessage(), e);
         }
         finally {
             // don't block start() if the listener failed
@@ -229,7 +229,7 @@ public class MiniServer extends Thread implements Closeable {
             return new WebRequest(url, submitMethod);
         }
         catch (final MalformedURLException e) {
-            LOG.error(e);
+            LOG.error(e.getMessage(), e);
             return null;
         }
     }

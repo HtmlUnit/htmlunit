@@ -128,7 +128,8 @@
                 <ul>
                     <li>Restricting outbound network access</li>
                     <li>Using an allow-list of permitted destinations</li>
-                    <li>Routing requests through a proxy</li>
+                    <li>Routing requests through a <a href="proxy-howto.html">proxy</a>; this is not sufficient on its own because
+                        WebSocket connections ignore the proxy settings</li>
                     <li>Preventing access to internal services</li>
                     <li>Protecting against Server-Side Request Forgery (SSRF)</li>
                 </ul>

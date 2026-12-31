@@ -404,14 +404,16 @@ public class FormData extends HtmlUnitScriptable {
      * Iterates over all key/value pairs in this {@code FormData}, calling the given callback for each.
      *
      * @param callback the function to execute for each key/value pair
+     * @param thisArg the value to use as {@code this} for the callback
      */
     @JsxFunction
-    public void forEach(final Object callback) {
+    public void forEach(final Object callback, final Object thisArg) {
         if (!(callback instanceof Function fun)) {
             throw JavaScriptEngine.typeError(
                     "Foreach callback '" + JavaScriptEngine.toString(callback) + "' is not a function");
         }
 
+        final Object thisObj = JavaScriptEngine.isUndefined(thisArg) ? null : thisArg;
         // This must be indexes instead of iterator() for correct behavior when of list changes while iterating
         for (int i = 0;; i++) {
             if (i >= requestParameters_.size()) {
@@ -419,7 +421,7 @@ public class FormData extends HtmlUnitScriptable {
             }
 
             final NameValuePair param = requestParameters_.get(i);
-            fun.call(Context.getCurrentContext(), getParentScope(), this,
+            fun.call(Context.getCurrentContext(), getParentScope(), thisObj,
                         new Object[] {getEntryValue(param), param.getName(), this});
         }
     }

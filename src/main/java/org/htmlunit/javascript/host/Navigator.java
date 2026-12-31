@@ -26,8 +26,6 @@ import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.ArrayList;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.DocumentOrigin;
 import org.htmlunit.FormEncodingType;
 import org.htmlunit.HttpHeader;
@@ -54,6 +52,8 @@ import org.htmlunit.javascript.host.geo.Geolocation;
 import org.htmlunit.javascript.host.media.MediaDevices;
 import org.htmlunit.javascript.host.network.NetworkInformation;
 import org.htmlunit.javascript.host.security.CredentialsContainer;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 // TODO verify actual package - not visible from XMLHttpRequest.java's import list,
 // which suggests it may already share a package with XMLHttpRequest rather than
 // living here; adjust this import (and the FormData branch below) accordingly.
@@ -76,7 +76,7 @@ import org.htmlunit.util.StringUtils;
 @JsxClass
 public class Navigator extends HtmlUnitScriptable {
 
-    private static final Log LOG = LogFactory.getLog(Navigator.class);
+    private static final Logger LOG = LoggerFactory.getLogger(Navigator.class);
 
     private PluginArray plugins_;
     private MimeTypeArray mimeTypes_;

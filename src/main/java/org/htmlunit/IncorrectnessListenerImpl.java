@@ -16,8 +16,8 @@ package org.htmlunit;
 
 import java.io.Serializable;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Default implementation of {@link IncorrectnessListener} configured on {@link WebClient}.
@@ -29,7 +29,7 @@ import org.apache.commons.logging.LogFactory;
  */
 public class IncorrectnessListenerImpl implements IncorrectnessListener, Serializable {
 
-    private static final Log LOG = LogFactory.getLog(IncorrectnessListenerImpl.class);
+    private static final Logger LOG = LoggerFactory.getLogger(IncorrectnessListenerImpl.class);
 
     /**
      * {@inheritDoc}

@@ -37,7 +37,11 @@ public abstract class HtmxTest extends WebDriverTestCase {
     private static final boolean BUG_HUNTING = false;
 
     private static final int RETRIES = 2;
-    private static final long RUN_TIME = 42 * DEFAULT_WAIT_TIME.toMillis();
+    /**
+     * The time without any progress; the complete run may take much longer on a slow machine.
+     * Has to be longer than the timeout of a single test (see mocha.setup() in the index.html files).
+     */
+    private static final long MAX_IDLE_TIME = 42 * DEFAULT_WAIT_TIME.toMillis();
 
     protected void htmx(final String subDir, final boolean min) throws Exception {
         startWebServer("src/test/resources/libraries/htmx/" + subDir, null);
@@ -53,10 +57,15 @@ public abstract class HtmxTest extends WebDriverTestCase {
             int tries = 0;
             String lastStats = "";
             webDriver.get(url);
-            long endTime = System.currentTimeMillis() + RUN_TIME;
+            long endTime = System.currentTimeMillis() + MAX_IDLE_TIME;
 
             while (true) {
-                lastStats = getResultElementText(webDriver);
+                final String stats = getResultElementText(webDriver);
+                if (!stats.equals(lastStats)) {
+                    // still running
+                    endTime = System.currentTimeMillis() + MAX_IDLE_TIME;
+                }
+                lastStats = stats;
                 if (BUG_HUNTING && getWebDriver() instanceof HtmlUnitDriver) {
                     System.out.println("-> " + lastStats);
                 }
@@ -72,10 +81,11 @@ public abstract class HtmxTest extends WebDriverTestCase {
                     if (tries < RETRIES) {
                         lastStats = "";
                         webDriver.get(url);
-                        endTime = System.currentTimeMillis() + RUN_TIME;
+                        endTime = System.currentTimeMillis() + MAX_IDLE_TIME;
                     }
                     else {
-                        lastStats = "HtmxTest runs too long (longer than " + RUN_TIME / 1000 + "s) - "
+                        lastStats = "HtmxTest finished with a different result (or no progress for "
+                                + MAX_IDLE_TIME / 1000 + "s) - "
                                 + getResultElementText(webDriver);
                         break;
                     }

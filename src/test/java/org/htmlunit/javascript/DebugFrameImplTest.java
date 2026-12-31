@@ -25,6 +25,7 @@ import org.htmlunit.MockWebConnection;
 import org.htmlunit.SimpleWebTestCase;
 import org.htmlunit.WebClient;
 import org.htmlunit.WebConnection;
+import org.htmlunit.html.HtmlPage;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.slf4j.LoggerFactory;
@@ -128,5 +129,25 @@ public class DebugFrameImplTest extends SimpleWebTestCase {
         }
 
         assertEquals(expectedLog, baos.toString(ISO_8859_1));
+    }
+
+    /**
+     * The {@code this} is not an object in strict mode.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void strictThis() throws Exception {
+        final String content = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + "  var strict = [function() { 'use strict'; return typeof this; }];\n"
+            + "  var f = strict[0];\n"
+            + "  document.title = f() + ' ' + f.call(null) + ' ' + f.call(5) + ' ' + f.call('a');\n"
+            + "</script></head><body></body></html>";
+        final MockWebConnection mock = new MockWebConnection();
+        mock.setDefaultResponse(content);
+        client_.setWebConnection(mock);
+
+        final HtmlPage page = client_.getPage(URL_FIRST);
+        assertEquals("undefined object number string", page.getTitleText());
     }
 }

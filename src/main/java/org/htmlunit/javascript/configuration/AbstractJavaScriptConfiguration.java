@@ -29,13 +29,13 @@ import java.util.Map.Entry;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.BrowserVersion;
 import org.htmlunit.corejs.javascript.SymbolKey;
 import org.htmlunit.javascript.HtmlUnitScriptable;
 import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.util.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * An abstract container for all the JavaScript configuration information.
@@ -48,7 +48,7 @@ import org.htmlunit.util.StringUtils;
  */
 public abstract class AbstractJavaScriptConfiguration {
 
-    private static final Log LOG = LogFactory.getLog(AbstractJavaScriptConfiguration.class);
+    private static final Logger LOG = LoggerFactory.getLogger(AbstractJavaScriptConfiguration.class);
 
     private Map<Class<?>, Class<? extends HtmlUnitScriptable>> domJavaScriptMap_;
 

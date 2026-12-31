@@ -31,10 +31,10 @@ import java.util.Locale;
 import org.apache.commons.io.ByteOrderMark;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.ArrayUtils;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.HttpHeader;
 import org.htmlunit.cyberneko.xerces.util.StandardEncodingTranslator;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Sniffs encoding settings from HTML, XML or other content. The HTML encoding sniffing algorithm is based on the
@@ -49,7 +49,7 @@ import org.htmlunit.cyberneko.xerces.util.StandardEncodingTranslator;
 public final class EncodingSniffer {
 
     /** Logging support. */
-    private static final Log LOG = LogFactory.getLog(EncodingSniffer.class);
+    private static final Logger LOG = LoggerFactory.getLogger(EncodingSniffer.class);
 
     /** Sequence(s) of bytes indicating the beginning of a comment. */
     private static final byte[][] COMMENT_START = {

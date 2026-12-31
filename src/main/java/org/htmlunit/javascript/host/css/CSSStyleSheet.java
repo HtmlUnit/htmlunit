@@ -19,8 +19,6 @@ import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.corejs.javascript.VarScope;
 import org.htmlunit.css.CssStyleSheet;
 import org.htmlunit.cssparser.dom.AbstractCSSRuleImpl;
@@ -33,6 +31,8 @@ import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxFunction;
 import org.htmlunit.javascript.configuration.JsxGetter;
 import org.htmlunit.javascript.host.html.HTMLElement;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.w3c.dom.DOMException;
 
 /**
@@ -50,7 +50,7 @@ import org.w3c.dom.DOMException;
 @JsxClass
 public class CSSStyleSheet extends StyleSheet {
 
-    private static final Log LOG = LogFactory.getLog(CSSStyleSheet.class);
+    private static final Logger LOG = LoggerFactory.getLogger(CSSStyleSheet.class);
 
     /** The parsed stylesheet which this host object wraps. */
     private CssStyleSheet styleSheet_;

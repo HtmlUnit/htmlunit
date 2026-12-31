@@ -28,8 +28,6 @@ import java.util.List;
 import org.apache.commons.io.ByteOrderMark;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.io.input.BOMInputStream;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.http.ContentDisposition;
 import org.htmlunit.http.ContentDispositionParser;
 import org.htmlunit.http.HttpStatus;
@@ -37,6 +35,8 @@ import org.htmlunit.util.EncodingSniffer;
 import org.htmlunit.util.MimeType;
 import org.htmlunit.util.NameValuePair;
 import org.htmlunit.util.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * A response from a web server.
@@ -51,7 +51,7 @@ import org.htmlunit.util.StringUtils;
  */
 public class WebResponse implements Serializable {
 
-    private static final Log LOG = LogFactory.getLog(WebResponse.class);
+    private static final Logger LOG = LoggerFactory.getLogger(WebResponse.class);
     private static final ByteOrderMark[] BOM_HEADERS = {
         ByteOrderMark.UTF_8,
         ByteOrderMark.UTF_16LE,

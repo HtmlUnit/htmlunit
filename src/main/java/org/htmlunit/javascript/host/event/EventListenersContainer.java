@@ -22,8 +22,6 @@ import java.util.Locale;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.ScriptResult;
 import org.htmlunit.corejs.javascript.Function;
 import org.htmlunit.corejs.javascript.NativeObject;
@@ -37,6 +35,8 @@ import org.htmlunit.javascript.host.Window;
 import org.htmlunit.javascript.host.html.HTMLDocument;
 import org.htmlunit.javascript.host.html.HTMLElement;
 import org.htmlunit.javascript.host.worker.DedicatedWorkerGlobalScope;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Container for event listeners.
@@ -50,7 +50,7 @@ import org.htmlunit.javascript.host.worker.DedicatedWorkerGlobalScope;
  */
 public class EventListenersContainer implements Serializable {
 
-    private static final Log LOG = LogFactory.getLog(EventListenersContainer.class);
+    private static final Logger LOG = LoggerFactory.getLogger(EventListenersContainer.class);
 
     // Refactoring note: This seems ad-hoc. Shouldn't synchronization be orchestrated between
     // JS thread and main thread at a much higher layer?  Anyway, to preserve behaviour of prior

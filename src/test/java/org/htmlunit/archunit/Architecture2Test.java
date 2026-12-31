@@ -290,7 +290,14 @@ public class Architecture2Test {
     public static final ArchRule javaLogginPackageRule = noClasses()
         .that()
             .resideOutsideOfPackage("org.htmlunit.archunit..")
-            .and().resideOutsideOfPackage("org.htmlunit.jetty..")
        .should()
             .dependOnClassesThat().resideInAnyPackage("java.util.logging..");
+
+    /**
+     * Do not use commons-logging (still available for the tests because of batik).
+     */
+    @ArchTest
+    public static final ArchRule commonsLoggingPackageRule = noClasses()
+        .should()
+            .dependOnClassesThat().resideInAnyPackage("org.apache.commons.logging..");
 }

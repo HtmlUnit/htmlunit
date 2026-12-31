@@ -19,8 +19,6 @@ import java.util.Arrays;
 import java.util.Locale;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.corejs.javascript.Context;
 import org.htmlunit.corejs.javascript.Function;
 import org.htmlunit.corejs.javascript.Scriptable;
@@ -48,6 +46,8 @@ import org.htmlunit.platform.canvas.rendering.RenderingBackend.TextBaseline;
 import org.htmlunit.platform.canvas.rendering.RenderingBackend.WindingRule;
 import org.htmlunit.protocol.data.DataURLConnection;
 import org.htmlunit.util.MimeType;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * A JavaScript object for {@code CanvasRenderingContext2D}.
@@ -62,7 +62,7 @@ import org.htmlunit.util.MimeType;
 @JsxClass
 public class CanvasRenderingContext2D extends HtmlUnitScriptable {
 
-    private static final Log LOG = LogFactory.getLog(CanvasRenderingContext2D.class);
+    private static final Logger LOG = LoggerFactory.getLogger(CanvasRenderingContext2D.class);
     private static final String TYPE = "CanvasRenderingContext2D";
     private static final String CREATE_PATTERN_FAILED =
             "Failed to execute 'createPattern' on 'CanvasRenderingContext2D': ";

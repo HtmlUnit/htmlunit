@@ -46,6 +46,7 @@ import org.apache.commons.io.FileUtils;
  * @author Marc Guillemot
  * @author Madis Pärn
  * @author Ronald Brill
+ * @author Sannidhya TheGuyDangerous
  */
 @SuppressWarnings("PMD.TooManyFields")
 public class WebClientOptions implements Serializable {
@@ -79,6 +80,7 @@ public class WebClientOptions implements Serializable {
     private boolean doNotTrackEnabled_;
     private String homePage_ = "https://www.htmlunit.org/";
     private ProxyConfig proxyConfig_;
+    private boolean useSystemProxyProperties_;
     private int timeout_ = 90_000; // like Firefox 16 default's value for network.http.connection-timeout
     private long connectionTimeToLive_ = -1; // HttpClient default
 
@@ -583,6 +585,28 @@ public class WebClientOptions implements Serializable {
     }
 
     /**
+     * Returns whether the proxy is taken from the Java system properties if the {@link ProxyConfig}
+     * has no proxy.
+     *
+     * @return {@code true} if the proxy system properties are used
+     */
+    public boolean isUseSystemProxyProperties() {
+        return useSystemProxyProperties_;
+    }
+
+    /**
+     * Sets whether the proxy is taken from the Java system properties ({@code http.proxyHost},
+     * {@code http.proxyPort}, {@code https.proxyHost}, {@code https.proxyPort}, {@code http.nonProxyHosts}, ...)
+     * if the {@link ProxyConfig} has no proxy. By default, this property is disabled.
+     *
+     * @param useSystemProxyProperties {@code true} to use the proxy system properties
+     * @see java.net.ProxySelector#getDefault()
+     */
+    public void setUseSystemProxyProperties(final boolean useSystemProxyProperties) {
+        useSystemProxyProperties_ = useSystemProxyProperties;
+    }
+
+    /**
      * Gets the timeout value for the {@link WebConnection}. The default timeout is
      * 90 seconds.
      *
@@ -903,42 +927,40 @@ public class WebClientOptions implements Serializable {
     }
 
     /**
-     * Returns the maximum size in bytes for WebSocket text messages. Set to -1 to
-     * use the default.
+     * Returns the maximum size in bytes for WebSocket text messages. There is
+     * no limit if the value is not positive (this is the default).
      *
-     * @return the maximum text message size in bytes, or -1 for default
+     * @return the maximum text message size in bytes, -1 for no limit
      */
     public int getWebSocketMaxTextMessageSize() {
         return webSocketMaxTextMessageSize_;
     }
 
     /**
-     * Sets the maximum size in bytes for WebSocket text messages. This limit
-     * applies to individual text frames received by the WebSocket.
+     * Sets the maximum size in bytes for WebSocket text messages. The connection fails
+     * if a longer message is received.
      *
-     * @param webSocketMaxTextMessageSize the maximum size in bytes, or -1 for
-     *                                    default
+     * @param webSocketMaxTextMessageSize the maximum size in bytes, -1 for no limit
      */
     public void setWebSocketMaxTextMessageSize(final int webSocketMaxTextMessageSize) {
         webSocketMaxTextMessageSize_ = webSocketMaxTextMessageSize;
     }
 
     /**
-     * Returns the maximum size in bytes for WebSocket binary messages. Set to -1 to
-     * use the default.
+     * Returns the maximum size in bytes for WebSocket binary messages. There is
+     * no limit if the value is not positive (this is the default).
      *
-     * @return the maximum binary message size in bytes, or -1 for default
+     * @return the maximum binary message size in bytes, -1 for no limit
      */
     public int getWebSocketMaxBinaryMessageSize() {
         return webSocketMaxBinaryMessageSize_;
     }
 
     /**
-     * Sets the maximum size in bytes for WebSocket binary messages. This limit
-     * applies to individual binary frames received by the WebSocket.
+     * Sets the maximum size in bytes for WebSocket binary messages. The connection fails
+     * if a longer message is received.
      *
-     * @param webSocketMaxBinaryMessageSize the maximum size in bytes, or -1 for
-     *                                      default
+     * @param webSocketMaxBinaryMessageSize the maximum size in bytes, -1 for no limit
      */
     public void setWebSocketMaxBinaryMessageSize(final int webSocketMaxBinaryMessageSize) {
         webSocketMaxBinaryMessageSize_ = webSocketMaxBinaryMessageSize;

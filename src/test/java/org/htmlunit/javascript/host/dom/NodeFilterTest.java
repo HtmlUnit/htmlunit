@@ -70,4 +70,32 @@ public class NodeFilterTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"undefined", "true", "true"})
+    public void thisOfFilter() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    document.createTreeWalker(document.body, NodeFilter.SHOW_ALL,\n"
+            + "      function() { 'use strict'; log(this); return NodeFilter.FILTER_ACCEPT; }).nextNode();\n"
+            + "    document.createTreeWalker(document.body, NodeFilter.SHOW_ALL,\n"
+            + "      function() { log(this === window); return NodeFilter.FILTER_ACCEPT; }).nextNode();\n"
+            + "\n"
+            + "    var filter = {\n"
+            + "      acceptNode() { 'use strict'; log(this === filter); return NodeFilter.FILTER_ACCEPT; }\n"
+            + "    };\n"
+            + "    document.createNodeIterator(document.body, NodeFilter.SHOW_ALL, filter).nextNode();\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'><p>text</p>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

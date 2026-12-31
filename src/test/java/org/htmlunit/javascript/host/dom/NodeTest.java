@@ -2186,4 +2186,37 @@ public class NodeTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true", "true", "true", "true", "true", "true", "true"})
+    public void illegalInvocation() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function check(f) {\n"
+            + "    try {\n"
+            + "      log(f());\n"
+            + "    } catch(e) { log(e instanceof TypeError); }\n"
+            + "  }\n"
+            + "\n"
+            + "  function test() {\n"
+            + "    var p = document.createElement('p');\n"
+            + "    check(() => Node.prototype.insertBefore.call({}, p, null));\n"
+            + "    check(() => Node.prototype.insertBefore.call(5, p, null));\n"
+            + "    check(() => Document.prototype.createExpression.call({}, '//p'));\n"
+            + "    check(() => Document.prototype.createProcessingInstruction.call({}, 'a', 'b'));\n"
+            + "    check(() => DOMImplementation.prototype.createDocumentType.call({}, 'html', '', ''));\n"
+            + "    check(() => XPathEvaluator.prototype.createExpression.call({}, '//p'));\n"
+            + "    check(() => DataTransferItemList.prototype.add.call({}, 'a', 'text/plain'));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

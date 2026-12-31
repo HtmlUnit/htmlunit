@@ -12,6 +12,66 @@
                 input type number: step='any' disables the step check; a step that is not greater than zero uses the
                 default step (1), a step of zero no longer throws an ArithmeticException.
             </action>
+            <action type="add" dev="Rene Schwietzke">
+                neko: Support for the search element.
+            </action>
+            <action type="fix" dev="Rene Schwietzke">
+                neko: The DOCTYPE name and the system identifier are recognized also if the whitespace in front is missing.
+            </action>
+            <action type="fix" dev="Rene Schwietzke">
+                neko: Documents declaring UTF-16 in a meta tag or the xml declaration are decoded as UTF-8.
+            </action>
+            <action type="add" dev="rbri">
+                Proxy auto-config: if a proxy is not available, the next entry of the result is used; the proxy is avoided
+                for the next five minutes.
+            </action>
+            <action type="add" dev="rbri">
+                ProxyConfig.setProxyScheme() added; the method setProxyPort(String) (sets the scheme) is deprecated.
+            </action>
+            <action type="update" dev="rbri">
+                DefaultCredentialsProvider.addSocksCredentials() no longer registers a java.net.Authenticator for the whole
+                JVM; HttpClient 5 does not need this.
+            </action>
+            <action type="fix" dev="rbri">
+                Proxy auto-config: the entries HTTPS, HTTP, and SOCKS5 are supported, the port is optional, and unsupported
+                entries are skipped. If there is no supported entry, the request fails; there is no longer a direct connection.
+            </action>
+            <action type="fix" dev="rbri">
+                Proxy auto-config: the script is no longer loaded into the current window (additional entry in the history),
+                and the url of the script may be redirected.
+            </action>
+            <action type="fix" dev="RhinoTeam">
+                core-js: Object literal: the spread of a number (e.g. {...127} or {...(list.length - 1 &amp;&amp; obj)}) no longer adds
+                the members of an internal java object.
+            </action>
+            <action type="fix" dev="RhinoTeam">
+                core-js: The string representation of undefined is 'undefined'; console.log(undefined) no longer logs the name of
+                the java class.
+            </action>
+            <action type="add" dev="Sannidhya TheGuyDangerous" issue="#813">
+                WebClientOptions.setUseSystemProxyProperties() added; if enabled, the proxy is taken from the Java system
+                properties (e.g. http.proxyHost) if there is no proxy in the ProxyConfig.
+            </action>
+            <action type="fix" dev="rbri">
+                Functions called for a wrong 'this' (e.g. setTimeout.call({}, fn) or Headers.prototype.get.call(1, 'a')) throw
+                a TypeError.
+            </action>
+            <action type="fix" dev="rbri">
+                core-js: call(), apply(), and Reflect.apply() pass undefined, null and primitive values unchanged as 'this' to functions
+                in strict mode and to the built-in functions (e.g. Object.prototype.toString.call(null) is '[object Null]').
+            </action>
+            <action type="fix" dev="rbri">
+                Getters and setters of the host objects called for a wrong object throw a TypeError; this was a java exception
+                that can't be caught by the script. For null and undefined the ones of the window are called for the window.
+            </action>
+            <action type="fix" dev="rbri">
+                The 'this' of the callbacks of queueMicrotask(), DataTransferItem.getAsString(), of the function used as
+                NodeFilter and the one used as XPathNSResolver is undefined like in the browsers.
+            </action>
+            <action type="fix" dev="rbri">
+                URLSearchParams.forEach(), FormData.forEach() and Headers.forEach() support the thisArg argument (also for
+                primitive values).
+            </action>
             <action type="fix" dev="rbri">
                 The percent-encoded characters of a javascript: url are decoded as UTF-8 (location, window.open(), links, forms, and
                 the src of a frame).
@@ -38,6 +98,10 @@
                 a link with a target, and the src of a frame no longer run the script in a document of
                 another origin.
             </action>
+            <action type="fix" dev="rbri">
+                DebuggingWebConnection: scripts with non ASCII characters are no longer broken if
+                uncompressJavaScript is enabled; the content was encoded using the default charset of the platform.
+            </action>
             <action type="update" dev="rbri">
                 INCOMPATIBLE CHANGE: Apache HttpClient 4.5 is replaced by Apache HttpClient 5.7
                 (httpclient5 5.7, httpcore5 5.5.1); the dependency org.apache.httpcomponents:httpmime
@@ -54,6 +118,26 @@
                 like the browsers plain http requests are always HTTP/1.1. The request headers have the
                 same order as for HTTP/1.1 without the connection specific headers (e.g. Host, Connection).
                 The status message of a HTTP/2 response is empty.
+            </action>
+            <action type="update" dev="rbri">
+                INCOMPATIBLE CHANGE: SLF4J is used for logging, the dependency commons-logging is removed. To see the
+                output (including warnings and errors) you need a SLF4J 2 provider for your logging framework.
+            </action>
+            <action type="update" dev="rbri">
+                INCOMPATIBLE CHANGE: the WebSocket support is based on the Apache HttpClient/HttpCore, the dependency
+                htmlunit-websocket-client (our shaded version of Jetty) is no longer needed. It is no longer
+                possible to use a different implementation; WebClient.buildWebSocketAdapter()/setWebSocketAdapter(),
+                WebSocketAdapter, WebSocketAdapterFactory, WebSocketListener, and JettyWebSocketAdapter are removed.
+            </action>
+            <action type="fix" dev="rbri">
+                WebSocket: the handshake request has the same headers as the one from the browsers (e.g. Origin and the
+                User-Agent of the simulated browser), the cookies of the response are stored, all the TLS options of the
+                WebClient are supported, an idle connection is no longer closed after 30 seconds, and the size of
+                the messages is only limited (was 64 KB) if the WebClientOptions define a limit. The extensions
+                property returns the negotiated extensions.
+            </action>
+            <action type="fix" dev="rbri">
+                WebSocket: urls with an internationalized host name are supported.
             </action>
             <action type="update" dev="rbri">
                 multipart/form-data requests are more like the ones of the browsers: the boundary has the same format,
@@ -137,6 +221,26 @@
                 sheets with the same content or the same (cached) url; this includes the style sheets of the pages
                 loaded later. The same inline style with an @import on two pages no longer uses the imported style
                 sheet of the first page.
+            </action>
+            <action type="fix" dev="rbri">
+                core-js: Promise: call the executor with undefined as 'this'.
+            </action>
+            <action type="fix" dev="rbri">
+                core-js: Pass the thisArg unchanged to the callbacks of the Array and TypedArray methods, Array.from(), and Map.forEach();
+                primitive values are no longer converted into an object for functions in strict mode.
+            </action>
+            <action type="fix" dev="rbri">
+                core-js: eval: keep a primitive 'this'.
+            </action>
+            <action type="fix" dev="RhinoTeam">
+                core-js: Set and Map iterators created before the first add see later entries.
+            </action>
+            <action type="fix" dev="RhinoTeam">
+                core-js: 'this' can be any value; functions in strict mode called as method of a primitive value or bound to one get
+                this value instead of an object.
+            </action>
+            <action type="fix" dev="RhinoTeam">
+                core-js: RegExp: accept an empty match in lookaheads and lookbehinds (e.g. /(?=)/ or /(?!)/).
             </action>
             <action type="fix" dev="rbri">
                 core-js: RegExp: fix loops before $ that wrongly skipped backtracking. Patterns like /^(?:\b\w+)+$/
@@ -522,9 +626,6 @@
             </action>
             <action type="fix" dev="rbri">
                 core-js: delete: support optional chaining.
-            </action>
-            <action type="fix" dev="RhinoTeam">
-                core-js: Don't make functions with a rest parameter direct-call targets.
             </action>
             <action type="fix" dev="RhinoTeam">
                 core-js: Stop forcing an activation for functions that use super.

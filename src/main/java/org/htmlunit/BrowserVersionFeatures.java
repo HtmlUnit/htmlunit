@@ -302,6 +302,10 @@ public enum BrowserVersionFeatures {
     @BrowserFeature({FF, FF_ESR})
     HTTP_HEADER_PRIORITY,
 
+    /** The extension offered for a WebSocket has the parameter 'client_max_window_bits'. */
+    @BrowserFeature({CHROME, EDGE})
+    HTTP_HEADER_WEBSOCKET_CLIENT_MAX_WINDOW_BITS,
+
     /** The boundary of a multipart/form-data request starts with '----geckoformboundary'. */
     @BrowserFeature({FF, FF_ESR})
     HTTP_MULTIPART_BOUNDARY_GECKO,

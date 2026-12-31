@@ -27,8 +27,6 @@ import java.util.Map.Entry;
 import java.util.Set;
 import java.util.TreeMap;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.DocumentOrigin;
 import org.htmlunit.HttpHeader;
 import org.htmlunit.HttpMethod;
@@ -42,6 +40,8 @@ import org.htmlunit.html.csp.ContentSecurityPolicy;
 import org.htmlunit.util.NameValuePair;
 import org.htmlunit.util.StringUtils;
 import org.htmlunit.util.UrlUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
@@ -59,7 +59,7 @@ public final class CorsLoader {
      */
     public static final String LOGGER_NAME = "org.htmlunit.security.cors";
 
-    private static final Log LOG = LogFactory.getLog(LOGGER_NAME);
+    private static final Logger LOG = LoggerFactory.getLogger(LOGGER_NAME);
 
     // https://fetch.spec.whatwg.org/#cors-safelisted-response-header-name
     private static final Set<String> CORS_SAFELISTED_RESPONSE_HEADERS = Set.of(

@@ -51,6 +51,44 @@
                         supported). They are deprecated and no longer supported by HttpClient 5.</li>
                     <li>SOCKS proxies that only support version 4 of the protocol; version 5 is required.</li>
                     <li>Versioned cookies (<code>Set-Cookie2</code>).</li>
+                    <li>The Java system properties <code>socksProxyHost</code> and <code>socksProxyPort</code>. HttpClient 4
+                        was based on <code>java.net.Socket</code>, therefore Java itself used this proxy for all the
+                        connections. The connections of HttpClient 5 ignore the properties and connect <b>directly</b>;
+                        use <code>ProxyConfig</code> to define the SOCKS proxy, or
+                        <code>WebClientOptions.setUseSystemProxyProperties(true)</code> to use the properties again (see
+                        <a href="proxy-howto.html">Proxy Configuration</a>).</li>
+                </ul>
+            </subsection>
+
+            <subsection name="4. WebSocket" id="httpclient5_websocket">
+                <p>
+                    The WebSocket support is also based on HttpClient 5; the dependency
+                    <code>org.htmlunit:htmlunit-websocket-client</code> (a shaded version of Jetty) is gone.
+                    It is no longer possible to replace the implementation: the methods
+                    <code>WebClient.buildWebSocketAdapter()</code> and <code>WebClient.setWebSocketAdapter()</code>,
+                    the interfaces <code>WebSocketAdapter</code>, <code>WebSocketAdapterFactory</code>, and
+                    <code>WebSocketListener</code>, and the class <code>JettyWebSocketAdapter</code> are removed.
+                    The options for WebSockets are part of the <code>WebClientOptions</code>.
+                </p>
+            </subsection>
+
+            <subsection name="5. Check your logging configuration" id="slf4j_logging">
+                <p>
+                    HtmlUnit uses SLF4J instead of Commons Logging; the dependency
+                    <code>commons-logging:commons-logging</code> is gone. The names of the loggers
+                    (<code>org.htmlunit...</code>) are still the same.
+                </p>
+                <ul>
+                    <li>You need a SLF4J 2 provider for your logging framework (see <a href="logging.html">Logging</a>).
+                        Without a provider there is no output at all; Commons Logging was using
+                        <code>java.util.logging</code> in this case.</li>
+                    <li>If you control the output using <code>java.util.logging</code>, e.g.
+                        <code>Logger.getLogger("org.htmlunit").setLevel(Level.OFF)</code>, you need the provider
+                        <code>org.slf4j:slf4j-jdk14</code>.</li>
+                    <li>The configuration of Commons Logging itself (<code>commons-logging.properties</code>, the
+                        system properties <code>org.apache.commons.logging...</code>, or the attributes of the
+                        <code>LogFactory</code>) has no longer an effect on HtmlUnit.</li>
+                    <li>If your own code uses Commons Logging, you have to add the dependency to your project.</li>
                 </ul>
             </subsection>
         </section>

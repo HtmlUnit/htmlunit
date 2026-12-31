@@ -57,9 +57,8 @@ import javax.net.ssl.SSLException;
 
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.apache.hc.client5.http.ClientProtocolException;
+import org.apache.hc.client5.http.ConnectTimeoutException;
 import org.apache.hc.client5.http.DnsResolver;
 import org.apache.hc.client5.http.SchemePortResolver;
 import org.apache.hc.client5.http.auth.AuthCache;
@@ -129,6 +128,7 @@ import org.apache.hc.core5.http.io.entity.BasicHttpEntity;
 import org.apache.hc.core5.http.io.entity.ByteArrayEntity;
 import org.apache.hc.core5.http.message.BasicClassicHttpResponse;
 import org.apache.hc.core5.http.message.BasicHeader;
+import org.apache.hc.core5.http.message.BasicHttpRequest;
 import org.apache.hc.core5.http.nio.AsyncEntityProducer;
 import org.apache.hc.core5.http.nio.AsyncResponseConsumer;
 import org.apache.hc.core5.http.nio.CapacityChannel;
@@ -144,6 +144,7 @@ import org.apache.hc.core5.http2.HttpVersionPolicy;
 import org.apache.hc.core5.http2.config.H2Config;
 import org.apache.hc.core5.io.CloseMode;
 import org.apache.hc.core5.reactor.IOReactorConfig;
+import org.apache.hc.core5.util.TextUtils;
 import org.apache.hc.core5.util.TimeValue;
 import org.apache.hc.core5.util.Timeout;
 import org.htmlunit.WebRequest.HttpHint;
@@ -160,6 +161,8 @@ import org.htmlunit.util.KeyDataPair;
 import org.htmlunit.util.MimeType;
 import org.htmlunit.util.NameValuePair;
 import org.htmlunit.util.UrlUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Default implementation of {@link WebConnection}, using the HttpClient library to perform HTTP requests.
@@ -183,7 +186,7 @@ import org.htmlunit.util.UrlUtils;
  */
 public class HttpWebConnection implements WebConnection {
 
-    private static final Log LOG = LogFactory.getLog(HttpWebConnection.class);
+    private static final Logger LOG = LoggerFactory.getLogger(HttpWebConnection.class);
 
     /** The size of the buffer used for reading the content. */
     private static final int DOWNLOAD_BUFFER_SIZE = 8 * 1024;
@@ -243,6 +246,16 @@ public class HttpWebConnection implements WebConnection {
         webClient_ = webClient;
         htmlUnitCookieSpecProvider_ = new HtmlUnitCookieSpecProvider(webClient.getBrowserVersion());
         usedOptions_ = new WebClientOptions();
+    }
+
+    /**
+     * Returns whether the timeout occurred during the connect to the server or the (http) proxy.
+     *
+     * @param failure the reason of the failed request
+     * @return {@code true} if there was no connection, therefore nothing was sent
+     */
+    static boolean isConnectTimeout(final IOException failure) {
+        return failure instanceof ConnectTimeoutException;
     }
 
     /**
@@ -755,7 +768,7 @@ public class HttpWebConnection implements WebConnection {
                 .setRequestRetryStrategy(new HtmlUnitRetryStrategy());
 
         // the wire log of HttpClient is written by the default decorator
-        if (!LogFactory.getLog("org.apache.hc.client5.http.wire").isDebugEnabled()) {
+        if (!LoggerFactory.getLogger("org.apache.hc.client5.http.wire").isDebugEnabled()) {
             builder.setIoSessionDecorator(HtmlUnitIOSession::decorate);
         }
         return builder;
@@ -1641,6 +1654,8 @@ public class HttpWebConnection implements WebConnection {
             if (!(context.getAttribute(REQUEST_STATE) instanceof RequestState state)) {
                 return;
             }
+            encodeProxyRequestUri(request);
+
             final HttpClientContext clientContext = HttpClientContext.cast(context);
             final boolean http2 = isHttp2(clientContext);
 
@@ -1660,6 +1675,22 @@ public class HttpWebConnection implements WebConnection {
                     && !request.containsHeader(HttpHeader.CONTENT_TYPE)) {
                 state.contentTypePlaceholder_ = new BasicHeader(HttpHeader.CONTENT_TYPE, "placeholder");
                 request.addHeader(state.contentTypePlaceholder_);
+            }
+        }
+
+        /**
+         * The request line of a plain request to a proxy contains the complete url. HttpCore 5.5.1 decodes
+         * the name of an internationalized host (punycode) and uses the decoded one for this url.
+         *
+         * @param request the request, this is already the copy made for the proxy
+         */
+        private static void encodeProxyRequestUri(final HttpRequest request) {
+            if (request instanceof BasicHttpRequest basicRequest
+                    && !request.getRequestUri().startsWith("/")
+                    && !TextUtils.isAllASCII(request.getRequestUri())) {
+                // toString() encodes the name of the host
+                basicRequest.setPath(request.getScheme() + "://" + request.getAuthority() + request.getPath());
+                basicRequest.setAbsoluteRequestUri(false);
             }
         }
     }

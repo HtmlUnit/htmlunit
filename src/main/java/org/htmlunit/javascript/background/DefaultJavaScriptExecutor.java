@@ -19,10 +19,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.WebClient;
 import org.htmlunit.WebWindow;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * An event loop to execute all the JavaScript jobs.
@@ -41,7 +41,7 @@ public class DefaultJavaScriptExecutor implements JavaScriptExecutor {
     private transient Thread eventLoopThread_;
 
     /** Logging support. */
-    private static final Log LOG = LogFactory.getLog(DefaultJavaScriptExecutor.class);
+    private static final Logger LOG = LoggerFactory.getLogger(DefaultJavaScriptExecutor.class);
 
     /**
      * Creates an EventLoop for the webClient.

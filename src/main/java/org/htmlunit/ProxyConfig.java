@@ -48,7 +48,7 @@ public class ProxyConfig implements Serializable {
      * Creates a new instance.
      * @param proxyHost the proxy host
      * @param proxyPort the proxy port
-     * @param proxyScheme the scheme http/https; null defaults to http
+     * @param proxyScheme the scheme (http/https) used to connect to the proxy itself; {@code null} defaults to http
      */
     public ProxyConfig(final String proxyHost, final int proxyPort, final String proxyScheme) {
         this(proxyHost, proxyPort, proxyScheme, false);
@@ -58,7 +58,7 @@ public class ProxyConfig implements Serializable {
      * Creates a new instance.
      * @param proxyHost the proxy host
      * @param proxyPort the proxy port
-     * @param proxyScheme the scheme http/https
+     * @param proxyScheme the scheme (http/https) used to connect to the proxy itself; {@code null} defaults to http
      * @param isSocks whether SOCKS proxy or not
      */
     public ProxyConfig(final String proxyHost, final int proxyPort, final String proxyScheme, final boolean isSocks) {
@@ -109,11 +109,21 @@ public class ProxyConfig implements Serializable {
     }
 
     /**
-     * Sets the proxy scheme used to perform HTTP requests.
-     * @param proxyScheme the proxy scheme used to perform HTTP requests
+     * Sets the proxy scheme.
+     * @param proxyScheme the scheme (http/https) used to connect to the proxy itself; {@code null} defaults to http
      */
-    public void setProxyPort(final String proxyScheme) {
+    public void setProxyScheme(final String proxyScheme) {
         proxyScheme_ = proxyScheme;
+    }
+
+    /**
+     * Sets the proxy scheme (not the port).
+     * @param proxyScheme the scheme (http/https) used to connect to the proxy itself; {@code null} defaults to http
+     * @deprecated as of version 6.0.0; use {@link #setProxyScheme(String)} instead
+     */
+    @Deprecated
+    public void setProxyPort(final String proxyScheme) {
+        setProxyScheme(proxyScheme);
     }
 
     /**
@@ -134,6 +144,8 @@ public class ProxyConfig implements Serializable {
 
     /**
      * Any hosts matched by the specified regular expression pattern will bypass the configured proxy.
+     * It is sufficient if a part of the hostname matches, use '^' and '$' to match the whole name.
+     * The patterns are ignored if there is a proxy auto-config url.
      * @param pattern a regular expression pattern that matches the hostnames of the hosts which should
      *                bypass the configured proxy.
      * @see Pattern
@@ -178,7 +190,8 @@ public class ProxyConfig implements Serializable {
     }
 
     /**
-     * Sets the proxy auto-config URL.
+     * Sets the proxy auto-config URL. If this is set, the proxy and the hosts to bypass are ignored.
+     * The script is loaded with the next request.
      * @param proxyAutoConfigUrl the proxy auto-config URL
      */
     public void setProxyAutoConfigUrl(final String proxyAutoConfigUrl) {

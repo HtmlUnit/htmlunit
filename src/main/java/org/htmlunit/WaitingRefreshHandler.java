@@ -17,8 +17,8 @@ package org.htmlunit;
 import java.io.IOException;
 import java.net.URL;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * This refresh handler waits the specified number of seconds (or a user defined maximum)
@@ -37,7 +37,7 @@ import org.apache.commons.logging.LogFactory;
 public class WaitingRefreshHandler implements RefreshHandler {
 
     /** Logging support. */
-    private static final Log LOG = LogFactory.getLog(WaitingRefreshHandler.class);
+    private static final Logger LOG = LoggerFactory.getLogger(WaitingRefreshHandler.class);
 
     private final int maxwait_;
 

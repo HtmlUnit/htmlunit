@@ -132,7 +132,7 @@ public class DataTransferItem extends HtmlUnitScriptable {
         final PostponedAction action = new PostponedAction(webWindow.getEnclosedPage(), "getAsString callback") {
             @Override
             public void execute() {
-                fun.call(Context.getCurrentContext(), getParentScope(), DataTransferItem.this, args);
+                fun.call(Context.getCurrentContext(), getParentScope(), JavaScriptEngine.UNDEFINED, args);
             }
         };
 

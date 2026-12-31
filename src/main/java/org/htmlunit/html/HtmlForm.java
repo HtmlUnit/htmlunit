@@ -36,8 +36,6 @@ import java.util.Objects;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.BrowserVersion;
 import org.htmlunit.DocumentOrigin;
 import org.htmlunit.ElementNotFoundException;
@@ -63,6 +61,8 @@ import org.htmlunit.util.EncodingSniffer;
 import org.htmlunit.util.NameValuePair;
 import org.htmlunit.util.StringUtils;
 import org.htmlunit.util.UrlUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Wrapper for the HTML element "form".
@@ -82,7 +82,7 @@ import org.htmlunit.util.UrlUtils;
  * @author Lai Quang Duong
  */
 public class HtmlForm extends HtmlElement {
-    private static final Log LOG = LogFactory.getLog(HtmlForm.class);
+    private static final Logger LOG = LoggerFactory.getLogger(HtmlForm.class);
 
     /** The HTML tag represented by this element. */
     public static final String TAG_NAME = "form";

@@ -17,8 +17,6 @@ package org.htmlunit.javascript.host.css;
 import static org.htmlunit.javascript.configuration.SupportedBrowser.CHROME;
 import static org.htmlunit.javascript.configuration.SupportedBrowser.EDGE;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.cssparser.dom.AbstractCSSRuleImpl;
 import org.htmlunit.cssparser.dom.CSSCharsetRuleImpl;
 import org.htmlunit.cssparser.dom.CSSFontFaceRuleImpl;
@@ -34,6 +32,8 @@ import org.htmlunit.javascript.configuration.JsxConstant;
 import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxGetter;
 import org.htmlunit.javascript.configuration.JsxSetter;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * A JavaScript object for {@code CSSRule}.
@@ -46,7 +46,7 @@ import org.htmlunit.javascript.configuration.JsxSetter;
 @JsxClass
 public class CSSRule extends HtmlUnitScriptable {
 
-    private static final Log LOG = LogFactory.getLog(CSSRule.class);
+    private static final Logger LOG = LoggerFactory.getLogger(CSSRule.class);
 
     /**
      * The rule is a {@code CSSUnknownRule}.

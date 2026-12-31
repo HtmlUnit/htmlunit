@@ -586,4 +586,116 @@ public class HtmlUnitScriptable2Test extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"nodeName: TypeError TypeError TypeError TypeError TypeError TypeError",
+                "id: TypeError TypeError TypeError TypeError TypeError TypeError TypeError TypeError TypeError TypeError TypeError TypeError",
+                "value: TypeError TypeError TypeError TypeError TypeError TypeError TypeError TypeError TypeError TypeError TypeError TypeError",
+                "title: TypeError TypeError TypeError TypeError TypeError TypeError TypeError TypeError TypeError TypeError TypeError TypeError",
+                "type: TypeError TypeError TypeError TypeError TypeError TypeError",
+                "length: TypeError TypeError TypeError TypeError TypeError TypeError",
+                "href: TypeError TypeError TypeError TypeError TypeError TypeError TypeError TypeError TypeError TypeError TypeError TypeError"})
+    public void getterSetterWrongThis() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var props = [[Node, 'nodeName'], [Element, 'id'], [HTMLInputElement, 'value'], [Document, 'title'],\n"
+            + "                   [Event, 'type'], [NodeList, 'length'], [URL, 'href']];\n"
+            + "    for (var prop of props) {\n"
+            + "      var desc = Object.getOwnPropertyDescriptor(prop[0].prototype, prop[1]);\n"
+            + "      var res = prop[1] + ':';\n"
+            + "      for (var receiver of [5, 'a', {}, null, undefined, window]) {\n"
+            + "        try {\n"
+            + "          desc.get.call(receiver);\n"
+            + "          res += ' no error';\n"
+            + "        } catch(e) { res += ' ' + e.name; }\n"
+            + "\n"
+            + "        if (desc.set) {\n"
+            + "          try {\n"
+            + "            desc.set.call(receiver, 'x');\n"
+            + "            res += ' no error';\n"
+            + "          } catch(e) { res += ' ' + e.name; }\n"
+            + "        }\n"
+            + "      }\n"
+            + "      log(res);\n"
+            + "    }\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true", "true", "true", "true", "TypeError", "abc", "--"})
+    public void getterSetterWindow() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var getDocument = Object.getOwnPropertyDescriptor(window, 'document').get;\n"
+            + "    log(getDocument.call(window) === document);\n"
+            + "    log(getDocument.call(null) === document);\n"
+            + "    log(getDocument.call(undefined) === document);\n"
+            + "    log(getDocument() === document);\n"
+            + "    try {\n"
+            + "      getDocument.call({});\n"
+            + "      log('no error');\n"
+            + "    } catch(e) { log(e.name); }\n"
+            + "\n"
+            + "    var name = Object.getOwnPropertyDescriptor(window, 'name');\n"
+            + "    name.set.call(undefined, 'abc');\n"
+            + "    log(name.get.call(null));\n"
+            + "    var setName = name.set;\n"
+            + "    setName('');\n"
+            + "    log('-' + window.name + '-');\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"TypeError", "TypeError", "TypeError"})
+    public void getterInherited() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var o = Object.create(document.body);\n"
+            + "    try {\n"
+            + "      log(o.id);\n"
+            + "    } catch(e) { log(e.name); }\n"
+            + "\n"
+            + "    try {\n"
+            + "      o.id = 'x';\n"
+            + "      log(document.body.id);\n"
+            + "    } catch(e) { log(e.name); }\n"
+            + "\n"
+            + "    try {\n"
+            + "      log(o.childNodes);\n"
+            + "    } catch(e) { log(e.name); }\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

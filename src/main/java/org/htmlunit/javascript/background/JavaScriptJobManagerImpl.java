@@ -21,10 +21,10 @@ import java.lang.ref.WeakReference;
 import java.util.PriorityQueue;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.Page;
 import org.htmlunit.WebWindow;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * <p>Default implementation of {@link JavaScriptJobManager}.</p>
@@ -72,7 +72,7 @@ class JavaScriptJobManagerImpl implements JavaScriptJobManager {
     private static final AtomicInteger NEXT_JOB_ID_ = new AtomicInteger(1);
 
     /** Logging support. */
-    private static final Log LOG = LogFactory.getLog(JavaScriptJobManagerImpl.class);
+    private static final Logger LOG = LoggerFactory.getLogger(JavaScriptJobManagerImpl.class);
 
     /**
      * Creates a new instance.

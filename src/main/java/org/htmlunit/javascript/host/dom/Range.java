@@ -16,7 +16,6 @@ package org.htmlunit.javascript.host.dom;
 
 import java.util.HashSet;
 
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.BrowserVersion;
 import org.htmlunit.SgmlPage;
 import org.htmlunit.WebClient;
@@ -39,6 +38,7 @@ import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxFunction;
 import org.htmlunit.javascript.configuration.JsxGetter;
 import org.htmlunit.javascript.host.html.HTMLElement;
+import org.slf4j.LoggerFactory;
 
 /**
  * The JavaScript object that represents a Range.
@@ -405,7 +405,7 @@ public class Range extends AbstractRange {
                             internGetStartContainer().getDomNodeOrDie(), valueAsString, false);
         }
         catch (final Exception e) {
-            LogFactory.getLog(Range.class).error("Unexpected exception occurred in createContextualFragment", e);
+            LoggerFactory.getLogger(Range.class).error("Unexpected exception occurred in createContextualFragment", e);
             throw JavaScriptEngine.reportRuntimeError("Unexpected exception occurred in createContextualFragment: "
                     + e.getMessage(), e);
         }

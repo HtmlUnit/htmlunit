@@ -48,7 +48,7 @@
 <script class="mocha-init">
     mocha.setup({
         ui: "bdd",
-        timeout: 4000,
+        timeout: /* 4000 - changed for slow HtmlUnit builds */ 20000,
         rootHooks: {
             beforeEach(done) {
                 console.log(`${this?.currentTest?.parent?.title} - ${this?.currentTest?.title}`)

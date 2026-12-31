@@ -18,10 +18,10 @@ import java.io.Serializable;
 import java.net.MalformedURLException;
 import java.net.URL;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.ScriptException;
 import org.htmlunit.html.HtmlPage;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Default implementation of {@link JavaScriptErrorListener} that does
@@ -32,7 +32,7 @@ import org.htmlunit.html.HtmlPage;
  */
 public class DefaultJavaScriptErrorListener implements JavaScriptErrorListener, Serializable {
 
-    private static final Log LOG = LogFactory.getLog(DefaultJavaScriptErrorListener.class);
+    private static final Logger LOG = LoggerFactory.getLogger(DefaultJavaScriptErrorListener.class);
 
     /**
      * {@inheritDoc}

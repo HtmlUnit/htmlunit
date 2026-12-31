@@ -21,12 +21,12 @@ import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.Page;
 import org.htmlunit.WebResponse;
 import org.htmlunit.util.FileUtils;
 import org.htmlunit.util.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Implementation of an {@link AttachmentHandler} that mimics how browsers handle attachments.
@@ -44,7 +44,7 @@ import org.htmlunit.util.StringUtils;
  */
 public class DownloadingAttachmentHandler implements AttachmentHandler {
 
-    private static final Log LOG = LogFactory.getLog(DownloadingAttachmentHandler.class);
+    private static final Logger LOG = LoggerFactory.getLogger(DownloadingAttachmentHandler.class);
 
     private final Path downloadFolder_;
 

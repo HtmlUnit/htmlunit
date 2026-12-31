@@ -22,14 +22,14 @@ import java.io.StringReader;
 import java.io.StringWriter;
 import java.util.StringTokenizer;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.corejs.javascript.EcmaError;
 import org.htmlunit.corejs.javascript.JavaScriptException;
 import org.htmlunit.corejs.javascript.RhinoException;
 import org.htmlunit.corejs.javascript.WrappedException;
 import org.htmlunit.html.HtmlPage;
 import org.htmlunit.javascript.host.dom.DOMException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * An exception that will be thrown if an error occurs during the processing of
@@ -43,7 +43,7 @@ import org.htmlunit.javascript.host.dom.DOMException;
 public class ScriptException extends RuntimeException {
 
     /** Logging support. */
-    private static final Log LOG = LogFactory.getLog(ScriptException.class);
+    private static final Logger LOG = LoggerFactory.getLogger(ScriptException.class);
 
     private final String scriptSourceCode_;
     private final HtmlPage page_;

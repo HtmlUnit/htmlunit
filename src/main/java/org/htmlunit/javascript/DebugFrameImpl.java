@@ -15,8 +15,6 @@
 package org.htmlunit.javascript;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.corejs.javascript.Context;
 import org.htmlunit.corejs.javascript.EcmaError;
 import org.htmlunit.corejs.javascript.Function;
@@ -28,6 +26,8 @@ import org.htmlunit.corejs.javascript.ScriptableObject;
 import org.htmlunit.corejs.javascript.VarScope;
 import org.htmlunit.corejs.javascript.debug.DebuggableScript;
 import org.htmlunit.javascript.host.event.Event;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * <p>
@@ -54,7 +54,7 @@ import org.htmlunit.javascript.host.event.Event;
  */
 public class DebugFrameImpl extends DebugFrameAdapter {
 
-    private static final Log LOG = LogFactory.getLog(DebugFrameImpl.class);
+    private static final Logger LOG = LoggerFactory.getLogger(DebugFrameImpl.class);
 
     private static final String KEY_LAST_LINE = "DebugFrameImpl#line";
     private static final String KEY_LAST_SOURCE = "DebugFrameImpl#source";
@@ -88,7 +88,7 @@ public class DebugFrameImpl extends DebugFrameAdapter {
                 sb.append("   ");
                 parent = parent.getParentScope();
             }
-            final String functionName = getFunctionName((Scriptable) thisObj);
+            final String functionName = getFunctionName(thisObj);
             sb.append(functionName).append('(');
             final int nbParams = functionOrScript_.getParamCount();
             for (int i = 0; i < nbParams; i++) {
@@ -106,7 +106,7 @@ public class DebugFrameImpl extends DebugFrameAdapter {
             }
             sb.append(')');
 
-            LOG.trace(sb);
+            LOG.trace(sb.toString());
         }
     }
 
@@ -178,7 +178,7 @@ public class DebugFrameImpl extends DebugFrameAdapter {
      *        function name if the function is anonymous
      * @return the name of the function corresponding to this frame
      */
-    private String getFunctionName(final Scriptable thisObj) {
+    private String getFunctionName(final Object thisObj) {
         if (functionOrScript_.isFunction()) {
             final String name = functionOrScript_.getFunctionName();
             if (name != null && !name.isEmpty()) {
@@ -194,14 +194,19 @@ public class DebugFrameImpl extends DebugFrameAdapter {
                 return "[anonymous]";
             }
 
-            Scriptable obj = thisObj;
+            // undefined, null or a primitive in strict mode
+            if (!(thisObj instanceof Scriptable start)) {
+                return "[anonymous]";
+            }
+
+            Scriptable obj = start;
             while (obj != null) {
                 for (final Object id : obj.getIds()) {
                     if (id instanceof String s) {
                         if (obj instanceof ScriptableObject object) {
-                            Object o = object.getGetterOrSetter(s, 0, thisObj, false);
+                            Object o = object.getGetterOrSetter(s, 0, start, false);
                             if (o == null) {
-                                o = object.getGetterOrSetter(s, 0, thisObj, true);
+                                o = object.getGetterOrSetter(s, 0, start, true);
                                 if (o != null) {
                                     return "__defineSetter__ " + s;
                                 }

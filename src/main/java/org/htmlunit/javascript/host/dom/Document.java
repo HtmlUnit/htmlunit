@@ -36,8 +36,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.HttpHeader;
 import org.htmlunit.Page;
 import org.htmlunit.SgmlPage;
@@ -126,6 +124,8 @@ import org.htmlunit.svg.SvgElement;
 import org.htmlunit.util.StringUtils;
 import org.htmlunit.util.UrlUtils;
 import org.htmlunit.xml.XmlPage;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.w3c.dom.CDATASection;
 import org.w3c.dom.DOMException;
 import org.w3c.dom.DocumentType;
@@ -159,7 +159,7 @@ import org.w3c.dom.ProcessingInstruction;
 @JsxClass
 public class Document extends Node {
 
-    private static final Log LOG = LogFactory.getLog(Document.class);
+    private static final Logger LOG = LoggerFactory.getLogger(Document.class);
 
     /**
      * See <a href="https://developer.mozilla.org/en/Rich-Text_Editing_in_Mozilla#Executing_Commands">
@@ -720,7 +720,7 @@ public class Document extends Node {
             throw JavaScriptEngine.typeError("createExpression: At least 1 argument required, but only 0 passed.");
         }
 
-        final Document document = (Document) thisObj;
+        final Document document = JavaScriptEngine.checkThis(thisObj, Document.class);
         return XPathExpression.create(document, JavaScriptEngine.toString(args[0]),
                 args.length > 1 ? args[1] : null, document.getPage().hasCaseSensitiveTagNames());
     }
@@ -3893,7 +3893,7 @@ public class Document extends Node {
                     + "2 arguments required, but only " + args.length + " present.");
         }
 
-        final Document document = (Document) thisObj;
+        final Document document = JavaScriptEngine.checkThis(thisObj, Document.class);
         final String target = JavaScriptEngine.toString(args[0]);
         final String data = JavaScriptEngine.toString(args[1]);
 

@@ -494,4 +494,37 @@ public class NativeObjectTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"0", "0", "0", "0", "p", "a,p,b", "--"})
+    public void spreadNumber() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var x = 2;\n"
+            + "    var o = {p: 4};\n"
+            + "    log(Object.keys({...127}).length);\n"
+            + "    log(Object.keys({...-1.5}).length);\n"
+            + "    log(Object.keys({...x * 3}).length);\n"
+            + "    log(Object.keys({...(x - 2 && o)}).length);\n"
+            + "    log(Object.keys({...(x && o)}).join());\n"
+            + "    log(Object.keys({a: 1, ...7, ...o, ...8, b: 2}).join());\n"
+            + "\n"
+            + "    var res = '';\n"
+            + "    for (var key in {...127}) {\n"
+            + "      res += key;\n"
+            + "    }\n"
+            + "    log('-' + res + '-');\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

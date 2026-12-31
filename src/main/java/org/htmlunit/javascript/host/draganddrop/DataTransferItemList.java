@@ -79,7 +79,7 @@ public class DataTransferItemList extends HtmlUnitScriptable {
     @JsxFunction
     public static DataTransferItem add(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
-        final DataTransferItemList itemList = (DataTransferItemList) thisObj;
+        final DataTransferItemList itemList = JavaScriptEngine.checkThis(thisObj, DataTransferItemList.class);
         if (args.length == 1) {
             if (args[0] instanceof File file) {
                 final DataTransferItem item = DataTransferItem.buildFileItem(file);

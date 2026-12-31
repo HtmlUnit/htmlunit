@@ -39,8 +39,8 @@ import java.util.Map;
 //import java.util.logging.Level;
 //import java.util.logging.Logger;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 //import javax.naming.Context;
 //import javax.naming.InitialContext;
@@ -70,7 +70,7 @@ public class QuercusServlet
 {
   private static final L10N L = new L10N(QuercusServlet.class);
   // private static final Logger log = Logger.getLogger(QuercusServlet.class.getName());
-  private static final Log log = LogFactory.getLog(QuercusServlet.class);
+  private static final Logger log = LoggerFactory.getLogger(QuercusServlet.class);
 
   private QuercusContext _quercus;
   private QuercusServletImpl _impl;
