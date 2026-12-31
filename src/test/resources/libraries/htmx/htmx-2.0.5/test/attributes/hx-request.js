@@ -22,7 +22,7 @@ describe('hx-request attribute', function() {
       div.innerHTML.should.equal('')
       timedOut.should.equal(true)
       done()
-    }, 30)
+    }, 400) // was 30; changed for HtmlUnit builds
   })
 
   it('hx-request header works', function() {
