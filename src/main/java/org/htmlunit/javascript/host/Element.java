@@ -814,14 +814,26 @@ public class Element extends Node {
     /**
      * Inserts the given text at the specified position relative to this element.
      *
-     * @param where specifies where to insert the text; one of {@code beforebegin},
-     *        {@code afterbegin}, {@code beforeend}, or {@code afterend} (case-insensitive)
-     * @param text the text to insert
+     * @param context the JavaScript context
+     * @param scope the scope
+     * @param thisObj the scriptable
+     * @param args the arguments passed into the method: the position (one of {@code beforebegin},
+     *        {@code afterbegin}, {@code beforeend}, or {@code afterend}; case-insensitive) and the text to insert
+     * @param function the function
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/insertAdjacentText">MDN Documentation</a>
      */
     @JsxFunction
-    public void insertAdjacentText(final String where, final String text) {
-        insertAdjacent(where, new DomText(getDomNodeOrDie().getPage(), text));
+    public static void insertAdjacentText(final Context context, final VarScope scope,
+            final Scriptable thisObj, final Object[] args, final Function function) {
+        if (args.length < 2) {
+            throw JavaScriptEngine.typeError("Failed to execute 'insertAdjacentText' on 'Element': "
+                    + "2 arguments required, but only " + args.length + " present.");
+        }
+
+        final Element element = JavaScriptEngine.checkThis(thisObj, Element.class);
+        final String where = JavaScriptEngine.toString(args[0]);
+        final String text = JavaScriptEngine.toString(args[1]);
+        element.insertAdjacent(where, new DomText(element.getDomNodeOrDie().getPage(), text));
     }
 
     /**
@@ -851,7 +863,7 @@ public class Element extends Node {
 
     /**
      * Returns the target node and insertion mode for the given adjacent position string.
-     * Used by {@link #insertAdjacentHTML(String, String)} and {@link #insertAdjacent(String, DomNode)}.
+     * Used by {@link #insertAdjacentHTMLImpl(String, String)} and {@link #insertAdjacent(String, DomNode)}.
      *
      * @param where specifies where to insert; one of {@code beforebegin},
      *        {@code afterbegin}, {@code beforeend}, or {@code afterend} (case-insensitive)
@@ -920,13 +932,37 @@ public class Element extends Node {
     /**
      * Parses the given text as HTML or XML and inserts the resulting nodes at the specified position.
      *
-     * @param position specifies where to insert the nodes; one of {@code beforebegin},
-     *        {@code afterbegin}, {@code beforeend}, or {@code afterend} (case-insensitive)
-     * @param text the HTML or XML text to parse and insert
+     * @param context the JavaScript context
+     * @param scope the scope
+     * @param thisObj the scriptable
+     * @param args the arguments passed into the method: the position (one of {@code beforebegin},
+     *        {@code afterbegin}, {@code beforeend}, or {@code afterend}; case-insensitive) and the
+     *        HTML or XML text to parse and insert
+     * @param function the function
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/insertAdjacentHTML">MDN Documentation</a>
      */
     @JsxFunction
-    public void insertAdjacentHTML(final String position, final String text) {
+    public static void insertAdjacentHTML(final Context context, final VarScope scope,
+            final Scriptable thisObj, final Object[] args, final Function function) {
+        if (args.length < 2) {
+            throw JavaScriptEngine.typeError("Failed to execute 'insertAdjacentHTML' on 'Element': "
+                    + "2 arguments required, but only " + args.length + " present.");
+        }
+
+        final Element element = JavaScriptEngine.checkThis(thisObj, Element.class);
+        final String position = JavaScriptEngine.toString(args[0]);
+        final String text = JavaScriptEngine.toString(args[1]);
+        element.insertAdjacentHTMLImpl(position, text);
+    }
+
+    /**
+     * Parses the given text and inserts the resulting nodes at the specified position.
+     *
+     * @param position specifies where to insert the nodes; one of {@code beforebegin},
+     *        {@code afterbegin}, {@code beforeend}, or {@code afterend} (case-insensitive)
+     * @param text the HTML or XML text to parse and insert
+     */
+    private void insertAdjacentHTMLImpl(final String position, final String text) {
         final Object[] values = getInsertAdjacentLocation(position);
         final boolean isInside = POSITION_AFTER_BEGIN.equalsIgnoreCase(position)
                                     || POSITION_BEFORE_END.equalsIgnoreCase(position);

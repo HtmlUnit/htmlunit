@@ -18,6 +18,9 @@
                 the end of the running script.
             </action>
             <action type="fix" dev="rbri">
+                insertAdjacentHTML() and insertAdjacentText() throw a TypeError if an argument is missing.
+            </action>
+            <action type="fix" dev="rbri">
                 insertAdjacentHTML(), insertAdjacentElement(), and insertAdjacentText() throw a SyntaxError DOMException
                 for an illegal position; insertAdjacentElement() throws a TypeError if the argument is not an element.
             </action>

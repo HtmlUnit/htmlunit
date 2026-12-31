@@ -3872,4 +3872,316 @@ public class ElementTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"TypeError", "<p></p>"})
+    public void insertAdjacentHTMLNoArguments() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var d = document.getElementById('d');\n"
+            + "    try {\n"
+            + "      d.firstChild.insertAdjacentHTML();\n"
+            + "      log('inserted');\n"
+            + "    } catch(e) { logEx(e); }\n"
+            + "    log(d.innerHTML);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'><div id='d'><p></p></div></body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"TypeError", "<p></p>"})
+    public void insertAdjacentHTMLOnlyPosition() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var d = document.getElementById('d');\n"
+            + "    try {\n"
+            + "      d.firstChild.insertAdjacentHTML('beforeend');\n"
+            + "      log('inserted');\n"
+            + "    } catch(e) { logEx(e); }\n"
+            + "    log(d.innerHTML);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'><div id='d'><p></p></div></body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"TypeError", "<p></p>"})
+    public void insertAdjacentHTMLOnlyIllegalPosition() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var d = document.getElementById('d');\n"
+            + "    try {\n"
+            + "      d.firstChild.insertAdjacentHTML('unknown');\n"
+            + "      log('inserted');\n"
+            + "    } catch(e) { logEx(e); }\n"
+            + "    log(d.innerHTML);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'><div id='d'><p></p></div></body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"TypeError", "<p></p>"})
+    public void insertAdjacentElementNoArguments() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var d = document.getElementById('d');\n"
+            + "    try {\n"
+            + "      d.firstChild.insertAdjacentElement();\n"
+            + "      log('inserted');\n"
+            + "    } catch(e) { logEx(e); }\n"
+            + "    log(d.innerHTML);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'><div id='d'><p></p></div></body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"TypeError", "<p></p>"})
+    public void insertAdjacentElementOnlyPosition() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var d = document.getElementById('d');\n"
+            + "    try {\n"
+            + "      d.firstChild.insertAdjacentElement('beforeend');\n"
+            + "      log('inserted');\n"
+            + "    } catch(e) { logEx(e); }\n"
+            + "    log(d.innerHTML);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'><div id='d'><p></p></div></body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"TypeError", "<p></p>"})
+    public void insertAdjacentElementOnlyIllegalPosition() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var d = document.getElementById('d');\n"
+            + "    try {\n"
+            + "      d.firstChild.insertAdjacentElement('unknown');\n"
+            + "      log('inserted');\n"
+            + "    } catch(e) { logEx(e); }\n"
+            + "    log(d.innerHTML);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'><div id='d'><p></p></div></body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"TypeError", "<p></p>"})
+    public void insertAdjacentTextNoArguments() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var d = document.getElementById('d');\n"
+            + "    try {\n"
+            + "      d.firstChild.insertAdjacentText();\n"
+            + "      log('inserted');\n"
+            + "    } catch(e) { logEx(e); }\n"
+            + "    log(d.innerHTML);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'><div id='d'><p></p></div></body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"TypeError", "<p></p>"})
+    public void insertAdjacentTextOnlyPosition() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var d = document.getElementById('d');\n"
+            + "    try {\n"
+            + "      d.firstChild.insertAdjacentText('beforeend');\n"
+            + "      log('inserted');\n"
+            + "    } catch(e) { logEx(e); }\n"
+            + "    log(d.innerHTML);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'><div id='d'><p></p></div></body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"TypeError", "<p></p>"})
+    public void insertAdjacentTextOnlyIllegalPosition() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var d = document.getElementById('d');\n"
+            + "    try {\n"
+            + "      d.firstChild.insertAdjacentText('unknown');\n"
+            + "      log('inserted');\n"
+            + "    } catch(e) { logEx(e); }\n"
+            + "    log(d.innerHTML);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'><div id='d'><p></p></div></body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"inserted", "<p>null</p>"})
+    public void insertAdjacentHTMLNull() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var d = document.getElementById('d');\n"
+            + "    try {\n"
+            + "      d.firstChild.insertAdjacentHTML('beforeend', null);\n"
+            + "      log('inserted');\n"
+            + "    } catch(e) { logEx(e); }\n"
+            + "    log(d.innerHTML);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'><div id='d'><p></p></div></body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"inserted", "<p>undefined</p>"})
+    public void insertAdjacentHTMLUndefined() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var d = document.getElementById('d');\n"
+            + "    try {\n"
+            + "      d.firstChild.insertAdjacentHTML('beforeend', undefined);\n"
+            + "      log('inserted');\n"
+            + "    } catch(e) { logEx(e); }\n"
+            + "    log(d.innerHTML);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'><div id='d'><p></p></div></body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"inserted", "<p>null</p>"})
+    public void insertAdjacentTextNull() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var d = document.getElementById('d');\n"
+            + "    try {\n"
+            + "      d.firstChild.insertAdjacentText('beforeend', null);\n"
+            + "      log('inserted');\n"
+            + "    } catch(e) { logEx(e); }\n"
+            + "    log(d.innerHTML);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'><div id='d'><p></p></div></body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"inserted", "<p>undefined</p>"})
+    public void insertAdjacentTextUndefined() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var d = document.getElementById('d');\n"
+            + "    try {\n"
+            + "      d.firstChild.insertAdjacentText('beforeend', undefined);\n"
+            + "      log('inserted');\n"
+            + "    } catch(e) { logEx(e); }\n"
+            + "    log(d.innerHTML);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'><div id='d'><p></p></div></body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }
