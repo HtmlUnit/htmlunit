@@ -804,10 +804,11 @@ public class Element extends Node {
      */
     @JsxFunction
     public Node insertAdjacentElement(final String where, final Object insertedElement) {
-        if (insertedElement instanceof Node insertedElementNode) {
-            return insertAdjacent(where, insertedElementNode.getDomNodeOrDie()) ? insertedElementNode : null;
+        if (insertedElement instanceof Element element) {
+            return insertAdjacent(where, element.getDomNodeOrDie()) ? element : null;
         }
-        throw JavaScriptEngine.reportRuntimeError("Passed object is not an element: " + insertedElement);
+        throw JavaScriptEngine.typeError(
+                "Failed to execute 'insertAdjacentElement' on 'Element': parameter 2 is not of type 'Element'.");
     }
 
     /**
@@ -904,7 +905,10 @@ public class Element extends Node {
             }
         }
         else {
-            throw JavaScriptEngine.reportRuntimeError("Illegal position value: \"" + where + "\"");
+            throw JavaScriptEngine.asJavaScriptException(getWindow(),
+                    "The value provided ('" + where + "') is not one of "
+                        + "'beforebegin', 'afterbegin', 'beforeend', or 'afterend'.",
+                    DOMException.SYNTAX_ERR);
         }
 
         if (append) {

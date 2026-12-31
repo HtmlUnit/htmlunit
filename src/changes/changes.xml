@@ -9,9 +9,17 @@
     <body>
         <release version="6.0.0" date="xxxx xx, 2026" description="HttpClient 5, HTTP/2, JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                insertAdjacentHTML(), insertAdjacentElement(), and insertAdjacentText() throw a SyntaxError DOMException
+                for an illegal position; insertAdjacentElement() throws a TypeError if the argument is not an element.
+            </action>
+            <action type="fix" dev="rbri">
                 insertAdjacentElement() and insertAdjacentText() do the same checks as insertBefore(); inserting
                 a parent beside its own child no longer ends in an endless loop, and a HierarchyRequestError is
                 thrown for nodes beside the document element.
+            </action>
+            <action type="fix" dev="Eduardo Afonso">
+                insertAdjacentHTML(), insertAdjacentElement(), and insertAdjacentText() with 'beforebegin' or 'afterend' for an
+                element without a parent no longer end in a java exception.
             </action>
             <action type="fix" dev="rbri">
                 The 'this' of the callbacks of requestAnimationFrame() and Geolocation.getCurrentPosition() is undefined
@@ -1156,10 +1164,6 @@
             </action>
             <action type="fix" dev="rbri">
                 core-js: Object.assign/entries/values: use [[GetOwnProperty]] for proxies.
-            </action>
-            <action type="fix" dev="Eduardo Afonso">
-                insertAdjacentHTML(), insertAdjacentElement(), and insertAdjacentText() with 'beforebegin' or 'afterend' for an
-                element without a parent no longer end in a java exception.
             </action>
         </release>
 
