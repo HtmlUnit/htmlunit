@@ -104,6 +104,6 @@ public class Geolocation extends HtmlUnitScriptable {
 
         final JavaScriptEngine jsEngine = (JavaScriptEngine) ww.getWebClient().getJavaScriptEngine();
         jsEngine.callFunction((HtmlPage) ww.getEnclosedPage(), successHandler_,
-                getParentScope(), this, new Object[] {position});
+                getParentScope(), JavaScriptEngine.UNDEFINED, new Object[] {position});
     }
 }

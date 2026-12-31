@@ -107,6 +107,55 @@ public class GeolocationTest extends WebDriverTestCase {
             + "<body onload='test()'>\n"
             + "</body></html>";
 
+        setGeolocation();
+        loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, getWebDriver(), getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("[object Window]")
+    public void getCurrentPositionThis() throws Exception {
+        callbackThis("");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("undefined")
+    public void getCurrentPositionThisStrict() throws Exception {
+        callbackThis("'use strict';");
+    }
+
+    /**
+     * Logs the 'this' of the callback.
+     *
+     * @param directive the first statement of the callback
+     * @throws Exception if the test fails
+     */
+    private void callbackThis(final String directive) throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    navigator.geolocation.getCurrentPosition(function() { " + directive + " log(this); });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body></html>";
+
+        setGeolocation();
+        loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, getWebDriver(), getExpectedAlerts());
+    }
+
+    /**
+     * Defines the position reported by the browser.
+     */
+    private void setGeolocation() {
         final WebDriver driver = getWebDriver();
         if (useRealBrowser()) {
             final Map<String, Object> pos = new HashMap<>();
@@ -126,8 +175,5 @@ public class GeolocationTest extends WebDriverTestCase {
             ((HtmlUnitDriver) driver).getWebClient().getOptions().setGeolocationEnabled(true);
             ((HtmlUnitDriver) driver).getWebClient().getOptions().setGeolocation(geo);
         }
-
-        loadPage2(html);
-        verifyTitle2(DEFAULT_WAIT_TIME, getWebDriver(), getExpectedAlerts());
     }
 }

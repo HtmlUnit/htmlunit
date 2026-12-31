@@ -111,6 +111,7 @@ public class BaseAudioContext extends EventTarget {
             jsEngine.addPostponedAction(new PostponedAction(owningPage, "BaseAudioContext.decodeAudioData") {
                 @Override
                 public void execute() {
+                    // checked with real browsers, in contrast to the other callbacks this one is not undefined
                     jsEngine.callFunction(owningPage, error, getParentScope(), BaseAudioContext.this,
                             new Object[] {domException});
                 }

@@ -798,7 +798,8 @@ public class Element extends Node {
      * @param where specifies where to insert the element; one of {@code beforebegin},
      *        {@code afterbegin}, {@code beforeend}, or {@code afterend} (case-insensitive)
      * @param insertedElement the element to insert
-     * @return the inserted element
+     * @return the inserted element or {@code null} if the element should be placed beside this element
+     *         and this element has no parent
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/insertAdjacentElement">MDN Documentation</a>
      */
     @JsxFunction
@@ -806,6 +807,9 @@ public class Element extends Node {
         if (insertedElement instanceof Node insertedElementNode) {
             final DomNode childNode = insertedElementNode.getDomNodeOrDie();
             final Object[] values = getInsertAdjacentLocation(where);
+            if (values == null) {
+                return null;
+            }
             final DomNode node = (DomNode) values[0];
             final boolean append = ((Boolean) values[1]).booleanValue();
 
@@ -831,6 +835,9 @@ public class Element extends Node {
     @JsxFunction
     public void insertAdjacentText(final String where, final String text) {
         final Object[] values = getInsertAdjacentLocation(where);
+        if (values == null) {
+            return;
+        }
         final DomNode node = (DomNode) values[0];
         final boolean append = ((Boolean) values[1]).booleanValue();
 
@@ -852,7 +859,8 @@ public class Element extends Node {
      *
      * @param where specifies where to insert; one of {@code beforebegin},
      *        {@code afterbegin}, {@code beforeend}, or {@code afterend} (case-insensitive)
-     * @return an array of [{@link DomNode} parentNode, {@link Boolean} append]
+     * @return an array of [{@link DomNode} parentNode, {@link Boolean} append] or {@code null} if the
+     *         position is beside this element and this element has no parent
      */
     private Object[] getInsertAdjacentLocation(final String where) {
         final DomNode currentNode = getDomNodeOrDie();
@@ -873,6 +881,9 @@ public class Element extends Node {
             }
         }
         else if (POSITION_BEFORE_BEGIN.equalsIgnoreCase(where)) {
+            if (currentNode.getParentNode() == null) {
+                return null;
+            }
             // new nodes should be inserted before current node
             node = currentNode;
             append = false;
@@ -883,6 +894,9 @@ public class Element extends Node {
             append = true;
         }
         else if (POSITION_AFTER_END.equalsIgnoreCase(where)) {
+            if (currentNode.getParentNode() == null) {
+                return null;
+            }
             if (currentNode.getNextSibling() == null) {
                 // new nodes should append to the children of parent node
                 node = currentNode.getParentNode();
@@ -915,12 +929,16 @@ public class Element extends Node {
     @JsxFunction
     public void insertAdjacentHTML(final String position, final String text) {
         final Object[] values = getInsertAdjacentLocation(position);
-        final DomNode domNode = (DomNode) values[0];
-        final boolean append = ((Boolean) values[1]).booleanValue();
-
         final boolean isInside = POSITION_AFTER_BEGIN.equalsIgnoreCase(position)
                                     || POSITION_BEFORE_END.equalsIgnoreCase(position);
         final DomNode context = isInside ? getDomNodeOrDie() : getDomNodeOrDie().getParentNode();
+        if (values == null || context instanceof SgmlPage) {
+            throw JavaScriptEngine.asJavaScriptException(getWindow(),
+                    "Failed to execute 'insertAdjacentHTML' on 'Element': The element has no parent.",
+                    DOMException.NO_MODIFICATION_ALLOWED_ERR);
+        }
+        final DomNode domNode = (DomNode) values[0];
+        final boolean append = ((Boolean) values[1]).booleanValue();
 
         // add the new nodes
         final DomNode proxyDomNode = new ProxyDomNode(domNode.getPage(), domNode, append);

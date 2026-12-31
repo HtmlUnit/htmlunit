@@ -920,7 +920,7 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
 
         for (final AnimationFrame animationFrame : animationFrames) {
             jsEngine.callFunction((HtmlPage) ww.getEnclosedPage(),
-                        animationFrame.callback_, getParentScope(), this, args);
+                        animationFrame.callback_, getParentScope(), JavaScriptEngine.UNDEFINED, args);
         }
         return animationFrames_.size();
     }

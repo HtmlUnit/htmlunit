@@ -23,6 +23,7 @@ import java.time.Duration;
 
 import org.apache.commons.io.FileUtils;
 import org.htmlunit.WebDriverTestCase;
+import org.htmlunit.html.HtmlPage;
 import org.htmlunit.junit.annotation.Alerts;
 import org.htmlunit.junit.annotation.HtmlUnitNYI;
 import org.htmlunit.util.MimeType;
@@ -2657,6 +2658,33 @@ public class Window2Test extends WebDriverTestCase {
             + "</script></body></html>";
 
         loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The callback has no 'this'; HtmlUnit calls the callbacks only on demand.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"undefined", "[object Window]", "number"})
+    public void requestAnimationFrameThis() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    window.requestAnimationFrame(function() { 'use strict'; log(this); });\n"
+            + "    window.requestAnimationFrame(function(time) { log(this); log(typeof time); });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        if (driver instanceof HtmlUnitDriver) {
+            final Window window = ((HtmlPage) getEnclosedPage()).getEnclosingWindow().getScriptableObject();
+            window.animateAnimationsFrames();
+        }
+        verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
     }
 
     /**

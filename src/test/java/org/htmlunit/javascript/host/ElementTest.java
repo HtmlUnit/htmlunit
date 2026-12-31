@@ -3108,4 +3108,236 @@ public class ElementTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"NoModificationAllowedError", "<p></p>"})
+    public void insertAdjacentHTMLWithoutParentBeforeBegin() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var e = document.createElement('p');\n"
+            + "    try {\n"
+            + "      e.insertAdjacentHTML('beforebegin', '<b>1</b>');\n"
+            + "      log('inserted');\n"
+            + "    } catch(ex) { log(ex.name); }\n"
+            + "    log(e.outerHTML);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"null", "<p></p>"})
+    public void insertAdjacentElementWithoutParentBeforeBegin() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var e = document.createElement('p');\n"
+            + "    log(e.insertAdjacentElement('beforebegin', document.createElement('i')));\n"
+            + "    log(e.outerHTML);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"undefined", "<p></p>"})
+    public void insertAdjacentTextWithoutParentBeforeBegin() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var e = document.createElement('p');\n"
+            + "    log(e.insertAdjacentText('beforebegin', 'text'));\n"
+            + "    log(e.outerHTML);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("NoModificationAllowedError")
+    public void insertAdjacentHTMLDocumentElementBeforeBegin() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    try {\n"
+            + "      document.documentElement.insertAdjacentHTML('beforebegin', '<b>1</b>');\n"
+            + "      log('inserted');\n"
+            + "    } catch(ex) { log(ex.name); }\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"2", "B"})
+    public void insertAdjacentHTMLInFragmentBeforeBegin() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var fragment = document.createDocumentFragment();\n"
+            + "    fragment.appendChild(document.createElement('p'));\n"
+            + "    fragment.firstChild.insertAdjacentHTML('beforebegin', '<b>1</b>');\n"
+            + "    log(fragment.childNodes.length);\n"
+            + "    log(fragment.firstChild.nodeName);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"NoModificationAllowedError", "<p></p>"})
+    public void insertAdjacentHTMLWithoutParentAfterEnd() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var e = document.createElement('p');\n"
+            + "    try {\n"
+            + "      e.insertAdjacentHTML('afterend', '<b>1</b>');\n"
+            + "      log('inserted');\n"
+            + "    } catch(ex) { log(ex.name); }\n"
+            + "    log(e.outerHTML);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"null", "<p></p>"})
+    public void insertAdjacentElementWithoutParentAfterEnd() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var e = document.createElement('p');\n"
+            + "    log(e.insertAdjacentElement('afterend', document.createElement('i')));\n"
+            + "    log(e.outerHTML);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"undefined", "<p></p>"})
+    public void insertAdjacentTextWithoutParentAfterEnd() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var e = document.createElement('p');\n"
+            + "    log(e.insertAdjacentText('afterend', 'text'));\n"
+            + "    log(e.outerHTML);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("NoModificationAllowedError")
+    public void insertAdjacentHTMLDocumentElementAfterEnd() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    try {\n"
+            + "      document.documentElement.insertAdjacentHTML('afterend', '<b>1</b>');\n"
+            + "      log('inserted');\n"
+            + "    } catch(ex) { log(ex.name); }\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"2", "P"})
+    public void insertAdjacentHTMLInFragmentAfterEnd() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var fragment = document.createDocumentFragment();\n"
+            + "    fragment.appendChild(document.createElement('p'));\n"
+            + "    fragment.firstChild.insertAdjacentHTML('afterend', '<b>1</b>');\n"
+            + "    log(fragment.childNodes.length);\n"
+            + "    log(fragment.firstChild.nodeName);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }
