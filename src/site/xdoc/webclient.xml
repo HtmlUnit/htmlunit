@@ -173,61 +173,28 @@ try (WebClient webClient = new WebClient(iosFirefox)) {
         <section name="Using HtmlUnit behind a proxy" id="sec_using_proxy">
             <subsection name="Using a http proxy" id="sec_http_proxy">
                 <p>
-                    There is a special WebClient constructor that allows you to specify proxy server information in those cases
-                    where you need to connect through one.
+                    If your proxy requires no authentication, the second line of the sample is sufficient.
                 </p>
                 <source><![CDATA[
-@Test
-public void homePage_proxy() throws Exception {
-    try (final WebClient webClient = new WebClient(BrowserVersion.FIREFOX, PROXY_HOST, PROXY_PORT)) {
+try (WebClient webClient = new WebClient(BrowserVersion.FIREFOX)) {
+    webClient.getOptions().setProxyConfig(new ProxyConfig("proxy.example.com", 8080, null));
 
-        //set proxy username and password 
-        final DefaultCredentialsProvider credentialsProvider = (DefaultCredentialsProvider) webClient.getCredentialsProvider();
-        credentialsProvider.addCredentials("username", "password");
+    // username and password if required, only for this proxy
+    final DefaultCredentialsProvider credentialsProvider =
+            (DefaultCredentialsProvider) webClient.getCredentialsProvider();
+    credentialsProvider.addCredentials("username", "password".toCharArray(), "proxy.example.com", 8080, null);
 
-        final HtmlPage page = webClient.getPage("https://www.htmlunit.org");
-        Assert.assertEquals("HtmlUnit – Welcome to HtmlUnit", page.getTitleText());
-    }
-}]]></source>
-
-                <p>
-                    In case the proxy server requires credentials you can define them on the
-                    DefaultCredentialsProvider from the webClient.
-                </p>
-                <source><![CDATA[
-@Test
-public void homePage_proxy() throws Exception {
-    try (final WebClient webClient = new WebClient(BrowserVersion.FIREFOX, PROXY_HOST, PROXY_PORT)) {
-
-        //set proxy username and password 
-        final DefaultCredentialsProvider credentialsProvider = (DefaultCredentialsProvider) webClient.getCredentialsProvider();
-        credentialsProvider.addCredentials("username", "password", PROXY_HOST, PROXY_PORT);
-
-        final HtmlPage page = webClient.getPage("https://www.htmlunit.org");
-        Assert.assertEquals("HtmlUnit – Welcome to HtmlUnit", page.getTitleText());
-    }
+    final HtmlPage page = webClient.getPage("https://www.htmlunit.org/");
 }]]></source>
             </subsection>
 
-            <subsection name="Socks proxy sample" id="sec_socks_proxy">
-                <p>
-                    The setup of SOCKS proxies is a bit more tricky but in general follows the same pattern.
-                </p>
+            <subsection name="Using a SOCKS proxy" id="sec_socks_proxy">
                 <source><![CDATA[
-@Test
-public void homePage_proxy() throws Exception {
-    try (final WebClient webClient = new WebClient(BrowserVersion.FIREFOX)) {
-        // socks proxy / the true as last parameter marks this as socks proxy
-        webClient.getOptions().setProxyConfig(new ProxyConfig(SOCKS_PROXY_HOST, SOCKS_PROXY_PORT, null, true));
-
-        //set proxy username and password if required
-        final DefaultCredentialsProvider credentialsProvider = (DefaultCredentialsProvider) webClient.getCredentialsProvider();
-        credentialsProvider.addSocksCredentials("username", "password", SOCKS_PROXY_HOST, SOCKS_PROXY_PORT);
-
-        final HtmlPage page = webClient.getPage("https://www.htmlunit.org");
-        Assert.assertEquals("HtmlUnit – Welcome to HtmlUnit", page.getTitleText());
-    }
-}]]></source>
+webClient.getOptions().setProxyConfig(new ProxyConfig("socks.example.com", 1080, null, true));]]></source>
+                <p>
+                    For all the details (hosts without a proxy, proxy auto-config, Java system properties, a proxy for a
+                    single request, ...) please have a look at <a href="proxy-howto.html">Proxy Configuration</a>.
+                </p>
             </subsection>
         </section>
 

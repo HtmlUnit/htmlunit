@@ -54,7 +54,9 @@
                     <li>The Java system properties <code>socksProxyHost</code> and <code>socksProxyPort</code>. HttpClient 4
                         was based on <code>java.net.Socket</code>, therefore Java itself used this proxy for all the
                         connections. The connections of HttpClient 5 ignore the properties and connect <b>directly</b>;
-                        use <code>ProxyConfig</code> to define the SOCKS proxy.</li>
+                        use <code>ProxyConfig</code> to define the SOCKS proxy, or
+                        <code>WebClientOptions.setUseSystemProxyProperties(true)</code> to use the properties again (see
+                        <a href="proxy-howto.html">Proxy Configuration</a>).</li>
                 </ul>
             </subsection>
 

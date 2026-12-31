@@ -1,0 +1,259 @@
+<?xml version="1.0"?>
+<document xmlns="http://maven.apache.org/XDOC/2.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="https://maven.apache.org/XDOC/2.0 https://maven.apache.org/xsd/xdoc-2.0.xsd">
+
+    <properties>
+        <title>Proxy Configuration</title>
+        <author>RBRi</author>
+    </properties>
+
+    <body>
+        <macro name="toc"/>
+
+        <section name="Overview" id="sec_overview">
+            <p>
+                By default, HtmlUnit connects directly to the servers; the proxy settings of the operating system
+                and the Java system properties are <b>not</b> used. There are several ways to define a proxy.
+                For every request the first match of this list is used:
+            </p>
+            <ol>
+                <li>the proxy of the <code>WebRequest</code>
+                    (see <a href="#sec_request">Proxy for a single request</a>)</li>
+                <li>the proxy auto-config (PAC) script (see <a href="#sec_pac">Proxy auto-config</a>)</li>
+                <li>no proxy, if the host is on the bypass list
+                    (see <a href="#sec_bypass">Hosts without a proxy</a>)</li>
+                <li>the proxy of the <code>ProxyConfig</code> (see <a href="#sec_http">HTTP proxy</a> and
+                    <a href="#sec_socks">SOCKS proxy</a>)</li>
+                <li>the proxy of the Java system properties, if this is enabled
+                    (see <a href="#sec_system">Java system properties</a>)</li>
+                <li>no proxy</li>
+            </ol>
+            <p>
+                The <a href="apidocs/org/htmlunit/ProxyConfig.html">ProxyConfig</a> is part of the
+                <code>WebClientOptions</code> and is used for all the requests of the <code>WebClient</code>: pages,
+                scripts, style sheets, images, XMLHttpRequest, fetch, and downloads. You can change it at any time,
+                the next request uses the new settings.
+            </p>
+            <p>
+                <b>WebSockets are the exception:</b> WebSocket connections ignore all the proxy settings and are
+                always direct connections.
+            </p>
+        </section>
+
+        <section name="HTTP proxy" id="sec_http">
+            <p>
+                The proxy is used for http and https pages. For https HtmlUnit asks the proxy to open a tunnel
+                (<code>CONNECT</code>), the proxy is not able to read the content.
+            </p>
+            <source><![CDATA[
+try (WebClient webClient = new WebClient(BrowserVersion.FIREFOX)) {
+    webClient.getOptions().setProxyConfig(new ProxyConfig("proxy.example.com", 8080, null));
+
+    final HtmlPage page = webClient.getPage("https://www.htmlunit.org/");
+}]]></source>
+            <p>
+                There is also a constructor for this:
+                <code>new WebClient(BrowserVersion.FIREFOX, "proxy.example.com", 8080)</code>.
+            </p>
+            <p>
+                The last parameter of the <code>ProxyConfig</code> constructor is the protocol used to talk to the
+                <b>proxy</b>; this has nothing to do with the protocol of the pages. The default
+                (<code>null</code>) is <code>http</code>, this is correct for most of the proxies. Use
+                <code>"https"</code> only if the connection to the proxy itself has to be encrypted.
+            </p>
+
+            <subsection name="User and password" id="sec_http_credentials">
+                <p>
+                    If the proxy requires authentication, add the credentials to the credentials provider of the
+                    <code>WebClient</code>. Basic, digest, and NTLM are supported.
+                </p>
+                <source><![CDATA[
+try (WebClient webClient = new WebClient(BrowserVersion.FIREFOX)) {
+    webClient.getOptions().setProxyConfig(new ProxyConfig("proxy.example.com", 8080, null));
+
+    final DefaultCredentialsProvider credentialsProvider =
+            (DefaultCredentialsProvider) webClient.getCredentialsProvider();
+    credentialsProvider.addCredentials("username", "password".toCharArray(), "proxy.example.com", 8080, null);
+
+    final HtmlPage page = webClient.getPage("https://www.htmlunit.org/");
+}]]></source>
+                <p>
+                    <b>Always define the host and the port of the proxy.</b> The method
+                    <code>addCredentials(username, password)</code> without a host adds credentials for
+                    <b>every</b> server; any web site that asks for a password then gets the one of your proxy.
+                </p>
+                <p>
+                    For NTLM with a domain use <code>addNTLMCredentials()</code>.
+                </p>
+            </subsection>
+        </section>
+
+        <section name="SOCKS proxy" id="sec_socks">
+            <p>
+                The last parameter marks the proxy as SOCKS proxy.
+            </p>
+            <source><![CDATA[
+try (WebClient webClient = new WebClient(BrowserVersion.FIREFOX)) {
+    webClient.getOptions().setProxyConfig(new ProxyConfig("socks.example.com", 1080, null, true));
+
+    // only if required
+    final DefaultCredentialsProvider credentialsProvider =
+            (DefaultCredentialsProvider) webClient.getCredentialsProvider();
+    credentialsProvider.addSocksCredentials("username", "password".toCharArray(), "socks.example.com", 1080);
+
+    final HtmlPage page = webClient.getPage("https://www.htmlunit.org/");
+}]]></source>
+            <ul>
+                <li>The proxy has to support version 5 of the protocol; version 4 is not supported.</li>
+                <li>The names of the hosts are resolved by <b>your machine</b> and not by the proxy. Hosts only
+                    known by the proxy (e.g. <code>.onion</code>) are not reachable, and your DNS server sees the
+                    names of all the hosts you are connecting to.</li>
+            </ul>
+        </section>
+
+        <section name="Hosts without a proxy" id="sec_bypass">
+            <p>
+                Use <code>addHostsToProxyBypass()</code> for all the hosts to be reached directly. Unlike the real
+                browsers HtmlUnit has no predefined exceptions; requests to <code>localhost</code> are sent to the
+                proxy also.
+            </p>
+            <source><![CDATA[
+final ProxyConfig proxyConfig = new ProxyConfig("proxy.example.com", 8080, null);
+proxyConfig.addHostsToProxyBypass("^localhost$");
+proxyConfig.addHostsToProxyBypass("^127\\.");
+proxyConfig.addHostsToProxyBypass("\\.intranet\\.example\\.com$");
+webClient.getOptions().setProxyConfig(proxyConfig);]]></source>
+            <p>
+                The parameter is a <b>regular expression</b> and not a wildcard pattern. It is sufficient if a part
+                of the host name matches: <code>example.com</code> also matches
+                <code>www.example.com.evil.org</code>. Use <code>^</code> and <code>$</code>, and escape the dots.
+            </p>
+        </section>
+
+        <section name="Proxy for a single request" id="sec_request">
+            <p>
+                The proxy of the <code>WebRequest</code> overrules all the other settings.
+            </p>
+            <source><![CDATA[
+final WebRequest request = new WebRequest(new URL("https://www.htmlunit.org/"));
+request.setProxyHost("proxy.example.com");
+request.setProxyPort(8080);
+
+final HtmlPage page = webClient.getPage(request);]]></source>
+            <p>
+                This is valid for this request only. Redirects, and everything the page loads afterward (scripts,
+                style sheets, ...), are using the settings of the <code>WebClient</code>.
+            </p>
+        </section>
+
+        <section name="Proxy auto-config" id="sec_pac">
+            <p>
+                If your network provides a proxy auto-config script, define the url of this script
+                (<code>http</code>, <code>https</code>, or <code>file</code>).
+            </p>
+            <source><![CDATA[
+webClient.getOptions().getProxyConfig().setProxyAutoConfigUrl("http://wpad.example.com/proxy.pac");]]></source>
+            <p>
+                HtmlUnit loads the script with the first request and calls the function <code>FindProxyForURL()</code>
+                for every request. To load the script again, call <code>setProxyAutoConfigUrl()</code> again.
+            </p>
+            <ul>
+                <li>The proxy and the bypass list of the <code>ProxyConfig</code> and the Java system properties are
+                    ignored if there is a script.</li>
+                <li>Only the first entry of the result is used. For <code>PROXY a:8080; PROXY b:8080; DIRECT</code>
+                    there is no second attempt if the proxy <code>a</code> is not available.</li>
+                <li>The supported entries are <code>PROXY host:port</code>, <code>SOCKS host:port</code>, and
+                    <code>DIRECT</code>; the port is required. For the entries <code>HTTP</code> and
+                    <code>HTTPS</code> HtmlUnit <b>connects directly</b>, <code>SOCKS4</code> and
+                    <code>SOCKS5</code> fail.</li>
+                <li>HtmlUnit does not search for a script automatically (WPAD).</li>
+            </ul>
+        </section>
+
+        <section name="Java system properties" id="sec_system">
+            <p>
+                The Java system properties for proxies are ignored by default. You can enable them:
+            </p>
+            <source><![CDATA[
+webClient.getOptions().setUseSystemProxyProperties(true);]]></source>
+            <p>
+                They are only used if the <code>ProxyConfig</code> has neither a proxy nor a proxy auto-config script.
+            </p>
+            <table>
+                <tr><th>Property</th><th>Meaning</th></tr>
+                <tr>
+                    <td><code>http.proxyHost</code>, <code>http.proxyPort</code></td>
+                    <td>the proxy for http urls</td>
+                </tr>
+                <tr>
+                    <td><code>https.proxyHost</code>, <code>https.proxyPort</code></td>
+                    <td>the proxy for https urls</td>
+                </tr>
+                <tr>
+                    <td><code>http.nonProxyHosts</code></td>
+                    <td>the hosts to be reached directly (http and https), separated by <code>|</code>, with
+                        <code>*</code> as wildcard at the start or the end; the default contains
+                        <code>localhost</code> and <code>127.*</code></td>
+                </tr>
+                <tr>
+                    <td><code>socksProxyHost</code>, <code>socksProxyPort</code></td>
+                    <td>the SOCKS proxy, used if there is no http/https proxy</td>
+                </tr>
+                <tr>
+                    <td><code>java.net.useSystemProxies</code></td>
+                    <td>use the settings of the operating system; has to be set when Java is started
+                        (<code>-Djava.net.useSystemProxies=true</code>)</td>
+                </tr>
+            </table>
+            <p>
+                HtmlUnit asks the default <code>java.net.ProxySelector</code>; if your application has installed
+                its own one, this is used. User and password are not taken from system properties, you have to add
+                them to the credentials provider (see above).
+            </p>
+        </section>
+
+        <section name="Analyzing the traffic" id="sec_analyze">
+            <p>
+                Proxies like <a href="https://www.charlesproxy.com/">Charles</a>, Fiddler, or
+                <a href="https://mitmproxy.org/">mitmproxy</a> are able to show the content of https requests. They
+                do this by using their own certificate; HtmlUnit does not trust this one and the requests fail. For
+                tests, you can disable the check of the certificates:
+            </p>
+            <source><![CDATA[
+webClient.getOptions().setProxyConfig(new ProxyConfig("localhost", 8888, null));
+// never do this in production
+webClient.getOptions().setUseInsecureSSL(true);]]></source>
+            <p>
+                Please have a look at <a href="logging.html">Logging</a> also, often this is sufficient to see the
+            requests. </p>
+        </section>
+
+        <section name="Troubleshooting" id="sec_troubleshooting">
+            <table>
+                <tr><th>Problem</th><th>Possible reason</th></tr>
+                <tr>
+                    <td>status code 407</td>
+                    <td>The credentials are missing or wrong, or the host and the port of the credentials are not
+                        the ones of the <code>ProxyConfig</code>.</td>
+                </tr>
+                <tr>
+                    <td><code>UnknownHostException</code> with a SOCKS proxy</td>
+                    <td>The names are resolved by your machine, see <a href="#sec_socks">SOCKS proxy</a>.</td>
+                </tr>
+                <tr>
+                    <td><code>SSLHandshakeException</code> for every request, even for http pages</td>
+                    <td>The scheme of the proxy is <code>"https"</code>, but the proxy expects a plain
+                        connection.</td>
+                </tr>
+                <tr>
+                    <td>the proxy is not used for some hosts</td>
+                    <td>A pattern of the bypass list matches a part of the host name.</td>
+                </tr>
+                <tr>
+                    <td>the proxy is not used at all</td>
+                    <td>The proxy is only defined by system properties, or this is a WebSocket connection.</td>
+                </tr>
+            </table>
+        </section>
+    </body>
+</document>

@@ -152,10 +152,11 @@ public class DefaultCredentialsProvider implements CredentialsStore, Serializabl
     /**
      * Adds Socks credentials for the specified username/password on the specified host/port.
      *
-     * <p>Note: the SOCKS authenticator is a JVM-wide singleton. If multiple
-     * {@link DefaultCredentialsProvider} instances add SOCKS credentials, only the first
-     * instance's credentials will be used for SOCKS authentication.
-     * </p>
+     * <p>Every {@code WebClient} uses the credentials of its own provider.</p>
+     *
+     * <p>Note: this also registers a JVM-wide {@link Authenticator} using the credentials of the first
+     * {@link DefaultCredentialsProvider} instance adding SOCKS credentials. HtmlUnit does not need this one, it
+     * is only relevant for the {@code java.net.Socket} based connections of your own code.</p>
      *
      * @param username the username for the new credentials
      * @param password the password for the new credentials
