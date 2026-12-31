@@ -18,8 +18,6 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.Serializable;
-import java.net.Authenticator;
-import java.net.PasswordAuthentication;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -58,41 +56,9 @@ public class DefaultCredentialsProvider implements CredentialsStore, Serializabl
     /** The {@code null} value represents any authentication scheme. */
     public static final String ANY_SCHEME = null;
 
-    // volatile: written only inside initSocksAuthenticatorIfNeeded (guarded by SOCKS_AUTHENTICATOR_LOCK),
-    // but declared volatile to guard against unsynchronized reads in future refactors.
-    private static volatile SocksProxyAuthenticator SocksAuthenticator_;
-    private static final Object SOCKS_AUTHENTICATOR_LOCK = new Object();
-
     /** Guards the {@link #credentialsMap_}. */
     private final SerializableLock lock_ = new SerializableLock();
     private final Map<AuthScopeProxy, Credentials> credentialsMap_ = new HashMap<>();
-
-    // Because this is used for the whole JVM I try to make it as less invasive as possible.
-    // But in general this might disturb other application running on the same JVM.
-    private static final class SocksProxyAuthenticator extends Authenticator {
-        private CredentialsProvider credentialsProvider_;
-
-        @Override
-        protected PasswordAuthentication getPasswordAuthentication() {
-            // java.base/java/net/SocksSocketImpl.java line 154 ff
-            // no RequestorType set from java - we have to check the requesting prompt string
-            final boolean isProxy = Authenticator.RequestorType.PROXY.equals(getRequestorType())
-                    || "SOCKS authentication".equals(getRequestingPrompt());
-            if (!isProxy) {
-                return null;
-            }
-
-            final AuthScope authScope = new AuthScope(null, getRequestingHost(), getRequestingPort(),
-                    null, getRequestingScheme());
-            final Credentials credentials = credentialsProvider_.getCredentials(authScope, null);
-            if (credentials == null) {
-                return null;
-            }
-
-            return new PasswordAuthentication(credentials.getUserPrincipal().getName(),
-                    credentials.getPassword());
-        }
-    }
 
     /**
      * Adds credentials for the specified username/password for any host/port/realm combination.
@@ -152,11 +118,7 @@ public class DefaultCredentialsProvider implements CredentialsStore, Serializabl
     /**
      * Adds Socks credentials for the specified username/password on the specified host/port.
      *
-     * <p>Every {@code WebClient} uses the credentials of its own provider.</p>
-     *
-     * <p>Note: this also registers a JVM-wide {@link Authenticator} using the credentials of the first
-     * {@link DefaultCredentialsProvider} instance adding SOCKS credentials. HtmlUnit does not need this one, it
-     * is only relevant for the {@code java.net.Socket} based connections of your own code.</p>
+     * <p>These credentials are only used by HtmlUnit; there is no {@code java.net.Authenticator} registered.</p>
      *
      * @param username the username for the new credentials
      * @param password the password for the new credentials
@@ -169,19 +131,6 @@ public class DefaultCredentialsProvider implements CredentialsStore, Serializabl
         final HtmlUnitUsernamePasswordCredentials credentials =
                     new HtmlUnitUsernamePasswordCredentials(username, password);
         setCredentials(authscope, credentials);
-
-        initSocksAuthenticatorIfNeeded(this);
-    }
-
-    private static void initSocksAuthenticatorIfNeeded(final CredentialsProvider provider) {
-        synchronized (SOCKS_AUTHENTICATOR_LOCK) {
-            if (SocksAuthenticator_ == null) {
-                SocksAuthenticator_ = new SocksProxyAuthenticator();
-                SocksAuthenticator_.credentialsProvider_ = provider;
-
-                Authenticator.setDefault(SocksAuthenticator_);
-            }
-        }
     }
 
     /**

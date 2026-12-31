@@ -21,6 +21,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.net.Authenticator;
 import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
@@ -192,6 +193,22 @@ public class HttpWebConnectionSocksTest extends SimpleWebTestCase {
         assertEquals("ok", webClient.loadWebResponse(request("/")).getContentAsString());
 
         assertEquals(List.of("1 user:password", "1 connect 127.0.0.1:81", "1 GET / HTTP/1.1"), log_);
+    }
+
+    /**
+     * No changes for the other code using this JVM.
+     */
+    @Test
+    public void credentialsNoAuthenticator() {
+        final Authenticator old = Authenticator.getDefault();
+        try {
+            Authenticator.setDefault(null);
+            addCredentials(getWebClient(), "password");
+            assertNull(Authenticator.getDefault());
+        }
+        finally {
+            Authenticator.setDefault(old);
+        }
     }
 
     /**
