@@ -15,10 +15,17 @@
 package org.htmlunit;
 
 import java.io.IOException;
+import java.io.Serializable;
+import java.net.ConnectException;
+import java.net.InetSocketAddress;
+import java.net.NoRouteToHostException;
+import java.net.UnknownHostException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 /**
- * The proxy selected by a proxy auto-config script.
+ * One of the proxies selected by a proxy auto-config script.
  *
  * @param host the host or {@code null} for a direct connection
  * @param port the port
@@ -27,34 +34,72 @@ import java.util.Locale;
  *
  * @author Ronald Brill
  */
-record ProxyAutoConfigResult(String host, int port, String scheme, boolean socks) {
+record ProxyAutoConfigResult(String host, int port, String scheme, boolean socks) implements Serializable {
 
     /** No proxy. */
     static final ProxyAutoConfigResult DIRECT = new ProxyAutoConfigResult(null, 0, null, false);
 
     /**
-     * Returns the first supported entry of the result of {@code FindProxyForURL()}. The browsers are using a direct
+     * Returns all the supported entries of the result of {@code FindProxyForURL()}. The browsers are using a direct
      * connection if all the entries are unknown; we do not, nobody likes to bypass the proxy by accident.
      *
      * @param value the result, a list of entries separated by semicolons
-     * @return the proxy
+     * @return the proxies, at least one
      * @throws IOException if there are only unsupported entries
      */
-    static ProxyAutoConfigResult parse(final String value) throws IOException {
+    static List<ProxyAutoConfigResult> parse(final String value) throws IOException {
         // null and undefined are already converted to a string
         if (value.isBlank() || "null".equals(value) || "undefined".equals(value)) {
-            return DIRECT;
+            return List.of(DIRECT);
         }
+
+        final List<ProxyAutoConfigResult> proxies = new ArrayList<>();
 
         for (final String entry : value.split(";")) {
             if (!entry.isBlank()) {
                 final ProxyAutoConfigResult result = parseEntry(entry.trim());
                 if (result != null) {
-                    return result;
+                    proxies.add(result);
                 }
             }
         }
-        throw new IOException("Proxy Auto-Config: no supported proxy found in '" + value + "'");
+        if (proxies.isEmpty()) {
+            throw new IOException("Proxy Auto-Config: no supported proxy found in '" + value + "'");
+        }
+        return proxies;
+    }
+
+    /**
+     * Sets the proxy of the request.
+     *
+     * @param webRequest the request
+     */
+    void applyTo(final WebRequest webRequest) {
+        webRequest.setProxyHost(host);
+        webRequest.setProxyPort(port);
+        webRequest.setProxyScheme(scheme);
+        webRequest.setSocksProxy(socks);
+    }
+
+    /**
+     * Returns whether the request failed because there was no connection to this proxy. In this case nothing was sent
+     * so far and it is safe to use a different proxy, regardless of the method of the request.
+     *
+     * @param failure the reason of the failed request
+     * @return {@code true} if the proxy is not available
+     */
+    boolean isUnavailable(final IOException failure) {
+        if (host == null) {
+            return false;
+        }
+        if (failure instanceof ConnectException || failure instanceof NoRouteToHostException) {
+            return true;
+        }
+        if (socks) {
+            // the name of the target host is resolved by us also; a timeout might be caused by the target host
+            return failure instanceof UnknownHostException && new InetSocketAddress(host, port).isUnresolved();
+        }
+        return failure instanceof UnknownHostException || HttpWebConnection.isConnectTimeout(failure);
     }
 
     /**

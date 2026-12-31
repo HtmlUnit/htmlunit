@@ -15,14 +15,18 @@
 package org.htmlunit;
 
 import java.io.IOException;
+import java.net.ConnectException;
+import java.net.ServerSocket;
 import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
 import org.htmlunit.util.MimeType;
 import org.htmlunit.util.NameValuePair;
+import org.htmlunit.util.PrimitiveWebServer;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -203,5 +207,142 @@ public class WebClientProxyAutoConfigTest extends SimpleWebTestCase {
 
         getWebClient().getPage(PAGE_URL);
         assertProxy(connection, "proxy", 8080, null, false);
+    }
+
+    /**
+     * Records the proxies; the ones with a name starting with 'down' are not available.
+     */
+    private static final class ProxyConnection extends MockWebConnection {
+        private final List<String> proxies_ = new ArrayList<>();
+
+        @Override
+        public WebResponse getResponse(final WebRequest request) throws IOException {
+            if (!SCRIPT_URL.equals(request.getUrl().toExternalForm())) {
+                final String host = String.valueOf(request.getProxyHost());
+                proxies_.add(host);
+                if (host.startsWith("down")) {
+                    throw new ConnectException(host);
+                }
+                if (host.startsWith("broken")) {
+                    throw new IOException(host);
+                }
+            }
+            return super.getResponse(request);
+        }
+    }
+
+    /**
+     * Configures the client.
+     *
+     * @param result the result of the script
+     * @return the connection
+     * @throws Exception in case of error
+     */
+    private ProxyConnection setupProxies(final String result) throws Exception {
+        final ProxyConnection connection = new ProxyConnection();
+        connection.setResponse(new URL(SCRIPT_URL), script(result), MimeType.TEXT_PLAIN);
+        connection.setDefaultResponse(DOCTYPE_HTML + "<html></html>");
+        getWebClient().setWebConnection(connection);
+        getWebClient().getOptions().getProxyConfig().setProxyAutoConfigUrl(SCRIPT_URL);
+        return connection;
+    }
+
+    /**
+     * The next entry is used, and the proxies not available are not used for the next requests.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void nextProxy() throws Exception {
+        final ProxyConnection connection = setupProxies("'PROXY down1:1; HTTPS down2:2; PROXY up:3; DIRECT'");
+        final WebClient webClient = getWebClient();
+
+        webClient.getPage(PAGE_URL);
+        assertEquals(List.of("down1", "down2", "up"), connection.proxies_);
+        assertProxy(connection, "up", 3, null, false);
+
+        connection.proxies_.clear();
+        webClient.getPage(PAGE_URL);
+        assertEquals(List.of("up"), connection.proxies_);
+
+        // load the script again
+        connection.proxies_.clear();
+        webClient.getOptions().getProxyConfig().setProxyAutoConfigUrl(SCRIPT_URL);
+        webClient.getPage(PAGE_URL);
+        assertEquals(List.of("down1", "down2", "up"), connection.proxies_);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void nextProxyDirect() throws Exception {
+        final ProxyConnection connection = setupProxies("'SOCKS5 down:1; DIRECT'");
+        getWebClient().getPage(PAGE_URL);
+        assertEquals(List.of("down", "null"), connection.proxies_);
+        assertProxy(connection, null, 0, null, false);
+    }
+
+    /**
+     * The proxies not available are the last resort, and the same request can be sent again.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void allProxiesNotAvailable() throws Exception {
+        final ProxyConnection connection = setupProxies("'PROXY down1:1; PROXY down2:2'");
+        final WebRequest request = new WebRequest(new URL(PAGE_URL));
+
+        final IOException e =
+                Assertions.assertThrows(ConnectException.class, () -> getWebClient().loadWebResponse(request));
+        assertEquals("down2", e.getMessage());
+        assertEquals("down1", e.getSuppressed()[0].getMessage());
+        assertNull(request.getProxyHost());
+
+        Assertions.assertThrows(ConnectException.class, () -> getWebClient().loadWebResponse(request));
+        assertEquals(List.of("down1", "down2", "down1", "down2"), connection.proxies_);
+    }
+
+    /**
+     * The request might be sent already, do not send it a second time.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void noNextProxyForOtherFailures() throws Exception {
+        final ProxyConnection connection = setupProxies("'PROXY broken:1; DIRECT'");
+        Assertions.assertThrows(IOException.class, () -> getWebClient().getPage(PAGE_URL));
+        assertEquals(List.of("broken"), connection.proxies_);
+    }
+
+    /**
+     * Real connections; the body of the request is sent to the second proxy.
+     *
+     * @param dir the folder for the script
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void nextProxyPost(@TempDir final Path dir) throws Exception {
+        final int closedPort;
+        try (ServerSocket socket = new ServerSocket(0)) {
+            closedPort = socket.getLocalPort();
+        }
+
+        final String response = "HTTP/1.1 200 OK\r\nContent-Length: 2\r\nContent-Type: text/plain\r\n\r\nok";
+        try (PrimitiveWebServer server = new PrimitiveWebServer(null, response, null)) {
+            final Path file = Files.writeString(dir.resolve("proxy.pac"), script("'PROXY localhost:" + closedPort
+                    + "; SOCKS localhost:" + closedPort + "; PROXY localhost:" + server.getPort() + "'"));
+            final WebClient webClient = getWebClient();
+            webClient.getOptions().getProxyConfig().setProxyAutoConfigUrl(file.toUri().toURL().toExternalForm());
+
+            final WebRequest request = new WebRequest(new URL("http://127.0.0.1:1/post"), HttpMethod.POST);
+            request.setRequestBody("content");
+            assertEquals("ok", webClient.loadWebResponse(request).getContentAsString());
+
+            assertEquals(1, server.getRequests().size());
+            final String sent = server.getRequests().get(0);
+            assertTrue(sent, sent.startsWith("POST http://127.0.0.1:1/post HTTP/1.1\r\n"));
+            assertTrue(sent, sent.endsWith("\r\n\r\ncontent"));
+        }
     }
 }

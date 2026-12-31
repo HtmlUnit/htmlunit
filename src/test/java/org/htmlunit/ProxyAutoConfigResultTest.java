@@ -15,7 +15,13 @@
 package org.htmlunit;
 
 import java.io.IOException;
+import java.net.ConnectException;
+import java.net.NoRouteToHostException;
+import java.net.SocketTimeoutException;
+import java.net.UnknownHostException;
+import java.util.List;
 
+import org.apache.hc.client5.http.ConnectTimeoutException;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -56,7 +62,7 @@ public class ProxyAutoConfigResultTest {
     public void proxy(final String value, final String host, final int port, final String scheme,
             final boolean socks) throws Exception {
         Assertions.assertEquals(new ProxyAutoConfigResult(host, port, scheme, socks),
-                ProxyAutoConfigResult.parse(value));
+                ProxyAutoConfigResult.parse(value).get(0));
     }
 
     /**
@@ -67,7 +73,43 @@ public class ProxyAutoConfigResultTest {
     @ValueSource(strings = {"DIRECT", " direct ;", "DIRECT; PROXY host:8080", "SOCKS4 host:1080; DIRECT", "", " ",
                             "null", "undefined"})
     public void direct(final String value) throws Exception {
-        Assertions.assertSame(ProxyAutoConfigResult.DIRECT, ProxyAutoConfigResult.parse(value));
+        Assertions.assertSame(ProxyAutoConfigResult.DIRECT, ProxyAutoConfigResult.parse(value).get(0));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void list() throws Exception {
+        Assertions.assertEquals(List.of(
+                        new ProxyAutoConfigResult("a", 1, null, false),
+                        new ProxyAutoConfigResult("b", 2, null, true),
+                        ProxyAutoConfigResult.DIRECT),
+                ProxyAutoConfigResult.parse("PROXY a:1; SOCKS4 x:1; SOCKS b:2; DIRECT"));
+    }
+
+    /**
+     * Only if it is sure that nothing was sent.
+     */
+    @Test
+    public void unavailable() {
+        final ProxyAutoConfigResult proxy = new ProxyAutoConfigResult("localhost", 80, null, false);
+        Assertions.assertTrue(proxy.isUnavailable(new ConnectException()));
+        Assertions.assertTrue(proxy.isUnavailable(new NoRouteToHostException()));
+        Assertions.assertTrue(proxy.isUnavailable(new UnknownHostException()));
+        Assertions.assertTrue(proxy.isUnavailable(new ConnectTimeoutException("timeout")));
+        Assertions.assertFalse(proxy.isUnavailable(new SocketTimeoutException()));
+        Assertions.assertFalse(proxy.isUnavailable(new IOException()));
+
+        final ProxyAutoConfigResult socks = new ProxyAutoConfigResult("localhost", 80, null, true);
+        Assertions.assertTrue(socks.isUnavailable(new ConnectException()));
+        // the target
+        Assertions.assertFalse(socks.isUnavailable(new UnknownHostException()));
+        Assertions.assertFalse(socks.isUnavailable(new ConnectTimeoutException("timeout")));
+        Assertions.assertTrue(new ProxyAutoConfigResult("unknown.invalid", 80, null, true)
+                .isUnavailable(new UnknownHostException()));
+
+        Assertions.assertFalse(ProxyAutoConfigResult.DIRECT.isUnavailable(new ConnectException()));
     }
 
     /**

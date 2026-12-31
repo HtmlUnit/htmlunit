@@ -58,6 +58,7 @@ import javax.net.ssl.SSLException;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.hc.client5.http.ClientProtocolException;
+import org.apache.hc.client5.http.ConnectTimeoutException;
 import org.apache.hc.client5.http.DnsResolver;
 import org.apache.hc.client5.http.SchemePortResolver;
 import org.apache.hc.client5.http.auth.AuthCache;
@@ -245,6 +246,16 @@ public class HttpWebConnection implements WebConnection {
         webClient_ = webClient;
         htmlUnitCookieSpecProvider_ = new HtmlUnitCookieSpecProvider(webClient.getBrowserVersion());
         usedOptions_ = new WebClientOptions();
+    }
+
+    /**
+     * Returns whether the timeout occurred during the connect to the server or the (http) proxy.
+     *
+     * @param failure the reason of the failed request
+     * @return {@code true} if there was no connection, therefore nothing was sent
+     */
+    static boolean isConnectTimeout(final IOException failure) {
+        return failure instanceof ConnectTimeoutException;
     }
 
     /**

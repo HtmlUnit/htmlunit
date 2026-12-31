@@ -9,6 +9,10 @@
     <body>
         <release version="6.0.0" date="xxxx xx, 2026" description="HttpClient 5, HTTP/2, JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="add" dev="rbri">
+                Proxy auto-config: if a proxy is not available, the next entry of the result is used; the proxy is avoided
+                for the next five minutes.
+            </action>
+            <action type="add" dev="rbri">
                 ProxyConfig.setProxyScheme() added; the method setProxyPort(String) (sets the scheme) is deprecated.
             </action>
             <action type="update" dev="rbri">
