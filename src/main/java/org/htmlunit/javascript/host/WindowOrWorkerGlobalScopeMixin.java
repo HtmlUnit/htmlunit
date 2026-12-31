@@ -134,7 +134,8 @@ public final class WindowOrWorkerGlobalScopeMixin {
         final Object[] params = (args.length > 2)
                 ? Arrays.copyOfRange(args, 2, args.length)
                 : JavaScriptEngine.EMPTY_ARGS;
-        return setTimeoutIntervalImpl((Window) thisObj, args[0], timeout, true, params);
+        final Window window = JavaScriptEngine.checkThis(thisObj, Window.class);
+        return setTimeoutIntervalImpl(window, args[0], timeout, true, params);
     }
 
     /**
@@ -158,7 +159,8 @@ public final class WindowOrWorkerGlobalScopeMixin {
         final Object[] params = (args.length > 2)
                 ? Arrays.copyOfRange(args, 2, args.length)
                 : JavaScriptEngine.EMPTY_ARGS;
-        return setTimeoutIntervalImpl((Window) thisObj, args[0], timeout, false, params);
+        final Window window = JavaScriptEngine.checkThis(thisObj, Window.class);
+        return setTimeoutIntervalImpl(window, args[0], timeout, false, params);
     }
 
     /**

@@ -9,6 +9,10 @@
     <body>
         <release version="6.0.0" date="xxxx xx, 2026" description="HttpClient 5, HTTP/2, JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                Functions called for a wrong 'this' (e.g. setTimeout.call({}, fn) or Headers.prototype.get.call(1, 'a')) throw
+                a TypeError.
+            </action>
+            <action type="fix" dev="rbri">
                 core-js: call(), apply(), and Reflect.apply() pass undefined, null and primitive values unchanged as 'this' to functions
                 in strict mode and to the built-in functions (e.g. Object.prototype.toString.call(null) is '[object Null]').
             </action>

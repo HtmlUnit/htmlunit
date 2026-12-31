@@ -242,7 +242,7 @@ public class DOMImplementation extends HtmlUnitScriptable {
                     + "3 arguments required, but only " + args.length + " present.");
         }
 
-        final DOMImplementation implementation = (DOMImplementation) thisObj;
+        final DOMImplementation implementation = JavaScriptEngine.checkThis(thisObj, DOMImplementation.class);
         final String qualifiedName = JavaScriptEngine.toString(args[0]);
         final String publicId = JavaScriptEngine.toString(args[1]);
         final String systemId = JavaScriptEngine.toString(args[2]);

@@ -661,7 +661,7 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
     @JsxAnyReturnType
     public static Object queueMicrotask(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
-        return WindowOrWorkerGlobalScopeMixin.queueMicrotask(thisObj, args);
+        return WindowOrWorkerGlobalScopeMixin.queueMicrotask(JavaScriptEngine.checkThis(thisObj, Window.class), args);
     }
 
     /**
@@ -2381,7 +2381,7 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
         }
 
         final Window sender = (Window) getGlobalThis(scope);
-        final Window receiver = (Window) thisObj;
+        final Window receiver = JavaScriptEngine.checkThis(thisObj, Window.class);
 
         final WebWindow webWindow = sender.getWebWindow();
         final Page page = webWindow.getEnclosedPage();

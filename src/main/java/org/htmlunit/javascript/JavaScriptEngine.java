@@ -45,6 +45,7 @@ import org.htmlunit.corejs.javascript.Callable;
 import org.htmlunit.corejs.javascript.Context;
 import org.htmlunit.corejs.javascript.ContextAction;
 import org.htmlunit.corejs.javascript.ContextFactory;
+import org.htmlunit.corejs.javascript.Delegator;
 import org.htmlunit.corejs.javascript.EcmaError;
 import org.htmlunit.corejs.javascript.Function;
 import org.htmlunit.corejs.javascript.FunctionObject;
@@ -1447,6 +1448,26 @@ public class JavaScriptEngine implements AbstractJavaScriptEngine<Script> {
      */
     public static EcmaError syntaxError(final String message, final Throwable cause) {
         return withCause(ScriptRuntime.syntaxError(message), cause);
+    }
+
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Checks the {@code this} object of a call of a host function; scripts can call the functions for every
+     * object (e.g. {@code Headers.prototype.get.call(1, 'a')}).
+     *
+     * @param <T> the type of the host object
+     * @param thisObj the object the function is called for
+     * @param type the class the function belongs to
+     * @return the host object
+     * @throws EcmaError (TypeError) if the object has a different type
+     */
+    public static <T> T checkThis(final Object thisObj, final Class<T> type) {
+        final Object target = thisObj instanceof Delegator delegator ? delegator.getDelegee() : thisObj;
+        if (!type.isInstance(target)) {
+            throw typeError("Illegal invocation");
+        }
+        return type.cast(target);
     }
 
     /**

@@ -98,7 +98,7 @@ public class XPathEvaluator extends HtmlUnitScriptable {
             throw JavaScriptEngine.typeError("createExpression: At least 1 argument required, but only 0 passed.");
         }
 
-        final XPathEvaluator evaluator = (XPathEvaluator) thisObj;
+        final XPathEvaluator evaluator = JavaScriptEngine.checkThis(thisObj, XPathEvaluator.class);
         final DomNode document = evaluator.getWindow().getDocument().getDomNodeOrDie();
         return XPathExpression.create(evaluator, JavaScriptEngine.toString(args[0]),
                 args.length > 1 ? args[1] : null, document.getPage().hasCaseSensitiveTagNames());

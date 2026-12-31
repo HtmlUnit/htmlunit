@@ -720,7 +720,7 @@ public class Document extends Node {
             throw JavaScriptEngine.typeError("createExpression: At least 1 argument required, but only 0 passed.");
         }
 
-        final Document document = (Document) thisObj;
+        final Document document = JavaScriptEngine.checkThis(thisObj, Document.class);
         return XPathExpression.create(document, JavaScriptEngine.toString(args[0]),
                 args.length > 1 ? args[1] : null, document.getPage().hasCaseSensitiveTagNames());
     }
@@ -3893,7 +3893,7 @@ public class Document extends Node {
                     + "2 arguments required, but only " + args.length + " present.");
         }
 
-        final Document document = (Document) thisObj;
+        final Document document = JavaScriptEngine.checkThis(thisObj, Document.class);
         final String target = JavaScriptEngine.toString(args[0]);
         final String data = JavaScriptEngine.toString(args[1]);
 

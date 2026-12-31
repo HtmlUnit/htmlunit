@@ -4138,4 +4138,64 @@ public class Window2Test extends WebDriverTestCase {
         final WebDriver driver = loadPage2(html);
         verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true", "true", "true", "true", "true", "true", "true", "true", "true", "true", "true",
+                "true", "true", "true", "true", "true"})
+    public void illegalInvocation() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var fn = function() { };\n"
+            + "    for (var receiver of [5, 'a', {}, document]) {\n"
+            + "      for (var f of [() => setTimeout.call(receiver, fn, 1), () => setInterval.call(receiver, fn, 1),\n"
+            + "        () => postMessage.call(receiver, 'a', '*'), () => queueMicrotask.call(receiver, fn)]) {\n"
+            + "        try {\n"
+            + "          f();\n"
+            + "          log('no error');\n"
+            + "        } catch(e) { log(e instanceof TypeError); }\n"
+            + "      }\n"
+            + "    }\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true", "true", "true", "undefined", "undefined"})
+    public void detachedFunctions() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    'use strict';\n"
+            + "    var timeout = window.setTimeout;\n"
+            + "    log(timeout(function() { }, 1) > 0);\n"
+            + "    log(timeout.call(null, function() { }, 1) > 0);\n"
+            + "    log(timeout.call(undefined, function() { }, 1) > 0);\n"
+            + "\n"
+            + "    var microtask = window.queueMicrotask;\n"
+            + "    log(microtask(function() { }));\n"
+            + "\n"
+            + "    var post = window.postMessage;\n"
+            + "    log(post('a', '*'));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

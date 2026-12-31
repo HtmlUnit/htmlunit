@@ -400,7 +400,8 @@ public class DedicatedWorkerGlobalScope extends WorkerGlobalScope {
     @JsxFunction
     public static void importScripts(final Context cx, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function funObj) throws IOException {
-        final DedicatedWorkerGlobalScope workerScope = (DedicatedWorkerGlobalScope) thisObj;
+        final DedicatedWorkerGlobalScope workerScope =
+                JavaScriptEngine.checkThis(thisObj, DedicatedWorkerGlobalScope.class);
 
         final WebClient webClient = workerScope.owningWindow_.getWebWindow().getWebClient();
         for (final Object arg : args) {
@@ -506,7 +507,7 @@ public class DedicatedWorkerGlobalScope extends WorkerGlobalScope {
     public static Object setTimeout(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
         return WindowOrWorkerGlobalScopeMixin.setTimeout(context,
-                ((DedicatedWorkerGlobalScope) thisObj).owningWindow_, args, function);
+                JavaScriptEngine.checkThis(thisObj, DedicatedWorkerGlobalScope.class).owningWindow_, args, function);
     }
 
     /**
@@ -526,7 +527,7 @@ public class DedicatedWorkerGlobalScope extends WorkerGlobalScope {
     public static Object setInterval(final Context context, final VarScope scope,
             final Scriptable thisObj, final Object[] args, final Function function) {
         return WindowOrWorkerGlobalScopeMixin.setInterval(context,
-                ((DedicatedWorkerGlobalScope) thisObj).owningWindow_, args, function);
+                JavaScriptEngine.checkThis(thisObj, DedicatedWorkerGlobalScope.class).owningWindow_, args, function);
     }
 
     /**
