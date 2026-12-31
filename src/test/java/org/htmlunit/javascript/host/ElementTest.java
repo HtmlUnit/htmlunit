@@ -3340,4 +3340,272 @@ public class ElementTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"HierarchyRequestError/DOMException", "<p id=\"p\"><b id=\"b\"></b></p>"})
+    public void insertAdjacentElementParentBeforeBegin() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    try {\n"
+            + "      document.getElementById('b').insertAdjacentElement('beforebegin', document.getElementById('p'));\n"
+            + "      log('inserted');\n"
+            + "    } catch(e) { logEx(e); }\n"
+            + "    log(document.getElementById('d').innerHTML);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'><div id='d'><p id='p'><b id='b'></b></p></div></body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"HierarchyRequestError/DOMException", "<p id=\"p\"><b id=\"b\"></b></p>"})
+    public void insertAdjacentElementParentAfterEnd() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    try {\n"
+            + "      document.getElementById('b').insertAdjacentElement('afterend', document.getElementById('p'));\n"
+            + "      log('inserted');\n"
+            + "    } catch(e) { logEx(e); }\n"
+            + "    log(document.getElementById('d').innerHTML);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'><div id='d'><p id='p'><b id='b'></b></p></div></body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"HierarchyRequestError/DOMException", "<p id=\"p\"><b id=\"b\"></b></p>"})
+    public void insertAdjacentElementParentAfterBegin() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    try {\n"
+            + "      document.getElementById('b').insertAdjacentElement('afterbegin', document.getElementById('p'));\n"
+            + "      log('inserted');\n"
+            + "    } catch(e) { logEx(e); }\n"
+            + "    log(document.getElementById('d').innerHTML);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'><div id='d'><p id='p'><b id='b'></b></p></div></body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"HierarchyRequestError/DOMException", "<p id=\"p\"><b id=\"b\"></b></p>"})
+    public void insertAdjacentElementParentBeforeEnd() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    try {\n"
+            + "      document.getElementById('b').insertAdjacentElement('beforeend', document.getElementById('p'));\n"
+            + "      log('inserted');\n"
+            + "    } catch(e) { logEx(e); }\n"
+            + "    log(document.getElementById('d').innerHTML);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'><div id='d'><p id='p'><b id='b'></b></p></div></body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"HierarchyRequestError/DOMException", "<p id=\"p\"><b id=\"b\"></b></p>"})
+    public void insertAdjacentElementItselfAfterBegin() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    try {\n"
+            + "      document.getElementById('p').insertAdjacentElement('afterbegin', document.getElementById('p'));\n"
+            + "      log('inserted');\n"
+            + "    } catch(e) { logEx(e); }\n"
+            + "    log(document.getElementById('d').innerHTML);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'><div id='d'><p id='p'><b id='b'></b></p></div></body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"HierarchyRequestError/DOMException", "<p id=\"p\"><b id=\"b\"></b></p>"})
+    public void insertAdjacentElementItselfBeforeEnd() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    try {\n"
+            + "      document.getElementById('p').insertAdjacentElement('beforeend', document.getElementById('p'));\n"
+            + "      log('inserted');\n"
+            + "    } catch(e) { logEx(e); }\n"
+            + "    log(document.getElementById('d').innerHTML);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'><div id='d'><p id='p'><b id='b'></b></p></div></body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"p", "<p id=\"p\"><b id=\"b\"></b></p>"})
+    public void insertAdjacentElementItselfBeforeBegin() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var p = document.getElementById('p');\n"
+            + "    log(p.insertAdjacentElement('beforebegin', p).id);\n"
+            + "    log(document.getElementById('d').innerHTML);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'><div id='d'><p id='p'><b id='b'></b></p></div></body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("HierarchyRequestError/DOMException")
+    public void insertAdjacentElementDocumentElementBeforeBegin() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    try {\n"
+            + "      document.documentElement.insertAdjacentElement('beforebegin', document.createElement('i'));\n"
+            + "      log('inserted');\n"
+            + "    } catch(e) { logEx(e); }\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'><div id='d'><p id='p'><b id='b'></b></p></div></body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("HierarchyRequestError/DOMException")
+    public void insertAdjacentTextDocumentElementBeforeBegin() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    try {\n"
+            + "      document.documentElement.insertAdjacentText('beforebegin', 'text');\n"
+            + "      log('inserted');\n"
+            + "    } catch(e) { logEx(e); }\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'><div id='d'><p id='p'><b id='b'></b></p></div></body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"p", "<p id=\"p\"><b id=\"b\"></b></p>"})
+    public void insertAdjacentElementItselfAfterEnd() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var p = document.getElementById('p');\n"
+            + "    log(p.insertAdjacentElement('afterend', p).id);\n"
+            + "    log(document.getElementById('d').innerHTML);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'><div id='d'><p id='p'><b id='b'></b></p></div></body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("HierarchyRequestError/DOMException")
+    public void insertAdjacentElementDocumentElementAfterEnd() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    try {\n"
+            + "      document.documentElement.insertAdjacentElement('afterend', document.createElement('i'));\n"
+            + "      log('inserted');\n"
+            + "    } catch(e) { logEx(e); }\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'><div id='d'><p id='p'><b id='b'></b></p></div></body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("HierarchyRequestError/DOMException")
+    public void insertAdjacentTextDocumentElementAfterEnd() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    try {\n"
+            + "      document.documentElement.insertAdjacentText('afterend', 'text');\n"
+            + "      log('inserted');\n"
+            + "    } catch(e) { logEx(e); }\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'><div id='d'><p id='p'><b id='b'></b></p></div></body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

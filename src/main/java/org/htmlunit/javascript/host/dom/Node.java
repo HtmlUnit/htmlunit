@@ -392,6 +392,19 @@ public class Node extends EventTarget {
     }
 
     /**
+     * Inserts the node into the given parent after checking that this is possible; if the node already has a
+     * parent it is moved.
+     *
+     * @param parent the future parent of the node
+     * @param newNode the node to insert
+     * @param refNode the child of the parent the node is inserted before, {@code null} to append the node
+     */
+    protected static void insertNode(final DomNode parent, final DomNode newNode, final DomNode refNode) {
+        final Node parentNode = parent.getScriptableObject();
+        parentNode.insertNode(newNode, refNode);
+    }
+
+    /**
      * Throws an exception if it is not possible to insert the node.
      *
      * @param newNode the node to insert

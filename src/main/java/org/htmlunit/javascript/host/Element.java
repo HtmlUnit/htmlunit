@@ -805,21 +805,7 @@ public class Element extends Node {
     @JsxFunction
     public Node insertAdjacentElement(final String where, final Object insertedElement) {
         if (insertedElement instanceof Node insertedElementNode) {
-            final DomNode childNode = insertedElementNode.getDomNodeOrDie();
-            final Object[] values = getInsertAdjacentLocation(where);
-            if (values == null) {
-                return null;
-            }
-            final DomNode node = (DomNode) values[0];
-            final boolean append = ((Boolean) values[1]).booleanValue();
-
-            if (append) {
-                node.appendChild(childNode);
-            }
-            else {
-                node.insertBefore(childNode);
-            }
-            return insertedElementNode;
+            return insertAdjacent(where, insertedElementNode.getDomNodeOrDie()) ? insertedElementNode : null;
         }
         throw JavaScriptEngine.reportRuntimeError("Passed object is not an element: " + insertedElement);
     }
@@ -834,28 +820,37 @@ public class Element extends Node {
      */
     @JsxFunction
     public void insertAdjacentText(final String where, final String text) {
+        insertAdjacent(where, new DomText(getDomNodeOrDie().getPage(), text));
+    }
+
+    /**
+     * Inserts the given node at the specified position relative to this element.
+     *
+     * @param where specifies where to insert the node; one of {@code beforebegin},
+     *        {@code afterbegin}, {@code beforeend}, or {@code afterend} (case-insensitive)
+     * @param newNode the node to insert
+     * @return {@code false} if the node should be placed beside this element and this element has no parent
+     */
+    private boolean insertAdjacent(final String where, final DomNode newNode) {
         final Object[] values = getInsertAdjacentLocation(where);
         if (values == null) {
-            return;
+            return false;
         }
         final DomNode node = (DomNode) values[0];
         final boolean append = ((Boolean) values[1]).booleanValue();
 
-        final DomText domText = new DomText(node.getPage(), text);
-        // add the new nodes
         if (append) {
-            node.appendChild(domText);
+            insertNode(node, newNode, null);
         }
         else {
-            node.insertBefore(domText);
+            insertNode(node.getParentNode(), newNode, node);
         }
+        return true;
     }
 
     /**
      * Returns the target node and insertion mode for the given adjacent position string.
-     * Used by {@link #insertAdjacentHTML(String, String)},
-     * {@link #insertAdjacentElement(String, Object)}, and
-     * {@link #insertAdjacentText(String, String)}.
+     * Used by {@link #insertAdjacentHTML(String, String)} and {@link #insertAdjacent(String, DomNode)}.
      *
      * @param where specifies where to insert; one of {@code beforebegin},
      *        {@code afterbegin}, {@code beforeend}, or {@code afterend} (case-insensitive)
