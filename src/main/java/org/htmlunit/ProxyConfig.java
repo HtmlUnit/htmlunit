@@ -109,11 +109,21 @@ public class ProxyConfig implements Serializable {
     }
 
     /**
-     * Sets the proxy scheme (not the port).
+     * Sets the proxy scheme.
      * @param proxyScheme the scheme (http/https) used to connect to the proxy itself; {@code null} defaults to http
      */
-    public void setProxyPort(final String proxyScheme) {
+    public void setProxyScheme(final String proxyScheme) {
         proxyScheme_ = proxyScheme;
+    }
+
+    /**
+     * Sets the proxy scheme (not the port).
+     * @param proxyScheme the scheme (http/https) used to connect to the proxy itself; {@code null} defaults to http
+     * @deprecated as of version 6.0.0; use {@link #setProxyScheme(String)} instead
+     */
+    @Deprecated
+    public void setProxyPort(final String proxyScheme) {
+        setProxyScheme(proxyScheme);
     }
 
     /**

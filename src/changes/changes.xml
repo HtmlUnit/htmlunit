@@ -8,6 +8,9 @@
 
     <body>
         <release version="6.0.0" date="xxxx xx, 2026" description="HttpClient 5, HTTP/2, JS Threading, docu, WebAuthn, styling, Bugfixes">
+            <action type="add" dev="rbri">
+                ProxyConfig.setProxyScheme() added; the method setProxyPort(String) (sets the scheme) is deprecated.
+            </action>
             <action type="fix" dev="rbri">
                 Proxy auto-config: the entries HTTPS, HTTP, and SOCKS5 are supported, the port is optional, and unsupported
                 entries are skipped. If there is no supported entry, the request fails; there is no longer a direct connection.
