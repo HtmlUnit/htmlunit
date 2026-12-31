@@ -44,8 +44,6 @@ import org.htmlunit.platform.canvas.rendering.RenderingBackend.PatternRepetition
 import org.htmlunit.platform.canvas.rendering.RenderingBackend.TextAlign;
 import org.htmlunit.platform.canvas.rendering.RenderingBackend.TextBaseline;
 import org.htmlunit.platform.canvas.rendering.RenderingBackend.WindingRule;
-import org.htmlunit.protocol.data.DataURLConnection;
-import org.htmlunit.util.MimeType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -576,16 +574,15 @@ public class CanvasRenderingContext2D extends HtmlUnitScriptable {
     }
 
     /**
-     * Returns the Data URL.
+     * Encodes the content of the canvas.
      *
-     * @param type an optional type
-     * @return the dataURL
+     * @param mimeType the mime type of the image format
+     * @param quality the quality (between 0 and 1) for formats with lossy compression
+     * @return the bytes of the image or {@code null} if the image can't be encoded
      */
-    public String toDataURL(final String type) {
+    public byte[] encode(final String mimeType, final double quality) {
         try {
-            final String mimeType = type == null ? MimeType.IMAGE_PNG : type;
-            return DataURLConnection.DATA_PREFIX + mimeType + ";base64,"
-                    + getRenderingBackend().encodeToString(mimeType);
+            return getRenderingBackend().encode(mimeType, quality);
         }
         catch (final IOException ex) {
             throw JavaScriptEngine.throwAsScriptRuntimeEx(ex);

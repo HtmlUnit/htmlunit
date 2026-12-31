@@ -44,16 +44,22 @@ import java.util.Arrays;
 import java.util.Base64;
 import java.util.Deque;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Supplier;
 
+import javax.imageio.IIOImage;
 import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
+import javax.imageio.ImageWriteParam;
+import javax.imageio.ImageWriter;
+import javax.imageio.stream.ImageOutputStream;
 
 import org.htmlunit.platform.image.ImageIOImageData;
+import org.htmlunit.util.MimeType;
 import org.htmlunit.util.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -569,6 +575,44 @@ public class AwtRenderingBackend implements RenderingBackend {
 
             final byte[] imageBytes = bos.toByteArray();
             return new String(Base64.getEncoder().encode(imageBytes), StandardCharsets.US_ASCII);
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public byte[] encode(final String mimeType, final double quality) throws IOException {
+        final Iterator<ImageWriter> writers = ImageIO.getImageWritersByMIMEType(mimeType);
+        if (!writers.hasNext()) {
+            return null;
+        }
+
+        BufferedImage image = image_;
+        final boolean jpeg = MimeType.IMAGE_JPEG.equals(mimeType);
+        if (jpeg) {
+            // there is no alpha channel; like in the browsers the image is drawn on a black background
+            image = new BufferedImage(image_.getWidth(), image_.getHeight(), BufferedImage.TYPE_INT_RGB);
+            final Graphics2D graphics = image.createGraphics();
+            graphics.drawImage(image_, 0, 0, null);
+            graphics.dispose();
+        }
+
+        final ImageWriter writer = writers.next();
+        try (ByteArrayOutputStream bos = new ByteArrayOutputStream();
+                ImageOutputStream ios = ImageIO.createImageOutputStream(bos)) {
+            final ImageWriteParam param = writer.getDefaultWriteParam();
+            if (jpeg) {
+                param.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
+                param.setCompressionQuality((float) quality);
+            }
+            writer.setOutput(ios);
+            writer.write(null, new IIOImage(image, null, null), param);
+            ios.flush();
+            return bos.toByteArray();
+        }
+        finally {
+            writer.dispose();
         }
     }
 

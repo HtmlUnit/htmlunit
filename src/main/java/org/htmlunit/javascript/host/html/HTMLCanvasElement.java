@@ -17,6 +17,8 @@ package org.htmlunit.javascript.host.html;
 import static org.htmlunit.BrowserVersionFeatures.JS_CANVAS_DATA_URL_CHROME_PNG;
 import static org.htmlunit.BrowserVersionFeatures.JS_CANVAS_RESIZE_RESETS_ORIGIN_CLEAN;
 
+import java.util.Base64;
+
 import org.htmlunit.html.HtmlCanvas;
 import org.htmlunit.javascript.HtmlUnitScriptable;
 import org.htmlunit.javascript.JavaScriptEngine;
@@ -27,7 +29,9 @@ import org.htmlunit.javascript.configuration.JsxGetter;
 import org.htmlunit.javascript.configuration.JsxSetter;
 import org.htmlunit.javascript.host.canvas.CanvasRenderingContext2D;
 import org.htmlunit.javascript.host.dom.DOMException;
+import org.htmlunit.protocol.data.DataURLConnection;
 import org.htmlunit.util.HtmlUtils;
+import org.htmlunit.util.MimeType;
 
 /**
  * The JavaScript object {@code HTMLCanvasElement}.
@@ -40,6 +44,9 @@ import org.htmlunit.util.HtmlUtils;
  */
 @JsxClass(domClass = HtmlCanvas.class)
 public class HTMLCanvasElement extends HTMLElement {
+
+    /** The quality used if there is no (valid) one. */
+    public static final double DEFAULT_QUALITY = 0.92;
 
     private CanvasRenderingContext2D context2d_;
     // false as soon as cross-origin data was drawn into the canvas; see resetBitmap()
@@ -156,29 +163,69 @@ public class HTMLCanvasElement extends HTMLElement {
 
     /**
      * Gets the data: URL representation of the canvas element.
-     * Here we return an empty image.
+     * The supported types are png and jpeg; like in the browsers png is used for all the others.
      * @param type the type (optional)
+     * @param quality the quality (optional, a number between 0 and 1)
      * @return the data URL
      */
     @JsxFunction
-    public String toDataURL(final Object type) {
+    public String toDataURL(final Object type, final Object quality) {
+        checkOriginClean("toDataURL");
+
+        if (getWidth() == 0 || getHeight() == 0) {
+            return "data:,";
+        }
+
+        final String mimeType = toImageType(type);
+        if (context2d_ == null && MimeType.IMAGE_PNG.equals(mimeType)
+                && getWidth() == 300 && getHeight() == 150) {
+            return emptyPng();
+        }
+
+        final byte[] image = encode(mimeType, toQuality(quality));
+        return DataURLConnection.DATA_PREFIX + mimeType + ";base64,"
+                + (image == null ? "" : Base64.getEncoder().encodeToString(image));
+    }
+
+    private void checkOriginClean(final String functionName) {
         if (!originClean_) {
             throw JavaScriptEngine.asJavaScriptException(this,
-                    "Failed to execute 'toDataURL' on 'HTMLCanvasElement': Tainted canvases may not be exported.",
+                    "Failed to execute '" + functionName
+                    + "' on 'HTMLCanvasElement': Tainted canvases may not be exported.",
                     DOMException.SECURITY_ERR);
         }
+    }
 
-        if (context2d_ != null) {
-            final String typeInUse;
-            if (JavaScriptEngine.isUndefined(type)) {
-                typeInUse = null;
-            }
-            else {
-                typeInUse = JavaScriptEngine.toString(type);
-            }
-            return context2d_.toDataURL(typeInUse);
+    private static String toImageType(final Object type) {
+        if (!JavaScriptEngine.isUndefined(type)
+                && MimeType.IMAGE_JPEG.equalsIgnoreCase(JavaScriptEngine.toString(type))) {
+            return MimeType.IMAGE_JPEG;
         }
+        return MimeType.IMAGE_PNG;
+    }
 
+    private static double toQuality(final Object quality) {
+        // only numbers are supported, there is no conversion
+        if (quality instanceof Number number) {
+            final double value = number.doubleValue();
+            if (value >= 0 && value <= 1) {
+                return value;
+            }
+        }
+        return DEFAULT_QUALITY;
+    }
+
+    private byte[] encode(final String mimeType, final double quality) {
+        // a canvas without a context is transparent; getContext() is still possible afterwards
+        if (context2d_ == null) {
+            final CanvasRenderingContext2D context = initHostObject(new CanvasRenderingContext2D(this));
+            return context.encode(mimeType, quality);
+        }
+        return context2d_.encode(mimeType, quality);
+    }
+
+    // the image of a canvas (300x150) without a context, the same bytes as in the browsers
+    private String emptyPng() {
         if (getBrowserVersion().hasFeature(JS_CANVAS_DATA_URL_CHROME_PNG)) {
             return "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAASwAAACWCAYAAABkW7XSAAAEYklEQVR4Xu3UAQkAAAwCwdm/"
                 + "9HI83BLIOdw5AgQIRAQWySkmAQIEzmB5AgIEMgIGK1OVoAQIGCw/QIBARsBgZaoSlAABg+UHCBDICBisTFWCEiBgsPwAAQIZAYO"
