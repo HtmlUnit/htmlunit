@@ -32,7 +32,7 @@
             <action type="fix" dev="Rene Schwietzke">
                 neko: Documents declaring UTF-16 in a meta tag or the xml declaration are decoded as UTF-8.
             </action>
-            <action type="fix" dev="rbri" due-to="dayfarer">
+            <action type="fix" dev="dayfarer">
                 input type number: step='any' disables the step check; a step that is not greater than zero uses the
                 default step (1), a step of zero no longer throws an ArithmeticException.
             </action>
