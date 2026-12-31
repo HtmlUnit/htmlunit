@@ -129,6 +129,7 @@ import org.apache.hc.core5.http.io.entity.BasicHttpEntity;
 import org.apache.hc.core5.http.io.entity.ByteArrayEntity;
 import org.apache.hc.core5.http.message.BasicClassicHttpResponse;
 import org.apache.hc.core5.http.message.BasicHeader;
+import org.apache.hc.core5.http.message.BasicHttpRequest;
 import org.apache.hc.core5.http.nio.AsyncEntityProducer;
 import org.apache.hc.core5.http.nio.AsyncResponseConsumer;
 import org.apache.hc.core5.http.nio.CapacityChannel;
@@ -144,6 +145,7 @@ import org.apache.hc.core5.http2.HttpVersionPolicy;
 import org.apache.hc.core5.http2.config.H2Config;
 import org.apache.hc.core5.io.CloseMode;
 import org.apache.hc.core5.reactor.IOReactorConfig;
+import org.apache.hc.core5.util.TextUtils;
 import org.apache.hc.core5.util.TimeValue;
 import org.apache.hc.core5.util.Timeout;
 import org.htmlunit.WebRequest.HttpHint;
@@ -1641,6 +1643,8 @@ public class HttpWebConnection implements WebConnection {
             if (!(context.getAttribute(REQUEST_STATE) instanceof RequestState state)) {
                 return;
             }
+            encodeProxyRequestUri(request);
+
             final HttpClientContext clientContext = HttpClientContext.cast(context);
             final boolean http2 = isHttp2(clientContext);
 
@@ -1660,6 +1664,22 @@ public class HttpWebConnection implements WebConnection {
                     && !request.containsHeader(HttpHeader.CONTENT_TYPE)) {
                 state.contentTypePlaceholder_ = new BasicHeader(HttpHeader.CONTENT_TYPE, "placeholder");
                 request.addHeader(state.contentTypePlaceholder_);
+            }
+        }
+
+        /**
+         * The request line of a plain request to a proxy contains the complete url. HttpCore 5.5.1 decodes
+         * the name of an internationalized host (punycode) and uses the decoded one for this url.
+         *
+         * @param request the request, this is already the copy made for the proxy
+         */
+        private static void encodeProxyRequestUri(final HttpRequest request) {
+            if (request instanceof BasicHttpRequest basicRequest
+                    && !request.getRequestUri().startsWith("/")
+                    && !TextUtils.isAllASCII(request.getRequestUri())) {
+                // toString() encodes the name of the host
+                basicRequest.setPath(request.getScheme() + "://" + request.getAuthority() + request.getPath());
+                basicRequest.setAbsoluteRequestUri(false);
             }
         }
     }

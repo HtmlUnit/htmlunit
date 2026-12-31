@@ -54,6 +54,55 @@ public class HttpWebConnectionRequestLineTest extends SimpleWebTestCase {
     }
 
     /**
+     * The request line for a proxy contains the encoded name of the host (punycode).
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void proxyInternationalizedHost() throws Exception {
+        final WebClient webClient = getWebClient();
+        try (PrimitiveWebServer server = new PrimitiveWebServer(null, RESPONSE, RESPONSE)) {
+            webClient.getOptions().setProxyConfig(new ProxyConfig("localhost", server.getPort(), null));
+            webClient.getPage("http://m\u00fcller.invalid:81/a%?b");
+            webClient.getPage("http://\u0436.invalid");
+
+            final String sent = server.getRequests().get(0);
+            assertEquals("GET http://xn--mller-kva.invalid:81/a%?b HTTP/1.1", requestLine(sent));
+            assertTrue(sent, sent.contains("\r\nHost: xn--mller-kva.invalid:81\r\n"));
+            assertEquals("GET http://xn--f1a.invalid/ HTTP/1.1", requestLine(server.getRequests().get(1)));
+        }
+    }
+
+    /**
+     * The same for a request sent again because of the authentication.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void proxyInternationalizedHostAuthentication() throws Exception {
+        final String unauthorized = "HTTP/1.1 407 Proxy Authentication Required\r\n"
+                + "Proxy-Authenticate: Digest realm=\"test\", qop=\"auth\", nonce=\"abc\", opaque=\"def\"\r\n"
+                + "Content-Length: 0\r\n"
+                + "Connection: close\r\n"
+                + "\r\n";
+
+        final WebClient webClient = getWebClient();
+        try (PrimitiveWebServer server = new PrimitiveWebServer(null, unauthorized, RESPONSE)) {
+            webClient.getOptions().setProxyConfig(new ProxyConfig("localhost", server.getPort(), null));
+            final DefaultCredentialsProvider provider = new DefaultCredentialsProvider();
+            provider.addCredentials("user", "password".toCharArray());
+            webClient.setCredentialsProvider(provider);
+            webClient.getPage("http://m\u00fcller.invalid/a");
+
+            assertEquals(2, server.getRequests().size());
+            assertEquals("GET http://xn--mller-kva.invalid/a HTTP/1.1", requestLine(server.getRequests().get(0)));
+            final String sent = server.getRequests().get(1);
+            assertEquals("GET http://xn--mller-kva.invalid/a HTTP/1.1", requestLine(sent));
+            assertTrue(sent, sent.contains("uri=\"http://xn--mller-kva.invalid/a\""));
+        }
+    }
+
+    /**
      * The headers and the body are not changed.
      *
      * @throws Exception if the test fails
