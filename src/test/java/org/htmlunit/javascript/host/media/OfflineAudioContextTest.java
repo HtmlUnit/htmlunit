@@ -266,4 +266,34 @@ public class OfflineAudioContextTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * The context is the 'this' of the callback.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"[object OfflineAudioContext]", "[object OfflineAudioContext]"})
+    public void decodeAudioDataThis() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var audioCtx = new OfflineAudioContext(2, 44100 * 40, 44100);\n"
+            + "    var error = function() { log(this); };\n"
+            + "    var errorStrict = function() {\n"
+            + "      'use strict';\n"
+            + "      log(this);\n"
+            + "      audioCtx.decodeAudioData(new ArrayBuffer(0), function() { }, error);\n"
+            + "    };\n"
+            + "    var promise = audioCtx.decodeAudioData(new ArrayBuffer(0), function() { }, errorStrict);\n"
+            + "    if (promise) { promise.catch(function() { }); }\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body></html>";
+
+        loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, getWebDriver(), getExpectedAlerts());
+    }
 }
