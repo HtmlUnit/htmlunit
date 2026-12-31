@@ -9,6 +9,14 @@
     <body>
         <release version="6.0.0" date="xxxx xx, 2026" description="HttpClient 5, HTTP/2, JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                core-js: call(), apply(), and Reflect.apply() pass undefined, null and primitive values unchanged as 'this' to functions
+                in strict mode and to the built-in functions (e.g. Object.prototype.toString.call(null) is '[object Null]').
+            </action>
+            <action type="fix" dev="rbri">
+                Getters and setters of the host objects called for a wrong object throw a TypeError; this was a java exception
+                that can't be caught by the script. For null and undefined the ones of the window are called for the window.
+            </action>
+            <action type="fix" dev="rbri">
                 The percent-encoded characters of a javascript: url are decoded as UTF-8 (location, window.open(), links, forms, and
                 the src of a frame).
             </action>

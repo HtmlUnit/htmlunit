@@ -411,12 +411,11 @@ public class HtmlUnitContextFactory extends ContextFactory {
     protected boolean hasFeature(final Context cx, final int featureIndex) {
         return switch (featureIndex) {
             case Context.FEATURE_RESERVED_KEYWORD_AS_IDENTIFIER,
-                 Context.FEATURE_OLD_UNDEF_NULL_THIS,
                  Context.FEATURE_LITTLE_ENDIAN,
                  Context.FEATURE_LOCATION_INFORMATION_IN_ERROR,
                  Context.FEATURE_INTL_402,
                  Context.FEATURE_HTMLUNIT_FN_ARGUMENTS_IS_RO_VIEW -> true;
-            case Context.FEATURE_E4X -> false;
+            case Context.FEATURE_E4X, Context.FEATURE_OLD_UNDEF_NULL_THIS -> false;
             case Context.FEATURE_HTMLUNIT_MEMBERBOX_NAME -> browserVersion_.hasFeature(JS_PROPERTY_DESCRIPTOR_NAME);
             case Context.FEATURE_HTMLUNIT_ARRAY_SORT_COMPERATOR_ACCEPTS_BOOL ->
                 browserVersion_.hasFeature(JS_ARRAY_SORT_ACCEPTS_INCONSISTENT_COMPERATOR);

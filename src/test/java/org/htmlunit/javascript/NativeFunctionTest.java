@@ -555,4 +555,198 @@ public class NativeFunctionTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"number 5", "number 5", "number 5", "number 5", "string a", "string a", "string a",
+                "string a", "boolean true", "boolean true", "boolean true", "boolean true",
+                "symbol Symbol(s)", "symbol Symbol(s)", "symbol Symbol(s)", "symbol Symbol(s)",
+                "bigint 10", "bigint 10", "bigint 10", "bigint 10", "null", "null", "null", "null",
+                "undefined undefined", "undefined undefined", "undefined undefined", "undefined undefined",
+                "undefined undefined", "undefined undefined", "undefined undefined"})
+    public void thisStrict() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function desc(o) {\n"
+            + "    if (o === window) return 'window';\n"
+            + "    if (o === null) return 'null';\n"
+            + "    if (typeof o === 'object') return 'object ' + Object.prototype.toString.call(o);\n"
+            + "    return typeof o + ' ' + String(o);\n"
+            + "  }\n"
+            + "\n"
+            + "  var receivers = [5, 'a', true, Symbol('s'), 10n, null, undefined];\n"
+            + "\n"
+            + "\n"
+            + "  function strict() {\n"
+            + "    'use strict';\n"
+            + "    return this;\n"
+            + "  }\n"
+            + "\n"
+            + "  function test() {\n"
+            + "    for (var receiver of receivers) {\n"
+            + "      log(desc(strict.call(receiver)));\n"
+            + "      log(desc(strict.apply(receiver, [])));\n"
+            + "      log(desc(strict.bind(receiver)()));\n"
+            + "      log(desc(Reflect.apply(strict, receiver, [])));\n"
+            + "    }\n"
+            + "    log(desc(strict.call()));\n"
+            + "    log(desc(strict.apply()));\n"
+            + "    log(desc(strict()));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"object [object Number]", "object [object Number]", "object [object Number]",
+                "object [object Number]", "object [object String]", "object [object String]",
+                "object [object String]", "object [object String]", "object [object Boolean]",
+                "object [object Boolean]", "object [object Boolean]", "object [object Boolean]",
+                "object [object Symbol]", "object [object Symbol]", "object [object Symbol]",
+                "object [object Symbol]", "object [object BigInt]", "object [object BigInt]",
+                "object [object BigInt]", "object [object BigInt]", "window", "window", "window", "window",
+                "window", "window", "window", "window", "window", "window"})
+    public void thisSloppy() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function desc(o) {\n"
+            + "    if (o === window) return 'window';\n"
+            + "    if (o === null) return 'null';\n"
+            + "    if (typeof o === 'object') return 'object ' + Object.prototype.toString.call(o);\n"
+            + "    return typeof o + ' ' + String(o);\n"
+            + "  }\n"
+            + "\n"
+            + "  var receivers = [5, 'a', true, Symbol('s'), 10n, null, undefined];\n"
+            + "\n"
+            + "\n"
+            + "  function sloppy() {\n"
+            + "    return this;\n"
+            + "  }\n"
+            + "\n"
+            + "  function test() {\n"
+            + "    for (var receiver of receivers) {\n"
+            + "      log(desc(sloppy.call(receiver)));\n"
+            + "      log(desc(sloppy.apply(receiver, [])));\n"
+            + "      log(desc(sloppy.bind(receiver)()));\n"
+            + "      log(desc(Reflect.apply(sloppy, receiver, [])));\n"
+            + "    }\n"
+            + "    log(desc(sloppy.call()));\n"
+            + "    log(desc(sloppy()));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"number number object", "string string object", "boolean boolean object",
+                "symbol symbol object", "bigint bigint object"})
+    public void thisMethodOfPrimitive() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var strict = function() { 'use strict'; return typeof this; };\n"
+            + "    var sloppy = function() { return typeof this; };\n"
+            + "    for (var type of [Number, String, Boolean, Symbol, BigInt]) {\n"
+            + "      type.prototype.strictType = strict;\n"
+            + "      type.prototype.sloppyType = sloppy;\n"
+            + "    }\n"
+            + "\n"
+            + "    for (var value of [5, 'a', true, Symbol('s'), 10n]) {\n"
+            + "      log(value.strictType() + ' ' + value['strictType']() + ' ' + value.sloppyType());\n"
+            + "    }\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"number", "number", "null", "undefined", "object", "number", "number", "undefined"})
+    public void thisArrowEvalSuper() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    log(typeof (function() { 'use strict'; return (() => this)(); }).call(5));\n"
+            + "    log(typeof (function() { 'use strict'; return eval('this'); }).call(5));\n"
+            + "    log((function() { 'use strict'; return eval('this'); }).call(null));\n"
+            + "    log((function() { 'use strict'; return eval('this'); }).call(undefined));\n"
+            + "    log(typeof (function() { return eval('this'); }).call(5));\n"
+            + "\n"
+            + "    var o = {\n"
+            + "      __proto__: { m() { 'use strict'; return typeof this; } },\n"
+            + "      m() { 'use strict'; return super.m(); }\n"
+            + "    };\n"
+            + "    log(o.m.call(5));\n"
+            + "\n"
+            + "    new Proxy(function() { }, { apply(target, thisArg) { log(typeof thisArg); } }).call(5);\n"
+            + "    'a'.replace('a', function() { 'use strict'; log(this); });\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"Null", "Undefined", "TypeError", "TypeError", "TypeError", "TypeError",
+                "TypeError", "TypeError", "TypeError", "TypeError", "TypeError", "TypeError", "TypeError",
+                "TypeError"})
+    public void builtInsCalledForNullAndUndefined() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    log(Object.prototype.toString.call(null).slice(8, -1));\n"
+            + "    log(Object.prototype.toString.call(undefined).slice(8, -1));\n"
+            + "\n"
+            + "    var functions = [Object.prototype.valueOf, Object.prototype.hasOwnProperty];\n"
+            + "    functions.push(Array.prototype.slice, Array.prototype.push);\n"
+            + "    functions.push(String.prototype.trim, String.prototype.indexOf);\n"
+            + "    for (var f of functions) {\n"
+            + "      for (var receiver of [null, undefined]) {\n"
+            + "        try {\n"
+            + "          f.call(receiver, 'a');\n"
+            + "          log('no error');\n"
+            + "        } catch(e) { log(e.name); }\n"
+            + "      }\n"
+            + "    }\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }
