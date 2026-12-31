@@ -50,7 +50,7 @@
         <htmlunit-xpath.version>5.10.0</htmlunit-xpath.version>
 
         <httpclient5.version>5.7</httpclient5.version>
-        <slf4j.version>2.0.19</slf4j.version>
+        <slf4j.version>2.0.20</slf4j.version>
         <commons-lang3.version>3.22.0</commons-lang3.version>
         <commons-io.version>2.22.0</commons-io.version>
         <commons-logging.version>1.4.0</commons-logging.version>
