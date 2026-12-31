@@ -45,7 +45,7 @@
 
         <htmlunit-csp.version>5.10.0</htmlunit-csp.version>
         <htmlunit-cssparser.version>5.11.0-SNAPSHOT</htmlunit-cssparser.version>
-        <htmlunit-corejs.version>5.11.0-SNAPSHOT</htmlunit-corejs.version>
+        <htmlunit-corejs.version>6.0.0-SNAPSHOT</htmlunit-corejs.version>
         <htmlunit-neko.version>5.11.0-SNAPSHOT</htmlunit-neko.version>
         <htmlunit-xpath.version>5.10.0</htmlunit-xpath.version>
 
