@@ -176,6 +176,33 @@ public class Console2Test extends SimpleWebTestCase {
         log("'%s', '$Version$'");
     }
 
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("info: undefined")
+    public void logUndefined() throws Exception {
+        log("undefined");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("info: a undefined undefined")
+    public void logUndefinedParams() throws Exception {
+        log("'a', undefined, (function() { })()");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("info: string: undefined; object: undefined; numb: NaN")
+    public void logUndefinedPlaceholder() throws Exception {
+        log("'string: %s; object: %o; numb: %d', undefined, undefined, undefined");
+    }
+
     private void log(final String logInput) throws Exception {
         final WebConsole console = getWebClient().getWebConsole();
         final List<String> messages = new ArrayList<>();

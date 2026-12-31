@@ -8,6 +8,14 @@
 
     <body>
         <release version="6.0.0" date="xxxx xx, 2026" description="HttpClient 5, HTTP/2, JS Threading, docu, WebAuthn, styling, Bugfixes">
+            <action type="fix" dev="RhinoTeam">
+                core-js: Object literal: the spread of a number (e.g. {...127} or {...(list.length - 1 &amp;&amp; obj)}) no longer adds
+                the members of an internal java object.
+            </action>
+            <action type="fix" dev="RhinoTeam">
+                core-js: The string representation of undefined is 'undefined'; console.log(undefined) no longer logs the name of
+                the java class.
+            </action>
             <action type="add" dev="Sannidhya TheGuyDangerous" issue="#813">
                 WebClientOptions.setUseSystemProxyProperties() added; if enabled, the proxy is taken from the Java system
                 properties (e.g. http.proxyHost) if there is no proxy in the ProxyConfig.
