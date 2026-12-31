@@ -22,8 +22,6 @@ import java.io.IOException;
 import java.net.MalformedURLException;
 import java.util.Map;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.BrowserVersion;
 import org.htmlunit.HttpHeader;
 import org.htmlunit.Page;
@@ -40,6 +38,8 @@ import org.htmlunit.javascript.host.html.HTMLInputElement;
 import org.htmlunit.util.HtmlUtils;
 import org.htmlunit.util.NameValuePair;
 import org.htmlunit.util.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.xml.sax.helpers.AttributesImpl;
 
 /**
@@ -61,7 +61,7 @@ import org.xml.sax.helpers.AttributesImpl;
 public abstract class HtmlInput extends HtmlElement implements DisabledElement, SubmittableElement,
     ValidatableHtmlElement  {
 
-    private static final Log LOG = LogFactory.getLog(HtmlInput.class);
+    private static final Logger LOG = LoggerFactory.getLogger(HtmlInput.class);
 
     /** The HTML tag represented by this element. */
     public static final String TAG_NAME = "input";

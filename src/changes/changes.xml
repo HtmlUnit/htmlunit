@@ -103,6 +103,10 @@
                 The status message of a HTTP/2 response is empty.
             </action>
             <action type="update" dev="rbri">
+                INCOMPATIBLE CHANGE: SLF4J is used for logging, the dependency commons-logging is removed. To see the
+                output (including warnings and errors) you need a SLF4J 2 provider for your logging framework.
+            </action>
+            <action type="update" dev="rbri">
                 INCOMPATIBLE CHANGE: the WebSocket support is based on the Apache HttpClient/HttpCore, the dependency
                 htmlunit-websocket-client (our shaded version of Jetty) is no longer needed. It is no longer
                 possible to use a different implementation; WebClient.buildWebSocketAdapter()/setWebSocketAdapter(),

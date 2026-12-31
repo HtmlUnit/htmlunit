@@ -25,8 +25,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.BrowserVersion;
 import org.htmlunit.DocumentOrigin;
 import org.htmlunit.WebClient;
@@ -71,6 +69,8 @@ import org.htmlunit.javascript.host.media.SourceBuffer;
 import org.htmlunit.javascript.host.media.SourceBufferList;
 import org.htmlunit.javascript.host.xml.FormData;
 import org.htmlunit.util.MimeType;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * The scope for the execution of {@link Worker}s.
@@ -84,7 +84,7 @@ import org.htmlunit.util.MimeType;
 @JsxClass
 public class DedicatedWorkerGlobalScope extends WorkerGlobalScope {
 
-    private static final Log LOG = LogFactory.getLog(DedicatedWorkerGlobalScope.class);
+    private static final Logger LOG = LoggerFactory.getLogger(DedicatedWorkerGlobalScope.class);
 
     private static final Method GETTER_NAME;
     private static final Method SETTER_NAME;

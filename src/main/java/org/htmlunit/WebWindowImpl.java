@@ -25,8 +25,6 @@ import java.io.ObjectOutputStream;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.css.ComputedCssStyleDeclaration;
 import org.htmlunit.css.CssStyleSheet;
 import org.htmlunit.css.ElementCssStyleDeclaration;
@@ -37,6 +35,8 @@ import org.htmlunit.javascript.HtmlUnitScriptable;
 import org.htmlunit.javascript.background.BackgroundJavaScriptFactory;
 import org.htmlunit.javascript.background.JavaScriptJobManager;
 import org.htmlunit.javascript.host.Window;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.w3c.dom.Document;
 
 /**
@@ -54,7 +54,7 @@ import org.w3c.dom.Document;
  */
 public abstract class WebWindowImpl implements WebWindow {
 
-    private static final Log LOG = LogFactory.getLog(WebWindowImpl.class);
+    private static final Logger LOG = LoggerFactory.getLogger(WebWindowImpl.class);
 
     /**
      * The maximum time to wait for a running job of the current page

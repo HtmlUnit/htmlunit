@@ -16,11 +16,11 @@ package org.htmlunit.javascript.background;
 
 import java.lang.ref.WeakReference;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.Page;
 import org.htmlunit.WebWindow;
 import org.htmlunit.html.HtmlPage;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * A JavaScript-triggered background job representing the execution of some JavaScript code.
@@ -32,7 +32,7 @@ import org.htmlunit.html.HtmlPage;
 abstract class JavaScriptExecutionJob extends BasicJavaScriptJob {
 
     /** Logging support. */
-    private static final Log LOG = LogFactory.getLog(JavaScriptExecutionJob.class);
+    private static final Logger LOG = LoggerFactory.getLogger(JavaScriptExecutionJob.class);
 
     /** The label for this job. */
     private final String label_;

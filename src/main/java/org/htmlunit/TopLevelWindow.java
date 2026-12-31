@@ -14,10 +14,10 @@
  */
 package org.htmlunit;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.html.HtmlPage;
 import org.htmlunit.util.UrlUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * A window representing a top level browser window.
@@ -32,7 +32,7 @@ import org.htmlunit.util.UrlUtils;
 public class TopLevelWindow extends WebWindowImpl {
 
     /** Logging support. */
-    private static final Log LOG = LogFactory.getLog(TopLevelWindow.class);
+    private static final Logger LOG = LoggerFactory.getLogger(TopLevelWindow.class);
 
     /** The window which caused this window to be opened, if any. */
     private WebWindow opener_;

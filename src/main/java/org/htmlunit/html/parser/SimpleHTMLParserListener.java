@@ -16,8 +16,8 @@ package org.htmlunit.html.parser;
 
 import java.net.URL;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Simple implementation of {@link HTMLParserListener} logging the received warnings
@@ -29,7 +29,7 @@ import org.apache.commons.logging.LogFactory;
  */
 class SimpleHTMLParserListener implements HTMLParserListener {
 
-    private static final Log LOG = LogFactory.getLog(SimpleHTMLParserListener.class);
+    private static final Logger LOG = LoggerFactory.getLogger(SimpleHTMLParserListener.class);
 
     @Override
     public void error(final String message, final URL url, final String html,

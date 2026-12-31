@@ -34,7 +34,6 @@
         <enforcer.require.java.version>17</enforcer.require.java.version>
 
         <surefire.argLine.modules>
-            --add-reads org.htmlunit=org.slf4j
             --add-reads org.htmlunit=ch.qos.logback.core
             --add-reads org.htmlunit=ch.qos.logback.classic
             --add-reads org.htmlunit=jakarta.servlet
@@ -53,7 +52,6 @@
         <slf4j.version>2.0.19</slf4j.version>
         <commons-lang3.version>3.22.0</commons-lang3.version>
         <commons-io.version>2.22.0</commons-io.version>
-        <commons-logging.version>1.4.0</commons-logging.version>
         <!--brotli.version>0.1.2</brotli.version-->
 
         <!-- selenium -->
@@ -1456,23 +1454,19 @@
         </contributor>
     </contributors>
 
-    <dependencyManagement>
-        <dependencies>
-            <!-- the logging api used by httpclient5 (httpclient5 depends on 1.7.x, logback requires 2.x) -->
-            <dependency>
-                <groupId>org.slf4j</groupId>
-                <artifactId>slf4j-api</artifactId>
-                <version>${slf4j.version}</version>
-            </dependency>
-        </dependencies>
-    </dependencyManagement>
-
     <dependencies>
-        <!-- this includes httpcore5, httpcore5-h2 and slf4j-api as dependency -->
+        <!-- this includes httpcore5 and httpcore5-h2 as dependency -->
         <dependency>
             <groupId>org.apache.httpcomponents.client5</groupId>
             <artifactId>httpclient5</artifactId>
             <version>${httpclient5.version}</version>
+            <exclusions>
+                <!-- httpclient5 depends on 1.7.x, we have our own dependency on 2.x -->
+                <exclusion>
+                    <groupId>org.slf4j</groupId>
+                    <artifactId>slf4j-api</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
 
         <dependency>
@@ -1511,10 +1505,11 @@
             <artifactId>commons-io</artifactId>
             <version>${commons-io.version}</version>
         </dependency>
+        <!-- the logging api, also used by httpclient5 -->
         <dependency>
-            <groupId>commons-logging</groupId>
-            <artifactId>commons-logging</artifactId>
-            <version>${commons-logging.version}</version>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+            <version>${slf4j.version}</version>
         </dependency>
         <!--dependency>
             <groupId>org.brotli</groupId>
@@ -1592,10 +1587,6 @@
             <version>${batik-transcoder.version}</version>
             <scope>test</scope>
             <exclusions>
-                <exclusion>
-                    <groupId>commons-logging</groupId>
-                    <artifactId>commons-logging</artifactId>
-                </exclusion>
                 <exclusion>
                     <groupId>commons-io</groupId>
                     <artifactId>commons-io</artifactId>

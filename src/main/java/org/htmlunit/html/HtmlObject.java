@@ -18,8 +18,6 @@ import static org.htmlunit.BrowserVersionFeatures.CSP_OBJECT_BLOCKED_FIRES_ERROR
 
 import java.util.Map;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.SgmlPage;
 import org.htmlunit.WebClient;
 import org.htmlunit.html.csp.ContentSecurityPolicy;
@@ -28,6 +26,8 @@ import org.htmlunit.javascript.host.event.Event;
 import org.htmlunit.javascript.host.html.HTMLObjectElement;
 import org.htmlunit.util.StringUtils;
 import org.htmlunit.xml.XmlPage;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Wrapper for the HTML element "object".
@@ -41,7 +41,7 @@ import org.htmlunit.xml.XmlPage;
  */
 public class HtmlObject extends HtmlElement implements ValidatableHtmlElement {
 
-    private static final Log LOG = LogFactory.getLog(HtmlObject.class);
+    private static final Logger LOG = LoggerFactory.getLogger(HtmlObject.class);
 
     /** The HTML tag represented by this element. */
     public static final String TAG_NAME = "object";

@@ -23,8 +23,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.FailingHttpStatusCodeException;
 import org.htmlunit.FrameContentHandler;
 import org.htmlunit.Page;
@@ -39,6 +37,8 @@ import org.htmlunit.javascript.PostponedAction;
 import org.htmlunit.javascript.host.CrossOriginAccess;
 import org.htmlunit.protocol.javascript.JavaScriptURLConnection;
 import org.htmlunit.util.UrlUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.w3c.dom.Attr;
 
 /**
@@ -65,7 +65,7 @@ public abstract class BaseFrameElement extends HtmlElement {
     /** The 'sandbox' attribute (iframe only); the restrictions of the document of the frame. */
     public static final String SANDBOX_ATTRIBUTE = "sandbox";
 
-    private static final Log LOG = LogFactory.getLog(BaseFrameElement.class);
+    private static final Logger LOG = LoggerFactory.getLogger(BaseFrameElement.class);
     private FrameWindow enclosedWindow_;
     private boolean contentLoaded_;
     /** Incremented if the pending navigations are aborted (document.open()). */

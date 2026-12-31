@@ -36,8 +36,6 @@ import java.util.List;
 import java.util.Locale;
 
 import org.apache.commons.io.IOUtils;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.AjaxController;
 import org.htmlunit.BrowserVersion;
 import org.htmlunit.DocumentOrigin;
@@ -92,6 +90,8 @@ import org.htmlunit.util.StringUtils;
 import org.htmlunit.util.WebResponseWrapper;
 import org.htmlunit.util.XUserDefinedCharset;
 import org.htmlunit.xml.XmlPage;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.w3c.dom.DocumentType;
 
 /**
@@ -116,7 +116,7 @@ import org.w3c.dom.DocumentType;
 @JsxClass
 public class XMLHttpRequest extends XMLHttpRequestEventTarget {
 
-    private static final Log LOG = LogFactory.getLog(XMLHttpRequest.class);
+    private static final Logger LOG = LoggerFactory.getLogger(XMLHttpRequest.class);
 
     /** The object has been created, but not initialized (the {@code open()} method has not been called). */
     @JsxConstant

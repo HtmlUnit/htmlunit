@@ -23,8 +23,6 @@ import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.Locale;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.BrowserVersion;
 import org.htmlunit.DocumentOrigin;
 import org.htmlunit.FormEncodingType;
@@ -39,6 +37,8 @@ import org.htmlunit.protocol.javascript.JavaScriptURLConnection;
 import org.htmlunit.util.ArrayUtils;
 import org.htmlunit.util.StringUtils;
 import org.htmlunit.util.UrlUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
@@ -51,7 +51,7 @@ import org.htmlunit.util.UrlUtils;
  */
 public final class HyperlinkElementSupport {
 
-    private static final Log LOG = LogFactory.getLog(HyperlinkElementSupport.class);
+    private static final Logger LOG = LoggerFactory.getLogger(HyperlinkElementSupport.class);
 
     private HyperlinkElementSupport() {
         // util class

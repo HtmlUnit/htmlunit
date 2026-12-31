@@ -42,8 +42,6 @@ import java.util.regex.Pattern;
 
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.SerializationUtils;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.BrowserVersion;
 import org.htmlunit.Cache;
 import org.htmlunit.DocumentOrigin;
@@ -114,6 +112,8 @@ import org.htmlunit.javascript.host.fetch.CorsLoader;
 import org.htmlunit.util.MimeType;
 import org.htmlunit.util.StringUtils;
 import org.htmlunit.util.UrlUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * A css StyleSheet.
@@ -161,7 +161,7 @@ public class CssStyleSheet implements Serializable {
     /** "scroll". */
     public static final String SCROLL = "scroll";
 
-    private static final Log LOG = LogFactory.getLog(CssStyleSheet.class);
+    private static final Logger LOG = LoggerFactory.getLogger(CssStyleSheet.class);
 
     private static final Pattern UNESCAPE_SELECTOR = Pattern.compile("\\\\([\\[\\].:])");
 

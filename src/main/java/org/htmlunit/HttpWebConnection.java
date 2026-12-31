@@ -57,8 +57,6 @@ import javax.net.ssl.SSLException;
 
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.apache.hc.client5.http.ClientProtocolException;
 import org.apache.hc.client5.http.DnsResolver;
 import org.apache.hc.client5.http.SchemePortResolver;
@@ -162,6 +160,8 @@ import org.htmlunit.util.KeyDataPair;
 import org.htmlunit.util.MimeType;
 import org.htmlunit.util.NameValuePair;
 import org.htmlunit.util.UrlUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Default implementation of {@link WebConnection}, using the HttpClient library to perform HTTP requests.
@@ -185,7 +185,7 @@ import org.htmlunit.util.UrlUtils;
  */
 public class HttpWebConnection implements WebConnection {
 
-    private static final Log LOG = LogFactory.getLog(HttpWebConnection.class);
+    private static final Logger LOG = LoggerFactory.getLogger(HttpWebConnection.class);
 
     /** The size of the buffer used for reading the content. */
     private static final int DOWNLOAD_BUFFER_SIZE = 8 * 1024;
@@ -757,7 +757,7 @@ public class HttpWebConnection implements WebConnection {
                 .setRequestRetryStrategy(new HtmlUnitRetryStrategy());
 
         // the wire log of HttpClient is written by the default decorator
-        if (!LogFactory.getLog("org.apache.hc.client5.http.wire").isDebugEnabled()) {
+        if (!LoggerFactory.getLogger("org.apache.hc.client5.http.wire").isDebugEnabled()) {
             builder.setIoSessionDecorator(HtmlUnitIOSession::decorate);
         }
         return builder;

@@ -18,8 +18,6 @@ import java.io.Serializable;
 import java.util.List;
 import java.util.function.Predicate;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.WebWindow;
 import org.htmlunit.corejs.javascript.Scriptable;
 import org.htmlunit.html.BaseFrameElement;
@@ -27,6 +25,8 @@ import org.htmlunit.html.DomNode;
 import org.htmlunit.html.FrameWindow;
 import org.htmlunit.html.HtmlPage;
 import org.htmlunit.javascript.host.html.HTMLCollection;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * The frames of a window ({@code window.frames}).
@@ -36,7 +36,7 @@ import org.htmlunit.javascript.host.html.HTMLCollection;
  * @author Ronald Brill
  */
 class HTMLCollectionFrames extends HTMLCollection {
-    private static final Log LOG = LogFactory.getLog(HTMLCollectionFrames.class);
+    private static final Logger LOG = LoggerFactory.getLogger(HTMLCollectionFrames.class);
 
     HTMLCollectionFrames(final HtmlPage page) {
         super(page, false);

@@ -18,8 +18,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Base64;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.Page;
 import org.htmlunit.WebWindow;
 import org.htmlunit.corejs.javascript.Context;
@@ -34,6 +32,8 @@ import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.javascript.background.BackgroundJavaScriptFactory;
 import org.htmlunit.javascript.background.JavaScriptJob;
 import org.htmlunit.util.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * The implementation of {@link WindowOrWorkerGlobalScope}
@@ -45,7 +45,7 @@ import org.htmlunit.util.StringUtils;
  */
 public final class WindowOrWorkerGlobalScopeMixin {
 
-    private static final Log LOG = LogFactory.getLog(WindowOrWorkerGlobalScopeMixin.class);
+    private static final Logger LOG = LoggerFactory.getLogger(WindowOrWorkerGlobalScopeMixin.class);
 
     /**
      * The minimum delay that can be used with {@code setInterval()} or {@code setTimeout()}.

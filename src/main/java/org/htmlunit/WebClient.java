@@ -60,8 +60,6 @@ import java.util.concurrent.ThreadPoolExecutor;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.apache.hc.client5.http.auth.CredentialsStore;
 import org.apache.hc.client5.http.cookie.MalformedCookieException;
 import org.apache.hc.core5.http.NoHttpResponseException;
@@ -114,6 +112,8 @@ import org.htmlunit.util.UrlUtils;
 import org.htmlunit.webauthn.VirtualAuthenticator;
 import org.htmlunit.webauthn.VirtualAuthenticatorOptions;
 import org.htmlunit.webstart.WebStartHandler;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * The main starting point in HtmlUnit: this class simulates a web browser.
@@ -168,7 +168,7 @@ import org.htmlunit.webstart.WebStartHandler;
 public class WebClient implements Serializable, AutoCloseable {
 
     /** Logging support. */
-    private static final Log LOG = LogFactory.getLog(WebClient.class);
+    private static final Logger LOG = LoggerFactory.getLogger(WebClient.class);
 
     /** Like the Firefox default value for {@code network.http.redirection-limit}. */
     private static final int ALLOWED_REDIRECTIONS_SAME_URL = 20;

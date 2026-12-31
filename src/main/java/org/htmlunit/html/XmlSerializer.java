@@ -30,12 +30,12 @@ import java.util.regex.Pattern;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.Page;
 import org.htmlunit.SgmlPage;
 import org.htmlunit.WebResponse;
 import org.htmlunit.util.MimeType;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Utility to handle conversion from HTML code to XML string.
@@ -48,7 +48,7 @@ public class XmlSerializer {
     private static final String FILE_SEPARATOR = "/";
     private static final Pattern CREATE_FILE_PATTERN = Pattern.compile(".*/");
 
-    private static final Log LOG = LogFactory.getLog(XmlSerializer.class);
+    private static final Logger LOG = LoggerFactory.getLogger(XmlSerializer.class);
 
     private final StringBuilder builder_ = new StringBuilder(1024);
     private final StringBuilder indent_ = new StringBuilder();

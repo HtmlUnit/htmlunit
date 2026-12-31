@@ -27,8 +27,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.apache.hc.client5.http.cookie.Cookie;
 import org.apache.hc.client5.http.cookie.CookieOrigin;
 import org.apache.hc.client5.http.cookie.CookieSpec;
@@ -42,6 +40,8 @@ import org.apache.hc.core5.http.message.BasicHeader;
 import org.apache.hc.core5.net.InetAddressUtils;
 import org.htmlunit.BrowserVersion;
 import org.htmlunit.util.UrlUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Helper methods to convert from/to HttpClient.
@@ -51,7 +51,7 @@ import org.htmlunit.util.UrlUtils;
  */
 public final class HttpClientConverter {
 
-    private static final Log LOG = LogFactory.getLog(HttpClientConverter.class);
+    private static final Logger LOG = LoggerFactory.getLogger(HttpClientConverter.class);
 
     // like the browsers, all rules of the public suffix list (ICANN and PRIVATE section) are used;
     // the default matcher of HttpClient (PublicSuffixMatcherLoader.getDefault()) handles the private

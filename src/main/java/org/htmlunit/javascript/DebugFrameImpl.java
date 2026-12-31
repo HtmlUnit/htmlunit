@@ -15,8 +15,6 @@
 package org.htmlunit.javascript;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.corejs.javascript.Context;
 import org.htmlunit.corejs.javascript.EcmaError;
 import org.htmlunit.corejs.javascript.Function;
@@ -28,6 +26,8 @@ import org.htmlunit.corejs.javascript.ScriptableObject;
 import org.htmlunit.corejs.javascript.VarScope;
 import org.htmlunit.corejs.javascript.debug.DebuggableScript;
 import org.htmlunit.javascript.host.event.Event;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * <p>
@@ -54,7 +54,7 @@ import org.htmlunit.javascript.host.event.Event;
  */
 public class DebugFrameImpl extends DebugFrameAdapter {
 
-    private static final Log LOG = LogFactory.getLog(DebugFrameImpl.class);
+    private static final Logger LOG = LoggerFactory.getLogger(DebugFrameImpl.class);
 
     private static final String KEY_LAST_LINE = "DebugFrameImpl#line";
     private static final String KEY_LAST_SOURCE = "DebugFrameImpl#source";
@@ -106,7 +106,7 @@ public class DebugFrameImpl extends DebugFrameAdapter {
             }
             sb.append(')');
 
-            LOG.trace(sb);
+            LOG.trace(sb.toString());
         }
     }
 

@@ -18,9 +18,9 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.lang.ref.WeakReference;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.html.HtmlPage;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * This {@link AjaxController} resynchronizes calls calling from the main thread.
@@ -34,7 +34,7 @@ import org.htmlunit.html.HtmlPage;
  */
 public class NicelyResynchronizingAjaxController extends AjaxController {
 
-    private static final Log LOG = LogFactory.getLog(NicelyResynchronizingAjaxController.class);
+    private static final Logger LOG = LoggerFactory.getLogger(NicelyResynchronizingAjaxController.class);
 
     private transient WeakReference<Thread> originatedThread_;
 

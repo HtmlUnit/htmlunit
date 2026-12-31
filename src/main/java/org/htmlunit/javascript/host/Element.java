@@ -33,7 +33,6 @@ import java.util.Objects;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
 
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.SgmlPage;
 import org.htmlunit.WebClient;
 import org.htmlunit.corejs.javascript.BaseFunction;
@@ -90,6 +89,7 @@ import org.htmlunit.javascript.host.html.HTMLTemplateElement;
 import org.htmlunit.util.StringUtils;
 import org.htmlunit.util.XmlUtils;
 import org.htmlunit.xml.XmlPage;
+import org.slf4j.LoggerFactory;
 import org.xml.sax.SAXException;
 
 /**
@@ -957,7 +957,8 @@ public class Element extends Node {
                     context instanceof DomElement ? context : target, source, false);
         }
         catch (final IOException | SAXException e) {
-            LogFactory.getLog(HtmlElement.class).error("Unexpected exception occurred while parsing HTML snippet", e);
+            LoggerFactory.getLogger(HtmlElement.class)
+                    .error("Unexpected exception occurred while parsing HTML snippet", e);
             throw JavaScriptEngine.reportRuntimeError("Unexpected exception occurred while parsing HTML snippet: "
                     + e.getMessage(), e);
         }
@@ -1020,7 +1021,8 @@ public class Element extends Node {
             domNode.setInnerHtml(html);
         }
         catch (final IOException | SAXException e) {
-            LogFactory.getLog(HtmlElement.class).error("Unexpected exception occurred while parsing HTML snippet", e);
+            LoggerFactory.getLogger(HtmlElement.class)
+                    .error("Unexpected exception occurred while parsing HTML snippet", e);
             throw JavaScriptEngine.reportRuntimeError("Unexpected exception occurred while parsing HTML snippet: "
                     + e.getMessage(), e);
         }

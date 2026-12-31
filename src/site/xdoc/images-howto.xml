@@ -102,14 +102,10 @@
     <artifactId>batik-transcoder</artifactId>
     <version>1.20</version>
     <exclusions>
-        <!-- HtmlUnit already depends on commons-io and commons-logging -->
+        <!-- HtmlUnit already depends on commons-io -->
         <exclusion>
             <groupId>commons-io</groupId>
             <artifactId>commons-io</artifactId>
-        </exclusion>
-        <exclusion>
-            <groupId>commons-logging</groupId>
-            <artifactId>commons-logging</artifactId>
         </exclusion>
         <!-- the JDK already contains these XML APIs -->
         <exclusion>

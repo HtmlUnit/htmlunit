@@ -21,12 +21,12 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.SgmlPage;
 import org.htmlunit.cyberneko.xerces.util.XMLAttributesImpl;
 import org.htmlunit.cyberneko.xerces.xni.QName;
 import org.htmlunit.util.OrderedFastHashMap;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.xml.sax.Attributes;
 
 /**
@@ -50,7 +50,7 @@ import org.xml.sax.Attributes;
 public class DefaultElementFactory implements ElementFactory {
 
     /** Logging support. */
-    private static final Log LOG = LogFactory.getLog(DefaultElementFactory.class);
+    private static final Logger LOG = LoggerFactory.getLogger(DefaultElementFactory.class);
 
     /**
      * You can generate your own test cases by looking into

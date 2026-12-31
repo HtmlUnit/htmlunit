@@ -16,8 +16,6 @@ package org.htmlunit.javascript.host.security;
 
 import static org.htmlunit.BrowserVersionFeatures.JS_CREDENTIALS_CONTAINER_PASSWORD;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.corejs.javascript.NativePromise;
 import org.htmlunit.corejs.javascript.Scriptable;
 import org.htmlunit.corejs.javascript.ScriptableObject;
@@ -28,6 +26,8 @@ import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxFunction;
 import org.htmlunit.javascript.host.abort.AbortSignal;
 import org.htmlunit.javascript.host.dom.DOMException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * JavaScript host object for {@code CredentialsContainer} ({@code navigator.credentials}).
@@ -45,7 +45,7 @@ import org.htmlunit.javascript.host.dom.DOMException;
 @JsxClass
 public class CredentialsContainer extends HtmlUnitScriptable {
 
-    private static final Log LOG = LogFactory.getLog(CredentialsContainer.class);
+    private static final Logger LOG = LoggerFactory.getLogger(CredentialsContainer.class);
 
     private static final String PUBLIC_KEY = "publicKey";
     private static final String PASSWORD = "password";

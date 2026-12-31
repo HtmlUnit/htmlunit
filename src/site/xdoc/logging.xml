@@ -12,27 +12,33 @@
         <macro name="toc"/>
 
         <section name="General Logging Configuration" id="general_logging">
-            <subsection name="Commons Logging" id="commons_logging">
+            <subsection name="SLF4J" id="slf4j">
                 <p>
-                    HtmlUnit uses the <a href="https://commons.apache.org/proper/commons-logging/">Commons Logging</a>
-                    package from the Apache Commons project. Commons Logging is a thin wrapper that sits on top of
-                    other logging frameworks such as
-                    <a href="https://logging.apache.org/log4j/2.x/">Log4j</a> or
-                    <a href="https://www.slf4j.org/">SLF4J</a>.
+                    HtmlUnit uses <a href="https://www.slf4j.org/">SLF4J</a> for logging. SLF4J is only an API, the
+                    output is done by the logging framework of your choice. HtmlUnit has no dependency on such a
+                    framework; you have to add a SLF4J 2 provider to your project, for instance
+                </p>
+                <ul>
+                    <li><code>ch.qos.logback:logback-classic</code> for
+                        <a href="https://logback.qos.ch/">Logback</a></li>
+                    <li><code>org.apache.logging.log4j:log4j-slf4j2-impl</code> for
+                        <a href="https://logging.apache.org/log4j/2.x/">Log4j 2</a></li>
+                    <li><code>org.slf4j:slf4j-jdk14</code> for <code>java.util.logging</code></li>
+                    <li><code>org.slf4j:slf4j-simple</code> to write everything starting with the level info
+                        to <code>System.err</code></li>
+                    <li><code>org.slf4j:slf4j-nop</code> to ignore all the messages</li>
+                </ul>
+                <p>
+                    Without a provider SLF4J prints the warning <code>No SLF4J providers were found</code> once
+                    and <b>all the messages of HtmlUnit are lost</b>, including the warnings and errors.
                 </p>
                 <p>
-                    For full details on configuring Commons Logging, refer to its
-                    <a href="https://commons.apache.org/proper/commons-logging/">homepage</a>.
+                    If you are using <code>slf4j-simple</code>, you can change the logging level by setting a system
+                    property before the first usage of HtmlUnit:
                 </p>
+                <source><![CDATA[System.setProperty("org.slf4j.simpleLogger.log.org.htmlunit", "debug");]]></source>
                 <p>
-                    If you don't explicitly configure Commons Logging to use Log4j or another logging framework,
-                    it will default to SimpleLog. When using SimpleLog, you can change the default
-                    logging level by setting the following system property:
-                </p>
-                <source><![CDATA[System.getProperties().put("org.apache.commons.logging.simplelog.defaultlog", "trace");]]></source>
-                <p>
-                    Valid values for this property are <code>"trace"</code>, <code>"debug"</code>, <code>"info"</code>, <code>"warn"</code>, <code>"error"</code>, or <code>"fatal"</code> (in
-                    order from least serious to most serious).
+                    For all the other frameworks please have a look at the documentation of the framework.
                 </p>
             </subsection>
 
@@ -41,7 +47,7 @@
                     In HtmlUnit, each class has its own log named according to the class's fully qualified name.
                 </p>
                 <p>
-                    HtmlUnit uses Apache HttpClient 5 which logs (using SLF4J) the headers to
+                    HtmlUnit uses Apache HttpClient 5 which logs (also using SLF4J) the headers to
                     <code>org.apache.hc.client5.http.headers</code> and the wire content to
                     <code>org.apache.hc.client5.http.wire</code>.
                     Please read more in
@@ -58,7 +64,7 @@
                     the <code>WebClient</code>. 
                     The <code>WebClient</code> defaults to using an instance of 
                     <code>org.htmlunit.javascript.DefaultJavaScriptErrorListener</code>, 
-                    which simply logs all information using Commons Logging.
+                    which simply logs all information using SLF4J.
                 </p>
                 <source><![CDATA[final WebClient webClient = new WebClient();
 webClient.setJavaScriptErrorListener(myJavaScriptErrorListener);]]></source>
@@ -85,7 +91,7 @@ webClient.setHTMLParserListener(HTMLParserListener.LOG_REPORTER);]]></source>
                     HtmlUnit uses a separate CSS parser package (<code>htmlunit-cssparser</code>).
                     Parsing problems are reported using the <code>CSSErrorHandler</code> configured for the <code>WebClient</code>.
                     By default, the <code>WebClient</code> uses an instance of class <code>org.htmlunit.DefaultCssErrorHandler</code>,
-                    which simply logs all information using Commons Logging.
+                    which simply logs all information using SLF4J.
                 </p>
                 <source><![CDATA[final WebClient webClient = new WebClient();
 webClient.setCssErrorHandler(myCSSErrorHandler);]]></source>

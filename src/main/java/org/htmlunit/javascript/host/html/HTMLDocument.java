@@ -23,8 +23,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.html.BaseFrameElement;
 import org.htmlunit.html.DomDocumentFragment;
 import org.htmlunit.html.DomElement;
@@ -46,6 +44,8 @@ import org.htmlunit.javascript.host.dom.Node;
 import org.htmlunit.javascript.host.dom.NodeList;
 import org.htmlunit.javascript.host.dom.Selection;
 import org.htmlunit.javascript.host.event.Event;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * A JavaScript object for {@code HTMLDocument}.
@@ -74,7 +74,7 @@ import org.htmlunit.javascript.host.event.Event;
 @JsxClass
 public class HTMLDocument extends Document {
 
-    private static final Log LOG = LogFactory.getLog(HTMLDocument.class);
+    private static final Logger LOG = LoggerFactory.getLogger(HTMLDocument.class);
 
     /**
      * JavaScript constructor.

@@ -18,8 +18,8 @@ import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * The default implementation of {@link RenderingBackend}.
@@ -28,7 +28,7 @@ import org.apache.commons.logging.LogFactory;
  */
 public class NoOpRenderingBackend implements RenderingBackend {
 
-    private static final Log LOG = LogFactory.getLog(NoOpRenderingBackend.class);
+    private static final Logger LOG = LoggerFactory.getLogger(NoOpRenderingBackend.class);
 
     private static final AtomicInteger ID_GENERATOR = new AtomicInteger();
     private final int id_;

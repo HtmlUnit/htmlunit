@@ -29,8 +29,6 @@ import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Objects;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.BrowserVersion;
 import org.htmlunit.Page;
 import org.htmlunit.ScriptResult;
@@ -55,6 +53,8 @@ import org.htmlunit.javascript.host.event.MouseEvent;
 import org.htmlunit.javascript.host.event.PointerEvent;
 import org.htmlunit.util.StringUtils;
 import org.htmlunit.util.XmlUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.w3c.dom.Attr;
 import org.w3c.dom.DOMException;
 import org.w3c.dom.Element;
@@ -76,7 +76,7 @@ import org.xml.sax.SAXException;
  */
 public class DomElement extends DomNamespaceNode implements Element {
 
-    private static final Log LOG = LogFactory.getLog(DomElement.class);
+    private static final Logger LOG = LoggerFactory.getLogger(DomElement.class);
 
     /** Whether the click currently processed was done by the user (see {@link #isUserActivation()}). */
     private static final ThreadLocal<Boolean> USER_ACTIVATION = new ThreadLocal<>();

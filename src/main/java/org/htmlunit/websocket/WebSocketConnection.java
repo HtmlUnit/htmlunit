@@ -36,8 +36,6 @@ import java.util.Locale;
 import java.util.StringJoiner;
 import java.util.concurrent.TimeUnit;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.apache.hc.client5.http.config.TlsConfig;
 import org.apache.hc.client5.http.cookie.MalformedCookieException;
 import org.apache.hc.core5.concurrent.DefaultThreadFactory;
@@ -69,6 +67,8 @@ import org.htmlunit.http.Cookie;
 import org.htmlunit.httpclient.HtmlUnitTlsStrategy;
 import org.htmlunit.httpclient.HttpClientConverter;
 import org.htmlunit.util.UrlUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * The client side of a WebSocket connection (RFC 6455), based on the non-blocking I/O and the TLS support
@@ -87,7 +87,7 @@ import org.htmlunit.util.UrlUtils;
  */
 public final class WebSocketConnection {
 
-    private static final Log LOG = LogFactory.getLog(WebSocketConnection.class);
+    private static final Logger LOG = LoggerFactory.getLogger(WebSocketConnection.class);
 
     /** See RFC 6455 section 1.3. */
     private static final String ACCEPT_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";

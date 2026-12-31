@@ -29,8 +29,6 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 
 import org.apache.commons.io.input.BOMInputStream;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.SgmlPage;
 import org.htmlunit.WebResponse;
 import org.htmlunit.html.DomAttr;
@@ -44,6 +42,8 @@ import org.htmlunit.html.DomText;
 import org.htmlunit.html.ElementFactory;
 import org.htmlunit.html.Html;
 import org.htmlunit.xml.XmlPage;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.w3c.dom.Attr;
 import org.w3c.dom.Document;
 import org.w3c.dom.DocumentType;
@@ -71,7 +71,7 @@ import org.xml.sax.helpers.AttributesImpl;
  */
 public final class XmlUtils {
 
-    private static final Log LOG = LogFactory.getLog(XmlUtils.class);
+    private static final Logger LOG = LoggerFactory.getLogger(XmlUtils.class);
 
     private static final ErrorHandler DISCARD_MESSAGES_HANDLER = new ErrorHandler() {
         /**

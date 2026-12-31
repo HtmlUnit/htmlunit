@@ -35,8 +35,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.HttpHeader;
 import org.htmlunit.HttpMethod;
 import org.htmlunit.SgmlPage;
@@ -68,6 +66,8 @@ import org.htmlunit.javascript.host.event.SecurityPolicyViolationEvent;
 import org.htmlunit.util.NameValuePair;
 import org.htmlunit.util.StringUtils;
 import org.htmlunit.util.UrlUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
@@ -91,7 +91,7 @@ public final class ContentSecurityPolicy implements Serializable {
      */
     public static final String LOGGER_NAME = "org.htmlunit.security.csp";
 
-    private static final Log LOG = LogFactory.getLog(LOGGER_NAME);
+    private static final Logger LOG = LoggerFactory.getLogger(LOGGER_NAME);
 
     /** The name of the report only header. */
     public static final String HEADER_REPORT_ONLY = "Content-Security-Policy-Report-Only";

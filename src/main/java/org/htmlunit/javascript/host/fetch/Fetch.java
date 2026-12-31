@@ -31,8 +31,6 @@ import java.util.Locale;
 import java.util.Map;
 
 import org.apache.commons.io.IOUtils;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.DocumentOrigin;
 import org.htmlunit.HttpHeader;
 import org.htmlunit.HttpMethod;
@@ -60,6 +58,8 @@ import org.htmlunit.javascript.host.abort.AbortSignal;
 import org.htmlunit.javascript.host.worker.DedicatedWorkerGlobalScope;
 import org.htmlunit.util.NameValuePair;
 import org.htmlunit.util.UrlUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * The implementation of {@code fetch()}.
@@ -73,7 +73,7 @@ import org.htmlunit.util.UrlUtils;
  */
 public final class Fetch {
 
-    private static final Log LOG = LogFactory.getLog(Fetch.class);
+    private static final Logger LOG = LoggerFactory.getLogger(Fetch.class);
 
     /** The maximal size of the body of a keepalive request (64 KiB). */
     private static final int KEEPALIVE_MAX_BODY_SIZE = 64 * 1024;

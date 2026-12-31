@@ -33,8 +33,6 @@ import java.util.Map;
 import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.apache.commons.text.RandomStringGenerator;
 import org.htmlunit.BrowserVersion;
 import org.htmlunit.MockWebConnection;
@@ -44,6 +42,8 @@ import org.htmlunit.javascript.HtmlUnitScriptable;
 import org.htmlunit.javascript.JavaScriptEngine;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Tests for {@link JavaScriptConfiguration}.
@@ -56,7 +56,7 @@ import org.junit.jupiter.api.Test;
  */
 public class JavaScriptConfigurationTest {
 
-    private static final Log LOG = LogFactory.getLog(JavaScriptConfigurationTest.class);
+    private static final Logger LOG = LoggerFactory.getLogger(JavaScriptConfigurationTest.class);
 
     /**
      * Test if configuration map expands with each new instance of BrowserVersion used.

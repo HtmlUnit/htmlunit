@@ -20,8 +20,6 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.WebClient;
 import org.htmlunit.WebWindow;
 import org.htmlunit.html.parser.HTMLParserDOMBuilder;
@@ -29,6 +27,8 @@ import org.htmlunit.javascript.PostponedAction;
 import org.htmlunit.javascript.host.Window;
 import org.htmlunit.javascript.host.event.EventTarget;
 import org.htmlunit.util.UrlUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
@@ -58,7 +58,7 @@ import org.htmlunit.util.UrlUtils;
  */
 public class DocumentWriteState implements Serializable {
 
-    private static final Log LOG = LogFactory.getLog(DocumentWriteState.class);
+    private static final Logger LOG = LoggerFactory.getLogger(DocumentWriteState.class);
 
     private final HtmlPage page_;
 

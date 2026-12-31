@@ -33,8 +33,6 @@ import java.util.regex.Pattern;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.FormEncodingType;
 import org.htmlunit.HttpMethod;
 import org.htmlunit.WebConnection;
@@ -42,6 +40,8 @@ import org.htmlunit.WebRequest;
 import org.htmlunit.WebResponse;
 import org.htmlunit.WebResponseData;
 import org.htmlunit.javascript.JavaScriptEngine;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Wrapper around a "real" {@link WebConnection} that uses the wrapped connection
@@ -66,7 +66,7 @@ import org.htmlunit.javascript.JavaScriptEngine;
  * @author Ronald Brill
  */
 public class DebuggingWebConnection extends WebConnectionWrapper {
-    private static final Log LOG = LogFactory.getLog(DebuggingWebConnection.class);
+    private static final Logger LOG = LoggerFactory.getLogger(DebuggingWebConnection.class);
 
     private static final Pattern ESCAPE_QUOTE_PATTERN = Pattern.compile("'");
 

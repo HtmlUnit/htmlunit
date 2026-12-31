@@ -23,8 +23,6 @@ import java.util.ListIterator;
 import java.util.Map;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.FormEncodingType;
 import org.htmlunit.WebRequest;
 import org.htmlunit.corejs.javascript.ClassDescriptor;
@@ -49,6 +47,8 @@ import org.htmlunit.javascript.configuration.JsxSymbol;
 import org.htmlunit.javascript.host.xml.FormData.FormDataIterator;
 import org.htmlunit.util.NameValuePair;
 import org.htmlunit.util.UrlUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * JavaScript host object for {@code URLSearchParams}.
@@ -64,7 +64,7 @@ import org.htmlunit.util.UrlUtils;
 @JsxClass
 public class URLSearchParams extends HtmlUnitScriptable {
 
-    private static final Log LOG = LogFactory.getLog(URLSearchParams.class);
+    private static final Logger LOG = LoggerFactory.getLogger(URLSearchParams.class);
 
     /** Constant used to register the prototype in the context. */
     private static final String URL_SEARCH_PARMS_ITERATOR_TAG = "URLSearchParams Iterator";

@@ -33,8 +33,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Supplier;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.DocumentOrigin;
 import org.htmlunit.WebClient;
 import org.htmlunit.corejs.javascript.Context;
@@ -67,6 +65,8 @@ import org.htmlunit.javascript.host.file.Blob;
 import org.htmlunit.util.StringUtils;
 import org.htmlunit.util.UrlUtils;
 import org.htmlunit.websocket.WebSocketConnection;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * JavaScript host object for {@code WebSocket}.
@@ -104,7 +104,7 @@ import org.htmlunit.websocket.WebSocketConnection;
 @JsxClass
 public class WebSocket extends EventTarget implements AutoCloseable {
 
-    private static final Log LOG = LogFactory.getLog(WebSocket.class);
+    private static final Logger LOG = LoggerFactory.getLogger(WebSocket.class);
 
     /** The connection has not yet been established. */
     @JsxConstant

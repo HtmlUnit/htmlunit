@@ -16,10 +16,10 @@ package org.htmlunit;
 
 import java.io.Serializable;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.cssparser.parser.CSSErrorHandler;
 import org.htmlunit.cssparser.parser.CSSParseException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * HtmlUnit's default implementation of {@link CSSErrorHandler}, which logs all CSS problems.
@@ -30,7 +30,7 @@ import org.htmlunit.cssparser.parser.CSSParseException;
  */
 public class DefaultCssErrorHandler implements CSSErrorHandler, Serializable {
     /** Logging support. */
-    private static final Log LOG = LogFactory.getLog(DefaultCssErrorHandler.class);
+    private static final Logger LOG = LoggerFactory.getLogger(DefaultCssErrorHandler.class);
 
     /**
      * {@inheritDoc}

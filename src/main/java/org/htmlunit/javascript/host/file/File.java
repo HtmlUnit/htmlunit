@@ -25,8 +25,6 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 
 import org.apache.commons.io.FileUtils;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.BrowserVersion;
 import org.htmlunit.corejs.javascript.Context;
 import org.htmlunit.corejs.javascript.NativeArray;
@@ -37,6 +35,8 @@ import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxFunction;
 import org.htmlunit.javascript.configuration.JsxGetter;
 import org.htmlunit.util.KeyDataPair;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * A JavaScript object for {@code File}.
@@ -51,7 +51,7 @@ public class File extends Blob {
                             = DateTimeFormatter.ofPattern("EEE MMM dd yyyy HH:mm:ss 'GMT'Z");
 
     private static class FileBackend implements Backend {
-        private static final Log LOG = LogFactory.getLog(FileBackend.class);
+        private static final Logger LOG = LoggerFactory.getLogger(FileBackend.class);
 
         private final java.io.File file_;
 

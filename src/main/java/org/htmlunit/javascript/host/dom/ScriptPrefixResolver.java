@@ -14,8 +14,6 @@
  */
 package org.htmlunit.javascript.host.dom;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.corejs.javascript.Callable;
 import org.htmlunit.corejs.javascript.Context;
 import org.htmlunit.corejs.javascript.RhinoException;
@@ -24,6 +22,8 @@ import org.htmlunit.corejs.javascript.ScriptableObject;
 import org.htmlunit.corejs.javascript.VarScope;
 import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.xpath.xml.utils.PrefixResolver;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * The {@link PrefixResolver} for the {@code XPathNSResolver} provided by a script. This is a {@link Node},
@@ -34,7 +34,7 @@ import org.htmlunit.xpath.xml.utils.PrefixResolver;
  */
 class ScriptPrefixResolver implements PrefixResolver {
 
-    private static final Log LOG = LogFactory.getLog(ScriptPrefixResolver.class);
+    private static final Logger LOG = LoggerFactory.getLogger(ScriptPrefixResolver.class);
 
     private final Scriptable resolver_;
     private final VarScope scope_;

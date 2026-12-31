@@ -22,8 +22,6 @@ import java.util.Base64;
 import java.util.Locale;
 
 import org.apache.commons.io.Charsets;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.corejs.javascript.Function;
 import org.htmlunit.corejs.javascript.ScriptableObject;
 import org.htmlunit.corejs.javascript.typedarrays.NativeArrayBuffer;
@@ -41,6 +39,8 @@ import org.htmlunit.javascript.host.event.ProgressEvent;
 import org.htmlunit.protocol.data.DataURLConnection;
 import org.htmlunit.util.MimeType;
 import org.htmlunit.util.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * A JavaScript object for {@code FileReader}.
@@ -52,7 +52,7 @@ import org.htmlunit.util.StringUtils;
 @JsxClass
 public class FileReader extends EventTarget {
 
-    private static final Log LOG = LogFactory.getLog(FileReader.class);
+    private static final Logger LOG = LoggerFactory.getLogger(FileReader.class);
 
     /** No data has been loaded yet. */
     @JsxConstant

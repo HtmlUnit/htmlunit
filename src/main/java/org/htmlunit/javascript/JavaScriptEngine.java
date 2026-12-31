@@ -31,8 +31,6 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.function.Consumer;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.BrowserVersion;
 import org.htmlunit.Page;
 import org.htmlunit.ScriptException;
@@ -98,6 +96,8 @@ import org.htmlunit.javascript.host.xml.FormData;
 import org.htmlunit.javascript.polyfill.Polyfill;
 import org.htmlunit.util.SerializableLock;
 import org.htmlunit.util.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * A wrapper for the <a href="http://www.mozilla.org/rhino">Rhino JavaScript engine</a>
@@ -126,7 +126,7 @@ import org.htmlunit.util.StringUtils;
  */
 public class JavaScriptEngine implements AbstractJavaScriptEngine<Script> {
 
-    private static final Log LOG = LogFactory.getLog(JavaScriptEngine.class);
+    private static final Logger LOG = LoggerFactory.getLogger(JavaScriptEngine.class);
 
     private static final String SANDBOX_ALLOW_SCRIPTS = "allow-scripts";
 

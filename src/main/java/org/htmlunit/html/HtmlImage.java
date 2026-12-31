@@ -33,8 +33,6 @@ import java.util.Map;
 import java.util.function.Predicate;
 
 import org.apache.commons.io.IOUtils;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.BrowserVersion;
 import org.htmlunit.DocumentOrigin;
 import org.htmlunit.HttpHeader;
@@ -56,6 +54,8 @@ import org.htmlunit.platform.geom.IntDimension2D;
 import org.htmlunit.platform.image.ImageData;
 import org.htmlunit.util.StringUtils;
 import org.htmlunit.util.UrlUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Wrapper for the HTML element "img".
@@ -72,7 +72,7 @@ import org.htmlunit.util.UrlUtils;
  */
 public class HtmlImage extends HtmlElement {
 
-    private static final Log LOG = LogFactory.getLog(HtmlImage.class);
+    private static final Logger LOG = LoggerFactory.getLogger(HtmlImage.class);
 
     /** The HTML tag represented by this element. */
     public static final String TAG_NAME = "img";

@@ -71,6 +71,26 @@
                     The options for WebSockets are part of the <code>WebClientOptions</code>.
                 </p>
             </subsection>
+
+            <subsection name="5. Check your logging configuration" id="slf4j_logging">
+                <p>
+                    HtmlUnit uses SLF4J instead of Commons Logging; the dependency
+                    <code>commons-logging:commons-logging</code> is gone. The names of the loggers
+                    (<code>org.htmlunit...</code>) are still the same.
+                </p>
+                <ul>
+                    <li>You need a SLF4J 2 provider for your logging framework (see <a href="logging.html">Logging</a>).
+                        Without a provider there is no output at all; Commons Logging was using
+                        <code>java.util.logging</code> in this case.</li>
+                    <li>If you control the output using <code>java.util.logging</code>, e.g.
+                        <code>Logger.getLogger("org.htmlunit").setLevel(Level.OFF)</code>, you need the provider
+                        <code>org.slf4j:slf4j-jdk14</code>.</li>
+                    <li>The configuration of Commons Logging itself (<code>commons-logging.properties</code>, the
+                        system properties <code>org.apache.commons.logging...</code>, or the attributes of the
+                        <code>LogFactory</code>) has no longer an effect on HtmlUnit.</li>
+                    <li>If your own code uses Commons Logging, you have to add the dependency to your project.</li>
+                </ul>
+            </subsection>
         </section>
 
         <section name="Migrating from HtmlUnit 2.x.x to HtmlUnit 3.x.x" id="migrating_2x_to_3x">

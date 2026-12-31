@@ -19,8 +19,8 @@ import java.net.URL;
 import java.net.URLConnection;
 import java.net.URLStreamHandler;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Stream handler for data URLs.
@@ -31,7 +31,7 @@ import org.apache.commons.logging.LogFactory;
 public class Handler extends URLStreamHandler {
 
     /** Logging support. */
-    private static final Log LOG = LogFactory.getLog(Handler.class);
+    private static final Logger LOG = LoggerFactory.getLogger(Handler.class);
 
     /**
      * Returns a new URLConnection for this URL.

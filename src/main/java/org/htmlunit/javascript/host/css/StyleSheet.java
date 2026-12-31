@@ -17,8 +17,6 @@ package org.htmlunit.javascript.host.css;
 import java.net.MalformedURLException;
 import java.net.URL;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.htmlunit.Page;
 import org.htmlunit.SgmlPage;
 import org.htmlunit.css.CssMediaList;
@@ -36,6 +34,8 @@ import org.htmlunit.javascript.configuration.JsxGetter;
 import org.htmlunit.javascript.configuration.JsxSetter;
 import org.htmlunit.javascript.host.html.HTMLElement;
 import org.htmlunit.util.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * A JavaScript object for {@code StyleSheet}.
@@ -48,7 +48,7 @@ import org.htmlunit.util.StringUtils;
 @JsxClass
 public class StyleSheet extends HtmlUnitScriptable {
 
-    private static final Log LOG = LogFactory.getLog(StyleSheet.class);
+    private static final Logger LOG = LoggerFactory.getLogger(StyleSheet.class);
 
     /** The HTML element which owns this stylesheet. */
     private final HTMLElement ownerNode_;

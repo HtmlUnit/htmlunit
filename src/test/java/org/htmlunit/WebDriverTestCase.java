@@ -45,8 +45,6 @@ import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 import org.eclipse.jetty.server.Server;
 import org.htmlunit.MockWebConnection.RawResponseData;
 import org.htmlunit.WebServerTestCase.SSLVariant;
@@ -91,6 +89,8 @@ import org.openqa.selenium.htmlunit.options.HtmlUnitDriverOptions;
 import org.openqa.selenium.htmlunit.options.HtmlUnitOption;
 import org.openqa.selenium.remote.UnreachableBrowserException;
 import org.opentest4j.AssertionFailedError;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import jakarta.servlet.Servlet;
 import jakarta.servlet.ServletException;
@@ -251,7 +251,7 @@ public abstract class WebDriverTestCase extends WebTestCase {
             BrowserVersion.FIREFOX,
             BrowserVersion.FIREFOX_ESR};
 
-    private static final Log LOG = LogFactory.getLog(WebDriverTestCase.class);
+    private static final Logger LOG = LoggerFactory.getLogger(WebDriverTestCase.class);
 
     private static Set<String> BROWSERS_PROPERTIES_;
     private static String CHROME_BIN_;
