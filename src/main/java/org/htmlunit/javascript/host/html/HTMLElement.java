@@ -596,8 +596,7 @@ public class HTMLElement extends Element {
 
     /**
      * Returns this element's <code>offsetHeight</code>, which is the element height plus the element's padding
-     * plus the element's border. This method returns a dummy value compatible with mouse event coordinates
-     * during mouse events.
+     * plus the element's border.
      * @return this element's <code>offsetHeight</code>
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetHeight">MDN Documentation</a>
      * @see <a href="http://www.quirksmode.org/js/elementdimensions.html">Element Dimensions</a>
@@ -607,19 +606,13 @@ public class HTMLElement extends Element {
         if (isDisplayNone() || !getDomNodeOrDie().isAttachedToPage()) {
             return 0;
         }
-        final MouseEvent event = MouseEvent.getCurrentMouseEvent();
-        if (isAncestorOfEventTarget(event)) {
-            // compute appropriate offset height to pretend mouse event was produced within this element
-            return event.getClientY() - getPosY() + 50;
-        }
         final ComputedCssStyleDeclaration style = getWindow().getWebWindow().getComputedStyle(getDomNodeOrDie(), null);
         return style.getCalculatedHeight(true, true);
     }
 
     /**
      * Returns this element's <code>offsetWidth</code>, which is the element width plus the element's padding
-     * plus the element's border. This method returns a dummy value compatible with mouse event coordinates
-     * during mouse events.
+     * plus the element's border.
      * @return this element's <code>offsetWidth</code>
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/offsetWidth">MDN Documentation</a>
      * @see <a href="http://www.quirksmode.org/js/elementdimensions.html">Element Dimensions</a>
@@ -630,29 +623,8 @@ public class HTMLElement extends Element {
             return 0;
         }
 
-        final MouseEvent event = MouseEvent.getCurrentMouseEvent();
-        if (isAncestorOfEventTarget(event)) {
-            // compute appropriate offset width to pretend mouse event was produced within this element
-            return event.getClientX() - getPosX() + 50;
-        }
         final ComputedCssStyleDeclaration style = getWindow().getWebWindow().getComputedStyle(getDomNodeOrDie(), null);
         return style.getCalculatedWidth(true, true);
-    }
-
-    /**
-     * Returns {@code true} if this element's node is an ancestor of the specified event's target node.
-     * @param event the event whose target node is to be checked
-     * @return {@code true} if this element's node is an ancestor of the specified event's target node
-     */
-    protected boolean isAncestorOfEventTarget(final MouseEvent event) {
-        // the coordinates of an event created or dispatched by a script are unrelated to the target
-        if (event == null || !event.isIsTrusted()) {
-            return false;
-        }
-        if (!(event.getTarget() instanceof HTMLElement target)) {
-            return false;
-        }
-        return getDomNodeOrDie().isAncestorOf(target.getDomNodeOrDie());
     }
 
     /**

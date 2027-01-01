@@ -24,6 +24,7 @@ import org.htmlunit.ScriptResult;
 import org.htmlunit.javascript.host.event.Event;
 import org.htmlunit.javascript.host.event.MouseEvent;
 import org.htmlunit.javascript.host.event.PointerEvent;
+import org.htmlunit.javascript.host.html.HTMLElement;
 
 /**
  * Manages the state of the pointer (the mouse) of a page: fires the pointer events together with the
@@ -64,6 +65,9 @@ class PointerManager implements Serializable {
     /** The element the pointer is over and all ancestors, starting with the outermost one. */
     private List<DomElement> hoveredElements_ = new ArrayList<>();
 
+    /** The element the pointer is over, used for the position of the events. */
+    private DomElement positionElement_;
+
     PointerManager(final HtmlPage page) {
         page_ = page;
     }
@@ -80,6 +84,7 @@ class PointerManager implements Serializable {
      */
     Page mouseOver(final DomElement element, final boolean shiftKey, final boolean ctrlKey,
             final boolean altKey, final int button) {
+        positionElement_ = element;
         if (isCaptured()) {
             return page_;
         }
@@ -124,6 +129,7 @@ class PointerManager implements Serializable {
      */
     Page mouseOut(final DomElement element, final boolean shiftKey, final boolean ctrlKey,
             final boolean altKey, final int button) {
+        positionElement_ = element;
         if (isCaptured()) {
             return page_;
         }
@@ -163,6 +169,7 @@ class PointerManager implements Serializable {
      */
     Page mouseMove(final DomElement element, final boolean shiftKey, final boolean ctrlKey,
             final boolean altKey, final int button) {
+        positionElement_ = element;
         processPendingCapture(BUTTON_NONE);
         final DomElement pointerTarget = getTarget(element);
 
@@ -221,6 +228,7 @@ class PointerManager implements Serializable {
             default:
                 break;
         }
+        initPosition(event, element);
         return element.fireEvent(event) != null;
     }
 
@@ -236,6 +244,7 @@ class PointerManager implements Serializable {
      */
     Page mouseDown(final DomElement element, final boolean shiftKey, final boolean ctrlKey,
             final boolean altKey, final int button) {
+        positionElement_ = element;
         buttons_ = toButtons(button);
         pendingCaptureTarget_ = null;
         captureTarget_ = null;
@@ -246,6 +255,7 @@ class PointerManager implements Serializable {
                 shiftKey, ctrlKey, altKey, button, 0);
         event.setPressure(PRESSURE_BUTTON_PRESSED);
         event.setButtons(buttons_);
+        initPosition(event, element);
         final ScriptResult result = element.fireEvent(event);
 
         mouseEventsSuppressed_ = event.isAborted(result);
@@ -269,6 +279,7 @@ class PointerManager implements Serializable {
      */
     Page mouseUp(final DomElement element, final boolean shiftKey, final boolean ctrlKey,
             final boolean altKey, final int button) {
+        positionElement_ = element;
         buttons_ = 0;
         processPendingCapture(MouseEvent.BUTTON_LEFT);
         final DomElement pointerTarget = getTarget(element);
@@ -277,6 +288,7 @@ class PointerManager implements Serializable {
 
         final PointerEvent event = new PointerEvent(pointerTarget, Event.TYPE_POINTERUP,
                 shiftKey, ctrlKey, altKey, button, 0);
+        initPosition(event, pointerTarget);
         final ScriptResult result = pointerTarget.fireEvent(event);
 
         final boolean suppressed = mouseEventsSuppressed_;
@@ -313,8 +325,10 @@ class PointerManager implements Serializable {
         if (!target.isAttachedToPage()) {
             return page_;
         }
-        return getCurrentPage(target.fireEvent(new PointerEvent(target, Event.TYPE_AUXCLICK,
-                                                    shiftKey, ctrlKey, altKey, button, clickCount_)));
+        final PointerEvent event = new PointerEvent(target, Event.TYPE_AUXCLICK,
+                shiftKey, ctrlKey, altKey, button, clickCount_);
+        initPosition(event, target);
+        return getCurrentPage(target.fireEvent(event));
     }
 
     /**
@@ -337,6 +351,19 @@ class PointerManager implements Serializable {
 
     void setClickCount(final int clickCount) {
         clickCount_ = clickCount;
+    }
+
+    /**
+     * Sets the element used to calculate the position of the event if this is not the target.
+     *
+     * @param event the event
+     * @param target the target of the event
+     */
+    void initPosition(final MouseEvent event, final DomNode target) {
+        if (positionElement_ != null && positionElement_ != target
+                && positionElement_.getScriptableObject() instanceof HTMLElement element) {
+            event.setPositionElement(element);
+        }
     }
 
     private static int toButtons(final int button) {
@@ -396,6 +423,8 @@ class PointerManager implements Serializable {
         event.setButton(button);
         event.setButtons(buttons_);
         event.setPressure(buttons_ == 0 ? 0 : PRESSURE_BUTTON_PRESSED);
+
+        initPosition(event, element);
 
         if (attached) {
             element.fireEvent(event);

@@ -278,7 +278,10 @@ public class HtmlImageTest extends SimpleWebTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"8-8-18-18-", "10-15-18-18-"})
+    @Alerts(CHROME = {"8-8-16-147-", "10-15-18-154-"},
+            EDGE = {"8-8-20-134-", "10-15-22-141-"},
+            FF = {"8-8-16-94-", "10-15-18-101-"},
+            FF_ESR = {"8-8-16-94-", "10-15-18-101-"})
     public void clickWithCoordinates() throws Exception {
         try (InputStream is = getClass().getClassLoader().getResourceAsStream("testfiles/tiny-gif.img")) {
             final byte[] directBytes = IOUtils.toByteArray(is);

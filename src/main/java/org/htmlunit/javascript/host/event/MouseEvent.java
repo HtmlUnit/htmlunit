@@ -22,6 +22,7 @@ import static org.htmlunit.javascript.configuration.SupportedBrowser.FF_ESR;
 
 import java.util.ArrayList;
 
+import org.htmlunit.WebWindow;
 import org.htmlunit.corejs.javascript.Context;
 import org.htmlunit.corejs.javascript.Function;
 import org.htmlunit.corejs.javascript.Scriptable;
@@ -29,6 +30,7 @@ import org.htmlunit.corejs.javascript.ScriptableObject;
 import org.htmlunit.corejs.javascript.VarScope;
 import org.htmlunit.css.StyleAttributes;
 import org.htmlunit.html.DomNode;
+import org.htmlunit.html.FrameWindow;
 import org.htmlunit.html.HtmlElement;
 import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.javascript.configuration.JsxAnyReturnType;
@@ -118,6 +120,9 @@ public class MouseEvent extends UIEvent {
 
     /** True if there is no position because the event is created by element.click(). */
     private boolean positionless_;
+
+    /** The element used for the position, {@code null} if this is the target. */
+    private HTMLElement positionElement_;
 
     /** The event forwarded by a label; the position is the same. */
     private MouseEvent positionSource_;
@@ -286,13 +291,95 @@ public class MouseEvent extends UIEvent {
     }
 
     /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Sets the element the pointer is over, if this is not the target of the event
+     * (e.g. because another element has captured the pointer).
+     *
+     * @param element the element used to calculate the position
+     */
+    public void setPositionElement(final HTMLElement element) {
+        positionElement_ = element;
+    }
+
+    private HTMLElement getPositionElement() {
+        if (positionElement_ != null) {
+            return positionElement_;
+        }
+        // e.g. svg elements don't have a position
+        return getTarget() instanceof HTMLElement target ? target : null;
+    }
+
+    private int calculateClientX() {
+        final HTMLElement element = getPositionElement();
+        return element == null ? 0
+                : calculateCenter(element.getPosX(), element.getOffsetWidth(), element.getWindow().getInnerWidth());
+    }
+
+    private int calculateClientY() {
+        final HTMLElement element = getPositionElement();
+        return element == null ? 0
+                : calculateCenter(element.getPosY(), element.getOffsetHeight(), element.getWindow().getInnerHeight());
+    }
+
+    /**
+     * Returns the center of the visible part of the element, this is the position used by WebDriver also.
+     */
+    private static int calculateCenter(final int position, final int size, final int windowSize) {
+        final int start = Math.max(position, 0);
+        final int end = Math.min(position + size, windowSize);
+        if (start < end) {
+            return start + (end - start) / 2;
+        }
+        return position + size / 2;
+    }
+
+    private int getWindowOffsetX() {
+        final HTMLElement element = getPositionElement();
+        if (element == null) {
+            return 0;
+        }
+
+        int offset = 0;
+        WebWindow webWindow = element.getWindow().getWebWindow();
+        while (webWindow instanceof FrameWindow frameWindow) {
+            final HTMLElement frame = frameWindow.getFrameElement().getScriptableObject();
+            offset += frame.getPosX() + frame.getClientLeft();
+            webWindow = frameWindow.getParentWindow();
+        }
+        return offset + getWindowBorder(webWindow);
+    }
+
+    private int getWindowOffsetY() {
+        final HTMLElement element = getPositionElement();
+        if (element == null) {
+            return 0;
+        }
+
+        int offset = 0;
+        WebWindow webWindow = element.getWindow().getWebWindow();
+        while (webWindow instanceof FrameWindow frameWindow) {
+            final HTMLElement frame = frameWindow.getFrameElement().getScriptableObject();
+            offset += frame.getPosY() + frame.getClientTop();
+            webWindow = frameWindow.getParentWindow();
+        }
+        // the toolbars are at the top
+        return offset + Math.max(0, webWindow.getOuterHeight() - webWindow.getInnerHeight()
+                                        - getWindowBorder(webWindow));
+    }
+
+    private static int getWindowBorder(final WebWindow webWindow) {
+        return Math.max(0, (webWindow.getOuterWidth() - webWindow.getInnerWidth()) / 2);
+    }
+
+    /**
      * The horizontal coordinate at which the event occurred relative to the DOM implementation's client area.
      * @return the horizontal coordinate
      */
     @JsxGetter
     public int getClientX() {
         if (clientX_ == null) {
-            clientX_ = positionSource_ == null ? getScreenX() : positionSource_.getClientX();
+            clientX_ = positionSource_ == null ? calculateClientX() : positionSource_.getClientX();
         }
         return clientX_.intValue();
     }
@@ -318,8 +405,7 @@ public class MouseEvent extends UIEvent {
             screenX_ = positionSource_.getScreenX();
         }
         if (screenX_ == null) {
-            // e.g. svg elements don't have a position
-            screenX_ = getTarget() instanceof HTMLElement target ? target.getPosX() + 10 : 0;
+            screenX_ = getClientX() + getWindowOffsetX();
         }
         return screenX_.intValue();
     }
@@ -345,7 +431,7 @@ public class MouseEvent extends UIEvent {
     @JsxGetter
     public int getClientY() {
         if (clientY_ == null) {
-            clientY_ = positionSource_ == null ? getScreenY() : positionSource_.getClientY();
+            clientY_ = positionSource_ == null ? calculateClientY() : positionSource_.getClientY();
         }
         return clientY_.intValue();
     }
@@ -371,8 +457,7 @@ public class MouseEvent extends UIEvent {
             screenY_ = positionSource_.getScreenY();
         }
         if (screenY_ == null) {
-            // e.g. svg elements don't have a position
-            screenY_ = getTarget() instanceof HTMLElement target ? target.getPosY() + 10 : 0;
+            screenY_ = getClientY() + getWindowOffsetY();
         }
         return screenY_.intValue();
     }

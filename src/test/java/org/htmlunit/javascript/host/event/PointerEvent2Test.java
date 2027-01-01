@@ -1683,4 +1683,216 @@ public class PointerEvent2Test extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * The driver clicks at the center.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"pointerdown,a,215,85,215,85,215,85", "mousedown,a,215,85,215,85,215,85",
+                "pointerup,a,215,85,215,85,215,85", "mouseup,a,215,85,215,85,215,85",
+                "click,a,215,85,215,85,215,85"})
+    public void positionClick() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='a' style='position: absolute; left: 100px; top: 50px; width: 200px; height: 40px;\n"
+            + "  border: 5px solid; padding: 10px;'></div>\n"
+            + "<div id='b' style='position: absolute; left: 400px; top: 150px; width: 100px; height: 20px'></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function pos(e) {\n"
+            + "    log([e.type, e.target.id, e.clientX, e.clientY, e.pageX, e.pageY, e.x, e.y].join());\n"
+            + "  }\n"
+            + "  var a = document.getElementById('a');\n"
+            + "  ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click'].forEach(function(type) {\n"
+            + "    a.addEventListener(type, pos);\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("a")).click();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("110 30")
+    public void positionOffset() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='a' style='position: absolute; left: 100px; top: 50px; width: 200px; height: 40px;\n"
+            + "  border: 5px solid; padding: 10px;'></div>\n"
+            + "<div id='b' style='position: absolute; left: 400px; top: 150px; width: 100px; height: 20px'></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var a = document.getElementById('a');\n"
+            + "  a.onclick = function(e) { log(e.offsetX + ' ' + e.offsetY); };\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("a")).click();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * The size of the element is the real one.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"230 70", "220 60", "100"})
+    public void positionElementSize() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='a' style='position: absolute; left: 100px; top: 50px; width: 200px; height: 40px;\n"
+            + "  border: 5px solid; padding: 10px;'></div>\n"
+            + "<div id='b' style='position: absolute; left: 400px; top: 150px; width: 100px; height: 20px'></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var a = document.getElementById('a');\n"
+            + "  a.onclick = function(e) {\n"
+            + "    log(a.offsetWidth + ' ' + a.offsetHeight);\n"
+            + "    log(a.clientWidth + ' ' + a.clientHeight);\n"
+            + "    log(document.getElementById('b').offsetWidth);\n"
+            + "  };\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("a")).click();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * The position is inside of the bounding rect.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true", "true"})
+    public void positionInsideElement() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div><p>some text</p><button id='a'>button</button></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var a = document.getElementById('a');\n"
+            + "  a.onclick = function(e) {\n"
+            + "    var r = a.getBoundingClientRect();\n"
+            + "    log(r.left < e.clientX && e.clientX < r.right);\n"
+            + "    log(r.top < e.clientY && e.clientY < r.bottom);\n"
+            + "  };\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("a")).click();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * Center of the visible part.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("50 20")
+    public void positionVisiblePart() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='a' style='position: absolute; left: -100px; top: -20px; width: 200px; height: 60px;'></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var a = document.getElementById('a');\n"
+            + "  a.onclick = function(e) { log(e.clientX + ' ' + e.clientY); };\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("a")).click();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * The position of the pointer, not the one of the target.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"mouseover,a,70,75,70,75,70,75", "mouseenter,o,70,75,70,75,70,75"})
+    public void positionEnter() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='o' style='position: absolute; left: 50px; top: 50px; width: 300px; height: 100px'>\n"
+            + "  <div id='a' style='position: absolute; left: 10px; top: 20px; width: 20px; height: 10px'></div>\n"
+            + "</div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function pos(e) {\n"
+            + "    log([e.type, e.target.id, e.clientX, e.clientY, e.pageX, e.pageY, e.x, e.y].join());\n"
+            + "  }\n"
+            + "  ['mouseover', 'mouseenter'].forEach(function(type) {\n"
+            + "    document.getElementById('o').addEventListener(type, pos);\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        new Actions(driver).moveToElement(driver.findElement(By.id("a"))).perform();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * The position of the pointer, not the one of the target.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"pointerdown,a,215,85,215,85,215,85", "pointerup,a,450,160,450,160,450,160",
+                "mouseup,a,450,160,450,160,450,160"})
+    public void positionPointerCapture() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='a' style='position: absolute; left: 100px; top: 50px; width: 200px; height: 40px;\n"
+            + "  border: 5px solid; padding: 10px;'></div>\n"
+            + "<div id='b' style='position: absolute; left: 400px; top: 150px; width: 100px; height: 20px'></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function pos(e) {\n"
+            + "    log([e.type, e.target.id, e.clientX, e.clientY, e.pageX, e.pageY, e.x, e.y].join());\n"
+            + "  }\n"
+            + "  var a = document.getElementById('a');\n"
+            + "  a.addEventListener('pointerdown', function(e) { a.setPointerCapture(e.pointerId); });\n"
+            + "  ['pointerdown', 'pointerup', 'mouseup'].forEach(function(type) {\n"
+            + "    a.addEventListener(type, pos);\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        new Actions(driver)
+            .moveToElement(driver.findElement(By.id("a")))
+            .clickAndHold()
+            .moveToElement(driver.findElement(By.id("b")))
+            .release()
+            .perform();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * The toolbars of the browser are above the page.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("true true")
+    public void positionScreen() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='a' style='position: absolute; left: 100px; top: 50px; width: 200px; height: 40px;\n"
+            + "  border: 5px solid; padding: 10px;'></div>\n"
+            + "<div id='b' style='position: absolute; left: 400px; top: 150px; width: 100px; height: 20px'></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var a = document.getElementById('a');\n"
+            + "  a.onclick = function(e) {\n"
+            + "    log((e.screenX >= e.clientX) + ' ' + (e.screenY > e.clientY));\n"
+            + "  };\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("a")).click();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
 }

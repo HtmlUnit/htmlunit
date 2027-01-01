@@ -1343,6 +1343,9 @@ public class DomElement extends DomNamespaceNode implements Element {
                             ctrlKey, altKey, MouseEvent.BUTTON_LEFT,
                             pointerManager == null ? 1 : pointerManager.getClickCount());
 
+                    if (clickTarget != this) {
+                        pointerManager.initPosition(event, clickTarget);
+                    }
                     if (disableProcessLabelAfterBubbling) {
                         event.disableProcessLabelAfterBubbling();
                     }
@@ -1965,6 +1968,9 @@ public class DomElement extends DomNamespaceNode implements Element {
         }
         if (pointerManager != null) {
             event.setButtons(pointerManager.getButtons());
+            if (!MouseEvent.TYPE_DBL_CLICK.equals(eventType) && !MouseEvent.TYPE_CONTEXT_MENU.equals(eventType)) {
+                pointerManager.initPosition(event, this);
+            }
         }
         scriptResult = fireEvent(event);
         if (isPress && pointerManager != null && event.isAborted(scriptResult)) {

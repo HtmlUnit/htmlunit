@@ -8,6 +8,13 @@
 
     <body>
         <release version="6.0.0" date="xxxx xx, 2026" description="HttpClient 5, HTTP/2, JS Threading, docu, WebAuthn, styling, Bugfixes">
+            <action type="fix" dev="rbri">
+                HTMLElement.offsetWidth and HTMLElement.offsetHeight return the real size also if called by a listener of a mouse event.
+            </action>
+            <action type="fix" dev="rbri">
+                MouseEvent: the position of the events triggered by the user is the center of the element, no longer 10px from the
+                top left corner. MouseEvent.screenX and MouseEvent.screenY respect the position of the window and the frames.
+            </action>
             <action type="add" dev="rbri">
                 PointerEvent.getCoalescedEvents() and PointerEvent.getPredictedEvents() implemented.
             </action>

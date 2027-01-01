@@ -23,7 +23,6 @@ import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxGetter;
 import org.htmlunit.javascript.configuration.JsxSetter;
-import org.htmlunit.javascript.host.event.MouseEvent;
 
 /**
  * The JavaScript object representing a TD or TH.
@@ -58,11 +57,6 @@ public class HTMLTableCellElement extends HTMLElement {
      */
     @Override
     public int getOffsetHeight() {
-        final MouseEvent event = MouseEvent.getCurrentMouseEvent();
-        if (isAncestorOfEventTarget(event)) {
-            return super.getOffsetHeight();
-        }
-
         if (isDisplayNone()) {
             return 0;
         }
@@ -76,11 +70,6 @@ public class HTMLTableCellElement extends HTMLElement {
     @Override
     public int getOffsetWidth() {
         float w = super.getOffsetWidth();
-        final MouseEvent event = MouseEvent.getCurrentMouseEvent();
-        if (isAncestorOfEventTarget(event)) {
-            return (int) w;
-        }
-
         if (isDisplayNone()) {
             return 0;
         }
