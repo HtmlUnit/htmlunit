@@ -35,6 +35,23 @@ public class HTMLParser7Test extends WebDriverTestCase {
     }
 
     /**
+     * Sets innerHTML for an element of the document and for the same element without a parent.
+     */
+    private void testFragment(final String context, final String content) throws Exception {
+        final String html = DOCTYPE_HTML
+                + "<html><head></head><body>" + context + "<script>\n"
+                + LOG_TITLE_FUNCTION
+                + "var elem = document.getElementById('c');\n"
+                + "elem.innerHTML = '" + content + "';\n"
+                + "log(elem.innerHTML);\n"
+                + "elem.remove();\n"
+                + "elem.innerHTML = '" + content + "';\n"
+                + "log(elem.innerHTML);\n"
+                + "</script></body></html>";
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
      * @throws Exception if the test fails
      */
     @Test
@@ -146,5 +163,176 @@ public class HTMLParser7Test extends WebDriverTestCase {
     @Alerts("<form><table><tbody><tr><td>1</td></tr></tbody></table>2</form>")
     public void formEndInsideTable() throws Exception {
         testBody("<form><table><tr><td></form>1</td></tr></table>2");
+    }
+
+    /**
+     * The content never closes the context.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"<li>1</li>2",
+             "<li>1</li>2"})
+    public void fragmentListItem() throws Exception {
+        testFragment("<ul><li id='c'></li></ul>", "<li>1</li>2");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"<p>1</p><div>2</div>",
+             "<p>1</p><div>2</div>"})
+    public void fragmentParagraph() throws Exception {
+        testFragment("<p id='c'></p>", "<p>1</p><div>2</div>");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"<div>1</div>2",
+             "<div>1</div>2"})
+    public void fragmentParagraphParent() throws Exception {
+        testFragment("<p><span id='c'></span></p>", "<div>1</div>2");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"<h2>1</h2>2",
+             "<h2>1</h2>2"})
+    public void fragmentHeading() throws Exception {
+        testFragment("<h1 id='c'></h1>", "<h2>1</h2>2");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"<button>1</button>2",
+             "<button>1</button>2"})
+    public void fragmentButton() throws Exception {
+        testFragment("<button id='c'></button>", "<button>1</button>2");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"<dd>1</dd>2",
+             "<dd>1</dd>2"})
+    public void fragmentDefinition() throws Exception {
+        testFragment("<dl><dt id='c'></dt></dl>", "<dd>1</dd>2");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"<a>1</a>2",
+             "<a>1</a>2"})
+    public void fragmentAnchor() throws Exception {
+        testFragment("<a id='c'></a>", "<a>1</a>2");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"<form>1</form>2",
+             "<form>1</form>2"})
+    public void fragmentCaption() throws Exception {
+        testFragment("<table><caption id='c'></caption></table>", "<form>1</form><tr><td>2</td></tr>");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"12",
+             "12"})
+    public void fragmentCell() throws Exception {
+        testFragment("<table><tr><td id='c'></td></tr></table>", "1<tr><td>2</td></tr>");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"<td>1</td>",
+             "<td>1</td>"})
+    public void fragmentRow() throws Exception {
+        testFragment("<table><tr id='c'></tr></table>", "<tr><td>1</td></tr>");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"<tbody><tr><td>1</td></tr></tbody>",
+             "<tbody><tr><td>1</td></tr></tbody>"})
+    public void fragmentTable() throws Exception {
+        testFragment("<table id='c'></table>", "<td>1</td>");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"12",
+             "<form>1</form>2"})
+    public void fragmentForm() throws Exception {
+        testFragment("<form><div id='c'></div></form>", "<form>1</form>2");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"<tr><td>1</td></tr>",
+             "<tr><td>1</td></tr>"})
+    public void fragmentTemplate() throws Exception {
+        testFragment("<template id='c'></template>", "<tr><td>1</td></tr>");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"&lt;b&gt;1",
+             "&lt;b&gt;1"})
+    public void fragmentTextArea() throws Exception {
+        testFragment("<textarea id='c'></textarea>", "<b>1");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"<rect></rect><path></path>",
+             "<rect></rect><path></path>"})
+    public void fragmentSvg() throws Exception {
+        testFragment("<svg><g id='c'></g></svg>", "<rect/><path/>");
+    }
+
+    /**
+     * The children are svg elements, also if the context has no parent.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"http://www.w3.org/2000/svg", "foreignObject"})
+    public void fragmentSvgNamespace() throws Exception {
+        final String html = DOCTYPE_HTML
+                + "<html><head></head><body><script>\n"
+                + LOG_TITLE_FUNCTION
+                + "var elem = document.createElementNS('http://www.w3.org/2000/svg', 'g');\n"
+                + "elem.innerHTML = '<rect/><foreignobject/>';\n"
+                + "log(elem.firstChild.namespaceURI);\n"
+                + "log(elem.lastChild.nodeName);\n"
+                + "</script></body></html>";
+        loadPageVerifyTitle2(html);
     }
 }

@@ -9,6 +9,11 @@
     <body>
         <release version="6.0.0" date="xxxx xx, 2026" description="HttpClient 5, HTTP/2, JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                innerHTML, outerHTML, insertAdjacentHTML: an element at the start of the content is no longer lost if it
+                closes the element around the content (e.g. a li inside of a li). The content is parsed the same way for
+                elements not attached to the document; the children of a detached svg element are svg elements.
+            </action>
+            <action type="fix" dev="rbri">
                 HTMLTemplateElement.innerHTML: the new value replaces the content of the template, so far it was added.
             </action>
             <action type="fix" dev="rbri">

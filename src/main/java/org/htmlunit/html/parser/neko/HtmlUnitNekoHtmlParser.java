@@ -19,9 +19,9 @@ import java.io.InputStream;
 import java.io.StringReader;
 import java.net.URL;
 import java.nio.charset.Charset;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.LinkedList;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 import org.htmlunit.Page;
@@ -37,15 +37,20 @@ import org.htmlunit.html.DefaultElementFactory;
 import org.htmlunit.html.DomNode;
 import org.htmlunit.html.ElementFactory;
 import org.htmlunit.html.Html;
-import org.htmlunit.html.HtmlAnchor;
-import org.htmlunit.html.HtmlNoBreak;
+import org.htmlunit.html.HtmlBody;
+import org.htmlunit.html.HtmlCaption;
+import org.htmlunit.html.HtmlHead;
+import org.htmlunit.html.HtmlHtml;
 import org.htmlunit.html.HtmlPage;
-import org.htmlunit.html.HtmlTableDataCell;
-import org.htmlunit.html.HtmlTableHeaderCell;
+import org.htmlunit.html.HtmlSvg;
+import org.htmlunit.html.HtmlTableCell;
+import org.htmlunit.html.HtmlTemplate;
+import org.htmlunit.html.HtmlUnknownElement;
 import org.htmlunit.html.UnknownElementFactory;
 import org.htmlunit.html.XHtmlPage;
 import org.htmlunit.html.parser.HTMLParser;
 import org.htmlunit.html.parser.HTMLParserDOMBuilder;
+import org.htmlunit.svg.SvgElement;
 import org.htmlunit.svg.SvgElementFactory;
 import org.htmlunit.util.StringUtils;
 import org.w3c.dom.Node;
@@ -72,6 +77,15 @@ public final class HtmlUnitNekoHtmlParser implements HTMLParser {
      * The SVG factory.
      */
     public static final SvgElementFactory SVG_FACTORY = new SvgElementFactory();
+
+    /**
+     * The html elements with an influence on the content of a fragment: tables, forms, select, template,
+     * and raw text.
+     */
+    private static final Set<String> CONTEXT_ELEMENTS = Set.of(
+            "table", "tbody", "thead", "tfoot", "tr", "colgroup",
+            "form", "select", "template", "frameset",
+            "title", "textarea", "style", "script", "iframe", "noembed", "noframes", "noscript", "xmp", "plaintext");
 
     private static final Map<String, ElementFactory> ELEMENT_FACTORIES = new ConcurrentHashMap<>();
 
@@ -105,32 +119,7 @@ public final class HtmlUnitNekoHtmlParser implements HTMLParser {
         domBuilder.setFeature(HTMLScanner.ALLOW_SELFCLOSING_IFRAME, selfClosing);
         domBuilder.setFeature(HTMLScanner.ALLOW_SELFCLOSING_SCRIPT, xhtml);
 
-        // build fragment context stack
-        DomNode node = context;
-        final List<QName> ancestors = new ArrayList<>();
-        while (node != null && node.getNodeType() != Node.DOCUMENT_NODE) {
-            final String name = node.getNodeName();
-            // the content of a cell is parsed like the content of the body, the table around does not matter
-            if (HtmlTableDataCell.TAG_NAME.equals(name) || HtmlTableHeaderCell.TAG_NAME.equals(name)) {
-                break;
-            }
-            // a link around the fragment must not be closed by a link inside of the fragment
-            if (!HtmlAnchor.TAG_NAME.equals(name) && !HtmlNoBreak.TAG_NAME.equals(name)) {
-                ancestors.add(0, createQName(name));
-            }
-            node = node.getParentNode();
-        }
-        if (ancestors.isEmpty() || !"html".equals(ancestors.get(0).getLocalpart())) {
-            ancestors.add(createQName("html"));
-            ancestors.add(createQName("body"));
-        }
-        else if (ancestors.size() == 1
-                || (!"body".equals(ancestors.get(1).getLocalpart())
-                        && !"head".equals(ancestors.get(1).getLocalpart()))) {
-            ancestors.add(createQName("body"));
-        }
-
-        domBuilder.setProperty(HTMLTagBalancer.FRAGMENT_CONTEXT_STACK, ancestors.toArray(new QName[0]));
+        domBuilder.setProperty(HTMLTagBalancer.FRAGMENT_CONTEXT_STACK, createContextStack(context));
 
         final XMLInputSource in = new XMLInputSource(null, url.toString(), null, new StringReader(source), null);
 
@@ -143,6 +132,53 @@ public final class HtmlUnitNekoHtmlParser implements HTMLParser {
             htmlPage.registerParsingEnd();
             htmlPage.registerSnippetParsingEnd();
         }
+    }
+
+    /**
+     * Creates the open elements around the fragment. In the browsers the elements around the fragment are not open,
+     * e.g. a {@code p} or {@code a} inside of the fragment never closes the one outside. Therefore, only the elements
+     * with an influence on the content are part of this.
+     *
+     * @param context the context node of the fragment
+     * @return the names, starting with {@code html}
+     * @see <a href="https://html.spec.whatwg.org/multipage/parsing.html#parsing-html-fragments">
+     *      HTML Living Standard - Parsing HTML fragments</a>
+     */
+    private static QName[] createContextStack(final DomNode context) {
+        final LinkedList<QName> stack = new LinkedList<>();
+        String section = HtmlBody.TAG_NAME;
+
+        DomNode node = context;
+        while (node != null && node.getNodeType() != Node.DOCUMENT_NODE) {
+            final String name = node.getNodeName();
+            if (HtmlHead.TAG_NAME.equals(name)) {
+                section = name;
+            }
+            else if (CONTEXT_ELEMENTS.contains(name)
+                    || isSvg(node)
+                    // MathML
+                    || node instanceof HtmlUnknownElement) {
+                stack.addFirst(createQName(name));
+            }
+
+            // the content is parsed like the content of the body, the table around does not matter
+            if (node instanceof HtmlTableCell || node instanceof HtmlCaption || node instanceof HtmlTemplate) {
+                break;
+            }
+            node = node.getParentNode();
+        }
+
+        // an svg element without the svg around
+        if (isSvg(context) && stack.stream().noneMatch(name -> "svg".equals(name.getLocalpart()))) {
+            stack.addFirst(createQName("svg"));
+        }
+        stack.addFirst(createQName(section));
+        stack.addFirst(createQName(HtmlHtml.TAG_NAME));
+        return stack.toArray(new QName[0]);
+    }
+
+    private static boolean isSvg(final DomNode node) {
+        return node instanceof HtmlSvg || node instanceof SvgElement;
     }
 
     /**

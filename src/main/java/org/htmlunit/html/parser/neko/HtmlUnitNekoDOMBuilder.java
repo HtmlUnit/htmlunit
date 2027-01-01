@@ -473,16 +473,10 @@ final class HtmlUnitNekoDOMBuilder extends AbstractXMLDocumentParser
 
         handleCharacters();
 
-        if (page_.isParsingHtmlSnippet()) {
-            if ("html".equals(tagLower) || "body".equals(tagLower)) {
-                return;
-            }
-            if (stack_.size() == initialSize_) {
-                // a <p> inside a <p> is valid for innerHTML processing
-                // see HTMLParser2Test for more cases
-                snippetStartNodeOverwritten_ = !StringUtils.equalsChar('p', tagLower);
-                return;
-            }
+        if (page_.isParsingHtmlSnippet() && stack_.size() == initialSize_) {
+            // e.g. a <tr> inside of a <tr>, the new one has to be ignored
+            snippetStartNodeOverwritten_ = true;
+            return;
         }
 
         // this only avoids a problem when the stack is empty here
