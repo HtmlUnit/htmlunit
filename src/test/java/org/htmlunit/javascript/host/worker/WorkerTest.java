@@ -811,8 +811,8 @@ public class WorkerTest extends WebDriverTestCase {
      */
     @Test
     @Alerts(DEFAULT = "Received:worker loaded",
-            FF = {},
-            FF_ESR = {})
+            FF = "error",
+            FF_ESR = "error")
     public void workerCodeWithWrongMimeType() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><body>\n"
@@ -823,12 +823,96 @@ public class WorkerTest extends WebDriverTestCase {
             + "  myWorker.onmessage = function(e) {\n"
             + "    log('Received:' + e.data);\n"
             + "  };\n"
+            + "  myWorker.onerror = function(e) { log(e.type); };\n"
             + "} catch(e) { logEx(e); }\n"
             + "</script></body></html>\n";
 
         final String workerJs = "postMessage('worker loaded');\n";
 
         getMockWebConnection().setResponse(new URL(URL_FIRST, "worker.js"), workerJs, MimeType.TEXT_HTML);
+
+        loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, getWebDriver(), getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = "Received:worker loaded",
+            FF = "error",
+            FF_ESR = "error")
+    public void workerCodeWithoutMimeType() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script async>\n"
+            + LOG_TITLE_FUNCTION
+            + "try {\n"
+            + "  var myWorker = new Worker('worker.js');\n"
+            + "  myWorker.onmessage = function(e) {\n"
+            + "    log('Received:' + e.data);\n"
+            + "  };\n"
+            + "  myWorker.onerror = function(e) { log(e.type); };\n"
+            + "} catch(e) { logEx(e); }\n"
+            + "</script></body></html>\n";
+
+        final String workerJs = "postMessage('worker loaded');\n";
+
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "worker.js"), workerJs, null);
+
+        loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, getWebDriver(), getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("Received:worker loaded")
+    public void workerCodeMimeTypeWithCharset() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script async>\n"
+            + LOG_TITLE_FUNCTION
+            + "try {\n"
+            + "  var myWorker = new Worker('worker.js');\n"
+            + "  myWorker.onmessage = function(e) {\n"
+            + "    log('Received:' + e.data);\n"
+            + "  };\n"
+            + "  myWorker.onerror = function(e) { log(e.type); };\n"
+            + "} catch(e) { logEx(e); }\n"
+            + "</script></body></html>\n";
+
+        final String workerJs = "postMessage('worker loaded');\n";
+
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "worker.js"), workerJs,
+                "Text/JavaScript; charset=UTF-8");
+
+        loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, getWebDriver(), getExpectedAlerts());
+    }
+
+    /**
+     * The mime type of a blob is not checked.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("Received:worker loaded")
+    public void workerCodeFromBlobWithWrongMimeType() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script async>\n"
+            + LOG_TITLE_FUNCTION
+            + "try {\n"
+            + "  var myWorker = new Worker(URL.createObjectURL(\n"
+            + "      new Blob([\"postMessage('worker loaded');\"], { type: 'text/html' })));\n"
+            + "  myWorker.onmessage = function(e) {\n"
+            + "    log('Received:' + e.data);\n"
+            + "  };\n"
+            + "  myWorker.onerror = function(e) { log(e.type); };\n"
+            + "} catch(e) { logEx(e); }\n"
+            + "</script></body></html>\n";
 
         loadPage2(html);
         verifyTitle2(DEFAULT_WAIT_TIME, getWebDriver(), getExpectedAlerts());

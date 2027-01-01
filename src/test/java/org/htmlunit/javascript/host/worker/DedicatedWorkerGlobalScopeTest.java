@@ -202,8 +202,8 @@ public class DedicatedWorkerGlobalScopeTest extends WebDriverTestCase {
      */
     @Test
     @Alerts(DEFAULT = "Received: Result = 15",
-            FF = {},
-            FF_ESR = {})
+            FF = "error",
+            FF_ESR = "error")
     public void workerCodeWithWrongMimeType() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><body>"
@@ -214,6 +214,7 @@ public class DedicatedWorkerGlobalScopeTest extends WebDriverTestCase {
             + "  myWorker.onmessage = function(e) {\n"
             + "    log('Received: ' + e.data);\n"
             + "  };\n"
+            + "  myWorker.onerror = function(e) { log(e.type); };\n"
             + "  setTimeout(function() { myWorker.postMessage([5, 3]);}, 10);\n"
             + "} catch(e) { logEx(e); }\n"
             + "</script></body></html>\n";

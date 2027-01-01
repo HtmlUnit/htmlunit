@@ -16,6 +16,7 @@ package org.htmlunit.javascript.host.worker;
 
 import static org.htmlunit.BrowserVersionFeatures.JS_WORKER_IMPORT_SCRIPTS_LOCAL_FILE_SECURITY_ERROR;
 import static org.htmlunit.BrowserVersionFeatures.JS_WORKER_SCRIPT_HONORS_CHARSET_HEADER;
+import static org.htmlunit.BrowserVersionFeatures.JS_WORKER_WRONG_MIME_TYPE_FIRES_ERROR;
 
 import java.io.IOException;
 import java.lang.reflect.Method;
@@ -448,6 +449,17 @@ public class DedicatedWorkerGlobalScope extends WorkerGlobalScope {
                 webClient.getIncorrectnessListener().notify(
                         "Worker script redirected to another origin: " + responseUrl, this);
                 worker_.fireErrorEvent(webClient, owningWindow_, page, "worker script redirected to another origin");
+                return;
+            }
+
+            // blob: and data: urls are not checked
+            if (responseUrl.getProtocol().startsWith("http")
+                    && !MimeType.isJavascriptMimeType(response.getContentType())
+                    && webClient.getBrowserVersion().hasFeature(JS_WORKER_WRONG_MIME_TYPE_FIRES_ERROR)) {
+                webClient.getIncorrectnessListener().notify(
+                        "Worker script '" + responseUrl + "' blocked because of the mime type '"
+                        + response.getContentType() + "'", this);
+                worker_.fireErrorEvent(webClient, owningWindow_, page, "worker script with a wrong mime type");
                 return;
             }
 

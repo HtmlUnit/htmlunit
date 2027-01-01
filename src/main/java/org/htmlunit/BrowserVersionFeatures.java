@@ -735,6 +735,13 @@ public enum BrowserVersionFeatures {
     @BrowserFeature({CHROME, EDGE})
     JS_WORKER_SCRIPT_HONORS_CHARSET_HEADER,
 
+    /**
+     * A worker script loaded with http(s) has to have a JavaScript mime type; otherwise the worker
+     * is not started and the error event is fired.
+     */
+    @BrowserFeature({FF, FF_ESR})
+    JS_WORKER_WRONG_MIME_TYPE_FIRES_ERROR,
+
     /** {@code XSLTProcessor.transformToDocument} supports output indent attribute. */
     @BrowserFeature({CHROME, EDGE})
     JS_XSLT_TRANSFORM_INDENT,
