@@ -54,10 +54,10 @@ public final class HtmlUnitIOSession extends AbstractIOSessionDecorator {
      */
     @Override
     public int read(final ByteBuffer dst) throws IOException {
-        final int count = session_.read(dst);
+        final int count = read(dst);
         if (count == -1 && dataRead_) {
             // there is another event because the channel stays readable
-            session_.setEvent(SelectionKey.OP_READ);
+            setEvent(SelectionKey.OP_READ);
             return 0;
         }
         if (count > 0) {

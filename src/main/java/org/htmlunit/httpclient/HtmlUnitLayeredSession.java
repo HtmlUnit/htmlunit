@@ -58,7 +58,7 @@ final class HtmlUnitLayeredSession extends AbstractIOSessionDecorator {
         if (command instanceof StartTls startTls) {
             final HtmlUnitTlsLayer layer = new HtmlUnitTlsLayer(outerSession_, startTls.handler());
             startTls.starter().start(layer);
-            session_ = layer.getTlsSession();
+            setSession(layer.getTlsSession());
             return;
         }
         super.enqueue(command, priority);

@@ -100,16 +100,17 @@ public final class HtmlUnitTlsLayer implements TransportSecurityLayer {
             final SSLSessionInitializer initializer, final SSLSessionVerifier verifier,
             final Timeout handshakeTimeout, final FutureCallback<TransportSecurityLayer> callback) {
         final EncryptedSession encrypted = new EncryptedSession(session_, handler_);
+        final CallbackContribution<SSLSession> contribution = new CallbackContribution<>(callback) {
+            @Override
+            public void completed(final SSLSession sslSession) {
+                if (callback != null) {
+                    callback.completed(HtmlUnitTlsLayer.this);
+                }
+            }
+        };
+
         tlsSession_ = new TlsSession(endpoint, encrypted, sslContext, sslBufferMode,
-                                        initializer, verifier, handshakeTimeout,
-                                        new CallbackContribution<SSLSession>(callback) {
-                                            @Override
-                                            public void completed(final SSLSession sslSession) {
-                                                if (callback != null) {
-                                                    callback.completed(HtmlUnitTlsLayer.this);
-                                                }
-                                            }
-                                        });
+                                        initializer, verifier, handshakeTimeout, contribution);
         session_.upgrade(new EventHandler(encrypted, tlsSession_));
         try {
             tlsSession_.beginHandshake(tlsSession_);
