@@ -119,6 +119,9 @@ public final class HtmlUnitNekoHtmlParser implements HTMLParser {
         domBuilder.setFeature(HTMLScanner.ALLOW_SELFCLOSING_IFRAME, selfClosing);
         domBuilder.setFeature(HTMLScanner.ALLOW_SELFCLOSING_SCRIPT, xhtml);
 
+        // a table does not close a p in quirks mode
+        domBuilder.setFeature(HTMLTagBalancer.FRAGMENT_QUIRKS_MODE, htmlPage.isQuirksMode());
+
         domBuilder.setProperty(HTMLTagBalancer.FRAGMENT_CONTEXT_STACK, createContextStack(context));
 
         final XMLInputSource in = new XMLInputSource(null, url.toString(), null, new StringReader(source), null);

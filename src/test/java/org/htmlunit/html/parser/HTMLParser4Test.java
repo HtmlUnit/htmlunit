@@ -1170,6 +1170,49 @@ public class HTMLParser4Test extends WebDriverTestCase {
         verifyTitle2(driver, getExpectedAlerts());
     }
 
+    /**
+     * In standards mode a table closes the p, also if the content is set by innerHTML.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"DIV", "DIV", "<p>a</p><table></table>"})
+    public void innerHtmlTableInParagraph() throws Exception {
+        tableInParagraph(DOCTYPE_HTML);
+    }
+
+    /**
+     * In quirks mode a table stays inside the p.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"P", "P", "<p>a<table></table></p>"})
+    public void innerHtmlTableInParagraphQuirksMode() throws Exception {
+        tableInParagraph("");
+    }
+
+    private void tableInParagraph(final String doctype) throws Exception {
+        final String html = doctype
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    log(document.getElementById('t1').parentNode.nodeName);\n"
+            + "    var d = document.getElementById('d2');\n"
+            + "    d.innerHTML = '<p>a<table id=\"t2\"></table>';\n"
+            + "    log(document.getElementById('t2').parentNode.nodeName);\n"
+            + "    document.getElementById('t2').removeAttribute('id');\n"
+            + "    log(d.innerHTML);\n"
+            + "  }\n"
+            + "</script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>\n"
+            + "<div id='d1'><p>a<table id='t1'></table></div>\n"
+            + "<div id='d2'></div>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
     private void verifyInnerHtmlOfDiv(final String content) throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head>\n"

@@ -9,6 +9,13 @@
     <body>
         <release version="6.0.0" date="xxxx xx, 2026" description="HttpClient 5, HTTP/2, JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                innerHTML, outerHTML, insertAdjacentHTML: a table closes an open p if the page is not in quirks mode.
+            </action>
+            <action type="fix" dev="rbri">
+                neko: The error handler of the SAXParser and the DOMParser is called; setting the filters replaces the
+                filters set before.
+            </action>
+            <action type="fix" dev="rbri">
                 Proxy auto-config: like in the browsers, the script no longer gets the path and the query of a https
                 url, and the user info and the hash of any url.
             </action>
