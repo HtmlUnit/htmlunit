@@ -1673,4 +1673,125 @@ public class CSSStyleDeclaration3Test extends WebDriverTestCase {
         loadPageVerifyTitle2(html);
     }
 
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"color: red; background-clip: content-box;", "color: red; background-clip: content-box;",
+                "color: red; background-clip: content-box;", "color: blue; left: 4px;",
+                "color: blue; left: 4px;", "green", "blue"})
+    public void cloneNodeStyle() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var d = document.getElementById('d');\n"
+            + "    d.style.backgroundClip = 'content-box';\n"
+            + "    var clone = d.cloneNode(true);\n"
+            + "    log(clone.style.cssText);\n"
+            + "    clone.style.backgroundClip = '';\n"
+            + "    clone.style.color = 'blue';\n"
+            + "    clone.style.left = '4px';\n"
+            + "    log(d.style.cssText);\n"
+            + "    log(d.getAttribute('style'));\n"
+            + "    log(clone.style.cssText);\n"
+            + "    log(clone.getAttribute('style'));\n"
+            + "\n"
+            + "    d.style.color = 'green';\n"
+            + "    log(d.style.color);\n"
+            + "    log(clone.style.color);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <div id='d' style='color: red'><p id='p' style='top: 1px'>text</p></div>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1px", "1px", "7px", "1px", ""})
+    public void cloneNodeStyleChild() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var d = document.getElementById('d');\n"
+            + "    var p = document.getElementById('p');\n"
+            + "    log(p.style.top);\n"
+            + "    var clone = d.cloneNode(true);\n"
+            + "    clone.firstChild.style.top = '7px';\n"
+            + "    clone.firstChild.style.removeProperty('left');\n"
+            + "    log(p.style.top);\n"
+            + "    log(clone.firstChild.style.top);\n"
+            + "    clone.firstChild.style.removeProperty('top');\n"
+            + "    log(p.style.top);\n"
+            + "    log(clone.firstChild.style.top);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <div id='d' style='color: red'><p id='p' style='top: 1px'>text</p></div>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"0", "0 false", "1 true", " 3px"})
+    public void cloneNodeStyleDetached() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var d = document.createElement('div');\n"
+            + "    log(d.style.length);\n"
+            + "    var clone = d.cloneNode(false);\n"
+            + "    clone.style.color = 'red';\n"
+            + "    log(d.style.length + ' ' + d.hasAttribute('style'));\n"
+            + "    log(clone.style.length + ' ' + clone.hasAttribute('style'));\n"
+            + "    clone = clone.cloneNode(false);\n"
+            + "    clone.style.cssText = 'top: 3px';\n"
+            + "    log(clone.style.color + ' ' + clone.style.top);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"red", "red", ""})
+    public void importNodeStyle() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var d = document.getElementById('d');\n"
+            + "    log(d.style.color);\n"
+            + "    var clone = document.importNode(d, true);\n"
+            + "    clone.style.color = '';\n"
+            + "    log(d.style.color);\n"
+            + "    log(clone.style.color);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <div id='d' style='color: red'><p id='p' style='top: 1px'>text</p></div>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

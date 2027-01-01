@@ -966,6 +966,9 @@ public class DomElement extends DomNamespaceNode implements Element {
             attribute.setParentNode(clone);
             clone.attributes_.put(entry.getKey(), attribute);
         }
+        // the parsed style is changed by the style object, never share it with the original
+        clone.styleString_ = null;
+        clone.styleMap_ = null;
         return clone;
     }
 
