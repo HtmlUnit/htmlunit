@@ -23,7 +23,9 @@ import org.htmlunit.corejs.javascript.NativeConsole;
 import org.htmlunit.corejs.javascript.NativeConsole.ConsolePrinter;
 import org.htmlunit.corejs.javascript.NativeConsole.Level;
 import org.htmlunit.corejs.javascript.ScriptStackElement;
+import org.htmlunit.corejs.javascript.ScriptableObject;
 import org.htmlunit.corejs.javascript.VarScope;
+import org.htmlunit.javascript.host.dom.DOMException;
 import org.slf4j.LoggerFactory;
 
 /**
@@ -209,8 +211,26 @@ public class WebConsole implements ConsolePrinter, Serializable {
     }
 
     private static String format(final Context cx, final VarScope scope, final Object[] args) {
-        final String msg = NativeConsole.format(cx, scope, args);
+        // a DOMException has no enumerable properties, this is shown like an Error
+        final Object[] formatArgs = args.clone();
+        for (int i = 0; i < formatArgs.length; i++) {
+            if (formatArgs[i] instanceof DOMException exception) {
+                formatArgs[i] = toString(exception);
+            }
+        }
+        final String msg = NativeConsole.format(cx, scope, formatArgs);
         return msg.replaceAll("\\r?\\n", "\n");
+    }
+
+    private static String toString(final DOMException exception) {
+        final String text = exception.jsToString();
+        final Object stack = ScriptableObject.getProperty(exception, "stack");
+        if (!(stack instanceof CharSequence) || stack.toString().isEmpty()) {
+            return text;
+        }
+
+        final String stackText = stack.toString();
+        return stackText.startsWith(text) ? stackText : text + '\n' + stackText;
     }
 
     private void readObject(final ObjectInputStream ois) throws ClassNotFoundException, IOException {

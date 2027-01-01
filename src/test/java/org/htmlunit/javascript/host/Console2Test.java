@@ -203,6 +203,48 @@ public class Console2Test extends SimpleWebTestCase {
         log("'string: %s; object: %o; numb: %d', undefined, undefined, undefined");
     }
 
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void logDOMException() throws Exception {
+        final String message = message("new DOMException('my message', 'SyntaxError')");
+        assertTrue(message, message.startsWith("info: SyntaxError: my message"));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void logDOMExceptionSecondArgument() throws Exception {
+        final String message = message("'failed', new DOMException('my message', 'SyntaxError')");
+        assertTrue(message, message.startsWith("info: failed SyntaxError: my message"));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void logDOMExceptionThrown() throws Exception {
+        final String message = message(
+                "(function() { try { document.querySelector('<'); } catch(e) { return e; } })()");
+        assertTrue(message, message.startsWith("info: SyntaxError: "));
+        // the message is part of the stack
+        assertEquals(message.indexOf("SyntaxError: "), message.lastIndexOf("SyntaxError: "));
+    }
+
+    private String message(final String logInput) throws Exception {
+        final List<String> messages = new ArrayList<>();
+        getWebClient().getWebConsole().setLogger(new LoggerMock(messages));
+
+        loadPage(DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>console.log(" + logInput + ");</script>\n"
+            + "</head><body></body></html>");
+        assertEquals(1, messages.size());
+        return messages.get(0);
+    }
+
     private void log(final String logInput) throws Exception {
         final WebConsole console = getWebClient().getWebConsole();
         final List<String> messages = new ArrayList<>();
