@@ -1072,10 +1072,17 @@ public class Location2Test extends WebDriverTestCase {
     }
 
     /**
+     * The navigation started by the script is replaced by the one of the link. Firefox cancels the first one
+     * before the request is sent.
+     *
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"", "foo3.html", "foo2.html"})
+    @Alerts(DEFAULT = {"", "foo3.html", "foo2.html"},
+            FF = {"", "foo2.html"},
+            FF_ESR = {"", "foo2.html"})
+    @HtmlUnitNYI(FF = {"", "foo3.html", "foo2.html"},
+            FF_ESR = {"", "foo3.html", "foo2.html"})
     public void onlick_set_location_WithHref() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head></head>\n"
