@@ -177,7 +177,8 @@ public class WebClient3Test extends WebDriverTestCase {
             + "</script>\n"
             + "</head>\n"
             + "<body>\n"
-            + "  <a id='testAnchor' href='" + URL_SECOND + "' target='_blank' onclick='info(\"open\")'>to second</a>\n"
+            + "  <a id='testAnchor' href='" + URL_SECOND + "' target='_blank' rel='opener'"
+            + " onclick='info(\"open\")'>to second</a>\n"
             + "</body></html>";
         final String secondContent = DOCTYPE_HTML
             + "<html><head>\n"
@@ -224,7 +225,7 @@ public class WebClient3Test extends WebDriverTestCase {
             + "</script>\n"
             + "</head>\n"
             + "<body>\n"
-            + "<form action='" + URL_SECOND + "' target='_blank'>\n"
+            + "<form action='" + URL_SECOND + "' target='_blank' rel='opener'>\n"
             + "  <input id='testSubmit' type='submit' value='Submit' onclick='info(\"open\")'>\n"
             + "</form>\n"
             + "</body></html>";
