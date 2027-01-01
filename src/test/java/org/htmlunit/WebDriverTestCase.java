@@ -823,6 +823,10 @@ public abstract class WebDriverTestCase extends WebTestCase {
         options.addPreference("app.normandy.enabled", false);
         options.addPreference("app.shield.optoutstudies.enabled", false);
 
+        // after a failed connection Firefox delays the next WebSocket to the same address, and this delay grows with
+        // every failure; the tests share the browser, and therefore influence each other
+        options.addPreference("network.websocket.delay-failed-reconnects", false);
+
         if (bidi) {
             options.setCapability("webSocketUrl", true);
         }

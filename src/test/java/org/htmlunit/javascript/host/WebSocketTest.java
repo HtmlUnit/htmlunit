@@ -25,6 +25,7 @@ import java.net.Socket;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.HashMap;
@@ -71,6 +72,12 @@ public class WebSocketTest extends WebDriverTestCase {
      * to stay clearly below the time verifyTitle2 waits, otherwise a slow browser shows a truncated result.
      */
     private static final int PROTOCOL_TEST_BACKSTOP_MS = 500;
+
+    /**
+     * The time to wait for the events of a failed connection; Windows needs about two seconds to
+     * report that nobody listens at a port of localhost.
+     */
+    private static final Duration CONNECT_ERROR_WAIT_TIME = DEFAULT_WAIT_TIME.multipliedBy(6);
 
     /**
      * @throws Exception if the test fails
@@ -294,7 +301,7 @@ public class WebSocketTest extends WebDriverTestCase {
             + "</body></html>";
 
         final WebDriver driver = loadPage2(html);
-        verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+        verifyTitle2(CONNECT_ERROR_WAIT_TIME, driver, getExpectedAlerts());
     }
 
     /**
@@ -322,7 +329,7 @@ public class WebSocketTest extends WebDriverTestCase {
             + "</body></html>";
 
         final WebDriver driver = loadPage2(html);
-        verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+        verifyTitle2(CONNECT_ERROR_WAIT_TIME, driver, getExpectedAlerts());
     }
 
     /**
@@ -348,7 +355,7 @@ public class WebSocketTest extends WebDriverTestCase {
             + "</body></html>";
 
         final WebDriver driver = loadPage2(html);
-        verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+        verifyTitle2(CONNECT_ERROR_WAIT_TIME, driver, getExpectedAlerts());
     }
 
     /**
@@ -1442,6 +1449,11 @@ public class WebSocketTest extends WebDriverTestCase {
      */
     private void runWithServer(final Class<? extends AutoDemanding> listener, final String script)
             throws Exception {
+        runWithServer(listener, script, DEFAULT_WAIT_TIME.multipliedBy(2));
+    }
+
+    private void runWithServer(final Class<? extends AutoDemanding> listener, final String script,
+            final Duration maxWaitTime) throws Exception {
         stopWebServers();
 
         final Map<String, Class<? extends Servlet>> servlets = new HashMap<>();
@@ -1471,7 +1483,7 @@ public class WebSocketTest extends WebDriverTestCase {
             driver.get(URL_FIRST + "dummy.html");
 
             expandExpectedAlertsVariables("dummy", PORT);
-            verifyTitle2(DEFAULT_WAIT_TIME.multipliedBy(2), driver, getExpectedAlerts());
+            verifyTitle2(maxWaitTime, driver, getExpectedAlerts());
         }
         finally {
             JettyServerUtils.stopServer(server);
@@ -1864,8 +1876,8 @@ public class WebSocketTest extends WebDriverTestCase {
 
     /**
      * A failed connection has to fire exactly one error and one close event (in this order, no open),
-     * with code 1006, an empty reason and wasClean=false. The summary is logged after a delay so
-     * additional events would show up.
+     * with code 1006, an empty reason and wasClean=false. The summary is logged some time after
+     * the close event so additional events would show up.
      *
      * @throws Exception if the test fails
      */
@@ -1884,17 +1896,19 @@ public class WebSocketTest extends WebDriverTestCase {
             + "    ws.onerror = function(e) { events.push('error:' + e.type); };\n"
             + "    ws.onclose = function(e) {\n"
             + "      events.push('close:' + e.code + ':[' + e.reason + ']:' + e.wasClean);\n"
+            + "      if (events.length < 3) {\n"
+            + "        setTimeout(function() {\n"
+            + "          log(events.join(' '));\n"
+            + "          log('final state: ' + ws.readyState);\n"
+            + "        }, 200);\n"
+            + "      }\n"
             + "    };\n"
-            + "    setTimeout(function() {\n"
-            + "      log(events.join(' '));\n"
-            + "      log('final state: ' + ws.readyState);\n"
-            + "    }, 500);\n"
             + "  }\n"
             + "</script></head><body onload='test()'>\n"
             + "</body></html>";
 
         final WebDriver driver = loadPage2(html);
-        verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+        verifyTitle2(CONNECT_ERROR_WAIT_TIME, driver, getExpectedAlerts());
     }
 
     /**
@@ -2044,7 +2058,7 @@ public class WebSocketTest extends WebDriverTestCase {
                 + "    ws.onerror = function() { log('error ' + ws.readyState); };\n"
                 + "    ws.onclose = function(e) { log('close ' + e.code + ' ' + ws.readyState); };\n"
                 + "    log('registered');\n"
-                + "  }\n");
+                + "  }\n", CONNECT_ERROR_WAIT_TIME);
     }
 
     /**
