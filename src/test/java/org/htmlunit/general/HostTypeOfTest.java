@@ -6639,6 +6639,33 @@ public class HostTypeOfTest extends WebDriverTestCase {
      */
     @Test
     @Alerts("function")
+    public void resizeObserver() throws Exception {
+        test("ResizeObserver");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("function")
+    public void resizeObserverEntry() throws Exception {
+        test("ResizeObserverEntry");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("function")
+    public void resizeObserverSize() throws Exception {
+        test("ResizeObserverSize");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("function")
     public void response() throws Exception {
         test("Response");
     }

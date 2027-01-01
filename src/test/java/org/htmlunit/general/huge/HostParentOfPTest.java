@@ -328,6 +328,21 @@ public class HostParentOfPTest extends HostParentOf {
     }
 
     @Alerts("true/false")
+    void _ResizeObserver_ResizeObserver() throws Exception {
+        test("ResizeObserver", "ResizeObserver");
+    }
+
+    @Alerts("true/false")
+    void _ResizeObserverEntry_ResizeObserverEntry() throws Exception {
+        test("ResizeObserverEntry", "ResizeObserverEntry");
+    }
+
+    @Alerts("true/false")
+    void _ResizeObserverSize_ResizeObserverSize() throws Exception {
+        test("ResizeObserverSize", "ResizeObserverSize");
+    }
+
+    @Alerts("true/false")
     void _Response_Response() throws Exception {
         test("Response", "Response");
     }

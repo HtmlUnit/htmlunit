@@ -6687,6 +6687,33 @@ public class HostClassNameTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
+    @Alerts("function ResizeObserver() { [native code] }")
+    public void resizeObserver() throws Exception {
+        test("ResizeObserver");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("function ResizeObserverEntry() { [native code] }")
+    public void resizeObserverEntry() throws Exception {
+        test("ResizeObserverEntry");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("function ResizeObserverSize() { [native code] }")
+    public void resizeObserverSize() throws Exception {
+        test("ResizeObserverSize");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
     @Alerts("function Response() { [native code] }")
     public void response() throws Exception {
         test("Response");

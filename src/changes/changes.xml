@@ -9,6 +9,14 @@
     <body>
         <release version="6.0.0" date="xxxx xx, 2026" description="HttpClient 5, HTTP/2, JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="add" dev="rbri">
+                ResizeObserver, ResizeObserverEntry, and ResizeObserverSize implemented; the sizes are checked after a call
+                of observe(), later changes of the size are not reported.
+            </action>
+            <action type="add" dev="rbri">
+                cssparser: Media features in a range context (e.g. (width &lt; 740px) or (400px &lt;= width &lt;= 700px))
+                are supported; the features 'width', 'height', 'device-width', and 'device-height' are no longer ignored.
+            </action>
+            <action type="add" dev="rbri">
                 cssparser: The nesting selector ('&amp;') is supported; outside of a nested rule this is the same
                 as :scope (e.g. querySelector('&amp; > div')).
             </action>
@@ -1222,10 +1230,6 @@
             <action type="fix" dev="rbri">
                 The property length of the functions of the host objects (e.g. Node.insertBefore.length) is the number
                 of required arguments; @JsxFunction and @JsxStaticFunction have the new optional attribute length for this.
-            </action>
-            <action type="add" dev="rbri">
-                cssparser: Media features in a range context (e.g. (width &lt; 740px) or (400px &lt;= width &lt;= 700px))
-                are supported; the features 'width', 'height', 'device-width', and 'device-height' are no longer ignored.
             </action>
         </release>
 

@@ -7857,6 +7857,39 @@ public class HostStaticPropertiesTest extends WebDriverTestCase {
     }
 
     /**
+     * Test {@code ResizeObserver}.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("-")
+    public void resizeObserver() throws Exception {
+        test("ResizeObserver");
+    }
+
+    /**
+     * Test {@code ResizeObserverEntry}.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("-")
+    public void resizeObserverEntry() throws Exception {
+        test("ResizeObserverEntry");
+    }
+
+    /**
+     * Test {@code ResizeObserverSize}.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("-")
+    public void resizeObserverSize() throws Exception {
+        test("ResizeObserverSize");
+    }
+
+    /**
      * Test {@code Response}.
      *
      * @throws Exception if the test fails

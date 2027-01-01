@@ -1780,6 +1780,25 @@ public class JavaScriptEngine implements AbstractJavaScriptEngine<Script> {
     }
 
     /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Creates a frozen array (the WebIDL type {@code FrozenArray}) with the given elements.
+     *
+     * @param scope the scope to create the object in
+     * @param elements the elements
+     * @return the new array object
+     */
+    public static Scriptable newFrozenArray(final VarScope scope, final Object[] elements) {
+        final Scriptable result = newArray(scope, elements);
+        final Object objectCtor = ScriptableObject.getProperty(ScriptableObject.getTopLevelScope(scope).getGlobalThis(),
+                "Object");
+        if (objectCtor instanceof Scriptable objectCtorScriptable) {
+            ScriptableObject.callMethod(objectCtorScriptable, "freeze", new Object[] {result});
+        }
+        return result;
+    }
+
+    /**
      * Create an Uint8Array with a specified elements.
      *
      * @param scope the scope to create the object in

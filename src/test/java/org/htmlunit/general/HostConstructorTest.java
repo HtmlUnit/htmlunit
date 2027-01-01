@@ -6689,6 +6689,33 @@ public class HostConstructorTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
+    @Alerts("TypeError")
+    public void resizeObserver() throws Exception {
+        test("ResizeObserver");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("TypeError")
+    public void resizeObserverEntry() throws Exception {
+        test("ResizeObserverEntry");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("TypeError")
+    public void resizeObserverSize() throws Exception {
+        test("ResizeObserverSize");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
     @Alerts("[object Response]")
     public void response() throws Exception {
         test("Response");
