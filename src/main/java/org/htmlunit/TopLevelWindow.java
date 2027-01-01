@@ -37,6 +37,9 @@ public class TopLevelWindow extends WebWindowImpl {
     /** The window which caused this window to be opened, if any. */
     private WebWindow opener_;
 
+    /** Whether the opener is hidden from the scripts ({@code rel='noopener'}). */
+    private boolean noOpener_;
+
     /**
      * Creates an instance.
      * @param name the name of the new window
@@ -101,6 +104,29 @@ public class TopLevelWindow extends WebWindowImpl {
      */
     public WebWindow getOpener() {
         return opener_;
+    }
+
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Sets whether the opener is hidden from the scripts of this window ({@code window.opener} is null);
+     * {@link #getOpener()} still returns the window that caused this window to be opened.
+     *
+     * @param noOpener {@code true} if the opener is hidden
+     */
+    public void setNoOpener(final boolean noOpener) {
+        noOpener_ = noOpener;
+    }
+
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Returns whether the opener is hidden from the scripts of this window.
+     *
+     * @return {@code true} if the opener is hidden
+     */
+    public boolean isNoOpener() {
+        return noOpener_;
     }
 
     /**

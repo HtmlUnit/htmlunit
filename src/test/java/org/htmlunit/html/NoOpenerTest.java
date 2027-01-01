@@ -1,0 +1,288 @@
+/*
+ * Copyright (c) 2002-2027 Gargoyle Software Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ * https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.htmlunit.html;
+
+import java.time.Duration;
+import java.util.Set;
+
+import org.htmlunit.WebDriverTestCase;
+import org.htmlunit.junit.annotation.Alerts;
+import org.junit.jupiter.api.Test;
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+
+/**
+ * Tests for the access to {@code window.opener} from a window opened by a link or a form.
+ *
+ * @author Ronald Brill
+ */
+public class NoOpenerTest extends WebDriverTestCase {
+
+    private void test(final String content) throws Exception {
+        final String html = DOCTYPE_HTML
+                + "<html><head><title>first</title></head><body>\n"
+                + content
+                + "</body></html>";
+        final String secondHtml = DOCTYPE_HTML
+                + "<html><head></head><body><script>\n"
+                + LOG_TITLE_FUNCTION
+                + "log(window.opener === null ? 'null' : window.opener.document.title);\n"
+                + "</script></body></html>";
+        getMockWebConnection().setDefaultResponse(secondHtml);
+
+        final WebDriver driver = loadPage2(html);
+        final String firstWindow = driver.getWindowHandle();
+        driver.findElement(By.id("click")).click();
+
+        assertEquals(2, () -> driver.getWindowHandles().size(), Duration.ofSeconds(5));
+        final Set<String> handles = driver.getWindowHandles();
+        handles.remove(firstWindow);
+        driver.switchTo().window(handles.iterator().next());
+        try {
+            verifyTitle2(driver, getExpectedAlerts());
+        }
+        finally {
+            driver.close();
+            driver.switchTo().window(firstWindow);
+        }
+    }
+
+    private void testAnchor(final String attributes) throws Exception {
+        test("<a id='click' href='" + URL_SECOND + "' " + attributes + ">link</a>\n");
+    }
+
+    private void testForm(final String attributes) throws Exception {
+        test("<form action='" + URL_SECOND + "' " + attributes + "><input type='submit' id='click'></form>\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("null")
+    public void anchorBlank() throws Exception {
+        testAnchor("target='_blank'");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("null")
+    public void anchorBlankUpperCase() throws Exception {
+        testAnchor("target='_BLANK'");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("first")
+    public void anchorBlankOpener() throws Exception {
+        testAnchor("target='_blank' rel='opener'");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("null")
+    public void anchorBlankNoOpener() throws Exception {
+        testAnchor("target='_blank' rel='noopener'");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("null")
+    public void anchorBlankOpenerNoOpener() throws Exception {
+        testAnchor("target='_blank' rel='opener noopener'");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("null")
+    public void anchorBlankNoReferrer() throws Exception {
+        testAnchor("target='_blank' rel='noreferrer'");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("first")
+    public void anchorNamed() throws Exception {
+        testAnchor("target='named'");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("null")
+    public void anchorNamedNoOpener() throws Exception {
+        testAnchor("target='named' rel='noopener'");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("null")
+    public void anchorNamedNoReferrer() throws Exception {
+        testAnchor("target='named' rel='noreferrer'");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("null")
+    public void formBlank() throws Exception {
+        testForm("target='_blank'");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("null")
+    public void formBlankUpperCase() throws Exception {
+        testForm("target='_BLANK'");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("first")
+    public void formBlankOpener() throws Exception {
+        testForm("target='_blank' rel='opener'");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("null")
+    public void formBlankNoOpener() throws Exception {
+        testForm("target='_blank' rel='noopener'");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("null")
+    public void formBlankOpenerNoOpener() throws Exception {
+        testForm("target='_blank' rel='opener noopener'");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("null")
+    public void formBlankNoReferrer() throws Exception {
+        testForm("target='_blank' rel='noreferrer'");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("first")
+    public void formNamed() throws Exception {
+        testForm("target='named'");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("null")
+    public void formNamedNoOpener() throws Exception {
+        testForm("target='named' rel='noopener'");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("null")
+    public void formNamedNoReferrer() throws Exception {
+        testForm("target='named' rel='noreferrer'");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("first")
+    public void anchorRelUpperCase() throws Exception {
+        testAnchor("target='_blank' rel='OPENER'");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("null")
+    public void formTargetBlank() throws Exception {
+        test("<form action='" + URL_SECOND + "'>"
+                + "<input type='submit' id='click' formtarget='_blank'></form>\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("null")
+    public void formPostBlank() throws Exception {
+        testForm("method='post' target='_blank'");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("null")
+    public void baseTargetBlank() throws Exception {
+        test("<base target='_blank'><a id='click' href='" + URL_SECOND + "'>link</a>\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("null")
+    public void area() throws Exception {
+        test("<map name='m'><area id='a' shape='rect' coords='0,0,50,50' href='" + URL_SECOND
+                + "' target='_blank'></map>\n"
+                + "<button id='click' onclick='document.getElementById(\"a\").click()'>open</button>\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("first")
+    public void windowOpen() throws Exception {
+        test("<button id='click' onclick='window.open(\"" + URL_SECOND + "\", \"_blank\")'>open</button>\n");
+    }
+}

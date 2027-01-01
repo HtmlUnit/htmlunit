@@ -222,6 +222,7 @@ public final class HyperlinkElementSupport {
         }
         page.getWebClient().download(page.getEnclosingWindow(), target, webRequest,
                 true, (!isAttributeDefined(downloadAttribute)) ? null : downloadAttribute,
+                isNoOpener(element.getRelAttribute(), target),
                 htmlElement.getClass().getSimpleName() + " click");
     }
 
@@ -232,12 +233,33 @@ public final class HyperlinkElementSupport {
      * @return {@code true} if the element's {@code rel} attribute contains {@code noreferrer}
      */
     public static boolean relContainsNoreferrer(final HyperlinkElement element) {
-        String rel = element.getRelAttribute();
-        if (rel != null) {
-            rel = rel.toLowerCase(Locale.ROOT);
-            return ArrayUtils.contains(StringUtils.splitAtBlank(rel), "noreferrer");
-        }
-        return false;
+        return relContains(element.getRelAttribute(), "noreferrer");
+    }
+
+    /**
+     * Returns whether the value of a {@code rel} attribute contains the given keyword.
+     *
+     * @param rel the value of the attribute, may be {@code null}
+     * @param keyword the keyword (lower case)
+     * @return {@code true} if the value contains the keyword
+     */
+    static boolean relContains(final String rel, final String keyword) {
+        return rel != null && ArrayUtils.contains(StringUtils.splitAtBlank(rel.toLowerCase(Locale.ROOT)), keyword);
+    }
+
+    /**
+     * Returns whether a new window opened by a link or a form has no access to the opener.
+     *
+     * @param rel the value of the {@code rel} attribute of the element, may be {@code null}
+     * @param target the name of the target window
+     * @return {@code true} if there is no access to the opener
+     * @see <a href="https://html.spec.whatwg.org/multipage/links.html#get-an-element's-noopener">
+     *      HTML Living Standard - get an element's noopener</a>
+     */
+    static boolean isNoOpener(final String rel, final String target) {
+        return relContains(rel, "noopener")
+                || relContains(rel, "noreferrer")
+                || WebClient.TARGET_BLANK.equalsIgnoreCase(target) && !relContains(rel, "opener");
     }
 
     /**

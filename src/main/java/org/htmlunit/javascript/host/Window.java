@@ -1040,7 +1040,7 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
         // like a JS new Object()
         controllers_ = JavaScriptEngine.newObject(scope);
 
-        if (webWindow_ instanceof TopLevelWindow window) {
+        if (webWindow_ instanceof TopLevelWindow window && !window.isNoOpener()) {
             final WebWindow opener = window.getOpener();
             if (opener != null) {
                 opener_ = opener.getScriptableObject();

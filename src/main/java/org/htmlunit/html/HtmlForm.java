@@ -56,7 +56,6 @@ import org.htmlunit.javascript.host.event.SubmitEvent;
 import org.htmlunit.javascript.host.html.HTMLElement;
 import org.htmlunit.javascript.host.html.ValidatableHTMLElement;
 import org.htmlunit.protocol.javascript.JavaScriptURLConnection;
-import org.htmlunit.util.ArrayUtils;
 import org.htmlunit.util.EncodingSniffer;
 import org.htmlunit.util.NameValuePair;
 import org.htmlunit.util.StringUtils;
@@ -248,7 +247,8 @@ public class HtmlForm extends HtmlElement {
 
         final WebWindow webWindow = htmlPage.getEnclosingWindow();
         // Calling form.submit() twice forces double download.
-        webClient.download(webWindow, target, request, false, null, "JS form.submit()");
+        webClient.download(webWindow, target, request, false, null,
+                HyperlinkElementSupport.isNoOpener(getRelAttribute(), target), "JS form.submit()");
     }
 
     /**
@@ -440,21 +440,13 @@ public class HtmlForm extends HtmlElement {
         request.markAsNavigation(htmlPage.getUrl(), submitElement != null);
 
         // forms are ignoring the rel='noreferrer'
-        if (browser.hasFeature(FORM_IGNORE_REL_NOREFERRER) || !relContainsNoreferrer()) {
+        if (browser.hasFeature(FORM_IGNORE_REL_NOREFERRER)
+                || !HyperlinkElementSupport.relContains(getRelAttribute(), "noreferrer")) {
             request.setRefererHeader(htmlPage.getUrl());
             request.setReferrerPolicy(htmlPage.getReferrerPolicy());
         }
 
         return request;
-    }
-
-    private boolean relContainsNoreferrer() {
-        String rel = getRelAttribute();
-        if (rel != null) {
-            rel = rel.toLowerCase(Locale.ROOT);
-            return ArrayUtils.contains(StringUtils.splitAtBlank(rel), "noreferrer");
-        }
-        return false;
     }
 
     /**

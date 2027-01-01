@@ -3150,17 +3150,20 @@ public class WebClient implements Serializable, AutoCloseable {
         private final WeakReference<Page> originalPage_;
         private final WebRequest request_;
         private final String forceAttachmentWithFilename_;
+        private final boolean noOpener_;
 
         // we can't us the WebRequest from the WebResponse because
         // we need the original request e.g. after a redirect
         LoadJob(final WebRequest request, final WebResponse response,
-                final WebWindow requestingWindow, final String target, final String forceAttachmentWithFilename) {
+                final WebWindow requestingWindow, final String target, final String forceAttachmentWithFilename,
+                final boolean noOpener) {
             request_ = request;
             requestingWindow_ = requestingWindow;
             target_ = target;
             response_ = response;
             originalPage_ = new WeakReference<>(requestingWindow.getEnclosedPage());
             forceAttachmentWithFilename_ = forceAttachmentWithFilename;
+            noOpener_ = noOpener;
         }
 
         boolean isOutdated() {
@@ -3193,6 +3196,26 @@ public class WebClient implements Serializable, AutoCloseable {
     public void download(final WebWindow requestingWindow, final String target,
         final WebRequest request, final boolean checkHash,
         final String forceAttachmentWithFilename, final String description) {
+        download(requestingWindow, target, request, checkHash, forceAttachmentWithFilename, false, description);
+    }
+
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Perform the downloads and stores it for loading later into a window.
+     *
+     * @param requestingWindow the window from which the request comes
+     * @param target the name of the target window
+     * @param request the request to perform
+     * @param checkHash if true check for hashChenage
+     * @param forceAttachmentWithFilename if not {@code null} the AttachmentHandler isAttachment() method is not called,
+     *        the response has to be handled as attachment in any case
+     * @param noOpener if true and a new window is opened, the scripts of this window have no access to the opener
+     * @param description information about the origin of the request. Useful for debugging.
+     */
+    public void download(final WebWindow requestingWindow, final String target,
+        final WebRequest request, final boolean checkHash,
+        final String forceAttachmentWithFilename, final boolean noOpener, final String description) {
 
         // a sandboxed document may navigate its own window, the windows of its descendants and the
         // popups it has opened, the top window only with 'allow-top-navigation' (or with
@@ -3276,7 +3299,8 @@ public class WebClient implements Serializable, AutoCloseable {
                 LOG.error("NoHttpResponseException while downloading; generating a NoHttpResponse", e);
                 response = new WebResponse(RESPONSE_DATA_NO_HTTP_RESPONSE, request, 0);
             }
-            loadJob = new LoadJob(request, response, requestingWindow, target, forceAttachmentWithFilename);
+            loadJob = new LoadJob(request, response, requestingWindow, target, forceAttachmentWithFilename,
+                                    noOpener);
         }
         catch (final IOException e) {
             throw new RuntimeException(e);
@@ -3327,6 +3351,9 @@ public class WebClient implements Serializable, AutoCloseable {
             }
 
             final WebWindow win = openTargetWindow(loadJob.requestingWindow_, loadJob.target_, TARGET_SELF);
+            if (window == null && loadJob.noOpener_ && win instanceof TopLevelWindow topLevelWindow) {
+                topLevelWindow.setNoOpener(true);
+            }
             final Page pageBeforeLoad = win.getEnclosedPage();
             loadWebResponseInto(loadJob.response_, win, loadJob.forceAttachmentWithFilename_);
 
