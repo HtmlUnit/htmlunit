@@ -9,6 +9,11 @@
     <body>
         <release version="6.0.0" date="xxxx xx, 2026" description="HttpClient 5, HTTP/2, JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                HTML parser: text inside of a tbody, thead, tfoot, or colgroup and elements inside of a colgroup are
+                moved in front of the table; text after the end tag of a form with open child elements is no
+                longer part of the form.
+            </action>
+            <action type="fix" dev="rbri">
                 https pages are supported if the connection to the proxy is also encrypted (ProxyConfig with the
                 scheme "https", HTTPS entry of a proxy auto-config script); this failed with "TLS already activated".
             </action>

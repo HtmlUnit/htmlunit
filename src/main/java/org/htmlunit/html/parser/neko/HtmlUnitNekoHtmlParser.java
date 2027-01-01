@@ -24,7 +24,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-import org.htmlunit.ObjectInstantiationException;
 import org.htmlunit.Page;
 import org.htmlunit.SgmlPage;
 import org.htmlunit.WebClient;
@@ -41,7 +40,6 @@ import org.htmlunit.html.Html;
 import org.htmlunit.html.HtmlAnchor;
 import org.htmlunit.html.HtmlNoBreak;
 import org.htmlunit.html.HtmlPage;
-import org.htmlunit.html.HtmlSvg;
 import org.htmlunit.html.HtmlTableDataCell;
 import org.htmlunit.html.HtmlTableHeaderCell;
 import org.htmlunit.html.UnknownElementFactory;
@@ -49,7 +47,6 @@ import org.htmlunit.html.XHtmlPage;
 import org.htmlunit.html.parser.HTMLParser;
 import org.htmlunit.html.parser.HTMLParserDOMBuilder;
 import org.htmlunit.svg.SvgElementFactory;
-import org.htmlunit.svg.SvgForeignObject;
 import org.htmlunit.util.StringUtils;
 import org.w3c.dom.Node;
 import org.xml.sax.SAXException;
@@ -99,10 +96,8 @@ public final class HtmlUnitNekoHtmlParser implements HTMLParser {
         final URL url = htmlPage.getUrl();
 
         final HtmlUnitNekoDOMBuilder domBuilder =
-                new HtmlUnitNekoDOMBuilder(this, webClient, parent, url, source, createdByJavascript);
+                new HtmlUnitNekoDOMBuilder(this, webClient, parent, context, url, source, createdByJavascript);
         domBuilder.setFeature("http://cyberneko.org/html/features/balance-tags/document-fragment", true);
-        // the content of an svg element (e.g. svg.innerHTML) is svg content
-        domBuilder.setInsideSvg(isSvgContext(context));
 
         final boolean xhtml = page instanceof XHtmlPage;
         final boolean selfClosing = xhtml || webClient.getOptions().isHtmlFragmentSelfClosingTagsAllowed();
@@ -169,16 +164,7 @@ public final class HtmlUnitNekoHtmlParser implements HTMLParser {
             final HtmlPage page) throws IOException {
         final URL url = page.getUrl();
         final HtmlUnitNekoDOMBuilder domBuilder =
-                new HtmlUnitNekoDOMBuilder(this, webClient, page, url, null, false);
-        try {
-            final int bufferSize = webClient.getOptions().getNekoReaderBufferSize();
-            if (bufferSize > 0) {
-                domBuilder.setProperty(HTMLScanner.READER_BUFFER_SIZE, bufferSize);
-            }
-        }
-        catch (final Exception e) {
-            throw new ObjectInstantiationException("Error setting HTML parser feature", e);
-        }
+                new HtmlUnitNekoDOMBuilder(this, webClient, page, page, url, null, false);
         return domBuilder.startScriptCreatedParser();
     }
 
@@ -190,34 +176,22 @@ public final class HtmlUnitNekoHtmlParser implements HTMLParser {
             final boolean xhtml, final boolean createdByJavascript) throws IOException {
         final URL url = webResponse.getWebRequest().getUrl();
         final HtmlUnitNekoDOMBuilder domBuilder =
-                new HtmlUnitNekoDOMBuilder(this, webClient, page, url, null, createdByJavascript);
+                new HtmlUnitNekoDOMBuilder(this, webClient, page, page, url, null, createdByJavascript);
 
         final Charset charset = webResponse.getContentCharset();
-        try {
-            if (!webResponse.wasContentCharsetTentative()) {
-                // The charset is certain so ignore any others found in the document
-                domBuilder.setFeature(HTMLScanner.IGNORE_SPECIFIED_CHARSET, true);
-            }
+        // The charset is certain so ignore any others found in the document
+        domBuilder.setFeature(HTMLScanner.IGNORE_SPECIFIED_CHARSET, !webResponse.wasContentCharsetTentative());
 
-            // xml content is different
-            if (xhtml) {
-                domBuilder.setFeature(HTMLScanner.ALLOW_SELFCLOSING_TAGS, true);
-                domBuilder.setFeature(HTMLScanner.ALLOW_SELFCLOSING_IFRAME, true);
-                domBuilder.setFeature(HTMLScanner.ALLOW_SELFCLOSING_SCRIPT, true);
+        // xml content is different
+        if (xhtml) {
+            domBuilder.setFeature(HTMLScanner.ALLOW_SELFCLOSING_TAGS, true);
+            domBuilder.setFeature(HTMLScanner.ALLOW_SELFCLOSING_IFRAME, true);
+            domBuilder.setFeature(HTMLScanner.ALLOW_SELFCLOSING_SCRIPT, true);
 
-                domBuilder.setFeature(HTMLScanner.SCRIPT_STRIP_CDATA_DELIMS, true);
-                domBuilder.setFeature(HTMLScanner.STYLE_STRIP_CDATA_DELIMS, true);
-                domBuilder.setFeature(HTMLScanner.CDATA_SECTIONS, true);
-                domBuilder.setFeature(HTMLScanner.CDATA_EARLY_CLOSING, false);
-            }
-
-            final int bufferSize = webClient.getOptions().getNekoReaderBufferSize();
-            if (bufferSize > 0) {
-                domBuilder.setProperty(HTMLScanner.READER_BUFFER_SIZE, bufferSize);
-            }
-        }
-        catch (final Exception e) {
-            throw new ObjectInstantiationException("Error setting HTML parser feature", e);
+            domBuilder.setFeature(HTMLScanner.SCRIPT_STRIP_CDATA_DELIMS, true);
+            domBuilder.setFeature(HTMLScanner.STYLE_STRIP_CDATA_DELIMS, true);
+            domBuilder.setFeature(HTMLScanner.CDATA_SECTIONS, true);
+            domBuilder.setFeature(HTMLScanner.CDATA_EARLY_CLOSING, false);
         }
 
         try (InputStream content = webResponse.getContentAsStream()) {
@@ -282,27 +256,6 @@ public final class HtmlUnitNekoHtmlParser implements HTMLParser {
             return result;
         }
         return UnknownElementFactory.INSTANCE;
-    }
-
-    /**
-     * Checks if the content of the given context node is svg content; this is the case
-     * if the context is an svg element (or inside of one) but not inside of a foreignObject.
-     *
-     * @param context the context node of the fragment
-     * @return true if the content of the context is svg content
-     */
-    private static boolean isSvgContext(final DomNode context) {
-        DomNode node = context;
-        while (node != null) {
-            if (node instanceof SvgForeignObject) {
-                return false;
-            }
-            if (node instanceof HtmlSvg) {
-                return true;
-            }
-            node = node.getParentNode();
-        }
-        return false;
     }
 
     /**
