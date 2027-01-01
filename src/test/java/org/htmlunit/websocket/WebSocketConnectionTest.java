@@ -209,6 +209,58 @@ public class WebSocketConnectionTest extends SimpleWebTestCase {
     }
 
     /**
+     * The timeout of the client is only for the connection attempt.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void idle() throws Exception {
+        try (PrimitiveWebSocketServer server = new PrimitiveWebSocketServer(serverSocket(),
+                "101 Switching Protocols", "", frame(0x81, "first"), false)) {
+            final WebClient webClient = getWebClient();
+            webClient.getOptions().setUseInsecureSSL(true);
+            webClient.getOptions().setTimeout(500);
+
+            final Listener listener = new Listener();
+            final WebSocketConnection connection =
+                    connect(webClient, listener, "ws://localhost:" + server.getPort() + "/path");
+            listener.assertEvents("open [] []", "text first");
+
+            Thread.sleep(2000);
+            assertTrue(connection.send("still open"));
+            assertEquals("text:still open", server.waitForFrames(1));
+            connection.shutdown();
+            listener.assertNoMoreEvents();
+        }
+    }
+
+    /**
+     * The timeout of the client is only for the connection attempt.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void tlsIdle() throws Exception {
+        try (PrimitiveWebSocketServer server = new PrimitiveWebSocketServer(sslServerSocket(),
+                "101 Switching Protocols", "", frame(0x81, "first"), false)) {
+            final WebClient webClient = getWebClient();
+            webClient.getOptions().setUseInsecureSSL(true);
+            webClient.getOptions().setTimeout(500);
+
+            final Listener listener = new Listener();
+            final WebSocketConnection connection =
+                    connect(webClient, listener, "wss://localhost:" + server.getPort() + "/path");
+            listener.assertEvents("open [] []", "text first");
+
+            Thread.sleep(2000);
+            assertTrue(connection.send("still open"));
+            assertEquals("text:still open", server.waitForFrames(1));
+            connection.shutdown();
+            listener.assertNoMoreEvents();
+        }
+    }
+
+    /**
      * The certificate of the server is not trusted.
      *
      * @throws Exception if the test fails

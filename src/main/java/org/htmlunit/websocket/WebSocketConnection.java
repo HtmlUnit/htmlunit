@@ -36,7 +36,6 @@ import java.util.Locale;
 import java.util.StringJoiner;
 import java.util.concurrent.TimeUnit;
 
-import org.apache.hc.client5.http.config.TlsConfig;
 import org.apache.hc.client5.http.cookie.MalformedCookieException;
 import org.apache.hc.core5.concurrent.DefaultThreadFactory;
 import org.apache.hc.core5.concurrent.FutureCallback;
@@ -49,14 +48,12 @@ import org.apache.hc.core5.http.config.Http1Config;
 import org.apache.hc.core5.http.impl.io.DefaultHttpResponseParser;
 import org.apache.hc.core5.http.impl.io.SessionInputBufferImpl;
 import org.apache.hc.core5.http.nio.ssl.TlsStrategy;
-import org.apache.hc.core5.http2.HttpVersionPolicy;
 import org.apache.hc.core5.io.CloseMode;
 import org.apache.hc.core5.reactor.DefaultConnectingIOReactor;
 import org.apache.hc.core5.reactor.EventMask;
 import org.apache.hc.core5.reactor.IOEventHandler;
 import org.apache.hc.core5.reactor.IOReactorConfig;
 import org.apache.hc.core5.reactor.IOSession;
-import org.apache.hc.core5.reactor.ProtocolIOSession;
 import org.apache.hc.core5.util.TimeValue;
 import org.apache.hc.core5.util.Timeout;
 import org.htmlunit.BrowserVersion;
@@ -64,6 +61,7 @@ import org.htmlunit.HttpHeader;
 import org.htmlunit.WebClient;
 import org.htmlunit.WebClientOptions;
 import org.htmlunit.http.Cookie;
+import org.htmlunit.httpclient.HtmlUnitTlsLayer;
 import org.htmlunit.httpclient.HtmlUnitTlsStrategy;
 import org.htmlunit.httpclient.HttpClientConverter;
 import org.htmlunit.util.UrlUtils;
@@ -205,7 +203,7 @@ public final class WebSocketConnection {
                 .setSoTimeout(connectTimeout_)
                 .build();
         ioReactor_ = new DefaultConnectingIOReactor(
-                (session, attachment) -> createHandler(session, (Handshake) attachment),
+                (session, attachment) -> new IOHandler((Handshake) attachment),
                 config, new DefaultThreadFactory("htmlunit-websocket", true), null,
                 e -> LOG.error("WebSocket I/O error", e), null, null);
     }
@@ -271,23 +269,6 @@ public final class WebSocketConnection {
                         connectFailed(new IOException("Connection attempt cancelled."));
                     }
                 });
-    }
-
-    /**
-     * Creates the handler for the connection and starts TLS if required.
-     *
-     * @param session the new session
-     * @param handshake the handshake
-     * @return the handler
-     */
-    private IOHandler createHandler(final ProtocolIOSession session, final Handshake handshake) {
-        if (handshake.secure_) {
-            tlsStrategy_.upgrade(session, handshake.target_,
-                    // the browsers never use HTTP/2 for this
-                    TlsConfig.custom().setVersionPolicy(HttpVersionPolicy.FORCE_HTTP_1).build(),
-                    connectTimeout_, null);
-        }
-        return new IOHandler(handshake);
     }
 
     /**
@@ -728,6 +709,7 @@ public final class WebSocketConnection {
      */
     private final class IOHandler implements IOEventHandler, WebSocketMessageReader.Handler {
         private final Handshake handshake_;
+        private boolean tlsStarted_;
 
         /** The data received before the handshake is finished. */
         private ByteArrayOutputStream head_ = new ByteArrayOutputStream();
@@ -743,6 +725,13 @@ public final class WebSocketConnection {
 
         @Override
         public void connected(final IOSession session) throws IOException {
+            if (handshake_.secure_ && !tlsStarted_) {
+                // this method is called again after the TLS handshake
+                tlsStarted_ = true;
+                HtmlUnitTlsLayer.start(session, this, tlsStrategy_, handshake_.target_, connectTimeout_);
+                return;
+            }
+
             synchronized (lock_) {
                 if (state_ == State.ENDED) {
                     session.close(CloseMode.IMMEDIATE);
