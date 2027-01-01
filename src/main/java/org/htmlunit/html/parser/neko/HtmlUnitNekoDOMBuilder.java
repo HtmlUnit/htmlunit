@@ -27,6 +27,7 @@ import org.htmlunit.WebClient;
 import org.htmlunit.cyberneko.HTMLConfiguration;
 import org.htmlunit.cyberneko.HTMLElements;
 import org.htmlunit.cyberneko.HTMLScanner;
+import org.htmlunit.cyberneko.HTMLTagBalancer;
 import org.htmlunit.cyberneko.HTMLTagBalancingListener;
 import org.htmlunit.cyberneko.xerces.parsers.AbstractXMLDocumentParser;
 import org.htmlunit.cyberneko.xerces.xni.Augmentations;
@@ -233,6 +234,8 @@ final class HtmlUnitNekoDOMBuilder extends AbstractXMLDocumentParser
         setFeature(HTMLScanner.AUGMENTATIONS, true);
         setFeature(HTMLScanner.REPORT_ERRORS, reportErrors);
         setFeature(HTMLScanner.PARSE_NOSCRIPT_CONTENT, !webClient.isJavaScriptEnabled());
+        // in xhtml only the xmlns attributes matter
+        setFeature(HTMLTagBalancer.FOREIGN_NAMESPACES, !(page_ instanceof XHtmlPage));
 
         final int bufferSize = webClient.getOptions().getNekoReaderBufferSize();
         if (bufferSize > 0) {
@@ -298,7 +301,10 @@ final class HtmlUnitNekoDOMBuilder extends AbstractXMLDocumentParser
             namespace = null;
         }
 
-        final boolean insideSvg = isSvgContent(currentNode_ == startNode_ ? context_ : currentNode_);
+        // in html the parser reports the namespace of the svg content
+        final boolean insideSvg = page_ instanceof XHtmlPage
+                ? isSvgContent(currentNode_ == startNode_ ? context_ : currentNode_)
+                : Html.SVG_NAMESPACE.equals(namespace) && !"svg".equals(tagLower);
         ElementFactory factory =
                 htmlParser_.getElementFactory(page_, namespace, qName, insideSvg, false);
 
@@ -371,7 +377,7 @@ final class HtmlUnitNekoDOMBuilder extends AbstractXMLDocumentParser
     }
 
     /**
-     * Returns whether the children of the node are svg elements.
+     * Returns whether the children of the node are svg elements (only for xhtml).
      */
     private static boolean isSvgContent(final DomNode node) {
         return node instanceof HtmlSvg

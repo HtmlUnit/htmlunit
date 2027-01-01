@@ -9,6 +9,16 @@
     <body>
         <release version="6.0.0" date="xxxx xx, 2026" description="HttpClient 5, HTTP/2, JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                innerHTML of an option: an input is no longer ignored.
+            </action>
+            <action type="fix" dev="rbri">
+                innerHTML of a svg element: html elements like p are no longer svg elements; a svg inside of a svg is a
+                SVGSVGElement.
+            </action>
+            <action type="update" dev="rbri">
+                neko: The namespace of the svg and MathML elements is reported.
+            </action>
+            <action type="fix" dev="rbri">
                 window.open(): the features noopener and noreferrer are supported; a call without arguments opens an
                 empty window.
             </action>

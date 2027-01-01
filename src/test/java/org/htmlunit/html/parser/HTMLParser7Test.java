@@ -335,4 +335,60 @@ public class HTMLParser7Test extends WebDriverTestCase {
                 + "</script></body></html>";
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * An html element ends the svg, the next svg element is one again.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"[object HTMLParagraphElement]", "http://www.w3.org/1999/xhtml",
+             "[object SVGRectElement]", "http://www.w3.org/2000/svg"})
+    public void fragmentSvgHtmlContent() throws Exception {
+        final String html = DOCTYPE_HTML
+                + "<html><head></head><body><svg><g id='c'></g></svg><script>\n"
+                + LOG_TITLE_FUNCTION
+                + "var elem = document.getElementById('c');\n"
+                + "elem.innerHTML = '<p>1</p><rect/>';\n"
+                + "log(elem.firstChild);\n"
+                + "log(elem.firstChild.namespaceURI);\n"
+                + "log(elem.lastChild);\n"
+                + "log(elem.lastChild.namespaceURI);\n"
+                + "</script></body></html>";
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"[object SVGSVGElement]", "[object SVGSVGElement]", "[object HTMLDivElement]",
+             "http://www.w3.org/1999/xhtml", "[object SVGSVGElement]"})
+    public void svgNested() throws Exception {
+        final String html = DOCTYPE_HTML
+                + "<html><head></head><body>"
+                + "<svg id='s1' xmlns='http://www.w3.org/2000/svg'><svg id='s2'></svg>"
+                + "<foreignObject><div id='d'><svg id='s3'></svg></div></foreignObject></svg>"
+                + "<script>\n"
+                + LOG_TITLE_FUNCTION
+                + "log(document.getElementById('s1'));\n"
+                + "log(document.getElementById('s2'));\n"
+                + "log(document.getElementById('d'));\n"
+                + "log(document.getElementById('d').namespaceURI);\n"
+                + "log(document.getElementById('s3'));\n"
+                + "</script></body></html>";
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The select is not the context.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"<input>1",
+             "<input>1"})
+    public void fragmentOptionInput() throws Exception {
+        testFragment("<select><option id='c'></option></select>", "<input>1");
+    }
 }

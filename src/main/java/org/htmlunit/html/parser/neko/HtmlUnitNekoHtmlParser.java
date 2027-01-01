@@ -42,6 +42,7 @@ import org.htmlunit.html.HtmlCaption;
 import org.htmlunit.html.HtmlHead;
 import org.htmlunit.html.HtmlHtml;
 import org.htmlunit.html.HtmlPage;
+import org.htmlunit.html.HtmlSelect;
 import org.htmlunit.html.HtmlSvg;
 import org.htmlunit.html.HtmlTableCell;
 import org.htmlunit.html.HtmlTemplate;
@@ -158,6 +159,8 @@ public final class HtmlUnitNekoHtmlParser implements HTMLParser {
                 section = name;
             }
             else if (CONTEXT_ELEMENTS.contains(name)
+                        // a select around the context does not matter
+                        && (node == context || !(node instanceof HtmlSelect))
                     || isSvg(node)
                     // MathML
                     || node instanceof HtmlUnknownElement) {
