@@ -29,11 +29,11 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
- * Tests for {@link ProxyAutoConfigResult}.
+ * Tests for {@link ProxyServer}.
  *
  * @author Ronald Brill
  */
-public class ProxyAutoConfigResultTest {
+public class ProxyServerTest {
 
     /**
      * @param value the result of the script
@@ -61,8 +61,8 @@ public class ProxyAutoConfigResultTest {
     })
     public void proxy(final String value, final String host, final int port, final String scheme,
             final boolean socks) throws Exception {
-        Assertions.assertEquals(new ProxyAutoConfigResult(host, port, scheme, socks),
-                ProxyAutoConfigResult.parse(value).get(0));
+        Assertions.assertEquals(new ProxyServer(host, port, scheme, socks),
+                ProxyServer.parse(value).get(0));
     }
 
     /**
@@ -73,7 +73,7 @@ public class ProxyAutoConfigResultTest {
     @ValueSource(strings = {"DIRECT", " direct ;", "DIRECT; PROXY host:8080", "SOCKS4 host:1080; DIRECT", "", " ",
                             "null", "undefined"})
     public void direct(final String value) throws Exception {
-        Assertions.assertSame(ProxyAutoConfigResult.DIRECT, ProxyAutoConfigResult.parse(value).get(0));
+        Assertions.assertSame(ProxyServer.DIRECT, ProxyServer.parse(value).get(0));
     }
 
     /**
@@ -82,10 +82,10 @@ public class ProxyAutoConfigResultTest {
     @Test
     public void list() throws Exception {
         Assertions.assertEquals(List.of(
-                        new ProxyAutoConfigResult("a", 1, null, false),
-                        new ProxyAutoConfigResult("b", 2, null, true),
-                        ProxyAutoConfigResult.DIRECT),
-                ProxyAutoConfigResult.parse("PROXY a:1; SOCKS4 x:1; SOCKS b:2; DIRECT"));
+                        new ProxyServer("a", 1, null, false),
+                        new ProxyServer("b", 2, null, true),
+                        ProxyServer.DIRECT),
+                ProxyServer.parse("PROXY a:1; SOCKS4 x:1; SOCKS b:2; DIRECT"));
     }
 
     /**
@@ -93,7 +93,7 @@ public class ProxyAutoConfigResultTest {
      */
     @Test
     public void unavailable() {
-        final ProxyAutoConfigResult proxy = new ProxyAutoConfigResult("localhost", 80, null, false);
+        final ProxyServer proxy = new ProxyServer("localhost", 80, null, false);
         Assertions.assertTrue(proxy.isUnavailable(new ConnectException()));
         Assertions.assertTrue(proxy.isUnavailable(new NoRouteToHostException()));
         Assertions.assertTrue(proxy.isUnavailable(new UnknownHostException()));
@@ -101,15 +101,15 @@ public class ProxyAutoConfigResultTest {
         Assertions.assertFalse(proxy.isUnavailable(new SocketTimeoutException()));
         Assertions.assertFalse(proxy.isUnavailable(new IOException()));
 
-        final ProxyAutoConfigResult socks = new ProxyAutoConfigResult("localhost", 80, null, true);
+        final ProxyServer socks = new ProxyServer("localhost", 80, null, true);
         Assertions.assertTrue(socks.isUnavailable(new ConnectException()));
         // the target
         Assertions.assertFalse(socks.isUnavailable(new UnknownHostException()));
         Assertions.assertFalse(socks.isUnavailable(new ConnectTimeoutException("timeout")));
-        Assertions.assertTrue(new ProxyAutoConfigResult("unknown.invalid", 80, null, true)
+        Assertions.assertTrue(new ProxyServer("unknown.invalid", 80, null, true)
                 .isUnavailable(new UnknownHostException()));
 
-        Assertions.assertFalse(ProxyAutoConfigResult.DIRECT.isUnavailable(new ConnectException()));
+        Assertions.assertFalse(ProxyServer.DIRECT.isUnavailable(new ConnectException()));
     }
 
     /**
@@ -119,6 +119,6 @@ public class ProxyAutoConfigResultTest {
     @ValueSource(strings = {"SOCKS4 host:1080", "PROXY", "PROXY host:", "PROXY :8080", "DIRECT host:80",
                             "host:80", ";"})
     public void notSupported(final String value) {
-        Assertions.assertThrows(IOException.class, () -> ProxyAutoConfigResult.parse(value));
+        Assertions.assertThrows(IOException.class, () -> ProxyServer.parse(value));
     }
 }

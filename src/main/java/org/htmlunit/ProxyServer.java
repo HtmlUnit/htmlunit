@@ -25,7 +25,10 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * One of the proxies selected by a proxy auto-config script.
+ * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+ *
+ * The proxy used for a request, selected by the {@link ProxyConfig}, the proxy auto-config script, or the
+ * system properties.
  *
  * @param host the host or {@code null} for a direct connection
  * @param port the port
@@ -34,10 +37,10 @@ import java.util.Locale;
  *
  * @author Ronald Brill
  */
-record ProxyAutoConfigResult(String host, int port, String scheme, boolean socks) implements Serializable {
+public record ProxyServer(String host, int port, String scheme, boolean socks) implements Serializable {
 
     /** No proxy. */
-    static final ProxyAutoConfigResult DIRECT = new ProxyAutoConfigResult(null, 0, null, false);
+    public static final ProxyServer DIRECT = new ProxyServer(null, 0, null, false);
 
     /**
      * Returns all the supported entries of the result of {@code FindProxyForURL()}. The browsers are using a direct
@@ -47,17 +50,17 @@ record ProxyAutoConfigResult(String host, int port, String scheme, boolean socks
      * @return the proxies, at least one
      * @throws IOException if there are only unsupported entries
      */
-    static List<ProxyAutoConfigResult> parse(final String value) throws IOException {
+    static List<ProxyServer> parse(final String value) throws IOException {
         // null and undefined are already converted to a string
         if (value.isBlank() || "null".equals(value) || "undefined".equals(value)) {
             return List.of(DIRECT);
         }
 
-        final List<ProxyAutoConfigResult> proxies = new ArrayList<>();
+        final List<ProxyServer> proxies = new ArrayList<>();
 
         for (final String entry : value.split(";")) {
             if (!entry.isBlank()) {
-                final ProxyAutoConfigResult result = parseEntry(entry.trim());
+                final ProxyServer result = parseEntry(entry.trim());
                 if (result != null) {
                     proxies.add(result);
                 }
@@ -67,6 +70,15 @@ record ProxyAutoConfigResult(String host, int port, String scheme, boolean socks
             throw new IOException("Proxy Auto-Config: no supported proxy found in '" + value + "'");
         }
         return proxies;
+    }
+
+    /**
+     * Returns whether there is no proxy.
+     *
+     * @return {@code true} for a direct connection
+     */
+    public boolean isDirect() {
+        return host == null;
     }
 
     /**
@@ -81,6 +93,11 @@ record ProxyAutoConfigResult(String host, int port, String scheme, boolean socks
         webRequest.setSocksProxy(socks);
     }
 
+    @Override
+    public String toString() {
+        return isDirect() ? "DIRECT" : host + ":" + port;
+    }
+
     /**
      * Returns whether the request failed because there was no connection to this proxy. In this case nothing was sent
      * so far and it is safe to use a different proxy, regardless of the method of the request.
@@ -88,8 +105,8 @@ record ProxyAutoConfigResult(String host, int port, String scheme, boolean socks
      * @param failure the reason of the failed request
      * @return {@code true} if the proxy is not available
      */
-    boolean isUnavailable(final IOException failure) {
-        if (host == null) {
+    public boolean isUnavailable(final IOException failure) {
+        if (isDirect()) {
             return false;
         }
         if (failure instanceof ConnectException || failure instanceof NoRouteToHostException) {
@@ -108,7 +125,7 @@ record ProxyAutoConfigResult(String host, int port, String scheme, boolean socks
      * @param entry the entry, e.g. 'PROXY host:8080'
      * @return the proxy or {@code null} if the entry is not supported or not valid
      */
-    private static ProxyAutoConfigResult parseEntry(final String entry) {
+    private static ProxyServer parseEntry(final String entry) {
         final String[] parts = entry.split("\\s+");
         final String type = parts[0].toUpperCase(Locale.ROOT);
         if (parts.length == 1) {
@@ -135,7 +152,7 @@ record ProxyAutoConfigResult(String host, int port, String scheme, boolean socks
      * @param socks whether this is a SOCKS proxy
      * @return the proxy or {@code null} if the address is not valid
      */
-    private static ProxyAutoConfigResult parseAddress(final String address, final int defaultPort,
+    private static ProxyServer parseAddress(final String address, final int defaultPort,
             final String scheme, final boolean socks) {
         String host = address;
         int port = defaultPort;
@@ -157,6 +174,6 @@ record ProxyAutoConfigResult(String host, int port, String scheme, boolean socks
         if (host.isEmpty() || port < 1 || port > 65_535) {
             return null;
         }
-        return new ProxyAutoConfigResult(host, port, scheme, socks);
+        return new ProxyServer(host, port, scheme, socks);
     }
 }

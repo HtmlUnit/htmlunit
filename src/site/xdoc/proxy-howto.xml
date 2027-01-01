@@ -31,12 +31,14 @@
             <p>
                 The <a href="apidocs/org/htmlunit/ProxyConfig.html">ProxyConfig</a> is part of the
                 <code>WebClientOptions</code> and is used for all the requests of the <code>WebClient</code>: pages,
-                scripts, style sheets, images, XMLHttpRequest, fetch, and downloads. You can change it at any time,
-                the next request uses the new settings.
+                scripts, style sheets, images, XMLHttpRequest, fetch, downloads, and WebSockets. You can change it at
+                any time, the next request uses the new settings.
             </p>
             <p>
-                <b>WebSockets are the exception:</b> WebSocket connections ignore all the proxy settings and are
-                always direct connections.
+                <b>WebSockets:</b> like in the browsers, HtmlUnit always asks the proxy to open a tunnel
+                (<code>CONNECT</code>), for <code>ws</code> urls also. Many proxies allow this only for the port 443;
+                <code>wss</code> urls are usually fine, for <code>ws</code> you may have to change the configuration of
+                the proxy.
             </p>
         </section>
 
@@ -158,6 +160,8 @@ webClient.getOptions().getProxyConfig().setProxyAutoConfigUrl("http://wpad.examp
                 for every request. To load the script again, call <code>setProxyAutoConfigUrl()</code> again.
             </p>
             <ul>
+                <li>For a WebSocket the first argument starts with <code>ws:</code> or <code>wss:</code>. Like in the
+                    browsers, the path and the query are removed from a <code>wss</code> url.</li>
                 <li>The proxy and the bypass list of the <code>ProxyConfig</code> and the Java system properties are
                     ignored if there is a script.</li>
                 <li>The supported entries are <code>PROXY</code> (or <code>HTTP</code>), <code>HTTPS</code>,
@@ -189,11 +193,11 @@ webClient.getOptions().setUseSystemProxyProperties(true);]]></source>
                 <tr><th>Property</th><th>Meaning</th></tr>
                 <tr>
                     <td><code>http.proxyHost</code>, <code>http.proxyPort</code></td>
-                    <td>the proxy for http urls</td>
+                    <td>the proxy for http urls, and for WebSockets if there is no proxy for https</td>
                 </tr>
                 <tr>
                     <td><code>https.proxyHost</code>, <code>https.proxyPort</code></td>
-                    <td>the proxy for https urls</td>
+                    <td>the proxy for https urls and WebSockets (<code>ws</code> and <code>wss</code>)</td>
                 </tr>
                 <tr>
                     <td><code>http.nonProxyHosts</code></td>
@@ -257,7 +261,12 @@ webClient.getOptions().setUseInsecureSSL(true);]]></source>
                 </tr>
                 <tr>
                     <td>the proxy is not used at all</td>
-                    <td>The proxy is only defined by system properties, or this is a WebSocket connection.</td>
+                    <td>The proxy is only defined by system properties, see
+                        <a href="#sec_system">Java system properties</a>.</td>
+                </tr>
+                <tr>
+                    <td>the pages are fine but a WebSocket fails</td>
+                    <td>The proxy refuses <code>CONNECT</code> for the port of the WebSocket.</td>
                 </tr>
             </table>
         </section>

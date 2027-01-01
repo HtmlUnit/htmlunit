@@ -63,12 +63,10 @@ import org.apache.hc.client5.http.DnsResolver;
 import org.apache.hc.client5.http.SchemePortResolver;
 import org.apache.hc.client5.http.auth.AuthCache;
 import org.apache.hc.client5.http.auth.AuthScheme;
-import org.apache.hc.client5.http.auth.AuthSchemeFactory;
 import org.apache.hc.client5.http.auth.AuthScope;
 import org.apache.hc.client5.http.auth.Credentials;
 import org.apache.hc.client5.http.auth.CredentialsProvider;
 import org.apache.hc.client5.http.auth.CredentialsStore;
-import org.apache.hc.client5.http.auth.StandardAuthScheme;
 import org.apache.hc.client5.http.auth.UsernamePasswordCredentials;
 import org.apache.hc.client5.http.classic.methods.HttpDelete;
 import org.apache.hc.client5.http.classic.methods.HttpGet;
@@ -95,8 +93,6 @@ import org.apache.hc.client5.http.impl.async.CloseableHttpAsyncClient;
 import org.apache.hc.client5.http.impl.async.HttpAsyncClientBuilder;
 import org.apache.hc.client5.http.impl.auth.BasicAuthCache;
 import org.apache.hc.client5.http.impl.auth.BasicScheme;
-import org.apache.hc.client5.http.impl.auth.BasicSchemeFactory;
-import org.apache.hc.client5.http.impl.auth.DigestSchemeFactory;
 import org.apache.hc.client5.http.impl.nio.DefaultAsyncClientConnectionOperator;
 import org.apache.hc.client5.http.impl.nio.PoolingAsyncClientConnectionManagerBuilder;
 import org.apache.hc.client5.http.impl.routing.DefaultRoutePlanner;
@@ -149,6 +145,7 @@ import org.apache.hc.core5.util.TimeValue;
 import org.apache.hc.core5.util.Timeout;
 import org.htmlunit.WebRequest.HttpHint;
 import org.htmlunit.http.HttpUtils;
+import org.htmlunit.httpclient.HtmlUnitAuthSchemes;
 import org.htmlunit.httpclient.HtmlUnitCookieSpecProvider;
 import org.htmlunit.httpclient.HtmlUnitCookieStore;
 import org.htmlunit.httpclient.HtmlUnitHeaderCharset;
@@ -208,10 +205,6 @@ public class HttpWebConnection implements WebConnection {
     private static final String BOUNDARY_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 
     private static final String FORM_URL_ENCODED = "application/x-www-form-urlencoded";
-
-    @SuppressWarnings("deprecation") // NTLM is deprecated by HttpClient 5
-    private static final List<String> PREFERRED_AUTH_SCHEMES = Arrays.asList(
-            StandardAuthScheme.NTLM, StandardAuthScheme.DIGEST, StandardAuthScheme.BASIC);
 
     private final WebClient webClient_;
 
@@ -408,8 +401,8 @@ public class HttpWebConnection implements WebConnection {
                 .setRedirectsEnabled(false)
                 .setProtocolUpgradeEnabled(false)
                 .setContentCompressionEnabled(false)
-                .setTargetPreferredAuthSchemes(PREFERRED_AUTH_SCHEMES)
-                .setProxyPreferredAuthSchemes(PREFERRED_AUTH_SCHEMES)
+                .setTargetPreferredAuthSchemes(HtmlUnitAuthSchemes.PREFERRED)
+                .setProxyPreferredAuthSchemes(HtmlUnitAuthSchemes.PREFERRED)
 
                 // timeout
                 .setConnectTimeout(t)
@@ -701,21 +694,12 @@ public class HttpWebConnection implements WebConnection {
                 builder.addResponseInterceptorLast(new ResponseCookiesInterceptor());
 
                 builder.setRoutePlanner(new HtmlUnitRoutePlanner());
-                builder.setDefaultAuthSchemeRegistry(createAuthSchemeRegistry());
+                builder.setDefaultAuthSchemeRegistry(HtmlUnitAuthSchemes.createRegistry());
 
                 httpClientBuilder_ = builder;
             }
             return httpClientBuilder_;
         }
-    }
-
-    @SuppressWarnings("deprecation") // NTLM is deprecated by HttpClient 5
-    private static Lookup<AuthSchemeFactory> createAuthSchemeRegistry() {
-        return RegistryBuilder.<AuthSchemeFactory>create()
-                .register(StandardAuthScheme.BASIC, BasicSchemeFactory.INSTANCE)
-                .register(StandardAuthScheme.DIGEST, DigestSchemeFactory.INSTANCE)
-                .register(StandardAuthScheme.NTLM, org.apache.hc.client5.http.impl.auth.NTLMSchemeFactory.INSTANCE)
-                .build();
     }
 
     /**

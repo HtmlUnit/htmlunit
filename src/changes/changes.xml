@@ -9,6 +9,10 @@
     <body>
         <release version="6.0.0" date="xxxx xx, 2026" description="HttpClient 5, HTTP/2, JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                WebSocket: the proxy settings (ProxyConfig including SOCKS and proxy auto-config, system properties)
+                are no longer ignored. Like in the browsers, http proxies are always used with a tunnel (CONNECT).
+            </action>
+            <action type="fix" dev="rbri">
                 WebConsole: a DOMException is logged with the message and the stack instead of {}.
             </action>
             <action type="add" dev="rbri">

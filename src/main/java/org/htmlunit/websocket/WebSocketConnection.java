@@ -33,9 +33,13 @@ import java.util.Base64;
 import java.util.Deque;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.StringJoiner;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 
+import org.apache.hc.client5.http.auth.AuthScope;
+import org.apache.hc.client5.http.auth.Credentials;
 import org.apache.hc.client5.http.cookie.MalformedCookieException;
 import org.apache.hc.core5.concurrent.DefaultThreadFactory;
 import org.apache.hc.core5.concurrent.FutureCallback;
@@ -58,9 +62,11 @@ import org.apache.hc.core5.util.TimeValue;
 import org.apache.hc.core5.util.Timeout;
 import org.htmlunit.BrowserVersion;
 import org.htmlunit.HttpHeader;
+import org.htmlunit.ProxyServer;
 import org.htmlunit.WebClient;
 import org.htmlunit.WebClientOptions;
 import org.htmlunit.http.Cookie;
+import org.htmlunit.httpclient.HtmlUnitProxyTunnel;
 import org.htmlunit.httpclient.HtmlUnitTlsLayer;
 import org.htmlunit.httpclient.HtmlUnitTlsStrategy;
 import org.htmlunit.httpclient.HttpClientConverter;
@@ -171,10 +177,12 @@ public final class WebSocketConnection {
     private final int maxBinaryMessageSize_;
     private final TlsStrategy tlsStrategy_;
 
-    private final DefaultConnectingIOReactor ioReactor_;
-
     /** Guards everything below. */
     private final Object lock_ = new Object();
+    /** Started for the first connection attempt. */
+    private DefaultConnectingIOReactor ioReactor_;
+    /** The SOCKS proxy used by the reactor or {@code null}. */
+    private ProxyServer socksProxy_;
     private State state_ = State.CONNECTING;
     private IOSession session_;
     private final Deque<ByteBuffer> outgoing_ = new ArrayDeque<>();
@@ -197,15 +205,6 @@ public final class WebSocketConnection {
         maxTextMessageSize_ = options.getWebSocketMaxTextMessageSize();
         maxBinaryMessageSize_ = options.getWebSocketMaxBinaryMessageSize();
         tlsStrategy_ = HtmlUnitTlsStrategy.build(options);
-
-        final IOReactorConfig config = IOReactorConfig.custom()
-                .setIoThreadCount(1)
-                .setSoTimeout(connectTimeout_)
-                .build();
-        ioReactor_ = new DefaultConnectingIOReactor(
-                (session, attachment) -> new IOHandler((Handshake) attachment),
-                config, new DefaultThreadFactory("htmlunit-websocket", true), null,
-                e -> LOG.error("WebSocket I/O error", e), null, null);
     }
 
     /**
@@ -217,13 +216,11 @@ public final class WebSocketConnection {
      */
     public void connect(final URI url, final List<String> protocols, final String origin) {
         final Handshake handshake = new Handshake(url, protocols, origin);
-        ioReactor_.start();
 
-        // the name lookup blocks the calling thread;
-        // HttpHost decodes the punycode names, the lookup requires the encoded one
+        // the selection of the proxy and the name lookup are blocking the calling thread
         webClient_.getExecutor().execute(() -> {
             try {
-                connect(handshake, InetAddress.getAllByName(handshake.url_.getHost()), 0);
+                connect(handshake, webClient_.selectProxies(UrlUtils.toUrlUnsafe(url.toString())), 0);
             }
             catch (final Exception e) {
                 connectFailed(e);
@@ -232,17 +229,67 @@ public final class WebSocketConnection {
     }
 
     /**
-     * Connects to one of the addresses, the next one is tried if this fails.
+     * Connects using one of the proxies, the next one is tried if this one is not available.
      *
      * @param handshake the handshake
+     * @param proxies the proxies (maybe {@link ProxyServer#DIRECT})
+     * @param index the index of the proxy to use
+     */
+    private void connect(final Handshake handshake, final List<ProxyServer> proxies, final int index) {
+        final ProxyServer proxy = proxies.get(index);
+        connect(new Attempt(handshake, proxy), cause -> {
+            if (!isEnded() && (isHttpProxy(proxy) || proxy.isUnavailable(cause))) {
+                webClient_.proxyUnavailable(proxy, cause);
+                if (index + 1 < proxies.size()) {
+                    webClient_.getExecutor().execute(() -> connect(handshake, proxies, index + 1));
+                    return;
+                }
+            }
+            connectFailed(cause);
+        });
+    }
+
+    private static boolean isHttpProxy(final ProxyServer proxy) {
+        return !proxy.isDirect() && !proxy.socks();
+    }
+
+    /**
+     * Resolves the name of the server (or the http proxy) and connects to it.
+     *
+     * @param attempt the attempt
+     * @param failed called if there is no connection
+     */
+    private void connect(final Attempt attempt, final Consumer<IOException> failed) {
+        try {
+            // HttpHost decodes the punycode names, the lookup requires the encoded one
+            final String host = attempt.tunnel_ == null ? attempt.handshake_.url_.getHost() : attempt.proxy_.host();
+            connect(startReactor(attempt.proxy_), attempt, InetAddress.getAllByName(host), 0, failed);
+        }
+        catch (final IOException e) {
+            failed.accept(e);
+        }
+        catch (final RuntimeException e) {
+            // already shut down
+            connectFailed(e);
+        }
+    }
+
+    /**
+     * Connects to one of the addresses, the next one is tried if this fails.
+     *
+     * @param ioReactor the reactor
+     * @param attempt the attempt
      * @param addresses the addresses of the host
      * @param index the index of the address to use
+     * @param failed called if there is no connection
      */
-    private void connect(final Handshake handshake, final InetAddress[] addresses, final int index) {
-        ioReactor_.connect(handshake.target_,
-                new InetSocketAddress(addresses[index], handshake.target_.getPort()),
+    private void connect(final DefaultConnectingIOReactor ioReactor, final Attempt attempt,
+            final InetAddress[] addresses, final int index, final Consumer<IOException> failed) {
+        final HttpHost host = attempt.tunnel_ == null ? attempt.handshake_.target_ : attempt.tunnel_.getProxy();
+        ioReactor.connect(host,
+                new InetSocketAddress(addresses[index], host.getPort()),
                 localAddress_ == null ? null : new InetSocketAddress(localAddress_, 0),
-                connectTimeout_, handshake,
+                connectTimeout_, attempt,
                 new FutureCallback<IOSession>() {
                     @Override
                     public void completed(final IOSession session) {
@@ -253,7 +300,7 @@ public final class WebSocketConnection {
                     public void failed(final Exception e) {
                         if (index + 1 < addresses.length && !isEnded()) {
                             try {
-                                connect(handshake, addresses, index + 1);
+                                connect(ioReactor, attempt, addresses, index + 1, failed);
                                 return;
                             }
                             catch (final RuntimeException ex) {
@@ -261,7 +308,7 @@ public final class WebSocketConnection {
                                 e.addSuppressed(ex);
                             }
                         }
-                        connectFailed(e);
+                        failed.accept(e instanceof IOException io ? io : new IOException(e));
                     }
 
                     @Override
@@ -269,6 +316,51 @@ public final class WebSocketConnection {
                         connectFailed(new IOException("Connection attempt cancelled."));
                     }
                 });
+    }
+
+    /**
+     * Returns the running reactor; a new one is started if required, because the SOCKS proxy is
+     * part of the configuration.
+     *
+     * @param proxy the proxy
+     * @return the reactor
+     * @throws IOException if the name of the SOCKS proxy is not known or this is already shut down
+     */
+    private DefaultConnectingIOReactor startReactor(final ProxyServer proxy) throws IOException {
+        final ProxyServer socksProxy = proxy.socks() ? proxy : null;
+        final IOReactorConfig.Builder config = IOReactorConfig.custom()
+                .setIoThreadCount(1)
+                .setSoTimeout(connectTimeout_);
+        if (socksProxy != null) {
+            config.setSocksProxyAddress(
+                    new InetSocketAddress(InetAddress.getByName(socksProxy.host()), socksProxy.port()));
+            final Credentials credentials = webClient_.getCredentialsProvider().getCredentials(
+                    new AuthScope(socksProxy.host(), socksProxy.port()), null);
+            if (credentials != null) {
+                config.setSocksProxyUsername(credentials.getUserPrincipal().getName());
+                config.setSocksProxyPassword(String.valueOf(credentials.getPassword()));
+            }
+        }
+
+        synchronized (lock_) {
+            if (state_ == State.ENDED) {
+                throw new IOException("Already shut down.");
+            }
+            if (ioReactor_ != null) {
+                if (Objects.equals(socksProxy_, socksProxy)) {
+                    return ioReactor_;
+                }
+                ioReactor_.initiateShutdown();
+            }
+
+            ioReactor_ = new DefaultConnectingIOReactor(
+                    (session, attachment) -> new IOHandler((Attempt) attachment),
+                    config.build(), new DefaultThreadFactory("htmlunit-websocket", true), null,
+                    e -> LOG.error("WebSocket I/O error", e), null, null);
+            socksProxy_ = socksProxy;
+            ioReactor_.start();
+            return ioReactor_;
+        }
     }
 
     /**
@@ -393,8 +485,10 @@ public final class WebSocketConnection {
      * be called by the listener.
      */
     public void shutdown() {
+        DefaultConnectingIOReactor ioReactor = null;
         try {
             synchronized (lock_) {
+                ioReactor = ioReactor_;
                 final long end = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(FLUSH_TIMEOUT_MS);
                 while (state_ == State.CLOSING && !outgoing_.isEmpty()) {
                     final long remaining = TimeUnit.NANOSECONDS.toMillis(end - System.nanoTime());
@@ -403,11 +497,15 @@ public final class WebSocketConnection {
                     }
                     lock_.wait(remaining);
                 }
+                // from now on there is no new reactor
                 state_ = State.ENDED;
+                ioReactor = ioReactor_;
             }
 
-            ioReactor_.initiateShutdown();
-            ioReactor_.awaitShutdown(TimeValue.ofMilliseconds(FLUSH_TIMEOUT_MS));
+            if (ioReactor != null) {
+                ioReactor.initiateShutdown();
+                ioReactor.awaitShutdown(TimeValue.ofMilliseconds(FLUSH_TIMEOUT_MS));
+            }
         }
         catch (final InterruptedException e) {
             // no time to wait
@@ -415,7 +513,9 @@ public final class WebSocketConnection {
             Thread.currentThread().interrupt();
         }
         finally {
-            ioReactor_.close(CloseMode.IMMEDIATE);
+            if (ioReactor != null) {
+                ioReactor.close(CloseMode.IMMEDIATE);
+            }
         }
     }
 
@@ -467,6 +567,25 @@ public final class WebSocketConnection {
     private void closed(final int statusCode, final String reason) {
         if (end()) {
             listener_.onClose(statusCode, reason);
+        }
+    }
+
+    /**
+     * An attempt to connect to the server.
+     */
+    private final class Attempt {
+        private final Handshake handshake_;
+        private final ProxyServer proxy_;
+        /** The tunnel through the http(s) proxy or {@code null}. */
+        private final HtmlUnitProxyTunnel tunnel_;
+
+        Attempt(final Handshake handshake, final ProxyServer proxy) {
+            handshake_ = handshake;
+            proxy_ = proxy;
+            tunnel_ = !isHttpProxy(proxy) ? null : new HtmlUnitProxyTunnel(
+                    new HttpHost(proxy.scheme(), proxy.host(), proxy.port()),
+                    handshake.target_, handshake.url_.getHost() + ":" + handshake.target_.getPort(),
+                    webClient_.getBrowserVersion().getUserAgent(), webClient_.getCredentialsProvider());
         }
     }
 
@@ -708,8 +827,19 @@ public final class WebSocketConnection {
      * Handles the events of the I/O thread for our connection.
      */
     private final class IOHandler implements IOEventHandler, WebSocketMessageReader.Handler {
+        private final Attempt attempt_;
         private final Handshake handshake_;
-        private boolean tlsStarted_;
+
+        /** Whether the TLS connection to the proxy is started (or not required). */
+        private boolean proxyTlsStarted_;
+        /** Whether the server is reached. */
+        private boolean tunnelEstablished_;
+        /** Whether the TLS connection to the server is started (or not required). */
+        private boolean serverTlsStarted_;
+        /** The size of the content of the response of the proxy not read so far. */
+        private long contentToSkip_;
+        /** Whether another connection is used. */
+        private boolean abandoned_;
 
         /** The data received before the handshake is finished. */
         private ByteArrayOutputStream head_ = new ByteArrayOutputStream();
@@ -719,19 +849,38 @@ public final class WebSocketConnection {
         private WebSocketMessageReader reader_;
         private Exception cause_;
 
-        IOHandler(final Handshake handshake) {
-            handshake_ = handshake;
+        IOHandler(final Attempt attempt) {
+            attempt_ = attempt;
+            handshake_ = attempt.handshake_;
+            tunnelEstablished_ = attempt.tunnel_ == null;
+            proxyTlsStarted_ = tunnelEstablished_ || !"https".equals(attempt.tunnel_.getProxy().getSchemeName());
+            serverTlsStarted_ = !handshake_.secure_;
         }
 
+        /**
+         * {@inheritDoc}
+         * This is called again after every TLS handshake.
+         */
         @Override
         public void connected(final IOSession session) throws IOException {
-            if (handshake_.secure_ && !tlsStarted_) {
-                // this method is called again after the TLS handshake
-                tlsStarted_ = true;
-                HtmlUnitTlsLayer.start(session, this, tlsStrategy_, handshake_.target_, connectTimeout_);
-                return;
+            if (!proxyTlsStarted_) {
+                proxyTlsStarted_ = true;
+                HtmlUnitTlsLayer.start(session, this, tlsStrategy_, attempt_.tunnel_.getProxy(), connectTimeout_);
             }
+            else if (!tunnelEstablished_) {
+                sendRequest(session, ByteBuffer.wrap(
+                                attempt_.tunnel_.createRequest().getBytes(StandardCharsets.ISO_8859_1)));
+            }
+            else if (!serverTlsStarted_) {
+                serverTlsStarted_ = true;
+                HtmlUnitTlsLayer.start(session, this, tlsStrategy_, handshake_.target_, connectTimeout_);
+            }
+            else {
+                sendRequest(session, handshake_.createRequest());
+            }
+        }
 
+        private void sendRequest(final IOSession session, final ByteBuffer request) {
             synchronized (lock_) {
                 if (state_ == State.ENDED) {
                     session.close(CloseMode.IMMEDIATE);
@@ -739,18 +888,20 @@ public final class WebSocketConnection {
                 }
                 session_ = session;
                 session.setEvent(EventMask.READ);
-                write(handshake_.createRequest());
+                write(request);
             }
         }
 
         @Override
         public void inputReady(final IOSession session, final ByteBuffer src) throws IOException {
+            // the encrypted data is handled by the TLS session
+            final boolean serverTlsStarted = serverTlsStarted_;
             if (src != null) {
                 received(session, src);
             }
 
             final ByteBuffer buffer = ByteBuffer.allocate(BUFFER_SIZE);
-            while (true) {
+            while (serverTlsStarted == serverTlsStarted_ && !abandoned_) {
                 final int count = session.read(buffer);
                 if (count == -1) {
                     session.close(CloseMode.GRACEFUL);
@@ -783,6 +934,16 @@ public final class WebSocketConnection {
 
             // the server might have sent the first messages together with the response
             while (data.hasRemaining()) {
+                if (contentToSkip_ > 0) {
+                    final int count = (int) Math.min(contentToSkip_, data.remaining());
+                    data.position(data.position() + count);
+                    contentToSkip_ -= count;
+                    if (contentToSkip_ == 0) {
+                        connected(session);
+                    }
+                    continue;
+                }
+
                 final byte b = data.get();
                 head_.write(b);
                 headEnd_ = headEnd_ << 8 | b & 0xFF;
@@ -792,6 +953,14 @@ public final class WebSocketConnection {
                     if (response.getCode() < HttpStatus.SC_OK
                             && response.getCode() != HttpStatus.SC_SWITCHING_PROTOCOLS) {
                         // informational, the real one follows
+                        continue;
+                    }
+
+                    if (!tunnelEstablished_) {
+                        processProxyResponse(session, response, data);
+                        if (abandoned_ || handshake_.secure_ && tunnelEstablished_) {
+                            return;
+                        }
                         continue;
                     }
 
@@ -811,6 +980,41 @@ public final class WebSocketConnection {
                 if (head_.size() > MAX_RESPONSE_HEAD) {
                     throw new IOException("The head of the response is too big.");
                 }
+            }
+        }
+
+        /**
+         * Processes the response of the proxy for the {@code CONNECT} request.
+         *
+         * @param session the session
+         * @param response the response
+         * @param data the data received together with the response
+         * @throws IOException if there is no tunnel
+         */
+        private void processProxyResponse(final IOSession session, final HttpResponse response,
+                final ByteBuffer data) throws IOException {
+            switch (attempt_.tunnel_.processResponse(response)) {
+                case ESTABLISHED -> {
+                    if (handshake_.secure_ && data.hasRemaining()) {
+                        // never use unencrypted data
+                        throw new IOException("Unexpected data after the response of the proxy.");
+                    }
+                    tunnelEstablished_ = true;
+                    connected(session);
+                }
+                case SEND_AGAIN -> {
+                    contentToSkip_ = HtmlUnitProxyTunnel.getContentLength(response);
+                    if (contentToSkip_ == 0) {
+                        connected(session);
+                    }
+                }
+                case RECONNECT -> {
+                    abandoned_ = true;
+                    session.close(CloseMode.IMMEDIATE);
+                    webClient_.getExecutor().execute(
+                            () -> connect(attempt_, WebSocketConnection.this::connectFailed));
+                }
+                default -> throw new IllegalStateException();
             }
         }
 
@@ -913,6 +1117,9 @@ public final class WebSocketConnection {
 
         @Override
         public void disconnected(final IOSession session) {
+            if (abandoned_) {
+                return;
+            }
             if (reader_ == null) {
                 connectFailed(cause_ == null ? new IOException("Connection closed by the server.") : cause_);
                 return;

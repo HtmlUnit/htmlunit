@@ -187,7 +187,7 @@ public class WebClient implements Serializable, AutoCloseable {
     private transient AbstractJavaScriptEngine<?> scriptEngine_;
     private transient List<LoadJob> loadQueue_;
     // the proxies selected by the proxy auto-config script but not available, and the time of the last attempt
-    private final Map<ProxyAutoConfigResult, Long> unavailableProxies_ = new ConcurrentHashMap<>();
+    private final Map<ProxyServer, Long> unavailableProxies_ = new ConcurrentHashMap<>();
     // true during the load of the proxy auto-config script; guarded by the ProxyConfig
     private transient boolean proxyAutoConfigLoading_;
     private final Map<String, String> requestHeaders_ = Collections.synchronizedMap(new HashMap<>(89));
@@ -1893,9 +1893,14 @@ public class WebClient implements Serializable, AutoCloseable {
         }
 
         // If the request settings don't specify a custom proxy, use the default client proxy...
-        List<ProxyAutoConfigResult> proxies = Collections.emptyList();
+        List<ProxyServer> proxies = Collections.emptyList();
         if (webRequest.getProxyHost() == null) {
-            proxies = selectProxy(webRequest);
+            proxies = selectProxies(url);
+            if (getOptions().getProxyConfig().getProxyAutoConfigUrl() == null) {
+                // only one, there is no alternative
+                proxies.get(0).applyTo(webRequest);
+                proxies = Collections.emptyList();
+            }
         }
 
         // Add the headers that are sent with every request.
@@ -1983,14 +1988,14 @@ public class WebClient implements Serializable, AutoCloseable {
      * @return the response
      * @throws IOException in case of error
      */
-    private WebResponse loadResponse(final WebRequest webRequest, final List<ProxyAutoConfigResult> proxies)
+    private WebResponse loadResponse(final WebRequest webRequest, final List<ProxyServer> proxies)
             throws IOException {
         if (proxies.isEmpty()) {
             return new CachingResponseHandler(this).load(webRequest);
         }
 
         IOException failure = null;
-        for (final ProxyAutoConfigResult proxy : proxies) {
+        for (final ProxyServer proxy : proxies) {
             proxy.applyTo(webRequest);
             try {
                 return new CachingResponseHandler(this).load(webRequest);
@@ -2004,17 +2009,28 @@ public class WebClient implements Serializable, AutoCloseable {
                 if (!proxy.isUnavailable(e)) {
                     throw e;
                 }
-                if (LOG.isWarnEnabled()) {
-                    LOG.warn("Proxy Auto-Config: proxy '" + proxy.host() + ":" + proxy.port() + "' is not available ("
-                            + e.getMessage() + ")");
-                }
-                unavailableProxies_.put(proxy, System.currentTimeMillis());
+                proxyUnavailable(proxy, e);
             }
         }
 
         // start again with the script if the request is sent a second time
-        ProxyAutoConfigResult.DIRECT.applyTo(webRequest);
+        ProxyServer.DIRECT.applyTo(webRequest);
         throw failure;
+    }
+
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Remembers that the proxy is not available; for the next requests the other proxies are preferred.
+     *
+     * @param proxy the proxy
+     * @param cause the reason
+     */
+    public void proxyUnavailable(final ProxyServer proxy, final IOException cause) {
+        if (LOG.isWarnEnabled()) {
+            LOG.warn("Proxy '" + proxy + "' is not available (" + cause.getMessage() + ")");
+        }
+        unavailableProxies_.put(proxy, System.currentTimeMillis());
     }
 
     /**
@@ -2023,81 +2039,79 @@ public class WebClient implements Serializable, AutoCloseable {
      * @param proxies the proxies
      * @return the sorted proxies
      */
-    private List<ProxyAutoConfigResult> sortByAvailability(final List<ProxyAutoConfigResult> proxies) {
+    private List<ProxyServer> sortByAvailability(final List<ProxyServer> proxies) {
         final long limit = System.currentTimeMillis() - UNAVAILABLE_PROXY_RETRY_DELAY;
         unavailableProxies_.values().removeIf(time -> time < limit);
 
         // this sort is stable
-        final List<ProxyAutoConfigResult> sorted = new ArrayList<>(proxies);
+        final List<ProxyServer> sorted = new ArrayList<>(proxies);
         sorted.sort(Comparator.comparing(proxy -> unavailableProxies_.containsKey(proxy)));
         return sorted;
     }
 
     /**
-     * Sets the proxy of the request based on the options.
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
      *
-     * @param webRequest the request
-     * @return the proxies selected by the proxy auto-config script or an empty list if there is no script; in this
-     *         case the proxy of the request is already set
+     * Selects the proxies for the url based on the options.
+     *
+     * @param url the url (http, https, ws, or wss)
+     * @return the proxies in the order to be used, at least one; the result has more than one
+     *         entry only if there is a proxy auto-config script
      * @throws IOException if the proxy can't be determined
      */
-    private List<ProxyAutoConfigResult> selectProxy(final WebRequest webRequest) throws IOException {
+    public List<ProxyServer> selectProxies(final URL url) throws IOException {
         final ProxyConfig proxyConfig = getOptions().getProxyConfig();
         if (proxyConfig.getProxyAutoConfigUrl() != null) {
-            return evaluateProxyAutoConfig(webRequest, proxyConfig);
+            return evaluateProxyAutoConfig(url, proxyConfig);
         }
 
         // ...unless the host needs to bypass the configured client proxy!
-        if (!proxyConfig.shouldBypassProxy(webRequest.getUrl().getHost())) {
-            if (proxyConfig.getProxyHost() == null && getOptions().isUseSystemProxyProperties()) {
-                applySystemProxy(webRequest);
-            }
-            else {
-                webRequest.setProxyHost(proxyConfig.getProxyHost());
-                webRequest.setProxyPort(proxyConfig.getProxyPort());
-                webRequest.setProxyScheme(proxyConfig.getProxyScheme());
-                webRequest.setSocksProxy(proxyConfig.isSocksProxy());
-            }
+        if (proxyConfig.shouldBypassProxy(url.getHost())) {
+            return List.of(ProxyServer.DIRECT);
         }
-        return Collections.emptyList();
+        if (proxyConfig.getProxyHost() == null) {
+            return List.of(getOptions().isUseSystemProxyProperties() ? selectSystemProxy(url) : ProxyServer.DIRECT);
+        }
+        return List.of(new ProxyServer(proxyConfig.getProxyHost(), proxyConfig.getProxyPort(),
+                            proxyConfig.getProxyScheme(), proxyConfig.isSocksProxy()));
     }
 
     /**
      * Returns the proxies selected by the proxy auto-config script.
      *
-     * @param webRequest the request
+     * @param url the url
      * @param proxyConfig the configuration
-     * @return the proxies or an empty list if this is the request for the script itself
+     * @return the proxies, always a direct connection for the script itself
      * @throws IOException if the script can't be loaded or there is no supported proxy
      */
-    private List<ProxyAutoConfigResult> evaluateProxyAutoConfig(final WebRequest webRequest,
-            final ProxyConfig proxyConfig) throws IOException {
-        final String content = getProxyAutoConfigContent(webRequest, proxyConfig);
+    private List<ProxyServer> evaluateProxyAutoConfig(final URL url, final ProxyConfig proxyConfig)
+            throws IOException {
+        final String content = getProxyAutoConfigContent(url, proxyConfig);
         if (content == null) {
-            return Collections.emptyList();
+            return List.of(ProxyServer.DIRECT);
         }
 
-        final URL url = webRequest.getUrl();
-        final String result = JavaScriptEngine.evaluateProxyAutoConfig(getBrowserVersion(), content, url);
+        // like the browsers, the path of an encrypted connection is not part of the url
+        final URL scriptArgument = "wss".equals(url.getProtocol()) ? new URL(url, "/") : url;
+        final String result = JavaScriptEngine.evaluateProxyAutoConfig(getBrowserVersion(), content, scriptArgument);
         if (LOG.isDebugEnabled()) {
-            LOG.debug("Proxy Auto-Config: value '" + result + "' for URL " + url);
+            LOG.debug("Proxy Auto-Config: value '" + result + "' for URL " + scriptArgument);
         }
 
-        return sortByAvailability(ProxyAutoConfigResult.parse(result));
+        return sortByAvailability(ProxyServer.parse(result));
     }
 
     /**
      * Returns the proxy auto-config script, loads the script if required.
      *
-     * @param webRequest the request
+     * @param url the url of the request
      * @param proxyConfig the configuration
      * @return the script or {@code null} if this is the request for the script itself
      * @throws IOException if the script can't be loaded
      */
-    private String getProxyAutoConfigContent(final WebRequest webRequest, final ProxyConfig proxyConfig)
-            throws IOException {
+    private String getProxyAutoConfigContent(final URL url, final ProxyConfig proxyConfig) throws IOException {
         final URL scriptUrl = new URL(proxyConfig.getProxyAutoConfigUrl());
-        if (UrlUtils.sameFile(scriptUrl, webRequest.getUrl())) {
+        if (UrlUtils.sameFile(scriptUrl, url)) {
             return null;
         }
 
@@ -2130,18 +2144,28 @@ public class WebClient implements Serializable, AutoCloseable {
     }
 
     /**
-     * Sets the proxy of the request based on the Java system properties.
+     * Selects the proxy based on the Java system properties. There are no special ones for WebSockets, therefore
+     * the proxy for https is used, or the one for http if there is none; this is what the browsers do.
      *
-     * @param webRequest the request
+     * @param url the url
+     * @return the proxy
      * @throws IOException if the proxy can't be determined
      */
-    private static void applySystemProxy(final WebRequest webRequest) throws IOException {
-        final ProxySelector proxySelector = ProxySelector.getDefault();
-        if (proxySelector == null) {
-            return;
+    private static ProxyServer selectSystemProxy(final URL url) throws IOException {
+        if (!"ws".equals(url.getProtocol()) && !"wss".equals(url.getProtocol())) {
+            return callProxySelector(url);
         }
 
-        final URL url = webRequest.getUrl();
+        final ProxyServer proxy = callProxySelector(UrlUtils.getUrlWithNewProtocol(url, "https"));
+        return proxy.isDirect() ? callProxySelector(UrlUtils.getUrlWithNewProtocol(url, "http")) : proxy;
+    }
+
+    private static ProxyServer callProxySelector(final URL url) throws IOException {
+        final ProxySelector proxySelector = ProxySelector.getDefault();
+        if (proxySelector == null) {
+            return ProxyServer.DIRECT;
+        }
+
         final Proxy proxy;
         try {
             proxy = proxySelector.select(UrlUtils.toURI(url, url.getQuery())).get(0);
@@ -2151,10 +2175,10 @@ public class WebClient implements Serializable, AutoCloseable {
         }
 
         if (proxy.address() instanceof InetSocketAddress address) {
-            webRequest.setProxyHost(address.getHostString());
-            webRequest.setProxyPort(address.getPort());
-            webRequest.setSocksProxy(proxy.type() == Proxy.Type.SOCKS);
+            return new ProxyServer(address.getHostString(), address.getPort(), null,
+                                    proxy.type() == Proxy.Type.SOCKS);
         }
+        return ProxyServer.DIRECT;
     }
 
     /**
