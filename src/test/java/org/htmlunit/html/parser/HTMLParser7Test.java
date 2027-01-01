@@ -16,6 +16,7 @@ package org.htmlunit.html.parser;
 
 import org.htmlunit.WebDriverTestCase;
 import org.htmlunit.junit.annotation.Alerts;
+import org.htmlunit.junit.annotation.HtmlUnitNYI;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -378,6 +379,26 @@ public class HTMLParser7Test extends WebDriverTestCase {
                 + "log(document.getElementById('s3'));\n"
                 + "</script></body></html>";
         loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Firefox ignores the input (like the spec), Chrome and Edge keep it.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"<input><option>1<input>2</option><option>3</option>",
+                       "<input><option>1<input>2</option><option>3</option>"},
+            FF = {"<option>12</option><option>3</option>",
+                  "<option>12</option><option>3</option>"},
+            FF_ESR = {"<option>12</option><option>3</option>",
+                      "<option>12</option><option>3</option>"})
+    @HtmlUnitNYI(CHROME = {"<option>12</option><option>3</option>",
+                           "<option>12</option><option>3</option>"},
+            EDGE = {"<option>12</option><option>3</option>",
+                    "<option>12</option><option>3</option>"})
+    public void fragmentSelectInput() throws Exception {
+        testFragment("<select id='c'></select>", "<input><option>1<input>2<option>3");
     }
 
     /**
