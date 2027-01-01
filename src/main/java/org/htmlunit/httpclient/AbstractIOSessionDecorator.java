@@ -40,6 +40,11 @@ abstract class AbstractIOSessionDecorator implements IOSession {
         session_ = session;
     }
 
+    /**
+     * Replaces the decorated session.
+     *
+     * @param session the new session
+     */
     protected void setSession(final IOSession session) {
         session_ = session;
     }
