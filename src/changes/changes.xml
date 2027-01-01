@@ -8,6 +8,10 @@
 
     <body>
         <release version="6.0.0" date="xxxx xx, 2026" description="HttpClient 5, HTTP/2, JS Threading, docu, WebAuthn, styling, Bugfixes">
+            <action type="add" dev="rbri">
+                The event handler properties for the pointer events (e.g. onpointerdown) of Document and Window are also supported
+                for Firefox.
+            </action>
             <action type="fix" dev="rbri">
                 click() no longer changes the focus if mousedown is canceled, and no longer fires a click event if the element
                 is removed by a listener of the events before. Disabled elements no longer get mousedown and mouseup events.

@@ -2625,7 +2625,7 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
      * Returns the {@code onpointerout} event handler.
      * @return the {@code onpointerout} event handler
      */
-    @JsxGetter({CHROME, EDGE})
+    @JsxGetter
     public Function getOnpointerout() {
         return getEventHandler(Event.TYPE_POINTEROUT);
     }
@@ -2634,7 +2634,7 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
      * Sets the {@code onpointerout} event handler.
      * @param onpointerout the {@code onpointerout} event handler
      */
-    @JsxSetter({CHROME, EDGE})
+    @JsxSetter
     public void setOnpointerout(final Object onpointerout) {
         setHandlerForJavaScript(Event.TYPE_POINTEROUT, onpointerout);
     }
@@ -2715,7 +2715,7 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
      * Returns the {@code onpointerenter} event handler.
      * @return the {@code onpointerenter} event handler
      */
-    @JsxGetter({CHROME, EDGE})
+    @JsxGetter
     public Function getOnpointerenter() {
         return getEventHandler(Event.TYPE_POINTERENTER);
     }
@@ -2724,7 +2724,7 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
      * Sets the {@code onpointerenter} event handler.
      * @param onpointerenter the {@code onpointerenter} event handler
      */
-    @JsxSetter({CHROME, EDGE})
+    @JsxSetter
     public void setOnpointerenter(final Object onpointerenter) {
         setHandlerForJavaScript(Event.TYPE_POINTERENTER, onpointerenter);
     }
@@ -3021,7 +3021,7 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
      * Returns the {@code onpointermove} event handler.
      * @return the {@code onpointermove} event handler
      */
-    @JsxGetter({CHROME, EDGE})
+    @JsxGetter
     public Function getOnpointermove() {
         return getEventHandler(Event.TYPE_POINTERMOVE);
     }
@@ -3030,7 +3030,7 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
      * Sets the {@code onpointermove} event handler.
      * @param onpointermove the {@code onpointermove} event handler
      */
-    @JsxSetter({CHROME, EDGE})
+    @JsxSetter
     public void setOnpointermove(final Object onpointermove) {
         setHandlerForJavaScript(Event.TYPE_POINTERMOVE, onpointermove);
     }
@@ -3057,7 +3057,7 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
      * Returns the {@code onlostpointercapture} event handler.
      * @return the {@code onlostpointercapture} event handler
      */
-    @JsxGetter({CHROME, EDGE})
+    @JsxGetter
     public Function getOnlostpointercapture() {
         return getEventHandler(Event.TYPE_LOSTPOINTERCAPTURE);
     }
@@ -3066,7 +3066,7 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
      * Sets the {@code onlostpointercapture} event handler.
      * @param onlostpointercapture the {@code onlostpointercapture} event handler
      */
-    @JsxSetter({CHROME, EDGE})
+    @JsxSetter
     public void setOnlostpointercapture(final Object onlostpointercapture) {
         setHandlerForJavaScript(Event.TYPE_LOSTPOINTERCAPTURE, onlostpointercapture);
     }
@@ -3075,7 +3075,7 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
      * Returns the {@code onpointerover} event handler.
      * @return the {@code onpointerover} event handler
      */
-    @JsxGetter({CHROME, EDGE})
+    @JsxGetter
     public Function getOnpointerover() {
         return getEventHandler(Event.TYPE_POINTEROVER);
     }
@@ -3084,7 +3084,7 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
      * Sets the {@code onpointerover} event handler.
      * @param onpointerover the {@code onpointerover} event handler
      */
-    @JsxSetter({CHROME, EDGE})
+    @JsxSetter
     public void setOnpointerover(final Object onpointerover) {
         setHandlerForJavaScript(Event.TYPE_POINTEROVER, onpointerover);
     }
@@ -3525,7 +3525,7 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
      * Returns the {@code onpointercancel} event handler.
      * @return the {@code onpointercancel} event handler
      */
-    @JsxGetter({CHROME, EDGE})
+    @JsxGetter
     public Function getOnpointercancel() {
         return getEventHandler(Event.TYPE_POINTERCANCEL);
     }
@@ -3534,7 +3534,7 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
      * Sets the {@code onpointercancel} event handler.
      * @param onpointercancel the {@code onpointercancel} event handler
      */
-    @JsxSetter({CHROME, EDGE})
+    @JsxSetter
     public void setOnpointercancel(final Object onpointercancel) {
         setHandlerForJavaScript(Event.TYPE_POINTERCANCEL, onpointercancel);
     }
@@ -3615,7 +3615,7 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
      * Returns the {@code onpointerup} event handler.
      * @return the {@code onpointerup} event handler
      */
-    @JsxGetter({CHROME, EDGE})
+    @JsxGetter
     public Function getOnpointerup() {
         return getEventHandler(Event.TYPE_POINTERUP);
     }
@@ -3624,7 +3624,7 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
      * Sets the {@code onpointerup} event handler.
      * @param onpointerup the {@code onpointerup} event handler
      */
-    @JsxSetter({CHROME, EDGE})
+    @JsxSetter
     public void setOnpointerup(final Object onpointerup) {
         setHandlerForJavaScript(Event.TYPE_POINTERUP, onpointerup);
     }
@@ -3651,7 +3651,7 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
      * Returns the {@code onpointerleave} event handler.
      * @return the {@code onpointerleave} event handler
      */
-    @JsxGetter({CHROME, EDGE})
+    @JsxGetter
     public Function getOnpointerleave() {
         return getEventHandler(Event.TYPE_POINTERLEAVE);
     }
@@ -3660,7 +3660,7 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
      * Sets the {@code onpointerleave} event handler.
      * @param onpointerleave the {@code onpointerleave} event handler
      */
-    @JsxSetter({CHROME, EDGE})
+    @JsxSetter
     public void setOnpointerleave(final Object onpointerleave) {
         setHandlerForJavaScript(Event.TYPE_POINTERLEAVE, onpointerleave);
     }
@@ -3993,7 +3993,7 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
      * Returns the {@code onpointerdown} event handler.
      * @return the {@code onpointerdown} event handler
      */
-    @JsxGetter({CHROME, EDGE})
+    @JsxGetter
     public Function getOnpointerdown() {
         return getEventHandler(Event.TYPE_POINTERDOWN);
     }
@@ -4002,7 +4002,7 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
      * Sets the {@code onpointerdown} event handler.
      * @param onpointerdown the {@code onpointerdown} event handler
      */
-    @JsxSetter({CHROME, EDGE})
+    @JsxSetter
     public void setOnpointerdown(final Object onpointerdown) {
         setHandlerForJavaScript(Event.TYPE_POINTERDOWN, onpointerdown);
     }
@@ -4137,7 +4137,7 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
      * Returns the {@code ongotpointercapture} event handler.
      * @return the {@code ongotpointercapture} event handler
      */
-    @JsxGetter({CHROME, EDGE})
+    @JsxGetter
     public Function getOngotpointercapture() {
         return getEventHandler(Event.TYPE_GOTPOINTERCAPTURE);
     }
@@ -4146,7 +4146,7 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
      * Sets the {@code ongotpointercapture} event handler.
      * @param ongotpointercapture the {@code ongotpointercapture} event handler
      */
-    @JsxSetter({CHROME, EDGE})
+    @JsxSetter
     public void setOngotpointercapture(final Object ongotpointercapture) {
         setHandlerForJavaScript(Event.TYPE_GOTPOINTERCAPTURE, ongotpointercapture);
     }

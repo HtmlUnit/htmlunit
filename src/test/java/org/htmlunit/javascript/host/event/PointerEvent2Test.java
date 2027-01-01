@@ -879,4 +879,35 @@ public class PointerEvent2Test extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * The event handler properties of the document and the window.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"document pointerdown", "window pointerdown", "document gotpointercapture",
+             "window gotpointercapture", "document pointerup", "window pointerup",
+             "document lostpointercapture", "window lostpointercapture"})
+    public void clickHandlersDocumentWindow() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<button id='b'>button</button>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function register(target, name) {\n"
+            + "    target.onpointerdown = function(e) { log(name + ' ' + e.type); };\n"
+            + "    target.onpointerup = function(e) { log(name + ' ' + e.type); };\n"
+            + "    target.ongotpointercapture = function(e) { log(name + ' ' + e.type); };\n"
+            + "    target.onlostpointercapture = function(e) { log(name + ' ' + e.type); };\n"
+            + "  }\n"
+            + "  register(document, 'document');\n"
+            + "  register(window, 'window');\n"
+            + "  var b = document.getElementById('b');\n"
+            + "  b.onpointerdown = function(e) { b.setPointerCapture(e.pointerId); };\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("b")).click();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
 }
