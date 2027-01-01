@@ -475,4 +475,68 @@ public class HTMLTemplateElementTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"<b>2</b>", "<i>3</i>", "1"})
+    public void innerHTMLReplace() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head></head><body>\n"
+            + "<template id='t'><p>1</p></template>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var template = document.getElementById('t');\n"
+            + "  template.innerHTML = '<b>2</b>';\n"
+            + "  log(template.innerHTML);\n"
+            + "  template.innerHTML = '<i>3</i>';\n"
+            + "  log(template.innerHTML);\n"
+            + "  log(template.content.childNodes.length);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"", "0"})
+    public void innerHTMLEmpty() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head></head><body>\n"
+            + "<template id='t'><p>1</p></template>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var template = document.getElementById('t');\n"
+            + "  template.innerHTML = '';\n"
+            + "  log(template.innerHTML);\n"
+            + "  log(template.content.childNodes.length);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"<b>2</b>", "1", "DIV"})
+    public void innerHTMLChildNodes() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head></head><body>\n"
+            + "<template id='t'><p>1</p></template>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var template = document.getElementById('t');\n"
+            + "  template.appendChild(document.createElement('div'));\n"
+            + "  template.innerHTML = '<b>2</b>';\n"
+            + "  log(template.innerHTML);\n"
+            + "  log(template.childNodes.length);\n"
+            + "  log(template.firstChild.nodeName);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

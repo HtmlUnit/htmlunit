@@ -9,6 +9,9 @@
     <body>
         <release version="6.0.0" date="xxxx xx, 2026" description="HttpClient 5, HTTP/2, JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                HTMLTemplateElement.innerHTML: the new value replaces the content of the template, so far it was added.
+            </action>
+            <action type="fix" dev="rbri">
                 HTML parser: text inside of a tbody, thead, tfoot, or colgroup and elements inside of a colgroup are
                 moved in front of the table; text after the end tag of a form with open child elements is no
                 longer part of the form.

@@ -14,10 +14,12 @@
  */
 package org.htmlunit.html;
 
+import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.Map;
 
 import org.htmlunit.SgmlPage;
+import org.xml.sax.SAXException;
 
 /**
  * Wrapper for the HTML element "template".
@@ -62,6 +64,19 @@ public class HtmlTemplate extends HtmlElement {
      */
     public DomDocumentFragment getContent() {
         return domDocumentFragment_;
+    }
+
+    /**
+     * {@inheritDoc}
+     * Replaces the content of the template, the child nodes of the element itself are not changed.
+     */
+    @Override
+    public void setInnerHtml(final String source) throws SAXException, IOException {
+        domDocumentFragment_.removeAllChildren();
+
+        if (source != null) {
+            parseHtmlSnippet(source);
+        }
     }
 
     /**
