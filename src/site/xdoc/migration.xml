@@ -15,6 +15,8 @@
             <p>
                 HtmlUnit 6 uses <a href="https://hc.apache.org/httpcomponents-client/">Apache HttpClient 5</a>
                 instead of HttpClient 4.5 and supports HTTP/2 (for https, if the server supports it).
+                HtmlUnit still uses HTTP/1.1 if the server does not support HTTP/2 or requires HTTP/1.1,
+                and for NTLM authentication.
                 If your code uses HtmlUnit classes only, no changes are required.
             </p>
 

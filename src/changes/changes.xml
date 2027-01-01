@@ -304,6 +304,8 @@
                 like the browsers plain http requests are always HTTP/1.1. The request headers have the
                 same order as for HTTP/1.1 without the connection specific headers (e.g. Host, Connection).
                 The status message of a HTTP/2 response is empty.
+                Like in the browsers, the request is sent again with HTTP/1.1 if this is required by the server
+                (HTTP_1_1_REQUIRED) or for a NTLM authentication.
             </action>
             <action type="update" dev="rbri">
                 INCOMPATIBLE CHANGE: SLF4J is used for logging, the dependency commons-logging is removed. To see the

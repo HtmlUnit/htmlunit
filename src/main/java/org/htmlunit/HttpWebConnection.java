@@ -46,12 +46,14 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Future;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
+import java.util.regex.Pattern;
 
 import javax.net.ssl.SSLException;
 
@@ -67,6 +69,7 @@ import org.apache.hc.client5.http.auth.AuthScope;
 import org.apache.hc.client5.http.auth.Credentials;
 import org.apache.hc.client5.http.auth.CredentialsProvider;
 import org.apache.hc.client5.http.auth.CredentialsStore;
+import org.apache.hc.client5.http.auth.StandardAuthScheme;
 import org.apache.hc.client5.http.auth.UsernamePasswordCredentials;
 import org.apache.hc.client5.http.classic.methods.HttpDelete;
 import org.apache.hc.client5.http.classic.methods.HttpGet;
@@ -97,6 +100,7 @@ import org.apache.hc.client5.http.impl.nio.PoolingAsyncClientConnectionManagerBu
 import org.apache.hc.client5.http.impl.routing.DefaultRoutePlanner;
 import org.apache.hc.client5.http.nio.AsyncClientConnectionOperator;
 import org.apache.hc.client5.http.protocol.HttpClientContext;
+import org.apache.hc.core5.concurrent.CancellableDependency;
 import org.apache.hc.core5.concurrent.FutureCallback;
 import org.apache.hc.core5.http.ClassicHttpResponse;
 import org.apache.hc.core5.http.ConnectionClosedException;
@@ -114,6 +118,7 @@ import org.apache.hc.core5.http.HttpStatus;
 import org.apache.hc.core5.http.Method;
 import org.apache.hc.core5.http.NoHttpResponseException;
 import org.apache.hc.core5.http.ProtocolVersion;
+import org.apache.hc.core5.http.RequestNotExecutedException;
 import org.apache.hc.core5.http.config.CharCodingConfig;
 import org.apache.hc.core5.http.config.Http1Config;
 import org.apache.hc.core5.http.io.entity.BasicHttpEntity;
@@ -131,6 +136,9 @@ import org.apache.hc.core5.http.nio.ssl.TlsStrategy;
 import org.apache.hc.core5.http.nio.support.BasicRequestProducer;
 import org.apache.hc.core5.http.nio.support.classic.SharedInputBuffer;
 import org.apache.hc.core5.http.protocol.HttpContext;
+import org.apache.hc.core5.http2.H2ConnectionException;
+import org.apache.hc.core5.http2.H2Error;
+import org.apache.hc.core5.http2.H2StreamResetException;
 import org.apache.hc.core5.http2.H2StreamTimeoutException;
 import org.apache.hc.core5.http2.HttpVersionPolicy;
 import org.apache.hc.core5.http2.config.H2Config;
@@ -191,8 +199,14 @@ public class HttpWebConnection implements WebConnection {
     /** The context attribute holding the {@link RequestState}. */
     private static final String REQUEST_STATE = "htmlunit.requestState";
 
+    /** The key of the client without a SOCKS proxy for the servers that require HTTP/1.1. */
+    private static final ClientKey DIRECT_HTTP1_CLIENT = new ClientKey(null, -1, null, null, true);
+
     /** The key of the client without a SOCKS proxy. */
-    private static final ClientKey DIRECT_CLIENT = new ClientKey(null, -1, null, null);
+    private static final ClientKey DIRECT_CLIENT = new ClientKey(null, -1, null, null, false);
+
+    private static final Pattern NTLM_CHALLENGE_PATTERN
+            = Pattern.compile("(?:^|,)\\s*NTLM(?:\\s|,|$)", Pattern.CASE_INSENSITIVE);
 
     private static final int INITIAL_BUFFER_SIZE = 32 * 1024;
 
@@ -212,7 +226,10 @@ public class HttpWebConnection implements WebConnection {
     /** Guards the builder and the clients. */
     private final Object clientLock_ = new Object();
     private HttpAsyncClientBuilder httpClientBuilder_;
-    /** The started clients, one per SOCKS proxy (the key) and one without (key {@link #DIRECT_CLIENT}). */
+    /**
+     * The started clients, one per SOCKS proxy (the key) and one without (key {@link #DIRECT_CLIENT});
+     * there is a second one for the servers that require HTTP/1.1.
+     */
     private final Map<ClientKey, CloseableHttpAsyncClient> httpClients_ = new HashMap<>();
     /** Whether the clients are closed also if {@link #close()} is never called. */
     private boolean cleanerRegistered_;
@@ -226,6 +243,9 @@ public class HttpWebConnection implements WebConnection {
      * a TLS client certificate) only for requests with the same token.
      */
     private final Map<HttpHost, Object> userTokens_ = new ConcurrentHashMap<>();
+
+    /** The servers (scheme, host, and port) supporting HTTP/2 but requiring HTTP/1.1 for the requests. */
+    private final Set<String> http1Servers_ = ConcurrentHashMap.newKeySet();
 
     /**
      * Creates a new HTTP web connection instance.
@@ -252,9 +272,39 @@ public class HttpWebConnection implements WebConnection {
      * {@inheritDoc}
      */
     @Override
-    @SuppressWarnings("PMD.CloseResource") // the shared clients are closed by close()
     public WebResponse getResponse(final WebRequest webRequest) throws IOException {
-        final CloseableHttpAsyncClient httpClient = getHttpClient(webRequest);
+        final URL url = webRequest.getUrl();
+        final String server = url.getProtocol() + "://" + url.getHost() + ":"
+                                + (url.getPort() == -1 ? url.getDefaultPort() : url.getPort());
+
+        if (!http1Servers_.contains(server)) {
+            try {
+                return getResponse(webRequest, server, false);
+            }
+            catch (final Http11RequiredException e) {
+                // like the browsers, the request is sent again
+                if (LOG.isDebugEnabled()) {
+                    LOG.debug("HTTP/1.1 is used for '" + server + "': " + e.getMessage());
+                }
+            }
+        }
+        return getResponse(webRequest, server, true);
+    }
+
+    /**
+     * Sends the request.
+     *
+     * @param webRequest the request
+     * @param server the key of the server for {@link #http1Servers_}
+     * @param http1 whether only HTTP/1.1 has to be used
+     * @return the response
+     * @throws Http11RequiredException if the server requires HTTP/1.1, it is safe to send the request again
+     * @throws IOException in case of error
+     */
+    @SuppressWarnings("PMD.CloseResource") // the shared clients are closed by close()
+    private WebResponse getResponse(final WebRequest webRequest, final String server, final boolean http1)
+            throws IOException {
+        final CloseableHttpAsyncClient httpClient = getHttpClient(webRequest, http1);
 
         HttpUriRequestBase httpMethod = null;
         try {
@@ -306,6 +356,15 @@ public class HttpWebConnection implements WebConnection {
                 ex.initCause(e);
                 throw ex;
             }
+            catch (final IOException e) {
+                if (!http1 && isHttp11Required(e)) {
+                    http1Servers_.add(server);
+                    if (!consumer.isResponseStarted()) {
+                        throw new Http11RequiredException("Required by the server", e);
+                    }
+                }
+                throw e;
+            }
             finally {
                 final Object userToken = httpContext.getUserToken();
                 if (userToken != null) {
@@ -333,6 +392,17 @@ public class HttpWebConnection implements WebConnection {
                 onResponseGenerated(httpMethod);
             }
         }
+    }
+
+    private static boolean isHttp11Required(final IOException failure) {
+        for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
+            if (cause instanceof Http11RequiredException
+                    || cause instanceof H2StreamResetException reset
+                        && reset.getCode() == H2Error.HTTP_1_1_REQUIRED.getCode()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -689,6 +759,7 @@ public class HttpWebConnection implements WebConnection {
                 builder.addRequestInterceptorFirst(new RequestHeadersInterceptor());
                 builder.addRequestInterceptorLast(new RequestHeadersLastInterceptor());
                 builder.addResponseInterceptorLast(new ResponseCookiesInterceptor());
+                builder.addResponseInterceptorLast(new NtlmRequiresHttp11Interceptor());
 
                 builder.setRoutePlanner(new HtmlUnitRoutePlanner());
                 builder.setDefaultAuthSchemeRegistry(HtmlUnitAuthSchemes.createRegistry());
@@ -759,7 +830,7 @@ public class HttpWebConnection implements WebConnection {
      * Returns the (started) client to be used for the request. React on changes that may have
      * occurred on the WebClient settings. Registering as a listener would be probably better.
      */
-    private CloseableHttpAsyncClient getHttpClient(final WebRequest webRequest) {
+    private CloseableHttpAsyncClient getHttpClient(final WebRequest webRequest, final boolean http1) {
         final WebClientOptions options = webClient_.getOptions();
 
         synchronized (clientLock_) {
@@ -785,18 +856,18 @@ public class HttpWebConnection implements WebConnection {
                 usedOptions_.setConnectionTimeToLive(options.getConnectionTimeToLive());
             }
 
-            ClientKey key = DIRECT_CLIENT;
+            ClientKey key = http1 ? DIRECT_HTTP1_CLIENT : DIRECT_CLIENT;
             if (isSocksProxy(webRequest)) {
                 // the credentials are part of the setup of the client
                 final Credentials credentials = getSocksCredentials(webRequest);
                 key = new ClientKey(webRequest.getProxyHost(), webRequest.getProxyPort(),
                         credentials == null ? null : credentials.getUserPrincipal().getName(),
-                        credentials == null ? null : String.valueOf(credentials.getPassword()));
+                        credentials == null ? null : String.valueOf(credentials.getPassword()), http1);
             }
 
             CloseableHttpAsyncClient httpClient = httpClients_.get(key);
             if (httpClient == null) {
-                httpClient = buildHttpClient(webRequest);
+                httpClient = buildHttpClient(webRequest, http1);
                 httpClient.start();
                 httpClients_.put(key, httpClient);
 
@@ -848,9 +919,10 @@ public class HttpWebConnection implements WebConnection {
      * Builds the client for the request (and all the following ones using the same proxy).
      *
      * @param webRequest the first request
+     * @param http1 whether only HTTP/1.1 has to be used
      * @return the client (not started)
      */
-    private CloseableHttpAsyncClient buildHttpClient(final WebRequest webRequest) {
+    private CloseableHttpAsyncClient buildHttpClient(final WebRequest webRequest, final boolean http1) {
         final WebClientOptions options = webClient_.getOptions();
         final HttpAsyncClientBuilder builder = getHttpClientBuilder();
 
@@ -864,7 +936,8 @@ public class HttpWebConnection implements WebConnection {
         builder.setConnectionManager(createConnectionManagerBuilder(webRequest)
                     .setTlsStrategy(HtmlUnitTlsStrategy.build(options))
                     .setDefaultTlsConfig(TlsConfig.custom()
-                                            .setVersionPolicy(HttpVersionPolicy.NEGOTIATE)
+                                            .setVersionPolicy(http1
+                                                    ? HttpVersionPolicy.FORCE_HTTP_1 : HttpVersionPolicy.NEGOTIATE)
                                             .build())
                     .setDefaultConnectionConfig(connectionConfig.build())
                     .setMaxConnPerRoute(6)
@@ -1581,9 +1654,50 @@ public class HttpWebConnection implements WebConnection {
      * @param socksProxyPort the port of the SOCKS proxy
      * @param socksUser the user name for the SOCKS proxy or {@code null}
      * @param socksPassword the password for the SOCKS proxy or {@code null}
+     * @param http1 whether only HTTP/1.1 is used
      */
-    private record ClientKey(String socksProxyHost, int socksProxyPort, String socksUser, String socksPassword) {
+    private record ClientKey(String socksProxyHost, int socksProxyPort, String socksUser, String socksPassword,
+                                boolean http1) {
         // nothing to do
+    }
+
+    /**
+     * The server supports HTTP/2, but HTTP/1.1 is required for the request.
+     */
+    private static final class Http11RequiredException extends IOException {
+        Http11RequiredException(final String message, final Throwable cause) {
+            super(message, cause);
+        }
+    }
+
+    /**
+     * NTLM authenticates the connection and not the request, this is not possible with HTTP/2. Like in Chrome
+     * the authentication is done using HTTP/1.1.
+     */
+    private static final class NtlmRequiresHttp11Interceptor implements HttpResponseInterceptor {
+        @Override
+        @SuppressWarnings("deprecation") // NTLM is deprecated by HttpClient 5
+        public void process(final HttpResponse response, final EntityDetails entity, final HttpContext context)
+                throws HttpException, IOException {
+            final HttpClientContext clientContext = HttpClientContext.cast(context);
+            if (response.getCode() != HttpStatus.SC_UNAUTHORIZED || !isHttp2(clientContext)
+                    || clientContext.getHttpRoute() == null) {
+                return;
+            }
+
+            for (final Header header : response.getHeaders("WWW-Authenticate")) {
+                // maybe followed by a token or other challenges
+                if (NTLM_CHALLENGE_PATTERN.matcher(header.getValue()).find()) {
+                    final AuthScope authScope = new AuthScope(
+                            clientContext.getHttpRoute().getTargetHost(), null, StandardAuthScheme.NTLM);
+                    if (clientContext.getCredentialsProvider().getCredentials(authScope, clientContext)
+                                instanceof org.apache.hc.client5.http.auth.NTCredentials) {
+                        throw new Http11RequiredException("NTLM authentication", null);
+                    }
+                    return;
+                }
+            }
+        }
     }
 
     /**
@@ -1912,6 +2026,13 @@ public class HttpWebConnection implements WebConnection {
                 // the retry has to connect again
                 state.inactivityTimeout_.stop();
             }
+            if (isNotProcessed(exception)) {
+                // safe for every method
+                final boolean cancelled = request instanceof CancellableDependency dependency
+                                            && dependency.isCancelled();
+                return cancelled || !isRetriable(execCount)
+                        ? Optional.empty() : Optional.of(TimeValue.ZERO_MILLISECONDS);
+            }
             return super.retryRequest(request, exception, execCount, context);
         }
 
@@ -1921,11 +2042,24 @@ public class HttpWebConnection implements WebConnection {
             return Optional.empty();
         }
 
+        /**
+         * Returns whether the server has not processed the request for sure.
+         */
+        private static boolean isNotProcessed(final IOException exception) {
+            return exception instanceof RequestNotExecutedException
+                    || exception instanceof H2StreamResetException reset
+                        && reset.getCode() == H2Error.REFUSED_STREAM.getCode();
+        }
+
         @Override
         protected boolean isRetriable(final Exception exception) {
             // the same as HttpClient 4; in contrast to the default of HttpClient 5 a closed connection
             // (e.g. a reused connection closed by the server) is retried
+            // like the browsers, there is no retry for the errors of HTTP/2
             return !(exception instanceof InterruptedIOException
+                        || exception instanceof Http11RequiredException
+                        || exception instanceof H2StreamResetException
+                        || exception instanceof H2ConnectionException
                         || exception instanceof UnknownHostException
                         || exception instanceof ConnectException
                         || exception instanceof NoRouteToHostException
