@@ -4743,4 +4743,354 @@ public class CSSSelectorTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("b")
+    public void nestingSelectorChild() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var a = document.getElementById('a');\n"
+            + "    var e = a.querySelector('& > div');\n"
+            + "    log(e ? e.id : 'null');\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "<div id='a'><div id='b' class='k'><p id='c'></p></div></div>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("c")
+    public void nestingSelectorChildPath() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var a = document.getElementById('a');\n"
+            + "    var e = a.querySelector('& > div > p');\n"
+            + "    log(e ? e.id : 'null');\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "<div id='a'><div id='b' class='k'><p id='c'></p></div></div>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("null")
+    public void nestingSelectorChildNotFound() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var a = document.getElementById('a');\n"
+            + "    var e = a.querySelector('& > p');\n"
+            + "    log(e ? e.id : 'null');\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "<div id='a'><div id='b' class='k'><p id='c'></p></div></div>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("b")
+    public void nestingSelectorDescendant() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var a = document.getElementById('a');\n"
+            + "    var e = a.querySelector('& .k');\n"
+            + "    log(e ? e.id : 'null');\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "<div id='a'><div id='b' class='k'><p id='c'></p></div></div>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("null")
+    public void nestingSelectorOnly() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var a = document.getElementById('a');\n"
+            + "    var e = a.querySelector('&');\n"
+            + "    log(e ? e.id : 'null');\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "<div id='a'><div id='b' class='k'><p id='c'></p></div></div>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("b")
+    public void nestingSelectorInsideIs() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var a = document.getElementById('a');\n"
+            + "    var e = a.querySelector(':is(&) > div');\n"
+            + "    log(e ? e.id : 'null');\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "<div id='a'><div id='b' class='k'><p id='c'></p></div></div>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("b")
+    public void nestingSelectorInsideNot() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var a = document.getElementById('a');\n"
+            + "    var e = a.querySelector(':not(&)');\n"
+            + "    log(e ? e.id : 'null');\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "<div id='a'><div id='b' class='k'><p id='c'></p></div></div>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true", "true"})
+    public void nestingSelectorMatches() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    log(document.getElementById('a').matches('&'));\n"
+            + "    log(document.getElementById('b').matches('&'));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "<div id='a'><div id='b' class='k'><p id='c'></p></div></div>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"false", "true"})
+    public void nestingSelectorMatchesClass() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    log(document.getElementById('a').matches('&.k'));\n"
+            + "    log(document.getElementById('b').matches('&.k'));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "<div id='a'><div id='b' class='k'><p id='c'></p></div></div>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true", "true"})
+    public void nestingSelectorMatchesElement() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    log(document.getElementById('a').matches('div&'));\n"
+            + "    log(document.getElementById('b').matches('div&'));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "<div id='a'><div id='b' class='k'><p id='c'></p></div></div>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"false", "false"})
+    public void nestingSelectorMatchesChild() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    log(document.getElementById('a').matches('& > div'));\n"
+            + "    log(document.getElementById('b').matches('& > div'));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "<div id='a'><div id='b' class='k'><p id='c'></p></div></div>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"c", "null"})
+    public void nestingSelectorClosest() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var c = document.getElementById('c');\n"
+            + "    log(c.closest('&').id);\n"
+            + "    log(c.closest('& div'));\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "<div id='a'><div id='b' class='k'><p id='c'></p></div></div>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "HTML", "1"})
+    public void nestingSelectorDocument() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var list = document.querySelectorAll('&');\n"
+            + "    log(list.length);\n"
+            + "    log(list[0].nodeName);\n"
+            + "    log(document.querySelectorAll('& > body').length);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "<div id='a'><div id='b' class='k'><p id='c'></p></div></div>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("SyntaxError/DOMException")
+    public void nestingSelectorBeforeElement() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    try {\n"
+            + "      log(document.getElementById('a').querySelector('&div'));\n"
+            + "    } catch(e) { logEx(e); }\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "<div id='a'><div id='b' class='k'><p id='c'></p></div></div>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"&", "& #b", "rgb(1, 2, 3)", "rgb(0, 128, 0)"})
+    public void nestingSelectorStyleSheet() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<style>\n"
+            + "  html { color: green; }\n"
+            + "  & { color: red; }\n"
+            + "  & #b { color: rgb(1, 2, 3); }\n"
+            + "</style>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    var rules = document.styleSheets[0].cssRules;\n"
+            + "    log(rules[1].selectorText);\n"
+            + "    log(rules[2].selectorText);\n"
+            + "    log(getComputedStyle(document.getElementById('b')).color);\n"
+            + "    // the specificity of the nesting selector is 0\n"
+            + "    log(getComputedStyle(document.documentElement).color);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "<div id='b'></div>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

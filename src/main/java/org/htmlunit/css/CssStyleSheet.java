@@ -926,6 +926,10 @@ public class CssStyleSheet implements Serializable {
             case PSEUDO_CLASS_CONDITION:
                 return selectsPseudoClass(browserVersion, element, condition, scope);
 
+            case NESTING_CONDITION:
+                // nested rules are not supported, and outside of a nested rule '&' is the same as ':scope'
+                return isScope(element, scope);
+
             default:
                 if (LOG.isErrorEnabled()) {
                     LOG.error("Unknown CSS condition type '" + condition.getConditionType() + "'.");
@@ -1044,6 +1048,17 @@ public class CssStyleSheet implements Serializable {
         return false;
     }
 
+    /**
+     * Determines whether the element is the scoping root.
+     *
+     * @param element the element to test
+     * @param scope the context scope node or {@code null}
+     * @return {@code true} if the element is the scope, or the document element if there is no scope
+     */
+    private static boolean isScope(final DomElement element, final DomNode scope) {
+        return element == (scope == null ? element.getPage().getDocumentElement() : scope);
+    }
+
     private static boolean isIndeterminate(final DomElement element) {
         if (element instanceof HtmlCheckBoxInput checkBox) {
             return checkBox.isIndeterminate();
@@ -1121,7 +1136,7 @@ public class CssStyleSheet implements Serializable {
                 return false;
 
             case "scope":
-                return element == (scope == null ? element.getPage().getDocumentElement() : scope);
+                return isScope(element, scope);
 
             case "indeterminate":
                 return isIndeterminate(element);
@@ -1412,6 +1427,7 @@ public class CssStyleSheet implements Serializable {
             case PREFIX_ATTRIBUTE_CONDITION:
             case SUBSTRING_ATTRIBUTE_CONDITION:
             case SUFFIX_ATTRIBUTE_CONDITION:
+            case NESTING_CONDITION:
                 return true;
             case NOT_PSEUDO_CLASS_CONDITION:
                 return isValidSelectors(((NotPseudoClassCondition) condition).getSelectors(), domNode);
