@@ -19,6 +19,7 @@ import org.htmlunit.junit.annotation.Alerts;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.interactions.Actions;
 
 /**
  * Tests for the {@link PointerEvent}s fired by the user, and for the capturing of the pointer.
@@ -908,6 +909,155 @@ public class PointerEvent2Test extends WebDriverTestCase {
 
         final WebDriver driver = loadPage2(html);
         driver.findElement(By.id("b")).click();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"pointerdown 0 1 0", "mousedown 0 1 1", "pointerup 0 0 0", "mouseup 0 0 1", "click 0 0 1"})
+    public void buttonsAndDetailClick() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<button id='b'>button</button><button id='c'>other</button>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'dblclick'].forEach(function(type) {\n"
+            + "    document.body.addEventListener(type, function(e) {\n"
+            + "      if (e.target.id) { log([e.type, e.button, e.buttons, e.detail].join(' ')); }\n"
+            + "    });\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("b")).click();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * The detail is the number of clicks.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"pointerdown 0 1 0", "mousedown 0 1 1", "pointerup 0 0 0", "mouseup 0 0 1", "click 0 0 1",
+                "pointerdown 0 1 0", "mousedown 0 1 2", "pointerup 0 0 0", "mouseup 0 0 2", "click 0 0 2",
+                "dblclick 0 0 2"})
+    public void buttonsAndDetailDoubleClick() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<button id='b'>button</button><button id='c'>other</button>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'dblclick'].forEach(function(type) {\n"
+            + "    document.body.addEventListener(type, function(e) {\n"
+            + "      if (e.target.id) { log([e.type, e.button, e.buttons, e.detail].join(' ')); }\n"
+            + "    });\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        new Actions(driver).doubleClick(driver.findElement(By.id("b"))).perform();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"pointerdown 2 2 0", "mousedown 2 2 1", "pointerup 2 0 0", "mouseup 2 0 1"})
+    public void buttonsAndDetailRightClick() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<button id='b'>button</button><button id='c'>other</button>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  ['pointerdown', 'mousedown', 'pointerup', 'mouseup'].forEach(function(type) {\n"
+            + "    document.body.addEventListener(type, function(e) {\n"
+            + "      if (e.target.id) { log([e.type, e.button, e.buttons, e.detail].join(' ')); }\n"
+            + "    });\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        new Actions(driver).contextClick(driver.findElement(By.id("b"))).perform();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"mousemove 0 0 0", "mousemove 0 0 0"})
+    public void buttonsAndDetailMove() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<button id='b'>button</button><button id='c'>other</button>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  ['mousemove'].forEach(function(type) {\n"
+            + "    document.body.addEventListener(type, function(e) {\n"
+            + "      if (e.target.id) { log([e.type, e.button, e.buttons, e.detail].join(' ')); }\n"
+            + "    });\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        new Actions(driver).moveToElement(driver.findElement(By.id("b"))).perform();
+        new Actions(driver).moveToElement(driver.findElement(By.id("c"))).perform();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"mouseover 0 0 0", "mouseout 0 0 0", "mouseover 0 0 0"})
+    public void buttonsAndDetailOverOut() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<button id='b'>button</button><button id='c'>other</button>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  ['mouseover', 'mouseout'].forEach(function(type) {\n"
+            + "    document.body.addEventListener(type, function(e) {\n"
+            + "      if (e.target.id) { log([e.type, e.button, e.buttons, e.detail].join(' ')); }\n"
+            + "    });\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        new Actions(driver).moveToElement(driver.findElement(By.id("b"))).perform();
+        new Actions(driver).moveToElement(driver.findElement(By.id("c"))).perform();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * The buttons pressed while the mouse is moved.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"mousemove 0 0 0", "mousedown 0 1 1", "mousemove 0 1 0", "mouseup 0 0 1"})
+    public void buttonsAndDetailDrag() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<button id='b'>button</button><button id='c'>other</button>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  ['mousedown', 'mousemove', 'mouseup'].forEach(function(type) {\n"
+            + "    document.body.addEventListener(type, function(e) {\n"
+            + "      if (e.target.id) { log([e.type, e.button, e.buttons, e.detail].join(' ')); }\n"
+            + "    });\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        new Actions(driver)
+            .moveToElement(driver.findElement(By.id("b")))
+            .clickAndHold()
+            .moveToElement(driver.findElement(By.id("c")))
+            .release()
+            .perform();
         verifyTitle2(driver, getExpectedAlerts());
     }
 }

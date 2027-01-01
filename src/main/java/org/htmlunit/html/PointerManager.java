@@ -36,7 +36,11 @@ class PointerManager implements Serializable {
 
     private final HtmlPage page_;
 
-    private boolean buttonPressed_;
+    /** The bitmask of the pressed buttons. */
+    private int buttons_;
+
+    /** The number of clicks in a row, 2 for the second click of a double click. */
+    private int clickCount_ = 1;
 
     /** True if pointerdown was canceled; there are no mouse events until the button is released. */
     private boolean mouseEventsSuppressed_;
@@ -67,7 +71,7 @@ class PointerManager implements Serializable {
      */
     Page mouseDown(final DomElement element, final boolean shiftKey, final boolean ctrlKey,
             final boolean altKey, final int button) {
-        buttonPressed_ = true;
+        buttons_ = toButtons(button);
         pendingCaptureTarget_ = null;
         captureTarget_ = null;
         releaseTarget_ = null;
@@ -76,7 +80,7 @@ class PointerManager implements Serializable {
         final PointerEvent event = new PointerEvent(element, Event.TYPE_POINTERDOWN,
                 shiftKey, ctrlKey, altKey, button, 0);
         event.setPressure(PRESSURE_BUTTON_PRESSED);
-        event.setButtons(toButtons(button));
+        event.setButtons(buttons_);
         final ScriptResult result = element.fireEvent(event);
 
         mouseEventsSuppressed_ = event.isAborted(result);
@@ -100,6 +104,7 @@ class PointerManager implements Serializable {
      */
     Page mouseUp(final DomElement element, final boolean shiftKey, final boolean ctrlKey,
             final boolean altKey, final int button) {
+        buttons_ = 0;
         processPendingCapture();
         final DomElement pointerTarget = getTarget(element);
 
@@ -122,10 +127,31 @@ class PointerManager implements Serializable {
         }
 
         // the pointer is released implicitly
-        buttonPressed_ = false;
         pendingCaptureTarget_ = null;
         processPendingCapture();
         return page;
+    }
+
+    /**
+     * Returns the pressed buttons.
+     *
+     * @return the bitmask of the pressed buttons
+     */
+    int getButtons() {
+        return buttons_;
+    }
+
+    /**
+     * Returns the number of clicks in a row.
+     *
+     * @return the number of clicks, 2 for the second click of a double click
+     */
+    int getClickCount() {
+        return clickCount_;
+    }
+
+    void setClickCount(final int clickCount) {
+        clickCount_ = clickCount;
     }
 
     private static int toButtons(final int button) {
@@ -225,7 +251,7 @@ class PointerManager implements Serializable {
 
     void setCapture(final DomElement element) {
         // has no effect if no button is pressed
-        if (buttonPressed_) {
+        if (buttons_ != 0) {
             pendingCaptureTarget_ = element;
         }
     }

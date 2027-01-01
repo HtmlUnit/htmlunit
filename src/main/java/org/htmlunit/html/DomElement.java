@@ -1360,7 +1360,8 @@ public class DomElement extends DomNamespaceNode implements Element {
                 MouseEvent event = null;
                 if (webClient.isJavaScriptEnabled()) {
                     event = new PointerEvent(clickTarget.getEventTargetElement(), MouseEvent.TYPE_CLICK, shiftKey,
-                            ctrlKey, altKey, MouseEvent.BUTTON_LEFT, 1);
+                            ctrlKey, altKey, MouseEvent.BUTTON_LEFT,
+                            pointerManager == null ? 1 : pointerManager.getClickCount());
 
                     if (disableProcessLabelAfterBubbling) {
                         event.disableProcessLabelAfterBubbling();
@@ -1673,7 +1674,19 @@ public class DomElement extends DomNamespaceNode implements Element {
         }
 
         // call click event a second time
-        clickPage = click(shiftKey, ctrlKey, altKey);
+        final HtmlPage htmlPage = getPageWithPointer();
+        if (htmlPage == null) {
+            clickPage = click(shiftKey, ctrlKey, altKey);
+        }
+        else {
+            htmlPage.getPointerManager().setClickCount(2);
+            try {
+                clickPage = click(shiftKey, ctrlKey, altKey);
+            }
+            finally {
+                htmlPage.getPointerManager().setClickCount(1);
+            }
+        }
         if (clickPage != getPage()) {
             LOG.debug("dblClick() is ignored, as click() loaded a different page.");
             return clickPage;
@@ -1896,8 +1909,10 @@ public class DomElement extends DomNamespaceNode implements Element {
             return page;
         }
 
+        final PointerManager pointerManager = page instanceof HtmlPage htmlPage ? htmlPage.getPointerManager() : null;
+
         final ScriptResult scriptResult;
-        final Event event;
+        final MouseEvent event;
         if (MouseEvent.TYPE_CONTEXT_MENU.equals(eventType)) {
             final BrowserVersion browserVersion = webClient.getBrowserVersion();
             if (browserVersion.hasFeature(EVENT_CONTEXT_MENU_HAS_DETAIL_1)) {
@@ -1910,12 +1925,19 @@ public class DomElement extends DomNamespaceNode implements Element {
         else if (MouseEvent.TYPE_DBL_CLICK.equals(eventType)) {
             event = new MouseEvent(this, eventType, shiftKey, ctrlKey, altKey, button, 2);
         }
+        else if (isPress || MouseEvent.TYPE_MOUSE_UP.equals(eventType)) {
+            event = new MouseEvent(this, eventType, shiftKey, ctrlKey, altKey, button,
+                            pointerManager == null ? 1 : pointerManager.getClickCount());
+        }
         else {
-            event = new MouseEvent(this, eventType, shiftKey, ctrlKey, altKey, button, 1);
+            event = new MouseEvent(this, eventType, shiftKey, ctrlKey, altKey, button, 0);
+        }
+        if (pointerManager != null) {
+            event.setButtons(pointerManager.getButtons());
         }
         scriptResult = fireEvent(event);
-        if (isPress && event.isAborted(scriptResult) && page instanceof HtmlPage htmlPage) {
-            htmlPage.getPointerManager().mouseDownCanceled();
+        if (isPress && pointerManager != null && event.isAborted(scriptResult)) {
+            pointerManager.mouseDownCanceled();
         }
 
         final Page currentPage;
