@@ -2091,14 +2091,32 @@ public class WebClient implements Serializable, AutoCloseable {
             return List.of(ProxyServer.DIRECT);
         }
 
-        // like the browsers, the path of an encrypted connection is not part of the url
-        final URL scriptArgument = "wss".equals(url.getProtocol()) ? new URL(url, "/") : url;
+        final URL scriptArgument = getProxyAutoConfigArgument(url);
         final String result = JavaScriptEngine.evaluateProxyAutoConfig(getBrowserVersion(), content, scriptArgument);
         if (LOG.isDebugEnabled()) {
             LOG.debug("Proxy Auto-Config: value '" + result + "' for URL " + scriptArgument);
         }
 
         return sortByAvailability(ProxyServer.parse(result));
+    }
+
+    /**
+     * Returns the url for the proxy auto-config script. Like in the browsers, the script never gets the user info
+     * and the hash, and for an encrypted connection neither the path nor the query.
+     *
+     * @param url the url of the request
+     * @return the url for the script
+     * @throws MalformedURLException in case of error
+     */
+    private static URL getProxyAutoConfigArgument(final URL url) throws MalformedURLException {
+        switch (url.getProtocol()) {
+            case "https", "wss":
+                return new URL(UrlUtils.getUrlWithoutUserInfo(url), "/");
+            case "http", "ws":
+                return UrlUtils.getUrlWithoutUserInfoAndRef(url);
+            default:
+                return url;
+        }
     }
 
     /**

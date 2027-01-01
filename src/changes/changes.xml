@@ -9,6 +9,10 @@
     <body>
         <release version="6.0.0" date="xxxx xx, 2026" description="HttpClient 5, HTTP/2, JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                Proxy auto-config: like in the browsers, the script no longer gets the path and the query of a https
+                url, and the user info and the hash of any url.
+            </action>
+            <action type="fix" dev="rbri">
                 innerHTML, outerHTML, insertAdjacentHTML: an element at the start of the content is no longer lost if it
                 closes the element around the content (e.g. a li inside of a li). The content is parsed the same way for
                 elements not attached to the document; the children of a detached svg element are svg elements.

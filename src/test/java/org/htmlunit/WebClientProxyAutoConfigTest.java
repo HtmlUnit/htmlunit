@@ -27,6 +27,7 @@ import java.util.List;
 import org.htmlunit.util.MimeType;
 import org.htmlunit.util.NameValuePair;
 import org.htmlunit.util.PrimitiveWebServer;
+import org.htmlunit.util.UrlUtils;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -344,5 +345,92 @@ public class WebClientProxyAutoConfigTest extends SimpleWebTestCase {
             assertTrue(sent, sent.startsWith("POST http://127.0.0.1:1/post HTTP/1.1\r\n"));
             assertTrue(sent, sent.endsWith("\r\n\r\ncontent"));
         }
+    }
+
+    /**
+     * Checks the url the script gets, verified with Chrome.
+     *
+     * @param expected the expected argument
+     * @param url the url of the request
+     */
+    private void assertScriptArgument(final String expected, final String url) throws Exception {
+        setup("url == '" + expected + "' && host == 'www.example.com' ? 'PROXY proxy:8080' : 'PROXY wrong:1'");
+        assertEquals("proxy", getWebClient().selectProxies(UrlUtils.toUrlUnsafe(url)).get(0).host());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void urlHttp() throws Exception {
+        assertScriptArgument("http://www.example.com/path/?a=b",
+                "http://www.example.com/path/?a=b");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void urlHttpUserInfoAndHash() throws Exception {
+        assertScriptArgument("http://www.example.com:8081/path/?a=b",
+                "http://user:password@www.example.com:8081/path/?a=b#hash");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void urlHttps() throws Exception {
+        assertScriptArgument("https://www.example.com/",
+                "https://www.example.com/path/?a=b");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void urlHttpsWithoutPath() throws Exception {
+        assertScriptArgument("https://www.example.com/",
+                "https://www.example.com");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void urlHttpsUserInfoAndHash() throws Exception {
+        assertScriptArgument("https://www.example.com:8443/",
+                "https://user:password@www.example.com:8443/path/?a=b#hash");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void urlWs() throws Exception {
+        assertScriptArgument("ws://www.example.com/chat?a=b",
+                "ws://www.example.com/chat?a=b");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void urlWss() throws Exception {
+        assertScriptArgument("wss://www.example.com:8443/",
+                "wss://www.example.com:8443/chat?a=b");
+    }
+
+    /**
+     * Only the url for the script is different.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void urlOfRequest() throws Exception {
+        final MockWebConnection connection = setup("'PROXY proxy:8080'");
+        getWebClient().getPage("https://www.example.com/path/?a=b");
+        assertEquals("https://www.example.com/path/?a=b", connection.getLastWebRequest().getUrl());
+        assertEquals("proxy", connection.getLastWebRequest().getProxyHost());
     }
 }

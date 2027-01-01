@@ -161,8 +161,11 @@ webClient.getOptions().getProxyConfig().setProxyAutoConfigUrl("http://wpad.examp
                 for every request. To load the script again, call <code>setProxyAutoConfigUrl()</code> again.
             </p>
             <ul>
-                <li>For a WebSocket the first argument starts with <code>ws:</code> or <code>wss:</code>. Like in the
-                    browsers, the path and the query are removed from a <code>wss</code> url.</li>
+                <li>Like in the browsers, the script gets only <code>https://www.example.com/</code> for a https page,
+                    path and query are removed. For http the script gets the complete url, but without user,
+                    password, and hash.</li>
+                <li>For a WebSocket the first argument starts with <code>ws:</code> or <code>wss:</code>; the same
+                    rules apply.</li>
                 <li>The proxy and the bypass list of the <code>ProxyConfig</code> and the Java system properties are
                     ignored if there is a script.</li>
                 <li>The supported entries are <code>PROXY</code> (or <code>HTTP</code>), <code>HTTPS</code>,
