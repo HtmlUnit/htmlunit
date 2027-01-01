@@ -36,8 +36,11 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.Supplier;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.htmlunit.AlertHandler;
 import org.htmlunit.BrowserVersion;
@@ -158,6 +161,13 @@ import org.slf4j.LoggerFactory;
 public class Window extends EventTarget implements WindowOrWorkerGlobalScope, AutoCloseable {
 
     private static final Logger LOG = LoggerFactory.getLogger(Window.class);
+
+    /** A name and an optional value; the separators are whitespace, {@code ,} and {@code =}. */
+    private static final Pattern WINDOW_FEATURE_PATTERN
+            = Pattern.compile("([^\\s,=]+)(?:\\s*=[\\s=]*([^\\s,=]*))?");
+
+    /** An integer different from zero at the start of the value. */
+    private static final Pattern WINDOW_FEATURE_NUMBER_PATTERN = Pattern.compile("[+-]?0*[1-9]");
 
     /** To be documented. */
     @JsxConstant({CHROME, EDGE})
@@ -461,7 +471,8 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
      * @param name the name
      * @param features the features
      * @param replace whether to replace in the history list or no
-     * @return the newly opened window, or {@code null} if popup windows have been disabled
+     * @return the newly opened window, or {@code null} if popup windows have been disabled or the features
+     *         contain {@code noopener} or {@code noreferrer}
      * @see org.htmlunit.WebClientOptions#isPopupBlockerEnabled()
      * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/open">MDN documentation</a>
      */
@@ -500,6 +511,47 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
                     + "] replaceCurrentEntry=[" + replaceCurrentEntryInBrowsingHistory
                     + "]");
         }
+
+        final boolean noReferrer = isWindowFeatureSet(featuresString, "noreferrer");
+        final boolean noOpener = noReferrer || isWindowFeatureSet(featuresString, "noopener");
+        final WindowProxy window = openWindow(urlString, windowName, noOpener, noReferrer);
+        return noOpener ? null : window;
+    }
+
+    /**
+     * Returns whether the given boolean feature is part of the features argument of {@code window.open()} and
+     * switched on.
+     *
+     * @param features the features, may be {@code null}
+     * @param name the name of the feature (lower case)
+     * @return {@code true} if the feature is set
+     * @see <a href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#concept-window-open-features-tokenize">
+     *      HTML Living Standard - tokenize the features argument</a>
+     */
+    private static boolean isWindowFeatureSet(final String features, final String name) {
+        if (features == null) {
+            return false;
+        }
+
+        String value = null;
+        final Matcher matcher = WINDOW_FEATURE_PATTERN.matcher(features.toLowerCase(Locale.ROOT));
+        while (matcher.find()) {
+            if (name.equals(matcher.group(1))) {
+                // the last one wins
+                value = matcher.group(2) == null ? "" : matcher.group(2);
+            }
+        }
+
+        if (value == null) {
+            return false;
+        }
+        return value.isEmpty() || "yes".equals(value) || "true".equals(value)
+                || WINDOW_FEATURE_NUMBER_PATTERN.matcher(value).lookingAt();
+    }
+
+    private WindowProxy openWindow(final String urlString, final String windowName,
+            final boolean noOpener, final boolean noReferrer) {
+        final WebClient webClient = getWebWindow().getWebClient();
 
         // if specified name is the name of an existing window, then hold it
         if (StringUtils.isEmptyOrNull(urlString) && !StringUtils.isEmptyString(windowName)) {
@@ -577,7 +629,8 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
             if (webClient.getBrowserVersion().hasFeature(JS_WINDOW_OPEN_JAVASCRIPT_URL_BLOCKED_NULL)) {
                 return null;
             }
-            return getProxy(webClient.openWindow(UrlUtils.URL_ABOUT_BLANK, windowName, webWindow_));
+            return getProxy(webClient.openWindow(UrlUtils.URL_ABOUT_BLANK, windowName, webWindow_,
+                                                    noOpener, noReferrer));
         }
 
         // like the browsers, a javascript: url is only run in a window that is same origin-domain
@@ -591,7 +644,7 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
             }
         }
 
-        final WebWindow newWebWindow = webClient.openWindow(newUrl, windowName, webWindow_);
+        final WebWindow newWebWindow = webClient.openWindow(newUrl, windowName, webWindow_, noOpener, noReferrer);
         return getProxy(newWebWindow);
     }
 
@@ -604,7 +657,7 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
     }
 
     private URL makeUrlForOpenWindow(final String urlString) {
-        if (urlString.isEmpty()) {
+        if (StringUtils.isEmptyOrNull(urlString)) {
             return UrlUtils.URL_ABOUT_BLANK;
         }
 

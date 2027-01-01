@@ -307,6 +307,39 @@ public class NoOpenerTest extends WebDriverTestCase {
                 + "<input type='submit' id='click'></form>\n");
     }
 
+    private void testOpenReferrer(final String features) throws Exception {
+        testReferrer("<button id='click' onclick='window.open(\"" + URL_SECOND + "\", \"_blank\", \""
+                + features + "\")'>open</button>\n");
+    }
+
+    private void testOpen(final String name, final String features) throws Exception {
+        test("<button id='click' onclick='window.open(\"" + URL_SECOND + "\", \"" + name + "\", \""
+                + features + "\")'>open</button>\n");
+    }
+
+    /**
+     * Logs the type of the returned value.
+     */
+    private void testOpenResult(final String script, final String arguments) throws Exception {
+        final String html = DOCTYPE_HTML
+                + "<html><head><script>\n"
+                + LOG_TITLE_FUNCTION
+                + "function test() {\n"
+                + script
+                + "  var res = window.open(" + arguments + ");\n"
+                + "  log(res === null ? 'null' : typeof res);\n"
+                + "}\n"
+                + "</script></head><body>\n"
+                + "<iframe name='frame'></iframe>\n"
+                + "<button id='click' onclick='test()'>open</button>\n"
+                + "</body></html>";
+        getMockWebConnection().setDefaultResponse(DOCTYPE_HTML + "<html><head></head><body></body></html>");
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("click")).click();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
     /**
      * @throws Exception if the test fails
      */
@@ -399,5 +432,257 @@ public class NoOpenerTest extends WebDriverTestCase {
             FF_ESR = "null")
     public void formNamedCaseSensitive() throws Exception {
         testForm("target='named' rel='NoOpener'");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("null")
+    public void openNoOpener() throws Exception {
+        testOpen("_blank", "noopener");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("null")
+    public void openNoReferrer() throws Exception {
+        testOpen("_blank", "noreferrer");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("null")
+    public void openUpperCase() throws Exception {
+        testOpen("_blank", "NOOPENER");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("first")
+    public void openZero() throws Exception {
+        testOpen("_blank", "noopener=0");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("null")
+    public void openOne() throws Exception {
+        testOpen("_blank", "noopener=1");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("null")
+    public void openYes() throws Exception {
+        testOpen("_blank", "noopener=yes");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("first")
+    public void openNo() throws Exception {
+        testOpen("_blank", "noopener=no");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("null")
+    public void openTrue() throws Exception {
+        testOpen("_blank", "noopener=true");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("first")
+    public void openFalse() throws Exception {
+        testOpen("_blank", "noopener=false");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("null")
+    public void openEmptyValue() throws Exception {
+        testOpen("_blank", "noopener=");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("null")
+    public void openValueWithBlanks() throws Exception {
+        testOpen("_blank", "noopener = yes");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("null")
+    public void openSeveral() throws Exception {
+        testOpen("_blank", "width=100,noopener");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("null")
+    public void openSeparatedByBlank() throws Exception {
+        testOpen("_blank", "width=100 noopener");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("first")
+    public void openSeparatedBySemicolon() throws Exception {
+        testOpen("_blank", "width=100;noopener");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("first")
+    public void openLastWins() throws Exception {
+        testOpen("_blank", "noopener=1,noopener=0");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("null")
+    public void openZeroAndNoReferrer() throws Exception {
+        testOpen("_blank", "noopener=0,noreferrer");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("first")
+    public void openOtherName() throws Exception {
+        testOpen("_blank", "xnoopener");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("null")
+    public void openNamedNoOpener() throws Exception {
+        testOpen("named", "noopener");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("§§URL§§")
+    public void openReferrerNoOpener() throws Exception {
+        testOpenReferrer("noopener");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("null")
+    public void openReferrerNoReferrer() throws Exception {
+        testOpenReferrer("noreferrer");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("§§URL§§")
+    public void openReferrerNoReferrerZero() throws Exception {
+        testOpenReferrer("noreferrer=0");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("object")
+    public void openResult() throws Exception {
+        testOpenResult("", "'" + URL_SECOND + "'");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("object")
+    public void openResultWithoutArguments() throws Exception {
+        testOpenResult("", "");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("null")
+    public void openResultNoOpener() throws Exception {
+        testOpenResult("", "'" + URL_SECOND + "', '_blank', 'noopener'");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("null")
+    public void openResultNoReferrer() throws Exception {
+        testOpenResult("", "'" + URL_SECOND + "', '_blank', 'noreferrer'");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("null")
+    public void openResultNoOpenerEmptyUrl() throws Exception {
+        testOpenResult("", "'', '_blank', 'noopener'");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("null")
+    public void openResultNoOpenerFrame() throws Exception {
+        testOpenResult("", "'" + URL_SECOND + "', 'frame', 'noopener'");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("null")
+    public void openResultNoOpenerExistingWindow() throws Exception {
+        testOpenResult("  window.open('about:blank', 'named');\n", "'" + URL_SECOND + "', 'named', 'noopener'");
     }
 }

@@ -9,6 +9,10 @@
     <body>
         <release version="6.0.0" date="xxxx xx, 2026" description="HttpClient 5, HTTP/2, JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                window.open(): the features noopener and noreferrer are supported; a call without arguments opens an
+                empty window.
+            </action>
+            <action type="fix" dev="rbri">
                 form with rel='noreferrer': no referrer if a new window is opened (Chrome/Edge), the keywords of the
                 rel attribute are case-sensitive in Chrome/Edge.
             </action>

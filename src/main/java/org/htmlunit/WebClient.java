@@ -1313,9 +1313,34 @@ public class WebClient implements Serializable, AutoCloseable {
      * @return the new window
      */
     public WebWindow openWindow(final URL url, final String windowName, final WebWindow opener) {
+        return openWindow(url, windowName, opener, false, false);
+    }
+
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Open a new window with the specified name. If the URL is non-null then attempt to load
+     * a page from that location and put it in the new window.
+     *
+     * @param url the URL to load content from or null if no content is to be loaded
+     * @param windowName the name of the new window
+     * @param opener the web window that is calling openWindow
+     * @param noOpener if true and a new window is opened, the scripts of this window have no access to the opener
+     * @param noReferrer if true the request has no referrer
+     * @return the new window
+     */
+    public WebWindow openWindow(final URL url, final String windowName, final WebWindow opener,
+            final boolean noOpener, final boolean noReferrer) {
+        final boolean hideOpener = noOpener
+                && (StringUtils.isEmptyOrNull(windowName) || findTargetWindow(opener, windowName) == null);
         final WebWindow window = openTargetWindow(opener, windowName, TARGET_BLANK);
-        // a new auxiliary browsing context gets a copy of the opener's session storage
-        getStorageHolder().copySessionStorage(opener, window);
+        if (hideOpener && window instanceof TopLevelWindow topLevelWindow) {
+            topLevelWindow.setNoOpener(true);
+        }
+        else {
+            // a new auxiliary browsing context gets a copy of the opener's session storage
+            getStorageHolder().copySessionStorage(opener, window);
+        }
         if (url == null) {
             initializeEmptyWindow(window, window.getEnclosedPage());
         }
@@ -1326,7 +1351,7 @@ public class WebClient implements Serializable, AutoCloseable {
                 request.setCharset(UTF_8);
 
                 final Page openerPage = opener.getEnclosedPage();
-                if (openerPage != null && openerPage.getUrl() != null) {
+                if (!noReferrer && openerPage != null && openerPage.getUrl() != null) {
                     request.setRefererHeader(openerPage.getUrl());
                     if (openerPage instanceof HtmlPage openerHtmlPage) {
                         request.setReferrerPolicy(openerHtmlPage.getReferrerPolicy());
