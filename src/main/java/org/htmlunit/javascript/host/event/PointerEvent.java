@@ -38,6 +38,9 @@ import org.htmlunit.javascript.configuration.JsxGetter;
 @JsxClass
 public class PointerEvent extends MouseEvent {
 
+    /** The id of the mouse, the only pointer supported. */
+    public static final int POINTER_ID_MOUSE = 1;
+
     private int pointerId_;
     private int width_;
     private int height_;
@@ -142,7 +145,7 @@ public class PointerEvent extends MouseEvent {
             final boolean ctrlKey, final boolean altKey, final int button, final int detail) {
         super(domNode, type, shiftKey, ctrlKey, altKey, button, detail);
 
-        pointerId_ = 1;
+        pointerId_ = POINTER_ID_MOUSE;
         width_ = 1;
         height_ = 1;
         pointerType_ = "mouse";
@@ -223,6 +226,15 @@ public class PointerEvent extends MouseEvent {
     @JsxGetter
     public double getPressure() {
         return pressure_;
+    }
+
+    /**
+     * Sets the normalized pointer pressure.
+     *
+     * @param pressure the normalized pointer pressure
+     */
+    public void setPressure(final double pressure) {
+        pressure_ = pressure;
     }
 
     /**

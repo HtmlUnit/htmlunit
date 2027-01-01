@@ -1303,9 +1303,14 @@ public class DomElement extends DomNamespaceNode implements Element {
             }
         }
 
+        final boolean attached = isAttachedToPage();
         synchronized (page.getScriptLock()) {
             if (triggerMouseEvents) {
                 mouseDown(shiftKey, ctrlKey, altKey, MouseEvent.BUTTON_LEFT);
+                if (attached && !isPointerTargetAttached()) {
+                    // removed by a listener, there is nothing to click anymore
+                    return (P) webClient.getCurrentWindow().getEnclosedPage();
+                }
                 if (page instanceof HtmlPage htmlPage) {
                     htmlPage.getPopoverManager().hideByClick(this);
                 }
@@ -1316,7 +1321,9 @@ public class DomElement extends DomNamespaceNode implements Element {
                 jsEngine.holdPosponedActions();
             }
             try {
-                if (handleFocus) {
+                final PointerManager pointerManager = triggerMouseEvents && getPageWithPointer() != null
+                                                        ? getPageWithPointer().getPointerManager() : null;
+                if (handleFocus && (pointerManager == null || !pointerManager.isFocusSuppressed())) {
                     // give focus to current element (if possible) or only remove it from previous one
                     DomElement elementToFocus = null;
                     if (this instanceof SubmittableElement
@@ -1342,11 +1349,17 @@ public class DomElement extends DomNamespaceNode implements Element {
 
                 if (triggerMouseEvents) {
                     mouseUp(shiftKey, ctrlKey, altKey, MouseEvent.BUTTON_LEFT);
+                    if (attached && !isPointerTargetAttached()) {
+                        return (P) webClient.getCurrentWindow().getEnclosedPage();
+                    }
                 }
+
+                // the click is redirected also if the pointer is captured
+                final DomElement clickTarget = pointerManager == null ? this : pointerManager.getClickTarget(this);
 
                 MouseEvent event = null;
                 if (webClient.isJavaScriptEnabled()) {
-                    event = new PointerEvent(getEventTargetElement(), MouseEvent.TYPE_CLICK, shiftKey,
+                    event = new PointerEvent(clickTarget.getEventTargetElement(), MouseEvent.TYPE_CLICK, shiftKey,
                             ctrlKey, altKey, MouseEvent.BUTTON_LEFT, 1);
 
                     if (disableProcessLabelAfterBubbling) {
@@ -1362,7 +1375,7 @@ public class DomElement extends DomNamespaceNode implements Element {
                         event.setIsTrusted(false);
                     }
                 }
-                click(event, shiftKey, ctrlKey, altKey, ignoreVisibility);
+                clickTarget.click(event, shiftKey, ctrlKey, altKey, ignoreVisibility);
             }
             finally {
                 if (webClient.isJavaScriptEnabled()) {
@@ -1387,6 +1400,63 @@ public class DomElement extends DomNamespaceNode implements Element {
             }
         }
         return false;
+    }
+
+    /**
+     * Returns the page if it supports the pointer events.
+     *
+     * @return the page or {@code null}
+     */
+    private HtmlPage getPageWithPointer() {
+        final HtmlPage htmlPage = getHtmlPageOrNull();
+        if (htmlPage == null || htmlPage.getEnclosingWindow() == null
+                || !htmlPage.getWebClient().isJavaScriptEnabled()) {
+            return null;
+        }
+        return htmlPage;
+    }
+
+    private boolean isPointerTargetAttached() {
+        final HtmlPage htmlPage = getPageWithPointer();
+        return htmlPage == null ? isAttachedToPage()
+                                : htmlPage.getPointerManager().isClickTargetAttached(this);
+    }
+
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Captures the pointer (the mouse): the following pointer and mouse events are dispatched to this element
+     * until the button is released. Has no effect if no button is pressed.
+     */
+    public void setPointerCapture() {
+        final HtmlPage htmlPage = getPageWithPointer();
+        if (htmlPage != null) {
+            htmlPage.getPointerManager().setCapture(this);
+        }
+    }
+
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Stops the capturing started with {@link #setPointerCapture()}.
+     */
+    public void releasePointerCapture() {
+        final HtmlPage htmlPage = getPageWithPointer();
+        if (htmlPage != null) {
+            htmlPage.getPointerManager().releaseCapture(this);
+        }
+    }
+
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Returns whether this element captures the pointer.
+     *
+     * @return {@code true} if {@link #setPointerCapture()} was called and the capturing is not finished
+     */
+    public boolean hasPointerCapture() {
+        final HtmlPage htmlPage = getPageWithPointer();
+        return htmlPage != null && htmlPage.getPointerManager().hasCapture(this);
     }
 
     /**
@@ -1725,7 +1795,11 @@ public class DomElement extends DomNamespaceNode implements Element {
      * @return the page which this element's window contains after the mouse click
      */
     public Page mouseDown(final boolean shiftKey, final boolean ctrlKey, final boolean altKey, final int button) {
-        return doMouseEvent(MouseEvent.TYPE_MOUSE_DOWN, shiftKey, ctrlKey, altKey, button);
+        final HtmlPage htmlPage = getPageWithPointer();
+        if (htmlPage == null) {
+            return doMouseEvent(MouseEvent.TYPE_MOUSE_DOWN, shiftKey, ctrlKey, altKey, button);
+        }
+        return htmlPage.getPointerManager().mouseDown(this, shiftKey, ctrlKey, altKey, button);
     }
 
     /**
@@ -1752,7 +1826,11 @@ public class DomElement extends DomNamespaceNode implements Element {
      * @return the page which this element's window contains after the mouse click release
      */
     public Page mouseUp(final boolean shiftKey, final boolean ctrlKey, final boolean altKey, final int button) {
-        return doMouseEvent(MouseEvent.TYPE_MOUSE_UP, shiftKey, ctrlKey, altKey, button);
+        final HtmlPage htmlPage = getPageWithPointer();
+        if (htmlPage == null) {
+            return doMouseEvent(MouseEvent.TYPE_MOUSE_UP, shiftKey, ctrlKey, altKey, button);
+        }
+        return htmlPage.getPointerManager().mouseUp(this, shiftKey, ctrlKey, altKey, button);
     }
 
     /**
@@ -1804,11 +1882,17 @@ public class DomElement extends DomNamespaceNode implements Element {
      *        or {@link MouseEvent#BUTTON_RIGHT}
      * @return the page which this element's window contains after the event
      */
-    private Page doMouseEvent(final String eventType, final boolean shiftKey, final boolean ctrlKey,
+    Page doMouseEvent(final String eventType, final boolean shiftKey, final boolean ctrlKey,
         final boolean altKey, final int button) {
         final SgmlPage page = getPage();
         final WebClient webClient = getPage().getWebClient();
         if (!webClient.isJavaScriptEnabled()) {
+            return page;
+        }
+
+        final boolean isPress = MouseEvent.TYPE_MOUSE_DOWN.equals(eventType);
+        if ((isPress || MouseEvent.TYPE_MOUSE_UP.equals(eventType)) && isDisabledElementAndDisabled()) {
+            // there are only pointer events
             return page;
         }
 
@@ -1830,6 +1914,9 @@ public class DomElement extends DomNamespaceNode implements Element {
             event = new MouseEvent(this, eventType, shiftKey, ctrlKey, altKey, button, 1);
         }
         scriptResult = fireEvent(event);
+        if (isPress && event.isAborted(scriptResult) && page instanceof HtmlPage htmlPage) {
+            htmlPage.getPointerManager().mouseDownCanceled();
+        }
 
         final Page currentPage;
         if (scriptResult == null) {

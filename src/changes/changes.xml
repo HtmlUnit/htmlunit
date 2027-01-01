@@ -9,6 +9,17 @@
     <body>
         <release version="6.0.0" date="xxxx xx, 2026" description="HttpClient 5, HTTP/2, JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                click() no longer changes the focus if mousedown is canceled, and no longer fires a click event if the element
+                is removed by a listener of the events before. Disabled elements no longer get mousedown and mouseup events.
+            </action>
+            <action type="add" dev="rbri">
+                The events pointerdown and pointerup are fired before mousedown and mouseup; if pointerdown is canceled there are
+                no mouse events and the focus does not change.
+            </action>
+            <action type="add" dev="rbri">
+                Element.setPointerCapture(), Element.releasePointerCapture(), and Element.hasPointerCapture() implemented.
+            </action>
+            <action type="fix" dev="rbri">
                 innerHTML, outerHTML, insertAdjacentHTML: a table closes an open p if the page is not in quirks mode.
             </action>
             <action type="fix" dev="rbri">

@@ -79,6 +79,7 @@ import org.htmlunit.javascript.host.dom.Node;
 import org.htmlunit.javascript.host.dom.NodeList;
 import org.htmlunit.javascript.host.event.Event;
 import org.htmlunit.javascript.host.event.EventHandler;
+import org.htmlunit.javascript.host.event.PointerEvent;
 import org.htmlunit.javascript.host.event.UIEvent;
 import org.htmlunit.javascript.host.html.HTMLCollection;
 import org.htmlunit.javascript.host.html.HTMLElement;
@@ -1616,6 +1617,58 @@ public class Element extends Node {
             parent = parent.getParent();
         }
         fireScrollEvent(getWindow());
+    }
+
+    /**
+     * Captures the pointer, the following events of this pointer are dispatched to this element
+     * until the button is released.
+     *
+     * @param pointerId the id of the pointer
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/setPointerCapture">MDN Documentation</a>
+     */
+    @JsxFunction
+    public void setPointerCapture(final int pointerId) {
+        checkPointerId("setPointerCapture", pointerId);
+        final DomElement element = getDomNodeOrDie();
+        if (!element.isAttachedToPage()) {
+            throw JavaScriptEngine.asJavaScriptException(getWindow(),
+                    "Failed to execute 'setPointerCapture' on 'Element': The element is not connected.",
+                    DOMException.INVALID_STATE_ERR);
+        }
+        element.setPointerCapture();
+    }
+
+    /**
+     * Stops the capturing of the pointer started with {@link #setPointerCapture(int)}.
+     *
+     * @param pointerId the id of the pointer
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/releasePointerCapture">
+     *     MDN Documentation</a>
+     */
+    @JsxFunction
+    public void releasePointerCapture(final int pointerId) {
+        checkPointerId("releasePointerCapture", pointerId);
+        getDomNodeOrDie().releasePointerCapture();
+    }
+
+    /**
+     * Returns whether this element captures the pointer.
+     *
+     * @param pointerId the id of the pointer
+     * @return {@code true} if this element captures the pointer
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/hasPointerCapture">MDN Documentation</a>
+     */
+    @JsxFunction
+    public boolean hasPointerCapture(final int pointerId) {
+        return pointerId == PointerEvent.POINTER_ID_MOUSE && getDomNodeOrDie().hasPointerCapture();
+    }
+
+    private void checkPointerId(final String method, final int pointerId) {
+        if (pointerId != PointerEvent.POINTER_ID_MOUSE) {
+            throw JavaScriptEngine.asJavaScriptException(getWindow(),
+                    "Failed to execute '" + method + "' on 'Element': No active pointer with the given id is found.",
+                    DOMException.NOT_FOUND_ERR);
+        }
     }
 
     /**

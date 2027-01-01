@@ -198,6 +198,7 @@ public class HtmlPage extends SgmlPage {
     private List<SimpleRange> selectionRanges_ = new ArrayList<>(3);
 
     private PopoverManager popoverManager_ = new PopoverManager(this);
+    private PointerManager pointerManager_ = new PointerManager(this);
 
     // the elements with an autofocus attribute inserted into this page (in insertion order)
     private List<HtmlElement> autofocusCandidates_;
@@ -2529,6 +2530,28 @@ public class HtmlPage extends SgmlPage {
     }
 
     /**
+     * Returns the pointer manager of this page.
+     *
+     * @return the pointer manager of this page
+     */
+    PointerManager getPointerManager() {
+        return pointerManager_;
+    }
+
+    /**
+     * Fires the event for the document.
+     *
+     * @param event the event
+     */
+    void fireDocumentEvent(final Event event) {
+        if (getWebClient().isJavaScriptEnabled()) {
+            final EventTarget document = getScriptableObject();
+            ((JavaScriptEngine) getWebClient().getJavaScriptEngine())
+                    .callSecured(cx -> document.fireEvent(event), this);
+        }
+    }
+
+    /**
      * Adds an element to the ID and name maps, if necessary.
      * @param element the element to be added to the ID and name maps
      * @param recurse indicates if children must be added too
@@ -2741,6 +2764,7 @@ public class HtmlPage extends SgmlPage {
         result.elementWithFocus_ = null;
         result.autofocusCandidates_ = null;
         result.popoverManager_ = new PopoverManager(result);
+        result.pointerManager_ = new PointerManager(result);
         result.autofocusProcessed_ = true;
         result.autofocusJobScheduled_ = false;
 

@@ -1,0 +1,882 @@
+/*
+ * Copyright (c) 2002-2027 Gargoyle Software Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ * https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.htmlunit.javascript.host.event;
+
+import org.htmlunit.WebDriverTestCase;
+import org.htmlunit.junit.annotation.Alerts;
+import org.junit.jupiter.api.Test;
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+
+/**
+ * Tests for the {@link PointerEvent}s fired by the user, and for the capturing of the pointer.
+ *
+ * @author Ronald Brill
+ */
+public class PointerEvent2Test extends WebDriverTestCase {
+
+    /**
+     * The pointer events are fired before the mouse events.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"b pointerdown", "p pointerdown b", "b mousedown", "p mousedown b", "b focus",
+                "b pointerup", "p pointerup b", "b mouseup", "p mouseup b", "b click", "p click b"})
+    public void click() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='p'><button id='b'>button</button></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var b = document.getElementById('b');\n"
+            + "  function watch(id) {\n"
+            + "    ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'focus',\n"
+            + "      'gotpointercapture', 'lostpointercapture'].forEach(function(type) {\n"
+            + "      document.getElementById(id).addEventListener(type, function(e) {\n"
+            + "        log(id + ' ' + type + (e.target.id == id ? '' : ' ' + e.target.id));\n"
+            + "      });\n"
+            + "    });\n"
+            + "  }\n"
+            + "  watch('b');\n"
+            + "  watch('p');\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("b")).click();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * The properties of the events fired for a click.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"pointerdown,true,true,true,true,true", "0,1,0.5,0", "1,mouse,true,1,1",
+                "pointerup,true,true,true,true,true", "0,0,0,0", "1,mouse,true,1,1"})
+    public void clickProperties() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='p'><button id='b'>button</button></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var b = document.getElementById('b');\n"
+            + "  ['pointerdown', 'pointerup'].forEach(function(type) {\n"
+            + "    b.addEventListener(type, function(e) {\n"
+            + "      log([e.type, e instanceof PointerEvent, e.isTrusted, e.bubbles, e.cancelable, e.composed].join());\n"
+            + "      log([e.button, e.buttons, e.pressure, e.detail].join());\n"
+            + "      log([e.pointerId, e.pointerType, e.isPrimary, e.width, e.height].join());\n"
+            + "    });\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("b")).click();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * The event handler properties and attributes.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"button down", "attribute", "button up"})
+    public void clickHandlers() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div onpointerdown='log(\"attribute\")'><button id='b'>button</button></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var b = document.getElementById('b');\n"
+            + "  b.onpointerdown = function() { log('button down'); };\n"
+            + "  b.onpointerup = function() { log('button up'); };\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("b")).click();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * The click event of the checkbox is not caused by the pointer.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"b pointerdown", "b mousedown", "b pointerup", "b mouseup", "b click", "c focus",
+                "c click"})
+    public void clickLabel() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<label id='b' for='c'>label</label><input type='checkbox' id='c'>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var b = document.getElementById('b');\n"
+            + "  function watch(id) {\n"
+            + "    ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'focus',\n"
+            + "      'gotpointercapture', 'lostpointercapture'].forEach(function(type) {\n"
+            + "      document.getElementById(id).addEventListener(type, function(e) {\n"
+            + "        log(id + ' ' + type + (e.target.id == id ? '' : ' ' + e.target.id));\n"
+            + "      });\n"
+            + "    });\n"
+            + "  }\n"
+            + "  watch('b');\n"
+            + "  watch('c');\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("b")).click();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * There are no mouse events, and the focus does not change.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"b pointerdown", "b pointerup", "b click"})
+    public void pointerdownPreventDefault() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='p'><button id='b'>button</button></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var b = document.getElementById('b');\n"
+            + "  function watch(id) {\n"
+            + "    ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'focus',\n"
+            + "      'gotpointercapture', 'lostpointercapture'].forEach(function(type) {\n"
+            + "      document.getElementById(id).addEventListener(type, function(e) {\n"
+            + "        log(id + ' ' + type + (e.target.id == id ? '' : ' ' + e.target.id));\n"
+            + "      });\n"
+            + "    });\n"
+            + "  }\n"
+            + "  b.addEventListener('pointerdown', function(e) { e.preventDefault(); });\n"
+            + "  watch('b');\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("b")).click();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * Same as preventDefault().
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"b pointerdown", "b pointerup", "b click"})
+    public void pointerdownReturnFalse() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='p'><button id='b'>button</button></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var b = document.getElementById('b');\n"
+            + "  function watch(id) {\n"
+            + "    ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'focus',\n"
+            + "      'gotpointercapture', 'lostpointercapture'].forEach(function(type) {\n"
+            + "      document.getElementById(id).addEventListener(type, function(e) {\n"
+            + "        log(id + ' ' + type + (e.target.id == id ? '' : ' ' + e.target.id));\n"
+            + "      });\n"
+            + "    });\n"
+            + "  }\n"
+            + "  b.onpointerdown = function() { return false; };\n"
+            + "  watch('b');\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("b")).click();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * Only the mouse events of this click are suppressed.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"b pointerdown", "b pointerup", "b click", "b pointerdown", "b mousedown", "b focus",
+                "b pointerup", "b mouseup", "b click"})
+    public void pointerdownPreventDefaultNextClick() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='p'><button id='b'>button</button></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var b = document.getElementById('b');\n"
+            + "  function watch(id) {\n"
+            + "    ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'focus',\n"
+            + "      'gotpointercapture', 'lostpointercapture'].forEach(function(type) {\n"
+            + "      document.getElementById(id).addEventListener(type, function(e) {\n"
+            + "        log(id + ' ' + type + (e.target.id == id ? '' : ' ' + e.target.id));\n"
+            + "      });\n"
+            + "    });\n"
+            + "  }\n"
+            + "  var first = true;\n"
+            + "  b.addEventListener('pointerdown', function(e) { if (first) { e.preventDefault(); first = false; } });\n"
+            + "  watch('b');\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("b")).click();
+        driver.findElement(By.id("b")).click();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * Canceling pointerup has no effect.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"b pointerdown", "b mousedown", "b focus", "b pointerup", "b mouseup", "b click"})
+    public void pointerupPreventDefault() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='p'><button id='b'>button</button></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var b = document.getElementById('b');\n"
+            + "  function watch(id) {\n"
+            + "    ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'focus',\n"
+            + "      'gotpointercapture', 'lostpointercapture'].forEach(function(type) {\n"
+            + "      document.getElementById(id).addEventListener(type, function(e) {\n"
+            + "        log(id + ' ' + type + (e.target.id == id ? '' : ' ' + e.target.id));\n"
+            + "      });\n"
+            + "    });\n"
+            + "  }\n"
+            + "  b.addEventListener('pointerup', function(e) { e.preventDefault(); });\n"
+            + "  watch('b');\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("b")).click();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * The focus does not change.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"b pointerdown", "b mousedown", "b pointerup", "b mouseup", "b click"})
+    public void mousedownPreventDefault() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='p'><button id='b'>button</button></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var b = document.getElementById('b');\n"
+            + "  function watch(id) {\n"
+            + "    ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'focus',\n"
+            + "      'gotpointercapture', 'lostpointercapture'].forEach(function(type) {\n"
+            + "      document.getElementById(id).addEventListener(type, function(e) {\n"
+            + "        log(id + ' ' + type + (e.target.id == id ? '' : ' ' + e.target.id));\n"
+            + "      });\n"
+            + "    });\n"
+            + "  }\n"
+            + "  b.addEventListener('mousedown', function(e) { e.preventDefault(); });\n"
+            + "  watch('b');\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("b")).click();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * A disabled control gets only the pointer events.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"b pointerdown", "p pointerdown b", "b pointerup", "p pointerup b"})
+    public void pointerdownDisables() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='p'><button id='b'>button</button></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var b = document.getElementById('b');\n"
+            + "  function watch(id) {\n"
+            + "    ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'focus',\n"
+            + "      'gotpointercapture', 'lostpointercapture'].forEach(function(type) {\n"
+            + "      document.getElementById(id).addEventListener(type, function(e) {\n"
+            + "        log(id + ' ' + type + (e.target.id == id ? '' : ' ' + e.target.id));\n"
+            + "      });\n"
+            + "    });\n"
+            + "  }\n"
+            + "  b.addEventListener('pointerdown', function(e) { b.disabled = true; });\n"
+            + "  watch('b');\n"
+            + "  watch('p');\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("b")).click();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * A disabled control gets only the pointer events.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"b pointerdown", "p pointerdown b", "b mousedown", "p mousedown b", "b pointerup",
+                "p pointerup b"})
+    public void mousedownDisables() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='p'><button id='b'>button</button></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var b = document.getElementById('b');\n"
+            + "  function watch(id) {\n"
+            + "    ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'focus',\n"
+            + "      'gotpointercapture', 'lostpointercapture'].forEach(function(type) {\n"
+            + "      document.getElementById(id).addEventListener(type, function(e) {\n"
+            + "        log(id + ' ' + type + (e.target.id == id ? '' : ' ' + e.target.id));\n"
+            + "      });\n"
+            + "    });\n"
+            + "  }\n"
+            + "  b.addEventListener('mousedown', function(e) { b.disabled = true; });\n"
+            + "  watch('b');\n"
+            + "  watch('p');\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("b")).click();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * There is no click if the element is removed.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("b pointerdown")
+    public void pointerdownRemoves() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='p'><button id='b'>button</button></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var b = document.getElementById('b');\n"
+            + "  function watch(id) {\n"
+            + "    ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'focus',\n"
+            + "      'gotpointercapture', 'lostpointercapture'].forEach(function(type) {\n"
+            + "      document.getElementById(id).addEventListener(type, function(e) {\n"
+            + "        log(id + ' ' + type + (e.target.id == id ? '' : ' ' + e.target.id));\n"
+            + "      });\n"
+            + "    });\n"
+            + "  }\n"
+            + "  b.addEventListener('pointerdown', function(e) { b.remove(); });\n"
+            + "  watch('b');\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("b")).click();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * There is no click if the element is removed.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"b pointerdown", "b mousedown"})
+    public void mousedownRemoves() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='p'><button id='b'>button</button></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var b = document.getElementById('b');\n"
+            + "  function watch(id) {\n"
+            + "    ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'focus',\n"
+            + "      'gotpointercapture', 'lostpointercapture'].forEach(function(type) {\n"
+            + "      document.getElementById(id).addEventListener(type, function(e) {\n"
+            + "        log(id + ' ' + type + (e.target.id == id ? '' : ' ' + e.target.id));\n"
+            + "      });\n"
+            + "    });\n"
+            + "  }\n"
+            + "  b.addEventListener('mousedown', function(e) { b.remove(); });\n"
+            + "  watch('b');\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("b")).click();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * There is no click if the element is removed.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"b pointerdown", "b mousedown", "b focus", "b pointerup"})
+    public void pointerupRemoves() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='p'><button id='b'>button</button></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var b = document.getElementById('b');\n"
+            + "  function watch(id) {\n"
+            + "    ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'focus',\n"
+            + "      'gotpointercapture', 'lostpointercapture'].forEach(function(type) {\n"
+            + "      document.getElementById(id).addEventListener(type, function(e) {\n"
+            + "        log(id + ' ' + type + (e.target.id == id ? '' : ' ' + e.target.id));\n"
+            + "      });\n"
+            + "    });\n"
+            + "  }\n"
+            + "  b.addEventListener('pointerup', function(e) { b.remove(); });\n"
+            + "  watch('b');\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("b")).click();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * There is no click if the element is removed.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"b pointerdown", "b mousedown", "b focus", "b pointerup", "b mouseup"})
+    public void mouseupRemoves() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='p'><button id='b'>button</button></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var b = document.getElementById('b');\n"
+            + "  function watch(id) {\n"
+            + "    ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'focus',\n"
+            + "      'gotpointercapture', 'lostpointercapture'].forEach(function(type) {\n"
+            + "      document.getElementById(id).addEventListener(type, function(e) {\n"
+            + "        log(id + ' ' + type + (e.target.id == id ? '' : ' ' + e.target.id));\n"
+            + "      });\n"
+            + "    });\n"
+            + "  }\n"
+            + "  b.addEventListener('mouseup', function(e) { b.remove(); });\n"
+            + "  watch('b');\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("b")).click();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true", "b pointerdown", "b mousedown", "b focus", "b gotpointercapture", "true",
+                "b pointerup", "b mouseup", "b lostpointercapture", "false", "b click"})
+    public void pointerCapture() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='p'><button id='b'>button</button></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var b = document.getElementById('b');\n"
+            + "  function watch(id) {\n"
+            + "    ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'focus',\n"
+            + "      'gotpointercapture', 'lostpointercapture'].forEach(function(type) {\n"
+            + "      document.getElementById(id).addEventListener(type, function(e) {\n"
+            + "        log(id + ' ' + type + (e.target.id == id ? '' : ' ' + e.target.id));\n"
+            + "      });\n"
+            + "    });\n"
+            + "  }\n"
+            + "  b.addEventListener('pointerdown', function(e) { b.setPointerCapture(e.pointerId); log(b.hasPointerCapture(e.pointerId)); });\n"
+            + "  b.addEventListener('pointerup', function(e) { log(b.hasPointerCapture(e.pointerId)); });\n"
+            + "  b.addEventListener('click', function(e) { log(b.hasPointerCapture(e.pointerId)); });\n"
+            + "  watch('b');\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("b")).click();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * All events after pointerdown/mousedown are dispatched to the capturing element.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"b pointerdown", "p pointerdown b", "b mousedown", "p mousedown b", "b focus",
+                "p gotpointercapture", "p pointerup", "p mouseup", "p lostpointercapture", "p click"})
+    public void pointerCaptureParent() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='p'><button id='b'>button</button></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var b = document.getElementById('b');\n"
+            + "  var p = document.getElementById('p');\n"
+            + "  function watch(id) {\n"
+            + "    ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'focus',\n"
+            + "      'gotpointercapture', 'lostpointercapture'].forEach(function(type) {\n"
+            + "      document.getElementById(id).addEventListener(type, function(e) {\n"
+            + "        log(id + ' ' + type + (e.target.id == id ? '' : ' ' + e.target.id));\n"
+            + "      });\n"
+            + "    });\n"
+            + "  }\n"
+            + "  b.addEventListener('pointerdown', function(e) { p.setPointerCapture(e.pointerId); });\n"
+            + "  watch('b');\n"
+            + "  watch('p');\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("b")).click();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * The checkbox is not clicked.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("p false")
+    public void pointerCaptureParentCheckbox() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='p'><input type='checkbox' id='b'></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var b = document.getElementById('b');\n"
+            + "  var p = document.getElementById('p');\n"
+            + "  p.addEventListener('pointerdown', function(e) { p.setPointerCapture(e.pointerId); });\n"
+            + "  p.addEventListener('click', function(e) { log(e.target.id + ' ' + b.checked); });\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("b")).click();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"b pointerdown", "b mousedown", "b focus", "b gotpointercapture", "b pointerup",
+                "b mouseup", "b lostpointercapture", "b click"})
+    public void pointerCaptureMousedown() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='p'><button id='b'>button</button></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var b = document.getElementById('b');\n"
+            + "  function watch(id) {\n"
+            + "    ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'focus',\n"
+            + "      'gotpointercapture', 'lostpointercapture'].forEach(function(type) {\n"
+            + "      document.getElementById(id).addEventListener(type, function(e) {\n"
+            + "        log(id + ' ' + type + (e.target.id == id ? '' : ' ' + e.target.id));\n"
+            + "      });\n"
+            + "    });\n"
+            + "  }\n"
+            + "  b.addEventListener('mousedown', function(e) { b.setPointerCapture(1); });\n"
+            + "  watch('b');\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("b")).click();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * No button is pressed.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"b pointerdown", "b mousedown", "b focus", "b pointerup", "b mouseup", "false", "b click"})
+    public void pointerCaptureClick() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='p'><button id='b'>button</button></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var b = document.getElementById('b');\n"
+            + "  function watch(id) {\n"
+            + "    ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'focus',\n"
+            + "      'gotpointercapture', 'lostpointercapture'].forEach(function(type) {\n"
+            + "      document.getElementById(id).addEventListener(type, function(e) {\n"
+            + "        log(id + ' ' + type + (e.target.id == id ? '' : ' ' + e.target.id));\n"
+            + "      });\n"
+            + "    });\n"
+            + "  }\n"
+            + "  b.addEventListener('click', function(e) { b.setPointerCapture(1); log(b.hasPointerCapture(1)); });\n"
+            + "  watch('b');\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("b")).click();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"false", "b pointerdown", "b mousedown", "b focus", "b pointerup", "b mouseup", "b click"})
+    public void pointerCaptureRelease() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='p'><button id='b'>button</button></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var b = document.getElementById('b');\n"
+            + "  function watch(id) {\n"
+            + "    ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'focus',\n"
+            + "      'gotpointercapture', 'lostpointercapture'].forEach(function(type) {\n"
+            + "      document.getElementById(id).addEventListener(type, function(e) {\n"
+            + "        log(id + ' ' + type + (e.target.id == id ? '' : ' ' + e.target.id));\n"
+            + "      });\n"
+            + "    });\n"
+            + "  }\n"
+            + "  b.addEventListener('pointerdown', function(e) { b.setPointerCapture(1); b.releasePointerCapture(1); log(b.hasPointerCapture(1)); });\n"
+            + "  watch('b');\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("b")).click();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"b pointerdown", "b mousedown", "b focus", "b gotpointercapture", "false", "b pointerup",
+                "b mouseup", "b lostpointercapture", "b click"})
+    public void pointerCaptureReleasePointerup() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='p'><button id='b'>button</button></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var b = document.getElementById('b');\n"
+            + "  function watch(id) {\n"
+            + "    ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'focus',\n"
+            + "      'gotpointercapture', 'lostpointercapture'].forEach(function(type) {\n"
+            + "      document.getElementById(id).addEventListener(type, function(e) {\n"
+            + "        log(id + ' ' + type + (e.target.id == id ? '' : ' ' + e.target.id));\n"
+            + "      });\n"
+            + "    });\n"
+            + "  }\n"
+            + "  b.addEventListener('pointerdown', function(e) { b.setPointerCapture(1); });\n"
+            + "  b.addEventListener('pointerup', function(e) { b.releasePointerCapture(1); log(b.hasPointerCapture(1)); });\n"
+            + "  watch('b');\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("b")).click();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * Only the capturing element can release the pointer.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true", "b pointerdown", "b mousedown", "b focus", "b gotpointercapture", "b pointerup",
+                "b mouseup", "b lostpointercapture", "b click"})
+    public void pointerCaptureReleaseOther() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='p'><button id='b'>button</button></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var b = document.getElementById('b');\n"
+            + "  var p = document.getElementById('p');\n"
+            + "  function watch(id) {\n"
+            + "    ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'focus',\n"
+            + "      'gotpointercapture', 'lostpointercapture'].forEach(function(type) {\n"
+            + "      document.getElementById(id).addEventListener(type, function(e) {\n"
+            + "        log(id + ' ' + type + (e.target.id == id ? '' : ' ' + e.target.id));\n"
+            + "      });\n"
+            + "    });\n"
+            + "  }\n"
+            + "  b.addEventListener('pointerdown', function(e) { b.setPointerCapture(1); p.releasePointerCapture(1); log(b.hasPointerCapture(1)); });\n"
+            + "  watch('b');\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("b")).click();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * The last one wins.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"false true", "b pointerdown", "p pointerdown b", "b mousedown", "p mousedown b",
+                "b focus", "p gotpointercapture", "p pointerup", "p mouseup", "p lostpointercapture",
+                "p click"})
+    public void pointerCaptureReplace() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='p'><button id='b'>button</button></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var b = document.getElementById('b');\n"
+            + "  var p = document.getElementById('p');\n"
+            + "  function watch(id) {\n"
+            + "    ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'focus',\n"
+            + "      'gotpointercapture', 'lostpointercapture'].forEach(function(type) {\n"
+            + "      document.getElementById(id).addEventListener(type, function(e) {\n"
+            + "        log(id + ' ' + type + (e.target.id == id ? '' : ' ' + e.target.id));\n"
+            + "      });\n"
+            + "    });\n"
+            + "  }\n"
+            + "  b.addEventListener('pointerdown', function(e) { b.setPointerCapture(1); p.setPointerCapture(1);\n"
+            + "    log(b.hasPointerCapture(1) + ' ' + p.hasPointerCapture(1)); });\n"
+            + "  watch('b');\n"
+            + "  watch('p');\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("b")).click();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * The pointer is released with the button.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"b pointerdown", "b mousedown", "b focus", "b gotpointercapture", "b pointerup",
+                "b mouseup", "b lostpointercapture", "b click", "b pointerdown", "b mousedown",
+                "b pointerup", "b mouseup", "b click"})
+    public void pointerCaptureOnce() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='p'><button id='b'>button</button></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var b = document.getElementById('b');\n"
+            + "  function watch(id) {\n"
+            + "    ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'focus',\n"
+            + "      'gotpointercapture', 'lostpointercapture'].forEach(function(type) {\n"
+            + "      document.getElementById(id).addEventListener(type, function(e) {\n"
+            + "        log(id + ' ' + type + (e.target.id == id ? '' : ' ' + e.target.id));\n"
+            + "      });\n"
+            + "    });\n"
+            + "  }\n"
+            + "  var first = true;\n"
+            + "  b.addEventListener('pointerdown', function(e) { if (first) { b.setPointerCapture(1); first = false; } });\n"
+            + "  watch('b');\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("b")).click();
+        driver.findElement(By.id("b")).click();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * The lostpointercapture event is fired for the document.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"p pointerdown b", "p mousedown b", "p gotpointercapture", "p pointerup", "lost true"})
+    public void pointerCaptureRemoved() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='p'><button id='b'>button</button></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var b = document.getElementById('b');\n"
+            + "  var p = document.getElementById('p');\n"
+            + "  function watch(id) {\n"
+            + "    ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'focus',\n"
+            + "      'gotpointercapture', 'lostpointercapture'].forEach(function(type) {\n"
+            + "      document.getElementById(id).addEventListener(type, function(e) {\n"
+            + "        log(id + ' ' + type + (e.target.id == id ? '' : ' ' + e.target.id));\n"
+            + "      });\n"
+            + "    });\n"
+            + "  }\n"
+            + "  b.addEventListener('pointerdown', function(e) { p.setPointerCapture(1); });\n"
+            + "  p.addEventListener('pointerup', function(e) { p.remove(); });\n"
+            + "  document.addEventListener('lostpointercapture', function(e) { log('lost ' + (e.target === document)); });\n"
+            + "  watch('p');\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("b")).click();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"gotpointercapture,true,true,true,false,true", "0,0,0,0", "1,mouse,true",
+                "lostpointercapture,true,true,true,false,true", "0,0,0,0", "1,mouse,true"})
+    public void pointerCaptureEventProperties() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='p'><button id='b'>button</button></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var b = document.getElementById('b');\n"
+            + "  b.addEventListener('pointerdown', function(e) { b.setPointerCapture(1); });\n"
+            + "  ['gotpointercapture', 'lostpointercapture'].forEach(function(type) {\n"
+            + "    b.addEventListener(type, function(e) {\n"
+            + "      log([e.type, e instanceof PointerEvent, e.isTrusted, e.bubbles, e.cancelable, e.composed].join());\n"
+            + "      log([e.button, e.buttons, e.pressure, e.detail].join());\n"
+            + "      log([e.pointerId, e.pointerType, e.isPrimary].join());\n"
+            + "    });\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("b")).click();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"undefined", "NotFoundError/DOMException", "NotFoundError/DOMException", "undefined",
+                "NotFoundError/DOMException", "false", "InvalidStateError/DOMException",
+                "NotFoundError/DOMException", "undefined", "false"})
+    public void pointerCaptureErrors() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='p'><button id='b'>button</button></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var b = document.getElementById('b');\n"
+            + "  function check(f) {\n"
+            + "    try {\n"
+            + "      log(f());\n"
+            + "    } catch(e) { logEx(e); }\n"
+            + "  }\n"
+            + "  var detached = document.createElement('div');\n"
+            + "  check(function() { return b.setPointerCapture(1); });\n"
+            + "  check(function() { return b.setPointerCapture(99); });\n"
+            + "  check(function() { return b.setPointerCapture('x'); });\n"
+            + "  check(function() { return b.releasePointerCapture(1); });\n"
+            + "  check(function() { return b.releasePointerCapture(99); });\n"
+            + "  check(function() { return b.hasPointerCapture(99); });\n"
+            + "  check(function() { return detached.setPointerCapture(1); });\n"
+            + "  check(function() { return detached.setPointerCapture(99); });\n"
+            + "  check(function() { return detached.releasePointerCapture(1); });\n"
+            + "  check(function() { return detached.hasPointerCapture(1); });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+}
