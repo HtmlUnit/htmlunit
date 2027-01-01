@@ -942,15 +942,19 @@ public class Event2Test extends WebDriverTestCase {
                 + "  window.addEventListener('beforeunload', unload1);\n"
                 + "  window.onbeforeunload = unload2\n"
                 + "  window.addEventListener('beforeunload', unload3);\n"
+                + "  document.title = sessionStorage.getItem('Log') || '';\n"
                 + "</script>\n"
                 + "</body></html>";
 
         final WebDriver driver = loadPage2(html);
         driver.findElement(By.id("tester")).click();
 
-        driver.switchTo().alert().accept();
-        Thread.sleep(200);
+        // the drivers of the real browsers accept the beforeunload dialog automatically (see the WebDriver spec)
+        if (!useRealBrowser()) {
+            driver.switchTo().alert().accept();
+        }
 
-        verifySessionStorage2(driver, getExpectedAlerts());
+        // the title is set by the reloaded page
+        verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
     }
 }
