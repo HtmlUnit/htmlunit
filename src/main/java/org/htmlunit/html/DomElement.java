@@ -1324,27 +1324,7 @@ public class DomElement extends DomNamespaceNode implements Element {
                 final PointerManager pointerManager = triggerMouseEvents && getPageWithPointer() != null
                                                         ? getPageWithPointer().getPointerManager() : null;
                 if (handleFocus && (pointerManager == null || !pointerManager.isFocusSuppressed())) {
-                    // give focus to current element (if possible) or only remove it from previous one
-                    DomElement elementToFocus = null;
-                    if (this instanceof SubmittableElement
-                        || this instanceof HtmlAnchor anchor
-                            && isAttributeDefined(anchor.getHrefAttribute())
-                        || this instanceof HtmlArea area
-                            && (isAttributeDefined(area.getHrefAttribute())
-                                || webClient.getBrowserVersion().hasFeature(JS_AREA_WITHOUT_HREF_FOCUSABLE))
-                        || this instanceof HtmlElement && ((HtmlElement) this).getTabIndex() != null) {
-                        elementToFocus = this;
-                    }
-                    else if (this instanceof HtmlOption option) {
-                        elementToFocus = option.getEnclosingSelect();
-                    }
-
-                    if (elementToFocus == null) {
-                        ((HtmlPage) page).setFocusedElement(null);
-                    }
-                    else {
-                        elementToFocus.focus();
-                    }
+                    focusByMouse();
                 }
 
                 if (triggerMouseEvents) {
@@ -1385,6 +1365,30 @@ public class DomElement extends DomNamespaceNode implements Element {
             }
 
             return (P) webClient.getCurrentWindow().getEnclosedPage();
+        }
+    }
+
+    private void focusByMouse() {
+        // give focus to current element (if possible) or only remove it from previous one
+        DomElement elementToFocus = null;
+        if (this instanceof SubmittableElement
+            || this instanceof HtmlAnchor anchor
+                && isAttributeDefined(anchor.getHrefAttribute())
+            || this instanceof HtmlArea area
+                && (isAttributeDefined(area.getHrefAttribute())
+                    || getPage().getWebClient().getBrowserVersion().hasFeature(JS_AREA_WITHOUT_HREF_FOCUSABLE))
+            || this instanceof HtmlElement && ((HtmlElement) this).getTabIndex() != null) {
+            elementToFocus = this;
+        }
+        else if (this instanceof HtmlOption option) {
+            elementToFocus = option.getEnclosingSelect();
+        }
+
+        if (elementToFocus == null) {
+            ((HtmlPage) getPage()).setFocusedElement(null);
+        }
+        else {
+            elementToFocus.focus();
         }
     }
 
@@ -1886,10 +1890,25 @@ public class DomElement extends DomNamespaceNode implements Element {
             return mouseDownPage;
         }
 
+        final HtmlPage htmlPage = getPageWithPointer();
+        if (htmlPage != null && !htmlPage.getPointerManager().isFocusSuppressed()
+                && isAttachedToPage() && !isDisabledElementAndDisabled()) {
+            focusByMouse();
+        }
+
         final Page mouseUpPage = mouseUp(shiftKey, ctrlKey, altKey, MouseEvent.BUTTON_RIGHT);
         if (mouseUpPage != getPage()) {
             LOG.debug("rightClick() is incomplete, as mouseUp() loaded a different page.");
             return mouseUpPage;
+        }
+
+        if (htmlPage != null) {
+            final Page auxClickPage = htmlPage.getPointerManager().auxClick(this, shiftKey, ctrlKey, altKey,
+                                            MouseEvent.BUTTON_RIGHT);
+            if (auxClickPage != getPage()) {
+                LOG.debug("rightClick() is incomplete, as the auxclick event loaded a different page.");
+                return auxClickPage;
+            }
         }
 
         return doMouseEvent(MouseEvent.TYPE_CONTEXT_MENU, shiftKey, ctrlKey, altKey, MouseEvent.BUTTON_RIGHT);

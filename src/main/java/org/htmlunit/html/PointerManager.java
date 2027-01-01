@@ -298,6 +298,26 @@ class PointerManager implements Serializable {
     }
 
     /**
+     * Fires the auxclick event; this replaces the click event if another button than the left one was used.
+     *
+     * @param element the clicked element
+     * @param shiftKey {@code true} if SHIFT is pressed
+     * @param ctrlKey {@code true} if CTRL is pressed
+     * @param altKey {@code true} if ALT is pressed
+     * @param button the button code
+     * @return the page that occupies the current window afterwards
+     */
+    Page auxClick(final DomElement element, final boolean shiftKey, final boolean ctrlKey,
+            final boolean altKey, final int button) {
+        final DomElement target = getClickTarget(element);
+        if (!target.isAttachedToPage()) {
+            return page_;
+        }
+        return getCurrentPage(target.fireEvent(new PointerEvent(target, Event.TYPE_AUXCLICK,
+                                                    shiftKey, ctrlKey, altKey, button, clickCount_)));
+    }
+
+    /**
      * Returns the pressed buttons.
      *
      * @return the bitmask of the pressed buttons

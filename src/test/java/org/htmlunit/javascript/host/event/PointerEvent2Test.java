@@ -1438,4 +1438,143 @@ public class PointerEvent2Test extends WebDriverTestCase {
             .perform();
         verifyTitle2(driver, getExpectedAlerts());
     }
+
+    /**
+     * There is an auxclick instead of the click event.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"pointerdown", "mousedown", "focus", "pointerup", "mouseup", "auxclick"})
+    public void rightClick() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<button id='b'>button</button>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var b = document.getElementById('b');\n"
+            + "  ['pointerdown', 'mousedown', 'focus', 'pointerup', 'mouseup', 'click', 'auxclick'].forEach(function(type) {\n"
+            + "    b.addEventListener(type, function(e) { log(type); });\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        new Actions(driver).contextClick(driver.findElement(By.id("b"))).perform();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * For Windows the contextmenu is the last event.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"pointerdown", "mousedown", "focus", "pointerup", "mouseup", "auxclick", "contextmenu"})
+    public void rightClickContextmenu() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<button id='b'>button</button>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var b = document.getElementById('b');\n"
+            + "  ['pointerdown', 'mousedown', 'focus', 'pointerup', 'mouseup', 'click', 'auxclick', 'contextmenu'].forEach(function(type) {\n"
+            + "    b.addEventListener(type, function(e) { log(type); });\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        new Actions(driver).contextClick(driver.findElement(By.id("b"))).perform();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * There are no mouse events, and the focus does not change.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"pointerdown", "pointerup", "auxclick"})
+    public void rightClickPreventDefault() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<button id='b'>button</button>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var b = document.getElementById('b');\n"
+            + "  ['pointerdown', 'mousedown', 'focus', 'pointerup', 'mouseup', 'click', 'auxclick'].forEach(function(type) {\n"
+            + "    b.addEventListener(type, function(e) { log(type); });\n"
+            + "  });\n"
+            + "  b.addEventListener('pointerdown', function(e) { e.preventDefault(); });\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        new Actions(driver).contextClick(driver.findElement(By.id("b"))).perform();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * The focus does not change.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"pointerdown", "mousedown", "pointerup", "mouseup", "auxclick"})
+    public void rightClickPreventDefaultMousedown() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<button id='b'>button</button>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var b = document.getElementById('b');\n"
+            + "  ['pointerdown', 'mousedown', 'focus', 'pointerup', 'mouseup', 'click', 'auxclick'].forEach(function(type) {\n"
+            + "    b.addEventListener(type, function(e) { log(type); });\n"
+            + "  });\n"
+            + "  b.addEventListener('mousedown', function(e) { e.preventDefault(); });\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        new Actions(driver).contextClick(driver.findElement(By.id("b"))).perform();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * There are no mousedown and mouseup events.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"pointerdown", "pointerup", "auxclick"})
+    public void rightClickDisabled() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<button id='b' disabled>button</button>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var b = document.getElementById('b');\n"
+            + "  ['pointerdown', 'mousedown', 'focus', 'pointerup', 'mouseup', 'click', 'auxclick'].forEach(function(type) {\n"
+            + "    b.addEventListener(type, function(e) { log(type); });\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        new Actions(driver).contextClick(driver.findElement(By.id("b"))).perform();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true,true,true,true,true", "2,0,1,0,1,mouse"})
+    public void auxclickProperties() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<button id='b'>button</button>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  document.getElementById('b').addEventListener('auxclick', function(e) {\n"
+            + "    log([e instanceof PointerEvent, e.isTrusted, e.bubbles, e.cancelable, e.composed].join());\n"
+            + "    log([e.button, e.buttons, e.detail, e.pressure, e.pointerId, e.pointerType].join());\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        new Actions(driver).contextClick(driver.findElement(By.id("b"))).perform();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
 }
