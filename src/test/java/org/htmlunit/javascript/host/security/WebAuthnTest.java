@@ -67,6 +67,14 @@ public class WebAuthnTest extends WebDriverTestCase {
     private final List<Runnable> cleanup_ = new ArrayList<>();
 
     /**
+     * {@inheritDoc}
+     */
+    @Override
+    protected boolean needVirtualAuthenticator() {
+        return true;
+    }
+
+    /**
      * @throws Exception if the test fails
      */
     @Test
@@ -157,10 +165,15 @@ public class WebAuthnTest extends WebDriverTestCase {
 
     /**
      * The signature counter of the registration.
+     * The counter of the virtual authenticator of Firefox starts with 0.
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts("1")
+    @Alerts(DEFAULT = "1",
+            FF = "0",
+            FF_ESR = "0")
+    @HtmlUnitNYI(FF = "1",
+            FF_ESR = "1")
     public void createSignCount() throws Exception {
         addVirtualAuthenticator(new VirtualAuthenticatorOptions());
         final String js =
@@ -173,10 +186,15 @@ public class WebAuthnTest extends WebDriverTestCase {
     }
 
     /**
+     * The virtual authenticator of Firefox supports only ES256.
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts("-257")
+    @Alerts(DEFAULT = "-257",
+            FF = "NotAllowedError/DOMException",
+            FF_ESR = "NotAllowedError/DOMException")
+    @HtmlUnitNYI(FF = "-257",
+            FF_ESR = "-257")
     public void createRs256() throws Exception {
         addVirtualAuthenticator(new VirtualAuthenticatorOptions());
         final String js =
@@ -206,16 +224,16 @@ public class WebAuthnTest extends WebDriverTestCase {
     }
 
     /**
-     * A real browser waits until the timeout if the user does not consent; the request is
-     * aborted after 500ms. HtmlUnit rejects the request at once.
+     * Chrome waits until the timeout if the user does not consent; the request is
+     * aborted after 500ms. HtmlUnit and the virtual authenticator of Firefox reject the request at once.
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts("AbortError/DOMException")
-    @HtmlUnitNYI(CHROME = "NotAllowedError/DOMException",
-            EDGE = "NotAllowedError/DOMException",
+    @Alerts(DEFAULT = "AbortError/DOMException",
             FF = "NotAllowedError/DOMException",
             FF_ESR = "NotAllowedError/DOMException")
+    @HtmlUnitNYI(CHROME = "NotAllowedError/DOMException",
+            EDGE = "NotAllowedError/DOMException")
     public void createUserNotConsenting() throws Exception {
         addVirtualAuthenticator(new VirtualAuthenticatorOptions()
                 .setIsUserConsenting(false));
@@ -263,11 +281,20 @@ public class WebAuthnTest extends WebDriverTestCase {
     }
 
     /**
+     * The virtual authenticator of Firefox always returns the user handle.
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"true", "[object AuthenticatorAssertionResponse]", "cross-platform", "null", "true",
-             "webauthn.get", "CQgHBg", "true", "false"})
+    @Alerts(DEFAULT = {"true", "[object AuthenticatorAssertionResponse]", "cross-platform", "null", "true",
+                       "webauthn.get", "CQgHBg", "true", "false"},
+            FF = {"true", "[object AuthenticatorAssertionResponse]", "cross-platform", "[object ArrayBuffer]", "true",
+                  "webauthn.get", "CQgHBg", "true", "false"},
+            FF_ESR = {"true", "[object AuthenticatorAssertionResponse]", "cross-platform", "[object ArrayBuffer]", "true",
+                      "webauthn.get", "CQgHBg", "true", "false"})
+    @HtmlUnitNYI(FF = {"true", "[object AuthenticatorAssertionResponse]", "cross-platform", "null", "true",
+                  "webauthn.get", "CQgHBg", "true", "false"},
+            FF_ESR = {"true", "[object AuthenticatorAssertionResponse]", "cross-platform", "null", "true",
+                      "webauthn.get", "CQgHBg", "true", "false"})
     public void get() throws Exception {
         addVirtualAuthenticator(new VirtualAuthenticatorOptions());
         final String js =
@@ -410,11 +437,20 @@ public class WebAuthnTest extends WebDriverTestCase {
     }
 
     /**
+     * The virtual authenticator of Firefox always returns the user handle.
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"authenticatorAttachment,clientExtensionResults,id,rawId,response,type",
-             "authenticatorData,clientDataJSON,signature", "true"})
+    @Alerts(DEFAULT = {"authenticatorAttachment,clientExtensionResults,id,rawId,response,type",
+                       "authenticatorData,clientDataJSON,signature", "true"},
+            FF = {"authenticatorAttachment,clientExtensionResults,id,rawId,response,type",
+                  "authenticatorData,clientDataJSON,signature,userHandle", "true"},
+            FF_ESR = {"authenticatorAttachment,clientExtensionResults,id,rawId,response,type",
+                      "authenticatorData,clientDataJSON,signature,userHandle", "true"})
+    @HtmlUnitNYI(FF = {"authenticatorAttachment,clientExtensionResults,id,rawId,response,type",
+                  "authenticatorData,clientDataJSON,signature", "true"},
+            FF_ESR = {"authenticatorAttachment,clientExtensionResults,id,rawId,response,type",
+                      "authenticatorData,clientDataJSON,signature", "true"})
     public void toJSONAuthentication() throws Exception {
         addVirtualAuthenticator(new VirtualAuthenticatorOptions());
         final String js =

@@ -265,9 +265,10 @@ public abstract class WebDriverTestCase extends WebTestCase {
 
     /**
      * The key of the driver cache for real browsers; the classic and the BiDi variant of a browser
-     * and the drivers configured for downloads need their own driver.
+     * and the drivers configured for downloads or for virtual authenticators need their own driver.
      */
-    protected record RealBrowserKey(BrowserVersion browserVersion, boolean bidi, boolean downloads) {
+    protected record RealBrowserKey(BrowserVersion browserVersion, boolean bidi, boolean downloads,
+            boolean virtualAuthenticator) {
     }
 
     /** The download directories of the real browsers (only used by tests that {@link #needDownloads()}). */
@@ -318,6 +319,16 @@ public abstract class WebDriverTestCase extends WebTestCase {
      * @return true if the test class needs download support
      */
     protected boolean needDownloads() {
+        return false;
+    }
+
+    /**
+     * Override this function in a test class that uses the virtual authenticators of the WebDriver.
+     * Firefox ignores them without a special configuration (on Windows the requests are sent to Windows Hello);
+     * such a browser is cached separately, so the tests without an authenticator are not affected.
+     * @return true if the test class needs virtual authenticators
+     */
+    protected boolean needVirtualAuthenticator() {
         return false;
     }
 
@@ -647,7 +658,9 @@ public abstract class WebDriverTestCase extends WebTestCase {
     }
 
     private RealBrowserKey realBrowserKey() {
-        return new RealBrowserKey(getBrowserVersion(), useBiDi(), needDownloads());
+        // all other browsers are using the virtual authenticators without any configuration
+        final boolean virtualAuthenticator = needVirtualAuthenticator() && getBrowserVersion().isFirefox();
+        return new RealBrowserKey(getBrowserVersion(), useBiDi(), needDownloads(), virtualAuthenticator);
     }
 
     /**
@@ -826,6 +839,11 @@ public abstract class WebDriverTestCase extends WebTestCase {
         // after a failed connection Firefox delays the next WebSocket to the same address, and this delay grows with
         // every failure; the tests share the browser, and therefore influence each other
         options.addPreference("network.websocket.delay-failed-reconnects", false);
+
+        if (needVirtualAuthenticator()) {
+            options.addPreference("security.webauth.webauthn_enable_softtoken", true);
+            options.addPreference("security.webauth.webauthn_enable_usbtoken", false);
+        }
 
         if (bidi) {
             options.setCapability("webSocketUrl", true);
