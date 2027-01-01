@@ -14,6 +14,9 @@
  */
 package org.htmlunit.javascript.host.event;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import org.htmlunit.corejs.javascript.Context;
 import org.htmlunit.corejs.javascript.Function;
 import org.htmlunit.corejs.javascript.NativeObject;
@@ -24,6 +27,7 @@ import org.htmlunit.html.DomNode;
 import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
+import org.htmlunit.javascript.configuration.JsxFunction;
 import org.htmlunit.javascript.configuration.JsxGetter;
 
 /**
@@ -51,6 +55,10 @@ public class PointerEvent extends MouseEvent {
     private double azimuthAngle_;
     private String pointerType_ = "";
     private boolean isPrimary_;
+
+    /** The events merged into this one, {@code null} if not initialized. */
+    private List<PointerEvent> coalescedEvents_;
+    private List<PointerEvent> predictedEvents_ = new ArrayList<>();
 
     /**
      * Default constructor.
@@ -100,12 +108,39 @@ public class PointerEvent extends MouseEvent {
             event.pointerType_ = (String) getValue(object, "pointerType", event.pointerType_);
             event.isPrimary_ = (boolean) getValue(object, "isPrimary", event.isPrimary_);
 
+            event.coalescedEvents_ = readEvents(scope, object, "coalescedEvents");
+            event.predictedEvents_ = readEvents(scope, object, "predictedEvents");
+
             if (object.has("tiltX", object) || object.has("tiltY", object)) {
                 event.altitudeAngle_ = 1.4105561004354874;
                 event.azimuthAngle_ = 0.8628261898537035;
             }
         }
         return event;
+    }
+
+    private static List<PointerEvent> readEvents(final VarScope scope, final ScriptableObject object,
+            final String name) {
+        final List<PointerEvent> events = new ArrayList<>();
+        final Object value = ScriptableObject.getProperty(object, name);
+        if (value == NOT_FOUND || JavaScriptEngine.isUndefined(value)) {
+            return events;
+        }
+
+        if (!(value instanceof Scriptable scriptable)
+                || !JavaScriptEngine.iterate(Context.getCurrentContext(), scope, scriptable, elem -> {
+                    if (!(elem instanceof PointerEvent pointerEvent)) {
+                        throw JavaScriptEngine.typeError("Failed to construct 'PointerEvent': Failed to read the '"
+                                + name + "' property from 'PointerEventInit': "
+                                + "Failed to convert value to 'PointerEvent'.");
+                    }
+                    events.add(pointerEvent);
+                })) {
+            throw JavaScriptEngine.typeError("Failed to construct 'PointerEvent': Failed to read the '"
+                    + name + "' property from 'PointerEventInit': "
+                    + "The provided value cannot be converted to a sequence.");
+        }
+        return events;
     }
 
     private static Object getValue(final ScriptableObject object, final String name, final Object defaulValue) {
@@ -307,5 +342,50 @@ public class PointerEvent extends MouseEvent {
         // dummy but valid regarding the spec
         // https://w3c.github.io/pointerevents/#dom-pointerevent-persistentdeviceid
         return 0d;
+    }
+
+    /**
+     * Returns the events merged into this one. HtmlUnit never merges events, therefore this is a
+     * single event for pointermove and an empty array for all others.
+     *
+     * @return the events merged into this one
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/PointerEvent/getCoalescedEvents">
+     *     MDN Documentation</a>
+     */
+    @JsxFunction
+    public Scriptable getCoalescedEvents() {
+        if (coalescedEvents_ == null) {
+            coalescedEvents_ = new ArrayList<>();
+            if (isIsTrusted() && TYPE_POINTERMOVE.equals(getType())) {
+                coalescedEvents_.add(createCoalescedEvent());
+            }
+        }
+        return JavaScriptEngine.newArray(getParentScope(), coalescedEvents_.toArray());
+    }
+
+    private PointerEvent createCoalescedEvent() {
+        final EventTarget target = (EventTarget) getTarget();
+        final PointerEvent event = new PointerEvent(target.getDomNodeOrDie(), getType(),
+                isShiftKey(), isCtrlKey(), isAltKey(), BUTTON_LEFT, (int) getDetail());
+        event.setButton(getButton());
+        event.setButtons(getButtons());
+        event.setPressure(pressure_);
+        event.setPositionSource(this);
+        event.setTarget(target);
+        event.setBubbles(false);
+        event.setCancelable(false);
+        return event;
+    }
+
+    /**
+     * Returns the events the browser expects to follow this one.
+     *
+     * @return the predicted events; only available for events created by a script
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/PointerEvent/getPredictedEvents">
+     *     MDN Documentation</a>
+     */
+    @JsxFunction
+    public Scriptable getPredictedEvents() {
+        return JavaScriptEngine.newArray(getParentScope(), predictedEvents_.toArray());
     }
 }

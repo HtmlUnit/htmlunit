@@ -17117,16 +17117,20 @@ public class ElementOwnPropertiesTest extends WebDriverTestCase {
                 + "height[GCE],isPrimary[GCE],persistentDeviceId[GCE],pointerId[GCE],pointerType[GCE],pressure[GCE],"
                 + "tangentialPressure[GCE],tiltX[GCE],tiltY[GCE],twist[GCE],"
                 + "width[GCE]")
-    @HtmlUnitNYI(CHROME = "altitudeAngle[GCE],azimuthAngle[GCE],constructor(),height[GCE],isPrimary[GCE],"
+    @HtmlUnitNYI(CHROME = "altitudeAngle[GCE],azimuthAngle[GCE],constructor(),getCoalescedEvents(),getPredictedEvents(),"
+                + "height[GCE],isPrimary[GCE],"
                 + "persistentDeviceId[GCE],pointerId[GCE],pointerType[GCE],pressure[GCE],"
                 + "tiltX[GCE],tiltY[GCE],width[GCE]",
-            EDGE = "altitudeAngle[GCE],azimuthAngle[GCE],constructor(),height[GCE],isPrimary[GCE],"
+            EDGE = "altitudeAngle[GCE],azimuthAngle[GCE],constructor(),getCoalescedEvents(),getPredictedEvents(),"
+                + "height[GCE],isPrimary[GCE],"
                 + "persistentDeviceId[GCE],pointerId[GCE],pointerType[GCE],pressure[GCE],"
                 + "tiltX[GCE],tiltY[GCE],width[GCE]",
-            FF = "altitudeAngle[GCE],azimuthAngle[GCE],constructor(),height[GCE],isPrimary[GCE],"
+            FF = "altitudeAngle[GCE],azimuthAngle[GCE],constructor(),getCoalescedEvents(),getPredictedEvents(),"
+                + "height[GCE],isPrimary[GCE],"
                 + "persistentDeviceId[GCE],pointerId[GCE],pointerType[GCE],pressure[GCE],"
                 + "tiltX[GCE],tiltY[GCE],width[GCE]",
-            FF_ESR = "altitudeAngle[GCE],azimuthAngle[GCE],constructor(),height[GCE],isPrimary[GCE],"
+            FF_ESR = "altitudeAngle[GCE],azimuthAngle[GCE],constructor(),getCoalescedEvents(),getPredictedEvents(),"
+                + "height[GCE],isPrimary[GCE],"
                 + "persistentDeviceId[GCE],pointerId[GCE],pointerType[GCE],pressure[GCE],"
                 + "tiltX[GCE],tiltY[GCE],width[GCE]")
     public void pointerEvent() throws Exception {

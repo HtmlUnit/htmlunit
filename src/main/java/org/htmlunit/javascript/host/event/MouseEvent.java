@@ -277,6 +277,15 @@ public class MouseEvent extends UIEvent {
     }
 
     /**
+     * Uses the position of another event.
+     *
+     * @param event the event with the position
+     */
+    void setPositionSource(final MouseEvent event) {
+        positionSource_ = event;
+    }
+
+    /**
      * The horizontal coordinate at which the event occurred relative to the DOM implementation's client area.
      * @return the horizontal coordinate
      */

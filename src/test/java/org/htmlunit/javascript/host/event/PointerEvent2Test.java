@@ -1577,4 +1577,110 @@ public class PointerEvent2Test extends WebDriverTestCase {
         new Actions(driver).contextClick(driver.findElement(By.id("b"))).perform();
         verifyTitle2(driver, getExpectedAlerts());
     }
+
+    /**
+     * Always empty, except for pointermove.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"pointerdown,0,0", "pointerup,0,0", "click,0,0"})
+    public void coalescedEvents() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='a'>a</div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  ['pointerdown', 'pointerup', 'click'].forEach(function(type) {\n"
+            + "    document.getElementById('a').addEventListener(type, function(e) {\n"
+            + "      log([type, e.getCoalescedEvents().length, e.getPredictedEvents().length].join());\n"
+            + "    });\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("a")).click();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true,false,true,false,true", "pointermove,true,a,false,false,-1,0,0", "1,mouse,true,true"})
+    public void coalescedEventsPointermove() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='a'>a</div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  document.getElementById('a').addEventListener('pointermove', function(e) {\n"
+            + "    var events = e.getCoalescedEvents();\n"
+            + "    log([Array.isArray(events), events === e.getCoalescedEvents(), events[0] === e.getCoalescedEvents()[0],\n"
+            + "          events[0] === e, events[0] instanceof PointerEvent].join());\n"
+            + "    var c = events[0];\n"
+            + "    log([c.type, c.isTrusted, c.target.id, c.bubbles, c.cancelable, c.button, c.buttons, c.pressure].join());\n"
+            + "    log([c.pointerId, c.pointerType, c.clientX == e.clientX, c.clientY == e.clientY].join());\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        new Actions(driver).moveToElement(driver.findElement(By.id("a"))).perform();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"0,0", "0,0", "0,0", "0,0", "2,1", "2,0", "true,true"})
+    public void coalescedEventsConstructor() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='a'>a</div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function info(e) {\n"
+            + "    log([e.getCoalescedEvents().length, e.getPredictedEvents().length].join());\n"
+            + "  }\n"
+            + "  var p1 = new PointerEvent('pointermove');\n"
+            + "  var p2 = new PointerEvent('pointermove');\n"
+            + "  info(p1);\n"
+            + "  info(new PointerEvent('pointermove', {}));\n"
+            + "  info(new PointerEvent('pointermove', { coalescedEvents: undefined }));\n"
+            + "  info(new PointerEvent('pointermove', { coalescedEvents: [] }));\n"
+            + "  info(new PointerEvent('pointerdown', { coalescedEvents: [p1, p2], predictedEvents: [p1] }));\n"
+            + "  info(new PointerEvent('pointerdown', { coalescedEvents: new Set([p1, p2]) }));\n"
+            + "  var e = new PointerEvent('pointermove', { coalescedEvents: [p1], predictedEvents: [p2] });\n"
+            + "  log([e.getCoalescedEvents()[0] === p1, e.getPredictedEvents()[0] === p2].join());\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"TypeError", "TypeError", "TypeError", "TypeError", "TypeError", "TypeError", "TypeError",
+                "TypeError", "TypeError", "TypeError", "TypeError", "TypeError", "TypeError", "TypeError"})
+    public void coalescedEventsConstructorInvalid() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='a'>a</div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  [null, 1, 'x', {}, [1], [null], [new Event('x')]].forEach(function(value) {\n"
+            + "    ['coalescedEvents', 'predictedEvents'].forEach(function(name) {\n"
+            + "      try {\n"
+            + "        var init = {};\n"
+            + "        init[name] = value;\n"
+            + "        new PointerEvent('pointermove', init);\n"
+            + "        log('created');\n"
+            + "      } catch(e) { logEx(e); }\n"
+            + "    });\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }
