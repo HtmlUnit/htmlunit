@@ -237,7 +237,7 @@ Checkstyle, PMD, `CodeStyleTest` and `ArchitectureTest` enforce most of these; t
 fails on violations. See also `src/site/xdoc/codingConventions.xml`.
 
 - Every file starts with the Apache license header with the current year
-  (`Copyright (c) 2002-2026 Gargoyle Software Inc.`).
+  (`Copyright (c) 2002-2027 Gargoyle Software Inc.`).
 - Four spaces, no tabs, lines of at most 120 characters, no wildcard imports.
 - `final` for parameters, local variables, fields and classes wherever possible.
 - Member fields end with an underscore (`isPrimary_`); static constants are upper case.
