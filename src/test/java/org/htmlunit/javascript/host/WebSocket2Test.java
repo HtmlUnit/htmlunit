@@ -20,6 +20,7 @@ import static org.htmlunit.util.PrimitiveWebSocketServer.frame;
 
 import java.net.InetAddress;
 import java.net.ServerSocket;
+import java.util.Arrays;
 
 import org.htmlunit.WebDriverTestCase;
 import org.htmlunit.junit.annotation.Alerts;
@@ -93,18 +94,32 @@ public class WebSocket2Test extends WebDriverTestCase {
     }
 
     /**
-     * The connection fails; the server gets the status code.
+     * Connects to a server that sends the data as soon as the connection is open. If the data is invalid and part
+     * of the response, it depends on the timing whether Firefox fires the open event.
+     * The last one of the alerts is the start of the frames received by the server.
      *
-     * @param expectedFrames the start of the frames received by the server
      * @param data the data sent by the server
      * @throws Exception if the test fails
      */
-    private void testFail(final String expectedFrames, final byte[]... data) throws Exception {
-        try (PrimitiveWebSocketServer server = new PrimitiveWebSocketServer("", concat(data))) {
-            test(server, "");
-            // the reason is different
+    private void testFrames(final byte[]... data) throws Exception {
+        final String[] expected = getExpectedAlerts();
+        final String expectedFrames = expected[expected.length - 1];
+        setExpectedAlerts(Arrays.copyOf(expected, expected.length - 1));
+
+        try (PrimitiveWebSocketServer server = new PrimitiveWebSocketServer(
+                new ServerSocket(0, 50, InetAddress.getByName("127.0.0.1")),
+                "101 Switching Protocols", "", concat(data), false, true)) {
+            test(server, "ws.send('start');");
+
             final String frames = server.waitForFrames(1);
-            assertTrue(frames, frames.startsWith(expectedFrames));
+            if (expectedFrames.isEmpty()) {
+                assertEquals("", frames);
+            }
+            else {
+                // the reason is different
+                assertTrue("'" + frames + "' does not start with '" + expectedFrames + "'",
+                        frames.startsWith(expectedFrames));
+            }
         }
     }
 
@@ -126,10 +141,21 @@ public class WebSocket2Test extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"GET /path?a=b HTTP/1.1", "Host", "Connection: Upgrade", "Pragma: no-cache", "Cache-Control: no-cache",
-             "User-Agent", "Upgrade: websocket", "Origin", "Sec-WebSocket-Version: 13",
-             "Accept-Encoding: gzip, deflate, br, zstd", "Accept-Language: en-US,en;q=0.9", "Sec-WebSocket-Key",
-             "Sec-WebSocket-Extensions: permessage-deflate; client_max_window_bits"})
+    @Alerts(DEFAULT = {"GET /path?a=b HTTP/1.1", "Host", "Connection: Upgrade", "Pragma: no-cache",
+                       "Cache-Control: no-cache", "User-Agent", "Upgrade: websocket", "Origin",
+                       "Sec-WebSocket-Version: 13", "Accept-Encoding: gzip, deflate, br, zstd",
+                       "Accept-Language: en-US,en;q=0.9", "Sec-WebSocket-Key",
+                       "Sec-WebSocket-Extensions: permessage-deflate; client_max_window_bits"},
+            FF = {"GET /path?a=b HTTP/1.1", "Host", "User-Agent", "Accept: */*", "Accept-Language: en-US,en;q=0.9",
+                  "Accept-Encoding: gzip, deflate, br, zstd", "Sec-WebSocket-Version: 13", "Origin",
+                  "Sec-WebSocket-Extensions: permessage-deflate", "Sec-WebSocket-Key", "Connection: Upgrade",
+                  "Sec-Fetch-Dest: empty", "Sec-Fetch-Mode: websocket", "Sec-Fetch-Site: same-site",
+                  "Pragma: no-cache", "Cache-Control: no-cache", "Upgrade: websocket"},
+            FF_ESR = {"GET /path?a=b HTTP/1.1", "Host", "User-Agent", "Accept: */*", "Accept-Language: en-US,en;q=0.9",
+                      "Accept-Encoding: gzip, deflate, br, zstd", "Sec-WebSocket-Version: 13", "Origin",
+                      "Sec-WebSocket-Extensions: permessage-deflate", "Sec-WebSocket-Key", "Connection: Upgrade",
+                      "Sec-Fetch-Dest: empty", "Sec-Fetch-Mode: websocket", "Sec-Fetch-Site: same-site",
+                      "Pragma: no-cache", "Cache-Control: no-cache", "Upgrade: websocket"})
     @HtmlUnitNYI(
             CHROME = {"GET /path?a=b HTTP/1.1", "Host", "Connection: Upgrade", "Pragma: no-cache",
                       "Cache-Control: no-cache", "User-Agent", "Upgrade: websocket", "Origin",
@@ -252,8 +278,14 @@ public class WebSocket2Test extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"open", "[permessage-deflate; server_no_context_takeover;client_max_window_bits=10]",
-             "text:Hello", "text:Hello", "text:Hello", "close:1000::true"})
+    @Alerts(DEFAULT = {"open", "[permessage-deflate; server_no_context_takeover;client_max_window_bits=10]",
+                       "text:Hello", "text:Hello", "text:Hello", "close:1000::true"},
+            FF = {"open", "[permessage-deflate]", "text:Hello", "text:Hello", "text:Hello", "close:1000::true"},
+            FF_ESR = {"open", "[permessage-deflate]", "text:Hello", "text:Hello", "text:Hello", "close:1000::true"})
+    @HtmlUnitNYI(FF = {"open", "[permessage-deflate; server_no_context_takeover;client_max_window_bits=10]",
+                       "text:Hello", "text:Hello", "text:Hello", "close:1000::true"},
+            FF_ESR = {"open", "[permessage-deflate; server_no_context_takeover;client_max_window_bits=10]",
+                      "text:Hello", "text:Hello", "text:Hello", "close:1000::true"})
     public void compressedParameters() throws Exception {
         try (PrimitiveWebSocketServer server = new PrimitiveWebSocketServer(
                 "Sec-WebSocket-Extensions: permessage-deflate; "
@@ -369,8 +401,8 @@ public class WebSocket2Test extends WebDriverTestCase {
     public void connectionLost() throws Exception {
         try (PrimitiveWebSocketServer server = new PrimitiveWebSocketServer(
                 new ServerSocket(0, 50, InetAddress.getByName("127.0.0.1")),
-                "101 Switching Protocols", "", concat(frame(0x81, "first"), bytes(0x81, 5, 'a')), true)) {
-            test(server, "");
+                "101 Switching Protocols", "", concat(frame(0x81, "first"), bytes(0x81, 5, 'a')), true, true)) {
+            test(server, "ws.send('start');");
         }
     }
 
@@ -378,139 +410,172 @@ public class WebSocket2Test extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"open", "error", "close:1006::false"})
+    @Alerts(DEFAULT = {"open", "error", "close:1006::false", "close:1002:"},
+            FF = {"open", "text:a", "close:1000::true", "close:1000:"},
+            FF_ESR = {"open", "text:a", "close:1000::true", "close:1000:"})
+    @HtmlUnitNYI(FF = {"open", "error", "close:1006::false", "close:1002:"},
+            FF_ESR = {"open", "error", "close:1006::false", "close:1002:"})
     public void maskedFrame() throws Exception {
-        testFail("close:1002:", bytes(0x81, 0x81, 1, 2, 3, 4, 5));
+        testFrames(bytes(0x81, 0x81, 1, 2, 3, 4, 'a' ^ 1), CLOSE);
     }
 
     /**
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"open", "error", "close:1006::false"})
+    @Alerts(DEFAULT = {"open", "error", "close:1006::false", "close:1002:"},
+            FF = {"open", "error", "close:1006::false", ""},
+            FF_ESR = {"open", "error", "close:1006::false", ""})
+    @HtmlUnitNYI(FF = {"open", "error", "close:1006::false", "close:1002:"},
+            FF_ESR = {"open", "error", "close:1006::false", "close:1002:"})
     public void reservedBit() throws Exception {
-        testFail("close:1002:", frame(0xc1, "a"));
+        testFrames(frame(0xc1, "a"));
     }
 
     /**
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"open", "error", "close:1006::false"})
+    @Alerts(DEFAULT = {"open", "error", "close:1006::false", "close:1002:"},
+            FF = {"open", "error", "close:1006::false", ""},
+            FF_ESR = {"open", "error", "close:1006::false", ""})
+    @HtmlUnitNYI(FF = {"open", "error", "close:1006::false", "close:1002:"},
+            FF_ESR = {"open", "error", "close:1006::false", "close:1002:"})
     public void unknownOpcode() throws Exception {
-        testFail("close:1002:", frame(0x83, "a"));
+        testFrames(frame(0x83, "a"));
     }
 
     /**
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"open", "error", "close:1006::false"})
+    @Alerts(DEFAULT = {"open", "error", "close:1006::false", "close:1002:"},
+            FF = {"open", "error", "close:1006::false", ""},
+            FF_ESR = {"open", "error", "close:1006::false", ""})
+    @HtmlUnitNYI(FF = {"open", "error", "close:1006::false", "close:1002:"},
+            FF_ESR = {"open", "error", "close:1006::false", "close:1002:"})
     public void unexpectedContinuation() throws Exception {
-        testFail("close:1002:", frame(0x80, "a"));
+        testFrames(frame(0x80, "a"));
     }
 
     /**
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"open", "error", "close:1006::false"})
+    @Alerts(DEFAULT = {"open", "error", "close:1006::false", "close:1002:"},
+            FF = {"open", "error", "close:1006::false", ""},
+            FF_ESR = {"open", "error", "close:1006::false", ""})
+    @HtmlUnitNYI(FF = {"open", "error", "close:1006::false", "close:1002:"},
+            FF_ESR = {"open", "error", "close:1006::false", "close:1002:"})
     public void messageNotComplete() throws Exception {
-        testFail("close:1002:", frame(0x01, "a"), frame(0x81, "b"));
+        testFrames(frame(0x01, "a"), frame(0x81, "b"));
     }
 
     /**
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"open", "error", "close:1006::false"})
+    @Alerts(DEFAULT = {"open", "error", "close:1006::false", "close:1002:"},
+            FF = {"open", "error", "close:1006::false", ""},
+            FF_ESR = {"open", "error", "close:1006::false", ""})
+    @HtmlUnitNYI(FF = {"open", "error", "close:1006::false", "close:1002:"},
+            FF_ESR = {"open", "error", "close:1006::false", "close:1002:"})
     public void fragmentedPing() throws Exception {
-        testFail("close:1002:", frame(0x09, "a"));
+        testFrames(frame(0x09, "a"));
     }
 
     /**
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts(DEFAULT = "close:1002:",
-            FF = "close:1007:",
-            FF_ESR = "close:1007:")
-    @HtmlUnitNYI(CHROME = "close:1007:", EDGE = "close:1007:")
+    @Alerts(DEFAULT = {"open", "error", "close:1006::false", "close:1002:"},
+            FF = {"open", "error", "close:1006::false", ""},
+            FF_ESR = {"open", "error", "close:1006::false", ""})
+    @HtmlUnitNYI(CHROME = {"open", "error", "close:1006::false", "close:1007:"},
+            EDGE = {"open", "error", "close:1006::false", "close:1007:"},
+            FF = {"open", "error", "close:1006::false", "close:1007:"},
+            FF_ESR = {"open", "error", "close:1006::false", "close:1007:"})
     public void invalidUtf8() throws Exception {
-        final String expectedFrame = getExpectedAlerts()[0];
-        setExpectedAlerts("open", "error", "close:1006::false");
-        testFail(expectedFrame, frame(0x81, bytes('a', 0xff)));
+        testFrames(frame(0x81, bytes('a', 0xff)));
     }
 
     /**
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"open", "close:1005::true"})
+    @Alerts({"open", "close:1005::true", "close:"})
     public void closeWithoutStatusCode() throws Exception {
-        testFail("close:", frame(0x88));
+        testFrames(frame(0x88));
     }
 
     /**
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"open", "close:1013:try again:true"})
+    @Alerts({"open", "close:1013:try again:true", "close:1013:"})
     public void closeTryAgainLater() throws Exception {
-        testFail("close:1013:", frame(0x88, concat(bytes(0x03, 0xf5), "try again".getBytes())));
+        testFrames(frame(0x88, concat(bytes(0x03, 0xf5), "try again".getBytes())));
     }
 
     /**
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"open", "error", "close:1006::false"})
+    @Alerts(DEFAULT = {"open", "error", "close:1006::false", "close:1002:"},
+            FF = {"open", "close:1005::true", "close:"},
+            FF_ESR = {"open", "close:1005::true", "close:"})
+    @HtmlUnitNYI(FF = {"open", "error", "close:1006::false", "close:1002:"},
+            FF_ESR = {"open", "error", "close:1006::false", "close:1002:"})
     public void closeInvalidLength() throws Exception {
-        testFail("close:1002:", frame(0x88, bytes(3)));
+        testFrames(frame(0x88, bytes(3)));
     }
 
     /**
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"open", "error", "close:1006::false"})
+    @Alerts(DEFAULT = {"open", "error", "close:1006::false", "close:1002:"},
+            FF = {"open", "close:1005::true", "close:"},
+            FF_ESR = {"open", "close:1005::true", "close:"})
+    @HtmlUnitNYI(FF = {"open", "error", "close:1006::false", "close:1002:"},
+            FF_ESR = {"open", "error", "close:1006::false", "close:1002:"})
     public void closeReservedStatusCode() throws Exception {
-        testFail("close:1002:", frame(0x88, bytes(0x03, 0xed)));
+        testFrames(frame(0x88, bytes(0x03, 0xed)));
     }
 
     /**
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"open", "close:999::true"})
+    @Alerts({"open", "close:999::true", "close:999:"})
     public void closeStatusCode999() throws Exception {
-        testFail("close:999:", frame(0x88, bytes(0x03, 0xe7)));
+        testFrames(frame(0x88, bytes(0x03, 0xe7)));
     }
 
     /**
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"open", "close:1004::true"})
+    @Alerts({"open", "close:1004::true", "close:1004:"})
     public void closeStatusCode1004() throws Exception {
-        testFail("close:1004:", frame(0x88, bytes(0x03, 0xec)));
+        testFrames(frame(0x88, bytes(0x03, 0xec)));
     }
 
     /**
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"open", "close:2999::true"})
+    @Alerts({"open", "close:2999::true", "close:2999:"})
     public void closeStatusCode2999() throws Exception {
-        testFail("close:2999:", frame(0x88, bytes(0x0b, 0xb7)));
+        testFrames(frame(0x88, bytes(0x0b, 0xb7)));
     }
 
     /**
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"open", "close:5000::true"})
+    @Alerts({"open", "close:5000::true", "close:5000:"})
     public void closeStatusCode5000() throws Exception {
-        testFail("close:5000:", frame(0x88, bytes(0x13, 0x88)));
+        testFrames(frame(0x88, bytes(0x13, 0x88)));
     }
 }

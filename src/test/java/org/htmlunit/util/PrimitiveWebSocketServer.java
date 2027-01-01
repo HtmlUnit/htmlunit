@@ -46,6 +46,7 @@ public final class PrimitiveWebSocketServer implements AutoCloseable {
     private final String headers_;
     private final byte[] data_;
     private final boolean closeConnection_;
+    private final boolean waitForMessage_;
 
     private final List<String> requests_ = Collections.synchronizedList(new ArrayList<>());
     private final List<String> frames_ = Collections.synchronizedList(new ArrayList<>());
@@ -73,11 +74,28 @@ public final class PrimitiveWebSocketServer implements AutoCloseable {
      */
     public PrimitiveWebSocketServer(final ServerSocket serverSocket, final String status, final String headers,
             final byte[] data, final boolean closeConnection) {
+        this(serverSocket, status, headers, data, closeConnection, false);
+    }
+
+    /**
+     * Ctor.
+     *
+     * @param serverSocket the socket to use
+     * @param status the status code and the message of the answer
+     * @param headers additional headers of the answer, every line has to end with CRLF
+     * @param data the data
+     * @param closeConnection whether to close the connection after sending the data
+     * @param waitForMessage whether to send the data not together with the answer, but after the
+     *        first message from the client (this message is not part of {@link #getFrames()})
+     */
+    public PrimitiveWebSocketServer(final ServerSocket serverSocket, final String status, final String headers,
+            final byte[] data, final boolean closeConnection, final boolean waitForMessage) {
         serverSocket_ = serverSocket;
         status_ = status;
         headers_ = headers;
         data_ = data;
         closeConnection_ = closeConnection;
+        waitForMessage_ = waitForMessage;
 
         start("PrimitiveWebSocketServer", () -> {
             while (!serverSocket_.isClosed()) {
@@ -219,8 +237,18 @@ public final class PrimitiveWebSocketServer implements AutoCloseable {
             requests_.add(request.toString());
 
             final OutputStream out = socket.getOutputStream();
-            // one packet
-            out.write(concat(response(request.toString(), status_, headers_), data_));
+            final byte[] response = response(request.toString(), status_, headers_);
+            if (waitForMessage_) {
+                out.write(response);
+                out.flush();
+                readFrame(in, out);
+                frames_.clear();
+                out.write(data_);
+            }
+            else {
+                // one packet
+                out.write(concat(response, data_));
+            }
             out.flush();
             if (closeConnection_) {
                 return;
