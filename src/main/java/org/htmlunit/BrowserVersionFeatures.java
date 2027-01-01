@@ -199,6 +199,10 @@ public enum BrowserVersionFeatures {
     @BrowserFeature({CHROME, EDGE})
     HTMLELEMENT_LOADING_AUTO,
 
+    /** Removing the popover attribute drops the toggle event that is not fired so far. */
+    @BrowserFeature({FF, FF_ESR})
+    HTMLELEMENT_POPOVER_REMOVED_DROPS_TOGGLE_EVENT,
+
     /** The property popoverTargetAction is empty (instead of 'toggle') if there is no attribute. */
     @BrowserFeature({FF, FF_ESR})
     HTMLELEMENT_POPOVER_TARGET_ACTION_EMPTY,

@@ -9672,16 +9672,18 @@ public class HTMLElementTest extends WebDriverTestCase {
     }
 
     /**
+     * The toggle event is fired later; Firefox drops this event if the attribute is removed.
+     *
      * @throws Exception if the test fails
      */
     @Test
     @Alerts(DEFAULT = {"a beforetoggle closed>open", "a true block", "a beforetoggle open>closed", "a false none",
                        "a beforetoggle closed>open", "a beforetoggle open>closed", "a false block",
-                       "a toggle closed>closed"},
+                       "a toggle closed>closed", "done"},
             FF = {"a beforetoggle closed>open", "a true block", "a beforetoggle open>closed", "a false none",
-                  "a beforetoggle closed>open", "a beforetoggle open>closed", "a false block"},
+                  "a beforetoggle closed>open", "a beforetoggle open>closed", "a false block", "done"},
             FF_ESR = {"a beforetoggle closed>open", "a true block", "a beforetoggle open>closed", "a false none",
-                      "a beforetoggle closed>open", "a beforetoggle open>closed", "a false block"})
+                      "a beforetoggle closed>open", "a beforetoggle open>closed", "a false block", "done"})
     public void popoverTypeChanged() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head><script>\n"
@@ -9707,6 +9709,140 @@ public class HTMLElementTest extends WebDriverTestCase {
             + "    a.showPopover();\n"
             + "    a.popover = null;\n"
             + "    state('a');\n"
+            + "    setTimeout(() => log('done'), 200);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <div id='a' popover>a</div>\n"
+            + "</body>\n"
+            + "</html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+    }
+
+    /**
+     * The toggle event is not dropped, the element is still a popover.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"a beforetoggle closed>open", "a beforetoggle open>closed", "a false none",
+                "a toggle closed>closed", "done"})
+    public void popoverTypeChangedToManual() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function init() {\n"
+            + "    document.querySelectorAll('[popover]').forEach(e => {\n"
+            + "      ['beforetoggle', 'toggle'].forEach(t => e.addEventListener(t,\n"
+            + "          ev => log(e.id + ' ' + t + ' ' + ev.oldState + '>' + ev.newState)));\n"
+            + "    });\n"
+            + "  }\n"
+            + "  function state(...ids) {\n"
+            + "    log(ids.map(i => i + ' ' + document.getElementById(i).matches(':popover-open')\n"
+            + "          + ' ' + getComputedStyle(document.getElementById(i)).display).join(', '));\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    init();\n"
+            + "    var a = document.getElementById('a');\n"
+            + "    a.showPopover();\n"
+            + "    a.popover = 'manual';\n"
+            + "    state('a');\n"
+            + "    setTimeout(() => log('done'), 200);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <div id='a' popover>a</div>\n"
+            + "</body>\n"
+            + "</html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+    }
+
+    /**
+     * Firefox drops the toggle event also if the popover is already hidden.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"a beforetoggle closed>open", "a beforetoggle open>closed", "a false block",
+                       "a toggle closed>closed", "done"},
+            FF = {"a beforetoggle closed>open", "a beforetoggle open>closed", "a false block", "done"},
+            FF_ESR = {"a beforetoggle closed>open", "a beforetoggle open>closed", "a false block", "done"})
+    public void popoverAttributeRemovedAfterHide() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function init() {\n"
+            + "    document.querySelectorAll('[popover]').forEach(e => {\n"
+            + "      ['beforetoggle', 'toggle'].forEach(t => e.addEventListener(t,\n"
+            + "          ev => log(e.id + ' ' + t + ' ' + ev.oldState + '>' + ev.newState)));\n"
+            + "    });\n"
+            + "  }\n"
+            + "  function state(...ids) {\n"
+            + "    log(ids.map(i => i + ' ' + document.getElementById(i).matches(':popover-open')\n"
+            + "          + ' ' + getComputedStyle(document.getElementById(i)).display).join(', '));\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    init();\n"
+            + "    var a = document.getElementById('a');\n"
+            + "    a.showPopover();\n"
+            + "    a.hidePopover();\n"
+            + "    a.removeAttribute('popover');\n"
+            + "    state('a');\n"
+            + "    setTimeout(() => log('done'), 200);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <div id='a' popover>a</div>\n"
+            + "</body>\n"
+            + "</html>";
+
+        final WebDriver driver = loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+    }
+
+    /**
+     * In Chrome the event of the removed popover is fired also.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"a beforetoggle closed>open", "a beforetoggle open>closed", "a beforetoggle closed>open",
+                       "a true block", "a toggle closed>closed", "a toggle closed>open", "done"},
+            FF = {"a beforetoggle closed>open", "a beforetoggle open>closed", "a beforetoggle closed>open",
+                  "a true block", "a toggle closed>open", "done"},
+            FF_ESR = {"a beforetoggle closed>open", "a beforetoggle open>closed", "a beforetoggle closed>open",
+                      "a true block", "a toggle closed>open", "done"})
+    @HtmlUnitNYI(CHROME = {"a beforetoggle closed>open", "a beforetoggle open>closed", "a beforetoggle closed>open",
+                           "a true block", "a toggle closed>open", "done"},
+            EDGE = {"a beforetoggle closed>open", "a beforetoggle open>closed", "a beforetoggle closed>open",
+                    "a true block", "a toggle closed>open", "done"})
+    public void popoverAttributeRemovedAndAdded() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function init() {\n"
+            + "    document.querySelectorAll('[popover]').forEach(e => {\n"
+            + "      ['beforetoggle', 'toggle'].forEach(t => e.addEventListener(t,\n"
+            + "          ev => log(e.id + ' ' + t + ' ' + ev.oldState + '>' + ev.newState)));\n"
+            + "    });\n"
+            + "  }\n"
+            + "  function state(...ids) {\n"
+            + "    log(ids.map(i => i + ' ' + document.getElementById(i).matches(':popover-open')\n"
+            + "          + ' ' + getComputedStyle(document.getElementById(i)).display).join(', '));\n"
+            + "  }\n"
+            + "  function test() {\n"
+            + "    init();\n"
+            + "    var a = document.getElementById('a');\n"
+            + "    a.showPopover();\n"
+            + "    a.removeAttribute('popover');\n"
+            + "    a.popover = 'auto';\n"
+            + "    a.showPopover();\n"
+            + "    state('a');\n"
+            + "    setTimeout(() => log('done'), 200);\n"
             + "  }\n"
             + "</script></head>\n"
             + "<body onload='test()'>\n"

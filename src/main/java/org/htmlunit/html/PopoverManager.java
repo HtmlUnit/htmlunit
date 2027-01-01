@@ -14,6 +14,8 @@
  */
 package org.htmlunit.html;
 
+import static org.htmlunit.BrowserVersionFeatures.HTMLELEMENT_POPOVER_REMOVED_DROPS_TOGGLE_EVENT;
+
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -256,6 +258,12 @@ class PopoverManager implements Serializable {
         if (popover != null && !popover.type().equals(getType(element))) {
             hide(element, true, null);
             page_.clearComputedStyles();
+        }
+
+        if (getType(element) == null
+                && page_.getWebClient().getBrowserVersion()
+                        .hasFeature(HTMLELEMENT_POPOVER_REMOVED_DROPS_TOGGLE_EVENT)) {
+            pendingToggles_.remove(element);
         }
     }
 
