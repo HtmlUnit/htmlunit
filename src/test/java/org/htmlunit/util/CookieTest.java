@@ -109,10 +109,12 @@ public class CookieTest {
      */
     @Test
     public void string() throws Exception {
-        final Cookie cookie = new Cookie("localhost", "Name ", "Value ", "/Path  x ", new Date(1234567890),
+        final Date expires = new Date(1234567890);
+        final Cookie cookie = new Cookie("localhost", "Name ", "Value ", "/Path  x ", expires,
                 true, true, "SameSite");
 
         assertEquals("Name =Value ;domain=localhost;path=/Path  x ;"
-                + "expires=Thu Jan 15 07:56:07 CET 1970;secure;httpOnly;sameSite=SameSite", cookie.toString());
+                // Date.toString() uses the time zone of the machine
+                + "expires=" + expires + ";secure;httpOnly;sameSite=SameSite", cookie.toString());
     }
 }
