@@ -43,12 +43,6 @@ public class HTMLHtmlElement extends HTMLElement {
 
     /** {@inheritDoc} */
     @Override
-    public Object getParentNode() {
-        return getWindow().getDocument_js();
-    }
-
-    /** {@inheritDoc} */
-    @Override
     public int getClientWidth() {
         if (isWithoutWindow()) {
             return 0;

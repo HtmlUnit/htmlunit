@@ -266,4 +266,100 @@ public class HTMLHtmlElementTest extends WebDriverTestCase {
               + "</script></body></html>";
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true", "null", "true", "null", "false", "true"})
+    public void parentNode() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function p(node) { return node ? node.nodeName : 'null'; }\n"
+            + "\n"
+            + "  function test() {\n"
+            + "    var html = document.documentElement;\n"
+            + "    log(html.parentNode === document);\n"
+            + "    log(html.parentElement);\n"
+            + "    log(html.isConnected);\n"
+            + "    document.removeChild(html);\n"
+            + "    // the title needs the html element\n"
+            + "    var parent = html.parentNode;\n"
+            + "    var connected = html.isConnected;\n"
+            + "    document.appendChild(html);\n"
+            + "    log(parent);\n"
+            + "    log(connected);\n"
+            + "    log(html.parentNode === document);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"null", "null", "false", "BODY", "BODY", "null", "null", "null"})
+    public void parentNodeCreated() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function p(node) { return node ? node.nodeName : 'null'; }\n"
+            + "\n"
+            + "  function test() {\n"
+            + "    var html = document.createElement('html');\n"
+            + "    log(html.parentNode);\n"
+            + "    log(html.parentElement);\n"
+            + "    log(html.isConnected);\n"
+            + "    document.body.appendChild(html);\n"
+            + "    log(p(html.parentNode));\n"
+            + "    log(p(html.parentElement));\n"
+            + "    html.parentNode.removeChild(html);\n"
+            + "    log(html.parentNode);\n"
+            + "\n"
+            + "    html = document.documentElement.cloneNode(false);\n"
+            + "    log(html.parentNode);\n"
+            + "    html.remove();\n"
+            + "    log(html.parentNode);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true", "true", "true"})
+    public void parentNodeOtherDocument() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function p(node) { return node ? node.nodeName : 'null'; }\n"
+            + "\n"
+            + "  function test() {\n"
+            + "    var doc = document.implementation.createHTMLDocument('');\n"
+            + "    log(doc.documentElement.parentNode === doc);\n"
+            + "    doc = new DOMParser().parseFromString('<p>x</p>', 'text/html');\n"
+            + "    log(doc.documentElement.parentNode === doc);\n"
+            + "    doc = document.getElementById('f').contentWindow.document;\n"
+            + "    log(doc.documentElement.parentNode === doc);\n"
+            + "  }\n"
+            + "</script></head>\n"
+            + "<body onload='test()'>\n"
+            + "  <iframe id='f'></iframe>\n"
+            + "</body>\n"
+            + "</html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }
