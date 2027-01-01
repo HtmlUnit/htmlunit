@@ -203,7 +203,11 @@ public class ResizeObserverTest extends WebDriverTestCase {
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts({"[object ResizeObserverEntry]", "[object DOMRectReadOnly]", "[object ResizeObserverSize]"})
+    @Alerts(DEFAULT = {"[object ResizeObserverEntry]", "[object DOMRectReadOnly]", "[object ResizeObserverSize]"},
+            FF = {"[object ResizeObserverEntry]", "[object DOMRect]", "[object ResizeObserverSize]"},
+            FF_ESR = {"[object ResizeObserverEntry]", "[object DOMRect]", "[object ResizeObserverSize]"})
+    @HtmlUnitNYI(FF = {"[object ResizeObserverEntry]", "[object DOMRectReadOnly]", "[object ResizeObserverSize]"},
+            FF_ESR = {"[object ResizeObserverEntry]", "[object DOMRectReadOnly]", "[object ResizeObserverSize]"})
     public void entryTypes() throws Exception {
         test(DIV,
             "  new ResizeObserver(function(entries) {\n"
