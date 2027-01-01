@@ -543,6 +543,32 @@ public class DedicatedWorkerGlobalScope extends WorkerGlobalScope {
     }
 
     /**
+     * Cancels a timeout set with
+     * {@link #setTimeout(Context, VarScope, Scriptable, Object[], Function)}; unknown ids are ignored.
+     *
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/WorkerGlobalScope/clearTimeout">MDN Documentation</a>
+     *
+     * @param timeoutId the id of the timeout
+     */
+    @JsxFunction(length = 0)
+    public void clearTimeout(final int timeoutId) {
+        owningWindow_.clearTimeout(timeoutId);
+    }
+
+    /**
+     * Cancels an interval set with
+     * {@link #setInterval(Context, VarScope, Scriptable, Object[], Function)}; unknown ids are ignored.
+     *
+     * @see <a href="https://developer.mozilla.org/en-US/docs/Web/API/WorkerGlobalScope/clearInterval">MDN Documentation</a>
+     *
+     * @param intervalId the id of the interval
+     */
+    @JsxFunction(length = 0)
+    public void clearInterval(final int intervalId) {
+        owningWindow_.clearInterval(intervalId);
+    }
+
+    /**
      * Returns the prototype object corresponding to the specified HtmlUnit class inside the worker scope.
      *
      * @param jsClass the class whose prototype is to be returned

@@ -9,6 +9,9 @@
     <body>
         <release version="6.0.0" date="xxxx xx, 2026" description="HttpClient 5, HTTP/2, JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                Worker: clearTimeout() and clearInterval() are available in the worker.
+            </action>
+            <action type="fix" dev="rbri">
                 Worker: Firefox does not start a worker if the script has no JavaScript mime type,
                 the error event is fired.
             </action>

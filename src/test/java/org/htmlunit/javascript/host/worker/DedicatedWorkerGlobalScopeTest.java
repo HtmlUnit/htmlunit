@@ -145,10 +145,12 @@ public class DedicatedWorkerGlobalScopeTest extends WebDriverTestCase {
     }
 
     /**
+     * The interval is cleared by the first call.
+     *
      * @throws Exception if the test fails
      */
     @Test
-    @Alerts("Received: interval")
+    @Alerts({"Received: interval", "Received: done"})
     public void selfSetInterval() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><body><script>\n"
@@ -164,7 +166,96 @@ public class DedicatedWorkerGlobalScopeTest extends WebDriverTestCase {
         final String workerJs = "var id = self.setInterval(function() {\n"
                 + "  postMessage('interval');\n"
                 + "  clearInterval(id);\n"
+                + "  setTimeout(function() { postMessage('done'); }, 200);\n"
                 + "}, 10);\n";
+
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "worker.js"), workerJs, MimeType.TEXT_JAVASCRIPT);
+
+        loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, getWebDriver(), getExpectedAlerts());
+    }
+
+    /**
+     * The interval is cleared before the first call.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("Received: done")
+    public void selfClearInterval() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "try {\n"
+            + "  var myWorker = new Worker('worker.js');\n"
+            + "  myWorker.onmessage = function(e) {\n"
+            + "    log('Received: ' + e.data);\n"
+            + "  };\n"
+            + "} catch(e) { logEx(e); }\n"
+            + "</script></body></html>\n";
+
+        final String workerJs = "var id = self.setInterval(function() { postMessage('interval'); }, 50);\n"
+                + "self.clearInterval(id);\n"
+                + "setTimeout(function() { postMessage('done'); }, 300);\n";
+
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "worker.js"), workerJs, MimeType.TEXT_JAVASCRIPT);
+
+        loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, getWebDriver(), getExpectedAlerts());
+    }
+
+    /**
+     * The timeout is cleared before the call.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("Received: done")
+    public void selfClearTimeout() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "try {\n"
+            + "  var myWorker = new Worker('worker.js');\n"
+            + "  myWorker.onmessage = function(e) {\n"
+            + "    log('Received: ' + e.data);\n"
+            + "  };\n"
+            + "} catch(e) { logEx(e); }\n"
+            + "</script></body></html>\n";
+
+        final String workerJs = "var id = self.setTimeout(function() { postMessage('timeout'); }, 50);\n"
+                + "self.clearTimeout(id);\n"
+                + "setTimeout(function() { postMessage('done'); }, 300);\n";
+
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "worker.js"), workerJs, MimeType.TEXT_JAVASCRIPT);
+
+        loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, getWebDriver(), getExpectedAlerts());
+    }
+
+    /**
+     * Unknown ids are ignored.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"Received: undefined", "Received: undefined", "Received: undefined", "Received: 0 0"})
+    public void clearUnknownId() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body><script>\n"
+            + LOG_TITLE_FUNCTION
+            + "try {\n"
+            + "  var myWorker = new Worker('worker.js');\n"
+            + "  myWorker.onmessage = function(e) {\n"
+            + "    log('Received: ' + e.data);\n"
+            + "  };\n"
+            + "} catch(e) { logEx(e); }\n"
+            + "</script></body></html>\n";
+
+        final String workerJs = "postMessage('' + clearTimeout(0));\n"
+                + "postMessage('' + clearInterval(-1));\n"
+                + "postMessage('' + clearTimeout());\n"
+                + "postMessage(clearTimeout.length + ' ' + clearInterval.length);\n";
 
         getMockWebConnection().setResponse(new URL(URL_FIRST, "worker.js"), workerJs, MimeType.TEXT_JAVASCRIPT);
 
