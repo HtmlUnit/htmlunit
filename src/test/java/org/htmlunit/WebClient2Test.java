@@ -30,6 +30,8 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 import org.apache.commons.lang3.SerializationUtils;
 import org.htmlunit.html.HtmlPage;
@@ -37,6 +39,7 @@ import org.htmlunit.html.parser.HTMLParserListener;
 import org.htmlunit.http.Cookie;
 import org.htmlunit.junit.annotation.Alerts;
 import org.htmlunit.junit.annotation.HtmlUnitNYI;
+import org.htmlunit.util.MimeType;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -450,6 +453,8 @@ public class WebClient2Test extends SimpleWebTestCase {
     }
 
     /**
+     * The script of page 1 is still running when page 2 arrives; page 1 is not replaced before the script is done.
+     *
      * @throws Exception if something goes wrong
      */
     @Test
@@ -459,28 +464,24 @@ public class WebClient2Test extends SimpleWebTestCase {
             + "<html>\n"
             + "<head>"
             + "  <title>Page 1</title>\n"
-            + "</head>\n"
-            + "<body>\n"
             + "  <script>\n"
             + "    function loadExtraContent() {\n"
-            + "      window.name += 'loadExtraContent started at ' + window.document.title;"
-            + "      for (var i = 0; i < 7000; i++) {\n"
-            + "        try {\n"
-            + "          var p = document.createElement('p');\n"
-            + "          p.innerHTML = 'new content';\n"
-            + "          var body = document.querySelector('body');\n"
-            + "          if (body) { body.appendChild(p); }\n"
-            + "        } catch(e) {\n"
-            + "          var now = new Date().getTime();\n"
-            + "          while(new Date().getTime() < now + 100) { /* Do nothing */ }\n"
-            + "        }\n"
-            + "      }\n"
-            + "      window.name += ' loadExtraContent finished at ' + window.document.title;"
-            + "    }\n"
+            + "      window.name += 'loadExtraContent started at ' + window.document.title;\n"
+            // blocks until page 2 is requested
+            + "      var xhr = new XMLHttpRequest();\n"
+            + "      xhr.open('GET', 'block', false);\n"
+            + "      xhr.send();\n"
 
-            + "    setTimeout(loadExtraContent, 1);"
+            + "      for (var i = 0; i < 100; i++) {\n"
+            + "        var p = document.createElement('p');\n"
+            + "        p.innerHTML = 'new content';\n"
+            + "        document.body.appendChild(p);\n"
+            + "      }\n"
+            + "      window.name += ' loadExtraContent finished at ' + window.document.title;\n"
+            + "    }\n"
             + "  </script>\n"
-            + "</body>\n"
+            + "</head>\n"
+            + "<body></body>\n"
             + "</html>";
 
         final String htmlContent2 = DOCTYPE_HTML
@@ -494,24 +495,49 @@ public class WebClient2Test extends SimpleWebTestCase {
             + "</body>\n"
             + "</html>";
 
-        final WebClient client = getWebClient();
+        final URL blockUrl = new URL(URL_FIRST, "block");
+        final CountDownLatch scriptStarted = new CountDownLatch(1);
+        final CountDownLatch page2Requested = new CountDownLatch(1);
 
-        final MockWebConnection webConnection = new MockWebConnection();
-        webConnection.setDefaultResponse(htmlContent1);
+        final MockWebConnection webConnection = new MockWebConnection() {
+            @Override
+            public WebResponse getResponse(final WebRequest request) throws IOException {
+                try {
+                    if (blockUrl.toExternalForm().equals(request.getUrl().toExternalForm())) {
+                        scriptStarted.countDown();
+                        page2Requested.await(10, TimeUnit.SECONDS);
+                        // some time for the other thread to replace the page
+                        Thread.sleep(200);
+                    }
+                    else if (URL_SECOND.toExternalForm().equals(request.getUrl().toExternalForm())) {
+                        page2Requested.countDown();
+                    }
+                }
+                catch (final InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+                return super.getResponse(request);
+            }
+        };
+        webConnection.setResponse(URL_FIRST, htmlContent1);
         webConnection.setResponse(URL_SECOND, htmlContent2);
+        webConnection.setResponse(blockUrl, "", MimeType.TEXT_PLAIN);
+
+        final WebClient client = getWebClient();
         client.setWebConnection(webConnection);
 
-        // Load page 1. Has a setTimeout(...) function
+        // start the job after the page is loaded, a running script blocks the processing of the load event
         final HtmlPage page1 = client.getPage(URL_FIRST);
-        assertEquals(getExpectedAlerts()[0], () -> page1.getEnclosingWindow().getName(), DEFAULT_WAIT_TIME);
+        page1.executeJavaScript("setTimeout(loadExtraContent, 1);");
+        assertTrue(scriptStarted.await(10, TimeUnit.SECONDS));
+        assertEquals(getExpectedAlerts()[0], page1.getEnclosingWindow().getName());
 
-        // Immediately load page 2. Timeout function was triggered already
         final HtmlPage page2 = client.getPage(URL_SECOND);
-        assertEquals(getExpectedAlerts()[0] + getExpectedAlerts()[1],
-                () -> page1.getEnclosingWindow().getName(), DEFAULT_WAIT_TIME.multipliedBy(4));
+        assertEquals(getExpectedAlerts()[0] + getExpectedAlerts()[1], page1.getEnclosingWindow().getName());
 
-        // Fails: return 98 (about) instead of 1
-        // assertEquals(1, page.querySelectorAll("p").size());
+        assertSame(page2, page1.getEnclosingWindow().getEnclosedPage());
+        assertEquals(100, page1.querySelectorAll("p").size());
+        assertEquals(1, page2.querySelectorAll("p").size());
     }
 
     /**
