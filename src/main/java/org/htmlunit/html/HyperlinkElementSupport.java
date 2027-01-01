@@ -222,7 +222,7 @@ public final class HyperlinkElementSupport {
         }
         page.getWebClient().download(page.getEnclosingWindow(), target, webRequest,
                 true, (!isAttributeDefined(downloadAttribute)) ? null : downloadAttribute,
-                isNoOpener(element.getRelAttribute(), target),
+                isNoOpener(element.getRelAttribute(), target, false),
                 htmlElement.getClass().getSimpleName() + " click");
     }
 
@@ -233,7 +233,7 @@ public final class HyperlinkElementSupport {
      * @return {@code true} if the element's {@code rel} attribute contains {@code noreferrer}
      */
     public static boolean relContainsNoreferrer(final HyperlinkElement element) {
-        return relContains(element.getRelAttribute(), "noreferrer");
+        return relContains(element.getRelAttribute(), "noreferrer", false);
     }
 
     /**
@@ -241,10 +241,15 @@ public final class HyperlinkElementSupport {
      *
      * @param rel the value of the attribute, may be {@code null}
      * @param keyword the keyword (lower case)
+     * @param caseSensitive whether only the lower case keyword is valid
      * @return {@code true} if the value contains the keyword
      */
-    static boolean relContains(final String rel, final String keyword) {
-        return rel != null && ArrayUtils.contains(StringUtils.splitAtBlank(rel.toLowerCase(Locale.ROOT)), keyword);
+    static boolean relContains(final String rel, final String keyword, final boolean caseSensitive) {
+        if (rel == null) {
+            return false;
+        }
+        return ArrayUtils.contains(
+                StringUtils.splitAtBlank(caseSensitive ? rel : rel.toLowerCase(Locale.ROOT)), keyword);
     }
 
     /**
@@ -252,14 +257,15 @@ public final class HyperlinkElementSupport {
      *
      * @param rel the value of the {@code rel} attribute of the element, may be {@code null}
      * @param target the name of the target window
+     * @param caseSensitive whether only the lower case keywords are valid
      * @return {@code true} if there is no access to the opener
      * @see <a href="https://html.spec.whatwg.org/multipage/links.html#get-an-element's-noopener">
      *      HTML Living Standard - get an element's noopener</a>
      */
-    static boolean isNoOpener(final String rel, final String target) {
-        return relContains(rel, "noopener")
-                || relContains(rel, "noreferrer")
-                || WebClient.TARGET_BLANK.equalsIgnoreCase(target) && !relContains(rel, "opener");
+    static boolean isNoOpener(final String rel, final String target, final boolean caseSensitive) {
+        return relContains(rel, "noopener", caseSensitive)
+                || relContains(rel, "noreferrer", caseSensitive)
+                || WebClient.TARGET_BLANK.equalsIgnoreCase(target) && !relContains(rel, "opener", caseSensitive);
     }
 
     /**

@@ -17,6 +17,7 @@ package org.htmlunit.html;
 import java.time.Duration;
 import java.util.Set;
 
+import org.htmlunit.HttpHeader;
 import org.htmlunit.WebDriverTestCase;
 import org.htmlunit.junit.annotation.Alerts;
 import org.junit.jupiter.api.Test;
@@ -284,5 +285,119 @@ public class NoOpenerTest extends WebDriverTestCase {
     @Alerts("first")
     public void windowOpen() throws Exception {
         test("<button id='click' onclick='window.open(\"" + URL_SECOND + "\", \"_blank\")'>open</button>\n");
+    }
+
+    private void testReferrer(final String content) throws Exception {
+        final String html = DOCTYPE_HTML + "<html><head></head><body>\n" + content + "</body></html>";
+        getMockWebConnection().setDefaultResponse(DOCTYPE_HTML + "<html><head></head><body></body></html>");
+        expandExpectedAlertsVariables(URL_FIRST);
+
+        final WebDriver driver = loadPage2(html);
+        final int count = getMockWebConnection().getRequestCount();
+        driver.findElement(By.id("click")).click();
+
+        assertEquals(count + 1, () -> getMockWebConnection().getRequestCount(), Duration.ofSeconds(5));
+        assertEquals(URL_SECOND, getMockWebConnection().getLastWebRequest().getUrl());
+        assertEquals(getExpectedAlerts()[0],
+                "" + getMockWebConnection().getLastAdditionalHeaders().get(HttpHeader.REFERER));
+    }
+
+    private void testFormReferrer(final String attributes) throws Exception {
+        testReferrer("<form method='post' action='" + URL_SECOND + "' " + attributes + ">"
+                + "<input type='submit' id='click'></form>\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = "§§URL§§",
+            FF = "null",
+            FF_ESR = "null")
+    public void formReferrerSameWindow() throws Exception {
+        testFormReferrer("rel='noreferrer'");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = "§§URL§§",
+            FF = "null",
+            FF_ESR = "null")
+    public void formReferrerSelf() throws Exception {
+        testFormReferrer("target='_self' rel='noreferrer'");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("null")
+    public void formReferrerBlank() throws Exception {
+        testFormReferrer("target='_blank' rel='noreferrer'");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("§§URL§§")
+    public void formReferrerBlankNoOpener() throws Exception {
+        testFormReferrer("target='_blank' rel='noopener'");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = "§§URL§§",
+            FF = "null",
+            FF_ESR = "null")
+    public void formReferrerBlankCaseSensitive() throws Exception {
+        testFormReferrer("target='_blank' rel='NoReferrer'");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("null")
+    public void formReferrerNamed() throws Exception {
+        testFormReferrer("target='named' rel='noreferrer'");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("null")
+    public void formReferrerGet() throws Exception {
+        testReferrer("<form action='" + URL_SECOND + "' target='_blank' rel='noreferrer'>"
+                + "<button id='click'>submit</button></form>\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = "§§URL§§",
+            FF = "null",
+            FF_ESR = "null")
+    public void formReferrerExistingWindow() throws Exception {
+        testReferrer("<iframe name='frame'></iframe>"
+                + "<form method='post' action='" + URL_SECOND + "' target='frame' rel='noreferrer'>"
+                + "<input type='submit' id='click'></form>\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = "first",
+            FF = "null",
+            FF_ESR = "null")
+    public void formNamedCaseSensitive() throws Exception {
+        testForm("target='named' rel='NoOpener'");
     }
 }

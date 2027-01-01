@@ -169,9 +169,13 @@ public enum BrowserVersionFeatures {
     @BrowserFeature({CHROME, EDGE})
     EVENT_WHEEL_INIT_WHEEL_DELTA,
 
-    /** Form elements are able to refer to the for by using the form attribute. */
+    /** The {@code rel='noreferrer'} of a form is ignored if no new window is opened. */
     @BrowserFeature({CHROME, EDGE})
     FORM_IGNORE_REL_NOREFERRER,
+
+    /** The keywords of the {@code rel} attribute of a form are case-sensitive. */
+    @BrowserFeature({CHROME, EDGE})
+    FORM_REL_CASE_SENSITIVE,
 
     /** Form submit includes the Cache-Control: max-age=0 header. */
     @BrowserFeature({CHROME, EDGE})

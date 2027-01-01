@@ -16,6 +16,7 @@ package org.htmlunit.html;
 
 import static org.htmlunit.BrowserVersionFeatures.CSP_FORM_ACTION_REDIRECTS_NOT_CHECKED;
 import static org.htmlunit.BrowserVersionFeatures.FORM_IGNORE_REL_NOREFERRER;
+import static org.htmlunit.BrowserVersionFeatures.FORM_REL_CASE_SENSITIVE;
 import static org.htmlunit.BrowserVersionFeatures.FORM_SUBMISSION_HEADER_CACHE_CONTROL_MAX_AGE;
 
 import java.io.IOException;
@@ -248,7 +249,8 @@ public class HtmlForm extends HtmlElement {
         final WebWindow webWindow = htmlPage.getEnclosingWindow();
         // Calling form.submit() twice forces double download.
         webClient.download(webWindow, target, request, false, null,
-                HyperlinkElementSupport.isNoOpener(getRelAttribute(), target), "JS form.submit()");
+                HyperlinkElementSupport.isNoOpener(getRelAttribute(), target,
+                        webClient.getBrowserVersion().hasFeature(FORM_REL_CASE_SENSITIVE)), "JS form.submit()");
     }
 
     /**
@@ -439,14 +441,28 @@ public class HtmlForm extends HtmlElement {
         // so Sec-Fetch-User can be set correctly rather than hardcoded.
         request.markAsNavigation(htmlPage.getUrl(), submitElement != null);
 
-        // forms are ignoring the rel='noreferrer'
-        if (browser.hasFeature(FORM_IGNORE_REL_NOREFERRER)
-                || !HyperlinkElementSupport.relContains(getRelAttribute(), "noreferrer")) {
+        if (!isNoReferrer(htmlPage)) {
             request.setRefererHeader(htmlPage.getUrl());
             request.setReferrerPolicy(htmlPage.getReferrerPolicy());
         }
 
         return request;
+    }
+
+    /**
+     * Returns whether the request of the form has no referrer.
+     */
+    private boolean isNoReferrer(final HtmlPage htmlPage) {
+        final WebClient webClient = htmlPage.getWebClient();
+        final BrowserVersion browser = webClient.getBrowserVersion();
+        if (!HyperlinkElementSupport.relContains(getRelAttribute(), "noreferrer",
+                browser.hasFeature(FORM_REL_CASE_SENSITIVE))) {
+            return false;
+        }
+
+        return !browser.hasFeature(FORM_IGNORE_REL_NOREFERRER)
+                || webClient.findTargetWindow(htmlPage.getEnclosingWindow(),
+                        htmlPage.getResolvedTarget(getTargetAttribute())) == null;
     }
 
     /**
