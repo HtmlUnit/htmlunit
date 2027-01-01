@@ -1223,6 +1223,10 @@
                 The property length of the functions of the host objects (e.g. Node.insertBefore.length) is the number
                 of required arguments; @JsxFunction and @JsxStaticFunction have the new optional attribute length for this.
             </action>
+            <action type="add" dev="rbri">
+                cssparser: Media features in a range context (e.g. (width &lt; 740px) or (400px &lt;= width &lt;= 700px))
+                are supported; the features 'width', 'height', 'device-width', and 'device-height' are no longer ignored.
+            </action>
         </release>
 
 

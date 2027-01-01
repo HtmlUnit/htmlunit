@@ -238,6 +238,407 @@ public class MediaQueryListTest extends WebDriverTestCase {
         test(css, js);
     }
 
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("true")
+    public void matchMediaRangeLess() throws Exception {
+        test("", "    log(window.matchMedia('(width < 100000px)').matches);\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("false")
+    public void matchMediaRangeLessNotMatching() throws Exception {
+        test("", "    log(window.matchMedia('(width < 10px)').matches);\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("false")
+    public void matchMediaRangeWithoutBlanks() throws Exception {
+        test("", "    log(window.matchMedia('(width<10px)').matches);\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("true")
+    public void matchMediaRangeGreater() throws Exception {
+        test("", "    log(window.matchMedia('(width > 10px)').matches);\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("false")
+    public void matchMediaRangeGreaterNotMatching() throws Exception {
+        test("", "    log(window.matchMedia('(width > 100000px)').matches);\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("false")
+    public void matchMediaRangeSameValueLess() throws Exception {
+        test("", "    log(window.matchMedia('(width < ' + window.innerWidth + 'px)').matches);\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("true")
+    public void matchMediaRangeSameValueLessOrEqual() throws Exception {
+        test("", "    log(window.matchMedia('(width <= ' + window.innerWidth + 'px)').matches);\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("false")
+    public void matchMediaRangeSameValueGreater() throws Exception {
+        test("", "    log(window.matchMedia('(width > ' + window.innerWidth + 'px)').matches);\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("true")
+    public void matchMediaRangeSameValueGreaterOrEqual() throws Exception {
+        test("", "    log(window.matchMedia('(width >= ' + window.innerWidth + 'px)').matches);\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("true")
+    public void matchMediaRangeEqual() throws Exception {
+        test("", "    log(window.matchMedia('(width = ' + window.innerWidth + 'px)').matches);\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("false")
+    public void matchMediaRangeEqualNotMatching() throws Exception {
+        test("", "    log(window.matchMedia('(width = 10px)').matches);\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("true")
+    public void matchMediaRangeValueFirst() throws Exception {
+        test("", "    log(window.matchMedia('(10px < width)').matches);\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("false")
+    public void matchMediaRangeValueFirstNotMatching() throws Exception {
+        test("", "    log(window.matchMedia('(10px > width)').matches);\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("true")
+    public void matchMediaRangeTwoValues() throws Exception {
+        test("", "    log(window.matchMedia('(10px <= width <= 100000px)').matches);\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("true")
+    public void matchMediaRangeTwoValuesGreater() throws Exception {
+        test("", "    log(window.matchMedia('(100000px > width >= 10px)').matches);\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("false")
+    public void matchMediaRangeTwoValuesNotMatchingLeft() throws Exception {
+        test("", "    log(window.matchMedia('(50000px < width < 100000px)').matches);\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("false")
+    public void matchMediaRangeTwoValuesNotMatchingRight() throws Exception {
+        test("", "    log(window.matchMedia('(1px < width < 10px)').matches);\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("true")
+    public void matchMediaRangeHeight() throws Exception {
+        test("", "    log(window.matchMedia('(height > 10px)').matches);\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("false")
+    public void matchMediaRangeHeightNotMatching() throws Exception {
+        test("", "    log(window.matchMedia('(height < 10px)').matches);\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("true")
+    public void matchMediaRangeDeviceWidth() throws Exception {
+        test("", "    log(window.matchMedia('(device-width > 10px)').matches);\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("true")
+    public void matchMediaRangeDeviceHeight() throws Exception {
+        test("", "    log(window.matchMedia('(10px < device-height)').matches);\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("true")
+    public void matchMediaRangeResolution() throws Exception {
+        test("", "    log(window.matchMedia('(resolution >= 1dppx)').matches);\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("false")
+    public void matchMediaRangeResolutionNotMatching() throws Exception {
+        test("", "    log(window.matchMedia('(resolution < 1dpi)').matches);\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("true")
+    public void matchMediaRangeEm() throws Exception {
+        test("", "    log(window.matchMedia('(width > 1em)').matches);\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("true")
+    public void matchMediaRangeZero() throws Exception {
+        test("", "    log(window.matchMedia('(width > 0)').matches);\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("false")
+    public void matchMediaRangeWithoutUnit() throws Exception {
+        test("", "    log(window.matchMedia('(width > 3)').matches);\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("true")
+    public void matchMediaRangeUpperCase() throws Exception {
+        test("", "    log(window.matchMedia('(WIDTH > 10px)').matches);\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("false")
+    public void matchMediaRangeUnknownFeature() throws Exception {
+        test("", "    log(window.matchMedia('(foo > 3)').matches);\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("false")
+    public void matchMediaRangeMinWidth() throws Exception {
+        test("", "    log(window.matchMedia('(min-width > 10px)').matches);\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("true")
+    public void matchMediaRangeAspectRatio() throws Exception {
+        test("", "    log(window.matchMedia('(aspect-ratio > 1/1000)').matches);\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("true")
+    public void matchMediaRangeNot() throws Exception {
+        test("", "    log(window.matchMedia('not (width < 10px)').matches);\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("true")
+    public void matchMediaRangeAnd() throws Exception {
+        test("", "    log(window.matchMedia('screen and (width > 10px) and (height > 10px)').matches);\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("true")
+    public void matchMediaRangeList() throws Exception {
+        test("", "    log(window.matchMedia('(width < 10px), (height > 10px)').matches);\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("true")
+    public void matchMediaWidth() throws Exception {
+        test("", "    log(window.matchMedia('(width: ' + window.innerWidth + 'px)').matches);\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("false")
+    public void matchMediaWidthNotMatching() throws Exception {
+        test("", "    log(window.matchMedia('(width: 10px)').matches);\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("true")
+    public void matchMediaWidthWithoutValue() throws Exception {
+        test("", "    log(window.matchMedia('(width)').matches);\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("true")
+    public void matchMediaHeight() throws Exception {
+        test("", "    log(window.matchMedia('(height: ' + window.innerHeight + 'px)').matches);\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("false")
+    public void matchMediaHeightNotMatching() throws Exception {
+        test("", "    log(window.matchMedia('(height: 10px)').matches);\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("true")
+    public void matchMediaHeightWithoutValue() throws Exception {
+        test("", "    log(window.matchMedia('(height)').matches);\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("true")
+    public void matchMediaDeviceWidth() throws Exception {
+        test("", "    log(window.matchMedia('(device-width: ' + screen.width + 'px)').matches);\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("false")
+    public void matchMediaDeviceWidthNotMatching() throws Exception {
+        test("", "    log(window.matchMedia('(device-width: 10px)').matches);\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("true")
+    public void matchMediaDeviceHeight() throws Exception {
+        test("", "    log(window.matchMedia('(device-height: ' + screen.height + 'px)').matches);\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("false")
+    public void matchMediaDeviceHeightNotMatching() throws Exception {
+        test("", "    log(window.matchMedia('(device-height: 10px)').matches);\n");
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"rgb(0, 128, 0)", "rgb(0, 0, 0)", "(width > 10px)"})
+    public void mediaRuleRange() throws Exception {
+        final String css = "@media (width>10px) { #p { color: green; } }\n"
+            + "@media (width < 10px) { #d { color: red; } }\n";
+        final String js = "    log(getComputedStyle(document.getElementById('p')).color);\n"
+            + "    log(getComputedStyle(document.getElementById('d')).color);\n"
+            + "    log(document.styleSheets[0].cssRules[0].media.mediaText);\n";
+        test(css, js);
+    }
+
     private void test(final String css, final String js) throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head>\n"

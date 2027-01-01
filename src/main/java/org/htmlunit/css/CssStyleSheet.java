@@ -79,6 +79,7 @@ import org.htmlunit.cssparser.parser.condition.NthPseudoClassCondition;
 import org.htmlunit.cssparser.parser.condition.NthPseudoClassCondition.NthType;
 import org.htmlunit.cssparser.parser.condition.WherePseudoClassCondition;
 import org.htmlunit.cssparser.parser.media.MediaQuery;
+import org.htmlunit.cssparser.parser.media.RangeMediaFeature;
 import org.htmlunit.cssparser.parser.selector.ChildSelector;
 import org.htmlunit.cssparser.parser.selector.DescendantSelector;
 import org.htmlunit.cssparser.parser.selector.DirectAdjacentSelector;
@@ -205,6 +206,10 @@ public class CssStyleSheet implements Serializable {
      * Set of CSS4 pseudo class names.
      */
     public static final Set<String> CSS4_PSEUDO_CLASSES;
+
+    /** The media features usable in a range context, but ignored because there is no support so far. */
+    private static final Set<String> NOT_SUPPORTED_RANGE_FEATURES = Set.of("aspect-ratio", "device-aspect-ratio",
+            "color", "color-index", "monochrome", "horizontal-viewport-segments", "vertical-viewport-segments");
 
     static {
         CSS2_PSEUDO_CLASSES = Set.of("link", "visited", "hover", "active", "focus", "lang", "first-child");
@@ -1580,8 +1585,27 @@ public class CssStyleSheet implements Serializable {
         final String mediaType = mediaQuery.getMedia();
         if ("screen".equalsIgnoreCase(mediaType) || "all".equalsIgnoreCase(mediaType)) {
             for (final Property property : mediaQuery.getProperties()) {
+                if (property instanceof RangeMediaFeature range) {
+                    if (!isActive(range, webWindow)) {
+                        return false;
+                    }
+                    continue;
+                }
+
                 final double val;
                 switch (property.getName()) {
+                    case "width":
+                    case "height":
+                    case "device-width":
+                    case "device-height":
+                        final double size = featureValue(property.getName(), webWindow);
+                        // without a value the size has to be different from zero
+                        if (property.getValue() == null ? size == 0
+                                : size != rangeValue(property.getName(), property.getValue(), webWindow)) {
+                            return false;
+                        }
+                        break;
+
                     case "max-width":
                         val = pixelValue(property.getValue(), webWindow);
                         if (val == -1 || val < webWindow.getInnerWidth()) {
@@ -1702,6 +1726,56 @@ public class CssStyleSheet implements Serializable {
             }
         }
         return false;
+    }
+
+    /**
+     * Evaluates a media feature in a range context, e.g. {@code (width < 740px)}.
+     *
+     * @param range the media feature
+     * @param webWindow the window
+     * @return {@code true} if the value of the window is inside of the range
+     */
+    private static boolean isActive(final RangeMediaFeature range, final WebWindow webWindow) {
+        final String name = StringUtils.toRootLowerCase(range.getName());
+        final double value = featureValue(name, webWindow);
+        if (value == -1) {
+            // like for all other features that are not supported
+            return NOT_SUPPORTED_RANGE_FEATURES.contains(name);
+        }
+
+        if (range.getLeftOperator() != null) {
+            final double left = rangeValue(name, range.getLeftValue(), webWindow);
+            if (left == -1 || !range.getLeftOperator().matches(left, value)) {
+                return false;
+            }
+        }
+        if (range.getRightOperator() != null) {
+            final double right = rangeValue(name, range.getRightValue(), webWindow);
+            return right != -1 && range.getRightOperator().matches(value, right);
+        }
+        return true;
+    }
+
+    private static double featureValue(final String name, final WebWindow webWindow) {
+        return switch (name) {
+            case "width" -> webWindow.getInnerWidth();
+            case "height" -> webWindow.getInnerHeight();
+            case "device-width" -> webWindow.getScreen().getWidth();
+            case "device-height" -> webWindow.getScreen().getHeight();
+            case "resolution" -> webWindow.getScreen().getDeviceXDPI();
+            default -> -1;
+        };
+    }
+
+    private static double rangeValue(final String name, final CSSValueImpl value, final WebWindow webWindow) {
+        if ("resolution".equals(name)) {
+            return resolutionValue(value);
+        }
+        // zero is the only length without a unit
+        if (CSSPrimitiveValueType.CSS_NUMBER == value.getPrimitiveType() && value.getDoubleValue() == 0) {
+            return 0;
+        }
+        return pixelValue(value, webWindow);
     }
 
     @SuppressWarnings("PMD.UselessParentheses")
