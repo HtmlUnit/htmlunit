@@ -347,31 +347,31 @@ public class HtmlFileInput3Test extends WebDriverTestCase {
             final String path = tmpFile.getAbsolutePath();
             driver.findElement(By.name("myInput")).sendKeys(path);
             driver.findElement(By.id("mySubmit")).submit();
+
+            // submit() does not wait for the response, and the real browsers read the file while sending the
+            // request; therefore the file has to be there until the response is available
+            verifyContentType(driver);
         }
         finally {
             assertTrue(tmpFile.delete());
         }
+    }
 
+    private void verifyContentType(final WebDriver driver) throws Exception {
         final long maxWait = System.currentTimeMillis() + DEFAULT_WAIT_TIME.toMillis();
 
-        while (System.currentTimeMillis() < maxWait) {
-            try {
-                final String pageSource = driver.getPageSource();
-                assertNotNull(pageSource);
-                assertTrue(pageSource, pageSource.contains(getExpectedAlerts()[0]));
-                assertFalse(pageSource, pageSource.contains(getExpectedAlerts()[1]));
-                return;
-            }
-            catch (final AssertionError e) {
-                // ignore and wait
-            }
+        String pageSource = driver.getPageSource();
+        while ((pageSource == null || !pageSource.contains(getExpectedAlerts()[0]))
+                && System.currentTimeMillis() < maxWait) {
+            Thread.sleep(10);
+            pageSource = driver.getPageSource();
         }
 
-        final String pageSource = driver.getPageSource();
+        assertNotNull(pageSource);
         assertTrue("\"" + pageSource + "\" does not contain \""
                 + getExpectedAlerts()[0] + "\"", pageSource.contains(getExpectedAlerts()[0]));
         assertFalse("\"" + pageSource + "\" contains \""
-                + getExpectedAlerts()[0] + "\" but should not", pageSource.contains(getExpectedAlerts()[1]));
+                + getExpectedAlerts()[1] + "\" but should not", pageSource.contains(getExpectedAlerts()[1]));
     }
 
     /**
