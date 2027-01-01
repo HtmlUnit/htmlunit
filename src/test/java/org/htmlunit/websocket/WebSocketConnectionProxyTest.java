@@ -729,6 +729,22 @@ public class WebSocketConnectionProxyTest extends SimpleWebTestCase {
     }
 
     /**
+     * There is no route to the proxies, it is never possible to connect to the broadcast address.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void autoConfigNetworkUnreachable() throws Exception {
+        try (PrimitiveWebSocketServer server = server(false);
+                PrimitiveProxyServer proxy = proxy(server, r -> ESTABLISHED)) {
+            setScript("'SOCKS 255.255.255.255:1080; PROXY 255.255.255.255:8080; PROXY localhost:"
+                    + proxy.getPort() + "'");
+            exchange(server, "ws://localhost:12345/");
+            assertEquals(List.of("1 " + connectRequest("localhost:12345")), proxy.getRequests());
+        }
+    }
+
+    /**
      * The last entry is a direct connection.
      *
      * @throws Exception if the test fails

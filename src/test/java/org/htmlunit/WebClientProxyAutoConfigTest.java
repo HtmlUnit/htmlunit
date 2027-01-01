@@ -348,6 +348,30 @@ public class WebClientProxyAutoConfigTest extends SimpleWebTestCase {
     }
 
     /**
+     * There is no route to the proxies (e.g. the name has an IPv6 address also, but the machine has no IPv6 network).
+     *
+     * @param dir the folder for the script
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void nextProxyNetworkUnreachable(@TempDir final Path dir) throws Exception {
+        final String response = "HTTP/1.1 200 OK\r\nContent-Length: 2\r\nContent-Type: text/plain\r\n\r\nok";
+        try (PrimitiveWebServer server = new PrimitiveWebServer(null, response, null)) {
+            // it is never possible to connect to the broadcast address
+            final Path file = Files.writeString(dir.resolve("proxy.pac"), script("'PROXY 255.255.255.255:8080"
+                    + "; SOCKS 255.255.255.255:1080; HTTPS 255.255.255.255:8443"
+                    + "; PROXY localhost:" + server.getPort() + "'"));
+            final WebClient webClient = getWebClient();
+            webClient.getOptions().getProxyConfig().setProxyAutoConfigUrl(file.toUri().toURL().toExternalForm());
+
+            final WebRequest request = new WebRequest(new URL("http://127.0.0.1:1/post"), HttpMethod.POST);
+            request.setRequestBody("content");
+            assertEquals("ok", webClient.loadWebResponse(request).getContentAsString());
+            assertEquals(1, server.getRequests().size());
+        }
+    }
+
+    /**
      * Checks the url the script gets, verified with Chrome.
      *
      * @param expected the expected argument

@@ -66,6 +66,7 @@ import org.htmlunit.ProxyServer;
 import org.htmlunit.WebClient;
 import org.htmlunit.WebClientOptions;
 import org.htmlunit.http.Cookie;
+import org.htmlunit.httpclient.HtmlUnitConnectionOperator;
 import org.htmlunit.httpclient.HtmlUnitProxyTunnel;
 import org.htmlunit.httpclient.HtmlUnitTlsLayer;
 import org.htmlunit.httpclient.HtmlUnitTlsStrategy;
@@ -308,7 +309,8 @@ public final class WebSocketConnection {
                                 e.addSuppressed(ex);
                             }
                         }
-                        failed.accept(e instanceof IOException io ? io : new IOException(e));
+                        final Exception cause = HtmlUnitConnectionOperator.toConnectException(e);
+                        failed.accept(cause instanceof IOException io ? io : new IOException(cause));
                     }
 
                     @Override

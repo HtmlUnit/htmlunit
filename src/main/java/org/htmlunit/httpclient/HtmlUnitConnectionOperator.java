@@ -14,7 +14,9 @@
  */
 package org.htmlunit.httpclient;
 
+import java.net.ConnectException;
 import java.net.SocketAddress;
+import java.net.SocketException;
 import java.nio.file.Path;
 import java.util.concurrent.Future;
 
@@ -25,7 +27,6 @@ import org.apache.hc.client5.http.SchemePortResolver;
 import org.apache.hc.client5.http.config.TlsConfig;
 import org.apache.hc.client5.http.impl.nio.DefaultAsyncClientConnectionOperator;
 import org.apache.hc.client5.http.nio.ManagedAsyncClientConnection;
-import org.apache.hc.core5.concurrent.CallbackContribution;
 import org.apache.hc.core5.concurrent.FutureCallback;
 import org.apache.hc.core5.http.HttpHost;
 import org.apache.hc.core5.http.URIScheme;
@@ -81,23 +82,48 @@ public class HtmlUnitConnectionOperator extends DefaultAsyncClientConnectionOper
             final SocketAddress localAddress, final Timeout connectTimeout, final Object attachment,
             final HttpContext context, final FutureCallback<ManagedAsyncClientConnection> callback) {
         // there is no attachment if this is a proxy and a tunnel is required
-        if (attachment != null || !URIScheme.HTTPS.same(endpointHost.getSchemeName())) {
-            return super.connect(connectionInitiator, endpointHost, unixDomainSocket, endpointName, localAddress,
-                    connectTimeout, attachment, context, callback);
-        }
+        final boolean httpsProxyTunnel = attachment == null && URIScheme.HTTPS.same(endpointHost.getSchemeName());
 
         final ConnectionInitiator initiator =
                 (remoteEndpoint, remoteAddress, local, timeout, sessionAttachment, sessionCallback) ->
                     connectionInitiator.connect(remoteEndpoint, remoteAddress, local, timeout, sessionAttachment,
-                            new CallbackContribution<IOSession>(sessionCallback) {
+                            new FutureCallback<IOSession>() {
                                 @Override
                                 public void completed(final IOSession session) {
-                                    sessionCallback.completed(session instanceof ProtocolIOSession protocolSession
-                                                                ? new TunnelSession(protocolSession) : session);
+                                    sessionCallback.completed(
+                                            httpsProxyTunnel && session instanceof ProtocolIOSession protocolSession
+                                                    ? new TunnelSession(protocolSession) : session);
+                                }
+
+                                @Override
+                                public void failed(final Exception cause) {
+                                    sessionCallback.failed(toConnectException(cause));
+                                }
+
+                                @Override
+                                public void cancelled() {
+                                    sessionCallback.cancelled();
                                 }
                             });
         return super.connect(initiator, endpointHost, unixDomainSocket, endpointName, localAddress,
-                connectTimeout, http1(null), context, callback);
+                connectTimeout, httpsProxyTunnel ? http1(null) : attachment, context, callback);
+    }
+
+    /**
+     * Returns the reason of a failed attempt to connect as {@link ConnectException}. Java NIO throws only
+     * a {@link SocketException} for some of the problems (e.g. "Network is unreachable"); therefore it is
+     * not possible to distinguish this from a problem with an open connection later on.
+     *
+     * @param cause the reason
+     * @return the {@link ConnectException} or the unchanged reason if this is already a more specific one
+     */
+    public static Exception toConnectException(final Exception cause) {
+        if (cause.getClass() == SocketException.class) {
+            final ConnectException exception = new ConnectException(cause.getMessage());
+            exception.initCause(cause);
+            return exception;
+        }
+        return cause;
     }
 
     /**
