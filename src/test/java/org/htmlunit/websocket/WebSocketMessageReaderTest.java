@@ -23,6 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.zip.Deflater;
 
@@ -68,7 +69,7 @@ public class WebSocketMessageReaderTest {
      * @return the reader
      */
     private WebSocketMessageReader reader(final int maxText, final int maxBinary, final boolean deflate) {
-        return new WebSocketMessageReader(handler_, maxText, maxBinary, deflate, false);
+        return new WebSocketMessageReader(handler_, maxText, maxBinary, deflate, false, false);
     }
 
     /**
@@ -186,5 +187,60 @@ public class WebSocketMessageReaderTest {
         final WebSocketProtocolException exception =
                 assertThrows(WebSocketProtocolException.class, () -> reader.read(ByteBuffer.wrap(data)));
         assertEquals(statusCode, exception.getStatusCode());
+    }
+
+    /**
+     * Masked frames, received as a whole and byte by byte.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void lenientMaskedFrames() throws Exception {
+        final byte[] data = concat(
+                masked(0x81, "text".getBytes(StandardCharsets.US_ASCII)),
+                masked(0x01, "first ".getBytes(StandardCharsets.US_ASCII)),
+                masked(0x89, "ping".getBytes(StandardCharsets.US_ASCII)),
+                frame(0x80, "second"),
+                masked(0x82, new byte[300]),
+                masked(0x82, new byte[70_000]),
+                masked(0x81, new byte[0]),
+                masked(0x88, concat(bytes(0x03, 0xe8), "bye".getBytes(StandardCharsets.US_ASCII))));
+        final List<String> expected = Arrays.asList("text text", "ping ping", "text first second", "binary 300",
+                "binary 70000", "text ", "close 1000 bye");
+
+        new WebSocketMessageReader(handler_, -1, -1, false, false, true).read(ByteBuffer.wrap(data));
+        assertEquals(expected, events_);
+
+        events_.clear();
+        final WebSocketMessageReader reader = new WebSocketMessageReader(handler_, -1, -1, false, false, true);
+        for (final byte b : data) {
+            reader.read(ByteBuffer.wrap(new byte[] {b}));
+        }
+        assertEquals(expected, events_);
+    }
+
+    private static byte[] masked(final int firstByte, final byte[] payload) {
+        final byte[] mask = bytes(0x12, 0xf4, 0x56, 0x9a);
+        final byte[] frame = frame(firstByte, payload);
+        final int headerLength = frame.length - payload.length;
+        frame[1] |= (byte) 0x80;
+        for (int i = 0; i < payload.length; i++) {
+            frame[headerLength + i] ^= mask[i % 4];
+        }
+        return concat(Arrays.copyOf(frame, headerLength), mask,
+                        Arrays.copyOfRange(frame, headerLength, frame.length));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void lenientClose() throws Exception {
+        for (final byte[] payload : List.of(bytes(3), bytes(0x03, 0xed))) {
+            events_.clear();
+            new WebSocketMessageReader(handler_, -1, -1, false, false, true)
+                    .read(ByteBuffer.wrap(frame(0x88, payload)));
+            assertEquals(List.of("close 1005 "), events_);
+        }
     }
 }

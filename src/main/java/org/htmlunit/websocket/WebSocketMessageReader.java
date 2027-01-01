@@ -18,6 +18,7 @@ import java.io.ByteArrayOutputStream;
 import java.nio.ByteBuffer;
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.zip.DataFormatException;
 import java.util.zip.Inflater;
 
@@ -93,9 +94,10 @@ final class WebSocketMessageReader implements AutoCloseable {
     /** Not {@code null} if the extension permessage-deflate is in use. */
     private final Inflater inflater_;
     private final boolean resetInflater_;
+    private final boolean lenient_;
 
     // the header of the current frame
-    private final byte[] header_ = new byte[10];
+    private final byte[] header_ = new byte[14];
     private int headerLength_;
 
     // the current frame
@@ -103,6 +105,8 @@ final class WebSocketMessageReader implements AutoCloseable {
     private boolean fin_;
     private int opcode_;
     private long remaining_;
+    private byte[] mask_;
+    private int maskIndex_;
     private ByteArrayOutputStream payload_;
 
     // the current message; the control frames may be placed between the frames of a message
@@ -120,14 +124,17 @@ final class WebSocketMessageReader implements AutoCloseable {
      * @param maxBinarySize the maximum size of a binary message in bytes, not limited if not positive
      * @param deflate whether the extension permessage-deflate is in use
      * @param noContextTakeover whether every message is compressed independent of the previous ones
+     * @param lenient whether to accept masked frames, and to handle a close frame with an invalid length or
+     *        a reserved status code like one without a status code
      */
     WebSocketMessageReader(final Handler handler, final int maxTextSize, final int maxBinarySize,
-            final boolean deflate, final boolean noContextTakeover) {
+            final boolean deflate, final boolean noContextTakeover, final boolean lenient) {
         handler_ = handler;
         maxTextSize_ = maxTextSize;
         maxBinarySize_ = maxBinarySize;
         inflater_ = deflate ? new Inflater(true) : null;
         resetInflater_ = noContextTakeover;
+        lenient_ = lenient;
     }
 
     /**
@@ -147,13 +154,14 @@ final class WebSocketMessageReader implements AutoCloseable {
 
             final int count = (int) Math.min(remaining_, data.remaining());
             if (count > 0) {
-                if (data.hasArray()) {
+                if (data.hasArray() && mask_ == null) {
                     payload_.write(data.array(), data.arrayOffset() + data.position(), count);
                     data.position(data.position() + count);
                 }
                 else {
                     final byte[] bytes = new byte[count];
                     data.get(bytes);
+                    unmask(bytes);
                     payload_.write(bytes, 0, count);
                 }
                 remaining_ -= count;
@@ -165,6 +173,15 @@ final class WebSocketMessageReader implements AutoCloseable {
             inPayload_ = false;
             headerLength_ = 0;
             endFrame();
+        }
+    }
+
+    private void unmask(final byte[] bytes) {
+        if (mask_ != null) {
+            for (int i = 0; i < bytes.length; i++) {
+                bytes[i] ^= mask_[maskIndex_];
+                maskIndex_ = (maskIndex_ + 1) % mask_.length;
+            }
         }
     }
 
@@ -180,14 +197,26 @@ final class WebSocketMessageReader implements AutoCloseable {
             headerLength_++;
 
             if (headerLength_ >= 2) {
-                final int length = header_[1] & 0x7F;
-                final int expected = length < 126 ? 2 : length == 126 ? 4 : 10;
-                if (headerLength_ == expected) {
+                if (headerLength_ == getLengthEnd() + (isMasked() ? 4 : 0)) {
                     return true;
                 }
             }
         }
         return false;
+    }
+
+    private boolean isMasked() {
+        return (header_[1] & 0x80) != 0;
+    }
+
+    /**
+     * Returns the size of the header without the mask.
+     *
+     * @return the index of the first byte after the length of the payload
+     */
+    private int getLengthEnd() {
+        final int length = header_[1] & 0x7F;
+        return length < 126 ? 2 : length == 126 ? 4 : 10;
     }
 
     /**
@@ -203,14 +232,19 @@ final class WebSocketMessageReader implements AutoCloseable {
         if ((header_[0] & 0x30) != 0) {
             throw protocolError("Reserved bits are set.");
         }
-        if ((header_[1] & 0x80) != 0) {
-            throw protocolError("The server must not mask any frames.");
+        mask_ = null;
+        if (isMasked()) {
+            if (!lenient_) {
+                throw protocolError("The server must not mask any frames.");
+            }
+            mask_ = Arrays.copyOfRange(header_, getLengthEnd(), headerLength_);
+            maskIndex_ = 0;
         }
 
         remaining_ = header_[1] & 0x7F;
         if (remaining_ >= 126) {
             remaining_ = 0;
-            for (int i = 2; i < headerLength_; i++) {
+            for (int i = 2; i < getLengthEnd(); i++) {
                 remaining_ = remaining_ << 8 | header_[i] & 0xFF;
             }
             if (remaining_ < 0) {
@@ -297,6 +331,16 @@ final class WebSocketMessageReader implements AutoCloseable {
     }
 
     /**
+     * Returns whether the status code is never part of a close frame.
+     *
+     * @param statusCode the status code
+     * @return {@code true} if this is one of the reserved codes
+     */
+    static boolean isReserved(final int statusCode) {
+        return statusCode == NO_STATUS_CODE || statusCode == 1006 || statusCode == 1015;
+    }
+
+    /**
      * Processes the payload of a close frame.
      *
      * @param bytes the payload
@@ -305,13 +349,13 @@ final class WebSocketMessageReader implements AutoCloseable {
     private void endClose(final byte[] bytes) throws WebSocketProtocolException {
         int statusCode = NO_STATUS_CODE;
         String reason = "";
-        if (bytes.length == 1) {
+        if (bytes.length == 1 && !lenient_) {
             throw protocolError("Invalid close frame.");
         }
         if (bytes.length > 1) {
             statusCode = (bytes[0] & 0xFF) << 8 | bytes[1] & 0xFF;
-            // these are never part of a close frame; the browsers accept everything else
-            if (statusCode == NO_STATUS_CODE || statusCode == 1006 || statusCode == 1015) {
+            // the browsers accept everything else
+            if (!lenient_ && isReserved(statusCode)) {
                 throw protocolError("Invalid status code " + statusCode + " of the close frame.");
             }
             reason = decode(bytes, 2);

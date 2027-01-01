@@ -282,10 +282,6 @@ public class WebSocket2Test extends WebDriverTestCase {
                        "text:Hello", "text:Hello", "text:Hello", "close:1000::true"},
             FF = {"open", "[permessage-deflate]", "text:Hello", "text:Hello", "text:Hello", "close:1000::true"},
             FF_ESR = {"open", "[permessage-deflate]", "text:Hello", "text:Hello", "text:Hello", "close:1000::true"})
-    @HtmlUnitNYI(FF = {"open", "[permessage-deflate; server_no_context_takeover;client_max_window_bits=10]",
-                       "text:Hello", "text:Hello", "text:Hello", "close:1000::true"},
-            FF_ESR = {"open", "[permessage-deflate; server_no_context_takeover;client_max_window_bits=10]",
-                      "text:Hello", "text:Hello", "text:Hello", "close:1000::true"})
     public void compressedParameters() throws Exception {
         try (PrimitiveWebSocketServer server = new PrimitiveWebSocketServer(
                 "Sec-WebSocket-Extensions: permessage-deflate; "
@@ -413,8 +409,6 @@ public class WebSocket2Test extends WebDriverTestCase {
     @Alerts(DEFAULT = {"open", "error", "close:1006::false", "close:1002:"},
             FF = {"open", "text:a", "close:1000::true", "close:1000:"},
             FF_ESR = {"open", "text:a", "close:1000::true", "close:1000:"})
-    @HtmlUnitNYI(FF = {"open", "error", "close:1006::false", "close:1002:"},
-            FF_ESR = {"open", "error", "close:1006::false", "close:1002:"})
     public void maskedFrame() throws Exception {
         testFrames(bytes(0x81, 0x81, 1, 2, 3, 4, 'a' ^ 1), CLOSE);
     }
@@ -524,8 +518,6 @@ public class WebSocket2Test extends WebDriverTestCase {
     @Alerts(DEFAULT = {"open", "error", "close:1006::false", "close:1002:"},
             FF = {"open", "close:1005::true", "close:"},
             FF_ESR = {"open", "close:1005::true", "close:"})
-    @HtmlUnitNYI(FF = {"open", "error", "close:1006::false", "close:1002:"},
-            FF_ESR = {"open", "error", "close:1006::false", "close:1002:"})
     public void closeInvalidLength() throws Exception {
         testFrames(frame(0x88, bytes(3)));
     }
@@ -537,10 +529,34 @@ public class WebSocket2Test extends WebDriverTestCase {
     @Alerts(DEFAULT = {"open", "error", "close:1006::false", "close:1002:"},
             FF = {"open", "close:1005::true", "close:"},
             FF_ESR = {"open", "close:1005::true", "close:"})
-    @HtmlUnitNYI(FF = {"open", "error", "close:1006::false", "close:1002:"},
-            FF_ESR = {"open", "error", "close:1006::false", "close:1002:"})
     public void closeReservedStatusCode() throws Exception {
         testFrames(frame(0x88, bytes(0x03, 0xed)));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"open", "error", "close:1006::false", "close:1002:"},
+            FF = {"open", "close:1006::true", "close:"},
+            FF_ESR = {"open", "close:1006::true", "close:"})
+    @HtmlUnitNYI(FF = {"open", "close:1006::false", "close:"},
+            FF_ESR = {"open", "close:1006::false", "close:"})
+    public void closeStatusCode1006() throws Exception {
+        testFrames(frame(0x88, bytes(0x03, 0xee)));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"open", "error", "close:1006::false", "close:1002:"},
+            FF = {"open", "close:1015::true", "close:"},
+            FF_ESR = {"open", "close:1015::true", "close:"})
+    @HtmlUnitNYI(FF = {"open", "close:1015::false", "close:"},
+            FF_ESR = {"open", "close:1015::false", "close:"})
+    public void closeStatusCode1015() throws Exception {
+        testFrames(frame(0x88, bytes(0x03, 0xf7)));
     }
 
     /**

@@ -9,6 +9,10 @@
     <body>
         <release version="6.0.0" date="xxxx xx, 2026" description="HttpClient 5, HTTP/2, JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                WebSocket: the Firefox simulation accepts masked frames from the server, a close frame with an invalid length or
+                a reserved status code is a normal close, and the property extensions has no parameters.
+            </action>
+            <action type="fix" dev="rbri">
                 innerHTML of a select: an input is ignored, it no longer destroys the structure of the options.
             </action>
             <action type="fix" dev="rbri">

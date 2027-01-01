@@ -630,6 +630,17 @@ public enum BrowserVersionFeatures {
     @BrowserFeature({CHROME, EDGE})
     JS_WEBSOCKET_CSP_BLOCKED_NO_CLOSE_EVENT,
 
+    /** The property extensions of a WebSocket contains only the name of the extension but no parameters. */
+    @BrowserFeature({FF, FF_ESR})
+    JS_WEBSOCKET_EXTENSIONS_WITHOUT_PARAMETERS,
+
+    /**
+     * A WebSocket accepts masked frames from the server, and a close frame with an invalid length or one of the
+     * reserved status codes is a normal close.
+     */
+    @BrowserFeature({FF, FF_ESR})
+    JS_WEBSOCKET_TOLERATES_INVALID_FRAMES,
+
     /** window.getComputedStyle works with pseudo selectors without colon in front. */
     @BrowserFeature({CHROME, EDGE})
     JS_WINDOW_COMPUTED_STYLE_PSEUDO_ACCEPT_WITHOUT_COLON,

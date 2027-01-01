@@ -15,6 +15,8 @@
 package org.htmlunit.websocket;
 
 import static org.htmlunit.BrowserVersionFeatures.HTTP_HEADER_WEBSOCKET_CLIENT_MAX_WINDOW_BITS;
+import static org.htmlunit.BrowserVersionFeatures.JS_WEBSOCKET_EXTENSIONS_WITHOUT_PARAMETERS;
+import static org.htmlunit.BrowserVersionFeatures.JS_WEBSOCKET_TOLERATES_INVALID_FRAMES;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -728,7 +730,12 @@ public final class WebSocketConnection {
                 extensions.add(header.getValue());
             }
             extensions_ = extensions.toString();
-            return createReader(handler);
+            final WebSocketMessageReader reader = createReader(handler);
+            if (!extensions_.isEmpty()
+                    && webClient_.getBrowserVersion().hasFeature(JS_WEBSOCKET_EXTENSIONS_WITHOUT_PARAMETERS)) {
+                extensions_ = PERMESSAGE_DEFLATE;
+            }
+            return reader;
         }
 
         /**
@@ -739,8 +746,11 @@ public final class WebSocketConnection {
          * @throws IOException if the extension is not supported
          */
         private WebSocketMessageReader createReader(final WebSocketMessageReader.Handler handler) throws IOException {
+            final boolean lenient =
+                    webClient_.getBrowserVersion().hasFeature(JS_WEBSOCKET_TOLERATES_INVALID_FRAMES);
             if (extensions_.isEmpty()) {
-                return new WebSocketMessageReader(handler, maxTextMessageSize_, maxBinaryMessageSize_, false, false);
+                return new WebSocketMessageReader(handler, maxTextMessageSize_, maxBinaryMessageSize_,
+                                false, false, lenient);
             }
 
             final String[] parts = extensions_.split(";");
@@ -765,7 +775,7 @@ public final class WebSocketConnection {
                 throw new IOException("Extension not supported: '" + extensions_ + "'.");
             }
             return new WebSocketMessageReader(handler,
-                            maxTextMessageSize_, maxBinaryMessageSize_, true, noContextTakeover);
+                            maxTextMessageSize_, maxBinaryMessageSize_, true, noContextTakeover, lenient);
         }
 
         /**
@@ -1161,8 +1171,10 @@ public final class WebSocketConnection {
 
         @Override
         public void onClose(final int statusCode, final String reason) {
-            // the answer has the same status code
-            finish(session_, createCloseFrame(statusCode, ""), () -> closed(statusCode, reason));
+            // the answer has the same status code, but the reserved ones are never sent
+            final boolean reserved = WebSocketMessageReader.isReserved(statusCode);
+            finish(session_, createCloseFrame(reserved ? WebSocketMessageReader.NO_STATUS_CODE : statusCode, ""),
+                    () -> closed(statusCode, reason));
         }
     }
 }
