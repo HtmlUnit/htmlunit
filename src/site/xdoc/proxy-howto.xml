@@ -62,6 +62,7 @@ try (WebClient webClient = new WebClient(BrowserVersion.FIREFOX)) {
                 <b>proxy</b>; this has nothing to do with the protocol of the pages. The default
                 (<code>null</code>) is <code>http</code>, this is correct for most of the proxies. Use
                 <code>"https"</code> only if the connection to the proxy itself has to be encrypted.
+                In this case https pages are loaded with HTTP/1.1, HTTP/2 is not supported inside of such a tunnel.
             </p>
 
             <subsection name="User and password" id="sec_http_credentials">

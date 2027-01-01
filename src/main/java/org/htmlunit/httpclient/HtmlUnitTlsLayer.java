@@ -19,8 +19,11 @@ import java.nio.ByteBuffer;
 
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLException;
+import javax.net.ssl.SSLSession;
 
 import org.apache.hc.client5.http.config.TlsConfig;
+import org.apache.hc.core5.concurrent.CallbackContribution;
+import org.apache.hc.core5.concurrent.FutureCallback;
 import org.apache.hc.core5.http.HttpHost;
 import org.apache.hc.core5.http.nio.ssl.TlsStrategy;
 import org.apache.hc.core5.http2.HttpVersionPolicy;
@@ -51,7 +54,13 @@ public final class HtmlUnitTlsLayer implements TransportSecurityLayer {
     private final IOEventHandler handler_;
     private TlsSession tlsSession_;
 
-    private HtmlUnitTlsLayer(final IOSession session, final IOEventHandler handler) {
+    /**
+     * Ctor.
+     *
+     * @param session the session
+     * @param handler the handler for the decrypted data
+     */
+    HtmlUnitTlsLayer(final IOSession session, final IOEventHandler handler) {
         session_ = session;
         handler_ = handler;
     }
@@ -80,9 +89,27 @@ public final class HtmlUnitTlsLayer implements TransportSecurityLayer {
     public void startTls(final SSLContext sslContext, final NamedEndpoint endpoint, final SSLBufferMode sslBufferMode,
             final SSLSessionInitializer initializer, final SSLSessionVerifier verifier,
             final Timeout handshakeTimeout) {
+        startTls(sslContext, endpoint, sslBufferMode, initializer, verifier, handshakeTimeout, null);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void startTls(final SSLContext sslContext, final NamedEndpoint endpoint, final SSLBufferMode sslBufferMode,
+            final SSLSessionInitializer initializer, final SSLSessionVerifier verifier,
+            final Timeout handshakeTimeout, final FutureCallback<TransportSecurityLayer> callback) {
         final EncryptedSession encrypted = new EncryptedSession(session_, handler_);
         tlsSession_ = new TlsSession(endpoint, encrypted, sslContext, sslBufferMode,
-                                        initializer, verifier, handshakeTimeout);
+                                        initializer, verifier, handshakeTimeout,
+                                        new CallbackContribution<SSLSession>(callback) {
+                                            @Override
+                                            public void completed(final SSLSession sslSession) {
+                                                if (callback != null) {
+                                                    callback.completed(HtmlUnitTlsLayer.this);
+                                                }
+                                            }
+                                        });
         session_.upgrade(new EventHandler(encrypted, tlsSession_));
         try {
             tlsSession_.beginHandshake(tlsSession_);
@@ -101,6 +128,15 @@ public final class HtmlUnitTlsLayer implements TransportSecurityLayer {
     }
 
     /**
+     * Returns the session with the decrypted data.
+     *
+     * @return the session or {@code null} if TLS is not started
+     */
+    IOSession getTlsSession() {
+        return tlsSession_;
+    }
+
+    /**
      * The session with the decrypted data.
      */
     private static final class TlsSession extends SSLIOSession {
@@ -108,9 +144,10 @@ public final class HtmlUnitTlsLayer implements TransportSecurityLayer {
 
         TlsSession(final NamedEndpoint endpoint, final IOSession encrypted, final SSLContext sslContext,
                 final SSLBufferMode sslBufferMode, final SSLSessionInitializer initializer,
-                final SSLSessionVerifier verifier, final Timeout handshakeTimeout) {
+                final SSLSessionVerifier verifier, final Timeout handshakeTimeout,
+                final FutureCallback<SSLSession> callback) {
             super(endpoint, encrypted, SSLMode.CLIENT, sslContext, sslBufferMode, initializer, verifier,
-                    handshakeTimeout, null, null, null);
+                    handshakeTimeout, null, null, callback);
             encrypted_ = encrypted;
         }
 

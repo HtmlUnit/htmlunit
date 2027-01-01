@@ -34,7 +34,7 @@ import org.apache.hc.core5.util.Timeout;
 abstract class AbstractIOSessionDecorator implements IOSession {
 
     /** The decorated session. */
-    protected final IOSession session_;
+    protected volatile IOSession session_;
 
     AbstractIOSessionDecorator(final IOSession session) {
         session_ = session;

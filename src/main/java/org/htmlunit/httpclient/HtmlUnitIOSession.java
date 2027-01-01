@@ -43,10 +43,10 @@ public final class HtmlUnitIOSession extends AbstractIOSessionDecorator {
      * Decorates the session.
      *
      * @param session the session
-     * @return the decorated session; TLS sessions are not decorated because they already work this way
+     * @return the decorated session; TLS sessions already work this way, they are able to start TLS a second time
      */
     public static IOSession decorate(final IOSession session) {
-        return session instanceof SSLIOSession ? session : new HtmlUnitIOSession(session);
+        return session instanceof SSLIOSession ? new HtmlUnitLayeredSession(session) : new HtmlUnitIOSession(session);
     }
 
     /**

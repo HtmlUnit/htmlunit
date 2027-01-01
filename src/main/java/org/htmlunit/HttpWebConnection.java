@@ -93,7 +93,6 @@ import org.apache.hc.client5.http.impl.async.CloseableHttpAsyncClient;
 import org.apache.hc.client5.http.impl.async.HttpAsyncClientBuilder;
 import org.apache.hc.client5.http.impl.auth.BasicAuthCache;
 import org.apache.hc.client5.http.impl.auth.BasicScheme;
-import org.apache.hc.client5.http.impl.nio.DefaultAsyncClientConnectionOperator;
 import org.apache.hc.client5.http.impl.nio.PoolingAsyncClientConnectionManagerBuilder;
 import org.apache.hc.client5.http.impl.routing.DefaultRoutePlanner;
 import org.apache.hc.client5.http.nio.AsyncClientConnectionOperator;
@@ -115,11 +114,8 @@ import org.apache.hc.core5.http.HttpStatus;
 import org.apache.hc.core5.http.Method;
 import org.apache.hc.core5.http.NoHttpResponseException;
 import org.apache.hc.core5.http.ProtocolVersion;
-import org.apache.hc.core5.http.URIScheme;
 import org.apache.hc.core5.http.config.CharCodingConfig;
 import org.apache.hc.core5.http.config.Http1Config;
-import org.apache.hc.core5.http.config.Lookup;
-import org.apache.hc.core5.http.config.RegistryBuilder;
 import org.apache.hc.core5.http.io.entity.BasicHttpEntity;
 import org.apache.hc.core5.http.io.entity.ByteArrayEntity;
 import org.apache.hc.core5.http.message.BasicClassicHttpResponse;
@@ -146,6 +142,7 @@ import org.apache.hc.core5.util.Timeout;
 import org.htmlunit.WebRequest.HttpHint;
 import org.htmlunit.http.HttpUtils;
 import org.htmlunit.httpclient.HtmlUnitAuthSchemes;
+import org.htmlunit.httpclient.HtmlUnitConnectionOperator;
 import org.htmlunit.httpclient.HtmlUnitCookieSpecProvider;
 import org.htmlunit.httpclient.HtmlUnitCookieStore;
 import org.htmlunit.httpclient.HtmlUnitHeaderCharset;
@@ -823,7 +820,7 @@ public class HttpWebConnection implements WebConnection {
      */
     protected PoolingAsyncClientConnectionManagerBuilder createConnectionManagerBuilder(final WebRequest webRequest) {
         return isSocksProxy(webRequest)
-                ? new SocksConnectionManagerBuilder() : PoolingAsyncClientConnectionManagerBuilder.create();
+                ? new SocksConnectionManagerBuilder() : new ConnectionManagerBuilder();
     }
 
     /**
@@ -2017,6 +2014,24 @@ public class HttpWebConnection implements WebConnection {
     }
 
     /**
+     * Supports https pages using a https proxy.
+     */
+    private static final class ConnectionManagerBuilder extends PoolingAsyncClientConnectionManagerBuilder {
+
+        ConnectionManagerBuilder() {
+            super();
+        }
+
+        @Override
+        protected AsyncClientConnectionOperator createConnectionOperator(final TlsStrategy tlsStrategy,
+                final SchemePortResolver schemePortResolver, final DnsResolver dnsResolver,
+                final boolean happyEyeballsEnabled, final TimeValue connectionAttemptDelay) {
+            return new HtmlUnitConnectionOperator(tlsStrategy, schemePortResolver, dnsResolver,
+                    happyEyeballsEnabled, connectionAttemptDelay);
+        }
+    }
+
+    /**
      * Applies the timeout of the request to the connect using a SOCKS proxy. The connect timeout of HttpCore (5.5.1)
      * ends with the connection to the proxy; the time for the communication with the proxy is only limited by
      * {@link IOReactorConfig#getSoTimeout()}, but this one is the same for all the requests of a client.
@@ -2031,10 +2046,7 @@ public class HttpWebConnection implements WebConnection {
         protected AsyncClientConnectionOperator createConnectionOperator(final TlsStrategy tlsStrategy,
                 final SchemePortResolver schemePortResolver, final DnsResolver dnsResolver,
                 final boolean happyEyeballsEnabled, final TimeValue connectionAttemptDelay) {
-            final Lookup<TlsStrategy> tlsStrategyLookup = RegistryBuilder.<TlsStrategy>create()
-                    .register(URIScheme.HTTPS.getId(), tlsStrategy)
-                    .build();
-            return new DefaultAsyncClientConnectionOperator(tlsStrategyLookup, schemePortResolver, dnsResolver,
+            return new HtmlUnitConnectionOperator(tlsStrategy, schemePortResolver, dnsResolver,
                     happyEyeballsEnabled, connectionAttemptDelay) {
 
                 @Override
