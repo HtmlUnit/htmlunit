@@ -19,7 +19,6 @@ import org.htmlunit.html.DomElement;
 import org.htmlunit.html.HtmlPage;
 import org.htmlunit.html.HtmlScript;
 import org.htmlunit.junit.annotation.Alerts;
-import org.htmlunit.junit.annotation.HtmlUnitNYI;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.htmlunit.HtmlUnitDriver;
@@ -74,10 +73,6 @@ public class SvgScriptTest extends WebDriverTestCase {
      */
     @Test
     @Alerts({"[object SVGScriptElement]", "[object HTMLScriptElement]"})
-    @HtmlUnitNYI(CHROME = {"[object SVGScriptElement]", "[object SVGScriptElement]"},
-            EDGE = {"[object SVGScriptElement]", "[object SVGScriptElement]"},
-            FF = {"[object SVGScriptElement]", "[object SVGScriptElement]"},
-            FF_ESR = {"[object SVGScriptElement]", "[object SVGScriptElement]"})
     public void htmlOrSvg() throws Exception {
         final String html = "<svg xmlns='http://www.w3.org/2000/svg' version='1.1'>\n"
             + "<script id='id1'>\n"

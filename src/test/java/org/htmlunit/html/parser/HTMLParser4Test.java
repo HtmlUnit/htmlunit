@@ -169,14 +169,6 @@ public class HTMLParser4Test extends WebDriverTestCase {
     @Test
     @Alerts({"4", "[object HTMLParagraphElement]", "[object Text]",
                 "[object HTMLScriptElement]", "[object Text]"})
-    @HtmlUnitNYI(CHROME = {"3", "[object HTMLParagraphElement]", "[object HTMLScriptElement]",
-                           "[object Text]", "undefined"},
-            EDGE = {"3", "[object HTMLParagraphElement]", "[object HTMLScriptElement]",
-                    "[object Text]", "undefined"},
-            FF = {"3", "[object HTMLParagraphElement]", "[object HTMLScriptElement]",
-                  "[object Text]", "undefined"},
-            FF_ESR = {"3", "[object HTMLParagraphElement]", "[object HTMLScriptElement]",
-                      "[object Text]", "undefined"})
     public void badlyFormedHTML_scriptAfterHtml() throws Exception {
         final String html = HtmlPageTest.STANDARDS_MODE_PREFIX_
             + "<html>\n"

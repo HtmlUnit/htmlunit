@@ -170,10 +170,10 @@ public class HtmlElement2Test extends WebDriverTestCase {
      */
     @Test
     @Alerts("")
-    @HtmlUnitNYI(CHROME = "initialsomething",
-            EDGE = "initialsomething",
-            FF = "initialsomething",
-            FF_ESR = "initialsomething")
+    @HtmlUnitNYI(CHROME = "initial\nsomething",
+            EDGE = "initial\nsomething",
+            FF = "initial\nsomething",
+            FF_ESR = "initial\nsomething")
     //TODO: fails because of HTMLElement.getContentEditable doesn't detect DomElement.ATTRIBUTE_VALUE_EMPTY
     // this could be a general attribute issue
     public void contentEditableBody() throws Exception {

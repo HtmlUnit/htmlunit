@@ -61,4 +61,64 @@ public class SvgForeignObjectTest extends WebDriverTestCase {
             }
         }
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"[object HTMLDivElement]", "foreignObject", "[object HTMLSpanElement]", "d1",
+             "[object SVGCircleElement]", "mySvg", "[object HTMLParagraphElement]", "BODY"})
+    public void htmlContent() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    log(document.getElementById('d1'));\n"
+            + "    log(document.getElementById('d1').parentNode.nodeName);\n"
+            + "    log(document.getElementById('s1'));\n"
+            + "    log(document.getElementById('s1').parentNode.id);\n"
+            + "    log(document.getElementById('c1'));\n"
+            + "    log(document.getElementById('c1').parentNode.id);\n"
+            + "    log(document.getElementById('p1'));\n"
+            + "    log(document.getElementById('p1').parentNode.nodeName);\n"
+            + "  }\n"
+            + "</script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>"
+            + "<svg id='mySvg'><foreignObject><div id='d1'><span id='s1'>text</span></div></foreignObject>"
+            + "<circle id='c1'/></svg>"
+            + "<p id='p1'>after</p>"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"[object HTMLDivElement]", "[object SVGSVGElement]", "[object SVGCircleElement]",
+             "[object HTMLSpanElement]", "[object SVGRectElement]"})
+    public void nestedSvg() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function test() {\n"
+            + "    log(document.getElementById('d1'));\n"
+            + "    log(document.getElementById('v1'));\n"
+            + "    log(document.getElementById('c1'));\n"
+            + "    log(document.getElementById('s1'));\n"
+            + "    log(document.getElementById('r1'));\n"
+            + "  }\n"
+            + "</script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>\n"
+            + "<svg><foreignObject><div id='d1'><svg id='v1'><circle id='c1'/></svg><span id='s1'></span></div></foreignObject>"
+            + "<rect id='r1'/></svg>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

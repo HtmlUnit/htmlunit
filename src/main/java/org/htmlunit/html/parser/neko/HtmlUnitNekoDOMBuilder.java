@@ -63,7 +63,10 @@ import org.htmlunit.html.parser.HTMLParser;
 import org.htmlunit.html.parser.HTMLParserDOMBuilder;
 import org.htmlunit.html.parser.HTMLParserListener;
 import org.htmlunit.javascript.host.html.HTMLBodyElement;
+import org.htmlunit.svg.SvgDesc;
 import org.htmlunit.svg.SvgElementFactory;
+import org.htmlunit.svg.SvgForeignObject;
+import org.htmlunit.svg.SvgTitle;
 import org.htmlunit.util.StringUtils;
 import org.w3c.dom.Node;
 import org.xml.sax.Attributes;
@@ -120,6 +123,8 @@ final class HtmlUnitNekoDOMBuilder extends AbstractSAXParser
     private boolean formEndingIsAdjusting_;
     // depth counters, not flags: svg and template elements can be nested
     private int svgDepth_;
+    // the svgDepth_ around the open svg elements with html content
+    private final Deque<Integer> outerSvgDepths_ = new ArrayDeque<>();
     private int templateDepth_;
 
     private static final String FEATURE_AUGMENTATIONS = "http://cyberneko.org/html/features/augmentations";
@@ -367,6 +372,11 @@ final class HtmlUnitNekoDOMBuilder extends AbstractSAXParser
         if (newElement instanceof HtmlSvg) {
             svgDepth_++;
         }
+        else if (svgDepth_ > 0 && isHtmlIntegrationPoint(newElement)) {
+            // the content is html
+            outerSvgDepths_.push(svgDepth_);
+            svgDepth_ = 0;
+        }
         else if (newElement instanceof HtmlTemplate) {
             templateDepth_++;
         }
@@ -418,6 +428,13 @@ final class HtmlUnitNekoDOMBuilder extends AbstractSAXParser
 
         currentNode_ = newElement;
         stack_.push(currentNode_);
+    }
+
+    /**
+     * Returns true for the svg elements with html content (foreignObject, desc and title).
+     */
+    private static boolean isHtmlIntegrationPoint(final DomNode node) {
+        return node instanceof SvgForeignObject || node instanceof SvgDesc || node instanceof SvgTitle;
     }
 
     /**
@@ -603,6 +620,9 @@ final class HtmlUnitNekoDOMBuilder extends AbstractSAXParser
         // svg factory (no HtmlSvg) and its end tag must not end the svg content
         if (previousNode instanceof HtmlSvg && svgDepth_ > 0) {
             svgDepth_--;
+        }
+        else if (!outerSvgDepths_.isEmpty() && isHtmlIntegrationPoint(previousNode)) {
+            svgDepth_ = outerSvgDepths_.pop();
         }
         else if (previousNode instanceof HtmlTemplate && templateDepth_ > 0) {
             templateDepth_--;

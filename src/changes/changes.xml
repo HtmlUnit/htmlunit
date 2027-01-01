@@ -9,6 +9,44 @@
     <body>
         <release version="6.0.0" date="xxxx xx, 2026" description="HttpClient 5, HTTP/2, JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                Elements inside a foreignObject, desc or title of an inline svg are html elements.
+            </action>
+            <action type="fix" dev="rbri">
+                neko: svg and MathML content is parsed following the HTML spec: html inside a foreignObject stays there,
+                self-closed elements (e.g. style or title) no longer swallow the rest of the page, CDATA sections are text.
+            </action>
+            <action type="fix" dev="rbri">
+                neko: A table cell, row, section or caption start tag closes the one before with all unclosed elements inside of it;
+                a table closes an open p if the page is not in quirks mode.
+            </action>
+            <action type="fix" dev="rbri">
+                neko: End tags only close elements in the scopes defined by the HTML spec, e.g. &lt;/span&gt; no longer closes a div.
+            </action>
+            <action type="fix" dev="rbri">
+                neko: Text in front of the first tag starts the body and is no longer lost if only end tags follow.
+            </action>
+            <action type="fix" dev="rbri">
+                neko: Whitespace after &lt;/body&gt; is added to the body, comments after it to the html element or the document;
+                the whitespace after a late &lt;/head&gt; is no longer dropped.
+            </action>
+            <action type="fix" dev="rbri">
+                neko: Invalid markup like &lt;!foo&gt; or &lt;/ foo&gt; is a comment.
+            </action>
+            <action type="fix" dev="rbri">
+                neko: Numeric entities for supplementary characters are no longer replaced by U+FFFD if the last 16 bits
+                look like a surrogate, and too large numbers do not overflow.
+            </action>
+            <action type="fix" dev="rbri">
+                neko: The charset attribute of a meta tag wins over http-equiv; the charset in the content can be quoted.
+            </action>
+            <action type="fix" dev="rbri">
+                neko: rb, rp, rt and rtc close each other, hr closes an open option, &lt;image&gt; is &lt;img&gt;, the content of
+                a noscript in the head stays inside of it, and &lt;/noframes&gt; is no longer ignored.
+            </action>
+            <action type="fix" dev="rbri">
+                neko: The slash of a self-closed unknown element (e.g. &lt;my-element/&gt;) is ignored.
+            </action>
+            <action type="fix" dev="rbri">
                 Microtasks (e.g. the callbacks of promises) are processed before any other script (e.g. a timer) is started,
                 not before the running script is finished (e.g. if it calls dispatchEvent() or click()), and also if the script
                 ends with an error.

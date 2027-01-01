@@ -1199,14 +1199,6 @@ public class HTMLElementTest extends WebDriverTestCase {
     @Test
     @Alerts("Outer = <p id=\"myNode\">New  cell value\n"
                     + "  <textarea id=\"myLog\" cols=\"80\" rows=\"22\"></textarea>\n\n</p>")
-    @HtmlUnitNYI(CHROME = "Outer = <p id=\"myNode\">New  cell value\n"
-                            + "  <textarea id=\"myLog\" cols=\"80\" rows=\"22\"></textarea>\n</p>",
-            EDGE = "Outer = <p id=\"myNode\">New  cell value\n"
-                    + "  <textarea id=\"myLog\" cols=\"80\" rows=\"22\"></textarea>\n</p>",
-            FF = "Outer = <p id=\"myNode\">New  cell value\n"
-                    + "  <textarea id=\"myLog\" cols=\"80\" rows=\"22\"></textarea>\n</p>",
-            FF_ESR = "Outer = <p id=\"myNode\">New  cell value\n"
-                    + "  <textarea id=\"myLog\" cols=\"80\" rows=\"22\"></textarea>\n</p>")
     public void getOuterHTMLFromUnclosedParagraph() throws Exception {
         final String html = createPageForGetOuterHTML("p", "New  cell value", true);
         loadPageVerifyTextArea2(html);

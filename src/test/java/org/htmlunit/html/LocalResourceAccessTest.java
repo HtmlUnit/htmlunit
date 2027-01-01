@@ -370,14 +370,6 @@ public class LocalResourceAccessTest extends WebDriverTestCase {
     @Test
     @Alerts({"top",
              "frame: srcdoc"})
-    @HtmlUnitNYI(CHROME = {"top",
-                           "frame: "},
-                 EDGE = {"top",
-                         "frame: "},
-                 FF = {"top",
-                       "frame: "},
-                 FF_ESR = {"top",
-                           "frame: "})
     public void http_srcdocFrameLocation() throws Exception {
         createTargetFile();
         final String html = DOCTYPE_HTML
@@ -420,14 +412,6 @@ public class LocalResourceAccessTest extends WebDriverTestCase {
     @Test
     @Alerts({"top",
              "frame: data"})
-    @HtmlUnitNYI(CHROME = {"top",
-                           "frame: "},
-                 EDGE = {"top",
-                         "frame: "},
-                 FF = {"top",
-                       "frame: "},
-                 FF_ESR = {"top",
-                           "frame: "})
     public void http_dataFrameLocation() throws Exception {
         createTargetFile();
         final String html = DOCTYPE_HTML
@@ -573,16 +557,16 @@ public class LocalResourceAccessTest extends WebDriverTestCase {
              "popup: popup"})
     @HtmlUnitNYI(CHROME = {"windows: 2",
                            "popup: about:blank",
-                           "popup: "},
+                           "popup: popup"},
                  EDGE = {"windows: 2",
                          "popup: about:blank",
-                         "popup: "},
+                         "popup: popup"},
                  FF = {"windows: 2",
                        "popup: about:blank",
-                       "popup: "},
+                       "popup: popup"},
                  FF_ESR = {"windows: 2",
                            "popup: about:blank",
-                           "popup: "})
+                           "popup: popup"})
     public void http_aboutBlankPopupScript() throws Exception {
         expandExpectedAlertsVariables(URL_FIRST);
         httpPopupTest("var w = window.open('');\n"
