@@ -1727,7 +1727,11 @@ public class DomElement extends DomNamespaceNode implements Element {
      * @return the page which this element's window contains after the mouse move
      */
     public Page mouseOver(final boolean shiftKey, final boolean ctrlKey, final boolean altKey, final int button) {
-        return doMouseEvent(MouseEvent.TYPE_MOUSE_OVER, shiftKey, ctrlKey, altKey, button);
+        final HtmlPage htmlPage = getPageWithPointer();
+        if (htmlPage == null) {
+            return doMouseEvent(MouseEvent.TYPE_MOUSE_OVER, shiftKey, ctrlKey, altKey, button);
+        }
+        return htmlPage.getPointerManager().mouseOver(this, shiftKey, ctrlKey, altKey, button);
     }
 
     /**
@@ -1754,7 +1758,11 @@ public class DomElement extends DomNamespaceNode implements Element {
      * @return the page which this element's window contains after the mouse move
      */
     public Page mouseMove(final boolean shiftKey, final boolean ctrlKey, final boolean altKey, final int button) {
-        return doMouseEvent(MouseEvent.TYPE_MOUSE_MOVE, shiftKey, ctrlKey, altKey, button);
+        final HtmlPage htmlPage = getPageWithPointer();
+        if (htmlPage == null) {
+            return doMouseEvent(MouseEvent.TYPE_MOUSE_MOVE, shiftKey, ctrlKey, altKey, button);
+        }
+        return htmlPage.getPointerManager().mouseMove(this, shiftKey, ctrlKey, altKey, button);
     }
 
     /**
@@ -1781,7 +1789,11 @@ public class DomElement extends DomNamespaceNode implements Element {
      * @return the page which this element's window contains after the mouse move
      */
     public Page mouseOut(final boolean shiftKey, final boolean ctrlKey, final boolean altKey, final int button) {
-        return doMouseEvent(MouseEvent.TYPE_MOUSE_OUT, shiftKey, ctrlKey, altKey, button);
+        final HtmlPage htmlPage = getPageWithPointer();
+        if (htmlPage == null) {
+            return doMouseEvent(MouseEvent.TYPE_MOUSE_OUT, shiftKey, ctrlKey, altKey, button);
+        }
+        return htmlPage.getPointerManager().mouseOut(this, shiftKey, ctrlKey, altKey, button);
     }
 
     /**

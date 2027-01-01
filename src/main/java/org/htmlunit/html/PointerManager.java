@@ -15,6 +15,9 @@
 package org.htmlunit.html;
 
 import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 import org.htmlunit.Page;
 import org.htmlunit.ScriptResult;
@@ -33,6 +36,9 @@ import org.htmlunit.javascript.host.event.PointerEvent;
 class PointerManager implements Serializable {
 
     private static final double PRESSURE_BUTTON_PRESSED = 0.5d;
+
+    /** The button code if the state of the buttons has not changed. */
+    private static final int BUTTON_NONE = -1;
 
     private final HtmlPage page_;
 
@@ -55,8 +61,167 @@ class PointerManager implements Serializable {
     /** The element the button was released on. */
     private DomElement releaseTarget_;
 
+    /** The element the pointer is over and all ancestors, starting with the outermost one. */
+    private List<DomElement> hoveredElements_ = new ArrayList<>();
+
     PointerManager(final HtmlPage page) {
         page_ = page;
+    }
+
+    /**
+     * Moves the mouse over the element.
+     *
+     * @param element the element
+     * @param shiftKey {@code true} if SHIFT is pressed
+     * @param ctrlKey {@code true} if CTRL is pressed
+     * @param altKey {@code true} if ALT is pressed
+     * @param button the button code
+     * @return the page that occupies the current window afterwards
+     */
+    Page mouseOver(final DomElement element, final boolean shiftKey, final boolean ctrlKey,
+            final boolean altKey, final int button) {
+        if (isCaptured()) {
+            return page_;
+        }
+
+        final List<DomElement> hovered = new ArrayList<>();
+        for (DomNode node = element; node instanceof DomElement domElement; node = node.getParentNode()) {
+            hovered.add(domElement);
+        }
+        Collections.reverse(hovered);
+
+        // the ancestors of the last element if the pointer has not moved to one of them
+        final List<DomElement> leaving = new ArrayList<>(hoveredElements_);
+        leaving.removeAll(hovered);
+        Collections.reverse(leaving);
+        final List<DomElement> entering = new ArrayList<>(hovered);
+        entering.removeAll(hoveredElements_);
+        hoveredElements_ = hovered;
+
+        firePointerEvents(leaving, Event.TYPE_POINTERLEAVE, shiftKey, ctrlKey, altKey);
+        firePointerEvents(List.of(element), Event.TYPE_POINTEROVER, shiftKey, ctrlKey, altKey);
+        firePointerEvents(entering, Event.TYPE_POINTERENTER, shiftKey, ctrlKey, altKey);
+
+        fireMouseEvents(leaving, Event.TYPE_MOUSELEAVE, shiftKey, ctrlKey, altKey, button);
+        if (isPageReplaced()) {
+            return getCurrentPage();
+        }
+        final Page page = element.doMouseEvent(MouseEvent.TYPE_MOUSE_OVER, shiftKey, ctrlKey, altKey, button);
+        return fireMouseEvents(entering, Event.TYPE_MOUDEENTER, shiftKey, ctrlKey, altKey, button) ? getCurrentPage()
+                                                                                                    : page;
+    }
+
+    /**
+     * Moves the mouse out of the element. The ancestors are only left if the
+     * pointer is moved over an element outside of them.
+     *
+     * @param element the element
+     * @param shiftKey {@code true} if SHIFT is pressed
+     * @param ctrlKey {@code true} if CTRL is pressed
+     * @param altKey {@code true} if ALT is pressed
+     * @param button the button code
+     * @return the page that occupies the current window afterwards
+     */
+    Page mouseOut(final DomElement element, final boolean shiftKey, final boolean ctrlKey,
+            final boolean altKey, final int button) {
+        if (isCaptured()) {
+            return page_;
+        }
+
+        final List<DomElement> leaving = new ArrayList<>();
+        for (final DomElement hovered : hoveredElements_) {
+            if (element.isAncestorOf(hovered)) {
+                leaving.add(hovered);
+            }
+        }
+        hoveredElements_.removeAll(leaving);
+        if (!leaving.contains(element)) {
+            leaving.add(0, element);
+        }
+        Collections.reverse(leaving);
+
+        firePointerEvents(List.of(element), Event.TYPE_POINTEROUT, shiftKey, ctrlKey, altKey);
+        firePointerEvents(leaving, Event.TYPE_POINTERLEAVE, shiftKey, ctrlKey, altKey);
+        if (isPageReplaced()) {
+            return getCurrentPage();
+        }
+
+        final Page page = element.doMouseEvent(MouseEvent.TYPE_MOUSE_OUT, shiftKey, ctrlKey, altKey, button);
+        return fireMouseEvents(leaving, Event.TYPE_MOUSELEAVE, shiftKey, ctrlKey, altKey, button) ? getCurrentPage()
+                                                                                                  : page;
+    }
+
+    /**
+     * Moves the mouse inside the element.
+     *
+     * @param element the element
+     * @param shiftKey {@code true} if SHIFT is pressed
+     * @param ctrlKey {@code true} if CTRL is pressed
+     * @param altKey {@code true} if ALT is pressed
+     * @param button the button code
+     * @return the page that occupies the current window afterwards
+     */
+    Page mouseMove(final DomElement element, final boolean shiftKey, final boolean ctrlKey,
+            final boolean altKey, final int button) {
+        processPendingCapture(BUTTON_NONE);
+        final DomElement pointerTarget = getTarget(element);
+
+        final boolean fired = firePointerEvents(List.of(pointerTarget), Event.TYPE_POINTERMOVE,
+                                    shiftKey, ctrlKey, altKey);
+        if (mouseEventsSuppressed_ || isPageReplaced()) {
+            return fired ? getCurrentPage() : page_;
+        }
+        return getTarget(element).doMouseEvent(MouseEvent.TYPE_MOUSE_MOVE, shiftKey, ctrlKey, altKey, button);
+    }
+
+    private boolean isCaptured() {
+        return captureTarget_ != null && captureTarget_.isAttachedToPage()
+                || pendingCaptureTarget_ != null && pendingCaptureTarget_.isAttachedToPage();
+    }
+
+    private boolean firePointerEvents(final List<DomElement> elements, final String type,
+            final boolean shiftKey, final boolean ctrlKey, final boolean altKey) {
+        boolean fired = false;
+        for (final DomElement element : elements) {
+            final PointerEvent event = new PointerEvent(element, type,
+                    shiftKey, ctrlKey, altKey, MouseEvent.BUTTON_LEFT, 0);
+            event.setButton(BUTTON_NONE);
+            event.setButtons(buttons_);
+            event.setPressure(buttons_ == 0 ? 0 : PRESSURE_BUTTON_PRESSED);
+            fired |= fire(element, event);
+        }
+        return fired;
+    }
+
+    private boolean fireMouseEvents(final List<DomElement> elements, final String type,
+            final boolean shiftKey, final boolean ctrlKey, final boolean altKey, final int button) {
+        boolean fired = false;
+        for (final DomElement element : elements) {
+            final MouseEvent event = new MouseEvent(element, type, shiftKey, ctrlKey, altKey, button, 0);
+            event.setButtons(buttons_);
+            fired |= fire(element, event);
+        }
+        return fired;
+    }
+
+    private boolean fire(final DomElement element, final MouseEvent event) {
+        if (isPageReplaced() || !element.isAttachedToPage()) {
+            return false;
+        }
+
+        switch (event.getType()) {
+            case Event.TYPE_POINTERENTER:
+            case Event.TYPE_POINTERLEAVE:
+            case Event.TYPE_MOUDEENTER:
+            case Event.TYPE_MOUSELEAVE:
+                event.setBubbles(false);
+                event.setCancelable(false);
+                event.setComposed(false);
+                break;
+            default:
+                break;
+        }
+        return element.fireEvent(event) != null;
     }
 
     /**
@@ -105,7 +270,7 @@ class PointerManager implements Serializable {
     Page mouseUp(final DomElement element, final boolean shiftKey, final boolean ctrlKey,
             final boolean altKey, final int button) {
         buttons_ = 0;
-        processPendingCapture();
+        processPendingCapture(MouseEvent.BUTTON_LEFT);
         final DomElement pointerTarget = getTarget(element);
 
         final boolean attached = element.isAttachedToPage();
@@ -128,7 +293,7 @@ class PointerManager implements Serializable {
 
         // the pointer is released implicitly
         pendingCaptureTarget_ = null;
-        processPendingCapture();
+        processPendingCapture(MouseEvent.BUTTON_LEFT);
         return page;
     }
 
@@ -167,7 +332,11 @@ class PointerManager implements Serializable {
     }
 
     private Page getCurrentPage(final ScriptResult result) {
-        return result == null ? page_ : page_.getWebClient().getCurrentWindow().getEnclosedPage();
+        return result == null ? page_ : getCurrentPage();
+    }
+
+    private Page getCurrentPage() {
+        return page_.getWebClient().getCurrentWindow().getEnclosedPage();
     }
 
     private DomElement getTarget(final DomElement element) {
@@ -176,8 +345,10 @@ class PointerManager implements Serializable {
 
     /**
      * Fires gotpointercapture and lostpointercapture if the capturing element has changed.
+     *
+     * @param button the button code of the event that triggers this
      */
-    private void processPendingCapture() {
+    private void processPendingCapture(final int button) {
         if (pendingCaptureTarget_ != null && !pendingCaptureTarget_.isAttachedToPage()) {
             pendingCaptureTarget_ = null;
         }
@@ -189,19 +360,22 @@ class PointerManager implements Serializable {
         }
 
         if (previous != null) {
-            fireCaptureEvent(previous, Event.TYPE_LOSTPOINTERCAPTURE);
+            fireCaptureEvent(previous, Event.TYPE_LOSTPOINTERCAPTURE, button);
         }
         captureTarget_ = next;
         if (next != null) {
-            fireCaptureEvent(next, Event.TYPE_GOTPOINTERCAPTURE);
+            fireCaptureEvent(next, Event.TYPE_GOTPOINTERCAPTURE, button);
         }
     }
 
-    private void fireCaptureEvent(final DomElement element, final String type) {
+    private void fireCaptureEvent(final DomElement element, final String type, final int button) {
         final boolean attached = element.isAttachedToPage();
         final PointerEvent event = new PointerEvent(attached ? element : page_, type,
                 false, false, false, MouseEvent.BUTTON_LEFT, 0);
         event.setCancelable(false);
+        event.setButton(button);
+        event.setButtons(buttons_);
+        event.setPressure(buttons_ == 0 ? 0 : PRESSURE_BUTTON_PRESSED);
 
         if (attached) {
             element.fireEvent(event);

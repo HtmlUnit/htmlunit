@@ -1178,7 +1178,7 @@ public class Event extends HtmlUnitScriptable {
      *
      * @param composed the new value
      */
-    protected void setComposed(final boolean composed) {
+    public void setComposed(final boolean composed) {
         composed_ = composed;
     }
 

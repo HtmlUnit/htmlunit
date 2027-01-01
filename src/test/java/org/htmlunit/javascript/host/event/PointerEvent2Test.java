@@ -1060,4 +1060,382 @@ public class PointerEvent2Test extends WebDriverTestCase {
             .perform();
         verifyTitle2(driver, getExpectedAlerts());
     }
+
+    /**
+     * The enter and leave events are only fired if the border of the element is crossed.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"a pointerover", "o pointerenter", "a pointerenter", "a pointerout", "a pointerleave",
+                "b pointerover", "b pointerenter", "b pointerout", "b pointerleave", "o pointerleave",
+                "x pointerover", "x pointerenter", "x pointerout", "x pointerleave", "b pointerover",
+                "o pointerenter", "b pointerenter"})
+    public void movePointerOver() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='o'>\n"
+            + "  <div id='a'>a</div>\n"
+            + "  <div id='b'>b</div>\n"
+            + "</div>\n"
+            + "<div id='x'>x</div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  ['o', 'a', 'b', 'x'].forEach(function(id) {\n"
+            + "    ['pointerover', 'pointerenter', 'pointerout', 'pointerleave'].forEach(function(type) {\n"
+            + "      document.getElementById(id).addEventListener(type, function(e) {\n"
+            + "        if (e.target.id == id) { log(id + ' ' + type); }\n"
+            + "      });\n"
+            + "    });\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        new Actions(driver).moveToElement(driver.findElement(By.id("a"))).perform();
+        new Actions(driver).moveToElement(driver.findElement(By.id("b"))).perform();
+        new Actions(driver).moveToElement(driver.findElement(By.id("x"))).perform();
+        new Actions(driver).moveToElement(driver.findElement(By.id("b"))).perform();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * The enter and leave events are only fired if the border of the element is crossed.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"a mouseover", "o mouseenter", "a mouseenter", "a mouseout", "a mouseleave", "b mouseover",
+                "b mouseenter", "b mouseout", "b mouseleave", "o mouseleave", "x mouseover",
+                "x mouseenter", "x mouseout", "x mouseleave", "b mouseover", "o mouseenter",
+                "b mouseenter"})
+    public void moveMouseOver() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='o'>\n"
+            + "  <div id='a'>a</div>\n"
+            + "  <div id='b'>b</div>\n"
+            + "</div>\n"
+            + "<div id='x'>x</div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  ['o', 'a', 'b', 'x'].forEach(function(id) {\n"
+            + "    ['mouseover', 'mouseenter', 'mouseout', 'mouseleave'].forEach(function(type) {\n"
+            + "      document.getElementById(id).addEventListener(type, function(e) {\n"
+            + "        if (e.target.id == id) { log(id + ' ' + type); }\n"
+            + "      });\n"
+            + "    });\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        new Actions(driver).moveToElement(driver.findElement(By.id("a"))).perform();
+        new Actions(driver).moveToElement(driver.findElement(By.id("b"))).perform();
+        new Actions(driver).moveToElement(driver.findElement(By.id("x"))).perform();
+        new Actions(driver).moveToElement(driver.findElement(By.id("b"))).perform();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * The pointer events are fired first.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"a pointerover", "o pointerenter", "a pointerenter", "a mouseover", "o mouseenter",
+                "a mouseenter"})
+    public void moveOverAndEnter() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='o'>\n"
+            + "  <div id='a'>a</div>\n"
+            + "  <div id='b'>b</div>\n"
+            + "</div>\n"
+            + "<div id='x'>x</div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  ['o', 'a', 'b', 'x'].forEach(function(id) {\n"
+            + "    ['pointerover', 'pointerenter', 'mouseover', 'mouseenter'].forEach(function(type) {\n"
+            + "      document.getElementById(id).addEventListener(type, function(e) {\n"
+            + "        if (e.target.id == id) { log(id + ' ' + type); }\n"
+            + "      });\n"
+            + "    });\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        new Actions(driver).moveToElement(driver.findElement(By.id("a"))).perform();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"a pointermove", "a mousemove", "b pointermove", "b mousemove"})
+    public void moveMove() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='o'>\n"
+            + "  <div id='a'>a</div>\n"
+            + "  <div id='b'>b</div>\n"
+            + "</div>\n"
+            + "<div id='x'>x</div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  ['o', 'a', 'b', 'x'].forEach(function(id) {\n"
+            + "    ['pointermove', 'mousemove'].forEach(function(type) {\n"
+            + "      document.getElementById(id).addEventListener(type, function(e) {\n"
+            + "        if (e.target.id == id) { log(id + ' ' + type); }\n"
+            + "      });\n"
+            + "    });\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        new Actions(driver).moveToElement(driver.findElement(By.id("a"))).perform();
+        new Actions(driver).moveToElement(driver.findElement(By.id("b"))).perform();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"pointerover,true,-1,0,0,true,true,true,0", "pointerenter,true,-1,0,0,false,false,false,0",
+                "pointerout,true,-1,0,0,true,true,true,0", "pointerleave,true,-1,0,0,false,false,false,0"})
+    public void movePointerEventProperties() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='o'>\n"
+            + "  <div id='a'>a</div>\n"
+            + "  <div id='b'>b</div>\n"
+            + "</div>\n"
+            + "<div id='x'>x</div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  ['a'].forEach(function(id) {\n"
+            + "    ['pointerover', 'pointerenter', 'pointerout', 'pointerleave'].forEach(function(type) {\n"
+            + "      document.getElementById(id).addEventListener(type, function(e) {\n"
+            + "        if (e.target.id == id) { log([type, e instanceof PointerEvent, e.button, e.buttons, e.detail,\n"
+            + "          e.bubbles, e.cancelable, e.composed, e.pressure].join()); }\n"
+            + "      });\n"
+            + "    });\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        new Actions(driver).moveToElement(driver.findElement(By.id("a"))).perform();
+        new Actions(driver).moveToElement(driver.findElement(By.id("x"))).perform();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"mouseover,false,0,0,0,true,true,true,", "mouseenter,false,0,0,0,false,false,false,",
+                "mouseout,false,0,0,0,true,true,true,", "mouseleave,false,0,0,0,false,false,false,"})
+    public void moveMouseEventProperties() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='o'>\n"
+            + "  <div id='a'>a</div>\n"
+            + "  <div id='b'>b</div>\n"
+            + "</div>\n"
+            + "<div id='x'>x</div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  ['a'].forEach(function(id) {\n"
+            + "    ['mouseover', 'mouseenter', 'mouseout', 'mouseleave'].forEach(function(type) {\n"
+            + "      document.getElementById(id).addEventListener(type, function(e) {\n"
+            + "        if (e.target.id == id) { log([type, e instanceof PointerEvent, e.button, e.buttons, e.detail,\n"
+            + "          e.bubbles, e.cancelable, e.composed, e.pressure].join()); }\n"
+            + "      });\n"
+            + "    });\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        new Actions(driver).moveToElement(driver.findElement(By.id("a"))).perform();
+        new Actions(driver).moveToElement(driver.findElement(By.id("x"))).perform();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"pointermove,true,-1,0,0,true,true,true,0", "mousemove,false,0,0,0,true,true,true,"})
+    public void movePointermoveProperties() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='o'>\n"
+            + "  <div id='a'>a</div>\n"
+            + "  <div id='b'>b</div>\n"
+            + "</div>\n"
+            + "<div id='x'>x</div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  ['a'].forEach(function(id) {\n"
+            + "    ['pointermove', 'mousemove'].forEach(function(type) {\n"
+            + "      document.getElementById(id).addEventListener(type, function(e) {\n"
+            + "        if (e.target.id == id) { log([type, e instanceof PointerEvent, e.button, e.buttons, e.detail,\n"
+            + "          e.bubbles, e.cancelable, e.composed, e.pressure].join()); }\n"
+            + "      });\n"
+            + "    });\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        new Actions(driver).moveToElement(driver.findElement(By.id("a"))).perform();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * The button is pressed.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"pointermove,true,-1,1,0,true,true,true,0.5", "mousemove,false,0,1,0,true,true,true,"})
+    public void dragPointermoveProperties() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='o'>\n"
+            + "  <div id='a'>a</div>\n"
+            + "  <div id='b'>b</div>\n"
+            + "</div>\n"
+            + "<div id='x'>x</div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  ['b'].forEach(function(id) {\n"
+            + "    ['pointermove', 'mousemove'].forEach(function(type) {\n"
+            + "      document.getElementById(id).addEventListener(type, function(e) {\n"
+            + "        if (e.target.id == id) { log([type, e instanceof PointerEvent, e.button, e.buttons, e.detail,\n"
+            + "          e.bubbles, e.cancelable, e.composed, e.pressure].join()); }\n"
+            + "      });\n"
+            + "    });\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        new Actions(driver)
+            .moveToElement(driver.findElement(By.id("a")))
+            .clickAndHold()
+            .moveToElement(driver.findElement(By.id("b")))
+            .release()
+            .perform();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * There are no mousemove events until the button is released.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"a pointermove", "a mousemove", "b pointermove", "b pointerup", "a pointermove",
+                "a mousemove"})
+    public void dragPreventDefault() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='o'>\n"
+            + "  <div id='a'>a</div>\n"
+            + "  <div id='b'>b</div>\n"
+            + "</div>\n"
+            + "<div id='x'>x</div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var a = document.getElementById('a');\n"
+            + "  a.addEventListener('pointerdown', function(e) { e.preventDefault(); });\n"
+            + "  ['o', 'a', 'b', 'x'].forEach(function(id) {\n"
+            + "    ['pointermove', 'mousemove', 'pointerup', 'mouseup'].forEach(function(type) {\n"
+            + "      document.getElementById(id).addEventListener(type, function(e) {\n"
+            + "        if (e.target.id == id) { log(id + ' ' + type); }\n"
+            + "      });\n"
+            + "    });\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        new Actions(driver)
+            .moveToElement(driver.findElement(By.id("a")))
+            .clickAndHold()
+            .moveToElement(driver.findElement(By.id("b")))
+            .release()
+            .moveToElement(driver.findElement(By.id("a")))
+            .perform();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * All events are dispatched to the capturing element.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"a pointermove", "a mousemove", "a pointerdown", "a mousedown", "a gotpointercapture",
+                "a pointermove", "a mousemove", "a pointerup", "a mouseup", "a lostpointercapture"})
+    public void dragPointerCapture() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='o'>\n"
+            + "  <div id='a'>a</div>\n"
+            + "  <div id='b'>b</div>\n"
+            + "</div>\n"
+            + "<div id='x'>x</div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var a = document.getElementById('a');\n"
+            + "  a.addEventListener('pointerdown', function(e) { a.setPointerCapture(e.pointerId); });\n"
+            + "  ['o', 'a', 'b', 'x'].forEach(function(id) {\n"
+            + "    ['pointerdown', 'mousedown', 'gotpointercapture', 'lostpointercapture', 'pointermove', 'mousemove', 'pointerup', 'mouseup'].forEach(function(type) {\n"
+            + "      document.getElementById(id).addEventListener(type, function(e) {\n"
+            + "        if (e.target.id == id) { log(id + ' ' + type); }\n"
+            + "      });\n"
+            + "    });\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        new Actions(driver)
+            .moveToElement(driver.findElement(By.id("a")))
+            .clickAndHold()
+            .moveToElement(driver.findElement(By.id("b")))
+            .release()
+            .perform();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * There are no over and out events as long as the pointer is captured.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"a mouseover", "a mousedown", "a mouseup"})
+    public void dragPointerCaptureOver() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='o'>\n"
+            + "  <div id='a'>a</div>\n"
+            + "  <div id='b'>b</div>\n"
+            + "</div>\n"
+            + "<div id='x'>x</div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var a = document.getElementById('a');\n"
+            + "  a.addEventListener('pointerdown', function(e) { a.setPointerCapture(e.pointerId); });\n"
+            + "  ['o', 'a', 'b', 'x'].forEach(function(id) {\n"
+            + "    ['mouseover', 'mouseout', 'mousedown', 'mouseup'].forEach(function(type) {\n"
+            + "      document.getElementById(id).addEventListener(type, function(e) {\n"
+            + "        if (e.target.id == id) { log(id + ' ' + type); }\n"
+            + "      });\n"
+            + "    });\n"
+            + "  });\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        new Actions(driver)
+            .moveToElement(driver.findElement(By.id("a")))
+            .clickAndHold()
+            .moveToElement(driver.findElement(By.id("b")))
+            .moveToElement(driver.findElement(By.id("a")))
+            .release()
+            .perform();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
 }

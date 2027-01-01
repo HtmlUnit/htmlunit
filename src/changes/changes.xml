@@ -8,6 +8,10 @@
 
     <body>
         <release version="6.0.0" date="xxxx xx, 2026" description="HttpClient 5, HTTP/2, JS Threading, docu, WebAuthn, styling, Bugfixes">
+            <action type="add" dev="rbri">
+                DomElement.mouseOver(), DomElement.mouseMove(), and DomElement.mouseOut() also fire the pointer events (e.g. pointermove),
+                and the mouseenter, mouseleave, pointerenter, and pointerleave events.
+            </action>
             <action type="fix" dev="rbri">
                 MouseEvent.buttons is no longer always 0 for the mouse events triggered by the user, and MouseEvent.detail is 0 for the
                 mouseover, mousemove, and mouseout events, and 2 for the second click of a double click.
