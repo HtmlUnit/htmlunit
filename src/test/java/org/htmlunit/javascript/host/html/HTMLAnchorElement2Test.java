@@ -2310,4 +2310,28 @@ public class HTMLAnchorElement2Test extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"", "no-referrer", "no-referrer-when-downgrade", "same-origin", "origin", "strict-origin",
+                "origin-when-cross-origin", "strict-origin-when-cross-origin", "unsafe-url", "same-origin",
+                "", ""})
+    public void referrerPolicyKeywords() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<a id='a'>a</a>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "var a = document.getElementById('a');\n"
+            + "['', 'no-referrer', 'no-referrer-when-downgrade', 'same-origin', 'origin', 'strict-origin',\n"
+            + " 'origin-when-cross-origin', 'strict-origin-when-cross-origin', 'unsafe-url', 'Same-Origin', ' origin', 'x'].forEach(function(p) {\n"
+            + "  a.referrerPolicy = p;\n"
+            + "  log(a.referrerPolicy);\n"
+            + "});\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

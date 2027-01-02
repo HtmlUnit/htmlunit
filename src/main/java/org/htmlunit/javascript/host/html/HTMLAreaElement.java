@@ -16,7 +16,6 @@ package org.htmlunit.javascript.host.html;
 
 import static org.htmlunit.BrowserVersionFeatures.JS_AREA_WITHOUT_HREF_FOCUSABLE;
 import static org.htmlunit.BrowserVersionFeatures.JS_URL_FILE_WITHOUT_HOST;
-import static org.htmlunit.BrowserVersionFeatures.JS_URL_PORT_HEX_LETTER_INVALID;
 import static org.htmlunit.html.DomElement.isAttributeDefined;
 import static org.htmlunit.javascript.configuration.SupportedBrowser.FF;
 import static org.htmlunit.javascript.configuration.SupportedBrowser.FF_ESR;
@@ -27,7 +26,6 @@ import java.net.URL;
 import org.htmlunit.html.DomElement;
 import org.htmlunit.html.HtmlArea;
 import org.htmlunit.html.HtmlElement;
-import org.htmlunit.html.HtmlPage;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxGetter;
@@ -182,19 +180,7 @@ public class HTMLAreaElement extends HTMLElement {
      */
     @JsxGetter
     public String getHref() {
-        final HtmlArea area = (HtmlArea) getDomNodeOrDie();
-        final String hrefAttr = area.getHrefAttribute();
-
-        if (!isAttributeDefined(hrefAttr)) {
-            return "";
-        }
-
-        try {
-            return UrlUtils.serialize(getUrl());
-        }
-        catch (final MalformedURLException e) {
-            return hrefAttr;
-        }
+        return HTMLHyperlinkElementUtils.getHref(this);
     }
 
     /**
@@ -213,7 +199,7 @@ public class HTMLAreaElement extends HTMLElement {
     @JsxGetter
     public String getProtocol() {
         try {
-            return getUrl().getProtocol() + ":";
+            return HTMLHyperlinkElementUtils.getUrl(this).getProtocol() + ":";
         }
         catch (final MalformedURLException e) {
             return ":";
@@ -226,7 +212,7 @@ public class HTMLAreaElement extends HTMLElement {
      */
     @JsxSetter
     public void setProtocol(final String protocol) {
-        changeUrl(url -> HTMLHyperlinkElementUtils.setProtocol(url, protocol,
+        HTMLHyperlinkElementUtils.changeUrl(this, url -> HTMLHyperlinkElementUtils.setProtocol(url, protocol,
                 getBrowserVersion().hasFeature(JS_URL_FILE_WITHOUT_HOST)));
     }
 
@@ -236,35 +222,16 @@ public class HTMLAreaElement extends HTMLElement {
      */
     @JsxGetter
     public String getHostname() {
-        try {
-            return HTMLHyperlinkElementUtils.getHostname(getUrl());
-        }
-        catch (final MalformedURLException e) {
-            return "";
-        }
+        return HTMLHyperlinkElementUtils.getUrlPart(this, HTMLHyperlinkElementUtils::getHostname);
     }
 
     /**
      * Sets the {@code hostname} property.
      * @param hostname the {@code hostname} value
-     * @throws MalformedURLException if the url of the element is invalid
      */
     @JsxSetter
-    public void setHostname(final String hostname) throws MalformedURLException {
-        if (!isAttributeDefined(getDomNodeOrDie().getAttributeDirect("href"))) {
-            return;
-        }
-
-        try {
-            final URL url = getUrl();
-            final URL newUrl = UrlUtils.getUrlWithNewHostnameLikeSetter(url, hostname);
-            if (newUrl != url) {
-                setUrl(newUrl);
-            }
-        }
-        catch (final MalformedURLException ignored) {
-            // do nothing
-        }
+    public void setHostname(final String hostname) {
+        HTMLHyperlinkElementUtils.changeUrl(this, url -> HTMLHyperlinkElementUtils.setHostname(url, hostname));
     }
 
     /**
@@ -273,39 +240,17 @@ public class HTMLAreaElement extends HTMLElement {
      */
     @JsxGetter
     public String getHost() {
-        try {
-            final URL url = getUrl();
-            final int port = url.getPort();
-            final String host = url.getHost();
-
-            if (port == -1 || HTMLHyperlinkElementUtils.isDefaultPort(url.getProtocol(), port)) {
-                return host;
-            }
-            return host + ":" + port;
-        }
-        catch (final MalformedURLException e) {
-            return "";
-        }
+        return HTMLHyperlinkElementUtils.getUrlPart(this, HTMLHyperlinkElementUtils::getHost);
     }
 
     /**
      * Sets the {@code host} property.
      * @param host the {@code host} value
-     * @throws MalformedURLException if the url of the element is invalid
      */
     @JsxSetter
-    public void setHost(final String host) throws MalformedURLException {
-        try {
-            final URL url = getUrl();
-            final URL newUrl = UrlUtils.getUrlWithNewHostLikeSetter(url, host,
-                    getBrowserVersion().hasFeature(JS_URL_PORT_HEX_LETTER_INVALID));
-            if (newUrl != url) {
-                setUrl(newUrl);
-            }
-        }
-        catch (final MalformedURLException ignored) {
-            // do nothing
-        }
+    public void setHost(final String host) {
+        HTMLHyperlinkElementUtils.changeUrl(this, url ->
+                HTMLHyperlinkElementUtils.setHost(url, host, getBrowserVersion()));
     }
 
     /**
@@ -314,33 +259,17 @@ public class HTMLAreaElement extends HTMLElement {
      */
     @JsxGetter
     public String getPort() {
-        try {
-            final URL url = getUrl();
-            final int port = url.getPort();
-            if (port == -1 || HTMLHyperlinkElementUtils.isDefaultPort(url.getProtocol(), port)) {
-                return "";
-            }
-            return Integer.toString(port);
-        }
-        catch (final MalformedURLException e) {
-            return "";
-        }
+        return HTMLHyperlinkElementUtils.getUrlPart(this, HTMLHyperlinkElementUtils::getPort);
     }
 
     /**
      * Sets the {@code port} property.
      * @param port the {@code port} value
-     * @throws MalformedURLException if the url of the element is invalid
      */
     @JsxSetter
-    public void setPort(final String port) throws MalformedURLException {
-        try {
-            setUrl(UrlUtils.getUrlWithNewPortLikeSetter(getUrl(), port,
-                    getBrowserVersion().hasFeature(JS_URL_PORT_HEX_LETTER_INVALID)));
-        }
-        catch (final MalformedURLException ignored) {
-            // do nothing
-        }
+    public void setPort(final String port) {
+        HTMLHyperlinkElementUtils.changeUrl(this, url ->
+                HTMLHyperlinkElementUtils.setPort(url, port, getBrowserVersion()));
     }
 
     /**
@@ -349,12 +278,7 @@ public class HTMLAreaElement extends HTMLElement {
      */
     @JsxGetter
     public String getPathname() {
-        try {
-            return getUrl().getPath();
-        }
-        catch (final MalformedURLException e) {
-            return "";
-        }
+        return HTMLHyperlinkElementUtils.getUrlPart(this, URL::getPath);
     }
 
     /**
@@ -363,7 +287,7 @@ public class HTMLAreaElement extends HTMLElement {
      */
     @JsxSetter
     public void setPathname(final String pathname) {
-        changeUrl(url -> HTMLHyperlinkElementUtils.setPathname(url, pathname));
+        HTMLHyperlinkElementUtils.changeUrl(this, url -> HTMLHyperlinkElementUtils.setPathname(url, pathname));
     }
 
     /**
@@ -372,12 +296,7 @@ public class HTMLAreaElement extends HTMLElement {
      */
     @JsxGetter
     public String getSearch() {
-        try {
-            return HTMLHyperlinkElementUtils.getSearch(getUrl());
-        }
-        catch (final MalformedURLException e) {
-            return "";
-        }
+        return HTMLHyperlinkElementUtils.getUrlPart(this, HTMLHyperlinkElementUtils::getSearch);
     }
 
     /**
@@ -386,7 +305,7 @@ public class HTMLAreaElement extends HTMLElement {
      */
     @JsxSetter
     public void setSearch(final String search) {
-        changeUrl(url -> HTMLHyperlinkElementUtils.setSearch(url, search));
+        HTMLHyperlinkElementUtils.changeUrl(this, url -> HTMLHyperlinkElementUtils.setSearch(url, search));
     }
 
     /**
@@ -395,12 +314,7 @@ public class HTMLAreaElement extends HTMLElement {
      */
     @JsxGetter
     public String getHash() {
-        try {
-            return HTMLHyperlinkElementUtils.getHash(getUrl());
-        }
-        catch (final MalformedURLException e) {
-            return "";
-        }
+        return HTMLHyperlinkElementUtils.getUrlPart(this, HTMLHyperlinkElementUtils::getHash);
     }
 
     /**
@@ -409,7 +323,7 @@ public class HTMLAreaElement extends HTMLElement {
      */
     @JsxSetter
     public void setHash(final String hash) {
-        changeUrl(url -> HTMLHyperlinkElementUtils.setHash(url, hash));
+        HTMLHyperlinkElementUtils.changeUrl(this, url -> HTMLHyperlinkElementUtils.setHash(url, hash));
     }
 
     /**
@@ -418,12 +332,7 @@ public class HTMLAreaElement extends HTMLElement {
      */
     @JsxGetter
     public String getOrigin() {
-        try {
-            return UrlUtils.getOriginOfUrl(getUrl(), getBrowserVersion());
-        }
-        catch (final MalformedURLException e) {
-            return "";
-        }
+        return HTMLHyperlinkElementUtils.getUrlPart(this, url -> UrlUtils.getOriginOfUrl(url, getBrowserVersion()));
     }
 
     /**
@@ -432,12 +341,7 @@ public class HTMLAreaElement extends HTMLElement {
      */
     @JsxGetter
     public String getUsername() {
-        try {
-            return HTMLHyperlinkElementUtils.getUsername(getUrl());
-        }
-        catch (final MalformedURLException e) {
-            return "";
-        }
+        return HTMLHyperlinkElementUtils.getUrlPart(this, HTMLHyperlinkElementUtils::getUsername);
     }
 
     /**
@@ -446,19 +350,7 @@ public class HTMLAreaElement extends HTMLElement {
      */
     @JsxSetter
     public void setUsername(final String username) {
-        try {
-            final HtmlArea area = (HtmlArea) getDomNodeOrDie();
-            final String href = area.getHrefAttribute();
-            if (!isAttributeDefined(href)) {
-                return;
-            }
-
-            final URL url = ((HtmlPage) area.getPage()).getFullyQualifiedUrl(href);
-            setUrl(UrlUtils.getUrlWithNewUserNameLikeSetter(url, username));
-        }
-        catch (final MalformedURLException ignored) {
-            // ignore
-        }
+        HTMLHyperlinkElementUtils.changeUrl(this, url -> UrlUtils.getUrlWithNewUserNameLikeSetter(url, username));
     }
 
     /**
@@ -467,12 +359,7 @@ public class HTMLAreaElement extends HTMLElement {
      */
     @JsxGetter
     public String getPassword() {
-        try {
-            return HTMLHyperlinkElementUtils.getPassword(getUrl());
-        }
-        catch (final MalformedURLException e) {
-            return "";
-        }
+        return HTMLHyperlinkElementUtils.getUrlPart(this, HTMLHyperlinkElementUtils::getPassword);
     }
 
     /**
@@ -481,63 +368,7 @@ public class HTMLAreaElement extends HTMLElement {
      */
     @JsxSetter
     public void setPassword(final String password) {
-        try {
-            final HtmlArea area = (HtmlArea) getDomNodeOrDie();
-            final String href = area.getHrefAttribute();
-            if (!isAttributeDefined(href)) {
-                return;
-            }
-
-            final URL url = ((HtmlPage) area.getPage()).getFullyQualifiedUrl(href);
-            setUrl(UrlUtils.getUrlWithNewUserPasswordLikeSetter(url, password));
-        }
-        catch (final MalformedURLException ignored) {
-            // ignore
-        }
-    }
-
-    /**
-     * Returns this area's current URL.
-     * @return this area's current URL
-     * @throws MalformedURLException if an error occurs
-     */
-    private URL getUrl() throws MalformedURLException {
-        final HtmlArea area = (HtmlArea) getDomNodeOrDie();
-        final String href = area.getHrefAttribute();
-        if (!isAttributeDefined(href)) {
-            throw new MalformedURLException("no href attribute");
-        }
-        return UrlUtils.encodePipeInPath(
-                ((HtmlPage) area.getPage()).getFullyQualifiedUrl(href), getBrowserVersion());
-    }
-
-    /**
-     * Sets the {@code href} attribute of this area to the specified URL.
-     * @param url the new value of the {@code href} attribute
-     */
-    private void setUrl(final URL url) {
-        getDomNodeOrDie().setAttribute("href", UrlUtils.encodePipeInPath(url, getBrowserVersion()).toString());
-    }
-
-    /**
-     * Changes the url of this link; without a valid {@code href} this does nothing.
-     *
-     * @param change creates the new url
-     */
-    private void changeUrl(final HTMLHyperlinkElementUtils.UrlChange change) {
-        if (!getDomNodeOrDie().hasAttribute("href")) {
-            return;
-        }
-
-        try {
-            final URL newUrl = change.apply(getUrl());
-            if (newUrl != null) {
-                setUrl(newUrl);
-            }
-        }
-        catch (final MalformedURLException ignored) {
-            // the url is not changed
-        }
+        HTMLHyperlinkElementUtils.changeUrl(this, url -> UrlUtils.getUrlWithNewUserPasswordLikeSetter(url, password));
     }
 
     /**
