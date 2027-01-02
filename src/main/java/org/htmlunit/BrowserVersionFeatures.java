@@ -286,6 +286,10 @@ public enum BrowserVersionFeatures {
     @BrowserFeature({CHROME, EDGE})
     HTML_LAYER_TAG,
 
+    /** The html parser creates processing instructions, otherwise they are comments. */
+    @BrowserFeature({CHROME, EDGE})
+    HTML_PROCESSING_INSTRUCTION,
+
     /** Additionally support dates in format "d/M/yyyy". */
     @BrowserFeature({FF, FF_ESR})
     HTTP_COOKIE_EXTENDED_DATE_PATTERNS_1,

@@ -9,6 +9,10 @@
     <body>
         <release version="6.0.0" date="xxxx xx, 2026" description="HttpClient 5, HTTP/2, JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                html parser: processing instructions like &lt;?target data?&gt; are no longer lost. They are processing
+                instructions in Chrome and Edge, and comments in Firefox.
+            </action>
+            <action type="fix" dev="rbri">
                 The property parentNode of an html element that is not part of a document (e.g. document.createElement('html')) is null.
             </action>
             <action type="fix" dev="rbri">
