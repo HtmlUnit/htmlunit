@@ -62,6 +62,7 @@ import org.htmlunit.util.StringUtils;
  * @author Nicolas Belisle
  * @author Ronald Brill
  * @author John J Murdoch
+ * @author Manoj Kumar
  */
 public class HtmlUnitBrowserCompatCookieSpec extends CookieSpecBase {
 
@@ -109,6 +110,7 @@ public class HtmlUnitBrowserCompatCookieSpec extends CookieSpecBase {
     /**
      * {@inheritDoc}
      * Additionally checks the cookie name prefixes '__Secure-' and '__Host-' (case-insensitive).
+     * The value of a cookie without a name must not start with one of these prefixes.
      *
      * @see <a href="https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-rfc6265bis#name-cookie-name-prefixes">
      *     RFC 6265bis - Cookie Name Prefixes</a>
@@ -118,7 +120,15 @@ public class HtmlUnitBrowserCompatCookieSpec extends CookieSpecBase {
         super.validate(cookie, origin);
 
         final String name = cookie.getName();
-        if (StringUtils.startsWithIgnoreCase(name, SECURE_PREFIX)) {
+        if (EMPTY_COOKIE_NAME.equals(name)) {
+            final String value = cookie.getValue();
+            if (StringUtils.startsWithIgnoreCase(value, SECURE_PREFIX)
+                    || StringUtils.startsWithIgnoreCase(value, HOST_PREFIX)) {
+                throw new CookieRestrictionViolationException(
+                        "The value of a cookie without a name must not start with a cookie name prefix");
+            }
+        }
+        else if (StringUtils.startsWithIgnoreCase(name, SECURE_PREFIX)) {
             if (!cookie.isSecure()) {
                 throw new CookieRestrictionViolationException(
                         COOKIE_MESSAGE_PREFIX + name + "' requires the 'secure' attribute");
@@ -195,9 +205,29 @@ public class HtmlUnitBrowserCompatCookieSpec extends CookieSpecBase {
     }
 
     /**
+     * Checks for the control characters %x00-08 / %x0A-1F / %x7F; the tab is allowed.
+     *
+     * @param text the text to check
+     * @return {@code true} if the text contains at least one of these characters
+     */
+    private static boolean containsControlCharacter(final String text) {
+        for (int i = 0; i < text.length(); i++) {
+            final char c = text.charAt(i);
+            if (c < ' ' && c != '\t' || c == 0x7F) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * {@inheritDoc}
      * Like the browsers, the 'Set-Cookie' header is parsed in the Netscape style; the cookie
-     * attributes 'version' and 'comment' are ignored.
+     * attributes 'version' and 'comment' are ignored. A header with a control character (except
+     * the tab) is rejected.
+     *
+     * @see <a href="https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-rfc6265bis#name-the-set-cookie-header-field">
+     *     RFC 6265bis - The Set-Cookie Header Field</a>
      */
     @Override
     public List<Cookie> parse(final Header rawHeader, final CookieOrigin origin) throws MalformedCookieException {
@@ -206,6 +236,9 @@ public class HtmlUnitBrowserCompatCookieSpec extends CookieSpecBase {
         final String headername = header.getName();
         if (!SET_COOKIE.equalsIgnoreCase(headername)) {
             throw new MalformedCookieException("Unrecognized cookie header '" + header + "'");
+        }
+        if (containsControlCharacter(header.getValue())) {
+            throw new MalformedCookieException("Cookie contains a control character");
         }
 
         // Netscape style cookies do not correctly support multiple header elements

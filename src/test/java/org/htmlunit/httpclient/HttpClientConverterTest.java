@@ -30,6 +30,7 @@ import org.junit.jupiter.api.Test;
  * Tests for {@link HttpClientConverter}.
  *
  * @author Ronald Brill
+ * @author Manoj Kumar
  */
 public class HttpClientConverterTest {
 
@@ -212,5 +213,42 @@ public class HttpClientConverterTest {
                 () -> HttpClientConverter.parseCookie("a=1; domain=.github.io", url, browserVersion));
         assertThrows(MalformedCookieException.class,
                 () -> HttpClientConverter.parseCookie("a=1; domain=bar.github.io", url, browserVersion));
+    }
+
+    /**
+     * All control characters except the tab are rejected.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void parseCookieControlCharacter() throws Exception {
+        final URL url = new URL("https://www.example.com/");
+        final BrowserVersion browserVersion = BrowserVersion.BEST_SUPPORTED;
+
+        for (char c = 0; c <= 0xFF; c++) {
+            final String cookie = "a=x" + c + "y";
+            if (c < ' ' && c != '\t' || c == 0x7F) {
+                assertThrows(MalformedCookieException.class,
+                        () -> HttpClientConverter.parseCookie(cookie, url, browserVersion), cookie);
+            }
+            else {
+                assertEquals(1, HttpClientConverter.parseCookie(cookie, url, browserVersion).size(), cookie);
+            }
+        }
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void parseCookieNamelessWithPrefix() throws Exception {
+        final URL url = new URL("https://www.example.com/");
+        final BrowserVersion browserVersion = BrowserVersion.BEST_SUPPORTED;
+
+        for (final String cookie : new String[] {"=__Host-a=1", "=__host-a", "__Secure-a", " = __Secure-a=1",
+            "=__Host-a=1; Secure; Path=/"}) {
+            assertThrows(MalformedCookieException.class,
+                    () -> HttpClientConverter.parseCookie(cookie, url, browserVersion), cookie);
+        }
+        assertEquals("x__Host-a", HttpClientConverter.parseCookie("=x__Host-a", url, browserVersion).get(0).getValue());
     }
 }

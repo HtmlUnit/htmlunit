@@ -8,6 +8,10 @@
 
     <body>
         <release version="6.0.0" date="xxxx xx, 2026" description="HttpClient 5, HTTP/2, JS Threading, docu, WebAuthn, styling, Bugfixes">
+            <action type="fix" dev="rbri" due-to="Manoj Kumar">
+                Cookies with a control character (except the tab) are ignored, and cookies without a name are ignored if the
+                value starts with '__Secure-' or '__Host-' (RFC 6265bis), like in the browsers.
+            </action>
             <action type="fix" dev="rbri">
                 input type number: The step check starts at the value attribute if there is no min; an initial value like 1.5 is valid.
                 input type number: The attributes min, max, and step are ignored if they are not a valid number (e.g. '+2').
