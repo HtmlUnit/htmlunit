@@ -15,14 +15,12 @@
 package org.htmlunit.html;
 
 import static org.htmlunit.BrowserVersionFeatures.HTMLINPUT_TYPE_MONTH_SUPPORTED;
-import static org.htmlunit.BrowserVersionFeatures.JS_INPUT_CHANGE_TYPE_DROPS_VALUE_WEEK_MONTH;
 
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.Map;
 
-import org.htmlunit.BrowserVersion;
 import org.htmlunit.SgmlPage;
 import org.htmlunit.util.StringUtils;
 
@@ -124,12 +122,19 @@ public class HtmlMonthInput extends HtmlInput implements LabelableElement {
         return true;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
-    protected void adjustValueAfterTypeChange(final HtmlInput oldInput, final BrowserVersion browserVersion) {
-        if (browserVersion.hasFeature(JS_INPUT_CHANGE_TYPE_DROPS_VALUE_WEEK_MONTH)) {
-            setValue("");
-            return;
+    protected String sanitizeValue(final String value) {
+        try {
+            if (hasFeature(HTMLINPUT_TYPE_MONTH_SUPPORTED) && !value.isEmpty()) {
+                FORMATTER_.parse(value);
+            }
+            return value;
         }
-        super.adjustValueAfterTypeChange(oldInput, browserVersion);
+        catch (final DateTimeParseException ignored) {
+            return "";
+        }
     }
 }

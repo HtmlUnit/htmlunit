@@ -8,6 +8,15 @@
 
     <body>
         <release version="6.0.0" date="xxxx xx, 2026" description="HttpClient 5, HTTP/2, JS Threading, docu, WebAuthn, styling, Bugfixes">
+            <action type="fix" dev="rbri">
+                input: Changing the type (type property or the type attribute) keeps the attribute nodes (including the namespace)
+                and the state of the element: checked, indeterminate, the custom validity, the popover target, the focus, the
+                selection, and the registered mutation observers.
+                input: The value after changing the type follows the HTML standard; valid values of type month, week, time, and
+                datetime-local are no longer lost and no empty value attribute is added.
+                input: Changing the type informs the mutation observers; the type attribute has always the value set by the script.
+                input: Removing the type attribute changes the type to text.
+            </action>
             <action type="fix" dev="rbri" issue="#577">
                 CSS selectors: strings, comments, and brackets that are still open at the end of a selector are closed
                 (e.g. querySelector('[name')).

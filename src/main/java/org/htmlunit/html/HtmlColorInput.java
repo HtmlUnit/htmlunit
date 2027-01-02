@@ -40,7 +40,7 @@ public class HtmlColorInput extends HtmlInput implements LabelableElement {
             final Map<String, DomAttr> attributes) {
         super(qualifiedName, page, attributes);
         if (!isAttributeDefined(getValueAttribute())) {
-            setValue("#000000");
+            setRawValue("#000000");
         }
     }
 
@@ -106,5 +106,13 @@ public class HtmlColorInput extends HtmlInput implements LabelableElement {
     @Override
     protected boolean isRequiredSupported() {
         return false;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    protected String sanitizeValue(final String value) {
+        return isValid(value) ? value : "#000000";
     }
 }

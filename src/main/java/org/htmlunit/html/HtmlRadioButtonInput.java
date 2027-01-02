@@ -422,4 +422,16 @@ public class HtmlRadioButtonInput extends HtmlInput implements LabelableElement 
         }
         return root.getHtmlElementDescendants();
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    void takeOverChecked(final boolean checked) {
+        checkedState_ = checked;
+        if (checked) {
+            // only one of the group
+            updateRadioButtonSelection(getPage());
+        }
+    }
 }

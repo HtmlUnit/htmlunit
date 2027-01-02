@@ -250,4 +250,12 @@ public class HtmlNumberInput extends HtmlSelectableTextInput implements Labelabl
 
         return !HtmlNumberParser.isValid(rawValue, !hasFeature(JS_INPUT_NUMBER_DOT_AT_END_IS_DOUBLE), true);
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    protected String sanitizeValue(final String value) {
+        return HtmlNumberParser.isValid(value, false, false) ? value : "";
+    }
 }

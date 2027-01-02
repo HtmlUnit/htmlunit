@@ -54,7 +54,7 @@ import org.htmlunit.javascript.host.dom.Node;
 @JsxClass
 public class NamedNodeMap extends HtmlUnitScriptable {
 
-    private final org.w3c.dom.NamedNodeMap attributes_;
+    private org.w3c.dom.NamedNodeMap attributes_;
 
     /**
      * Default constructor for prototype instantiation.
@@ -82,6 +82,15 @@ public class NamedNodeMap extends HtmlUnitScriptable {
         setParentScope(element.getScriptableObject().getParentScope());
         setPrototype(getPrototype(getClass()));
 
+        setElement(element);
+    }
+
+    /**
+     * Sets the element; required also if the DOM node of the script object was replaced by a different one.
+     *
+     * @param element the element
+     */
+    final void setElement(final DomElement element) {
         attributes_ = element.getAttributes();
         setDomNode(element, false);
     }

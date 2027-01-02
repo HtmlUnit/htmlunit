@@ -201,6 +201,17 @@ public class Element extends Node {
     }
 
     /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void setDomNode(final DomNode domNode, final boolean assignScriptObject) {
+        super.setDomNode(domNode, assignScriptObject);
+        if (attributes_ != null && domNode instanceof DomElement element) {
+            attributes_.setElement(element);
+        }
+    }
+
+    /**
      * Creates the JS object for the {@code attributes} property. This object will be cached.
      *
      * @return the JS object

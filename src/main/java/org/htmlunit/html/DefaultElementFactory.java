@@ -792,7 +792,7 @@ public class DefaultElementFactory implements ElementFactory {
         return attributeMap;
     }
 
-    private static HtmlElement createInputElement(final String qualifiedName, final SgmlPage page,
+    static HtmlInput createInputElement(final String qualifiedName, final SgmlPage page,
                                                 final Map<String, DomAttr> attributeMap) {
         String type = "";
         if (attributeMap != null) {

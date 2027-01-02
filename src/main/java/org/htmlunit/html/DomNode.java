@@ -1517,6 +1517,64 @@ public abstract class DomNode implements Cloneable, Serializable, Node {
     }
 
     /**
+     * Takes the place of the given node in the tree and everything that belongs to it (children, listeners,
+     * script object, ...). For the page (and the scripts) this is still the same node; therefore no node is
+     * removed or added and nobody is informed.
+     *
+     * @param node the node replaced by this one; this is no longer part of the tree
+     */
+    void takePlaceOf(final DomNode node) {
+        parent_ = node.parent_;
+        nextSibling_ = node.nextSibling_;
+        // the previous sibling of the first child is the last one
+        previousSibling_ = node.previousSibling_ == node ? this : node.previousSibling_;
+        if (parent_ != null) {
+            if (nextSibling_ == null) {
+                parent_.firstChild_.previousSibling_ = this;
+            }
+            else {
+                nextSibling_.previousSibling_ = this;
+            }
+            if (parent_.firstChild_ == node) {
+                parent_.firstChild_ = this;
+            }
+            else {
+                previousSibling_.nextSibling_ = this;
+            }
+        }
+
+        firstChild_ = node.firstChild_;
+        for (DomNode child = firstChild_; child != null; child = child.nextSibling_) {
+            child.parent_ = this;
+        }
+
+        attachedToPage_ = node.attachedToPage_;
+        readyState_ = node.readyState_;
+        startLineNumber_ = node.startLineNumber_;
+        startColumnNumber_ = node.startColumnNumber_;
+        endLineNumber_ = node.endLineNumber_;
+        endColumnNumber_ = node.endColumnNumber_;
+        characterDataListeners_ = node.characterDataListeners_;
+        domListeners_ = node.domListeners_;
+        userData_ = node.userData_;
+
+        final HtmlUnitScriptable scriptObject = node.scriptObject_;
+        node.scriptObject_ = null;
+        if (scriptObject != null) {
+            scriptObject.setDomNode(this);
+        }
+
+        node.parent_ = null;
+        node.nextSibling_ = null;
+        node.previousSibling_ = null;
+        node.firstChild_ = null;
+        node.attachedToPage_ = false;
+        node.characterDataListeners_ = null;
+        node.domListeners_ = null;
+        node.userData_ = null;
+    }
+
+    /**
      * Check for insertion errors for a new child node. This is overridden by derived
      * classes to enforce which types of children are allowed.
      *

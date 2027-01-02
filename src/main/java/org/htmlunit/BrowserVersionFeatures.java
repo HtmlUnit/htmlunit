@@ -499,9 +499,9 @@ public enum BrowserVersionFeatures {
     @BrowserFeature({CHROME, EDGE})
     JS_INNER_TEXT_SVG_NL,
 
-    /** The value is ignored when the type of the week/month input is changed. */
+    /** If the type of an input is changed, a default value (e.g. of a range) is not stored in the value attribute. */
     @BrowserFeature({CHROME, EDGE})
-    JS_INPUT_CHANGE_TYPE_DROPS_VALUE_WEEK_MONTH,
+    JS_INPUT_CHANGE_TYPE_IGNORES_DEFAULT_VALUE,
 
     /** FF accepts all chars. */
     @BrowserFeature({FF, FF_ESR})

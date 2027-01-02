@@ -24,7 +24,6 @@ import java.time.temporal.ChronoField;
 import java.util.Locale;
 import java.util.Map;
 
-import org.htmlunit.BrowserVersion;
 import org.htmlunit.SgmlPage;
 import org.htmlunit.util.StringUtils;
 
@@ -215,8 +214,11 @@ public class HtmlTimeInput extends HtmlSelectableTextInput implements LabelableE
         return BigDecimal.valueOf(time.toNanoOfDay()).movePointLeft(6);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
-    protected void adjustValueAfterTypeChange(final HtmlInput oldInput, final BrowserVersion browserVersion) {
-        setRawValue("");
+    protected String sanitizeValue(final String value) {
+        return parse(value, TIME_FORMATTER_) == null ? "" : value;
     }
 }

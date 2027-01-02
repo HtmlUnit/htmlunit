@@ -267,4 +267,12 @@ public class HtmlCheckBoxInput extends HtmlInput implements LabelableElement {
     public boolean isValueMissingValidityState() {
         return hasAttribute(ATTRIBUTE_REQUIRED) && !isChecked();
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    void takeOverChecked(final boolean checked) {
+        checkedState_ = checked;
+    }
 }

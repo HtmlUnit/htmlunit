@@ -101,7 +101,7 @@ public class HTMLInputElement extends HTMLElement {
      */
     @JsxSetter
     public void setType(final String newType) {
-        getDomNodeOrDie().changeType(newType, false);
+        getDomNodeOrDie().changeType(newType);
     }
 
     /**
