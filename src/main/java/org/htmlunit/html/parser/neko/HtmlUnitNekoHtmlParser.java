@@ -84,9 +84,12 @@ public final class HtmlUnitNekoHtmlParser implements HTMLParser {
      * and raw text.
      */
     private static final Set<String> CONTEXT_ELEMENTS = Set.of(
-            "table", "tbody", "thead", "tfoot", "tr", "colgroup",
             "form", "select", "template", "frameset",
             "title", "textarea", "style", "script", "iframe", "noembed", "noframes", "noscript", "xmp", "plaintext");
+
+    /** The parts of a table, only used if the context itself is one of them. */
+    private static final Set<String> TABLE_CONTEXT_ELEMENTS = Set.of(
+            "table", "tbody", "thead", "tfoot", "tr", "colgroup");
 
     private static final Map<String, ElementFactory> ELEMENT_FACTORIES = new ConcurrentHashMap<>();
 
@@ -151,6 +154,7 @@ public final class HtmlUnitNekoHtmlParser implements HTMLParser {
     private static QName[] createContextStack(final DomNode context) {
         final LinkedList<QName> stack = new LinkedList<>();
         String section = HtmlBody.TAG_NAME;
+        final boolean isTableContext = TABLE_CONTEXT_ELEMENTS.contains(context.getNodeName());
 
         DomNode node = context;
         while (node != null && node.getNodeType() != Node.DOCUMENT_NODE) {
@@ -161,6 +165,7 @@ public final class HtmlUnitNekoHtmlParser implements HTMLParser {
             else if (CONTEXT_ELEMENTS.contains(name)
                         // a select around the context does not matter
                         && (node == context || !(node instanceof HtmlSelect))
+                    || isTableContext && TABLE_CONTEXT_ELEMENTS.contains(name)
                     || isSvg(node)
                     // MathML
                     || node instanceof HtmlUnknownElement) {

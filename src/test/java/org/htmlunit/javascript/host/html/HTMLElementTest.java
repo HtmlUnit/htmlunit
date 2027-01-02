@@ -10198,4 +10198,143 @@ public class HTMLElementTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * The content that is not valid inside of a colgroup is ignored.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("<col><col>")
+    public void innerHTMLColgroupInvalidContent() throws Exception {
+        tableContent("cg.innerHTML = 'x<col><td>a</td><div>b</div><col>'; log(cg.innerHTML);");
+    }
+
+    /**
+     * The end tags do not create elements inside of a colgroup.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("-")
+    public void innerHTMLColgroupEndTags() throws Exception {
+        tableContent("cg.innerHTML = '</p></br>'; log(cg.innerHTML + '-');");
+    }
+
+    /**
+     * The new element is not valid inside of a colgroup.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("-")
+    public void outerHTMLColgroupInvalidContent() throws Exception {
+        tableContent("cg.innerHTML = '<col>'; "
+                + "cg.firstChild.outerHTML = '<td>a</td>'; "
+                + "log(cg.innerHTML + '-');");
+    }
+
+    /**
+     * The new element is not valid inside of a colgroup.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("-")
+    public void insertAdjacentHTMLColgroupInvalidContent() throws Exception {
+        tableContent("cg.insertAdjacentHTML('beforeend', '<td>a</td>'); log(cg.innerHTML + '-');");
+    }
+
+    /**
+     * The table inside of a table is ignored, the rows are used.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("<tbody><tr><td>a</td></tr></tbody>")
+    public void innerHTMLTableInsideTable() throws Exception {
+        tableContent("var t = tb.parentNode; "
+                + "t.innerHTML = '<table><tr><td>a</td></tr></table>'; "
+                + "log(t.innerHTML);");
+    }
+
+    /**
+     * The table and the col inside of a tbody are ignored.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("<tr><td>a</td></tr>")
+    public void innerHTMLTableInsideTbody() throws Exception {
+        tableContent("tb.innerHTML = '<table><col><tr><td>a</td></tr></table>'; log(tb.innerHTML);");
+    }
+
+    /**
+     * The table inside of a tr is ignored, the cells are used.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("<td>a</td><td>b</td>")
+    public void innerHTMLTableInsideTr() throws Exception {
+        tableContent("tr.innerHTML = '<table><tr><td>a</td></tr></table><td>b</td>'; "
+                + "log(tr.innerHTML);");
+    }
+
+    /**
+     * The table inside of a tr is ignored.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("<td>a</td>")
+    public void outerHTMLTableInsideTr() throws Exception {
+        tableContent("tr.innerHTML = '<td></td>'; "
+                + "tr.firstChild.outerHTML = '<table><tr><td>a</td></tr></table>'; "
+                + "log(tr.innerHTML);");
+    }
+
+    /**
+     * Only the context itself is important, the row around the div does not matter.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("<table></table>a")
+    public void innerHTMLTableInsideDivInsideTr() throws Exception {
+        tableContent("var d = document.createElement('div'); "
+                + "tr.appendChild(d); "
+                + "d.innerHTML = '<table></table><td>a</td>'; "
+                + "log(d.innerHTML);");
+    }
+
+    /**
+     * Only the context itself is important, the table around the form does not matter.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("<table></table><p>a</p>")
+    public void innerHTMLTableInsideFormInsideTable() throws Exception {
+        tableContent("var f = document.createElement('form'); "
+                + "tb.parentNode.appendChild(f); "
+                + "f.innerHTML = '<table></table><p>a</p>'; "
+                + "log(f.innerHTML);");
+    }
+
+    private void tableContent(final String script) throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<table><colgroup id='cg'></colgroup><tbody id='tb'><tr id='tr'></tr></tbody></table>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  const cg = document.getElementById('cg');\n"
+            + "  const tb = document.getElementById('tb');\n"
+            + "  const tr = document.getElementById('tr');\n"
+            + script
+            + "</script>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }
