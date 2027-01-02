@@ -286,6 +286,9 @@ public class StringUtilsTest {
         assertNull(StringUtils.findColorRGB("rgb(256,13,7)"));
 
         assertEquals(new Color(1, 12, 13), StringUtils.findColorRGB("rgb(1,12,13)"));
+        assertEquals(new Color(255, 0, 0), StringUtils.findColorRGB("rgb(100%, 0%, 0%)"));
+        assertEquals(new Color(128, 128, 128), StringUtils.findColorRGB("rgb(50%, 50%, 50%)"));
+        assertEquals(new Color(1, 12, 13), StringUtils.findColorRGB("RGB(1,12,13)"));
         assertEquals(new Color(1, 12, 13), StringUtils.findColorRGB("rgb(  1, \t12, 13  )"));
         assertEquals(new Color(1, 12, 13), StringUtils.findColorRGB("beforergb(1,12,13)after"));
     }
@@ -306,6 +309,9 @@ public class StringUtilsTest {
         assertEquals(new Color(1, 12, 17, 25), StringUtils.findColorRGBA("rgba(1, 12, 17, 0.1)"));
         assertEquals(new Color(1, 12, 17, 25), StringUtils.findColorRGBA("rgba(1, 12, 17, .1)"));
         assertEquals(new Color(1, 12, 13, 127), StringUtils.findColorRGBA("beforergba(1,12,13,0.5)after"));
+        assertEquals(new Color(1, 12, 13, 63), StringUtils.findColorRGBA("rgba(1, 12, 13, 0.25)"));
+        assertEquals(new Color(1, 12, 13, 12), StringUtils.findColorRGBA("rgba(1, 12, 13, 0.05)"));
+        assertEquals(new Color(255, 0, 0, 127), StringUtils.findColorRGBA("rgba(100%, 0%, 0%, 50%)"));
     }
 
     /**

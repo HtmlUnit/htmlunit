@@ -47,14 +47,14 @@ public final class StringUtils {
 
     private static final Pattern HEX_COLOR = Pattern.compile("#([\\da-fA-F]{3}|[\\da-fA-F]{6})");
     private static final Pattern RGB_COLOR =
-        Pattern.compile("rgb\\(\\s*(0|[1-9]\\d?|1\\d\\d?|2[0-4]\\d|25[0-5])%?\\s*,"
-                            + "\\s*(0|[1-9]\\d?|1\\d\\d?|2[0-4]\\d|25[0-5])%?\\s*,"
-                            + "\\s*(0|[1-9]\\d?|1\\d\\d?|2[0-4]\\d|25[0-5])%?\\s*\\)");
+        Pattern.compile("(?i)rgb\\(\\s*((?:0|[1-9]\\d?|1\\d\\d?|2[0-4]\\d|25[0-5])%?)\\s*,"
+                            + "\\s*((?:0|[1-9]\\d?|1\\d\\d?|2[0-4]\\d|25[0-5])%?)\\s*,"
+                            + "\\s*((?:0|[1-9]\\d?|1\\d\\d?|2[0-4]\\d|25[0-5])%?)\\s*\\)");
     private static final Pattern RGBA_COLOR =
-            Pattern.compile("rgba\\(\\s*(0|[1-9]\\d?|1\\d\\d?|2[0-4]\\d|25[0-5])%?\\s*,"
-                                 + "\\s*(0|[1-9]\\d?|1\\d\\d?|2[0-4]\\d|25[0-5])%?\\s*,"
-                                 + "\\s*(0|[1-9]\\d?|1\\d\\d?|2[0-4]\\d|25[0-5])%?\\s*,"
-                                 + "\\s*((0?.[1-9])|[01])\\s*\\)");
+            Pattern.compile("(?i)rgba\\(\\s*((?:0|[1-9]\\d?|1\\d\\d?|2[0-4]\\d|25[0-5])%?)\\s*,"
+                                 + "\\s*((?:0|[1-9]\\d?|1\\d\\d?|2[0-4]\\d|25[0-5])%?)\\s*,"
+                                 + "\\s*((?:0|[1-9]\\d?|1\\d\\d?|2[0-4]\\d|25[0-5])%?)\\s*,"
+                                 + "\\s*((?:\\d+(?:\\.\\d+)?%|0(?:\\.\\d+)?|1(?:\\.0+)?|\\.\\d+))\\s*\\)");
     private static final Pattern HSL_COLOR =
             Pattern.compile("hsl\\(\\s*((0|[1-9]\\d?|[12]\\d\\d?|3[0-5]\\d)(.\\d*)?)\\s*,"
                                 + "\\s*((0|[1-9]\\d?|100)(.\\d*)?)%\\s*,"
@@ -525,9 +525,9 @@ public final class StringUtils {
             return null;
         }
 
-        final int tmpRed = Integer.parseInt(tmpMatcher.group(1));
-        final int tmpGreen = Integer.parseInt(tmpMatcher.group(2));
-        final int tmpBlue = Integer.parseInt(tmpMatcher.group(3));
+        final int tmpRed = parseColorChannel(tmpMatcher.group(1));
+        final int tmpGreen = parseColorChannel(tmpMatcher.group(2));
+        final int tmpBlue = parseColorChannel(tmpMatcher.group(3));
         return new Color(tmpRed, tmpGreen, tmpBlue);
     }
 
@@ -547,11 +547,37 @@ public final class StringUtils {
             return null;
         }
 
-        final int tmpRed = Integer.parseInt(tmpMatcher.group(1));
-        final int tmpGreen = Integer.parseInt(tmpMatcher.group(2));
-        final int tmpBlue = Integer.parseInt(tmpMatcher.group(3));
-        final int tmpAlpha = (int) (Float.parseFloat(tmpMatcher.group(4)) * 255);
+        final int tmpRed = parseColorChannel(tmpMatcher.group(1));
+        final int tmpGreen = parseColorChannel(tmpMatcher.group(2));
+        final int tmpBlue = parseColorChannel(tmpMatcher.group(3));
+        final int tmpAlpha = parseAlpha(tmpMatcher.group(4));
         return new Color(tmpRed, tmpGreen, tmpBlue, tmpAlpha);
+    }
+
+    /*
+     * Parses a color channel given either as a number in the range 0 to 255
+     * or as a percentage, where 100% is 255 (values above are clamped).
+     */
+    private static int parseColorChannel(final String channel) {
+        if (channel.endsWith("%")) {
+            final int percent = Integer.parseInt(channel.substring(0, channel.length() - 1));
+            return Math.min(255, Math.round(percent * 255 / 100f));
+        }
+        return Integer.parseInt(channel);
+    }
+
+    /*
+     * Parses an alpha value given either as a number in the range 0 to 1
+     * or as a percentage, and returns it in the range 0 to 255.
+     */
+    private static int parseAlpha(final String alpha) {
+        float value = Float.parseFloat(alpha.endsWith("%")
+                ? alpha.substring(0, alpha.length() - 1) : alpha);
+        if (alpha.endsWith("%")) {
+            value /= 100f;
+        }
+        value = Math.max(0f, Math.min(1f, value));
+        return (int) (value * 255);
     }
 
     /**

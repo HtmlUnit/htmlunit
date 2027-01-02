@@ -8,6 +8,11 @@
 
     <body>
         <release version="6.0.0" date="xxxx xx, 2026" description="HttpClient 5, HTTP/2, JS Threading, docu, WebAuthn, styling, Bugfixes">
+            <action type="fix" dev="baimocn">
+                StringUtils.findColorRGB/findColorRGBA: percentage color channels are converted
+                (100% is 255) instead of being used as plain numbers, and alpha values with more
+                than one decimal digit (e.g. 0.25) or given as percentage are no longer rejected.
+            </action>
             <action type="fix" dev="rbri">
                 HtmlForm: a GET form without any data requests the url with an empty query (foo.html?);
                 the query of the page is no longer sent if the form has no action.
