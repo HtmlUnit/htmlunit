@@ -1185,6 +1185,31 @@ public class JavaScriptEngine implements AbstractJavaScriptEngine<Script> {
         }
     }
 
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Queues a microtask that is calling (more than one) functions using
+     * {@link #callFunction(HtmlPage, Function, VarScope, Object, Object[])}. The other microtasks have to wait until
+     * this one is done; there is no microtask checkpoint after every single function.
+     *
+     * @param cx the current context
+     * @param microtask the microtask
+     */
+    public static void enqueueMicrotask(final Context cx, final Runnable microtask) {
+        cx.enqueueMicrotask(() -> {
+            final Object processing = cx.getThreadLocal(KEY_PROCESSING_MICROTASKS);
+            cx.putThreadLocal(KEY_PROCESSING_MICROTASKS, Boolean.TRUE);
+            try {
+                microtask.run();
+            }
+            finally {
+                if (processing == null) {
+                    cx.removeThreadLocal(KEY_PROCESSING_MICROTASKS);
+                }
+            }
+        });
+    }
+
     private void doProcessPostponedActions() {
         holdPostponedActions_.remove();
 

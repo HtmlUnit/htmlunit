@@ -9,6 +9,11 @@
     <body>
         <release version="6.0.0" date="xxxx xx, 2026" description="HttpClient 5, HTTP/2, JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                javascript: MutationObserver.takeRecords() returns the records not delivered so far.
+                javascript: The callback of a MutationObserver is called as microtask and only once for all the records queued so far; the
+                observer is the second argument. disconnect() removes the pending records.
+            </action>
+            <action type="fix" dev="rbri">
                 input: The value of a color input is always a valid color in lower case, everything else is replaced by #000000;
                 Chrome and Edge are accepting also css colors (e.g. red or rgb(1, 2, 3)).
                 input: Removing the value attribute or setting it with setAttributeNode() updates the value.
