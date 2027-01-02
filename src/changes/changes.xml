@@ -9,6 +9,10 @@
     <body>
         <release version="6.0.0" date="xxxx xx, 2026" description="HttpClient 5, HTTP/2, JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                Intl.Locale.maximize() and Intl.Locale.minimize() use the likely subtags of the Unicode CLDR like the browsers
+                (e.g. en-Latn-US for en); variants and all extensions are preserved.
+            </action>
+            <action type="fix" dev="rbri">
                 HTMLAnchorElement.referrerPolicy supports all keywords (e.g. same-origin).
             </action>
             <action type="update" dev="rbri">
