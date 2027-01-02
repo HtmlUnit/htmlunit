@@ -140,7 +140,8 @@ public class HtmlNumberInput extends HtmlSelectableTextInput implements Labelabl
      * individually in each constraint method.
      */
     private static BigDecimal parseAttributeAsBigDecimal(final String attributeValue) {
-        if (attributeValue.isEmpty()) {
+        // e.g. '+2' or '2.' are valid for BigDecimal but not for the browsers
+        if (attributeValue.isEmpty() || !HtmlNumberParser.isValid(attributeValue, false, false)) {
             return null;
         }
         try {
@@ -205,6 +206,7 @@ public class HtmlNumberInput extends HtmlSelectableTextInput implements Labelabl
      * {@inheritDoc}
      * See {@link #hasRangeOverflowValidityState()} for the malformed-value
      * / badInput distinction.
+     * The steps start at min, at the value attribute if there is no (valid) min, or at zero.
      * The default step is 1 (also used if the step is not greater than zero), 'any' disables the check.
      */
     @Override
@@ -233,12 +235,16 @@ public class HtmlNumberInput extends HtmlSelectableTextInput implements Labelabl
             step = BigDecimal.ONE;
         }
 
-        BigDecimal min = parseAttributeAsBigDecimal(getMin());
-        if (min == null) {
-            min = BigDecimal.ZERO;
+        // the steps start at min, the value attribute, or zero
+        BigDecimal stepBase = parseAttributeAsBigDecimal(getMin());
+        if (stepBase == null) {
+            stepBase = parseAttributeAsBigDecimal(getValueAttribute());
+        }
+        if (stepBase == null) {
+            stepBase = BigDecimal.ZERO;
         }
 
-        return value.subtract(min).abs().remainder(step).doubleValue() > 0.0;
+        return value.subtract(stepBase).abs().remainder(step).doubleValue() > 0.0;
     }
 
     /**

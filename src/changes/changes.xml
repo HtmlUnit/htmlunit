@@ -9,6 +9,10 @@
     <body>
         <release version="6.0.0" date="xxxx xx, 2026" description="HttpClient 5, HTTP/2, JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                input type number: The step check starts at the value attribute if there is no min; an initial value like 1.5 is valid.
+                input type number: The attributes min, max, and step are ignored if they are not a valid number (e.g. '+2').
+            </action>
+            <action type="fix" dev="rbri">
                 History: back(), forward() and go() to another document fire the beforeunload event of the
                 current page (like every other navigation); the OnbeforeunloadHandler is able to cancel the traversal.
                 A traversal inside of the same document (e.g. entries created by pushState()) does not fire the event.

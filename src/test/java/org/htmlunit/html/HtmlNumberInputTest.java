@@ -2870,4 +2870,176 @@ public class HtmlNumberInputTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * The steps start at the value attribute, therefore the initial value is always valid.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("submit 1.5")
+    public void submitInitialDecimalValue() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<form id='f'>\n"
+            + "<input id='i' type='number' value='1.5'>\n"
+            + "<button id='b'>go</button>\n"
+            + "</form>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "var i = document.getElementById('i');\n"
+            + "document.getElementById('f').onsubmit = function() { log('submit ' + i.value); return false; };\n"
+            + "i.oninvalid = function() { log('invalid ' + i.value); };\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("b")).click();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1.5 false true", "2 true", "2.5 false", "-0.5 false", "0 true"})
+    public void validityStepBaseValueAttribute() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<input id='i' type='number' value='1.5'>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "var i = document.getElementById('i');\n"
+            + "log(i.value + ' ' + i.validity.stepMismatch + ' ' + i.checkValidity());\n"
+            + "['2', '2.5', '-0.5', '0'].forEach(function(v) {\n"
+            + "  i.value = v;\n"
+            + "  log(v + ' ' + i.validity.stepMismatch);\n"
+            + "});\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1 false true", "2 true", "3 false", "-1 false", "0 true"})
+    public void validityStepBaseValueAttributeStep() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<input id='i' type='number' value='1' step='2'>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "var i = document.getElementById('i');\n"
+            + "log(i.value + ' ' + i.validity.stepMismatch + ' ' + i.checkValidity());\n"
+            + "['2', '3', '-1', '0'].forEach(function(v) {\n"
+            + "  i.value = v;\n"
+            + "  log(v + ' ' + i.validity.stepMismatch);\n"
+            + "});\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * The min attribute is stronger than the value attribute.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1.5 true false", "2 false", "2.5 true"})
+    public void validityStepBaseMin() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<input id='i' type='number' value='1.5' min='0'>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "var i = document.getElementById('i');\n"
+            + "log(i.value + ' ' + i.validity.stepMismatch + ' ' + i.checkValidity());\n"
+            + "['2', '2.5'].forEach(function(v) {\n"
+            + "  i.value = v;\n"
+            + "  log(v + ' ' + i.validity.stepMismatch);\n"
+            + "});\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1.5 false true", "2 true", "2.5 false"})
+    public void validityStepBaseInvalidMin() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<input id='i' type='number' value='1.5' min='x'>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "var i = document.getElementById('i');\n"
+            + "log(i.value + ' ' + i.validity.stepMismatch + ' ' + i.checkValidity());\n"
+            + "['2', '2.5'].forEach(function(v) {\n"
+            + "  i.value = v;\n"
+            + "  log(v + ' ' + i.validity.stepMismatch);\n"
+            + "});\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Only the attribute is used, not the value set by a script.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true", "1.5 false", "1.5 true", "1.5 true"})
+    public void validityStepBaseValueAttributeChanged() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<input id='i' type='number'>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "var i = document.getElementById('i');\n"
+            + "i.value = '1.5';\n"
+            + "log(i.validity.stepMismatch);\n"
+            + "i.setAttribute('value', '0.5');\n"
+            + "log(i.value + ' ' + i.validity.stepMismatch);\n"
+            + "i.defaultValue = '0.25';\n"
+            + "log(i.value + ' ' + i.validity.stepMismatch);\n"
+            + "i.removeAttribute('value');\n"
+            + "log(i.value + ' ' + i.validity.stepMismatch);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Attributes that are not a valid floating-point number are ignored.
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"false", "false", "true", "false", "false", "false"})
+    public void validityAttributesNotValidNumbers() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<input id='i' type='number'>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "var i = document.getElementById('i');\n"
+            + "i.value = '3';\n"
+            + "i.step = '+2';\n"
+            + "log(i.validity.stepMismatch);\n"
+            + "i.step = '2.';\n"
+            + "log(i.validity.stepMismatch);\n"
+            + "i.step = '2';\n"
+            + "log(i.validity.stepMismatch);\n"
+            + "i.step = '';\n"
+            + "i.max = '+2';\n"
+            + "log(i.validity.rangeOverflow);\n"
+            + "i.min = '+4';\n"
+            + "log(i.validity.rangeUnderflow);\n"
+            + "i.setAttribute('value', '+0.5');\n"
+            + "log(i.validity.stepMismatch);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }
