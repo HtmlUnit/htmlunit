@@ -275,6 +275,35 @@ public class HTMLElement extends Element {
     }
 
     /**
+     * Creates the {@link ValidityState} of this element.
+     *
+     * @return the {@link ValidityState}
+     */
+    protected ValidityState createValidityState() {
+        final ValidityState validityState = initHostObject(new ValidityState());
+        validityState.setDomNode(getDomNodeOrDie());
+        return validityState;
+    }
+
+    /**
+     * Returns the html element for the new value of the property {@code popoverTargetElement}.
+     *
+     * @param value the new value
+     * @return the element or {@code null}
+     */
+    protected HtmlElement toPopoverTarget(final Object value) {
+        if (value == null || JavaScriptEngine.isUndefined(value)) {
+            return null;
+        }
+        if (!(value instanceof HTMLElement htmlElement)) {
+            throw JavaScriptEngine.typeError(
+                    "Failed to set the 'popoverTargetElement' property on '" + getClassName() + "': "
+                    + "Failed to convert value to 'Element'.");
+        }
+        return htmlElement.getDomNodeOrDie();
+    }
+
+    /**
      * Returns the element title.
      * @return the title of this element
      */

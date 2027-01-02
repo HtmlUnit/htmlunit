@@ -15,7 +15,6 @@
 package org.htmlunit.javascript.host.html;
 
 import org.htmlunit.html.DomElement;
-import org.htmlunit.html.HtmlForm;
 import org.htmlunit.html.HtmlOutput;
 import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.javascript.configuration.JsxClass;
@@ -77,11 +76,7 @@ public class HTMLOutputElement extends HTMLElement {
     @JsxGetter
     @Override
     public HTMLFormElement getForm() {
-        final HtmlForm form = getDomNodeOrDie().getEnclosingForm();
-        if (form == null) {
-            return null;
-        }
-        return (HTMLFormElement) getScriptableFor(form);
+        return super.getForm();
     }
 
     /**
@@ -179,9 +174,7 @@ public class HTMLOutputElement extends HTMLElement {
      */
     @JsxGetter
     public ValidityState getValidity() {
-        final ValidityState validityState = initHostObject(new ValidityState());
-        validityState.setDomNode(getDomNodeOrDie());
-        return validityState;
+        return createValidityState();
     }
 
     /**

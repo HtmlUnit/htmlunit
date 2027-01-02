@@ -1069,9 +1069,7 @@ public class HTMLInputElement extends HTMLElement {
      */
     @JsxGetter
     public ValidityState getValidity() {
-        final ValidityState validityState = initHostObject(new ValidityState());
-        validityState.setDomNode(getDomNodeOrDie());
-        return validityState;
+        return createValidityState();
     }
 
     /**
@@ -1358,15 +1356,6 @@ public class HTMLInputElement extends HTMLElement {
      */
     @JsxSetter
     public void setPopoverTargetElement(final Object element) {
-        HtmlElement target = null;
-        if (element != null && !JavaScriptEngine.isUndefined(element)) {
-            if (!(element instanceof HTMLElement htmlElement)) {
-                throw JavaScriptEngine.typeError(
-                        "Failed to set the 'popoverTargetElement' property on 'HTMLInputElement': "
-                                + "Failed to convert value to 'Element'.");
-            }
-            target = htmlElement.getDomNodeOrDie();
-        }
-        getDomNodeOrDie().setPopoverTargetElement(target);
+        getDomNodeOrDie().setPopoverTargetElement(toPopoverTarget(element));
     }
 }

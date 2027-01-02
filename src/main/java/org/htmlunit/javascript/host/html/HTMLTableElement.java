@@ -265,29 +265,7 @@ public class HTMLTableElement extends HTMLElement {
      */
     @JsxFunction(length = 0)
     public HtmlUnitScriptable insertRow(final Object index) {
-        int rowIndex = -1;
-        if (!JavaScriptEngine.isUndefined(index)) {
-            rowIndex = JavaScriptEngine.toInt32(index);
-        }
-        final HTMLCollection rows = getRows();
-        final int rowCount = rows.getLength();
-        final int r;
-        if (rowIndex == -1 || rowIndex == rowCount) {
-            r = Math.max(0, rowCount);
-        }
-        else {
-            r = rowIndex;
-        }
-
-        if (r < 0 || r > rowCount) {
-            throw JavaScriptEngine.asJavaScriptException(
-                    getWindow(),
-                    "Index or size is negative or greater than the allowed amount "
-                            + "(index: " + rowIndex + ", " + rowCount + " rows)",
-                    DOMException.INDEX_SIZE_ERR);
-        }
-
-        return insertRow(r);
+        return insertRow(HTMLTableElement.toInsertIndex(this, index, getRows().getLength()));
     }
 
     /**
@@ -514,23 +492,7 @@ public class HTMLTableElement extends HTMLElement {
      * @param rowIndex the zero-based index of the row to delete
      */
     public void deleteRow(final int rowIndex) {
-        final HTMLCollection rows = getRows();
-        final int rowCount = rows.getLength();
-        if (rowIndex == -1 && rowCount == 0) {
-            return;
-        }
-
-        final int index = rowIndex == -1 ? rowCount - 1 : rowIndex;
-        final boolean rowIndexValid = index >= 0 && index < rowCount;
-        if (!rowIndexValid) {
-            throw JavaScriptEngine.asJavaScriptException(
-                    getWindow(),
-                    "Index or size is negative or greater than the allowed amount",
-                    DOMException.INDEX_SIZE_ERR);
-        }
-
-        final HtmlUnitScriptable row = (HtmlUnitScriptable) rows.item(Integer.valueOf(index));
-        row.getDomNodeOrDie().remove();
+        HTMLTableElement.deleteRow(this, getRows(), rowIndex);
     }
 
     /**
@@ -609,5 +571,54 @@ public class HTMLTableElement extends HTMLElement {
     @JsxSetter
     public void setFrame(final String frame) {
         getDomNodeOrDie().setAttribute("frame", frame);
+    }
+
+    /**
+     * Converts the argument of {@code insertRow()}.
+     *
+     * @param element the table or the table section
+     * @param index the argument; undefined and -1 select the position after the last row
+     * @param rowCount the number of rows
+     * @return the index, a number from zero to rowCount
+     */
+    static int toInsertIndex(final HTMLElement element, final Object index, final int rowCount) {
+        final int rowIndex = JavaScriptEngine.isUndefined(index) ? -1 : JavaScriptEngine.toInt32(index);
+        if (rowIndex == -1) {
+            return rowCount;
+        }
+
+        if (rowIndex < 0 || rowIndex > rowCount) {
+            throw JavaScriptEngine.asJavaScriptException(
+                    element.getWindow(),
+                    "Index or size is negative or greater than the allowed amount "
+                            + "(index: " + rowIndex + ", " + rowCount + " rows)",
+                    DOMException.INDEX_SIZE_ERR);
+        }
+        return rowIndex;
+    }
+
+    /**
+     * Implementation of {@code deleteRow()} for the table and the table sections.
+     *
+     * @param element the table or the table section
+     * @param rows the rows of the element
+     * @param rowIndex the index of the row to delete; -1 selects the last row
+     */
+    static void deleteRow(final HTMLElement element, final HTMLCollection rows, final int rowIndex) {
+        final int rowCount = rows.getLength();
+        if (rowIndex == -1 && rowCount == 0) {
+            return;
+        }
+
+        final int index = rowIndex == -1 ? rowCount - 1 : rowIndex;
+        if (index < 0 || index >= rowCount) {
+            throw JavaScriptEngine.asJavaScriptException(
+                    element.getWindow(),
+                    "Index or size is negative or greater than the allowed amount",
+                    DOMException.INDEX_SIZE_ERR);
+        }
+
+        final HtmlUnitScriptable row = (HtmlUnitScriptable) rows.item(Integer.valueOf(index));
+        row.getDomNodeOrDie().remove();
     }
 }

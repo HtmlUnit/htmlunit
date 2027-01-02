@@ -14,7 +14,6 @@
  */
 package org.htmlunit.javascript.host.html;
 
-import org.htmlunit.html.HtmlForm;
 import org.htmlunit.html.HtmlLegend;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
@@ -67,10 +66,6 @@ public class HTMLLegendElement extends HTMLElement {
     @JsxGetter
     @Override
     public HTMLFormElement getForm() {
-        final HtmlForm form = getDomNodeOrDie().getEnclosingForm();
-        if (form == null) {
-            return null;
-        }
-        return (HTMLFormElement) getScriptableFor(form);
+        return super.getForm();
     }
 }
