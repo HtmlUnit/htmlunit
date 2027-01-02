@@ -1408,4 +1408,106 @@ public class History2Test extends WebDriverTestCase {
         expandExpectedAlertsVariables(URL_FIRST);
         loadPageVerifyTitle2(html);
     }
+
+    private static String beforeUnloadPage(final String title, final String name, final String linkTarget) {
+        return DOCTYPE_HTML
+                + "<html><head>\n"
+                + "<title>" + title + "</title>\n"
+                + "<script>\n"
+                + LOG_SESSION_STORAGE_FUNCTION
+                + "  window.addEventListener('beforeunload', function(e) { log('beforeunload " + name + "'); });\n"
+                + "</script>\n"
+                + "</head><body>\n"
+                + (linkTarget == null ? "" : "  <a id='link' href='" + linkTarget + "'>link</a>\n")
+                + "</body></html>";
+    }
+
+    private static String sessionLog(final WebDriver driver) {
+        final Object log = ((JavascriptExecutor) driver).executeScript("return sessionStorage.getItem('Log');");
+        return log == null ? "" : log.toString();
+    }
+
+    /**
+     * Going back and forward in the history to another document unloads the current page;
+     * the beforeunload event is fired.
+     * HtmlUnit: the page restored from the history cache lost its JavaScript state (and the
+     * event listeners); therefore the last event (fired by this page) is missing.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"beforeunload first", "beforeunload second", "beforeunload first"})
+    @HtmlUnitNYI(CHROME = {"beforeunload first", "beforeunload second"},
+            EDGE = {"beforeunload first", "beforeunload second"},
+            FF = {"beforeunload first", "beforeunload second"},
+            FF_ESR = {"beforeunload first", "beforeunload second"})
+    public void beforeunloadNavigateBackForward() throws Exception {
+        getMockWebConnection().setResponse(URL_SECOND, beforeUnloadPage("second", "second", null));
+        final WebDriver driver = loadPage2(beforeUnloadPage("first", "first", URL_SECOND.toString()));
+        ((JavascriptExecutor) driver).executeScript("sessionStorage.clear();");
+
+        driver.findElement(By.id("link")).click();
+        assertEquals("second", () -> driver.getTitle(), DEFAULT_WAIT_TIME);
+
+        driver.navigate().back();
+        assertEquals("first", () -> driver.getTitle(), DEFAULT_WAIT_TIME);
+
+        driver.navigate().forward();
+        assertEquals("second", () -> driver.getTitle(), DEFAULT_WAIT_TIME);
+
+        verifySessionStorage2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * history.back() and history.forward() to another document unload the current page;
+     * the beforeunload event is fired.
+     * HtmlUnit: the page restored from the history cache lost its JavaScript state (and the
+     * event listeners); therefore the last event (fired by this page) is missing.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"beforeunload first", "beforeunload second", "beforeunload first"})
+    @HtmlUnitNYI(CHROME = {"beforeunload first", "beforeunload second"},
+            EDGE = {"beforeunload first", "beforeunload second"},
+            FF = {"beforeunload first", "beforeunload second"},
+            FF_ESR = {"beforeunload first", "beforeunload second"})
+    public void beforeunloadHistoryBackForward() throws Exception {
+        getMockWebConnection().setResponse(URL_SECOND, beforeUnloadPage("second", "second", null));
+        final WebDriver driver = loadPage2(beforeUnloadPage("first", "first", URL_SECOND.toString()));
+        ((JavascriptExecutor) driver).executeScript("sessionStorage.clear();");
+
+        driver.findElement(By.id("link")).click();
+        assertEquals("second", () -> driver.getTitle(), DEFAULT_WAIT_TIME);
+
+        ((JavascriptExecutor) driver).executeScript("history.back();");
+        assertEquals("first", () -> driver.getTitle(), DEFAULT_WAIT_TIME);
+
+        ((JavascriptExecutor) driver).executeScript("history.forward();");
+        assertEquals("second", () -> driver.getTitle(), DEFAULT_WAIT_TIME);
+
+        verifySessionStorage2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * Going back and forward inside of the same document (pushState()) does not
+     * unload the page; there is no beforeunload event.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    public void beforeunloadNotFiredForSameDocumentTraversal() throws Exception {
+        final WebDriver driver = loadPage2(beforeUnloadPage("first", "first", null));
+        ((JavascriptExecutor) driver).executeScript("sessionStorage.clear();");
+
+        ((JavascriptExecutor) driver).executeScript("history.pushState(null, '', '?x');");
+        assertEquals(URL_FIRST + "?x", () -> driver.getCurrentUrl(), DEFAULT_WAIT_TIME);
+        driver.navigate().back();
+        assertEquals(URL_FIRST.toString(), () -> driver.getCurrentUrl(), DEFAULT_WAIT_TIME);
+        driver.navigate().forward();
+        assertEquals(URL_FIRST + "?x", () -> driver.getCurrentUrl(), DEFAULT_WAIT_TIME);
+
+        assertEquals("first", driver.getTitle());
+        assertEquals("", sessionLog(driver));
+    }
 }

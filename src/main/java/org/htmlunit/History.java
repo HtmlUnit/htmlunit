@@ -22,6 +22,7 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.htmlunit.html.HtmlPage;
 import org.htmlunit.javascript.host.Window;
 import org.htmlunit.javascript.host.event.Event;
 import org.htmlunit.javascript.host.event.PopStateEvent;
@@ -190,7 +191,7 @@ public class History implements Serializable {
      * @throws IOException in case of error
      */
     public History back() throws IOException {
-        if (index_ > 0) {
+        if (index_ > 0 && isUnloadAccepted(index_ - 1)) {
             index_--;
             goToUrlAtCurrentIndex();
         }
@@ -203,7 +204,7 @@ public class History implements Serializable {
      * @throws IOException in case of error
      */
     public History forward() throws IOException {
-        if (index_ < entries_.size() - 1) {
+        if (index_ < entries_.size() - 1 && isUnloadAccepted(index_ + 1)) {
             index_++;
             goToUrlAtCurrentIndex();
         }
@@ -219,7 +220,7 @@ public class History implements Serializable {
      */
     public History go(final int relativeIndex) throws IOException {
         final int i = index_ + relativeIndex;
-        if (i < entries_.size() && i >= 0) {
+        if (i < entries_.size() && i >= 0 && isUnloadAccepted(i)) {
             index_ = i;
             goToUrlAtCurrentIndex();
         }
@@ -282,6 +283,26 @@ public class History implements Serializable {
         }
 
         return entry;
+    }
+
+    /**
+     * Traversing the history to another document unloads the current page; like for every
+     * other navigation the beforeunload event is fired first and the handlers may cancel
+     * the traversal. A traversal inside of the same document (e.g. entries created by
+     * pushState()) does not unload the page.
+     *
+     * @param targetIndex the index of the history entry to traverse to
+     * @return {@code false} if the traversal was canceled
+     */
+    private boolean isUnloadAccepted(final int targetIndex) {
+        final Page current = window_.getEnclosedPage();
+        if (!(current instanceof HtmlPage htmlPage)) {
+            return true;
+        }
+        if (entries_.get(targetIndex).getPage() == current) {
+            return true;
+        }
+        return htmlPage.isOnbeforeunloadAccepted();
     }
 
     /**
