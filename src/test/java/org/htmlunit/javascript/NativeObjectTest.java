@@ -527,4 +527,32 @@ public class NativeObjectTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * Issue #368.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"[[\"a\",1],[\"b\",\"x\"]]", "a=1", "b=x", "{\"a\":1,\"b\":\"x\"}", "[]", "[[\"0\",\"h\"],[\"1\",\"u\"]]"})
+    public void entries() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  var obj = Object.create({ inherited: 1 }, { hidden: { value: 2, enumerable: false } });\n"
+            + "  obj.a = 1;\n"
+            + "  obj.b = 'x';\n"
+            + "  log(JSON.stringify(Object.entries(obj)));\n"
+            + "  for (const [key, value] of Object.entries(obj)) {\n"
+            + "    log(key + '=' + value);\n"
+            + "  }\n"
+            + "  log(JSON.stringify(Object.fromEntries(Object.entries(obj))));\n"
+            + "  log(JSON.stringify(Object.entries({})));\n"
+            + "  log(JSON.stringify(Object.entries('hu')));\n"
+            + "</script>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

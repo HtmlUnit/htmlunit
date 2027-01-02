@@ -1458,4 +1458,16 @@ public class DomNodeTest extends SimpleWebTestCase {
         }
         assertEquals(windowBody.getVisibleText() + "\nhidden", parsedBody.getVisibleText());
     }
+
+    /**
+     * Code compiled with an older version has to work also, therefore the signature
+     * (return type and parameters) must not change (issue #1193).
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void querySelectorSignature() throws Exception {
+        assertEquals(DomNode.class, DomNode.class.getMethod("querySelector", String.class).getReturnType());
+        assertEquals(DomNodeList.class, DomNode.class.getMethod("querySelectorAll", String.class).getReturnType());
+    }
 }

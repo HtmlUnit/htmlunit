@@ -641,6 +641,13 @@ public class ArchitectureTest {
         .should().dependOnClassesThat().haveFullyQualifiedName("org.htmlunit.javascript.JavaScriptEngine");
 
     /**
+     * Do not use the old HttpClient 4 (issue #1159).
+     */
+    @ArchTest
+    public static final ArchRule httpClient4PackageRule = noClasses()
+        .should().dependOnClassesThat().resideInAnyPackage("org.apache.http..");
+
+    /**
      * Do not use jetty.
      */
     @ArchTest

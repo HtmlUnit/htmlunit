@@ -2225,4 +2225,42 @@ public class HTMLDocumentWrite2Test extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * Inline scripts (with html comments) write a part of the page that is not closed;
+     * every script has to be executed only once (issue #698).
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"first", "external", "second", "written", "main"})
+    public void writeUnclosedPartsFromManyScripts() throws Exception {
+        final String html = "<html dir='ltr'>\n"
+            + "<script language='javascript'>\n"
+            + "<!--\n"
+            + LOG_TITLE_FUNCTION
+            + "log('first');\n"
+            + "// <head><script src='ext.js'></script></head><body><div id='outer'>\n"
+            + "document.write(unescape('%3Chead%3E%3Cscript%20src=%22ext.js%22%3E%3C/script%3E%3C/head%3E'\n"
+            + "    + '%3Cbody%3E%3Cdiv%20id=%22outer%22%3E'));\n"
+            + "//-->\n"
+            + "</script>\n"
+            + "<div id='main'>\n"
+            + "<script language='javascript'>\n"
+            + "<!--\n"
+            + "log('second');\n"
+            + "// <p id='written'>text</p>\n"
+            + "document.write(unescape('%3Cp%20id=%22written%22%3Etext%3C/p%3E'));\n"
+            + "//-->\n"
+            + "</script>\n"
+            + "</div>\n"
+            + "<script>\n"
+            + "  log(document.querySelector('#outer #main #written').id);\n"
+            + "  log(document.getElementById('written').parentNode.id);\n"
+            + "</script>\n"
+            + "</html>";
+
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "ext.js"), "log('external');", MimeType.TEXT_JAVASCRIPT);
+        loadPageVerifyTitle2(html);
+    }
 }
