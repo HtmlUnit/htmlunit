@@ -1281,4 +1281,192 @@ public class HtmlCheckBoxInput2Test extends WebDriverTestCase {
         driver.findElement(By.id("b")).click();
         verifyTitle2(driver, getExpectedAlerts());
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true true true", "false false false", "true true true", "false false false",
+                "true true true", "false false false"})
+    public void checkedAttributeRemoved() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<input id='i' type='checkbox' name='r' checked>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "function state(i) {\n"
+            + "  return i.checked + ' ' + i.defaultChecked + ' ' + i.hasAttribute('checked');\n"
+            + "}\n"
+            + "var i = document.getElementById('i');\n"
+            + "log(state(i));\n"
+            + "i.removeAttribute('checked');\n"
+            + "log(state(i));\n"
+            + "i.setAttribute('checked', '');\n"
+            + "log(state(i));\n"
+            + "i.toggleAttribute('checked');\n"
+            + "log(state(i));\n"
+            + "i.setAttributeNode(document.createAttribute('checked'));\n"
+            + "log(state(i));\n"
+            + "i.removeAttributeNode(i.getAttributeNode('checked'));\n"
+            + "log(state(i));\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true false false", "false true true"})
+    public void checkedAttributeAfterSetChecked() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<input id='i' type='checkbox' name='r' checked>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "function state(i) {\n"
+            + "  return i.checked + ' ' + i.defaultChecked + ' ' + i.hasAttribute('checked');\n"
+            + "}\n"
+            + "var i = document.getElementById('i');\n"
+            + "i.checked = true;\n"
+            + "i.removeAttribute('checked');\n"
+            + "log(state(i));\n"
+            + "i.checked = false;\n"
+            + "i.setAttribute('checked', '');\n"
+            + "log(state(i));\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true false false", "true false false"})
+    public void checkedAttributeAfterClick() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<input id='i' type='checkbox' name='r'>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "function state(i) {\n"
+            + "  return i.checked + ' ' + i.defaultChecked + ' ' + i.hasAttribute('checked');\n"
+            + "}\n"
+            + "var i = document.getElementById('i');\n"
+            + "i.click();\n"
+            + "log(state(i));\n"
+            + "i.setAttribute('checked', '');\n"
+            + "i.removeAttribute('checked');\n"
+            + "log(state(i));\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true true true", "false false false", "false true true"})
+    public void defaultCheckedChangesAttribute() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<input id='i' type='checkbox' name='r'>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "function state(i) {\n"
+            + "  return i.checked + ' ' + i.defaultChecked + ' ' + i.hasAttribute('checked');\n"
+            + "}\n"
+            + "var i = document.getElementById('i');\n"
+            + "i.defaultChecked = true;\n"
+            + "log(state(i));\n"
+            + "i.defaultChecked = false;\n"
+            + "log(state(i));\n"
+            + "i.checked = false;\n"
+            + "i.defaultChecked = true;\n"
+            + "log(state(i));\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"false true true", "true true true", "false false false"})
+    public void checkedAfterReset() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<form id='f'><input id='i' type='checkbox' name='r' checked></form>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "function state(i) {\n"
+            + "  return i.checked + ' ' + i.defaultChecked + ' ' + i.hasAttribute('checked');\n"
+            + "}\n"
+            + "var i = document.getElementById('i');\n"
+            + "i.onchange = function() { log('change'); };\n"
+            + "i.checked = false;\n"
+            + "log(state(i));\n"
+            + "document.getElementById('f').reset();\n"
+            + "log(state(i));\n"
+            + "i.removeAttribute('checked');\n"
+            + "log(state(i));\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true false false", "true false false", "true false false"})
+    public void checkedClone() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<input id='i' type='checkbox' name='r'>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "function state(i) {\n"
+            + "  return i.checked + ' ' + i.defaultChecked + ' ' + i.hasAttribute('checked');\n"
+            + "}\n"
+            + "var i = document.getElementById('i');\n"
+            + "i.checked = true;\n"
+            + "var c = i.cloneNode();\n"
+            + "log(state(c));\n"
+            + "c.setAttribute('checked', '');\n"
+            + "c.removeAttribute('checked');\n"
+            + "log(state(c));\n"
+            + "log(state(i));\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true true true", "false false false"})
+    public void defaultCheckedOtherType() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<input id='i' type='text'>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "function state(i) {\n"
+            + "  return i.checked + ' ' + i.defaultChecked + ' ' + i.hasAttribute('checked');\n"
+            + "}\n"
+            + "var i = document.getElementById('i');\n"
+            + "i.defaultChecked = true;\n"
+            + "log(state(i));\n"
+            + "i.defaultChecked = false;\n"
+            + "log(state(i));\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

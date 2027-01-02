@@ -9,6 +9,13 @@
     <body>
         <release version="6.0.0" date="xxxx xx, 2026" description="HttpClient 5, HTTP/2, JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                input: The checked state of check boxes and radio buttons follows the checked attribute (e.g. removeAttribute('checked'))
+                until it is changed by the user or a script.
+                input: The property defaultChecked reflects the checked attribute for all types.
+                input: No change event if a form is reset or if a script sets the checked property of a radio button.
+                input: A radio button that is not part of the document no longer unchecks the ones in the document.
+            </action>
+            <action type="fix" dev="rbri">
                 HtmlForm: a GET form without any data requests the url with an empty query (foo.html?);
                 the query of the page is no longer sent if the form has no action.
             </action>

@@ -87,7 +87,7 @@ public abstract class HtmlInput extends HtmlElement implements DisabledElement, 
 
     private boolean indeterminate_;
 
-    /** The checkedness if this is different from the attribute; not visible for the user. */
+    /** The checkedness or {@code null} if this is not set so far; then the checked attribute is used. */
     private Boolean checked_;
 
     /** The popover target set by a script. */
@@ -514,8 +514,24 @@ public abstract class HtmlInput extends HtmlElement implements DisabledElement, 
      */
     public Page setChecked(final boolean isChecked) {
         // By default, this is not visible for the user. Derived classes will override.
-        checked_ = isChecked;
+        setCheckedInternal(isChecked);
         return getPage();
+    }
+
+    /**
+     * Sets the checkedness only; no events are fired. From now on, this is independent of the checked attribute.
+     *
+     * @param isChecked the checkedness
+     */
+    void setCheckedInternal(final boolean isChecked) {
+        checked_ = isChecked;
+    }
+
+    /**
+     * Resets the checkedness to the one defined by the checked attribute; no events are fired.
+     */
+    void resetChecked() {
+        checked_ = null;
     }
 
     /**
@@ -1242,7 +1258,7 @@ public abstract class HtmlInput extends HtmlElement implements DisabledElement, 
         if (hasFocus) {
             htmlPage.setElementWithFocus(newInput);
         }
-        newInput.takeOverChecked(isChecked());
+        newInput.checkedTakenOver();
         return newInput;
     }
 
@@ -1257,17 +1273,16 @@ public abstract class HtmlInput extends HtmlElement implements DisabledElement, 
             valueAtFocus_ = input.valueAtFocus_;
             customValidity_ = input.customValidity_;
             indeterminate_ = input.indeterminate_;
+            checked_ = input.checked_;
             popoverTargetElement_ = input.popoverTargetElement_;
         }
     }
 
     /**
-     * Sets the checkedness after the type was changed; no events are fired.
-     *
-     * @param checked the checkedness
+     * Called after the type was changed and the checkedness is taken over from the old element.
      */
-    void takeOverChecked(final boolean checked) {
-        checked_ = checked;
+    void checkedTakenOver() {
+        // nothing to do; only one radio button of a group can be checked
     }
 
     /**

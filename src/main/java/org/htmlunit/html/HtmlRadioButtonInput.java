@@ -25,6 +25,7 @@ import org.htmlunit.SgmlPage;
 import org.htmlunit.javascript.host.event.Event;
 import org.htmlunit.javascript.host.event.KeyboardEvent;
 import org.htmlunit.util.StringUtils;
+import org.w3c.dom.Attr;
 
 /**
  * Wrapper for the HTML element "input".
@@ -47,9 +48,6 @@ public class HtmlRadioButtonInput extends HtmlInput implements LabelableElement 
      * Value to use if no specified <code>value</code> attribute.
      */
     private static final String DEFAULT_VALUE = "on";
-
-    private boolean defaultCheckedState_;
-    private boolean checkedState_;
 
     /** True from the state update done by a click until the click event is processed. */
     private boolean clickInProgress_;
@@ -74,18 +72,6 @@ public class HtmlRadioButtonInput extends HtmlInput implements LabelableElement 
         if (!isAttributeDefined(getAttributeDirect(VALUE_ATTRIBUTE))) {
             setRawValue(DEFAULT_VALUE);
         }
-
-        defaultCheckedState_ = hasAttribute(ATTRIBUTE_CHECKED);
-        checkedState_ = defaultCheckedState_;
-    }
-
-    /**
-     * Returns {@code true} if this element is currently selected.
-     * @return {@code true} if this element is currently selected
-     */
-    @Override
-    public boolean isChecked() {
-        return checkedState_;
     }
 
     /**
@@ -94,11 +80,8 @@ public class HtmlRadioButtonInput extends HtmlInput implements LabelableElement 
      */
     @Override
     public void reset() {
-        setChecked(defaultCheckedState_);
-    }
-
-    void setCheckedInternal(final boolean isChecked) {
-        checkedState_ = isChecked;
+        resetChecked();
+        uncheckOthers();
     }
 
     /**
@@ -110,21 +93,16 @@ public class HtmlRadioButtonInput extends HtmlInput implements LabelableElement 
      */
     @Override
     public Page setChecked(final boolean isChecked) {
-        Page page = getPage();
-
         final boolean changed = isChecked() != isChecked;
-        checkedState_ = isChecked;
+        setCheckedInternal(isChecked);
         if (isChecked) {
-            updateRadioButtonSelection(page);
+            updateRadioButtonSelection(getPage());
         }
 
         if (changed) {
-            final ScriptResult scriptResult = fireEvent(Event.TYPE_CHANGE);
-            if (scriptResult != null && page != null) {
-                page = page.getEnclosingWindow().getWebClient().getCurrentWindow().getEnclosedPage();
-            }
+            return executeOnChangeHandlerIfAppropriate(this);
         }
-        return page;
+        return getPage();
     }
 
     /**
@@ -155,6 +133,7 @@ public class HtmlRadioButtonInput extends HtmlInput implements LabelableElement 
         checkedBeforeClick_ = isChecked();
         checkedInGroupBeforeClick_ = getCheckedInGroup();
 
+        setCheckedInternal(true);
         updateRadioButtonSelection(getPage());
 
         super.doClickStateUpdate(shiftKey, ctrlKey);
@@ -162,12 +141,20 @@ public class HtmlRadioButtonInput extends HtmlInput implements LabelableElement 
     }
 
     /**
-     * Updates radio selection within form context or page scope.
+     * Makes sure this is the only checked radio button of the group (if this is checked).
+     */
+    private void uncheckOthers() {
+        if (isChecked()) {
+            updateRadioButtonSelection(getPage());
+        }
+    }
+
+    /**
+     * Unchecks the other radio buttons of the group within form context or page scope.
      */
     private void updateRadioButtonSelection(final Page page) {
         // a radio button without a name (or with an empty name) is not part of a group
         if (StringUtils.isEmptyOrNull(getNameAttribute())) {
-            setCheckedInternal(true);
             return;
         }
 
@@ -176,20 +163,22 @@ public class HtmlRadioButtonInput extends HtmlInput implements LabelableElement 
             form.setCheckedRadioButton(this);
         }
         else if (page != null && page.isHtmlPage()) {
-            setCheckedForPage((HtmlPage) page);
+            uncheckOthersInPage();
         }
     }
 
     /**
-     * Select the specified radio button in the page (outside any &lt;form&gt;).
+     * Unchecks the other radio buttons of the group in the page (outside any &lt;form&gt;).
      */
-    private void setCheckedForPage(final HtmlPage htmlPage) {
+    private void uncheckOthersInPage() {
         final String name = getNameAttribute();
-        for (final DomElement htmlElement : getElementsWithSameName(htmlPage, name)) {
+        for (final DomElement htmlElement : getGroupCandidates(name)) {
             if (htmlElement instanceof HtmlRadioButtonInput radioInput) {
                 if (name.equals(radioInput.getNameAttribute())
+                        && radioInput != this
+                        && radioInput.isChecked()
                         && radioInput.getEnclosingForm() == null) {
-                    radioInput.setCheckedInternal(radioInput == this);
+                    radioInput.setCheckedInternal(false);
                 }
             }
         }
@@ -232,7 +221,7 @@ public class HtmlRadioButtonInput extends HtmlInput implements LabelableElement 
         }
 
         clickCanceled_ = true;
-        checkedState_ = checkedBeforeClick_;
+        setCheckedInternal(checkedBeforeClick_);
         if (!checkedBeforeClick_ && checkedInGroupBeforeClick_ != null) {
             checkedInGroupBeforeClick_.setCheckedInternal(true);
         }
@@ -288,8 +277,12 @@ public class HtmlRadioButtonInput extends HtmlInput implements LabelableElement 
      */
     @Override
     public void setDefaultChecked(final boolean defaultChecked) {
-        defaultCheckedState_ = defaultChecked;
-        setChecked(isDefaultChecked());
+        if (defaultChecked) {
+            setAttribute(ATTRIBUTE_CHECKED, "");
+        }
+        else {
+            removeAttribute(ATTRIBUTE_CHECKED);
+        }
     }
 
     /**
@@ -298,7 +291,7 @@ public class HtmlRadioButtonInput extends HtmlInput implements LabelableElement 
      */
     @Override
     public boolean isDefaultChecked() {
-        return defaultCheckedState_;
+        return hasAttribute(ATTRIBUTE_CHECKED);
     }
 
     /**
@@ -315,7 +308,7 @@ public class HtmlRadioButtonInput extends HtmlInput implements LabelableElement 
     @Override
     protected void onAddedToPage() {
         super.onAddedToPage();
-        setChecked(isChecked());
+        uncheckOthers();
     }
 
     @Override
@@ -343,11 +336,23 @@ public class HtmlRadioButtonInput extends HtmlInput implements LabelableElement 
             return;
         }
 
-        if (ATTRIBUTE_CHECKED.equals(qualifiedNameLC)) {
-            checkedState_ = true;
-        }
         super.setAttributeNS(namespaceURI, qualifiedNameLC, attributeValue, notifyAttributeChangeListeners,
                 notifyMutationObservers);
+        if (ATTRIBUTE_CHECKED.equals(qualifiedNameLC)) {
+            uncheckOthers();
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Attr setAttributeNode(final Attr attribute) {
+        final Attr result = super.setAttributeNode(attribute);
+        if (ATTRIBUTE_CHECKED.equals(attribute.getName())) {
+            uncheckOthers();
+        }
+        return result;
     }
 
     /**
@@ -427,11 +432,7 @@ public class HtmlRadioButtonInput extends HtmlInput implements LabelableElement 
      * {@inheritDoc}
      */
     @Override
-    void takeOverChecked(final boolean checked) {
-        checkedState_ = checked;
-        if (checked) {
-            // only one of the group
-            updateRadioButtonSelection(getPage());
-        }
+    void checkedTakenOver() {
+        uncheckOthers();
     }
 }

@@ -209,7 +209,7 @@ public class HTMLInputElement extends HTMLElement {
      */
     @JsxGetter
     public boolean isDefaultChecked() {
-        return getDomNodeOrDie().isDefaultChecked();
+        return getDomNodeOrDie().hasAttribute("checked");
     }
 
     /**
@@ -219,7 +219,13 @@ public class HTMLInputElement extends HTMLElement {
      */
     @JsxSetter
     public void setDefaultChecked(final boolean defaultChecked) {
-        getDomNodeOrDie().setDefaultChecked(defaultChecked);
+        final HtmlInput input = getDomNodeOrDie();
+        if (defaultChecked) {
+            input.setAttribute("checked", "");
+        }
+        else {
+            input.removeAttribute("checked");
+        }
     }
 
     /**

@@ -881,7 +881,9 @@ public class HtmlForm extends HtmlElement {
         final List<HtmlRadioButtonInput> radios = getRadioButtonsByName(radioButtonInput.getNameAttribute());
 
         for (final HtmlRadioButtonInput input : radios) {
-            input.setCheckedInternal(input == radioButtonInput);
+            if (input != radioButtonInput && input.isChecked()) {
+                input.setCheckedInternal(false);
+            }
         }
     }
 

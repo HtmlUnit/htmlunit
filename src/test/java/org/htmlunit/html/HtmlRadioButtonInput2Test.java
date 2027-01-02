@@ -1855,4 +1855,253 @@ public class HtmlRadioButtonInput2Test extends WebDriverTestCase {
         driver.findElement(By.id("b")).click();
         verifyTitle2(driver, getExpectedAlerts());
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true true true", "false false false", "true true true", "false false false",
+                "true true true", "false false false"})
+    public void checkedAttributeRemoved() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<input id='i' type='radio' name='r' checked>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "function state(i) {\n"
+            + "  return i.checked + ' ' + i.defaultChecked + ' ' + i.hasAttribute('checked');\n"
+            + "}\n"
+            + "var i = document.getElementById('i');\n"
+            + "log(state(i));\n"
+            + "i.removeAttribute('checked');\n"
+            + "log(state(i));\n"
+            + "i.setAttribute('checked', '');\n"
+            + "log(state(i));\n"
+            + "i.toggleAttribute('checked');\n"
+            + "log(state(i));\n"
+            + "i.setAttributeNode(document.createAttribute('checked'));\n"
+            + "log(state(i));\n"
+            + "i.removeAttributeNode(i.getAttributeNode('checked'));\n"
+            + "log(state(i));\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true false false", "false true true"})
+    public void checkedAttributeAfterSetChecked() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<input id='i' type='radio' name='r' checked>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "function state(i) {\n"
+            + "  return i.checked + ' ' + i.defaultChecked + ' ' + i.hasAttribute('checked');\n"
+            + "}\n"
+            + "var i = document.getElementById('i');\n"
+            + "i.checked = true;\n"
+            + "i.removeAttribute('checked');\n"
+            + "log(state(i));\n"
+            + "i.checked = false;\n"
+            + "i.setAttribute('checked', '');\n"
+            + "log(state(i));\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true false false", "true false false"})
+    public void checkedAttributeAfterClick() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<input id='i' type='radio' name='r'>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "function state(i) {\n"
+            + "  return i.checked + ' ' + i.defaultChecked + ' ' + i.hasAttribute('checked');\n"
+            + "}\n"
+            + "var i = document.getElementById('i');\n"
+            + "i.click();\n"
+            + "log(state(i));\n"
+            + "i.setAttribute('checked', '');\n"
+            + "i.removeAttribute('checked');\n"
+            + "log(state(i));\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true true true", "false false false", "false true true"})
+    public void defaultCheckedChangesAttribute() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<input id='i' type='radio' name='r'>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "function state(i) {\n"
+            + "  return i.checked + ' ' + i.defaultChecked + ' ' + i.hasAttribute('checked');\n"
+            + "}\n"
+            + "var i = document.getElementById('i');\n"
+            + "i.defaultChecked = true;\n"
+            + "log(state(i));\n"
+            + "i.defaultChecked = false;\n"
+            + "log(state(i));\n"
+            + "i.checked = false;\n"
+            + "i.defaultChecked = true;\n"
+            + "log(state(i));\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"false true true", "true true true", "false false false"})
+    public void checkedAfterReset() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<form id='f'><input id='i' type='radio' name='r' checked></form>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "function state(i) {\n"
+            + "  return i.checked + ' ' + i.defaultChecked + ' ' + i.hasAttribute('checked');\n"
+            + "}\n"
+            + "var i = document.getElementById('i');\n"
+            + "i.onchange = function() { log('change'); };\n"
+            + "i.checked = false;\n"
+            + "log(state(i));\n"
+            + "document.getElementById('f').reset();\n"
+            + "log(state(i));\n"
+            + "i.removeAttribute('checked');\n"
+            + "log(state(i));\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true false false", "true false false", "true false false"})
+    public void checkedClone() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<input id='i' type='radio' name='r'>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "function state(i) {\n"
+            + "  return i.checked + ' ' + i.defaultChecked + ' ' + i.hasAttribute('checked');\n"
+            + "}\n"
+            + "var i = document.getElementById('i');\n"
+            + "i.checked = true;\n"
+            + "var c = i.cloneNode();\n"
+            + "log(state(c));\n"
+            + "c.setAttribute('checked', '');\n"
+            + "c.removeAttribute('checked');\n"
+            + "log(state(c));\n"
+            + "log(state(i));\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"false true", "false false", "false false"})
+    public void groupCheckedAttribute() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<form id='f'><input id='i' type='radio' name='r' checked><input id='j' type='radio' name='r'></form>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "function group() {\n"
+            + "  return i.checked + ' ' + j.checked;\n"
+            + "}\n"
+            + "var i = document.getElementById('i');\n"
+            + "var j = document.getElementById('j');\n"
+            + "j.setAttribute('checked', '');\n"
+            + "log(group());\n"
+            + "j.removeAttribute('checked');\n"
+            + "log(group());\n"
+            + "i.removeAttribute('checked');\n"
+            + "i.setAttribute('checked', '');\n"
+            + "log(group());\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"false true", "true false"})
+    public void groupReset() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<form id='f'><input id='i' type='radio' name='r' checked><input id='j' type='radio' name='r'></form>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "function group() {\n"
+            + "  return i.checked + ' ' + j.checked;\n"
+            + "}\n"
+            + "var i = document.getElementById('i');\n"
+            + "var j = document.getElementById('j');\n"
+            + "i.onchange = function() { log('change i'); };\n"
+            + "j.onchange = function() { log('change j'); };\n"
+            + "j.checked = true;\n"
+            + "log(group());\n"
+            + "document.getElementById('f').reset();\n"
+            + "log(group());\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true false true", "true false true", "false false true"})
+    public void groupDetached() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<input id='i' type='radio' name='r' checked><input id='j' type='radio' name='r'>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "function group() {\n"
+            + "  return i.checked + ' ' + j.checked;\n"
+            + "}\n"
+            + "var i = document.getElementById('i');\n"
+            + "var j = document.getElementById('j');\n"
+            + "var d = document.createElement('input');\n"
+            + "d.type = 'radio';\n"
+            + "d.name = 'r';\n"
+            + "d.setAttribute('checked', '');\n"
+            + "log(group() + ' ' + d.checked);\n"
+            + "d.checked = true;\n"
+            + "log(group() + ' ' + d.checked);\n"
+            + "document.body.appendChild(d);\n"
+            + "log(group() + ' ' + d.checked);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }
