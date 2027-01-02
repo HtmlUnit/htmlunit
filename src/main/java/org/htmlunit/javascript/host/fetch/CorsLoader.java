@@ -35,6 +35,7 @@ import org.htmlunit.WebRequest;
 import org.htmlunit.WebRequest.HttpHint;
 import org.htmlunit.WebResponse;
 import org.htmlunit.WebWindow;
+import org.htmlunit.html.DomElement;
 import org.htmlunit.html.HtmlPage;
 import org.htmlunit.html.csp.ContentSecurityPolicy;
 import org.htmlunit.util.NameValuePair;
@@ -421,6 +422,36 @@ public final class CorsLoader {
             }
         }
         return null;
+    }
+
+    /**
+     * Determines whether the response of a script or style sheet is CORS-same-origin. This is the case if
+     * the request url, all redirect targets and the final url have the origin of the page. With a
+     * crossorigin attribute a cross-origin response has to pass the CORS check instead.
+     *
+     * @param element the element that loads the response ({@code null} for an {@code @import})
+     * @param response the response
+     * @param origin the origin of the page
+     * @param requestUrl the url of the request
+     * @param crossOriginRedirect whether one of the redirect targets has another origin than the page
+     * @return {@code true} if the response is CORS-same-origin
+     */
+    public static boolean isCorsSameOrigin(final DomElement element, final WebResponse response,
+            final DocumentOrigin origin, final URL requestUrl, final boolean crossOriginRedirect) {
+        if (!crossOriginRedirect
+                && origin.isSameOriginRequest(requestUrl)
+                && origin.isSameOriginRequest(response.getWebRequest().getUrl())) {
+            return true;
+        }
+
+        if (element == null || !element.hasAttribute("crossorigin")) {
+            // no-cors mode: the response is opaque
+            return false;
+        }
+
+        // cors mode: a response passing the CORS check is CORS-same-origin
+        return getCorsFailure(response, origin.serialize(),
+                "use-credentials".equalsIgnoreCase(element.getAttributeDirect("crossorigin"))) == null;
     }
 
     /**

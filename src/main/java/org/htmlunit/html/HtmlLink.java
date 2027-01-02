@@ -15,6 +15,7 @@
 package org.htmlunit.html;
 
 import static org.htmlunit.BrowserVersionFeatures.HTMLLINK_CHECK_RESPONSE_TYPE_FOR_STYLESHEET;
+import static org.htmlunit.BrowserVersionFeatures.HTTP_HEADER_CH_UA;
 
 import java.io.IOException;
 import java.net.MalformedURLException;
@@ -23,6 +24,8 @@ import java.util.Map;
 import java.util.function.Predicate;
 
 import org.htmlunit.BrowserVersion;
+import org.htmlunit.DocumentOrigin;
+import org.htmlunit.HttpHeader;
 import org.htmlunit.SgmlPage;
 import org.htmlunit.WebClient;
 import org.htmlunit.WebRequest;
@@ -297,6 +300,17 @@ public class HtmlLink extends HtmlElement {
         request.setRequestingUrl(page.getUrl());
         request.setSiteForCookies(page.getSiteForCookiesUrl());
 
+        if (hasAttribute("crossorigin")) {
+            request.setFetchModeOverride(FetchMode.CORS);
+
+            // many servers send the CORS headers only if there is an Origin header;
+            // it is sent for cross-origin requests, Chrome sends it always
+            final DocumentOrigin origin = DocumentOrigin.of(page);
+            if (!origin.isSameOrigin(url) || browser.hasFeature(HTTP_HEADER_CH_UA)) {
+                request.setAdditionalHeader(HttpHeader.ORIGIN, origin.serialize());
+            }
+        }
+
         return request;
     }
 
@@ -451,6 +465,15 @@ public class HtmlLink extends HtmlElement {
      */
     public void styleSheetLoaded() {
         pendingStylesheetEvent_ = Event.TYPE_LOAD;
+    }
+
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * The response was loaded but is not used as style sheet; there is an error event.
+     */
+    public void styleSheetBlocked() {
+        pendingStylesheetEvent_ = Event.TYPE_ERROR;
     }
 
     /**

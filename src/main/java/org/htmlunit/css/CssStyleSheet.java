@@ -110,6 +110,7 @@ import org.htmlunit.html.ValidatableHtmlElement;
 import org.htmlunit.html.csp.ContentSecurityPolicy;
 import org.htmlunit.javascript.host.css.MediaList;
 import org.htmlunit.javascript.host.fetch.CorsLoader;
+import org.htmlunit.javascript.host.fetch.SubresourceIntegrity;
 import org.htmlunit.util.MimeType;
 import org.htmlunit.util.StringUtils;
 import org.htmlunit.util.UrlUtils;
@@ -393,7 +394,8 @@ public class CssStyleSheet implements Serializable {
     }
 
     /**
-     * Returns the key of a style sheet loaded by the page; a request with CORS is a different one.
+     * Returns the key of a style sheet loaded by the page; a request with CORS or with other
+     * integrity metadata is a different one.
      *
      * @param link the link or {@code null} for an import
      * @param request the request for the style sheet
@@ -402,8 +404,9 @@ public class CssStyleSheet implements Serializable {
     private static String getLoadedKey(final HtmlLink link, final WebRequest request) {
         final String crossOrigin = link != null && link.hasAttribute("crossorigin")
                                         ? "cors-" + link.getAttributeDirect("crossorigin") : "no-cors";
+        final String integrity = link == null ? "" : link.getAttributeDirect("integrity");
         return "css " + UrlUtils.normalize(request.getUrl()) + ' ' + crossOrigin
-                + ' ' + request.getDefaultResponseContentCharset().name();
+                + ' ' + request.getDefaultResponseContentCharset().name() + ' ' + integrity;
     }
 
     /**
@@ -510,10 +513,18 @@ public class CssStyleSheet implements Serializable {
                 }
             }
 
-            final boolean originClean = isCorsSameOrigin(link, response, origin, request.getUrl(),
+            final boolean originClean = CorsLoader.isCorsSameOrigin(link, response, origin, request.getUrl(),
                                                         crossOriginRedirect[0]);
 
             uri = response.getWebRequest().getUrl().toExternalForm();
+
+            // has to be checked for every use, also if the response is from the cache
+            if (link != null && response.isSuccess() && !response.isContentEncodingError()
+                    && !SubresourceIntegrity.isAllowed(link, response, originClean)) {
+                response.cleanUp();
+                link.styleSheetBlocked();
+                return new CssStyleSheet(element, "", uri);
+            }
 
             // maybe the style sheet was already parsed; the result depends on the charset
             // (at least the one from the request is not part of the response)
@@ -588,38 +599,6 @@ public class CssStyleSheet implements Serializable {
             }
             return new CssStyleSheet(element, "", uri);
         }
-    }
-
-    /**
-     * Determines whether the response a stylesheet was built from is CORS-same-origin; the rules of a
-     * stylesheet that is not CORS-same-origin are not readable from script (see {@link #isOriginClean()}).
-     * The response is CORS-same-origin if the request url, all redirect targets and the final url have
-     * the origin of the page. With a crossorigin attribute a cross-origin response has to pass the
-     * CORS check instead.
-     *
-     * @param link the link of the stylesheet ({@code null} for an {@code @import})
-     * @param response the response
-     * @param origin the origin of the page
-     * @param requestUrl the url of the stylesheet request
-     * @param crossOriginRedirect whether one of the redirect targets has another origin than the page
-     * @return {@code true} if the response is CORS-same-origin
-     */
-    private static boolean isCorsSameOrigin(final HtmlLink link, final WebResponse response,
-            final DocumentOrigin origin, final URL requestUrl, final boolean crossOriginRedirect) {
-        if (!crossOriginRedirect
-                && origin.isSameOriginRequest(requestUrl)
-                && origin.isSameOriginRequest(response.getWebRequest().getUrl())) {
-            return true;
-        }
-
-        if (link == null || !link.hasAttribute("crossorigin")) {
-            // no-cors mode: the response is opaque
-            return false;
-        }
-
-        // cors mode: a response passing the CORS check is CORS-same-origin
-        return CorsLoader.getCorsFailure(response, origin.serialize(),
-                "use-credentials".equalsIgnoreCase(link.getAttributeDirect("crossorigin"))) == null;
     }
 
     /**
