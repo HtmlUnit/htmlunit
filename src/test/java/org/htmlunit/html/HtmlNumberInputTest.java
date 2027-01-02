@@ -37,6 +37,7 @@ import org.openqa.selenium.htmlunit.HtmlUnitDriver;
  * @author Ronald Brill
  * @author Anton Demydenko
  * @author Raik Bieniek
+ * @author dayfarer (github.com/dayfarer)
  */
 public class HtmlNumberInputTest extends WebDriverTestCase {
 
@@ -1900,6 +1901,73 @@ public class HtmlNumberInputTest extends WebDriverTestCase {
         element.clear();
         assertEquals(getExpectedAlerts()[0], element.getDomAttribute("value"));
         assertEquals(getExpectedAlerts()[1], element.getDomProperty("value"));
+    }
+
+    /**
+     * The step check is disabled by 'any'.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("false-true")
+    public void validityStepAny() throws Exception {
+        validityStep("any", "1.5");
+    }
+
+    /**
+     * The keyword 'any' is case insensitive.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts("false-true")
+    public void validityStepAnyUpperCase() throws Exception {
+        validityStep("ANY", "1.5");
+    }
+
+    /**
+     * A step of zero uses the default step (1).
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"true-false", "false-true"})
+    public void validityStepZero() throws Exception {
+        validityStep("0", "1.5", "3");
+    }
+
+    /**
+     * A negative step uses the default step (1).
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    @Alerts({"true-false", "false-true"})
+    public void validityStepNegative() throws Exception {
+        validityStep("-0.5", "1.5", "3");
+    }
+
+    private void validityStep(final String step, final String... values) throws Exception {
+        final String html = DOCTYPE_HTML
+                + "<html>\n"
+                + "<head>\n"
+                + "<script>\n"
+                + LOG_TITLE_FUNCTION
+                + "  function test() {\n"
+                + "    var input = document.getElementById('tester');\n"
+                + "    for (var value of ['" + String.join("', '", values) + "']) {\n"
+                + "      input.value = value;\n"
+                + "      log(input.validity.stepMismatch + '-' + input.checkValidity());\n"
+                + "    }\n"
+                + "  }\n"
+                + "</script>\n"
+                + "</head>\n"
+                + "<body onload='test()'>\n"
+                + "  <input type='number' step='" + step + "' id='tester'>\n"
+                + "</body>\n"
+                + "</html>";
+
+        loadPageVerifyTitle2(html);
     }
 
     /**
