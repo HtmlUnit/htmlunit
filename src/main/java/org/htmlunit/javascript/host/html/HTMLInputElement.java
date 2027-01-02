@@ -32,6 +32,7 @@ import org.htmlunit.html.HtmlCheckBoxInput;
 import org.htmlunit.html.HtmlDataList;
 import org.htmlunit.html.HtmlElement;
 import org.htmlunit.html.HtmlFileInput;
+import org.htmlunit.html.HtmlImageInput;
 import org.htmlunit.html.HtmlInput;
 import org.htmlunit.html.HtmlNumberInput;
 import org.htmlunit.html.HtmlPage;
@@ -763,11 +764,14 @@ public class HTMLInputElement extends HTMLElement {
 
     /**
      * Returns the {@code width} property.
-     * @return the {@code width} property
+     * @return the {@code width} property; always 0 if this is not an image button
      */
     @JsxGetter
     public int getWidth() {
-        return HtmlUtils.parseNonNegativeInteger(getDomNodeOrDie().getAttributeDirect("width"), 0);
+        if (getDomNodeOrDie() instanceof HtmlImageInput) {
+            return HtmlUtils.parseNonNegativeInteger(getDomNodeOrDie().getAttributeDirect("width"), 0);
+        }
+        return 0;
     }
 
     /**
@@ -781,11 +785,14 @@ public class HTMLInputElement extends HTMLElement {
 
     /**
      * Returns the {@code height} property.
-     * @return the {@code height} property
+     * @return the {@code height} property; always 0 if this is not an image button
      */
     @JsxGetter
     public int getHeight() {
-        return HtmlUtils.parseNonNegativeInteger(getDomNodeOrDie().getAttributeDirect("height"), 0);
+        if (getDomNodeOrDie() instanceof HtmlImageInput) {
+            return HtmlUtils.parseNonNegativeInteger(getDomNodeOrDie().getAttributeDirect("height"), 0);
+        }
+        return 0;
     }
 
     /**
