@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import java.io.IOException;
 import java.net.BindException;
 import java.net.ConnectException;
+import java.net.InetSocketAddress;
 import java.net.NoRouteToHostException;
 import java.net.SocketException;
 
@@ -39,7 +40,7 @@ public class HtmlUnitConnectionOperatorTest {
     public void toConnectExceptionSocketException() {
         final Exception cause = new SocketException("Network is unreachable");
 
-        final Exception exception = HtmlUnitConnectionOperator.toConnectException(cause);
+        final Exception exception = HtmlUnitConnectionOperator.toConnectException(cause, null);
         assertSame(ConnectException.class, exception.getClass());
         assertEquals("Network is unreachable", exception.getMessage());
         assertSame(cause, exception.getCause());
@@ -51,8 +52,24 @@ public class HtmlUnitConnectionOperatorTest {
     @Test
     public void toConnectExceptionUnchanged() {
         for (final Exception cause : new Exception[] {new ConnectException(), new NoRouteToHostException(),
-            new BindException(), new IOException(), new IllegalStateException()}) {
-            assertSame(cause, HtmlUnitConnectionOperator.toConnectException(cause));
+            new IOException(), new IllegalStateException()}) {
+            assertSame(cause, HtmlUnitConnectionOperator.toConnectException(cause, null));
         }
+    }
+
+    /**
+     * The remote address is not reachable if there is no local address to bind to.
+     */
+    @Test
+    public void toConnectExceptionBindException() {
+        final Exception cause = new BindException("Cannot assign requested address: getsockopt");
+
+        final Exception exception = HtmlUnitConnectionOperator.toConnectException(cause, null);
+        assertSame(ConnectException.class, exception.getClass());
+        assertEquals("Cannot assign requested address: getsockopt", exception.getMessage());
+        assertSame(cause, exception.getCause());
+
+        // maybe the local address is wrong
+        assertSame(cause, HtmlUnitConnectionOperator.toConnectException(cause, new InetSocketAddress(0)));
     }
 }
