@@ -304,7 +304,8 @@ public class HtmlSerializerVisibleText {
     private static boolean isCssTableCell(final DomNode node) {
         if (node instanceof DomElement element && !(node instanceof HtmlTableCell)) {
             final WebWindow window = node.getPage().getEnclosingWindow();
-            return "table-cell".equals(window.getComputedStyle(element, null).getDisplay());
+            // no computed styles without a window (e.g. created by DOMParser)
+            return window != null && "table-cell".equals(window.getComputedStyle(element, null).getDisplay());
         }
         return false;
     }
@@ -415,6 +416,12 @@ public class HtmlSerializerVisibleText {
     private static boolean isBlockLevel(final DomNode node) {
         if (node instanceof DomElement element) {
             final WebWindow window = node.getPage().getEnclosingWindow();
+            if (window == null) {
+                // no computed styles without a window (e.g. created by DOMParser)
+                return element instanceof HtmlElement htmlElement
+                            && BLOCK_DISPLAYS.contains(htmlElement.getDefaultStyleDisplay().value());
+            }
+
             final ComputedCssStyleDeclaration style = window.getComputedStyle(element, null);
             final String display = style.getDisplay();
             if (BLOCK_DISPLAYS.contains(display)) {
@@ -609,7 +616,7 @@ public class HtmlSerializerVisibleText {
             return false;
         }
         final WebWindow window = page.getEnclosingWindow();
-        if (!window.getWebClient().getOptions().isCssEnabled()) {
+        if (window == null || !window.getWebClient().getOptions().isCssEnabled()) {
             return false;
         }
 
@@ -1052,7 +1059,7 @@ public class HtmlSerializerVisibleText {
             return defaultMode;
         }
         final WebWindow window = page.getEnclosingWindow();
-        if (!window.getWebClient().getOptions().isCssEnabled()) {
+        if (window == null || !window.getWebClient().getOptions().isCssEnabled()) {
             return defaultMode;
         }
 
@@ -1095,7 +1102,7 @@ public class HtmlSerializerVisibleText {
             final Page page = element.getPage();
             if (page != null) {
                 final WebWindow window = page.getEnclosingWindow();
-                if (window.getWebClient().getOptions().isCssEnabled()) {
+                if (window != null && window.getWebClient().getOptions().isCssEnabled()) {
                     final Mode mode = whiteSpaceMode(window.getComputedStyle(element, null));
                     if (mode != null) {
                         return mode;

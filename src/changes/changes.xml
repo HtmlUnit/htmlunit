@@ -9,6 +9,10 @@
     <body>
         <release version="6.0.0" date="xxxx xx, 2026" description="HttpClient 5, HTTP/2, JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                DomNode.getVisibleText() no longer throws a NullPointerException if the document has no window
+                (e.g. created by DOMParser).
+            </action>
+            <action type="fix" dev="rbri">
                 HTMLInputElement.width and HTMLInputElement.height return 0 if the input is not an image button.
             </action>
             <action type="fix" dev="rbri">

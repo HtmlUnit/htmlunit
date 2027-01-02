@@ -17,6 +17,7 @@ package org.htmlunit.html;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -1420,5 +1421,41 @@ public class DomNodeTest extends SimpleWebTestCase {
         assertDOMException(DOMException.NOT_FOUND_ERR,
                 () -> first.setIdAttributeNode(second.getAttributeNode("key"), true));
         assertDOMException(DOMException.NOT_FOUND_ERR, () -> first.setIdAttributeNode(null, true));
+    }
+
+    /**
+     * A document created by DOMParser has no window; the text is the same as for a page shown in a window.
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void getVisibleTextWithoutWindow() throws Exception {
+        final String body = "<h1>Title  one</h1>\\n"
+            + "<p>a <b>b</b>  c<br>d</p>\\n"
+            + "<ul><li>1</li><li>2</li></ul>\\n"
+            + "<pre>x\\n  y</pre>\\n"
+            + "<table><tr><td>a</td><td>b</td></tr><tr><td>c</td><td>d</td></tr></table>\\n"
+            + "<div>x<span>y</span><svg><text>z</text></svg></div>\\n"
+            + "<form><input value='i'><select><option>o1</option><option>o2</option></select>"
+            + "<textarea>t</textarea><button>btn</button></form>\\n"
+            + "<p hidden>hidden</p>";
+        final String html = DOCTYPE_HTML + "<html><body>" + body.replace("\\n", "\n") + "</body></html>";
+
+        final HtmlPage page = loadPage(html);
+        final Object result = page.executeJavaScript(
+                "new DOMParser().parseFromString(\"<!DOCTYPE html><html><body>" + body + "</body></html>\", 'text/html')")
+                .getJavaScriptResult();
+        final DomNode document = ((HtmlUnitScriptable) result).getDomNodeOrDie();
+        assertNull(document.getPage().getEnclosingWindow());
+
+        final HtmlElement windowBody = page.getBody();
+        final HtmlElement parsedBody = ((HtmlPage) document).getBody();
+        final Iterator<HtmlElement> parsed = parsedBody.getHtmlElementDescendants().iterator();
+        for (final HtmlElement expected : windowBody.getHtmlElementDescendants()) {
+            final HtmlElement actual = parsed.next();
+            if (!expected.hasAttribute("hidden")) {
+                assertEquals(expected.getVisibleText(), actual.getVisibleText());
+            }
+        }
+        assertEquals(windowBody.getVisibleText() + "\nhidden", parsedBody.getVisibleText());
     }
 }
