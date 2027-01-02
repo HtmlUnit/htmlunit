@@ -8,7 +8,7 @@
 
     <body>
         <release version="6.0.0" date="xxxx xx, 2026" description="HttpClient 5, HTTP/2, JS Threading, docu, WebAuthn, styling, Bugfixes">
-            <action type="add" dev="rbri" due-to="koumei7s">
+            <action type="add" dev="koumei7s">
                 Subresource integrity: the integrity attribute of script and link (style sheet) elements is checked. Like
                 in the browsers, a resource that does not match is not used and the error event is fired; a resource of
                 another origin has to pass the CORS check. Requests for style sheets with a crossorigin attribute have
