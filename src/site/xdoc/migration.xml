@@ -93,6 +93,26 @@
                     <li>If your own code uses Commons Logging, you have to add the dependency to your project.</li>
                 </ul>
             </subsection>
+
+            <subsection name="6. Check code that synchronizes on a page" id="script_lock">
+                <p>
+                    All windows and pages of a <code>WebClient</code> now share one script lock; up to version 5.10 the
+                    lock was the page itself. Code using <code>synchronized (page)</code> to keep the background scripts
+                    out still compiles, but it <b>no longer has any effect</b> on the scripts. Use the script lock instead:
+                </p>
+                <source><![CDATA[// before
+synchronized (page) {
+    // no script of the page runs while this code is running
+}
+
+// now
+synchronized (page.getScriptLock()) {
+    // no script of the WebClient runs while this code is running
+}]]></source>
+                <p>
+                    See <a href="threads-howto.html#dom_access">Threads and Script Execution</a> for the details.
+                </p>
+            </subsection>
         </section>
 
         <section name="Migrating from HtmlUnit 2.x.x to HtmlUnit 3.x.x" id="migrating_2x_to_3x">

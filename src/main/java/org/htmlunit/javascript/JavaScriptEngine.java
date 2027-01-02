@@ -1185,6 +1185,31 @@ public class JavaScriptEngine implements AbstractJavaScriptEngine<Script> {
         }
     }
 
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Queues a microtask that is calling (more than one) functions using
+     * {@link #callFunction(HtmlPage, Function, VarScope, Object, Object[])}. The other microtasks have to wait until
+     * this one is done; there is no microtask checkpoint after every single function.
+     *
+     * @param cx the current context
+     * @param microtask the microtask
+     */
+    public static void enqueueMicrotask(final Context cx, final Runnable microtask) {
+        cx.enqueueMicrotask(() -> {
+            final Object processing = cx.getThreadLocal(KEY_PROCESSING_MICROTASKS);
+            cx.putThreadLocal(KEY_PROCESSING_MICROTASKS, Boolean.TRUE);
+            try {
+                microtask.run();
+            }
+            finally {
+                if (processing == null) {
+                    cx.removeThreadLocal(KEY_PROCESSING_MICROTASKS);
+                }
+            }
+        });
+    }
+
     private void doProcessPostponedActions() {
         holdPostponedActions_.remove();
 
@@ -1969,7 +1994,10 @@ public class JavaScriptEngine implements AbstractJavaScriptEngine<Script> {
      * @param cx the context or null
      * @param arrayLike the {@link Scriptable} to iterate
      * @param consumer the {@link Consumer} to call
+     *
+     * @deprecated as of version 6.0.0; this is no longer used by HtmlUnit
      */
+    @Deprecated(since = "6.0.0", forRemoval = true)
     public static void iterateArrayLike(final Context cx, final Scriptable arrayLike, final Consumer<Object> consumer) {
         final Context context = cx == null ? Context.getCurrentContext() : cx;
 

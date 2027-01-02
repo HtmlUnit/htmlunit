@@ -14,6 +14,10 @@
  */
 package org.htmlunit;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
 import org.htmlunit.html.HtmlPage;
 import org.htmlunit.junit.annotation.Alerts;
 import org.junit.jupiter.api.Test;
@@ -188,5 +192,58 @@ public class History2Test extends SimpleWebTestCase {
         history.back();
 
         assertEquals(7, getMockWebConnection().getRequestCount() - startCount);
+    }
+
+    /**
+     * The OnbeforeunloadHandler is able to cancel the traversal of the history
+     * to another document.
+     *
+     * @throws Exception if an error occurs
+     */
+    @Test
+    public void beforeunloadCancelsBackAndForward() throws Exception {
+        final String firstContent = DOCTYPE_HTML
+                + "<html><head><title>first</title></head>\n"
+                + "<body onbeforeunload='return \"leave?\"'>\n"
+                + "  <a id='link' href='" + URL_SECOND + "'>link</a>\n"
+                + "</body></html>";
+        final String secondContent = DOCTYPE_HTML
+                + "<html><head><title>second</title></head>\n"
+                + "<body onbeforeunload='return \"leave?\"'></body></html>";
+
+        final WebClient client = getWebClient();
+        final MockWebConnection conn = getMockWebConnection();
+        conn.setResponse(URL_FIRST, firstContent);
+        conn.setResponse(URL_SECOND, secondContent);
+        client.setWebConnection(conn);
+
+        final List<String> dialogs = new ArrayList<>();
+        final boolean[] accept = {true};
+        client.setOnbeforeunloadHandler((page, message) -> {
+            dialogs.add(((HtmlPage) page).getTitleText());
+            return accept[0];
+        });
+
+        final HtmlPage first = client.getPage(URL_FIRST);
+        first.getHtmlElementById("link").click();
+        final WebWindow window = first.getEnclosingWindow();
+        assertEquals("second", ((HtmlPage) window.getEnclosedPage()).getTitleText());
+
+        // rejected: stay on the current page
+        accept[0] = false;
+        window.getHistory().back();
+        assertEquals("second", ((HtmlPage) window.getEnclosedPage()).getTitleText());
+        assertEquals(1, window.getHistory().getIndex());
+
+        // accepted
+        accept[0] = true;
+        window.getHistory().back();
+        assertEquals("first", ((HtmlPage) window.getEnclosedPage()).getTitleText());
+        assertEquals(0, window.getHistory().getIndex());
+
+        // TODO: leaving the restored page (forward()) should ask again; but the page restored
+        // from the history cache lost its JavaScript state (incl. the beforeunload handler)
+
+        assertEquals(Arrays.asList("first", "second", "second"), dialogs);
     }
 }

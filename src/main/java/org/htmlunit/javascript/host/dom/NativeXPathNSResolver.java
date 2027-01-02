@@ -30,7 +30,7 @@ import org.htmlunit.xpath.xml.utils.PrefixResolver;
  *
  * @deprecated as of version 6.0.0; a node is used directly as namespace resolver
  */
-@Deprecated
+@Deprecated(since = "6.0.0", forRemoval = true)
 @JsxClass(isJSObject = false)
 public class NativeXPathNSResolver extends HtmlUnitScriptable implements PrefixResolver {
 

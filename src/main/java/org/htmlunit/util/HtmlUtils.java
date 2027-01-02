@@ -14,6 +14,7 @@
  */
 package org.htmlunit.util;
 
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -34,6 +35,7 @@ public final class HtmlUtils {
 
     private static final Pattern FLOATING_POINT_PATTERN =
             Pattern.compile("-?(?:[0-9]+(?:\\.[0-9]+)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?");
+    private static final Pattern DIMENSION_PATTERN = Pattern.compile("[ \\t\\n\\f\\r]*+([0-9]++(?:\\.[0-9]++)?+)");
 
     /**
      * Disallow instantiation of this class.
@@ -109,6 +111,28 @@ public final class HtmlUtils {
             final int defaultValue) {
         final long result = parse(value);
         return result < 0 ? defaultValue : (int) Math.max(min, Math.min(max, result));
+    }
+
+    /**
+     * Parses a length in pixels using the 'rules for parsing dimension values' (e.g. the width of an image);
+     * leading white space and everything after the number is ignored.
+     *
+     * @param value the string to parse; may be {@code null}
+     * @param defaultValue the value to return if this is not a number or if this is a percentage
+     * @return the parsed number, or {@code defaultValue}
+     *
+     * @see <a href="https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#rules-for-parsing-dimension-values">
+     *     HTML Standard - Rules for parsing dimension values</a>
+     */
+    public static double parseNonNegativePixelLength(final String value, final double defaultValue) {
+        if (value == null) {
+            return defaultValue;
+        }
+        final Matcher matcher = DIMENSION_PATTERN.matcher(value);
+        if (!matcher.lookingAt() || matcher.end() < value.length() && value.charAt(matcher.end()) == '%') {
+            return defaultValue;
+        }
+        return Double.parseDouble(matcher.group(1));
     }
 
     /**

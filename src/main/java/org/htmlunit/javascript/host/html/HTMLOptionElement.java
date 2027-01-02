@@ -19,7 +19,6 @@ import static org.htmlunit.html.DomElement.isAttributeDefined;
 import org.htmlunit.SgmlPage;
 import org.htmlunit.html.DomElement;
 import org.htmlunit.html.DomNode;
-import org.htmlunit.html.HtmlForm;
 import org.htmlunit.html.HtmlOption;
 import org.htmlunit.html.HtmlOptionGroup;
 import org.htmlunit.html.HtmlSelect;
@@ -272,10 +271,6 @@ public class HTMLOptionElement extends HTMLElement {
     @JsxGetter
     @Override
     public HTMLFormElement getForm() {
-        final HtmlForm form = getDomNodeOrDie().getEnclosingForm();
-        if (form == null) {
-            return null;
-        }
-        return (HTMLFormElement) getScriptableFor(form);
+        return super.getForm();
     }
 }

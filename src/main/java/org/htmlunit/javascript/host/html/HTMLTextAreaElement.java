@@ -458,9 +458,7 @@ public class HTMLTextAreaElement extends HTMLElement {
      */
     @JsxGetter
     public ValidityState getValidity() {
-        final ValidityState validityState = initHostObject(new ValidityState());
-        validityState.setDomNode(getDomNodeOrDie());
-        return validityState;
+        return createValidityState();
     }
 
     /**

@@ -14,6 +14,7 @@
  */
 package org.htmlunit.httpclient;
 
+import java.net.BindException;
 import java.net.ConnectException;
 import java.net.SocketAddress;
 import java.net.SocketException;
@@ -97,7 +98,7 @@ public class HtmlUnitConnectionOperator extends DefaultAsyncClientConnectionOper
 
                                 @Override
                                 public void failed(final Exception cause) {
-                                    sessionCallback.failed(toConnectException(cause));
+                                    sessionCallback.failed(toConnectException(cause, local));
                                 }
 
                                 @Override
@@ -114,11 +115,17 @@ public class HtmlUnitConnectionOperator extends DefaultAsyncClientConnectionOper
      * a {@link SocketException} for some of the problems (e.g. "Network is unreachable"); therefore it is
      * not possible to distinguish this from a problem with an open connection later on.
      *
+     * <p>Depending on the operating system and the network there is a {@link BindException} ("Cannot assign
+     * requested address") if the remote address can't be reached. This is a problem with our own address only
+     * if there is a local address to bind to.</p>
+     *
      * @param cause the reason
+     * @param localAddress the local address the socket is bound to or {@code null}
      * @return the {@link ConnectException} or the unchanged reason if this is already a more specific one
      */
-    public static Exception toConnectException(final Exception cause) {
-        if (cause.getClass() == SocketException.class) {
+    public static Exception toConnectException(final Exception cause, final SocketAddress localAddress) {
+        if (cause.getClass() == SocketException.class
+                || localAddress == null && cause instanceof BindException) {
             final ConnectException exception = new ConnectException(cause.getMessage());
             exception.initCause(cause);
             return exception;

@@ -112,7 +112,7 @@ class PointerManager implements Serializable {
             return getCurrentPage();
         }
         final Page page = element.doMouseEvent(MouseEvent.TYPE_MOUSE_OVER, shiftKey, ctrlKey, altKey, button);
-        return fireMouseEvents(entering, Event.TYPE_MOUDEENTER, shiftKey, ctrlKey, altKey, button) ? getCurrentPage()
+        return fireMouseEvents(entering, Event.TYPE_MOUSEENTER, shiftKey, ctrlKey, altKey, button) ? getCurrentPage()
                                                                                                     : page;
     }
 
@@ -219,7 +219,7 @@ class PointerManager implements Serializable {
         switch (event.getType()) {
             case Event.TYPE_POINTERENTER:
             case Event.TYPE_POINTERLEAVE:
-            case Event.TYPE_MOUDEENTER:
+            case Event.TYPE_MOUSEENTER:
             case Event.TYPE_MOUSELEAVE:
                 event.setBubbles(false);
                 event.setCancelable(false);

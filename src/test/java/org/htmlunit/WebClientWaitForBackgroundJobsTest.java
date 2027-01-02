@@ -919,4 +919,35 @@ public class WebClientWaitForBackgroundJobsTest extends SimpleWebTestCase {
         assertMaxTestRunTime(200);
         assertEquals("test", page.getTitleText());
     }
+
+    /**
+     * The job is started at the end of a long running onload handler (issue #410).
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void jobStartedByLongRunningOnload() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html>\n"
+            + "<head>\n"
+            + "  <script>\n"
+            + "    function test() {\n"
+            + "      const end = Date.now() + 400;\n"
+            + "      while (Date.now() < end) { }\n"
+            + "      setTimeout(function() { document.title = 'done'; }, 0);\n"
+            + "    }\n"
+            + "  </script>\n"
+            + "</head>\n"
+            + "<body onload='test()'>\n"
+            + "</body>\n"
+            + "</html>";
+
+        HtmlPage page = loadPage(html);
+        assertEquals(0, page.getWebClient().waitForBackgroundJavaScriptStartingBefore(1_000));
+        assertEquals("done", page.getTitleText());
+
+        page = loadPage(html);
+        assertEquals(0, page.getWebClient().waitForBackgroundJavaScript(10_000));
+        assertEquals("done", page.getTitleText());
+    }
 }

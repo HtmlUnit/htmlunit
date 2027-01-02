@@ -17,6 +17,7 @@ package org.htmlunit.html;
 import org.htmlunit.WebDriverTestCase;
 import org.htmlunit.junit.annotation.Alerts;
 import org.junit.jupiter.api.Test;
+import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.htmlunit.HtmlUnitDriver;
 
@@ -54,5 +55,33 @@ public class HtmlListItemTest extends WebDriverTestCase {
             final HtmlPage page = (HtmlPage) getEnclosedPage();
             assertTrue(page.getHtmlElementById("myId") instanceof HtmlListItem);
         }
+    }
+
+    /**
+     * The text of a menu item made by angular (issue #335).
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void asNormalizedTextMenuItem() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<ul role='menu'>\n"
+            + "<li id='item' role='none' class='p-menuitem'>\n"
+            + "  <a aria-haspopup='false' class='p-menuitem-link' tabindex='0'>\n"
+            + "    <!---->    <span class='p-menuitem-text'>\n"
+            + "      Investigate Data\n"
+            + "    </span>\n"
+            + "    <!---->    <!---->    <!---->  </a>\n"
+            + "  <!---->  <!---->  <!----></li>\n"
+            + "</ul>\n"
+            + "</body></html>";
+
+        loadPage2(html);
+        if (getWebDriver() instanceof HtmlUnitDriver) {
+            final HtmlPage page = (HtmlPage) getEnclosedPage();
+            assertEquals("Investigate Data", page.getHtmlElementById("item").asNormalizedText());
+        }
+        assertEquals("Investigate Data", getWebDriver().findElement(By.id("item")).getText());
     }
 }

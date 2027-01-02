@@ -5551,4 +5551,35 @@ public class HTMLInputElementTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"text 0 0", "image 42 13", "button 0 0", "checkbox 0 0", "color 0 0", "date 0 0",
+                "file 0 0", "hidden 0 0", "number 0 0", "radio 0 0", "range 0 0", "reset 0 0",
+                "submit 0 0", "image 42 13", "0 0", "7 8", "7 8"})
+    public void widthHeightByType() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<input id='i' width='42' height='13'>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "var i = document.getElementById('i');\n"
+            + "['text', 'image', 'button', 'checkbox', 'color', 'date', 'file', 'hidden', 'number',\n"
+            + " 'radio', 'range', 'reset', 'submit', 'image'].forEach(function(type) {\n"
+            + "  i.type = type;\n"
+            + "  log(type + ' ' + i.width + ' ' + i.height);\n"
+            + "});\n"
+            + "i.type = 'text';\n"
+            + "i.width = 7;\n"
+            + "i.height = 8;\n"
+            + "log(i.width + ' ' + i.height);\n"
+            + "log(i.getAttribute('width') + ' ' + i.getAttribute('height'));\n"
+            + "i.type = 'image';\n"
+            + "log(i.width + ' ' + i.height);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

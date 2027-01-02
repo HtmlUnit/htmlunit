@@ -35,12 +35,14 @@ Version 5.10.0 / December 16, 2026
 - [Vulnerabilities](#vulnerabilities)
 - [Sponsoring](#sponsoring)
 - [Contributing](#contributing)
+  - [Legacy Support (JDK 8)](#legacy-support-jdk-8)
 - [Last CI build](#last-ci-build)
   - [Maven](#maven-1)
   - [Gradle](#gradle-1)
 - [License](#license)
 - [Development](#development)
 - [Some insights](#some-insights)
+- [Development Tools](#development-tools)
 
 ## Overview
 HtmlUnit is a "GUI-less browser for Java programs". It models HTML documents and provides an API that allows you to invoke pages, fill out forms, click links, etc... just like you do in your "normal" browser.
@@ -95,6 +97,7 @@ You can start here:
 
 ## Features
 * Support for the HTTP and HTTPS protocols
+* Support for HTTP/2 (version 6; https, if the server supports it)
 * Support for cookies
 * Ability to specify whether failing responses from the server should throw exceptions or should be returned as pages of the appropriate type (based on content type)
 * Support for submit methods POST and GET (as well as HEAD, DELETE, ...)
@@ -106,6 +109,10 @@ You can start here:
   * Support for walking the DOM model of the HTML document
 * Proxy server support
 * Support for basic and NTLM authentication
+* Support for WebSocket, XMLHttpRequest, and fetch()
+* Support for the [Content Security Policy](https://www.htmlunit.org/csp.html)
+* Support for [Web Authentication (Passkeys)](https://www.htmlunit.org/webauthn-howto.html) with virtual authenticators (version 6)
+* Support for drawing on a canvas (2d context)
 * Excellent JavaScript support
 
 ### Selenium Integration
@@ -188,9 +195,8 @@ HtmlUnit is used by many projects for automated web testing
 
 Constantly updating and maintaining the HtmlUnit code base already takes a lot of time.
 
-I would like to make 2 major extensions in the next few months
-* [Add HTTP/2 support](https://github.com/HtmlUnit/htmlunit/issues/370)
-* [Replace the Rhino based JavaScript engine](https://github.com/HtmlUnit/htmlunit/issues/755)
+The next major extension I would like to make is to
+[replace the Rhino based JavaScript engine](https://github.com/HtmlUnit/htmlunit/issues/755).
 
 For doing this I need your [sponsoring](https://github.com/sponsors/rbri).
 

@@ -1723,4 +1723,34 @@ public class HtmlScript2Test extends WebDriverTestCase {
         getMockWebConnection().setResponse(URL_SECOND, secondPage);
         loadPageWithAlerts2(html);
     }
+
+    /**
+     * A slow script blocks the scripts behind (issue #431).
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"library", "common library", "inline library", "ready library"})
+    public void slowScriptBlocksTheNextOnes() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "</script>\n"
+            + "<script src='delay400/library.js'></script>\n"
+            + "<script src='common.js'></script>\n"
+            + "</head><body>\n"
+            + "<script>log('inline ' + lib());</script>\n"
+            + "</body></html>";
+
+        final MockWebConnection conn = getMockWebConnection();
+        conn.setResponse(new URL(URL_FIRST, "delay400/library.js"),
+                "function lib() { return 'library'; }; log(lib());", MimeType.TEXT_JAVASCRIPT);
+        conn.setResponse(new URL(URL_FIRST, "common.js"),
+                "log('common ' + lib());"
+                + "document.addEventListener('DOMContentLoaded', () => log('ready ' + lib()));",
+                MimeType.TEXT_JAVASCRIPT);
+
+        loadPageVerifyTitle2(html);
+    }
 }

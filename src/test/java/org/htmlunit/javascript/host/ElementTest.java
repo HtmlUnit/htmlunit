@@ -4184,4 +4184,39 @@ public class ElementTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"a/xhtml: 1", "a/svg: 1", "a/*: 2", "a/foo: 0", "a/empty: 0", "a/null: 0",
+                "a/undefined: 0", "rect/xhtml: 0", "rect/svg: 1", "rect/*: 1", "rect/foo: 0",
+                "rect/empty: 0", "rect/null: 0", "rect/undefined: 0", "*/xhtml: 1", "*/svg: 3", "*/*: 6",
+                "*/foo: 1", "*/empty: 1", "*/null: 1", "*/undefined: 1", "A/xhtml: 0", "A/svg: 0",
+                "A/*: 0", "A/foo: 0", "A/empty: 0", "A/null: 0", "A/undefined: 0", "foo/xhtml: 0",
+                "foo/svg: 0", "foo/*: 2", "foo/foo: 1", "foo/empty: 1", "foo/null: 1", "foo/undefined: 1"})
+    public void getElementsByTagNameNS_namespaces() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<a id='a1'>a</a><div id='d'><a>b</a><svg><a></a><rect></rect></svg></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "var e = document.createElementNS(null, 'foo');\n"
+            + "document.getElementById('d').appendChild(e);\n"
+            + "var p = document.createElementNS('foo', 'x:foo');\n"
+            + "document.getElementById('d').appendChild(p);\n"
+            + "var XHTML = 'http://www.w3.org/1999/xhtml';\n"
+            + "var SVG = 'http://www.w3.org/2000/svg';\n"
+            + "function count(ns, name) {\n"
+            + "  log(name + '/' + (ns === SVG ? 'svg' : ns === XHTML ? 'xhtml' : ns === '' ? 'empty' : ns) + ': ' + document.getElementById('d').getElementsByTagNameNS(ns, name).length);\n"
+            + "}\n"
+            + "['a', 'rect', '*', 'A', 'foo'].forEach(function(name) {\n"
+            + "  [XHTML, SVG, '*', 'foo', '', null, undefined].forEach(function(ns) {\n"
+            + "    count(ns, name);\n"
+            + "  });\n"
+            + "});\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

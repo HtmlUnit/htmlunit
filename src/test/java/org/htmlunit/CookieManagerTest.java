@@ -29,6 +29,7 @@ import org.htmlunit.junit.annotation.Alerts;
 import org.htmlunit.junit.annotation.HtmlUnitNYI;
 import org.htmlunit.util.MimeType;
 import org.htmlunit.util.NameValuePair;
+import org.htmlunit.util.PrimitiveWebServer;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
@@ -44,6 +45,7 @@ import org.openqa.selenium.htmlunit.HtmlUnitDriver;
  * @author Ronald Brill
  * @author Lai Quang Duong
  * @author Vidya m
+ * @author Manoj Kumar
  */
 public class CookieManagerTest extends WebDriverTestCase {
 
@@ -1172,6 +1174,97 @@ public class CookieManagerTest extends WebDriverTestCase {
     public void prefixPartOfNameFromHeader() throws Exception {
         cookiesFromHeader("x__Secure-a=1; Path=/",
                 "x__Host-b=1; Domain=localhost; Path=/");
+    }
+
+    /**
+     * The value of a cookie without a name must not start with a prefix. Set by document.cookie.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("ok=1")
+    public void prefixInValueOfNamelessCookieFromJs() throws Exception {
+        cookiesFromJs("ok=1; Path=/",
+                "=__Host-a=1; Path=/",
+                "=__Secure-b=1; Path=/",
+                "=__HOST-c; Secure; Path=/",
+                "__Secure-d; Path=/");
+    }
+
+    /**
+     * The value of a cookie without a name must not start with a prefix. Set by Set-Cookie headers.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("ok=1")
+    public void prefixInValueOfNamelessCookieFromHeader() throws Exception {
+        cookiesFromHeader("ok=1; Path=/",
+                "=__Host-a=1; Path=/",
+                "=__Secure-b=1; Path=/",
+                "=__HOST-c; Secure; Path=/",
+                "__Secure-d; Path=/");
+    }
+
+    /**
+     * A prefix in the value is fine if the cookie has a name.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("a=__Host-x; b=__Secure-x")
+    public void prefixInValueOfNamedCookie() throws Exception {
+        cookiesFromJs("a=__Host-x; Path=/",
+                "b=__Secure-x; Path=/");
+    }
+
+    /**
+     * A cookie with a control character is ignored. Set by document.cookie.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("ok=1")
+    public void controlCharacterFromJs() throws Exception {
+        cookiesFromJs("ok=1; Path=/",
+                "a=x\\x00y; Path=/",
+                "b=x\\x01y; Path=/",
+                "c=x\\ny; Path=/",
+                "d=x\\ry; Path=/",
+                "e=x\\x1Fy; Path=/",
+                "f=x\\x7Fy; Path=/",
+                "g\\x01h=x; Path=/",
+                "i=x; Path=/; foo=x\\x01y",
+                "j=x; Path=/\\n");
+    }
+
+    /**
+     * A cookie with a control character is ignored. Set by Set-Cookie headers.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("ok=1")
+    public void controlCharacterFromHeader() throws Exception {
+        // a raw response, independent of the header handling of jetty
+        final String response = "HTTP/1.1 200 OK\r\n"
+            + "Content-Length: " + HTML_ALERT_COOKIE.length() + "\r\n"
+            + "Content-Type: text/html\r\n"
+            + "Connection: close\r\n"
+            + "Set-Cookie: ok=1; Path=/\r\n"
+            + "Set-Cookie: a=x\u0001y; Path=/\r\n"
+            + "Set-Cookie: b=x\u001Fy; Path=/\r\n"
+            + "Set-Cookie: c=x\u007Fy; Path=/\r\n"
+            + "Set-Cookie: d\u0001e=x; Path=/\r\n"
+            + "Set-Cookie: f=x; Path=/; foo=x\u0001y\r\n"
+            + "\r\n"
+            + HTML_ALERT_COOKIE;
+
+        try (PrimitiveWebServer server = new PrimitiveWebServer(null, response, response)) {
+            final WebDriver driver = getWebDriver();
+            driver.get("http://localhost:" + server.getPort() + "/");
+            verifyTitle2(driver, getExpectedAlerts());
+        }
     }
 
     private void cookiesFromJs(final String... cookies) throws Exception {

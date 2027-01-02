@@ -55,7 +55,7 @@ import org.slf4j.LoggerFactory;
  * @author Marc Guillemot
  * @author Frank Danek
  * @author Ronald Brill
- * @author koumei7s
+ * @author koumei7s (github.com/koumei7s)
  */
 public class HtmlLink extends HtmlElement {
     private static final Logger LOG = LoggerFactory.getLogger(HtmlLink.class);

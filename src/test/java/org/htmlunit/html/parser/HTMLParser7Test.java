@@ -412,4 +412,52 @@ public class HTMLParser7Test extends WebDriverTestCase {
     public void fragmentOptionInput() throws Exception {
         testFragment("<select><option id='c'></option></select>", "<input>1");
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"a<?target da ta?>b", "7", "target", "da ta", "[object ProcessingInstruction]"},
+            FF = {"a<!--?target da ta?-->b", "8", "#comment", "?target da ta?", "[object Comment]"},
+            FF_ESR = {"a<!--?target da ta?-->b", "8", "#comment", "?target da ta?", "[object Comment]"})
+    public void processingInstruction() throws Exception {
+        final String html = DOCTYPE_HTML
+                + "<html><head></head><body><div id='d'>a<?target da ta?>b</div><script>\n"
+                + LOG_TITLE_FUNCTION
+                + "var elem = document.getElementById('d');\n"
+                + "log(elem.innerHTML);\n"
+                + "var node = elem.childNodes[1];\n"
+                + "log(node.nodeType);\n"
+                + "log(node.nodeName);\n"
+                + "log(node.data);\n"
+                + "log(node);\n"
+                + "</script></body></html>";
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * Without the question mark at the end.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = "<?target data?><?php echo 1?>",
+            FF = "<!--?target data--><!--?php echo 1-->",
+            FF_ESR = "<!--?target data--><!--?php echo 1-->")
+    @HtmlUnitNYI(FF = "<!--?target data?--><!--?php echo 1?-->",
+            FF_ESR = "<!--?target data?--><!--?php echo 1?-->")
+    public void processingInstructionEnd() throws Exception {
+        testBody("<?target data><?php echo 1>");
+    }
+
+    /**
+     * This is always a comment.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("<!--?xml:namespace prefix = o /--><!--?xml-stylesheet href=\"a\"?--><!--?9-->")
+    public void processingInstructionInvalidTarget() throws Exception {
+        testBody("<?xml:namespace prefix = o /><?xml-stylesheet href=\"a\"?><?9>");
+    }
 }

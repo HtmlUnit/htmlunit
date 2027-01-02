@@ -156,7 +156,7 @@ import org.w3c.dom.ProcessingInstruction;
  * @author Lai Quang Duong
  * @author Sven Strickroth
  * @author Vidya m
- * @author koumei7s
+ * @author koumei7s (github.com/koumei7s)
  */
 @SuppressWarnings("PMD.TooManyFields")
 public class HtmlPage extends SgmlPage {

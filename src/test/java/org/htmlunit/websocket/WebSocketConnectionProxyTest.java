@@ -189,20 +189,29 @@ public class WebSocketConnectionProxyTest extends SimpleWebTestCase {
     private void exchange(final PrimitiveWebSocketServer server, final String url) throws Exception {
         final Listener listener = new Listener();
         final WebSocketConnection connection = connect(getWebClient(), listener, url);
-        listener.assertEvents("open [] []", "text first");
-        connection.send("x".repeat(100_000));
-        connection.close(3001, "bye");
-        listener.assertEvents("close 3001 bye");
-        assertEquals("text:size 100000 close:3001:bye", server.waitForFrames(2));
-        connection.shutdown();
+        try {
+            listener.assertEvents("open [] []", "text first");
+            connection.send("x".repeat(100_000));
+            connection.close(3001, "bye");
+            listener.assertEvents("close 3001 bye");
+            assertEquals("text:size 100000 close:3001:bye", server.waitForFrames(2));
+        }
+        finally {
+            // a thread left behind breaks the tests counting the threads
+            connection.shutdown();
+        }
         listener.assertNoMoreEvents();
     }
 
     private void fail(final String url) throws Exception {
         final Listener listener = new Listener();
         final WebSocketConnection connection = connect(getWebClient(), listener, url);
-        listener.assertEvents("error connect");
-        connection.shutdown();
+        try {
+            listener.assertEvents("error connect");
+        }
+        finally {
+            connection.shutdown();
+        }
         listener.assertNoMoreEvents();
     }
 

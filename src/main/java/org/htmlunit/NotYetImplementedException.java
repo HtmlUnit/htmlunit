@@ -19,7 +19,10 @@ package org.htmlunit;
  * but at least available from js.
  *
  * @author Ronald Brill
+ *
+ * @deprecated as of version 6.0.0; this is no longer used by HtmlUnit
  */
+@Deprecated(since = "6.0.0", forRemoval = true)
 public class NotYetImplementedException extends RuntimeException {
 
     /**

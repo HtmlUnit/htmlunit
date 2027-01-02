@@ -17,7 +17,6 @@ package org.htmlunit.javascript.host.html;
 import java.net.MalformedURLException;
 
 import org.htmlunit.html.DomElement;
-import org.htmlunit.html.HtmlForm;
 import org.htmlunit.html.HtmlObject;
 import org.htmlunit.html.HtmlPage;
 import org.htmlunit.javascript.configuration.JsxClass;
@@ -156,7 +155,7 @@ public class HTMLObjectElement extends HTMLElement {
      */
     @JsxGetter
     public String getAlign() {
-        return getAlign(true);
+        return getDomNodeOrDie().getAttributeDirect("align");
     }
 
     /**
@@ -165,7 +164,7 @@ public class HTMLObjectElement extends HTMLElement {
      */
     @JsxSetter
     public void setAlign(final String align) {
-        setAlign(align, false);
+        getDomNodeOrDie().setAttribute("align", align);
     }
 
     /**
@@ -196,11 +195,7 @@ public class HTMLObjectElement extends HTMLElement {
     @JsxGetter
     @Override
     public HTMLFormElement getForm() {
-        final HtmlForm form = getDomNodeOrDie().getEnclosingForm();
-        if (form == null) {
-            return null;
-        }
-        return (HTMLFormElement) getScriptableFor(form);
+        return super.getForm();
     }
 
     /**
@@ -237,9 +232,7 @@ public class HTMLObjectElement extends HTMLElement {
      */
     @JsxGetter
     public ValidityState getValidity() {
-        final ValidityState validityState = initHostObject(new ValidityState());
-        validityState.setDomNode(getDomNodeOrDie());
-        return validityState;
+        return createValidityState();
     }
 
     /**

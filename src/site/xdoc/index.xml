@@ -14,11 +14,8 @@
             <div style='border: 1px solid black;background: #f8f8f8;padding-left: 8px;padding-bottom: 4px;margin-bottom: 16px;'>
                 <div style="font-size: 20px;line-height: 36px;">&#x1f497;&nbsp;Sponsoring&nbsp;&#x1f497;</div>
                 Constantly updating and maintaining the HtmlUnit code base already takes a lot of time.<br/>
-                I would like to make 2 major extensions in the next few months
-                <ul>
-                    <li><a href='https://github.com/HtmlUnit/htmlunit/issues/370' target='blank'>Add HTTP/2 support</a></li>
-                    <li><a href='https://github.com/HtmlUnit/htmlunit/issues/755' target='blank'>Replace the Rhino based JavaScript engine</a></li>
-                </ul>
+                The next major extension I would like to make is to
+                <a href='https://github.com/HtmlUnit/htmlunit/issues/755' target='blank'>replace the Rhino based JavaScript engine</a>.<br/>
                 For doing this I need your <a href='https://github.com/sponsors/rbri' target='blank'>Sponsoring</a>.
             </div>
 
@@ -35,7 +32,7 @@
             <p>
                 HtmlUnit is not a generic unit testing framework. It is specifically a way to simulate
                 a browser for testing purposes and is intended to be used within another testing
-                framework such as <a href="http://www.junit.org/">JUnit</a> or <a href="http://www.testng.org/">TestNG</a>.
+                framework such as <a href="https://junit.org">JUnit</a> or <a href="https://testng.org">TestNG</a>.
                 Refer to the document <a href="gettingStarted.html">"Getting Started with HtmlUnit"</a>
                 for an introduction.
             </p>
@@ -130,19 +127,19 @@
                         <a href="faq.html">Frequently Asked Questions</a>
                     </li>
                     <li>
-                        <a href="http://sourceforge.net/projects/htmlunit">HtmlUnit project page on SourceForge.net</a>
+                        <a href="https://sourceforge.net/projects/htmlunit">HtmlUnit project page on SourceForge.net</a>
                     </li>
                     <li>
-                        <a href="http://sourceforge.net/mail/?group_id=47038">HtmlUnit mailing list</a>
+                        <a href="https://sourceforge.net/p/htmlunit/mailman/">HtmlUnit mailing list</a>
                     </li>
                     <li>
                         <a href="codingConventions.html">HtmlUnit coding conventions</a>
                     </li>
                     <li>
-                        <a href="submittingBugs.html">Submitting bugs</a>
+                        <a href="contributing.html#reporting_bugs">Submitting bugs</a>
                     </li>
                     <li>
-                        <a href="submittingPatches.html">Submitting pull requests</a>
+                        <a href="contributing.html#submitting_pull_requests">Submitting pull requests</a>
                     </li>
                     <li>
                         <a href="gettingLatestCode.html">Getting and building the most recent code</a>
@@ -166,6 +163,9 @@
                         <a href="logging.html">Logging</a>
                     </li>
                     <li>
+                        <a href="javascript.html">JavaScript Support</a>
+                    </li>
+                    <li>
                         <a href="window-frame.html">Windows and Frames</a>
                     </li>
                     <li>
@@ -185,6 +185,7 @@
             <p>
                 <ul>
                     <li>Support for the HTTP and HTTPS protocols</li>
+                    <li>Support for HTTP/2 (https, if the server supports it)</li>
                     <li>Support for cookies</li>
                     <li>Ability to specify whether failing responses from the server should throw
                     exceptions or should be returned as pages of the appropriate type (based on content
@@ -202,6 +203,10 @@
                     </li>
                     <li>Proxy server support</li>
                     <li>Support for basic and NTLM authentication</li>
+                    <li>Support for WebSocket, <code>XMLHttpRequest</code>, and <code>fetch()</code></li>
+                    <li>Support for the <a href="csp.html">Content Security Policy</a></li>
+                    <li>Support for <a href="webauthn-howto.html">Web Authentication (Passkeys)</a> with virtual authenticators</li>
+                    <li>Support for drawing on a canvas (2d context)</li>
                     <li>Excellent JavaScript support (see <a href="#JavaScript_Support">the JavaScript section</a> below)</li>
                 </ul>
             </p>
@@ -211,7 +216,7 @@
             <p>
                 Place <a href="dependencies.html">all the required jars</a> in your classpath.
                 All of these can be found in the lib directory of the HtmlUnit installation
-                (<a href="https://github.com/HtmlUnit/htmlunit/releases" target="blank">htmlunit-4.xx.x-bin.zip</a>
+                (<a href="https://github.com/HtmlUnit/htmlunit/releases" target="blank">htmlunit-x.y.z-bin.zip</a>
                 contains everything you need including all required dependencies).
             </p>
             <p>
@@ -220,19 +225,19 @@
 <dependency>
     <groupId>org.htmlunit</groupId>
     <artifactId>htmlunit</artifactId>
-    <version>5.3.0</version>
+    <version>5.10.0</version>
 </dependency>]]></source>
             </p>
 
             <p>
                 For gradle, you would add:
             <source><![CDATA[
-implementation group: 'org.htmlunit', name: 'htmlunit', version: '5.3.0']]></source>
+implementation group: 'org.htmlunit', name: 'htmlunit', version: '5.10.0']]></source>
             </p>
 
             <p>
                 If you like to use the latest available snapshot build you have to add the 
-                Central Portal Snapshots repository to your pom repositories section; also (check
+                Central Portal Snapshots repository to your pom repositories section (check
                 <a href="https://bsky.app/profile/htmlunit.bsky.social">Bsky</a> for regular information about new
                 snapshot builds).
             <source><![CDATA[
@@ -254,7 +259,7 @@ implementation group: 'org.htmlunit', name: 'htmlunit', version: '5.3.0']]></sou
 
         <section name="JavaScript Support">
             <p>
-                HtmlUnit provides excellent JavaScript support, simulating the behavior of the configured browser (Chrone, Firefox or Edge).
+                HtmlUnit provides excellent JavaScript support, simulating the behavior of the configured browser (Chrome, Firefox or Edge).
                 It uses the Rhino JavaScript engine for the core language (plus workarounds for some Rhino bugs) and provides the implementation
                 for the objects specific to execution in a browser.
             </p>
@@ -291,11 +296,9 @@ implementation group: 'org.htmlunit', name: 'htmlunit', version: '5.3.0']]></sou
             <p>
                 JavaScript code is executed just like in normal browsers when the page loads or when a handler is triggered.
                 Additionally, HtmlUnit provides the ability to inject code into an existing page via
-                HtmlPage.executeJavascript(String yourJsCode).<br/>
-                Refer to the <a href="javascript-howto.html">Use JavaScript</a> for more details.
+                <code>HtmlPage.executeJavaScript(String)</code>.<br/>
+                Refer to the <a href="javascript.html">JavaScript Support</a> for more details.
             </p>
-            
-            
             <p>
                 Refer to the <a href="changes.html">changes document</a> for details on what is being added.
             </p>

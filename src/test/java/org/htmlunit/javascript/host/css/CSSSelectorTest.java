@@ -5093,4 +5093,117 @@ public class CSSSelectorTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * A missing closing bracket is added at the end (#577).
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"2", "2", "1", "2", "1"})
+    public void notClosedAttribute() throws Exception {
+        notClosed("[abc",
+                "p[abc",
+                "[abc=x",
+                "[abc~=x",
+                "[abc='x' i");
+    }
+
+    /**
+     * An open string is closed at the end.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "1"})
+    public void notClosedString() throws Exception {
+        notClosed("[abc='x",
+                "[abc=\\\"x y");
+    }
+
+    /**
+     * All open brackets are closed at the end.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "1", "0", "1", "1"})
+    public void notClosedFunction() throws Exception {
+        notClosed("p:not(.c",
+                "p:is(.c",
+                "p:not([abc",
+                "p:not(:is(.c",
+                "p:nth-child(1");
+    }
+
+    /**
+     * An open comment is closed at the end.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("2")
+    public void notClosedComment() throws Exception {
+        notClosed("p/* x");
+    }
+
+    /**
+     * Closing the open parts does not make an invalid selector valid.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"SyntaxError/DOMException", "SyntaxError/DOMException", "SyntaxError/DOMException",
+             "SyntaxError/DOMException", "SyntaxError/DOMException", "SyntaxError/DOMException"})
+    public void notClosedInvalid() throws Exception {
+        notClosed("[",
+                "[abc=",
+                "[abc=x, p",
+                "[abc]]",
+                "p)",
+                "p:not(");
+    }
+
+    private void notClosed(final String... selectors) throws Exception {
+        final StringBuilder html = new StringBuilder(DOCTYPE_HTML
+            + "<html><head></head>\n"
+            + "<body><p abc='x' class='c'>1</p><p abc='x y'>2</p>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION);
+        for (final String selector : selectors) {
+            html.append("try { log(document.querySelectorAll(\"")
+                .append(selector)
+                .append("\").length); } catch(e) { logEx(e); }\n");
+        }
+        html.append("</script></body></html>");
+
+        loadPageVerifyTitle2(html.toString());
+    }
+
+    /**
+     * The same for matches(), closest(), querySelector(), and selectorText.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true", "P", "P", "[abc]"})
+    public void notClosedOtherMethods() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head><style>p { color: red }</style></head>\n"
+            + "<body><p id='p' abc='x'>1</p>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "try {\n"
+            + "  var p = document.getElementById('p');\n"
+            + "  log(p.matches('[abc'));\n"
+            + "  log(p.closest('[abc').tagName);\n"
+            + "  log(document.querySelector('[abc').tagName);\n"
+            + "  var rule = document.styleSheets[0].cssRules[0];\n"
+            + "  rule.selectorText = '[abc';\n"
+            + "  log(rule.selectorText);\n"
+            + "} catch(e) { logEx(e); }\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

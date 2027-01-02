@@ -34,10 +34,10 @@ import org.htmlunit.util.StringUtils;
  * @author Anton Demydenko
  * @author Raik Bieniek
  * @author Michael Lueck
+ * @author dayfarer (github.com/dayfarer)
  */
 public class HtmlNumberInput extends HtmlSelectableTextInput implements LabelableElement {
 
-    private static final char[] VALID_INT_CHARS = "0123456789-".toCharArray();
     private static final char[] VALID_CHARS = "0123456789-+.eE".toCharArray();
 
     /**
@@ -140,7 +140,8 @@ public class HtmlNumberInput extends HtmlSelectableTextInput implements Labelabl
      * individually in each constraint method.
      */
     private static BigDecimal parseAttributeAsBigDecimal(final String attributeValue) {
-        if (attributeValue.isEmpty()) {
+        // e.g. '+2' or '2.' are valid for BigDecimal but not for the browsers
+        if (attributeValue.isEmpty() || !HtmlNumberParser.isValid(attributeValue, false, false)) {
             return null;
         }
         try {
@@ -205,6 +206,8 @@ public class HtmlNumberInput extends HtmlSelectableTextInput implements Labelabl
      * {@inheritDoc}
      * See {@link #hasRangeOverflowValidityState()} for the malformed-value
      * / badInput distinction.
+     * The steps start at min, at the value attribute if there is no (valid) min, or at zero.
+     * The default step is 1 (also used if the step is not greater than zero), 'any' disables the check.
      */
     @Override
     public boolean isStepMismatchValidityState() {
@@ -222,17 +225,26 @@ public class HtmlNumberInput extends HtmlSelectableTextInput implements Labelabl
             return false;
         }
 
-        BigDecimal step = parseAttributeAsBigDecimal(getStep());
-        if (step == null) {
+        final String stepAttribute = getStep();
+        if ("any".equalsIgnoreCase(stepAttribute)) {
+            return false;
+        }
+
+        BigDecimal step = parseAttributeAsBigDecimal(stepAttribute);
+        if (step == null || step.signum() <= 0) {
             step = BigDecimal.ONE;
         }
 
-        BigDecimal min = parseAttributeAsBigDecimal(getMin());
-        if (min == null) {
-            min = BigDecimal.ZERO;
+        // the steps start at min, the value attribute, or zero
+        BigDecimal stepBase = parseAttributeAsBigDecimal(getMin());
+        if (stepBase == null) {
+            stepBase = parseAttributeAsBigDecimal(getValueAttribute());
+        }
+        if (stepBase == null) {
+            stepBase = BigDecimal.ZERO;
         }
 
-        return value.subtract(min).abs().remainder(step).doubleValue() > 0.0;
+        return value.subtract(stepBase).abs().remainder(step).doubleValue() > 0.0;
     }
 
     /**
@@ -250,5 +262,13 @@ public class HtmlNumberInput extends HtmlSelectableTextInput implements Labelabl
         }
 
         return !HtmlNumberParser.isValid(rawValue, !hasFeature(JS_INPUT_NUMBER_DOT_AT_END_IS_DOUBLE), true);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    protected String sanitizeValue(final String value) {
+        return HtmlNumberParser.isValid(value, false, false) ? value : "";
     }
 }

@@ -5275,4 +5275,170 @@ public class HTMLFormElementTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * A control with the name 'submit' hides the method submit() (issue #502).
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"object", "TypeError"})
+    public void fieldNamedSubmitHidesMethod() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<form name='login' action='foo.html'><input type='submit' name='submit' value='GO'></form>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  log(typeof document.login.submit);\n"
+            + "  try {\n"
+            + "    document.login.submit();\n"
+            + "    log('submitted');\n"
+            + "  } catch(e) { logEx(e); }\n"
+            + "</script>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+        assertEquals(1, getMockWebConnection().getRequestCount());
+    }
+
+    /**
+     * The user is able to submit the form with the button, and a script has to use the method of the prototype
+     * (issue #502).
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"foo.html?submit=GO", "foo.html?"})
+    public void fieldNamedSubmitClickAndPrototype() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<form name='login' action='foo.html'><input type='submit' name='submit' value='GO' id='go'></form>\n"
+            + "<button id='js' onclick='HTMLFormElement.prototype.submit.call(document.login)'>js</button>\n"
+            + "</body></html>";
+        getMockWebConnection().setDefaultResponse(DOCTYPE_HTML + "<html><head><title>done</title></head></html>");
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("go")).click();
+        assertTitle(driver, "done");
+        assertEquals(URL_FIRST + getExpectedAlerts()[0], driver.getCurrentUrl());
+
+        loadPage2(html);
+        driver.findElement(By.id("js")).click();
+        assertTitle(driver, "done");
+        assertEquals(URL_FIRST + getExpectedAlerts()[1], driver.getCurrentUrl());
+    }
+
+    /**
+     * The query of the request is empty, but there is a question mark.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("foo.html?")
+    public void submitUrlGetNoData() throws Exception {
+        submitUrl("", "<form method='get' action='foo.html'><input type='submit' id='go'></form>");
+    }
+
+    /**
+     * A control without a name is no data.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("foo.html?")
+    public void submitUrlGetControlWithoutName() throws Exception {
+        submitUrl("", "<form method='get' action='foo.html'>"
+                + "<input type='text' value='x'><input type='submit' id='go'></form>");
+    }
+
+    /**
+     * The query of the action is always replaced.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("foo.html?")
+    public void submitUrlGetNoDataActionWithQuery() throws Exception {
+        submitUrl("", "<form method='get' action='foo.html?a=b'><input type='submit' id='go'></form>");
+    }
+
+    /**
+     * The hash of the action is still there.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("foo.html?#x")
+    public void submitUrlGetNoDataActionWithQueryAndHash() throws Exception {
+        submitUrl("", "<form method='get' action='foo.html?a=b#x'><input type='submit' id='go'></form>");
+    }
+
+    /**
+     * The query of the page is not part of the request.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("page.html?")
+    public void submitUrlGetNoDataEmptyActionPageWithQuery() throws Exception {
+        submitUrl("page.html?a=1", "<form method='get' action=''><input type='submit' id='go'></form>");
+    }
+
+    /**
+     * The query of the page is not part of the request.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("page.html?")
+    public void submitUrlGetNoDataNoActionPageWithQuery() throws Exception {
+        submitUrl("page.html?a=1", "<form method='get' ><input type='submit' id='go'></form>");
+    }
+
+    /**
+     * The query of the action is replaced by the data.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("foo.html?t=x")
+    public void submitUrlGetDataActionWithQuery() throws Exception {
+        submitUrl("", "<form method='get' action='foo.html?a=b'>"
+                + "<input type='text' name='t' value='x'><input type='submit' id='go'></form>");
+    }
+
+    /**
+     * For a post the url of the action is not changed.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("foo.html")
+    public void submitUrlPostNoData() throws Exception {
+        submitUrl("", "<form method='post' action='foo.html'><input type='submit' id='go'></form>");
+    }
+
+    /**
+     * For a post the query of the action is not changed.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("foo.html?a=b")
+    public void submitUrlPostNoDataActionWithQuery() throws Exception {
+        submitUrl("", "<form method='post' action='foo.html?a=b'><input type='submit' id='go'></form>");
+    }
+
+    private void submitUrl(final String pageUrl, final String form) throws Exception {
+        getMockWebConnection().setDefaultResponse(
+                DOCTYPE_HTML + "<html><head><title>done</title></head><body></body></html>");
+
+        final WebDriver driver = loadPage2(
+                DOCTYPE_HTML + "<html><head><title></title></head><body>" + form + "</body></html>",
+                new URL(URL_FIRST, pageUrl));
+        driver.findElement(By.id("go")).click();
+        assertTitle(driver, "done");
+
+        assertEquals(URL_FIRST + getExpectedAlerts()[0], driver.getCurrentUrl());
+    }
 }

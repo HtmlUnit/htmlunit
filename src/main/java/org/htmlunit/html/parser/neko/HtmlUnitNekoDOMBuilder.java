@@ -14,6 +14,7 @@
  */
 package org.htmlunit.html.parser.neko;
 
+import static org.htmlunit.BrowserVersionFeatures.HTML_PROCESSING_INSTRUCTION;
 import static org.htmlunit.BrowserVersionFeatures.JS_SCRIPT_IN_TEMPLATE_EXECUTED_ON_ATTACH;
 
 import java.io.IOException;
@@ -43,6 +44,7 @@ import org.htmlunit.html.DomComment;
 import org.htmlunit.html.DomDocumentType;
 import org.htmlunit.html.DomElement;
 import org.htmlunit.html.DomNode;
+import org.htmlunit.html.DomProcessingInstruction;
 import org.htmlunit.html.DomText;
 import org.htmlunit.html.ElementFactory;
 import org.htmlunit.html.Html;
@@ -558,6 +560,25 @@ final class HtmlUnitNekoDOMBuilder extends AbstractXMLDocumentParser
     public void comment(final XMLString text, final Augmentations augs) {
         handleCharacters();
         appendChild(getParentForNewNode(), new DomComment(page_, text.toString()));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void processingInstruction(final String target, final XMLString data, final Augmentations augs) {
+        handleCharacters();
+
+        final DomNode node;
+        if (page_ instanceof XHtmlPage
+                || page_.getWebClient().getBrowserVersion().hasFeature(HTML_PROCESSING_INSTRUCTION)) {
+            node = new DomProcessingInstruction(page_, target, data.toString());
+        }
+        else {
+            // this is a comment; the parser does not report if there was a question mark at the end
+            node = new DomComment(page_, '?' + target + (data.length() == 0 ? "" : " " + data) + '?');
+        }
+        appendChild(getParentForNewNode(), node);
     }
 
     /**

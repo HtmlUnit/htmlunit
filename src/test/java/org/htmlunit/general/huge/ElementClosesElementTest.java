@@ -925,11 +925,6 @@ public class ElementClosesElementTest extends WebDriverTestCase {
     }
 
     @Alerts("0")
-    @HtmlUnitNYI(
-            CHROME = "1",
-            EDGE = "1",
-            FF = "1",
-            FF_ESR = "1")
     void _p_table() throws Exception {
         test("p", "table");
     }

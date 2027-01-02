@@ -2116,7 +2116,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      * @deprecated as of version 6.0.0; use {@link #getTop()} instead,
      *             the CSS-wide keywords (e.g. {@code inherit}) are resolved by the computed style
      */
-    @Deprecated
+    @Deprecated(since = "6.0.0", forRemoval = true)
     public String getTopWithInheritance() {
         String top = getTop();
         if (INHERIT.equals(top)) {
@@ -2139,7 +2139,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      * @deprecated as of version 6.0.0; use {@link #getBottom()} instead,
      *             the CSS-wide keywords (e.g. {@code inherit}) are resolved by the computed style
      */
-    @Deprecated
+    @Deprecated(since = "6.0.0", forRemoval = true)
     public String getBottomWithInheritance() {
         String bottom = getBottom();
         if (INHERIT.equals(bottom)) {
@@ -2360,7 +2360,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      * @deprecated as of version 6.0.0; use {@link #getPosition()} instead,
      *             the CSS-wide keywords (e.g. {@code inherit}) are resolved by the computed style
      */
-    @Deprecated
+    @Deprecated(since = "6.0.0", forRemoval = true)
     public String getPositionWithInheritance() {
         String p = getStyleAttribute(Definition.POSITION, true);
         if (INHERIT.equals(p)) {
@@ -2383,7 +2383,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      * @deprecated as of version 6.0.0; use {@link #getLeft()} instead,
      *             the CSS-wide keywords (e.g. {@code inherit}) are resolved by the computed style
      */
-    @Deprecated
+    @Deprecated(since = "6.0.0", forRemoval = true)
     public String getLeftWithInheritance() {
         String left = getLeft();
         if (INHERIT.equals(left)) {
@@ -2406,7 +2406,7 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      * @deprecated as of version 6.0.0; use {@link #getRight()} instead,
      *             the CSS-wide keywords (e.g. {@code inherit}) are resolved by the computed style
      */
-    @Deprecated
+    @Deprecated(since = "6.0.0", forRemoval = true)
     public String getRightWithInheritance() {
         String right = getRight();
         if (INHERIT.equals(right)) {
@@ -3455,7 +3455,10 @@ public class ComputedCssStyleDeclaration extends AbstractCssStyleDeclaration {
      *
      * @param declaration the style declaration
      * @param selector the selector determining that the style applies to this element
+     *
+     * @deprecated as of version 6.0.0; this is no longer used by HtmlUnit
      */
+    @Deprecated(since = "6.0.0", forRemoval = true)
     public void applyStyleFromSelector(final CSSStyleDeclarationImpl declaration, final Selector selector) {
         final boolean quirks = getDomElement().getPage() instanceof HtmlPage page && page.isQuirksMode();
         applyStyle(new CssRuleDeclarations(declaration, getBrowserVersion(), quirks).getElements(),

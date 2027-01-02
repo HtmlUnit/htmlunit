@@ -40,9 +40,6 @@ import org.htmlunit.javascript.configuration.JsxSetter;
 @JsxClass(domClass = HtmlTableCell.class)
 public class HTMLTableCellElement extends HTMLElement {
 
-    /** The default value of the "vAlign" property. */
-    private static final String VALIGN_DEFAULT_VALUE = "top";
-
     /**
      * JavaScript constructor.
      */
@@ -307,7 +304,7 @@ public class HTMLTableCellElement extends HTMLElement {
      */
     @JsxGetter
     public String getAlign() {
-        return getAlign(true);
+        return getDomNodeOrDie().getAttributeDirect("align");
     }
 
     /**
@@ -316,7 +313,7 @@ public class HTMLTableCellElement extends HTMLElement {
      */
     @JsxSetter
     public void setAlign(final String align) {
-        setAlign(align, false);
+        getDomNodeOrDie().setAttribute("align", align);
     }
 
     /**
@@ -325,7 +322,7 @@ public class HTMLTableCellElement extends HTMLElement {
      */
     @JsxGetter
     public String getVAlign() {
-        return getVAlign(getValidVAlignValues(), VALIGN_DEFAULT_VALUE);
+        return getDomNodeOrDie().getAttributeDirect("valign");
     }
 
     /**
@@ -333,16 +330,8 @@ public class HTMLTableCellElement extends HTMLElement {
      * @param vAlign the value of the {@code vAlign} property
      */
     @JsxSetter
-    public void setVAlign(final Object vAlign) {
-        setVAlign(vAlign, getValidVAlignValues());
-    }
-
-    /**
-     * Returns the valid "vAlign" values for this element, depending on the browser being emulated.
-     * @return the valid "vAlign" values for this element, depending on the browser being emulated
-     */
-    private String[] getValidVAlignValues() {
-        return null;
+    public void setVAlign(final String vAlign) {
+        getDomNodeOrDie().setAttribute("valign", vAlign);
     }
 
     /**

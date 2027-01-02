@@ -129,7 +129,7 @@ import org.slf4j.LoggerFactory;
  * @author Carsten Steul
  * @author Sven Strickroth
  * @author Ashutosh Panda
- * @author koumei7s
+ * @author koumei7s (github.com/koumei7s)
  */
 public class CssStyleSheet implements Serializable {
 

@@ -31,7 +31,7 @@ import org.junit.jupiter.api.Test;
 /**
  * Tests for the {@code integrity} attribute of script and link elements.
  *
- * @author koumei7s
+ * @author koumei7s (github.com/koumei7s)
  * @see <a href="https://w3c.github.io/webappsec-subresource-integrity/">Subresource Integrity</a>
  */
 public class SubresourceIntegrityTest extends WebDriverTestCase {

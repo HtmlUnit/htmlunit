@@ -235,27 +235,6 @@ public class LocaleTest extends WebDriverTestCase {
              "ja-u-ca-japanese-hc-h12",
              "ja-Jpan-JP-u-ca-japanese-hc-h12",
              "ja-Jpan-JP"})
-    @HtmlUnitNYI(
-            CHROME = {"ja-Jpan-JP-u-ca-japanese-hc-h12",
-                      "xja-Jpan-JP-u-ca-japanese-hc-h12",
-                      "ja-u-ca-japanese-hc-h12",
-                      "ja-JP-u-ca-japanese-hc-h12",
-                      "ja-Jpan-JP"},
-            EDGE = {"ja-Jpan-JP-u-ca-japanese-hc-h12",
-                    "xja-Jpan-JP-u-ca-japanese-hc-h12",
-                    "ja-u-ca-japanese-hc-h12",
-                    "ja-JP-u-ca-japanese-hc-h12",
-                    "ja-Jpan-JP"},
-            FF = {"ja-Jpan-JP-u-ca-japanese-hc-h12",
-                  "xja-Jpan-JP-u-ca-japanese-hc-h12",
-                  "ja-u-ca-japanese-hc-h12",
-                  "ja-JP-u-ca-japanese-hc-h12",
-                  "ja-Jpan-JP"},
-            FF_ESR = {"ja-Jpan-JP-u-ca-japanese-hc-h12",
-                      "xja-Jpan-JP-u-ca-japanese-hc-h12",
-                      "ja-u-ca-japanese-hc-h12",
-                      "ja-JP-u-ca-japanese-hc-h12",
-                      "ja-Jpan-JP"})
     public void minimizeMaximize() throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head>\n"
@@ -272,6 +251,123 @@ public class LocaleTest extends WebDriverTestCase {
             + "</script>\n"
             + "</head><body onload='test()'>\n"
             + "</body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"en en-Latn-US en", "de de-Latn-DE de", "pt pt-Latn-BR pt", "fr fr-Latn-FR fr",
+                "es es-Latn-ES es", "ja ja-Jpan-JP ja", "zh zh-Hans-CN zh", "ar ar-Arab-EG ar",
+                "sr sr-Cyrl-RS sr", "fil fil-Latn-PH fil", "xx xx xx"})
+    public void maximizeMinimizeLanguage() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "['en', 'de', 'pt', 'fr', 'es', 'ja', 'zh', 'ar', 'sr', 'fil', 'xx'].forEach(function(tag) {\n"
+            + "  var l = new Intl.Locale(tag);\n"
+            + "  log(tag + ' ' + l.maximize() + ' ' + l.minimize());\n"
+            + "});\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"zh-TW zh-Hant-TW zh-TW", "zh-Hant zh-Hant-TW zh-TW", "zh-Hant-TW zh-Hant-TW zh-TW",
+                "zh-Hans-CN zh-Hans-CN zh", "sr-ME sr-Latn-ME sr-ME", "sr-Latn sr-Latn-RS sr-Latn",
+                "sr-Latn-RS sr-Latn-RS sr-Latn", "en-GB en-Latn-GB en-GB", "en-Latn-GB en-Latn-GB en-GB",
+                "en-Latn-US en-Latn-US en", "en-Shaw en-Shaw-GB en-Shaw",
+                "en-Cyrl-GB en-Cyrl-GB en-Cyrl-GB", "es-419 es-Latn-419 es-419", "xx-Latn xx-Latn xx-Latn",
+                "xx-US xx-US xx-US"})
+    public void maximizeMinimizeScriptRegion() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "['zh-TW', 'zh-Hant', 'zh-Hant-TW', 'zh-Hans-CN', 'sr-ME', 'sr-Latn', 'sr-Latn-RS',\n"
+            + " 'en-GB', 'en-Latn-GB', 'en-Latn-US', 'en-Shaw', 'en-Cyrl-GB', 'es-419', 'xx-Latn', 'xx-US'].forEach(function(tag) {\n"
+            + "  var l = new Intl.Locale(tag);\n"
+            + "  log(tag + ' ' + l.maximize() + ' ' + l.minimize());\n"
+            + "});\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"und en-Latn-US en", "und-US en-Latn-US en", "und-Latn en-Latn-US en",
+                "und-Cyrl ru-Cyrl-RU ru", "und-TW zh-Hant-TW zh-TW", "und-Latn-DE de-Latn-DE de"})
+    public void maximizeMinimizeUndefinedLanguage() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "['und', 'und-US', 'und-Latn', 'und-Cyrl', 'und-TW', 'und-Latn-DE'].forEach(function(tag) {\n"
+            + "  var l = new Intl.Locale(tag);\n"
+            + "  log(tag + ' ' + l.maximize() + ' ' + l.minimize());\n"
+            + "});\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"de-1996 de-Latn-DE-1996 de-1996",
+                "de-Latn-DE-1996-u-co-phonebk de-Latn-DE-1996-u-co-phonebk de-1996-u-co-phonebk",
+                "en-u-ca-gregory en-Latn-US-u-ca-gregory en-u-ca-gregory",
+                "en-US-x-priv en-Latn-US-x-priv en-x-priv", "en-t-de en-Latn-US-t-de en-t-de"})
+    public void maximizeMinimizeVariantExtension() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "['de-1996', 'de-Latn-DE-1996-u-co-phonebk', 'en-u-ca-gregory', 'en-US-x-priv', 'en-t-de'].forEach(function(tag) {\n"
+            + "  var l = new Intl.Locale(tag);\n"
+            + "  log(tag + ' ' + l.maximize() + ' ' + l.minimize());\n"
+            + "});\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"zh Hant TW roc zh-Hant-TW", "zh undefined undefined zh", "true", "false",
+                "zh-TW-u-ca-roc"})
+    public void maximizeMinimizeProperties() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "var l = new Intl.Locale('zh-TW-u-ca-roc');\n"
+            + "var max = l.maximize();\n"
+            + "log(max.language + ' ' + max.script + ' ' + max.region + ' ' + max.calendar + ' ' + max.baseName);\n"
+            + "var min = new Intl.Locale('zh-Hans-CN').minimize();\n"
+            + "log(min.language + ' ' + min.script + ' ' + min.region + ' ' + min.baseName);\n"
+            + "log(max instanceof Intl.Locale);\n"
+            + "log(max === l);\n"
+            + "log(l.toString());\n"
+            + "</script></body></html>";
 
         loadPageVerifyTitle2(html);
     }

@@ -32,6 +32,7 @@ import org.htmlunit.html.HtmlCheckBoxInput;
 import org.htmlunit.html.HtmlDataList;
 import org.htmlunit.html.HtmlElement;
 import org.htmlunit.html.HtmlFileInput;
+import org.htmlunit.html.HtmlImageInput;
 import org.htmlunit.html.HtmlInput;
 import org.htmlunit.html.HtmlNumberInput;
 import org.htmlunit.html.HtmlPage;
@@ -100,7 +101,7 @@ public class HTMLInputElement extends HTMLElement {
      */
     @JsxSetter
     public void setType(final String newType) {
-        getDomNodeOrDie().changeType(newType, false);
+        getDomNodeOrDie().changeType(newType);
     }
 
     /**
@@ -208,7 +209,7 @@ public class HTMLInputElement extends HTMLElement {
      */
     @JsxGetter
     public boolean isDefaultChecked() {
-        return getDomNodeOrDie().isDefaultChecked();
+        return getDomNodeOrDie().hasAttribute("checked");
     }
 
     /**
@@ -218,7 +219,13 @@ public class HTMLInputElement extends HTMLElement {
      */
     @JsxSetter
     public void setDefaultChecked(final boolean defaultChecked) {
-        getDomNodeOrDie().setDefaultChecked(defaultChecked);
+        final HtmlInput input = getDomNodeOrDie();
+        if (defaultChecked) {
+            input.setAttribute("checked", "");
+        }
+        else {
+            input.removeAttribute("checked");
+        }
     }
 
     /**
@@ -538,7 +545,7 @@ public class HTMLInputElement extends HTMLElement {
      */
     @JsxGetter
     public String getAlign() {
-        return getAlign(true);
+        return getDomNodeOrDie().getAttributeDirect("align");
     }
 
     /**
@@ -547,7 +554,7 @@ public class HTMLInputElement extends HTMLElement {
      */
     @JsxSetter
     public void setAlign(final String align) {
-        setAlign(align, false);
+        getDomNodeOrDie().setAttribute("align", align);
     }
 
     /**
@@ -763,11 +770,14 @@ public class HTMLInputElement extends HTMLElement {
 
     /**
      * Returns the {@code width} property.
-     * @return the {@code width} property
+     * @return the {@code width} property; always 0 if this is not an image button
      */
     @JsxGetter
     public int getWidth() {
-        return HtmlUtils.parseNonNegativeInteger(getDomNodeOrDie().getAttributeDirect("width"), 0);
+        if (getDomNodeOrDie() instanceof HtmlImageInput) {
+            return HtmlUtils.parseNonNegativeInteger(getDomNodeOrDie().getAttributeDirect("width"), 0);
+        }
+        return 0;
     }
 
     /**
@@ -781,11 +791,14 @@ public class HTMLInputElement extends HTMLElement {
 
     /**
      * Returns the {@code height} property.
-     * @return the {@code height} property
+     * @return the {@code height} property; always 0 if this is not an image button
      */
     @JsxGetter
     public int getHeight() {
-        return HtmlUtils.parseNonNegativeInteger(getDomNodeOrDie().getAttributeDirect("height"), 0);
+        if (getDomNodeOrDie() instanceof HtmlImageInput) {
+            return HtmlUtils.parseNonNegativeInteger(getDomNodeOrDie().getAttributeDirect("height"), 0);
+        }
+        return 0;
     }
 
     /**
@@ -1062,9 +1075,7 @@ public class HTMLInputElement extends HTMLElement {
      */
     @JsxGetter
     public ValidityState getValidity() {
-        final ValidityState validityState = initHostObject(new ValidityState());
-        validityState.setDomNode(getDomNodeOrDie());
-        return validityState;
+        return createValidityState();
     }
 
     /**
@@ -1351,15 +1362,6 @@ public class HTMLInputElement extends HTMLElement {
      */
     @JsxSetter
     public void setPopoverTargetElement(final Object element) {
-        HtmlElement target = null;
-        if (element != null && !JavaScriptEngine.isUndefined(element)) {
-            if (!(element instanceof HTMLElement htmlElement)) {
-                throw JavaScriptEngine.typeError(
-                        "Failed to set the 'popoverTargetElement' property on 'HTMLInputElement': "
-                                + "Failed to convert value to 'Element'.");
-            }
-            target = htmlElement.getDomNodeOrDie();
-        }
-        getDomNodeOrDie().setPopoverTargetElement(target);
+        getDomNodeOrDie().setPopoverTargetElement(toPopoverTarget(element));
     }
 }

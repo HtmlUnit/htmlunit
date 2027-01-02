@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title></title>
+  <script src="react.production.min.js"></script>
+  <script src="react-dom.production.min.js"></script>
+</head>
+<body>
+  <div id="root"></div>
+  <script>
+    function App() {
+      const [count, setCount] = React.useState(0);
+      const [loaded, setLoaded] = React.useState(false);
+
+      // the effect is scheduled with a MessageChannel
+      React.useEffect(() => { setLoaded(true); }, []);
+
+      return React.createElement('button', { id: 'tester', onClick: () => setCount(count + 1) },
+                  (loaded ? 'loaded ' : 'loading ') + count);
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
+  </script>
+</body>
+</html>

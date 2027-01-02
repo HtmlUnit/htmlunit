@@ -52,7 +52,7 @@ import org.slf4j.LoggerFactory;
  *
  * @see <a href="https://fetch.spec.whatwg.org/#http-fetch">Fetch Standard - HTTP fetch</a>
  * @author Ronald Brill
- * @author koumei7s
+ * @author koumei7s (github.com/koumei7s)
  */
 public final class CorsLoader {
 

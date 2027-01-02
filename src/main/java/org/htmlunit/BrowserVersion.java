@@ -945,18 +945,6 @@ public final class BrowserVersion implements Serializable {
     }
 
     /**
-     * Performs this operation.
-     *
-     * @return the pixesPerChar
-     *
-     * @deprecated as of version 5.3.0; use {@link #getPixelsPerChar()} instead.
-     */
-    @Deprecated(since = "5.3.0", forRemoval = true)
-    public int getPixesPerChar() {
-        return getPixelsPerChar();
-    }
-
-    /**
      * Returns the pixels per char.
      *
      * @return the pixelsPerChar (currently hard coded 10)

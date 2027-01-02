@@ -56,7 +56,7 @@ public class HTMLHeadingElement extends HTMLElement {
      */
     @JsxGetter
     public String getAlign() {
-        return getAlign(false);
+        return getDomNodeOrDie().getAttributeDirect("align");
     }
 
     /**
@@ -65,6 +65,6 @@ public class HTMLHeadingElement extends HTMLElement {
      */
     @JsxSetter
     public void setAlign(final String align) {
-        setAlign(align, false);
+        getDomNodeOrDie().setAttribute("align", align);
     }
 }

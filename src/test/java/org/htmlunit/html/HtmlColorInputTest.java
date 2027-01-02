@@ -313,4 +313,105 @@ public class HtmlColorInputTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"#000000", "#000000", "#000000", "#000000", "#000000", "#000000", "#000000"})
+    public void colorInvalidValue() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<input id='i' type='color' value='#aabbcc'>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "var i = document.getElementById('i');\n"
+            + "['x', '#12345', '#12345g', '123456', 'rgb(1,2)', '', null].forEach(function(v) {\n"
+            + "  i.value = '#aabbcc';\n"
+            + "  i.value = v;\n"
+            + "  log(i.value);\n"
+            + "});\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"#aabbcc #AABBCC", "#ddeeff #AABBCC"})
+    public void colorUpperCase() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<input id='i' type='color' value='#AABBCC'>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "var i = document.getElementById('i');\n"
+            + "log(i.value + ' ' + i.defaultValue);\n"
+            + "i.value = '#DDEEFF';\n"
+            + "log(i.value + ' ' + i.defaultValue);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"#000000 x true", "#111111", "#000000", "#000000", "#000000"})
+    public void colorInvalidAttribute() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<form id='f'><input id='i' type='color' value='x'></form>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "var i = document.getElementById('i');\n"
+            + "log(i.value + ' ' + i.defaultValue + ' ' + i.checkValidity());\n"
+            + "i.setAttribute('value', '#111111');\n"
+            + "log(i.value);\n"
+            + "i.setAttribute('value', 'y');\n"
+            + "log(i.value);\n"
+            + "i.value = '#222222';\n"
+            + "document.getElementById('f').reset();\n"
+            + "log(i.value);\n"
+            + "i.value = 'z';\n"
+            + "i.setAttribute('value', '#333333');\n"
+            + "log(i.value);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts(DEFAULT = {"#ff0000", "#ff0000", "#112233", "#112233", "#123456", "#123456", "#010203", "#010203",
+                "#ff0000", "#1a334d", "#010203", "#00ff00", "#000000", "#ff0000"},
+            FF = {"#000000", "#000000", "#000000", "#000000", "#000000",
+                  "#000000", "#000000", "#000000", "#000000", "#000000",
+                  "#000000", "#000000", "#000000", "#000000"},
+            FF_ESR = {"#000000", "#000000", "#000000", "#000000", "#000000",
+                      "#000000", "#000000", "#000000", "#000000", "#000000",
+                      "#000000", "#000000", "#000000", "#000000"})
+    public void colorCssColor() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<input id='i' type='color'>\n"
+            + "<input id='j' type='color' value='red'>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "var i = document.getElementById('i');\n"
+            + "['red', 'RED', '#123', '#1234', '#12345678', ' #123456', 'rgb(1, 2, 3)', 'rgb(1 2 3)', 'rgb(300,0,0)',\n"
+            + " 'rgb(10%,20%,30%)', 'rgba(1,2,3,0.5)', 'hsl(120,100%,50%)', 'transparent'].forEach(function(v) {\n"
+            + "  i.value = v;\n"
+            + "  log(i.value);\n"
+            + "});\n"
+            + "log(document.getElementById('j').value);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

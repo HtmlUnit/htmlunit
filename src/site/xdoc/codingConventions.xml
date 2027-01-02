@@ -26,7 +26,7 @@
                 Rules enforced by Checkstyle are only documented below if they require additional explanation. 
                 You can run Checkstyle using Maven:
             </p>
-            <source>mvn checkstyle:checkstyle</source>
+            <source>mvn checkstyle:check</source>
         </section>
 
         <section name="Unit Tests" id="unit_tests">
@@ -74,7 +74,7 @@
                 </tbody>
             </table>
             <p>
-                To propose adding a new abbreviation to this list, start a thread on the developer mailing list. 
+                To propose adding a new abbreviation to this list, open a <a href="https://github.com/HtmlUnit/htmlunit/issues">GitHub issue</a>.
                 If no maintainers object, it will be added to the convention guidelines.
             </p>
         </section>
@@ -133,7 +133,8 @@ import java.util.ArrayList;]]></source>
 
         <section name="Deprecation" id="deprecation">
             <p>
-                When public API elements must be retired, deprecate the API using the JavaDoc <code>@deprecated</code> tag. 
+                When public API elements must be retired, deprecate the API using the JavaDoc <code>@deprecated</code> tag
+                and the annotation <code>@Deprecated(since = "x.y.z", forRemoval = true)</code>.
                 Deprecated code must remain in the codebase for at least 6 months and across at least 2 major/minor releases.
             </p>
             <p>

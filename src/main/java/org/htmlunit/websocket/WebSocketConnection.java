@@ -289,9 +289,10 @@ public final class WebSocketConnection {
     private void connect(final DefaultConnectingIOReactor ioReactor, final Attempt attempt,
             final InetAddress[] addresses, final int index, final Consumer<IOException> failed) {
         final HttpHost host = attempt.tunnel_ == null ? attempt.handshake_.target_ : attempt.tunnel_.getProxy();
+        final InetSocketAddress localAddress = localAddress_ == null ? null : new InetSocketAddress(localAddress_, 0);
         ioReactor.connect(host,
                 new InetSocketAddress(addresses[index], host.getPort()),
-                localAddress_ == null ? null : new InetSocketAddress(localAddress_, 0),
+                localAddress,
                 connectTimeout_, attempt,
                 new FutureCallback<IOSession>() {
                     @Override
@@ -311,7 +312,7 @@ public final class WebSocketConnection {
                                 e.addSuppressed(ex);
                             }
                         }
-                        final Exception cause = HtmlUnitConnectionOperator.toConnectException(e);
+                        final Exception cause = HtmlUnitConnectionOperator.toConnectException(e, localAddress);
                         failed.accept(cause instanceof IOException io ? io : new IOException(cause));
                     }
 

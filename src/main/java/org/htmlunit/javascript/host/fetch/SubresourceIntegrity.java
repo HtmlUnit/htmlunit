@@ -36,7 +36,7 @@ import org.slf4j.LoggerFactory;
  *
  * @see <a href="https://w3c.github.io/webappsec-subresource-integrity/">Subresource Integrity</a>
  * @author Ronald Brill
- * @author koumei7s
+ * @author koumei7s (github.com/koumei7s)
  */
 public final class SubresourceIntegrity {
 

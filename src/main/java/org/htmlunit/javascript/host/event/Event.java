@@ -355,7 +355,15 @@ public class Event extends HtmlUnitScriptable {
     public static final String TYPE_STALLED = "stalled";
 
     /** The mouseenter event type, triggered by {@code mouseenter} event handlers. */
-    public static final String TYPE_MOUDEENTER = "mouseenter";
+    public static final String TYPE_MOUSEENTER = "mouseenter";
+
+    /**
+     * The mouseenter event type.
+     *
+     * @deprecated as of version 6.0.0; use {@link #TYPE_MOUSEENTER} instead
+     */
+    @Deprecated(since = "6.0.0", forRemoval = true)
+    public static final String TYPE_MOUDEENTER = TYPE_MOUSEENTER;
 
     /** The dragleave event type, triggered by {@code dragleave} event handlers. */
     public static final String TYPE_DRAGLEAVE = "dragleave";
@@ -598,7 +606,10 @@ public class Event extends HtmlUnitScriptable {
      * @param domNode the DOM node that triggered the event
      * @param propertyName the property name that was changed
      * @return the new Event object
+     *
+     * @deprecated as of version 6.0.0; this is no longer used by HtmlUnit
      */
+    @Deprecated(since = "6.0.0", forRemoval = true)
     public static Event createPropertyChangeEvent(final DomNode domNode, final String propertyName) {
         final Event event = new Event(domNode, TYPE_PROPERTY_CHANGE);
         event.propertyName_ = propertyName;
@@ -688,7 +699,7 @@ public class Event extends HtmlUnitScriptable {
      * @param srcElement the object that fired the event
      * @deprecated as of version 6.0.0; use {@link #setTarget(EventTarget)} instead
      */
-    @Deprecated
+    @Deprecated(since = "6.0.0", forRemoval = true)
     public void setSrcElement(final Object srcElement) {
         target_ = srcElement instanceof EventTarget target ? target : null;
     }
@@ -756,7 +767,10 @@ public class Event extends HtmlUnitScriptable {
      * Sets the event type.
      *
      * @param eventType the event type
+     *
+     * @deprecated as of version 6.0.0; use {@link #setType(String)} instead
      */
+    @Deprecated(since = "6.0.0", forRemoval = true)
     public void setEventType(final String eventType) {
         type_ = eventType;
     }

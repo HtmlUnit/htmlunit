@@ -300,6 +300,43 @@ public abstract class HtmlElement extends DomElement {
     }
 
     /**
+     * {@inheritDoc}
+     */
+    @Override
+    void takePlaceOf(final DomNode node) {
+        super.takePlaceOf(node);
+        if (node instanceof HtmlElement element) {
+            synchronized (element.attributeListeners_) {
+                attributeListeners_.addAll(element.attributeListeners_);
+                element.attributeListeners_.clear();
+            }
+            owningForm_ = element.owningForm_;
+            shiftPressed_ = element.shiftPressed_;
+            ctrlPressed_ = element.ctrlPressed_;
+            altPressed_ = element.altPressed_;
+            metaPressed_ = element.metaPressed_;
+        }
+    }
+
+    /**
+     * Informs the listeners about an attribute that is already changed.
+     *
+     * @param name the name of the attribute
+     * @param oldValue the old value
+     */
+    void attributeChanged(final String name, final String oldValue) {
+        final HtmlPage htmlPage = getHtmlPageOrNull();
+        if (htmlPage == null) {
+            return;
+        }
+
+        final HtmlAttributeChangeEvent event = new HtmlAttributeChangeEvent(this, name,
+                isAttributeDefined(oldValue) ? oldValue : getAttribute(name));
+        notifyAttributeChangeListeners(event, this, oldValue, true);
+        fireAttributeChangeImpl(event, htmlPage, false, oldValue);
+    }
+
+    /**
      * Sets the specified attribute. This method may be overridden by subclasses
      * which are interested in specific attribute value changes, but such methods <b>must</b>
      * invoke <code>super.setAttributeNode()</code>, and <b>should</b> consider the value of the
