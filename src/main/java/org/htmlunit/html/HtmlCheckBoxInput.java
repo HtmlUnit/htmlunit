@@ -20,7 +20,9 @@ import java.io.IOException;
 import java.util.Map;
 
 import org.htmlunit.Page;
+import org.htmlunit.ScriptResult;
 import org.htmlunit.SgmlPage;
+import org.htmlunit.javascript.host.event.Event;
 import org.htmlunit.javascript.host.event.KeyboardEvent;
 
 /**
@@ -49,6 +51,11 @@ public class HtmlCheckBoxInput extends HtmlInput implements LabelableElement {
 
     /** The indeterminate state before the click; restored if the click is canceled. */
     private boolean indeterminateBeforeClick_;
+
+    /** True from the state update done by a click until the click event is processed. */
+    private boolean clickInProgress_;
+    private boolean clickCanceled_;
+    private boolean checkedBeforeClick_;
 
     /**
      * Creates an instance.
@@ -117,7 +124,10 @@ public class HtmlCheckBoxInput extends HtmlInput implements LabelableElement {
      */
     @Override
     protected boolean doClickStateUpdate(final boolean shiftKey, final boolean ctrlKey) throws IOException {
-        checkedState_ = !isChecked();
+        clickInProgress_ = true;
+        clickCanceled_ = false;
+        checkedBeforeClick_ = isChecked();
+        checkedState_ = !checkedBeforeClick_;
         indeterminateBeforeClick_ = isIndeterminate();
         setIndeterminate(false);
         super.doClickStateUpdate(shiftKey, ctrlKey);
@@ -128,7 +138,23 @@ public class HtmlCheckBoxInput extends HtmlInput implements LabelableElement {
      * {@inheritDoc}
      */
     @Override
+    protected ScriptResult doClickFireClickEvent(final Event event) {
+        try {
+            return super.doClickFireClickEvent(event);
+        }
+        finally {
+            clickInProgress_ = false;
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
     protected void doClickFireChangeEvent() {
+        if (clickCanceled_) {
+            return;
+        }
         executeOnInputAndChangeHandlerIfAppropriate(this);
     }
 
@@ -142,11 +168,18 @@ public class HtmlCheckBoxInput extends HtmlInput implements LabelableElement {
     }
 
     /**
+     * Restores the state if the click event is canceled; canceled events of other types
+     * (e.g. mousedown) do not change the state.
      * {@inheritDoc}
      */
     @Override
     protected void preventDefault() {
-        checkedState_ = !checkedState_;
+        if (!clickInProgress_) {
+            return;
+        }
+
+        clickCanceled_ = true;
+        checkedState_ = checkedBeforeClick_;
         setIndeterminate(indeterminateBeforeClick_);
     }
 

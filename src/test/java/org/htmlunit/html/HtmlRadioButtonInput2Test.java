@@ -1656,4 +1656,203 @@ public class HtmlRadioButtonInput2Test extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"click 1000", "1000", "click 0100", "1000", "click 1010", "1000", "click 1001", "1000"})
+    public void preventDefaultRestoresGroup() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<input type='radio' name='r' id='a' checked>\n"
+            + "<input type='radio' name='r' id='b'>\n"
+            + "<input type='radio' name='s' id='c'>\n"
+            + "<input type='radio' id='d'>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "function st() {\n"
+            + "  var s = '';\n"
+            + "  var inputs = document.getElementsByTagName('input');\n"
+            + "  for (var i = 0; i < inputs.length; i++) {\n"
+            + "    s += inputs[i].checked ? '1' : '0';\n"
+            + "  }\n"
+            + "  return s;\n"
+            + "}\n"
+            + "function handler(e) {\n"
+            + "  log(e.type + ' ' + st());\n"
+            + "  e.preventDefault();\n"
+            + "}\n"
+            + "document.getElementById('a').addEventListener('click', handler);\n"
+            + "document.getElementById('b').addEventListener('click', handler);\n"
+            + "document.getElementById('c').addEventListener('click', handler);\n"
+            + "document.getElementById('d').addEventListener('click', handler);\n"
+            + "document.getElementById('a').click();\n"
+            + "log(st());\n"
+            + "document.getElementById('b').click();\n"
+            + "log(st());\n"
+            + "document.getElementById('c').click();\n"
+            + "log(st());\n"
+            + "document.getElementById('d').click();\n"
+            + "log(st());\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"click 0110", "1010", "click 1001", "1010", "click 1010", "1010", "click 1010", "1010"})
+    public void preventDefaultRestoresGroupInForm() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<form>\n"
+            + "  <input type='radio' name='r' id='a' checked>\n"
+            + "  <input type='radio' name='r' id='b'>\n"
+            + "</form>\n"
+            + "<input type='radio' name='r' id='c' checked>\n"
+            + "<input type='radio' name='r' id='d'>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "function st() {\n"
+            + "  var s = '';\n"
+            + "  var inputs = document.getElementsByTagName('input');\n"
+            + "  for (var i = 0; i < inputs.length; i++) {\n"
+            + "    s += inputs[i].checked ? '1' : '0';\n"
+            + "  }\n"
+            + "  return s;\n"
+            + "}\n"
+            + "function handler(e) {\n"
+            + "  log(e.type + ' ' + st());\n"
+            + "  e.preventDefault();\n"
+            + "}\n"
+            + "document.getElementById('a').addEventListener('click', handler);\n"
+            + "document.getElementById('b').addEventListener('click', handler);\n"
+            + "document.getElementById('c').addEventListener('click', handler);\n"
+            + "document.getElementById('d').addEventListener('click', handler);\n"
+            + "document.getElementById('b').click();\n"
+            + "log(st());\n"
+            + "document.getElementById('d').click();\n"
+            + "log(st());\n"
+            + "document.getElementById('a').click();\n"
+            + "log(st());\n"
+            + "document.getElementById('c').click();\n"
+            + "log(st());\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1000", "1000"})
+    public void preventDefaultCheckedByHandler() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<input type='radio' name='r' id='a' checked>\n"
+            + "<input type='radio' name='r' id='b'>\n"
+            + "<input type='radio' name='s' id='c'>\n"
+            + "<input type='radio' id='d'>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "function st() {\n"
+            + "  var s = '';\n"
+            + "  var inputs = document.getElementsByTagName('input');\n"
+            + "  for (var i = 0; i < inputs.length; i++) {\n"
+            + "    s += inputs[i].checked ? '1' : '0';\n"
+            + "  }\n"
+            + "  return s;\n"
+            + "}\n"
+            + "document.getElementById('b').addEventListener('click', function(e) {\n"
+            + "  e.target.checked = false;\n"
+            + "  e.preventDefault();\n"
+            + "});\n"
+            + "document.getElementById('a').addEventListener('click', function(e) {\n"
+            + "  e.target.checked = false;\n"
+            + "  e.preventDefault();\n"
+            + "});\n"
+            + "document.getElementById('b').click();\n"
+            + "log(st());\n"
+            + "document.getElementById('a').click();\n"
+            + "log(st());\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"mousedown 1000", "click 0100", "change 0100"})
+    public void preventDefaultMouseDown() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<input type='radio' name='r' id='a' checked>\n"
+            + "<input type='radio' name='r' id='b'>\n"
+            + "<input type='radio' name='s' id='c'>\n"
+            + "<input type='radio' id='d'>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "function st() {\n"
+            + "  var s = '';\n"
+            + "  var inputs = document.getElementsByTagName('input');\n"
+            + "  for (var i = 0; i < inputs.length; i++) {\n"
+            + "    s += inputs[i].checked ? '1' : '0';\n"
+            + "  }\n"
+            + "  return s;\n"
+            + "}\n"
+            + "function handler(e) {\n"
+            + "  log(e.type + ' ' + st());\n"
+            + "  e.preventDefault();\n"
+            + "}\n"
+            + "document.getElementById('b').addEventListener('mousedown', handler);\n"
+            + "document.getElementById('b').addEventListener('click', function(e) { log(e.type + ' ' + st()); });\n"
+            + "document.getElementById('b').addEventListener('change', function(e) { log(e.type + ' ' + st()); });\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("b")).click();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("click 0100")
+    public void preventDefaultNoChangeEvent() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<input type='radio' name='r' id='a' checked>\n"
+            + "<input type='radio' name='r' id='b'>\n"
+            + "<input type='radio' name='s' id='c'>\n"
+            + "<input type='radio' id='d'>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "function st() {\n"
+            + "  var s = '';\n"
+            + "  var inputs = document.getElementsByTagName('input');\n"
+            + "  for (var i = 0; i < inputs.length; i++) {\n"
+            + "    s += inputs[i].checked ? '1' : '0';\n"
+            + "  }\n"
+            + "  return s;\n"
+            + "}\n"
+            + "function handler(e) {\n"
+            + "  log(e.type + ' ' + st());\n"
+            + "  e.preventDefault();\n"
+            + "}\n"
+            + "document.getElementById('b').addEventListener('click', handler);\n"
+            + "document.getElementById('b').addEventListener('change', function(e) { log(e.type + ' ' + st()); });\n"
+            + "document.getElementById('b').addEventListener('input', function(e) { log(e.type + ' ' + st()); });\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("b")).click();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
 }

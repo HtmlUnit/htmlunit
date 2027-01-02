@@ -51,6 +51,12 @@ public class HtmlRadioButtonInput extends HtmlInput implements LabelableElement 
     private boolean defaultCheckedState_;
     private boolean checkedState_;
 
+    /** True from the state update done by a click until the click event is processed. */
+    private boolean clickInProgress_;
+    private boolean clickCanceled_;
+    private boolean checkedBeforeClick_;
+    private HtmlRadioButtonInput checkedInGroupBeforeClick_;
+
     /**
      * Creates an instance.
      * If no value is specified, it is set to "on" as browsers do
@@ -144,6 +150,11 @@ public class HtmlRadioButtonInput extends HtmlInput implements LabelableElement 
     @Override
     protected boolean doClickStateUpdate(final boolean shiftKey, final boolean ctrlKey) throws IOException {
         final boolean changed = !isChecked();
+        clickInProgress_ = true;
+        clickCanceled_ = false;
+        checkedBeforeClick_ = isChecked();
+        checkedInGroupBeforeClick_ = getCheckedInGroup();
+
         updateRadioButtonSelection(getPage());
 
         super.doClickStateUpdate(shiftKey, ctrlKey);
@@ -188,16 +199,66 @@ public class HtmlRadioButtonInput extends HtmlInput implements LabelableElement 
      * {@inheritDoc}
      */
     @Override
-    protected void doClickFireChangeEvent() {
-        executeOnInputAndChangeHandlerIfAppropriate(this);
+    protected ScriptResult doClickFireClickEvent(final Event event) {
+        try {
+            return super.doClickFireClickEvent(event);
+        }
+        finally {
+            clickInProgress_ = false;
+            checkedInGroupBeforeClick_ = null;
+        }
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
+    protected void doClickFireChangeEvent() {
+        if (clickCanceled_) {
+            return;
+        }
+        executeOnInputAndChangeHandlerIfAppropriate(this);
+    }
+
+    /**
+     * Restores the state of the group if the click event is canceled; canceled events of other types
+     * (e.g. mousedown) do not change the state.
+     * {@inheritDoc}
+     */
+    @Override
     protected void preventDefault() {
-        checkedState_ = !checkedState_;
+        if (!clickInProgress_) {
+            return;
+        }
+
+        clickCanceled_ = true;
+        checkedState_ = checkedBeforeClick_;
+        if (!checkedBeforeClick_ && checkedInGroupBeforeClick_ != null) {
+            checkedInGroupBeforeClick_.setCheckedInternal(true);
+        }
+    }
+
+    /**
+     * Returns the checked radio button of the group this radio button belongs to.
+     *
+     * @return the checked radio button or {@code null} if there is none
+     */
+    private HtmlRadioButtonInput getCheckedInGroup() {
+        final String name = getNameAttribute();
+        if (isChecked() || StringUtils.isEmptyOrNull(name)) {
+            return isChecked() ? this : null;
+        }
+
+        final HtmlForm form = getEnclosingForm();
+        for (final DomElement htmlElement : getGroupCandidates(name)) {
+            if (htmlElement instanceof HtmlRadioButtonInput radioInput
+                    && radioInput.isChecked()
+                    && name.equals(radioInput.getNameAttribute())
+                    && radioInput.getEnclosingForm() == form) {
+                return radioInput;
+            }
+        }
+        return null;
     }
 
     /**
