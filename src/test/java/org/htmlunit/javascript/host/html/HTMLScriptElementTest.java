@@ -2118,6 +2118,19 @@ public class HTMLScriptElementTest extends WebDriverTestCase {
                 + "document.body.appendChild(content.cloneNode(true));\n");
     }
 
+    /**
+     * The defer attribute of a script from a template has no effect.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"end", "ext"})
+    public void templateImportNodeDeferScript() throws Exception {
+        clonedScript("<template id='t'><script defer src='ext.js'></script></template>",
+                "const content = document.getElementById('t').content;\n"
+                + "document.body.appendChild(document.importNode(content, true));\n");
+    }
+
     private void clonedScript(final String content, final String script) throws Exception {
         final String html = DOCTYPE_HTML
             + "<html><head></head><body>\n"
@@ -2135,5 +2148,311 @@ public class HTMLScriptElementTest extends WebDriverTestCase {
 
         final WebDriver driver = loadPage2(html);
         verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+    }
+
+    /**
+     * The copy of a script that was not executed so far.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "end"})
+    public void importNodeCreatedScript() throws Exception {
+        alreadyStarted("",
+                "const script = document.createElement('script');\n"
+                + "script.text = 'log(1)';\n"
+                + "document.body.appendChild(document.importNode(script, true));\n");
+    }
+
+    /**
+     * The copy of an executed script does not run again.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "end"})
+    public void importNodeExecutedScript() throws Exception {
+        alreadyStarted("",
+                "const script = document.createElement('script');\n"
+                + "script.text = 'log(1)';\n"
+                + "document.body.appendChild(script);\n"
+                + "document.body.appendChild(document.importNode(script, true));\n");
+    }
+
+    /**
+     * An adopted script that was not executed so far.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "end"})
+    public void adoptNodeCreatedScript() throws Exception {
+        alreadyStarted("",
+                "const script = document.createElement('script');\n"
+                + "script.text = 'log(1)';\n"
+                + "document.body.appendChild(document.adoptNode(script));\n");
+    }
+
+    /**
+     * The scripts of a template are executed if the copy is added to the document.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "end"})
+    public void importNodeTemplateScript() throws Exception {
+        alreadyStarted("<template id='tpl'><script>log(1)</script></template>",
+                "const content = document.getElementById('tpl').content;\n"
+                + "document.body.appendChild(document.importNode(content, true));\n");
+    }
+
+    /**
+     * The scripts of createContextualFragment() are not already started.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "end"})
+    public void importNodeContextualFragmentScript() throws Exception {
+        alreadyStarted("",
+                "const html = '<script>log(1)<' + '/script>';\n"
+                + "const fragment = document.createRange().createContextualFragment(html);\n"
+                + "document.body.appendChild(document.importNode(fragment, true));\n");
+    }
+
+    /**
+     * A script inside of a template inside of the fragment.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "end"})
+    public void contextualFragmentTemplateScript() throws Exception {
+        alreadyStarted("",
+                "const html = '<template><script>log(1)<' + '/script></template>';\n"
+                + "const fragment = document.createRange().createContextualFragment(html);\n"
+                + "document.body.appendChild(fragment.firstChild.content);\n");
+    }
+
+    /**
+     * A script without code is not started, it is executed later.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "end"})
+    public void scriptWithoutCodeIsNotStarted() throws Exception {
+        alreadyStarted("",
+                "const script = document.createElement('script');\n"
+                + "script.appendChild(document.createComment('x'));\n"
+                + "document.body.appendChild(script);\n"
+                + "script.remove();\n"
+                + "script.text = 'log(1)';\n"
+                + "document.body.appendChild(script);\n");
+    }
+
+    /**
+     * A script created by innerHTML never runs, also not if it is moved.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("end")
+    public void innerHTMLScriptMoved() throws Exception {
+        alreadyStarted("",
+                "const div = document.createElement('div');\n"
+                + "div.innerHTML = '<script>log(1)<' + '/script>';\n"
+                + "document.body.appendChild(div.firstChild);\n");
+    }
+
+    /**
+     * The clone of a script created by innerHTML never runs.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("end")
+    public void innerHTMLScriptCloned() throws Exception {
+        alreadyStarted("",
+                "const div = document.createElement('div');\n"
+                + "div.innerHTML = '<script>log(1)<' + '/script>';\n"
+                + "document.body.appendChild(div.cloneNode(true));\n");
+    }
+
+    /**
+     * A script created by innerHTML never runs, also not if the code is set later.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("end")
+    public void innerHTMLScriptTextChanged() throws Exception {
+        alreadyStarted("",
+                "const div = document.createElement('div');\n"
+                + "div.innerHTML = '<script><' + '/script>';\n"
+                + "document.body.appendChild(div);\n"
+                + "div.firstChild.text = 'log(1)';\n");
+    }
+
+    /**
+     * A script inside of a template created by innerHTML never runs.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("end")
+    public void innerHTMLTemplateScript() throws Exception {
+        alreadyStarted("",
+                "const div = document.createElement('div');\n"
+                + "div.innerHTML = '<template><script>log(1)<' + '/script></template>';\n"
+                + "document.body.appendChild(div.firstChild.content);\n");
+    }
+
+    /**
+     * A script created by template.innerHTML never runs.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("end")
+    public void templateInnerHTMLScript() throws Exception {
+        alreadyStarted("",
+                "const template = document.createElement('template');\n"
+                + "template.innerHTML = '<script>log(1)<' + '/script>';\n"
+                + "document.body.appendChild(template.content.cloneNode(true));\n");
+    }
+
+    /**
+     * A script created by outerHTML never runs, also not if it is moved.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("end")
+    public void outerHTMLScriptMoved() throws Exception {
+        alreadyStarted("",
+                "const div = document.createElement('div');\n"
+                + "div.innerHTML = '<i></i>';\n"
+                + "div.firstChild.outerHTML = '<script>log(1)<' + '/script>';\n"
+                + "document.body.appendChild(div.firstChild);\n");
+    }
+
+    /**
+     * A script created by insertAdjacentHTML() never runs, also not if it is moved.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("end")
+    public void insertAdjacentHTMLScriptMoved() throws Exception {
+        alreadyStarted("",
+                "const div = document.createElement('div');\n"
+                + "div.insertAdjacentHTML('beforeend', '<script>log(1)<' + '/script>');\n"
+                + "document.body.appendChild(div.firstChild);\n");
+    }
+
+    /**
+     * A svg script created by innerHTML never runs, also not if it is moved.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("end")
+    public void innerHTMLSvgScriptMoved() throws Exception {
+        alreadyStarted("",
+                "const div = document.createElement('div');\n"
+                + "div.innerHTML = '<svg><script>log(1)<' + '/script></svg>';\n"
+                + "document.body.appendChild(div.firstChild.firstChild);\n");
+    }
+
+    /**
+     * The scripts of an xml document created by the DOMParser never run.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("end")
+    public void domParserXmlScriptMoved() throws Exception {
+        alreadyStarted("",
+                "const xml = \"<html xmlns='http://www.w3.org/1999/xhtml'><script>log(1)<\" + '/script></html>';\n"
+                + "const doc = new DOMParser().parseFromString(xml, 'text/xml');\n"
+                + "document.body.appendChild(doc.documentElement.firstChild);\n");
+    }
+
+    /**
+     * The scripts of a svg document created by the DOMParser never run.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("end")
+    public void domParserSvgScriptImported() throws Exception {
+        alreadyStarted("",
+                "const svg = \"<svg xmlns='http://www.w3.org/2000/svg'><script>log(1)<\" + '/script></svg>';\n"
+                + "const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');\n"
+                + "document.body.appendChild(document.importNode(doc.documentElement, true));\n");
+    }
+
+    /**
+     * A script added to a document without a window is handled like an executed one.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("end")
+    public void createHTMLDocumentScriptMoved() throws Exception {
+        alreadyStarted("",
+                "const doc = document.implementation.createHTMLDocument('');\n"
+                + "const script = doc.createElement('script');\n"
+                + "script.text = 'log(1)';\n"
+                + "doc.body.appendChild(script);\n"
+                + "document.body.appendChild(script);\n");
+    }
+
+    /**
+     * A script created by a document without a window, but never added to it.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "end"})
+    public void createHTMLDocumentScriptNotAdded() throws Exception {
+        alreadyStarted("",
+                "const doc = document.implementation.createHTMLDocument('');\n"
+                + "const script = doc.createElement('script');\n"
+                + "script.text = 'log(1)';\n"
+                + "document.body.appendChild(script);\n");
+    }
+
+    /**
+     * The scripts of the responseXML never run.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts("end")
+    public void responseXMLScriptMoved() throws Exception {
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "data.xml"),
+                "<html xmlns='http://www.w3.org/1999/xhtml'><script>log(1)</script></html>", MimeType.TEXT_XML);
+
+        alreadyStarted("",
+                "const xhr = new XMLHttpRequest();\n"
+                + "xhr.open('GET', 'data.xml', false);\n"
+                + "xhr.send();\n"
+                + "document.body.appendChild(xhr.responseXML.documentElement.firstChild);\n");
+    }
+
+    private void alreadyStarted(final String content, final String script) throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head></head><body>\n"
+            + content
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + script
+            + "log('end');\n"
+            + "</script>\n"
+            + "</body></html>";
+
+        loadPageVerifyTitle2(html);
     }
 }

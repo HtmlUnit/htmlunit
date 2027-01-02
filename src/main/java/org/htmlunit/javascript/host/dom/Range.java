@@ -28,6 +28,7 @@ import org.htmlunit.html.DomElement;
 import org.htmlunit.html.DomNode;
 import org.htmlunit.html.DomText;
 import org.htmlunit.html.HtmlElement;
+import org.htmlunit.html.ScriptElementSupport;
 import org.htmlunit.html.impl.SimpleRange;
 import org.htmlunit.javascript.HtmlUnitScriptable;
 import org.htmlunit.javascript.JavaScriptEngine;
@@ -403,6 +404,8 @@ public class Range extends AbstractRange {
             webClient.getPageCreator().getHtmlParser()
                     .parseFragment(webClient, fragment,
                             internGetStartContainer().getDomNodeOrDie(), valueAsString, false);
+            // in contrast to innerHTML, the scripts are executed if the fragment is added to the document
+            ScriptElementSupport.allowExecution(fragment);
         }
         catch (final Exception e) {
             LoggerFactory.getLogger(Range.class).error("Unexpected exception occurred in createContextualFragment", e);

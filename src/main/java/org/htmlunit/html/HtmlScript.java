@@ -263,13 +263,6 @@ public class HtmlScript extends HtmlElement implements ScriptElement {
         return true;
     }
 
-    @Override
-    public void processImportNode(final SgmlPage page) {
-        super.processImportNode(page);
-
-        executed_ = true;
-    }
-
     /**
      * Returns a string representation of this object.
      * @return a string representation of this object

@@ -23,8 +23,11 @@ package org.htmlunit.html;
 public interface ScriptElement {
 
     /**
-     * Returns if executed.
+     * Returns if executed; this is the "already started" flag of the spec. Such a script is never executed (again),
+     * and the clone of it also not.
      * @return if executed
+     * @see <a href="https://html.spec.whatwg.org/multipage/scripting.html#already-started">
+     *     HTML spec - already started</a>
      */
     boolean isExecuted();
 
@@ -41,7 +44,8 @@ public interface ScriptElement {
     boolean isCrossorigin();
 
     /**
-     * Sets if executed.
+     * Sets if executed. This has to be set also for scripts that never run, e.g. the ones created
+     * by setting innerHTML.
      * @param executed if executed
      */
     void setExecuted(boolean executed);

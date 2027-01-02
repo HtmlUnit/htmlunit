@@ -15,6 +15,15 @@
                 the Origin header.
             </action>
             <action type="fix" dev="rbri">
+                The scripts created by innerHTML, outerHTML, and insertAdjacentHTML() are never executed, also not if
+                they are moved or cloned later; the same for the scripts of documents created by the DOMParser (xml,
+                svg), createHTMLDocument(), and XMLHttpRequest.responseXML.
+            </action>
+            <action type="fix" dev="rbri">
+                document.importNode() and document.adoptNode(): a script that was not executed before is executed
+                if it is added to the document (e.g. a script from a template).
+            </action>
+            <action type="fix" dev="rbri">
                 The clone of a script with the defer attribute (e.g. from the content of a template) is executed.
             </action>
             <action type="fix" dev="rbri">

@@ -366,6 +366,12 @@ final class HtmlUnitNekoDOMBuilder extends AbstractXMLDocumentParser
             script.markAsCreatedByDomParser();
         }
 
+        // scripts created by parsing a fragment (innerHTML, outerHTML, insertAdjacentHTML()...) never run, also not
+        // if they are moved or cloned later; createContextualFragment() resets this
+        if (newElement instanceof ScriptElement script && page_.isParsingHtmlSnippet()) {
+            script.setExecuted(true);
+        }
+
         // scripts created while parsing the document (or by document.write()) are parser-inserted;
         // scripts from innerHTML, insertAdjacentHTML(), createContextualFragment()... are not
         if (!createdByJavascript_

@@ -28,6 +28,7 @@ import org.htmlunit.WebWindow;
 import org.htmlunit.html.DomElement;
 import org.htmlunit.html.DomNode;
 import org.htmlunit.html.DomProcessingInstruction;
+import org.htmlunit.html.ScriptElementSupport;
 import org.htmlunit.javascript.HtmlUnitScriptable;
 import org.htmlunit.util.MimeType;
 import org.htmlunit.util.StringUtils;
@@ -149,6 +150,9 @@ public class XmlPage extends SgmlPage {
         for (Node node = node_; node != null; node = node.getNextSibling()) {
             XmlUtils.appendChild(this, this, node, handleXHTMLAsHTML);
         }
+
+        // the scripts of an xml document are never executed, also not if they are moved to another document
+        ScriptElementSupport.preventExecution(this);
     }
 
     /**

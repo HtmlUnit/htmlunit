@@ -2405,7 +2405,7 @@ public abstract class DomNode implements Cloneable, Serializable, Node {
      * @param page the new page of this node
      * @see org.w3c.dom.Document#importNode(Node, boolean)
      * @see org.w3c.dom.Document#adoptNode(Node)
-     * @see HtmlScript#processImportNode(SgmlPage)
+     * @see HtmlImage#processImportNode(SgmlPage)
      */
     public void processImportNode(final SgmlPage page) {
         page_ = page;

@@ -70,6 +70,7 @@ public final class ScriptElementSupport {
     public static void onAllChildrenAddedToPage(final ScriptElement script, final boolean postponed) {
         final DomElement element = (DomElement) script;
         if (element.getOwnerDocument() instanceof XmlPage) {
+            preventExecutionIfComplete(script);
             return;
         }
         if (LOG.isDebugEnabled()) {
@@ -94,7 +95,11 @@ public final class ScriptElementSupport {
         }
 
         final WebWindow webWindow = page.getEnclosingWindow();
-        if (webWindow != null) {
+        if (webWindow == null) {
+            // e.g. a document created by DOMImplementation.createHTMLDocument()
+            preventExecutionIfComplete(script);
+        }
+        else {
             final StringBuilder description = new StringBuilder()
                     .append("Execution of ")
                     .append(hasNoSrcAttrib ? "inline " : "external ")
@@ -181,6 +186,55 @@ public final class ScriptElementSupport {
                         writeState.leaveParserScript();
                     }
                 }
+            }
+        }
+    }
+
+    /**
+     * The script was added to a document without scripting. From now on it is handled like an executed one; only
+     * scripts without code or with a different type have another chance.
+     */
+    private static void preventExecutionIfComplete(final ScriptElement script) {
+        final DomElement element = (DomElement) script;
+        if ((isAttributeDefined(script.getScriptSource()) || !getScriptCode(element).isEmpty())
+                && isJavaScript(element.getAttributeDirect("type"), element.getAttributeDirect("language"))
+                // not inside of a template
+                && element.getPage().isAncestorOf(element)) {
+            script.setExecuted(true);
+        }
+    }
+
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Marks all (complete) scripts of the document as executed, they will never run. The content of templates is not
+     * part of the document.
+     *
+     * @param page the document without scripting
+     */
+    public static void preventExecution(final SgmlPage page) {
+        for (final DomNode node : page.getDescendants()) {
+            if (node instanceof ScriptElement script) {
+                preventExecutionIfComplete(script);
+            }
+        }
+    }
+
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * Marks all scripts inside the node (including the content of templates) as not executed; they will run when
+     * they are added to the document.
+     *
+     * @param parent the node
+     */
+    public static void allowExecution(final DomNode parent) {
+        for (final DomNode node : parent.getDescendants()) {
+            if (node instanceof ScriptElement script) {
+                script.setExecuted(false);
+            }
+            else if (node instanceof HtmlTemplate template) {
+                allowExecution(template.getContent());
             }
         }
     }
@@ -286,7 +340,7 @@ public final class ScriptElementSupport {
                 }
             }
         }
-        else if (element.getFirstChild() != null) {
+        else if (!getScriptCode(element).isEmpty()) {
             // <script>[code]</script>
             final Window win = page.getEnclosingWindow().getScriptableObject();
             final Document doc = win.getDocument();
