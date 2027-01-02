@@ -45,6 +45,7 @@ import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Predicate;
 
 import org.apache.commons.lang3.StringUtils;
 import org.htmlunit.Cache;
@@ -89,6 +90,8 @@ import org.htmlunit.javascript.host.event.BeforeUnloadEvent;
 import org.htmlunit.javascript.host.event.Event;
 import org.htmlunit.javascript.host.event.EventTarget;
 import org.htmlunit.javascript.host.event.FocusEvent;
+import org.htmlunit.javascript.host.fetch.CorsLoader;
+import org.htmlunit.javascript.host.fetch.SubresourceIntegrity;
 import org.htmlunit.javascript.host.html.HTMLDocument;
 import org.htmlunit.protocol.javascript.JavaScriptURLConnection;
 import org.htmlunit.util.HeaderUtils;
@@ -153,6 +156,7 @@ import org.w3c.dom.ProcessingInstruction;
  * @author Lai Quang Duong
  * @author Sven Strickroth
  * @author Vidya m
+ * @author koumei7s (github.com/koumei7s)
  */
 @SuppressWarnings("PMD.TooManyFields")
 public class HtmlPage extends SgmlPage {
@@ -1471,27 +1475,42 @@ public class HtmlPage extends SgmlPage {
             request.setDefaultResponseContentCharset(StandardCharsets.UTF_8);
         }
 
+        final DocumentOrigin documentOrigin = DocumentOrigin.of(this);
         if (crossorigin) {
             request.setFetchModeOverride(WebRequest.FetchMode.CORS);
 
             // the Origin is the origin of this document (not the one of the script);
             // it is sent for cross-origin requests, Chrome sends it always
-            final DocumentOrigin origin = DocumentOrigin.of(this);
-            if (!origin.isSameOrigin(url) || client.getBrowserVersion().hasFeature(HTTP_HEADER_CH_UA)) {
-                request.setAdditionalHeader(HttpHeader.ORIGIN, origin.serialize());
+            if (!documentOrigin.isSameOrigin(url) || client.getBrowserVersion().hasFeature(HTTP_HEADER_CH_UA)) {
+                request.setAdditionalHeader(HttpHeader.ORIGIN, documentOrigin.serialize());
             }
         }
 
+        // the redirect targets are only visible here; the response is no longer CORS-same-origin
+        // as soon as one of them has another origin than the page
+        final boolean[] crossOriginRedirect = {false};
+        final Predicate<URL> trackingFilter = redirectUrl -> {
+            if (!documentOrigin.isSameOriginRequest(redirectUrl)) {
+                crossOriginRedirect[0] = true;
+            }
+            return true;
+        };
+
         if (element != null && getContentSecurityPolicy() != null) {
-            // like the browsers, redirects are checked (and upgraded) also
+            // like the browsers, redirects are checked (and upgraded) also;
+            // the request has only one filter, both checks are combined
             ContentSecurityPolicy.upgradeInsecureRedirects(this, request);
-            request.setRedirectFilter(
-                redirectUrl -> ContentSecurityPolicy.allowsExternalScript(this, element, redirectUrl, url));
+            request.setRedirectFilter(trackingFilter.and(
+                redirectUrl -> ContentSecurityPolicy.allowsExternalScript(this, element, redirectUrl, url)));
+        }
+        else {
+            request.setRedirectFilter(trackingFilter);
         }
 
         // Chrome uses a script more than once without another request, as long as the page is loading
         final String loadedKey = "script " + UrlUtils.normalize(url) + ' ' + crossorigin
-                                        + ' ' + request.getDefaultResponseContentCharset().name();
+                                        + ' ' + request.getDefaultResponseContentCharset().name()
+                                        + ' ' + (element == null ? "" : element.getAttributeDirect("integrity"));
         if (hasFeature(HTMLSCRIPT_REUSED_WHILE_LOADING)
                 && getLoadedResource(loadedKey) instanceof Script loadedScript) {
             return loadedScript;
@@ -1501,6 +1520,14 @@ public class HtmlPage extends SgmlPage {
         if (response == null) {
             throw new IOException("Redirect of the script '" + url
                     + "' blocked by the Content-Security-Policy.");
+        }
+
+        // has to be checked for every use, also if the response is from the cache
+        if (element != null && response.isSuccess() && !response.isContentEncodingError()
+                && !SubresourceIntegrity.isAllowed(element, response, CorsLoader.isCorsSameOrigin(
+                        element, response, documentOrigin, url, crossOriginRedirect[0]))) {
+            response.cleanUp();
+            throw new IOException("The integrity check of the script '" + url + "' failed.");
         }
 
         // maybe the script was already compiled; the result depends on the charset (at least the one from the script

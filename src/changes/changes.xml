@@ -8,6 +8,12 @@
 
     <body>
         <release version="6.0.0" date="xxxx xx, 2026" description="HttpClient 5, HTTP/2, JS Threading, docu, WebAuthn, styling, Bugfixes">
+            <action type="add" dev="koumei7s">
+                Subresource integrity: the integrity attribute of script and link (style sheet) elements is checked. Like
+                in the browsers, a resource that does not match is not used and the error event is fired; a resource of
+                another origin has to pass the CORS check. Requests for style sheets with a crossorigin attribute have
+                the Origin header.
+            </action>
             <action type="fix" dev="rbri">
                 The clone of a script with the defer attribute (e.g. from the content of a template) is executed.
             </action>
