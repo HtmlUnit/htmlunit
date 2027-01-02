@@ -27,6 +27,10 @@
 
     <suppress checks="Header" files=".+.properties"/>
 
+    <!-- Keep pages serialized before lazy attribute creation readable in both directions. -->
+    <suppress checks="RegexpSingleline" files="[\\/]html[\\/](DomAttr|NamedAttrNodeMapImpl)\.java$"
+              message="^No need to specify serialVersionUID$"/>
+
     <suppress checks="JavadocPackage" files=".*Test.java|StandardsMode.java|StandardsMode.java|ElementTestSource.java|BrowserStatement.java|Patch.java|BrowserVersionClassRunnerWithParameters.java|ToRunWithRealBrowsers.java|PatchedHtmlUnitKeyboard.java|CanvasRenderingContext2D2Test2.java"/>
     <suppress checks="JavadocMethod" files="HtmlDomTreeWalker.java" />
 

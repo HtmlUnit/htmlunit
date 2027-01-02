@@ -14,11 +14,14 @@
  */
 package org.htmlunit.html;
 
+import java.io.IOException;
+import java.io.ObjectOutputStream;
 import java.io.Serializable;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Set;
 
+import org.htmlunit.SgmlPage;
 import org.htmlunit.html.DefaultElementFactory.OrderedFastHashMapWithLowercaseKeys;
 import org.htmlunit.util.OrderedFastHashMap;
 import org.htmlunit.util.StringUtils;
@@ -33,9 +36,20 @@ import org.w3c.dom.Node;
  * @author Ronald Brill
  */
 class NamedAttrNodeMapImpl implements Map<String, DomAttr>, NamedNodeMap, Serializable {
-    private final OrderedFastHashMap<String, DomAttr> map_;
-    private final DomElement domNode_;
+    private static final long serialVersionUID = 428264837957339908L;
+    private static final String[] EMPTY = new String[0];
+
+    private OrderedFastHashMap<String, DomAttr> map_;
+    private DomElement domNode_;
+    private transient SgmlPage page_;
+    private transient volatile String[] pairs_;
     private final boolean caseSensitive_;
+
+    NamedAttrNodeMapImpl(final SgmlPage page, final String[] pairs) {
+        page_ = page;
+        pairs_ = pairs;
+        caseSensitive_ = false;
+    }
 
     NamedAttrNodeMapImpl(final DomElement domNode, final boolean caseSensitive) {
         super();
@@ -44,7 +58,7 @@ class NamedAttrNodeMapImpl implements Map<String, DomAttr>, NamedNodeMap, Serial
         }
         domNode_ = domNode;
         caseSensitive_ = caseSensitive;
-        map_ = new OrderedFastHashMap<>(0);
+        pairs_ = EMPTY;
     }
 
     NamedAttrNodeMapImpl(final DomElement domNode, final boolean caseSensitive,
@@ -72,6 +86,63 @@ class NamedAttrNodeMapImpl implements Map<String, DomAttr>, NamedNodeMap, Serial
             // this will create a new map with all case lowercased and
             putAll(attributes);
         }
+    }
+
+    boolean bind(final DomElement element) {
+        if (domNode_ != null || pairs_ == null || element.isAttributeCaseSensitive()) {
+            return false;
+        }
+        domNode_ = element;
+        return true;
+    }
+
+    private static int indexOf(final String[] pairs, final String key) {
+        for (int i = 0; i < pairs.length; i += 2) {
+            if (pairs[i].equals(key)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    String getValue(final String key) {
+        return key == null ? DomElement.ATTRIBUTE_NOT_DEFINED : getValueDirect(fixName(key));
+    }
+
+    String getValueDirect(final String key) {
+        final String[] pairs = pairs_;
+        if (pairs != null) {
+            final int index = indexOf(pairs, key);
+            return index < 0 ? DomElement.ATTRIBUTE_NOT_DEFINED : DomAttr.normalizeValue(pairs[index + 1]);
+        }
+        final DomAttr attr = map_.get(key);
+        return attr == null ? DomElement.ATTRIBUTE_NOT_DEFINED : attr.getNodeValue();
+    }
+
+    private void writeObject(final ObjectOutputStream out) throws IOException {
+        // Older readers expect an ordered map containing the attached attribute nodes.
+        nodes();
+        out.defaultWriteObject();
+    }
+
+    private OrderedFastHashMap<String, DomAttr> nodes() {
+        return pairs_ == null ? map_ : materialize();
+    }
+
+    private synchronized OrderedFastHashMap<String, DomAttr> materialize() {
+        if (map_ == null) {
+            // Node identity and edits through either DOM or Map must share one backing store.
+            final OrderedFastHashMap<String, DomAttr> nodes = new OrderedFastHashMap<>(size());
+            for (int i = 0; i < pairs_.length; i += 2) {
+                final DomAttr attr = new DomAttr(page_, null, pairs_[i], pairs_[i + 1], true);
+                attr.setParentNode(domNode_);
+                nodes.put(pairs_[i], attr);
+            }
+            map_ = nodes;
+            page_ = null;
+            pairs_ = null;
+        }
+        return map_;
     }
 
     /**
@@ -113,10 +184,10 @@ class NamedAttrNodeMapImpl implements Map<String, DomAttr>, NamedNodeMap, Serial
      */
     @Override
     public Node item(final int index) {
-        if (index < 0 || index >= map_.size()) {
+        if (index < 0 || index >= size()) {
             return null;
         }
-        return map_.getValue(index);
+        return nodes().getValue(index);
     }
 
     /**
@@ -160,7 +231,7 @@ class NamedAttrNodeMapImpl implements Map<String, DomAttr>, NamedNodeMap, Serial
     @Override
     public DomAttr put(final String key, final DomAttr value) {
         final String name = fixName(key);
-        return map_.put(name, value);
+        return nodes().put(name, value);
     }
 
     /**
@@ -169,7 +240,7 @@ class NamedAttrNodeMapImpl implements Map<String, DomAttr>, NamedNodeMap, Serial
     @Override
     public DomAttr remove(final Object key) {
         if (key instanceof String string) {
-            return map_.remove(fixName(string));
+            return nodes().remove(fixName(string));
         }
         return null;
     }
@@ -179,7 +250,7 @@ class NamedAttrNodeMapImpl implements Map<String, DomAttr>, NamedNodeMap, Serial
      */
     @Override
     public void clear() {
-        map_.clear();
+        nodes().clear();
     }
 
     /**
@@ -200,7 +271,8 @@ class NamedAttrNodeMapImpl implements Map<String, DomAttr>, NamedNodeMap, Serial
     public boolean containsKey(final Object key) {
         if (key instanceof String string) {
             final String name = fixName(string);
-            return map_.containsKey(name);
+            final String[] pairs = pairs_;
+            return pairs == null ? map_.containsKey(name) : indexOf(pairs, name) >= 0;
         }
         return false;
     }
@@ -211,17 +283,14 @@ class NamedAttrNodeMapImpl implements Map<String, DomAttr>, NamedNodeMap, Serial
     @Override
     public DomAttr get(final Object key) {
         if (key instanceof String string) {
-            return map_.get(fixName(string));
+            final String name = fixName(string);
+            final String[] pairs = pairs_;
+            if (pairs != null && indexOf(pairs, name) < 0) {
+                return null;
+            }
+            return nodes().get(name);
         }
         return null;
-    }
-
-    /**
-     * Fast access.
-     * @param key the key
-     */
-    protected DomAttr getDirect(final String key) {
-        return map_.get(key);
     }
 
     /**
@@ -229,7 +298,7 @@ class NamedAttrNodeMapImpl implements Map<String, DomAttr>, NamedNodeMap, Serial
      */
     @Override
     public boolean containsValue(final Object value) {
-        return map_.containsValue(value);
+        return nodes().containsValue(value);
     }
 
     /**
@@ -237,7 +306,7 @@ class NamedAttrNodeMapImpl implements Map<String, DomAttr>, NamedNodeMap, Serial
      */
     @Override
     public Set<Map.Entry<String, DomAttr>> entrySet() {
-        return map_.entrySet();
+        return nodes().entrySet();
     }
 
     /**
@@ -245,7 +314,7 @@ class NamedAttrNodeMapImpl implements Map<String, DomAttr>, NamedNodeMap, Serial
      */
     @Override
     public boolean isEmpty() {
-        return map_.isEmpty();
+        return size() == 0;
     }
 
     /**
@@ -253,7 +322,7 @@ class NamedAttrNodeMapImpl implements Map<String, DomAttr>, NamedNodeMap, Serial
      */
     @Override
     public Set<String> keySet() {
-        return map_.keySet();
+        return nodes().keySet();
     }
 
     /**
@@ -261,7 +330,8 @@ class NamedAttrNodeMapImpl implements Map<String, DomAttr>, NamedNodeMap, Serial
      */
     @Override
     public int size() {
-        return map_.size();
+        final String[] pairs = pairs_;
+        return pairs == null ? map_.size() : pairs.length / 2;
     }
 
     /**
@@ -269,6 +339,6 @@ class NamedAttrNodeMapImpl implements Map<String, DomAttr>, NamedNodeMap, Serial
      */
     @Override
     public Collection<DomAttr> values() {
-        return map_.values();
+        return nodes().values();
     }
 }

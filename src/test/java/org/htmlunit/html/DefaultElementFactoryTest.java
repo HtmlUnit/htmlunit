@@ -160,4 +160,81 @@ public class DefaultElementFactoryTest extends SimpleWebTestCase {
 
         verifyAttributes(anchor);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void parsedAttributeNodeIdentity() throws Exception {
+        getWebClient().getOptions().setJavaScriptEnabled(false);
+        final HtmlPage page = loadPage(DOCTYPE_HTML + "<div id='one' title='' data-label='before'></div>"
+                + "<div id='two' title='other'></div>");
+        final HtmlElement element = page.getHtmlElementById("one");
+        assertTrue(element.hasAttribute("TITLE"));
+        assertTrue(DomElement.isAttributeDefined(element.getAttribute("title")));
+        assertSame(DomElement.ATTRIBUTE_NOT_DEFINED, element.getAttribute("missing"));
+        assertEquals("before", element.getAttribute("DATA-label"));
+        assertEquals(3, element.getAttributes().getLength());
+
+        final DomAttr label = element.getAttributeNode("data-label");
+        assertSame(element, label.getOwnerElement());
+        assertSame(label, element.getAttributes().item(2));
+        assertSame(label, element.getAttributesMap().get("DATA-LABEL"));
+        label.setValue("after");
+        assertEquals("after", element.getAttributeDirect("data-label"));
+        assertEquals("other", page.getHtmlElementById("two").getAttribute("title"));
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void editParsedAttributesBeforeNodeAccess() throws Exception {
+        getWebClient().getOptions().setJavaScriptEnabled(false);
+        final HtmlPage page = loadPage(DOCTYPE_HTML + "<div id='test' title='first' title='ignored' class='old'></div>");
+        final HtmlElement element = page.getHtmlElementById("test");
+        assertEquals("first", element.getAttribute("title"));
+        element.removeAttribute("title");
+        element.setAttribute("class", "new");
+        element.setAttribute("data-extra", "last");
+        assertFalse(element.hasAttribute("title"));
+        assertEquals("new", element.getAttributeNode("class").getValue());
+        assertEquals("data-extra", element.getAttributes().item(2).getNodeName());
+        assertEquals(3, element.getAttributesMap().size());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void initiallyEmptyAttributesStayIndependent() throws Exception {
+        getWebClient().getOptions().setJavaScriptEnabled(false);
+        final HtmlPage page = loadPage(DOCTYPE_HTML + "<div></div><p></p>");
+        final DomElement div = page.querySelector("div");
+        final DomElement paragraph = page.querySelector("p");
+        assertFalse(div.hasAttributes());
+        div.setAttribute("title", "value");
+        assertSame(div, div.getAttributeNode("title").getOwnerElement());
+        assertFalse(paragraph.hasAttributes());
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void serializeBeforeAttributeNodeAccess() throws Exception {
+        getWebClient().getOptions().setJavaScriptEnabled(false);
+        final HtmlPage page = loadPage(DOCTYPE_HTML + "<div id='one' title='' data-label='before'></div>");
+
+        final HtmlPage copy = clone(page);
+        final HtmlElement element = copy.getHtmlElementById("one");
+        assertTrue(element.hasAttribute("title"));
+        assertEquals("", element.getAttribute("title"));
+        final DomAttr label = element.getAttributeNode("data-label");
+        assertSame(element, label.getOwnerElement());
+        assertEquals("before", label.getValue());
+        label.setValue("after");
+        assertEquals("after", element.getAttribute("data-label"));
+        assertEquals("before", page.getHtmlElementById("one").getAttribute("data-label"));
+    }
 }
