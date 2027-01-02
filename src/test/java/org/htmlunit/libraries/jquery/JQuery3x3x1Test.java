@@ -790,10 +790,6 @@ public class JQuery3x3x1Test extends JQueryTestBase {
      */
     @Test
     @Alerts("1")
-    @HtmlUnitNYI(CHROME = "2, 1, 3",
-            EDGE = "2, 1, 3",
-            FF = "2, 1, 3",
-            FF_ESR = "2, 1, 3")
     public void core__document_ready_when_jQuery_loaded_asynchronously___13655_() throws Exception {
         runTest("core: document ready when jQuery loaded asynchronously (#13655)");
     }
@@ -4971,10 +4967,6 @@ public class JQuery3x3x1Test extends JQueryTestBase {
      */
     @Test
     @Alerts("240")
-    @HtmlUnitNYI(CHROME = "6, 234, 240",
-            EDGE = "6, 234, 240",
-            FF = "6, 234, 240",
-            FF_ESR = "6, 234, 240")
     public void manipulation__Tag_name_processing_respects_the_HTML_Standard__gh_2005_() throws Exception {
         runTest("manipulation: Tag name processing respects the HTML Standard (gh-2005)");
     }
@@ -5605,10 +5597,6 @@ public class JQuery3x3x1Test extends JQueryTestBase {
      */
     @Test
     @Alerts("2")
-    @HtmlUnitNYI(CHROME = "1, 1, 2",
-            EDGE = "1, 1, 2",
-            FF = "1, 1, 2",
-            FF_ESR = "1, 1, 2")
     public void manipulation__table_manipulation() throws Exception {
         runTest("manipulation: table manipulation");
     }
@@ -5987,10 +5975,6 @@ public class JQuery3x3x1Test extends JQueryTestBase {
      */
     @Test
     @Alerts("13")
-    @HtmlUnitNYI(CHROME = "1, 14, 15",
-            EDGE = "1, 14, 15",
-            FF = "1, 14, 15",
-            FF_ESR = "1, 14, 15")
     public void manipulation__script_evaluation___11795_() throws Exception {
         runTest("manipulation: script evaluation (#11795)");
     }
