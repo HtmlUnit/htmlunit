@@ -9,6 +9,9 @@
     <body>
         <release version="6.0.0" date="xxxx xx, 2026" description="HttpClient 5, HTTP/2, JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                The clone of a script with the defer attribute (e.g. from the content of a template) is executed.
+            </action>
+            <action type="fix" dev="rbri">
                 An inline script added by JavaScript (e.g. jQuery.globalEval()) and the content of document.write() no
                 longer wait for an external script added before by appendChild() (regression in 5.10.0). The external
                 script is executed after the running script, not in the middle of it, and it is no longer lost if

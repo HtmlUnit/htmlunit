@@ -18,6 +18,7 @@ import java.util.Map;
 
 import org.htmlunit.SgmlPage;
 import org.htmlunit.html.DomAttr;
+import org.htmlunit.html.DomNode;
 import org.htmlunit.html.ScriptElement;
 import org.htmlunit.html.ScriptElementSupport;
 import org.htmlunit.util.StringUtils;
@@ -171,6 +172,17 @@ public class SvgScript extends SvgElement implements ScriptElement {
     @Override
     public boolean wasCreatedByDomParser() {
         return createdByDomParser_;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public DomNode cloneNode(final boolean deep) {
+        final SvgScript clone = (SvgScript) super.cloneNode(deep);
+        // only the script created by the parser is parser-inserted
+        clone.parserInserted_ = false;
+        return clone;
     }
 
     /**

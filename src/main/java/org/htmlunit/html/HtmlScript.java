@@ -317,6 +317,17 @@ public class HtmlScript extends HtmlElement implements ScriptElement {
      * {@inheritDoc}
      */
     @Override
+    public DomNode cloneNode(final boolean deep) {
+        final HtmlScript clone = (HtmlScript) super.cloneNode(deep);
+        // only the script created by the parser is parser-inserted
+        clone.parserInserted_ = false;
+        return clone;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
     public void markAsParserInserted() {
         parserInserted_ = true;
     }

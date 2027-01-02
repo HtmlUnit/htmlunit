@@ -2090,4 +2090,50 @@ public class HTMLScriptElementTest extends WebDriverTestCase {
         final WebDriver driver = loadPage2(html);
         verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
     }
+
+    /**
+     * The clone of a script is not parser-inserted, therefore the defer attribute has no effect.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"end", "ext"})
+    public void clonedDeferScript() throws Exception {
+        clonedScript("<script type='x' defer src='ext.js' id='s'></script>",
+                "const clone = document.getElementById('s').cloneNode(true);\n"
+                + "clone.removeAttribute('type');\n"
+                + "document.body.appendChild(clone);\n");
+    }
+
+    /**
+     * The defer attribute of a script from a template has no effect.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"end", "ext"})
+    public void templateCloneNodeDeferScript() throws Exception {
+        clonedScript("<template id='t'><script defer src='ext.js'></script></template>",
+                "const content = document.getElementById('t').content;\n"
+                + "document.body.appendChild(content.cloneNode(true));\n");
+    }
+
+    private void clonedScript(final String content, final String script) throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><head></head><body>\n"
+            + content
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "window.onload = function() {\n"
+            + script
+            + "log('end');\n"
+            + "};\n"
+            + "</script>\n"
+            + "</body></html>";
+
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "ext.js"), "log('ext');", MimeType.TEXT_JAVASCRIPT);
+
+        final WebDriver driver = loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+    }
 }
