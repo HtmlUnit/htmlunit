@@ -400,7 +400,8 @@ public class HtmlForm extends HtmlElement {
                 url = htmlPage.getFullyQualifiedUrl(actionUrl);
             }
 
-            if (!queryFormFields.isEmpty()) {
+            // the query is always replaced, without any data the url ends with the question mark
+            if (!queryFormFields.isEmpty() || HttpMethod.GET == method && isHttpOrHttps(url)) {
                 url = UrlUtils.getUrlWithNewQuery(url, queryFormFields);
             }
 
@@ -447,6 +448,14 @@ public class HtmlForm extends HtmlElement {
         }
 
         return request;
+    }
+
+    /**
+     * Returns whether the protocol of the url is http or https.
+     */
+    private static boolean isHttpOrHttps(final URL url) {
+        final String protocol = url.getProtocol();
+        return "http".equals(protocol) || "https".equals(protocol);
     }
 
     /**

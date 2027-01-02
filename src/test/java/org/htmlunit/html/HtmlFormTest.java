@@ -798,7 +798,7 @@ public class HtmlFormTest extends SimpleWebTestCase {
     }
 
     /**
-     * Tests that submitting a form without parameters does not trail the URL with a question mark (IE only).
+     * Tests that submitting a form without parameters trails the URL with a question mark.
      *
      * @throws Exception if the test fails
      */
@@ -825,7 +825,7 @@ public class HtmlFormTest extends SimpleWebTestCase {
         final HtmlSubmitInput submit = form.getInputByName("mySubmit");
         final HtmlPage secondPage = submit.click();
 
-        final String expectedURL = URL_SECOND.toString();
+        final String expectedURL = URL_SECOND + "?";
         assertEquals(expectedURL, secondPage.getUrl());
     }
 
