@@ -949,11 +949,7 @@ public class Event2Test extends WebDriverTestCase {
         final WebDriver driver = loadPage2(html);
         driver.findElement(By.id("tester")).click();
 
-        // the drivers of the real browsers accept the beforeunload dialog automatically (see the WebDriver spec)
-        if (!useRealBrowser()) {
-            driver.switchTo().alert().accept();
-        }
-
+        // all drivers accept the beforeunload dialog automatically (see the WebDriver spec);
         // the title is set by the reloaded page
         verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
     }
