@@ -1662,4 +1662,36 @@ public class HTMLIFrameElement3Test extends WebDriverTestCase {
         expandExpectedAlertsVariables(URL_FIRST);
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true true", "false false", "true true", "false false", "false", "true true"})
+    public void contentDocumentAfterRemove() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='d'></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "var parent = document.getElementById('d');\n"
+            + "var f = document.createElement('iframe');\n"
+            + "function state() {\n"
+            + "  log((f.contentWindow === null) + ' ' + (f.contentDocument === null));\n"
+            + "}\n"
+            + "state();\n"
+            + "parent.appendChild(f);\n"
+            + "state();\n"
+            + "var doc = f.contentDocument;\n"
+            + "f.remove();\n"
+            + "state();\n"
+            + "parent.appendChild(f);\n"
+            + "state();\n"
+            + "log(f.contentDocument === doc);\n"
+            + "parent.remove();\n"
+            + "state();\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }
