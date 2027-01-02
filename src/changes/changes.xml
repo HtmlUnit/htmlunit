@@ -9,6 +9,9 @@
     <body>
         <release version="6.0.0" date="xxxx xx, 2026" description="HttpClient 5, HTTP/2, JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                The setter of HTMLAnchorElement.referrerPolicy uses the attribute name referrerpolicy.
+            </action>
+            <action type="fix" dev="rbri">
                 img: The width and height attributes are parsed like in the browsers (e.g. width='100px').
             </action>
             <action type="fix" dev="rbri">

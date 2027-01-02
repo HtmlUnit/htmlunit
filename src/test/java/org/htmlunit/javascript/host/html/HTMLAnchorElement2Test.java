@@ -2284,4 +2284,30 @@ public class HTMLAnchorElement2Test extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"origin", "origin", "referrerpolicy", "<a id=\"a\" referrerpolicy=\"origin\">a</a>",
+                "no-referrer", "2"})
+    public void referrerPolicyAttributeName() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<a id='a'>a</a>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "var a = document.getElementById('a');\n"
+            + "a.referrerPolicy = 'origin';\n"
+            + "log(a.referrerPolicy);\n"
+            + "log(a.getAttribute('referrerpolicy'));\n"
+            + "log(a.attributes[1].name);\n"
+            + "log(a.outerHTML);\n"
+            + "a.setAttribute('referrerpolicy', 'no-referrer');\n"
+            + "log(a.referrerPolicy);\n"
+            + "log(a.attributes.length);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

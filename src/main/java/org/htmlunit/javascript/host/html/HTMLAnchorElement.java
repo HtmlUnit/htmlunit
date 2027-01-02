@@ -241,7 +241,7 @@ public class HTMLAnchorElement extends HTMLElement {
      */
     @JsxGetter
     public String getReferrerPolicy() {
-        String attrib = getDomNodeOrDie().getAttribute("referrerPolicy");
+        String attrib = getDomNodeOrDie().getAttribute("referrerpolicy");
         if (StringUtils.isEmptyOrNull(attrib)) {
             return "";
         }
@@ -258,7 +258,7 @@ public class HTMLAnchorElement extends HTMLElement {
      */
     @JsxSetter
     public void setReferrerPolicy(final String referrerPolicy) {
-        getDomNodeOrDie().setAttribute("referrerPolicy", referrerPolicy);
+        getDomNodeOrDie().setAttribute("referrerpolicy", referrerPolicy);
     }
 
     /**
