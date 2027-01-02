@@ -136,7 +136,6 @@ import org.htmlunit.javascript.host.dom.Node;
 import org.htmlunit.javascript.host.event.Event;
 import org.htmlunit.javascript.host.event.EventHandler;
 import org.htmlunit.javascript.host.event.MouseEvent;
-import org.htmlunit.util.ArrayUtils;
 import org.htmlunit.util.HtmlUtils;
 import org.htmlunit.util.StringUtils;
 import org.htmlunit.util.UrlUtils;
@@ -1386,59 +1385,6 @@ public class HTMLElement extends Element {
      */
     protected void setColorAttribute(final String name, final String value) {
         getDomNodeOrDie().setAttribute(name, value);
-    }
-
-    /**
-     * Returns the value of the {@code align} property.
-     * @param returnInvalidValues if {@code true}, this method will return any value, including technically
-     *        invalid values; if {@code false}, this method will return an empty string instead of invalid values
-     * @return the value of the {@code align} property
-     */
-    protected String getAlign(final boolean returnInvalidValues) {
-        return getDomNodeOrDie().getAttributeDirect("align");
-    }
-
-    /**
-     * Sets the value of the {@code align} property.
-     * @param align the value of the {@code align} property
-     * @param ignoreIfNoError if {@code true}, the invocation will be a no-op if it does not trigger an error
-     *        (i.e., it will not actually set the align attribute)
-     */
-    protected void setAlign(final String align, final boolean ignoreIfNoError) {
-        if (!ignoreIfNoError) {
-            getDomNodeOrDie().setAttribute("align", align);
-        }
-    }
-
-    /**
-     * Returns the value of the {@code vAlign} property.
-     * @param valid the valid values; if {@code null}, any value is valid
-     * @param defaultValue the default value to use, if necessary
-     * @return the value of the {@code vAlign} property
-     */
-    protected String getVAlign(final String[] valid, final String defaultValue) {
-        final String valign = getDomNodeOrDie().getAttributeDirect("valign");
-        final String valignLC = valign.toLowerCase(Locale.ROOT);
-        if (valid == null || ArrayUtils.contains(valid, valignLC)) {
-            return valign;
-        }
-        return defaultValue;
-    }
-
-    /**
-     * Sets the value of the {@code vAlign} property.
-     * @param vAlign the value of the {@code vAlign} property
-     * @param valid the valid values; if {@code null}, any value is valid
-     */
-    protected void setVAlign(final Object vAlign, final String[] valid) {
-        final String valign = JavaScriptEngine.toString(vAlign);
-        final String valignLC = valign.toLowerCase(Locale.ROOT);
-        if (valid == null || ArrayUtils.contains(valid, valignLC)) {
-            getDomNodeOrDie().setAttribute("valign", valign);
-        }
-        else {
-            throw JavaScriptEngine.reportRuntimeError("Cannot set the vAlign property to invalid value: " + vAlign);
-        }
     }
 
     /**

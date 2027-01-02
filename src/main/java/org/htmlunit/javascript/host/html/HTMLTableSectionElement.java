@@ -53,9 +53,6 @@ import org.htmlunit.javascript.host.dom.DOMException;
 @JsxClass(domClass = HtmlTableFooter.class)
 public class HTMLTableSectionElement extends HTMLElement {
 
-    /** The default value of the "vAlign" property. */
-    private static final String VALIGN_DEFAULT_VALUE = "top";
-
     /**
      * JavaScript constructor.
      */
@@ -71,7 +68,7 @@ public class HTMLTableSectionElement extends HTMLElement {
      */
     @JsxGetter
     public String getVAlign() {
-        return getVAlign(getValidVAlignValues(), VALIGN_DEFAULT_VALUE);
+        return getDomNodeOrDie().getAttributeDirect("valign");
     }
 
     /**
@@ -79,16 +76,8 @@ public class HTMLTableSectionElement extends HTMLElement {
      * @param vAlign the value of the {@code vAlign} property
      */
     @JsxSetter
-    public void setVAlign(final Object vAlign) {
-        setVAlign(vAlign, getValidVAlignValues());
-    }
-
-    /**
-     * Returns the valid "vAlign" values for this element, depending on the browser being emulated.
-     * @return the valid "vAlign" values for this element, depending on the browser being emulated
-     */
-    private String[] getValidVAlignValues() {
-        return null;
+    public void setVAlign(final String vAlign) {
+        getDomNodeOrDie().setAttribute("valign", vAlign);
     }
 
     /**
@@ -271,7 +260,7 @@ public class HTMLTableSectionElement extends HTMLElement {
      */
     @JsxGetter
     public String getAlign() {
-        return getAlign(true);
+        return getDomNodeOrDie().getAttributeDirect("align");
     }
 
     /**
@@ -280,6 +269,6 @@ public class HTMLTableSectionElement extends HTMLElement {
      */
     @JsxSetter
     public void setAlign(final String align) {
-        setAlign(align, false);
+        getDomNodeOrDie().setAttribute("align", align);
     }
 }
