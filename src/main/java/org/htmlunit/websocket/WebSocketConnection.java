@@ -343,7 +343,7 @@ public final class WebSocketConnection {
                     new AuthScope(socksProxy.host(), socksProxy.port()), null);
             if (credentials != null) {
                 config.setSocksProxyUsername(credentials.getUserPrincipal().getName());
-                config.setSocksProxyPassword(String.valueOf(credentials.getPassword()));
+                config.setSocksProxyPassword(String.valueOf(HttpClientConverter.getPassword(credentials)));
             }
         }
 

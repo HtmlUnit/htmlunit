@@ -410,7 +410,7 @@ public class StringUtilsTest {
      * @throws Exception if the test fails
      */
     @Test
-    @SuppressWarnings("deprecation")
+    @SuppressWarnings("removal")
     public void deprecatedEscapeForwarders() throws Exception {
         final String text = "a&<>\"'\u00A0\u0001\uD83D\uDE00\t";
         assertEquals(XmlUtils.escapeXmlText(text), StringUtils.escapeXmlChars(text));
@@ -422,7 +422,7 @@ public class StringUtilsTest {
      * @throws Exception if the test fails
      */
     @Test
-    @SuppressWarnings("deprecation")
+    @SuppressWarnings("removal")
     public void escapeXml() throws Exception {
         final StringBuilder sb = new StringBuilder();
         for (int i = 0; i < 1024; i++) {
@@ -458,7 +458,7 @@ public class StringUtilsTest {
      * @throws Exception if the test fails
      */
     @Test
-    @SuppressWarnings("deprecation")
+    @SuppressWarnings("removal")
     public void escapeXmlBorderCases() throws Exception {
         assertNull(StringUtils.escapeXml(null));
         assertEquals("", StringUtils.escapeXml(""));

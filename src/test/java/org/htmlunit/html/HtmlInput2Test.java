@@ -17,7 +17,6 @@ package org.htmlunit.html;
 import java.util.LinkedList;
 import java.util.List;
 
-import org.apache.commons.lang3.StringUtils;
 import org.htmlunit.WebDriverTestCase;
 import org.htmlunit.junit.annotation.Alerts;
 import org.htmlunit.junit.annotation.BuggyWebDriver;
@@ -195,9 +194,9 @@ public final class HtmlInput2Test extends WebDriverTestCase {
         final String events = " onmousedown=\"log('mousedown')\" onmouseup=\"log('mouseup')\" "
                 + "onfocus=\"log('onfocus')\" onchange=\"log('onchange')\" "
                 + "onclick=\"log('onclick')\"";
-        String tag = StringUtils.replaceOnce(input, ">", events + ">");
+        String tag = input.replaceFirst(">", events + ">");
         if (onClickRetFalse) {
-            tag = StringUtils.replaceOnce(tag, "onclick')", "onclick');return false;");
+            tag = tag.replace("onclick')", "onclick');return false;");
         }
 
         final String html = DOCTYPE_HTML

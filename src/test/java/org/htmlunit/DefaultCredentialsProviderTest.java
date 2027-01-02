@@ -18,6 +18,7 @@ import org.apache.hc.client5.http.auth.AuthScope;
 import org.apache.hc.client5.http.auth.Credentials;
 import org.apache.hc.client5.http.impl.auth.BasicScheme;
 import org.htmlunit.html.HtmlPage;
+import org.htmlunit.httpclient.HttpClientConverter;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -44,19 +45,19 @@ public class DefaultCredentialsProviderTest extends SimpleWebTestCase {
         Credentials credentials = provider.getCredentials(
                 new AuthScope(null, HttpHeader.HOST_LC, 80, realm, scheme), null);
         assertEquals("username", credentials.getUserPrincipal().getName());
-        assertEquals("password", String.valueOf(credentials.getPassword()));
+        assertEquals("password", String.valueOf(HttpClientConverter.getPassword(credentials)));
 
         provider.addCredentials("username", "new password".toCharArray());
         credentials = provider.getCredentials(
                 new AuthScope(null, HttpHeader.HOST_LC, 80, realm, scheme), null);
         assertEquals("username", credentials.getUserPrincipal().getName());
-        assertEquals("new password", String.valueOf(credentials.getPassword()));
+        assertEquals("new password", String.valueOf(HttpClientConverter.getPassword(credentials)));
 
         provider.addCredentials("new username", "other password".toCharArray());
         credentials = provider.getCredentials(
                 new AuthScope(null, HttpHeader.HOST_LC, 80, realm, scheme), null);
         assertEquals("new username", credentials.getUserPrincipal().getName());
-        assertEquals("other password", String.valueOf(credentials.getPassword()));
+        assertEquals("other password", String.valueOf(HttpClientConverter.getPassword(credentials)));
     }
 
     /**
@@ -88,7 +89,7 @@ public class DefaultCredentialsProviderTest extends SimpleWebTestCase {
         Credentials credentials = provider.getCredentials(
                 new AuthScope(null, HttpHeader.HOST_LC, 80, realm, scheme), null);
         assertEquals("username", credentials.getUserPrincipal().getName());
-        assertEquals("password", String.valueOf(credentials.getPassword()));
+        assertEquals("password", String.valueOf(HttpClientConverter.getPassword(credentials)));
 
         provider.removeCredentials(new AuthScope(null, HttpHeader.HOST_LC, 80, realm, scheme));
 
@@ -111,6 +112,6 @@ public class DefaultCredentialsProviderTest extends SimpleWebTestCase {
         final Credentials credentials = provider.getCredentials(
                 new AuthScope(null, HttpHeader.HOST_LC, 80, realm, scheme), null);
         assertEquals("username", credentials.getUserPrincipal().getName());
-        assertNull(credentials.getPassword());
+        assertNull(HttpClientConverter.getPassword(credentials));
     }
 }

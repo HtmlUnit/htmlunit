@@ -14,8 +14,6 @@
  */
 package org.htmlunit.javascript.host.security;
 
-import java.util.Arrays;
-
 import org.htmlunit.corejs.javascript.ScriptableObject;
 import org.htmlunit.corejs.javascript.VarScope;
 import org.htmlunit.corejs.javascript.typedarrays.NativeArrayBuffer;
@@ -50,19 +48,22 @@ final class ArrayBuffers {
     @SuppressWarnings("PMD.ReturnEmptyCollectionRatherThanNull") // null signals the wrong type
     static byte[] toBytes(final Object value) {
         if (value instanceof NativeArrayBuffer buffer) {
-            if (buffer.isDetached()) {
-                return new byte[0];
-            }
-            return Arrays.copyOf(buffer.getBuffer(), buffer.getLength());
+            return toBytes(buffer, 0, buffer.getLength());
         }
         if (value instanceof NativeArrayBufferView view) {
-            if (view.getBuffer().isDetached()) {
-                return new byte[0];
-            }
-            return Arrays.copyOfRange(view.getBuffer().getBuffer(),
-                    view.getByteOffset(), view.getByteOffset() + view.getByteLength());
+            return toBytes(view.getBuffer(), view.getByteOffset(), view.getByteLength());
         }
         return null;
+    }
+
+    private static byte[] toBytes(final NativeArrayBuffer buffer, final int offset, final int length) {
+        if (length == 0 || buffer.isDetached()) {
+            return new byte[0];
+        }
+        final byte[] bytes = new byte[length];
+        // this is a duplicate, the position of the buffer is not changed
+        buffer.getByteBuffer().position(offset).get(bytes);
+        return bytes;
     }
 
     /**

@@ -62,6 +62,7 @@ public final class HtmlUnitCookieStore implements CookieStore, Serializable {
      * {@inheritDoc}
      */
     @Override
+    @SuppressWarnings("deprecation") // still abstract in HttpClient 5
     public boolean clearExpired(final Date date) {
         return manager_.clearExpired(date);
     }

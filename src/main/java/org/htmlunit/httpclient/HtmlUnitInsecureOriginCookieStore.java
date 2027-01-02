@@ -14,6 +14,7 @@
  */
 package org.htmlunit.httpclient;
 
+import java.time.Instant;
 import java.util.Date;
 import java.util.List;
 
@@ -65,7 +66,16 @@ public final class HtmlUnitInsecureOriginCookieStore implements CookieStore {
      * {@inheritDoc}
      */
     @Override
+    @SuppressWarnings("deprecation") // not used by us, but still abstract in HttpClient 5
     public boolean clearExpired(final Date date) {
+        return clearExpired(date == null ? null : date.toInstant());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public boolean clearExpired(final Instant date) {
         return delegate_.clearExpired(date);
     }
 

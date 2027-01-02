@@ -862,7 +862,8 @@ public class HttpWebConnection implements WebConnection {
                 final Credentials credentials = getSocksCredentials(webRequest);
                 key = new ClientKey(webRequest.getProxyHost(), webRequest.getProxyPort(),
                         credentials == null ? null : credentials.getUserPrincipal().getName(),
-                        credentials == null ? null : String.valueOf(credentials.getPassword()), http1);
+                        credentials == null ? null : String.valueOf(HttpClientConverter.getPassword(credentials)),
+                        http1);
             }
 
             CloseableHttpAsyncClient httpClient = httpClients_.get(key);
@@ -959,7 +960,7 @@ public class HttpWebConnection implements WebConnection {
             final Credentials credentials = getSocksCredentials(webRequest);
             if (credentials != null) {
                 ioReactorConfig.setSocksProxyUsername(credentials.getUserPrincipal().getName());
-                ioReactorConfig.setSocksProxyPassword(String.valueOf(credentials.getPassword()));
+                ioReactorConfig.setSocksProxyPassword(String.valueOf(HttpClientConverter.getPassword(credentials)));
             }
         }
         builder.setIOReactorConfig(ioReactorConfig.build());

@@ -46,7 +46,7 @@ public class ProxyConfigTest extends SimpleWebTestCase {
      * The old method with the wrong name.
      */
     @Test
-    @SuppressWarnings("deprecation")
+    @SuppressWarnings("removal")
     public void schemeDeprecated() {
         final ProxyConfig proxyConfig = new ProxyConfig("proxy", 8080, null);
         proxyConfig.setProxyPort("https");

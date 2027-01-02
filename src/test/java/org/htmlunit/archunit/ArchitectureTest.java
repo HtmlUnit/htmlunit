@@ -103,6 +103,33 @@ public class ArchitectureTest {
         .should().dependOnClassesThat().resideInAnyPackage("java.awt..");
 
     /**
+     * Do not call our own deprecated methods (this includes core-js, neko, cssparser, ...);
+     * the deprecated methods itself are allowed to do this.
+     */
+    @ArchTest
+    public static final ArchRule deprecatedMethodsRule = noClasses()
+        .that(new DescribedPredicate<JavaClass>("are part of this project") {
+            @Override
+            public boolean test(final JavaClass clazz) {
+                // the classes of the libraries are loaded from a jar
+                return clazz.getSource().map(source -> "file".equals(source.getUri().getScheme())).orElse(false);
+            }
+        })
+        .should().callCodeUnitWhere(new DescribedPredicate<JavaCall<?>>("the HtmlUnit method is deprecated") {
+            @Override
+            public boolean test(final JavaCall<?> call) {
+                return call.getTargetOwner().getPackageName().startsWith("org.htmlunit")
+                        && call.getTarget().resolveMember().map(this::isDeprecated).orElse(false)
+                        && !isDeprecated(call.getOrigin());
+            }
+
+            private boolean isDeprecated(final JavaCodeUnit codeUnit) {
+                return codeUnit.isAnnotatedWith(Deprecated.class)
+                        || codeUnit.getOwner().isAnnotatedWith(Deprecated.class);
+            }
+        });
+
+    /**
      * Do not use org.apache.commons.lang3.StringUtils.isEmpty(CharSequence).
      */
     @ArchTest

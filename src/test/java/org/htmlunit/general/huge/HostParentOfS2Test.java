@@ -16,7 +16,6 @@ package org.htmlunit.general.huge;
 
 import java.util.Collection;
 
-import org.apache.commons.lang3.StringUtils;
 import org.htmlunit.junit.annotation.Alerts;
 import org.htmlunit.junit.annotation.HtmlUnitNYI;
 import org.junit.jupiter.params.provider.Arguments;
@@ -39,7 +38,7 @@ public class HostParentOfS2Test extends HostParentOf {
     public static Collection<Arguments> data() throws Exception {
         return HostParentOf.data(input -> {
             final char ch = Character.toUpperCase(input.charAt(0));
-            return ch == 'S' && StringUtils.compareIgnoreCase(input, "SVGG") >= 0;
+            return ch == 'S' && input.compareToIgnoreCase("SVGG") >= 0;
         });
     }
 

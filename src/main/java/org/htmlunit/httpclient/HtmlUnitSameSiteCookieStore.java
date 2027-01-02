@@ -118,7 +118,16 @@ public final class HtmlUnitSameSiteCookieStore implements CookieStore {
      * {@inheritDoc}
      */
     @Override
+    @SuppressWarnings("deprecation") // not used by us, but still abstract in HttpClient 5
     public boolean clearExpired(final Date date) {
+        return clearExpired(date == null ? null : date.toInstant());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public boolean clearExpired(final Instant date) {
         return delegate_.clearExpired(date);
     }
 

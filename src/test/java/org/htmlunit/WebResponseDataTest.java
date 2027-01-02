@@ -30,7 +30,6 @@ import java.util.Map;
 
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
-import org.apache.commons.lang3.StringUtils;
 import org.htmlunit.html.HtmlPage;
 import org.htmlunit.http.HttpStatus;
 import org.htmlunit.util.ArrayUtils;
@@ -71,7 +70,7 @@ public class WebResponseDataTest extends WebServerTestCase {
         final WebResponseData data = new WebResponseData(zippedContent,
                 HttpStatus.OK_200, HttpStatus.OK_200_MSG, headers);
         final String body = new String(data.getBody(), UTF_8);
-        assertTrue(StringUtils.contains(body, "Test"));
+        assertTrue(body.contains("Test"));
 
         final WebResponse response = new WebResponse(data, new URL("http://test.com"), HttpMethod.GET, 1000);
         assertEquals(body, response.getContentAsString(UTF_8));
@@ -120,7 +119,7 @@ public class WebResponseDataTest extends WebServerTestCase {
         final WebResponseData data = new WebResponseData(zippedContent,
                 HttpStatus.OK_200, HttpStatus.OK_200_MSG, headers);
         final String body = new String(data.getBody(), UTF_8);
-        assertTrue(StringUtils.contains(body, "Test"));
+        assertTrue(body.contains("Test"));
 
         final WebResponse response = new WebResponse(data, new URL("http://test.com"), HttpMethod.GET, 1000);
         assertEquals(body, response.getContentAsString(UTF_8));
@@ -167,7 +166,7 @@ public class WebResponseDataTest extends WebServerTestCase {
         final WebResponseData data = new WebResponseData(zippedContent,
                 HttpStatus.OK_200, HttpStatus.OK_200_MSG, headers);
         final String body = new String(data.getBody(), UTF_8);
-        assertTrue(StringUtils.contains(body, "Test"));
+        assertTrue(body.contains("Test"));
 
         final WebResponse response = new WebResponse(data, new URL("http://test.com"), HttpMethod.GET, 1000);
         assertEquals(body, response.getContentAsString(UTF_8));
@@ -218,7 +217,7 @@ public class WebResponseDataTest extends WebServerTestCase {
         final WebResponseData data = new WebResponseData(zippedContent,
                 HttpStatus.OK_200, HttpStatus.OK_200_MSG, headers);
         final String body = new String(data.getBody(), UTF_8);
-        assertTrue(StringUtils.contains(body, "Test"));
+        assertTrue(body.contains("Test"));
 
         final WebResponse response = new WebResponse(data, new URL("http://test.com"), HttpMethod.GET, 1000);
         assertEquals(body, response.getContentAsString(UTF_8));

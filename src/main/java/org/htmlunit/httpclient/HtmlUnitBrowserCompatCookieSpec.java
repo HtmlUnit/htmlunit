@@ -19,7 +19,6 @@ import static org.htmlunit.BrowserVersionFeatures.HTTP_COOKIE_HOST_PREFIX_PATH_A
 
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.BitSet;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
@@ -328,8 +327,8 @@ public class HtmlUnitBrowserCompatCookieSpec extends CookieSpecBase {
 
         // IMPORTANT!
         // These private static variables must be treated as immutable and never exposed outside this class
-        private static final BitSet TOKEN_DELIMS = Tokenizer.INIT_BITSET('=', PARAM_DELIMITER);
-        private static final BitSet VALUE_DELIMS = Tokenizer.INIT_BITSET(PARAM_DELIMITER);
+        private static final Tokenizer.Delimiter TOKEN_DELIMS = Tokenizer.delimiters('=', PARAM_DELIMITER);
+        private static final Tokenizer.Delimiter VALUE_DELIMS = Tokenizer.delimiters(PARAM_DELIMITER);
 
         private static final Tokenizer TOKENIZER = Tokenizer.INSTANCE;
 

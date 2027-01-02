@@ -890,7 +890,7 @@ public class CacheTest extends SimpleWebTestCase {
      * The deprecated way to store an object.
      */
     @Test
-    @SuppressWarnings("deprecation")
+    @SuppressWarnings("removal")
     public void getCachedObject() {
         final Map<String, String> headers = new HashMap<>();
         headers.put(CACHE_CONTROL, "max-age=600");

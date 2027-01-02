@@ -29,9 +29,9 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
 import org.apache.commons.io.IOUtils;
-import org.apache.commons.lang3.StringUtils;
 import org.htmlunit.HttpHeader;
 import org.htmlunit.WebServerTestCase;
 import org.htmlunit.WebTestCase;
@@ -145,7 +145,8 @@ public class PrimitiveWebServer implements Closeable {
                                 break;
                             }
                         }
-                        final int contentLengthPos = StringUtils.indexOfIgnoreCase(requestString, HttpHeader.CONTENT_LENGTH);
+                        final int contentLengthPos = requestString.toLowerCase(Locale.ROOT)
+                                                                .indexOf(HttpHeader.CONTENT_LENGTH_LC);
                         if (contentLengthPos > -1) {
                             final int endPos = requestString.indexOf('\n', contentLengthPos + 16);
                             final String toParse = requestString.substring(contentLengthPos + 16, endPos);

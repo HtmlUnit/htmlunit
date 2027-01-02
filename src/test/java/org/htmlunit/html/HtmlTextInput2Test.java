@@ -575,7 +575,7 @@ public class HtmlTextInput2Test extends SimpleWebTestCase {
         assertEquals(getExpectedAlerts()[1], input.getValueAttribute());
         assertEquals(getExpectedAlerts()[2], input.getValue());
 
-        input.changeType("hidden", true);
+        input.changeType("hidden");
         assertEquals(getExpectedAlerts()[0], input.getType());
         assertEquals(getExpectedAlerts()[1], input.getValueAttribute());
         assertEquals(getExpectedAlerts()[2], input.getValue());

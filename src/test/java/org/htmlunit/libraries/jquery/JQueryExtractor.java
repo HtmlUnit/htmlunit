@@ -73,7 +73,7 @@ public final class JQueryExtractor {
         // final Class<? extends WebDriverTestCase> testClass = JQuery1x12x4Test.class;
         final Class<? extends WebDriverTestCase> testClass = JQuery3x3x1Test.class;
 
-        final String version = (String) MethodUtils.invokeExactMethod(testClass.newInstance(), "getVersion");
+        final String version = (String) MethodUtils.invokeExactMethod(testClass.getDeclaredConstructor().newInstance(), "getVersion");
         final File baseDir = new File("src/test/resources/libraries/jQuery/" + version + "/expectations");
 
         for (final String browser : new String[] {"CHROME", "EDGE", "FF", "FF-ESR"}) {

@@ -27,6 +27,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
+import org.apache.hc.client5.http.auth.Credentials;
+import org.apache.hc.client5.http.auth.UsernamePasswordCredentials;
 import org.apache.hc.client5.http.cookie.Cookie;
 import org.apache.hc.client5.http.cookie.CookieOrigin;
 import org.apache.hc.client5.http.cookie.CookieSpec;
@@ -356,5 +358,19 @@ public final class HttpClientConverter {
         }
 
         return httpClientCookie;
+    }
+
+    /**
+     * Returns the password of the credentials.
+     *
+     * @param credentials the credentials
+     * @return the password or {@code null}
+     */
+    @SuppressWarnings("deprecation") // there is no replacement for the other types (e.g. NTCredentials)
+    public static char[] getPassword(final Credentials credentials) {
+        if (credentials instanceof UsernamePasswordCredentials usernamePassword) {
+            return usernamePassword.getUserPassword();
+        }
+        return credentials.getPassword();
     }
 }
