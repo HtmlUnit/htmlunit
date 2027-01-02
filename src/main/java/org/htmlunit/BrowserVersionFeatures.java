@@ -503,6 +503,10 @@ public enum BrowserVersionFeatures {
     @BrowserFeature({CHROME, EDGE})
     JS_INPUT_CHANGE_TYPE_IGNORES_DEFAULT_VALUE,
 
+    /** The value of a color input can be any css color (e.g. 'red'); it is converted to the hexadecimal notation. */
+    @BrowserFeature({CHROME, EDGE})
+    JS_INPUT_COLOR_ACCEPTS_CSS_COLOR,
+
     /** FF accepts all chars. */
     @BrowserFeature({FF, FF_ESR})
     JS_INPUT_NUMBER_ACCEPT_ALL,

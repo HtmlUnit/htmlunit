@@ -41,6 +41,7 @@ import org.htmlunit.util.NameValuePair;
 import org.htmlunit.util.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.w3c.dom.Attr;
 
 /**
  * Wrapper for the HTML element "input".
@@ -1216,11 +1217,38 @@ public abstract class HtmlInput extends HtmlElement implements DisabledElement, 
     @Override
     public void removeAttribute(final String attributeName) {
         final String oldType = getAttributeDirect(TYPE_ATTRIBUTE);
+        final boolean valueRemoved = VALUE_ATTRIBUTE.equalsIgnoreCase(attributeName) && hasAttribute(VALUE_ATTRIBUTE);
         super.removeAttribute(attributeName);
+        if (valueRemoved) {
+            valueAttributeRemoved();
+        }
 
         if (TYPE_ATTRIBUTE.equalsIgnoreCase(attributeName) && !"text".equals(getKnownType(oldType))) {
             replaceByType(null).adjustValueAfterTypeChange(this, oldType);
         }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Attr setAttributeNode(final Attr attribute) {
+        final Attr result = super.setAttributeNode(attribute);
+        if (VALUE_ATTRIBUTE.equals(attribute.getName())) {
+            valueAttributeChanged(attribute.getValue(), isValueDirty_ && hasOwnValue());
+        }
+        return result;
+    }
+
+    /**
+     * Called after the value attribute was removed.
+     */
+    void valueAttributeRemoved() {
+        valueAttributeChanged("", isValueDirty_ && hasOwnValue());
+    }
+
+    private boolean hasOwnValue() {
+        return hasOwnValue(getKnownType(getAttributeDirect(TYPE_ATTRIBUTE)));
     }
 
     /**

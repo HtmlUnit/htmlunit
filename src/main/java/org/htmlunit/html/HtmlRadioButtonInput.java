@@ -435,4 +435,12 @@ public class HtmlRadioButtonInput extends HtmlInput implements LabelableElement 
     void checkedTakenOver() {
         uncheckOthers();
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    void valueAttributeRemoved() {
+        setRawValue(DEFAULT_VALUE);
+    }
 }

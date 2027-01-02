@@ -1197,4 +1197,103 @@ public final class HtmlInput3Test extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"text / 5 ", "number / 5 ", "range 50/ 5 50", "color #000000/ #111111 #000000",
+                "search / 5 ", "password / 5 ", "checkbox on/ 5 on", "radio on/ 5 on", "hidden / 5 ",
+                "submit / 5 ", "button / 5 "})
+    public void valueAttributeRemoved() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='d'></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "function input(type, attribs) {\n"
+            + "  var d = document.getElementById('d');\n"
+            + "  d.innerHTML = '<input type=\"' + type + '\" ' + attribs + '>';\n"
+            + "  return d.firstChild;\n"
+            + "}\n"
+            + "function val(type) {\n"
+            + "  return type === 'color' ? '#111111' : '5';\n"
+            + "}\n"
+            + "['text', 'number', 'range', 'color', 'search', 'password', 'checkbox', 'radio', 'hidden', 'submit', 'button'].forEach(function(type) {\n"
+            + "  var i = input(type, 'value=\"' + val(type) + '\"');\n"
+            + "  i.removeAttribute('value');\n"
+            + "  var s = type + ' ' + i.value + '/' + i.defaultValue;\n"
+            + "  i.setAttribute('value', val(type));\n"
+            + "  s += ' ' + i.value;\n"
+            + "  i.removeAttributeNode(i.getAttributeNode('value'));\n"
+            + "  log(s + ' ' + i.value);\n"
+            + "});\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"text 5", "number 5", "range 5", "color #111111", "search 5", "password 5", "checkbox on",
+                "radio on", "hidden ", "submit ", "button "})
+    public void valueAttributeRemovedAfterSetValue() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='d'></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "function input(type, attribs) {\n"
+            + "  var d = document.getElementById('d');\n"
+            + "  d.innerHTML = '<input type=\"' + type + '\" ' + attribs + '>';\n"
+            + "  return d.firstChild;\n"
+            + "}\n"
+            + "function val(type) {\n"
+            + "  return type === 'color' ? '#111111' : '5';\n"
+            + "}\n"
+            + "['text', 'number', 'range', 'color', 'search', 'password', 'checkbox', 'radio', 'hidden', 'submit', 'button'].forEach(function(type) {\n"
+            + "  var i = input(type, '');\n"
+            + "  i.value = val(type);\n"
+            + "  i.setAttribute('value', val(type));\n"
+            + "  i.removeAttribute('value');\n"
+            + "  log(type + ' ' + i.value);\n"
+            + "});\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"text 5", "number 5", "range 5", "color #111111", "search 5", "password 5", "checkbox 5",
+                "radio 5", "hidden 5", "submit 5", "button 5"})
+    public void valueAttributeNode() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='d'></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "function input(type, attribs) {\n"
+            + "  var d = document.getElementById('d');\n"
+            + "  d.innerHTML = '<input type=\"' + type + '\" ' + attribs + '>';\n"
+            + "  return d.firstChild;\n"
+            + "}\n"
+            + "function val(type) {\n"
+            + "  return type === 'color' ? '#111111' : '5';\n"
+            + "}\n"
+            + "['text', 'number', 'range', 'color', 'search', 'password', 'checkbox', 'radio', 'hidden', 'submit', 'button'].forEach(function(type) {\n"
+            + "  var i = input(type, '');\n"
+            + "  var a = document.createAttribute('value');\n"
+            + "  a.value = val(type);\n"
+            + "  i.setAttributeNode(a);\n"
+            + "  log(type + ' ' + i.value);\n"
+            + "});\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }
