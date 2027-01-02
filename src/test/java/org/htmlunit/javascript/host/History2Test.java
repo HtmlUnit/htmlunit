@@ -1459,7 +1459,7 @@ public class History2Test extends WebDriverTestCase {
     }
 
     /**
-     * history.back() and history.forward() to another document unload the current page;
+     * Method history.back() and history.forward() to another document unload the current page;
      * the beforeunload event is fired.
      * HtmlUnit: the page restored from the history cache lost its JavaScript state (and the
      * event listeners); therefore the last event (fired by this page) is missing.
