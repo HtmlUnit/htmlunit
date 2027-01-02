@@ -109,7 +109,7 @@ public class DomElement extends DomNamespaceNode implements Element {
      *             {@link #ATTRIBUTE_NOT_DEFINED}, check this with {@code value.isEmpty()} after
      *             the check for {@link #ATTRIBUTE_NOT_DEFINED}
      */
-    @Deprecated
+    @Deprecated(since = "5.8.0", forRemoval = true)
     public static final String ATTRIBUTE_VALUE_EMPTY = new String();
 
     /** The map holding the attributes, keyed by name. */

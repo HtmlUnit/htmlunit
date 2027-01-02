@@ -27,7 +27,7 @@ import org.htmlunit.xpath.xml.utils.PrefixResolver;
  *
  * @deprecated as of version 6.0.0; the function is called by the XPath functions of the document directly
  */
-@Deprecated
+@Deprecated(since = "6.0.0", forRemoval = true)
 public class NativeFunctionPrefixResolver implements PrefixResolver {
 
     private final NativeFunction resolverFn_;

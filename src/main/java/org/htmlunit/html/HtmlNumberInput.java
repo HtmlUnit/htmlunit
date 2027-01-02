@@ -37,7 +37,6 @@ import org.htmlunit.util.StringUtils;
  */
 public class HtmlNumberInput extends HtmlSelectableTextInput implements LabelableElement {
 
-    private static final char[] VALID_INT_CHARS = "0123456789-".toCharArray();
     private static final char[] VALID_CHARS = "0123456789-+.eE".toCharArray();
 
     /**

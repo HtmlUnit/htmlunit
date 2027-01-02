@@ -1219,17 +1219,6 @@ public class Document extends Node {
     }
 
     /**
-     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
-     *
-     * Called from the HTMLParser if an 'X-UA-Compatible' meta tag found.
-     * @param documentMode the mode forced by the meta tag
-     */
-    public void forceDocumentMode(final int documentMode) {
-        documentMode_ = documentMode;
-        compatMode_ = documentMode == 5 ? "BackCompat" : "CSS1Compat";
-    }
-
-    /**
      * Returns the first element within the document that matches the specified group of selectors.
      * @param selectors the selectors
      * @return null if no matches are found; otherwise, it returns the first matching element
@@ -3068,7 +3057,7 @@ public class Document extends Node {
      */
     @JsxGetter
     public Function getOnmouseenter() {
-        return getEventHandler(Event.TYPE_MOUDEENTER);
+        return getEventHandler(Event.TYPE_MOUSEENTER);
     }
 
     /**
@@ -3077,7 +3066,7 @@ public class Document extends Node {
      */
     @JsxSetter
     public void setOnmouseenter(final Object onmouseenter) {
-        setEventHandler(Event.TYPE_MOUDEENTER, onmouseenter);
+        setEventHandler(Event.TYPE_MOUSEENTER, onmouseenter);
     }
 
     /**

@@ -1969,7 +1969,10 @@ public class JavaScriptEngine implements AbstractJavaScriptEngine<Script> {
      * @param cx the context or null
      * @param arrayLike the {@link Scriptable} to iterate
      * @param consumer the {@link Consumer} to call
+     *
+     * @deprecated as of version 6.0.0; this is no longer used by HtmlUnit
      */
+    @Deprecated(since = "6.0.0", forRemoval = true)
     public static void iterateArrayLike(final Context cx, final Scriptable arrayLike, final Consumer<Object> consumer) {
         final Context context = cx == null ? Context.getCurrentContext() : cx;
 

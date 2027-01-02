@@ -384,7 +384,10 @@ public final class UrlUtils {
      *
      * @param anchor the anchor string to encode and escape
      * @return the encoded and escaped anchor string
+     *
+     * @deprecated as of version 6.0.0; use {@link #encodeHash(String)} instead
      */
+    @Deprecated(since = "6.0.0", forRemoval = true)
     public static String encodeAnchor(final String anchor) {
         if (anchor == null) {
             return null;

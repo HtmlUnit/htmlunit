@@ -330,7 +330,7 @@ public class Cache implements Serializable {
      *
      * @deprecated as of version 6.0.0; use {@link #getCachedContent(WebResponse, Class, String)} instead
      */
-    @Deprecated
+    @Deprecated(since = "6.0.0", forRemoval = true)
     public Object getCachedObject(final WebRequest request) {
         final Entry entry = getEntry(request);
         if (entry == null || !isFresh(entry)) {

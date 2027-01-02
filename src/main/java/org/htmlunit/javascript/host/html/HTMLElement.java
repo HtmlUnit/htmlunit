@@ -640,7 +640,10 @@ public class HTMLElement extends Element {
      * to {@link #getParent()} except that it skips XML nodes.
      * @return the parent HTML element
      * @see #getParent()
+     *
+     * @deprecated as of version 6.0.0; this is no longer used by HtmlUnit
      */
+    @Deprecated(since = "6.0.0", forRemoval = true)
     public HTMLElement getParentHTMLElement() {
         Node parent = getParent();
         while (parent != null && !(parent instanceof HTMLElement)) {
@@ -2534,7 +2537,7 @@ public class HTMLElement extends Element {
      */
     @JsxGetter
     public Function getOnmouseenter() {
-        return getEventHandler(Event.TYPE_MOUDEENTER);
+        return getEventHandler(Event.TYPE_MOUSEENTER);
     }
 
     /**
@@ -2543,7 +2546,7 @@ public class HTMLElement extends Element {
      */
     @JsxSetter
     public void setOnmouseenter(final Object onmouseenter) {
-        setEventHandler(Event.TYPE_MOUDEENTER, onmouseenter);
+        setEventHandler(Event.TYPE_MOUSEENTER, onmouseenter);
     }
 
     /**

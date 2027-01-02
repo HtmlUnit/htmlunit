@@ -365,7 +365,10 @@ public abstract class DomNode implements Cloneable, Serializable, Node {
      *
      * @param nodes the nodes to check
      * @return {@code true} if this node is an ancestor of the specified nodes
+     *
+     * @deprecated as of version 6.0.0; use {@link #isAncestorOf(DomNode)} instead
      */
+    @Deprecated(since = "6.0.0", forRemoval = true)
     public boolean isAncestorOfAny(final DomNode... nodes) {
         for (final DomNode node : nodes) {
             if (isAncestorOf(node)) {
@@ -1511,28 +1514,6 @@ public abstract class DomNode implements Cloneable, Serializable, Node {
 
             exParent.insertBefore(newNode, exNextSibling);
         }
-    }
-
-    /**
-     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
-     *
-     * Quietly removes this node and moves its children to the specified destination. "Quietly" means
-     * that no node events are fired. This method is not appropriate for most use cases. It should
-     * only be used in specific cases for HTML parsing hackery.
-     *
-     * @param destination the node to which this node's children should be moved before this node is removed
-     */
-    public void quietlyRemoveAndMoveChildrenTo(final DomNode destination) {
-        if (destination.getPage() != getPage()) {
-            throw new RuntimeException("Cannot perform quiet move on nodes from different pages.");
-        }
-        for (final DomNode child : getChildren()) {
-            if (child != destination) {
-                child.basicRemove();
-                destination.basicAppend(child);
-            }
-        }
-        basicRemove();
     }
 
     /**

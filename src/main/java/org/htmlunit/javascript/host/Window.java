@@ -4012,7 +4012,7 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
      */
     @JsxGetter
     public Function getOnmouseenter() {
-        return getEventHandler(Event.TYPE_MOUDEENTER);
+        return getEventHandler(Event.TYPE_MOUSEENTER);
     }
 
     /**
@@ -4021,7 +4021,7 @@ public class Window extends EventTarget implements WindowOrWorkerGlobalScope, Au
      */
     @JsxSetter
     public void setOnmouseenter(final Object onmouseenter) {
-        setHandlerForJavaScript(Event.TYPE_MOUDEENTER, onmouseenter);
+        setHandlerForJavaScript(Event.TYPE_MOUSEENTER, onmouseenter);
     }
 
     /**

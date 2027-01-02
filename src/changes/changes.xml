@@ -9,6 +9,13 @@
     <body>
         <release version="6.0.0" date="xxxx xx, 2026" description="HttpClient 5, HTTP/2, JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="update" dev="rbri">
+                BrowserVersion.getPixesPerChar() (deprecated since 5.3.0) removed.
+                The unused internal methods Document.forceDocumentMode(), DomNode.quietlyRemoveAndMoveChildrenTo(), and
+                HtmlScript.resetExecuted() are removed.
+                NotYetImplementedException, Event.TYPE_MOUDEENTER (use TYPE_MOUSEENTER), and some methods no longer used by
+                HtmlUnit are deprecated.
+            </action>
+            <action type="update" dev="rbri">
                 Documentation: outdated versions and links fixed, migration guide for the script lock added.
             </action>
             <action type="fix" dev="rbri">
