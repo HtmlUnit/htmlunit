@@ -843,18 +843,22 @@ public class Document extends Node {
      * @return the new HTML element, or NOT_FOUND if the tag is not supported
      */
     @JsxFunction
-    public HtmlUnitScriptable createElementNS(final String namespaceURI, final String qualifiedName) {
-        if ("http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul".equals(namespaceURI)) {
+    public HtmlUnitScriptable createElementNS(final Object namespaceURI, final String qualifiedName) {
+        // null, undefined, and the empty string: no namespace
+        final String namespace = namespaceURI == null || JavaScriptEngine.isUndefined(namespaceURI)
+                                        || "".equals(namespaceURI)
+                                    ? null : JavaScriptEngine.toString(namespaceURI);
+        if ("http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul".equals(namespace)) {
             throw JavaScriptEngine.typeError("XUL not available");
         }
 
         final org.w3c.dom.Element element;
-        if (Html.XHTML_NAMESPACE.equals(namespaceURI)
-                || Html.SVG_NAMESPACE.equals(namespaceURI)) {
-            element = getPage().createElementNS(namespaceURI, qualifiedName);
+        if (Html.XHTML_NAMESPACE.equals(namespace)
+                || Html.SVG_NAMESPACE.equals(namespace)) {
+            element = getPage().createElementNS(namespace, qualifiedName);
         }
         else {
-            element = new DomElement(namespaceURI, qualifiedName, getPage(), null);
+            element = new DomElement(namespace, qualifiedName, getPage(), null);
         }
         return getScriptableFor(element);
     }
@@ -889,11 +893,7 @@ public class Document extends Node {
      */
     @JsxFunction
     public HTMLCollection getElementsByTagNameNS(final Object namespaceURI, final String localName) {
-        final HTMLCollection elements = new HTMLCollection(getDomNodeOrDie(), false);
-        elements.setIsMatchingPredicate(
-                (Predicate<DomNode> & Serializable)
-                node -> localName.equals(node.getLocalName()));
-        return elements;
+        return getElementsByTagNameNSImpl(namespaceURI, localName);
     }
 
     /**

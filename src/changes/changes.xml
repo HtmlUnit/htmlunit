@@ -9,6 +9,11 @@
     <body>
         <release version="6.0.0" date="xxxx xx, 2026" description="HttpClient 5, HTTP/2, JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                document.getElementsByTagNameNS() respects the namespace; '*' as local name returns the elements with any name.
+                getElementsByTagNameNS(): the empty string selects the elements without a namespace.
+                document.createElementNS(): null, undefined, and the empty string create an element without a namespace.
+            </action>
+            <action type="fix" dev="rbri">
                 Radio button: if the click event is canceled by preventDefault(), the state of the whole group is restored;
                 the radio button checked before is checked again.
                 Radio button and checkbox: no input and change events if the click event is canceled by preventDefault().

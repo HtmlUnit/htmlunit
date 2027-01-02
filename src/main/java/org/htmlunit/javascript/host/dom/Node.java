@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 import org.htmlunit.SgmlPage;
@@ -1344,5 +1345,27 @@ public class Node extends EventTarget {
         final WebWindow window = page.getEnclosingWindow();
         // the xml documents created by a script know the window of the script, but they are not shown there
         return window == null || page instanceof XmlPage && window.getEnclosedPage() != page;
+    }
+
+    /**
+     * Implementation of getElementsByTagNameNS() for documents and elements.
+     *
+     * @param namespaceURI the namespace or '*' for all namespaces; null and the empty string
+     *        select the elements without a namespace
+     * @param localName the local name or '*' for all names
+     * @return the live collection of the matching descendants
+     */
+    protected HTMLCollection getElementsByTagNameNSImpl(final Object namespaceURI, final String localName) {
+        final String namespace = namespaceURI == null || JavaScriptEngine.isUndefined(namespaceURI)
+                                    ? "" : JavaScriptEngine.toString(namespaceURI);
+        final boolean anyNamespace = "*".equals(namespace);
+        final boolean anyName = "*".equals(localName);
+
+        final HTMLCollection elements = new HTMLCollection(getDomNodeOrDie(), false);
+        elements.setIsMatchingPredicate(
+                (Predicate<DomNode> & Serializable)
+                node -> (anyNamespace || namespace.equals(Objects.toString(node.getNamespaceURI(), "")))
+                            && (anyName || localName.equals(node.getLocalName())));
+        return elements;
     }
 }
