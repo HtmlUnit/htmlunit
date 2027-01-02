@@ -1938,4 +1938,156 @@ public class HTMLScriptElementTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * An inline script added while an external one is loading is executed immediately (like jQuery.globalEval()).
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"inline", "end", "ext"})
+    public void addedInlineScriptExternalPending() throws Exception {
+        pendingExternalScript(true,
+                "addExternal();\n"
+                + "addInline(\"log('inline')\");\n"
+                + "log('end');\n");
+    }
+
+    /**
+     * The external script is not executed in the middle of the running script.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"inline", "end", "ext"})
+    public void addedInlineScriptAsyncExternalPending() throws Exception {
+        pendingExternalScript(true,
+                "addExternal(true);\n"
+                + "addInline(\"log('inline')\");\n"
+                + "log('end');\n");
+    }
+
+    /**
+     * An inline script adds another one.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1", "2", "end", "ext"})
+    public void addedInlineScriptNestedExternalPending() throws Exception {
+        pendingExternalScript(true,
+                "addExternal();\n"
+                + "addInline(\"addInline('log(1)'); log(2);\");\n"
+                + "log('end');\n");
+    }
+
+    /**
+     * The inline script is part of the added element.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"inline", "end", "ext"})
+    public void addedInlineScriptInsideDivExternalPending() throws Exception {
+        pendingExternalScript(true,
+                "addExternal();\n"
+                + "const div = document.createElement('div');\n"
+                + "const script = document.createElement('script');\n"
+                + "script.text = \"log('inline')\";\n"
+                + "div.appendChild(script);\n"
+                + "document.body.appendChild(div);\n"
+                + "log('end');\n");
+    }
+
+    /**
+     * An inline svg script.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"inline", "end", "ext"})
+    public void addedInlineSvgScriptExternalPending() throws Exception {
+        pendingExternalScript(true,
+                "addExternal();\n"
+                + "const script = document.createElementNS('http://www.w3.org/2000/svg', 'script');\n"
+                + "script.textContent = \"log('inline')\";\n"
+                + "document.body.appendChild(script);\n"
+                + "log('end');\n");
+    }
+
+    /**
+     * The external script is not lost.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"inline", "end", "ext"})
+    public void contextualFragmentScriptExternalPending() throws Exception {
+        pendingExternalScript(true,
+                "addExternal();\n"
+                + "const html = \"<script>log('inline')<\" + '/script>';\n"
+                + "const fragment = document.createRange().createContextualFragment(html);\n"
+                + "document.body.appendChild(fragment);\n"
+                + "log('end');\n");
+    }
+
+    /**
+     * The external script does not block the parser.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"true", "end", "ext"})
+    public void documentWriteExternalPending() throws Exception {
+        pendingExternalScript(false,
+                "addExternal();\n"
+                + "document.write(\"<p id='written'>text</p>\");\n"
+                + "log(document.getElementById('written') != null);\n"
+                + "log('end');\n");
+    }
+
+    /**
+     * An inline script added by javascript never waits for the written external script.
+     *
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"inline", "end", "ext"})
+    public void addedInlineScriptWrittenExternalPending() throws Exception {
+        pendingExternalScript(false,
+                "document.write(\"<script src='delay200/ext.js'><\" + '/script>');\n"
+                + "addInline(\"log('inline')\");\n"
+                + "log('end');\n");
+    }
+
+    private void pendingExternalScript(final boolean onload, final String... lines) throws Exception {
+        final String script = String.join("", lines);
+        final String html = DOCTYPE_HTML
+            + "<html><head>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "  function addExternal(async) {\n"
+            + "    const script = document.createElement('script');\n"
+            + "    script.src = 'delay200/ext.js';\n"
+            + "    if (async) { script.setAttribute('async', ''); }\n"
+            + "    document.body.appendChild(script);\n"
+            + "  }\n"
+            + "  function addInline(code) {\n"
+            + "    const script = document.createElement('script');\n"
+            + "    script.text = code;\n"
+            + "    document.head.appendChild(script);\n"
+            + "  }\n"
+            + "</script>\n"
+            + "</head><body>\n"
+            + "<script>\n"
+            + (onload ? "window.onload = function() {\n" + script + "};\n" : script)
+            + "</script>\n"
+            + "</body></html>";
+
+        getMockWebConnection().setResponse(new URL(URL_FIRST, "delay200/ext.js"), "log('ext');",
+                MimeType.TEXT_JAVASCRIPT);
+
+        final WebDriver driver = loadPage2(html);
+        verifyTitle2(DEFAULT_WAIT_TIME, driver, getExpectedAlerts());
+    }
 }

@@ -9,6 +9,12 @@
     <body>
         <release version="6.0.0" date="xxxx xx, 2026" description="HttpClient 5, HTTP/2, JS Threading, docu, WebAuthn, styling, Bugfixes">
             <action type="fix" dev="rbri">
+                An inline script added by JavaScript (e.g. jQuery.globalEval()) and the content of document.write() no
+                longer wait for an external script added before by appendChild() (regression in 5.10.0). The external
+                script is executed after the running script, not in the middle of it, and it is no longer lost if
+                Range.createContextualFragment() is called in the meantime.
+            </action>
+            <action type="fix" dev="rbri">
                 neko-htmlunit: innerHTML, outerHTML, and insertAdjacentHTML() ignore the tags that are not valid inside
                 of a table, tbody, thead, tfoot, tr, or colgroup (e.g. a table inside of a tr) like the browsers.
             </action>

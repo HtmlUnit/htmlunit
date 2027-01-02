@@ -138,27 +138,35 @@ public final class ScriptElementSupport {
                 }
             }
             else if (postponed && !hasNoSrcAttrib) {
-                // external script written by document.write(); blocks the parser until executed
-                if (writeState != null) {
+                if (writeState != null && script.wasParserInserted()) {
+                    // external script written by document.write(); blocks the parser until executed
                     engine.addPostponedAction(writeState.registerParsingBlockingScript(action));
                 }
                 else {
+                    // scripts added by javascript (e.g. appendChild()) are not parser-blocking
                     engine.addPostponedAction(action);
                 }
             }
-            else if (postponed && writeState != null && writeState.postponeIfParserBlocked(action)) {
+            else if (postponed && writeState != null && script.wasParserInserted()
+                        && writeState.postponeIfParserBlocked(action)) {
                 // inline script written by document.write() while the parser
-                // is blocked by an external script
+                // is blocked by an external script; an inline script added by javascript
+                // is always executed immediately
                 LOG.debug("Execution of written inline script postponed; parser is blocked by an external script");
             }
             else {
                 final boolean parserScript = writeState != null && script.wasParserInserted();
+                // added by the running script (e.g. appendChild() or document.write()); this is different from
+                // the scripts of a document (e.g. in a frame) that is loaded while a script is running
+                final boolean addedByRunningScript = engine != null && engine.isScriptRunning()
+                        && (!parserScript || writeState.isInsertionPointDefined());
                 if (parserScript) {
                     writeState.enterParserScript();
                 }
                 try {
                     action.execute();
-                    if (engine != null) {
+                    // the postponed actions are processed at the end of the running script
+                    if (engine != null && !addedByRunningScript) {
                         engine.processPostponedActions();
                     }
                 }
