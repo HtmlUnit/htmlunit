@@ -28,7 +28,7 @@
             <item name="Releases" href="https://github.com/HtmlUnit/htmlunit/releases"/>
         </menu>
         <menu name="SourceForge.net">
-            <item name="Project Page" href="http://www.sourceforge.net/projects/htmlunit"/>
+            <item name="Project Page" href="https://sourceforge.net/projects/htmlunit"/>
             <item name="Download" href="https://sourceforge.net/projects/htmlunit/files/htmlunit/"/>
         </menu>
         <menu name="User Documentation">
@@ -63,6 +63,7 @@
         <menu name="Developer docs">
             <item name="Getting Latest Code" href="/gettingLatestCode.html"/>
             <item name="Development" href="/development.html"/>
+            <item name="Implementation hints" href="/implementation.html"/>
             <item name="Coding conventions" href="/codingConventions.html"/>
             <item name="Contributing to HtmlUnit" href="/contributing.html"/>
             <item name="Packaging a release" href="/packagingARelease.html"/>

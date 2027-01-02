@@ -67,9 +67,9 @@
                         </ol>
                     </li>
                     <li>Update the version number in <code>pom.xml</code>.</li>
-                    <li>Update the version number and release date in <code>src/site/xdoc/index.xml</code> (including the Maven dependency snippet).</li>
+                    <li>Update the version number and release date in <code>src/site/xdoc/index.xml</code> (including the Maven and the Gradle dependency snippet).</li>
                     <li>Update the release date in <code>src/changes/changes.xml</code>.</li>
-                    <li>Update the version number, release date, and Maven dependency in <code>README.md</code>.</li>
+                    <li>Update the version number, release date, and the Maven and Gradle dependencies in <code>README.md</code>.</li>
                     <li>Remove references to any snapshot repository from <code>pom.xml</code> (required for Maven upload requests).</li>
                     <li>
                         Build the site and release zip files:
@@ -119,7 +119,10 @@
                     </li>
                     <li>Publish the GitHub release.</li>
                     <li>Announce the release on the mailing list and project social channels.</li>
-                    <li>Update the version number in <code>pom.xml</code> to start the next snapshot development cycle.</li>
+                    <li>
+                        Update the version number in <code>pom.xml</code> to start the next snapshot development cycle; update the
+                        snapshot version in <code>README.md</code> and <code>src/site/xdoc/gettingLatestCode.xml</code> also.
+                    </li>
                 </ol>
             </subsection>
         </section>

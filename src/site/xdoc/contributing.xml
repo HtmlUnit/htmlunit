@@ -82,7 +82,6 @@
             </p>
             <p>
                 To help identify missing property definitions, HtmlUnit emits <code>WARN</code> level log entries when expected objects are undefined.
-                Before submitting JavaScript issues, please read <a href="contributing.html#debugging_js_bugs">Debugging JavaScript Bugs</a>.
             </p>
             <p>
                 When reporting JavaScript issues, simply stating that "jQuery does not work" or "Website X fails" is not actionable.
@@ -174,7 +173,7 @@ function myFunction(a, b) {
                 <ul>
                     <li>
                         <strong>Coding Conventions:</strong> Code must strictly follow our <a href="codingConventions.html">coding conventions</a>.
-                        Run <code>mvn checkstyle:checkstyle</code> before submitting.
+                        Run <code>mvn checkstyle:check</code> before submitting.
                     </li>
                     <li>
                         <strong>Automated Unit Tests:</strong> No code changes will be merged without accompanying unit tests.
@@ -201,9 +200,9 @@ function myFunction(a, b) {
                     If you need assistance constructing a WebDriver test case, post a question on your pull request draft or consult
                     the <a href="development.html">Development Guide</a>.
                 </p>
-				<p>
-					Additional documentation updates and example improvements are always greatly appreciated.
-				</p>
+                <p>
+                    Additional documentation updates and example improvements are always greatly appreciated.
+                </p>
             </subsection>
         </section>
     </body>

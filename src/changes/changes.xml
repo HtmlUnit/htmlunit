@@ -8,6 +8,9 @@
 
     <body>
         <release version="6.0.0" date="xxxx xx, 2026" description="HttpClient 5, HTTP/2, JS Threading, docu, WebAuthn, styling, Bugfixes">
+            <action type="update" dev="rbri">
+                Documentation: outdated versions and links fixed, migration guide for the script lock added.
+            </action>
             <action type="fix" dev="rbri">
                 DomNode.getVisibleText() no longer throws a NullPointerException if the document has no window
                 (e.g. created by DOMParser).

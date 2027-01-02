@@ -36,13 +36,11 @@ final WebClient webClient = new WebClient(browser);
                     <li><code>setApplicationMinorVersion(String)</code></li>
                     <li><code>setApplicationName(String)</code></li>
                     <li><code>setApplicationVersion(String)</code></li>
-                    <li><code>setBuildId(String)</code></li>
+                    <li><code>setOnLine(boolean)</code></li>
                     <li><code>setPlatform(String)</code></li>
-                    <li><code>setSystemLanguage(String)</code></li>
                     <li><code>setSystemTimezone(TimeZone)</code></li>
                     <li><code>setUserAgent(String)</code></li>
                     <li><code>setVendor(String)</code></li>
-                    <li><code>setUserLanguage(String)</code></li>
                     <li><code>setBrowserLanguage(String)</code></li>
                     <li><code>setAcceptEncodingHeader(String)</code></li>
                     <li><code>setAcceptLanguageHeader(String)</code></li>
@@ -50,6 +48,8 @@ final WebClient webClient = new WebClient(browser);
                     <li><code>setHtmlAcceptHeader(String)</code></li>
                     <li><code>setImgAcceptHeader(String)</code></li>
                     <li><code>setScriptAcceptHeader(String)</code></li>
+                    <li><code>setSecClientHintUserAgentHeader(String)</code></li>
+                    <li><code>setSecClientHintUserAgentPlatformHeader(String)</code></li>
                     <li><code>setXmlHttpRequestAcceptHeader(String)</code></li>
                 </ul>
             </subsection>
@@ -326,12 +326,12 @@ webClient.setClipboardHandler(clipboardHandler);
                 <code>WebClientOptions</code>:
             </p>
             <ul>
-                <li><a href="/apidocs/org/htmlunit/WebClientOptions.html#setSSLClientCertificateKeyStore-java.io.InputStream-java.lang.String-java.lang.String-"><code>WebClientOptions.setSSLClientCertificateKeyStore(InputStream, String, String)</code></a></li>
-                <li><a href="/apidocs/org/htmlunit/WebClientOptions.html#setSSLClientCertificate-java.net.URL-java.lang.String-java.lang.String-"><code>WebClientOptions.setSSLClientCertificateKeyStore(URL, String, String)</code></a></li>
-                <li><a href="/apidocs/org/htmlunit/WebClientOptions.html#setSSLClientCertificateKeyStore-java.security.KeyStore-char:A-"><code>WebClientOptions.setSSLClientCertificateKeyStore(KeyStore, char[])</code></a></li>
-                <li><a href="/apidocs/org/htmlunit/WebClientOptions.html#setSSLTrustStore-java.net.URL-java.lang.String-java.lang.String-"><code>WebClientOptions.setSSLTrustStore(URL, String, String)</code></a></li>
-                <li><a href="/apidocs/org/htmlunit/WebClientOptions.html#setSSLClientProtocols-java.lang.String...-"><code>WebClientOptions.setSSLClientProtocols(String...)</code></a></li>
-                <li><a href="/apidocs/org/htmlunit/WebClientOptions.html#setSSLInsecureProtocol-java.lang.String-"><code>WebClientOptions.setSSLInsecureProtocol(String)</code></a></li>
+                <li><a href="/apidocs/org/htmlunit/WebClientOptions.html#setSSLClientCertificateKeyStore(java.io.InputStream,java.lang.String,java.lang.String)"><code>WebClientOptions.setSSLClientCertificateKeyStore(InputStream, String, String)</code></a></li>
+                <li><a href="/apidocs/org/htmlunit/WebClientOptions.html#setSSLClientCertificateKeyStore(java.net.URL,java.lang.String,java.lang.String)"><code>WebClientOptions.setSSLClientCertificateKeyStore(URL, String, String)</code></a></li>
+                <li><a href="/apidocs/org/htmlunit/WebClientOptions.html#setSSLClientCertificateKeyStore(java.security.KeyStore,char%5B%5D)"><code>WebClientOptions.setSSLClientCertificateKeyStore(KeyStore, char[])</code></a></li>
+                <li><a href="/apidocs/org/htmlunit/WebClientOptions.html#setSSLTrustStore(java.net.URL,java.lang.String,java.lang.String)"><code>WebClientOptions.setSSLTrustStore(URL, String, String)</code></a></li>
+                <li><a href="/apidocs/org/htmlunit/WebClientOptions.html#setSSLClientProtocols(java.lang.String...)"><code>WebClientOptions.setSSLClientProtocols(String...)</code></a></li>
+                <li><a href="/apidocs/org/htmlunit/WebClientOptions.html#setSSLInsecureProtocol(java.lang.String)"><code>WebClientOptions.setSSLInsecureProtocol(String)</code></a></li>
             </ul>
         </section>
 

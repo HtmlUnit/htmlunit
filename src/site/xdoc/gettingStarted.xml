@@ -242,14 +242,14 @@ public void submittingForm() throws Exception {
 <source><![CDATA[final HtmlTextInput textField = form.getInputByName("userid");]]></source>
                 <p>
                     To replace the value with some new text you should use the method 
-                    <a href='apidocs/org/htmlunit/html/HtmlElement.html#type-java.lang.String-'>HtmlElement#type(String)</a>.
+                    <a href='apidocs/org/htmlunit/html/HtmlElement.html#type(java.lang.String)'>HtmlElement#type(String)</a>.
                     This call takes care of setting the focus (if required; including triggering all the focus related events) and
                     then simulating the typing of the provided string (char by char, including the keyboard events).
                 </p>
 <source><![CDATA[textField.type("RBRi");]]></source>
                 <p>
                     If all the events are not really needed, you can also use the method
-                    <a href='apidocs/org/htmlunit/html/HtmlSelectableTextInput.html#setValue-java.lang.String-'>HtmlSelectableTextInput#setValue(String)</a>.
+                    <a href='apidocs/org/htmlunit/html/HtmlSelectableTextInput.html#setValue(java.lang.String)'>HtmlSelectableTextInput#setValue(String)</a>.
                 </p>
             </subsection>
 
@@ -274,9 +274,9 @@ final HtmlCheckBoxInput programmingLanguage = form.getInputByName("check_languag
                 <p>
                     Usually your form contains many of these elements organized in groups. To check a radio button
                     or a checkbox you have to use 
-                    <a href='apidocs/org/htmlunit/html/HtmlRadioButtonInput.html#setChecked-boolean-'>HtmlRadioButtonInput#setChecked(boolean)</a>
+                    <a href='apidocs/org/htmlunit/html/HtmlRadioButtonInput.html#setChecked(boolean)'>HtmlRadioButtonInput#setChecked(boolean)</a>
                     or
-                    <a href='apidocs/org/htmlunit/html/HtmlCheckBoxInput.html#setChecked-boolean-'>HtmlCheckBoxInput#setChecked(boolean)</a>.
+                    <a href='apidocs/org/htmlunit/html/HtmlCheckBoxInput.html#setChecked(boolean)'>HtmlCheckBoxInput#setChecked(boolean)</a>.
                 </p>
 <source><![CDATA[countryGermany.setChecked(true);
 programmingLanguage.setChecked(true);]]></source>
@@ -293,12 +293,12 @@ programmingLanguage.setChecked(true);]]></source>
 <source><![CDATA[final HtmlSelect currency = form.getSelectByName("currency");]]></source>
                 <p>
                     The simplest way to select one of the options is the method
-                    <a href='apidocs/org/htmlunit/html/HtmlSelect.html#setSelectedIndex-int-'>HtmlSelect.html#setSelectedIndex(int)</a>.
+                    <a href='apidocs/org/htmlunit/html/HtmlSelect.html#setSelectedIndex(int)'>HtmlSelect.html#setSelectedIndex(int)</a>.
                 </p>
 <source><![CDATA[currency.setSelectedIndex(0);]]></source>
                 <p>
                     To make your code more readable and robust, you have to search for the HtmlOption to select and then use
-                    <a href='apidocs/org/htmlunit/html/HtmlSelect.html#setSelectedAttribute-org.htmlunit.html.HtmlOption-boolean-'>HtmlSelect.html#setSelectedAttribute(HtmlOption, boolean)</a>.
+                    <a href='apidocs/org/htmlunit/html/HtmlSelect.html#setSelectedAttribute(org.htmlunit.html.HtmlOption,boolean)'>HtmlSelect.html#setSelectedAttribute(HtmlOption, boolean)</a>.
                 </p>
 <source><![CDATA[HtmlOption euro = currency.getOptionByValue("Euro");
 currency.setSelectedAttribute(euro, true);]]></source>

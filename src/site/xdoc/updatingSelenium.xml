@@ -24,10 +24,10 @@
                     <li>Bring your fork's <code>master</code> branch in sync with <code>upstream/master</code>.</li>
                     <li>Create a new branch named <code>htmlunit_x_xx</code>.</li>
                     <li>Switch to the newly created branch.</li>
-                    <li>Update the various subdirectories in <code>third_party/java</code> with the new HtmlUnit JARs, and update the build configuration files (e.g., <code>BUILD.bazel</code>, <code>BUCK</code>, or <code>build.desc</code>).</li>
+                    <li>Update the various subdirectories in <code>third_party/java</code> with the new HtmlUnit JARs, and update the build configuration files (e.g., <code>BUILD.bazel</code>).</li>
                     <li>Update the contents of <code>java/client/.project</code> for Eclipse IDE support.</li>
                     <li>Update the library configuration files under <code>.idea/libraries</code> for IntelliJ IDEA.</li>
-                    <li>Run the test suite from the command line (e.g., execute <code>go test_htmlunit</code> or the corresponding Bazel target).</li>
+                    <li>Run the test suite from the command line (the corresponding Bazel target).</li>
                     <li>Commit your changes and open a pull request.</li>
                 </ol>
             </subsection>
