@@ -136,7 +136,6 @@ import org.htmlunit.javascript.host.dom.Node;
 import org.htmlunit.javascript.host.event.Event;
 import org.htmlunit.javascript.host.event.EventHandler;
 import org.htmlunit.javascript.host.event.MouseEvent;
-import org.htmlunit.util.ArrayUtils;
 import org.htmlunit.util.HtmlUtils;
 import org.htmlunit.util.StringUtils;
 import org.htmlunit.util.UrlUtils;
@@ -273,6 +272,35 @@ public class HTMLElement extends Element {
             return null;
         }
         return (HTMLFormElement) getScriptableFor(form);
+    }
+
+    /**
+     * Creates the {@link ValidityState} of this element.
+     *
+     * @return the {@link ValidityState}
+     */
+    protected ValidityState createValidityState() {
+        final ValidityState validityState = initHostObject(new ValidityState());
+        validityState.setDomNode(getDomNodeOrDie());
+        return validityState;
+    }
+
+    /**
+     * Returns the html element for the new value of the property {@code popoverTargetElement}.
+     *
+     * @param value the new value
+     * @return the element or {@code null}
+     */
+    protected HtmlElement toPopoverTarget(final Object value) {
+        if (value == null || JavaScriptEngine.isUndefined(value)) {
+            return null;
+        }
+        if (!(value instanceof HTMLElement htmlElement)) {
+            throw JavaScriptEngine.typeError(
+                    "Failed to set the 'popoverTargetElement' property on '" + getClassName() + "': "
+                    + "Failed to convert value to 'Element'.");
+        }
+        return htmlElement.getDomNodeOrDie();
     }
 
     /**
@@ -640,7 +668,10 @@ public class HTMLElement extends Element {
      * to {@link #getParent()} except that it skips XML nodes.
      * @return the parent HTML element
      * @see #getParent()
+     *
+     * @deprecated as of version 6.0.0; this is no longer used by HtmlUnit
      */
+    @Deprecated(since = "6.0.0", forRemoval = true)
     public HTMLElement getParentHTMLElement() {
         Node parent = getParent();
         while (parent != null && !(parent instanceof HTMLElement)) {
@@ -1383,59 +1414,6 @@ public class HTMLElement extends Element {
      */
     protected void setColorAttribute(final String name, final String value) {
         getDomNodeOrDie().setAttribute(name, value);
-    }
-
-    /**
-     * Returns the value of the {@code align} property.
-     * @param returnInvalidValues if {@code true}, this method will return any value, including technically
-     *        invalid values; if {@code false}, this method will return an empty string instead of invalid values
-     * @return the value of the {@code align} property
-     */
-    protected String getAlign(final boolean returnInvalidValues) {
-        return getDomNodeOrDie().getAttributeDirect("align");
-    }
-
-    /**
-     * Sets the value of the {@code align} property.
-     * @param align the value of the {@code align} property
-     * @param ignoreIfNoError if {@code true}, the invocation will be a no-op if it does not trigger an error
-     *        (i.e., it will not actually set the align attribute)
-     */
-    protected void setAlign(final String align, final boolean ignoreIfNoError) {
-        if (!ignoreIfNoError) {
-            getDomNodeOrDie().setAttribute("align", align);
-        }
-    }
-
-    /**
-     * Returns the value of the {@code vAlign} property.
-     * @param valid the valid values; if {@code null}, any value is valid
-     * @param defaultValue the default value to use, if necessary
-     * @return the value of the {@code vAlign} property
-     */
-    protected String getVAlign(final String[] valid, final String defaultValue) {
-        final String valign = getDomNodeOrDie().getAttributeDirect("valign");
-        final String valignLC = valign.toLowerCase(Locale.ROOT);
-        if (valid == null || ArrayUtils.contains(valid, valignLC)) {
-            return valign;
-        }
-        return defaultValue;
-    }
-
-    /**
-     * Sets the value of the {@code vAlign} property.
-     * @param vAlign the value of the {@code vAlign} property
-     * @param valid the valid values; if {@code null}, any value is valid
-     */
-    protected void setVAlign(final Object vAlign, final String[] valid) {
-        final String valign = JavaScriptEngine.toString(vAlign);
-        final String valignLC = valign.toLowerCase(Locale.ROOT);
-        if (valid == null || ArrayUtils.contains(valid, valignLC)) {
-            getDomNodeOrDie().setAttribute("valign", valign);
-        }
-        else {
-            throw JavaScriptEngine.reportRuntimeError("Cannot set the vAlign property to invalid value: " + vAlign);
-        }
     }
 
     /**
@@ -2534,7 +2512,7 @@ public class HTMLElement extends Element {
      */
     @JsxGetter
     public Function getOnmouseenter() {
-        return getEventHandler(Event.TYPE_MOUDEENTER);
+        return getEventHandler(Event.TYPE_MOUSEENTER);
     }
 
     /**
@@ -2543,7 +2521,7 @@ public class HTMLElement extends Element {
      */
     @JsxSetter
     public void setOnmouseenter(final Object onmouseenter) {
-        setEventHandler(Event.TYPE_MOUDEENTER, onmouseenter);
+        setEventHandler(Event.TYPE_MOUSEENTER, onmouseenter);
     }
 
     /**

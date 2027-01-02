@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title></title>
+  <script src="jquery.min.js"></script>
+  <script src="jquery.dataTables.min.js"></script>
+  <script>
+    $(document).ready(function() {
+      const table = $('#data').DataTable();
+      $('#data tbody').on('click', 'tr', function() {
+        document.title += table.row(this).data().join('-') + ';';
+      });
+      document.title = 'ready;';
+    });
+  </script>
+</head>
+<body>
+  <table id="data">
+    <thead><tr><th>Name</th><th>Count</th></tr></thead>
+    <tbody>
+      <tr id="row1"><td>Pears</td><td>7</td></tr>
+      <tr id="row2"><td>Apples</td><td>3</td></tr>
+    </tbody>
+  </table>
+</body>
+</html>

@@ -21,7 +21,6 @@ import org.htmlunit.html.DomElement;
 import org.htmlunit.html.DomNode;
 import org.htmlunit.html.HtmlButton;
 import org.htmlunit.html.HtmlFieldSet;
-import org.htmlunit.html.HtmlForm;
 import org.htmlunit.html.HtmlInput;
 import org.htmlunit.html.HtmlObject;
 import org.htmlunit.html.HtmlOutput;
@@ -81,11 +80,7 @@ public class HTMLFieldSetElement extends HTMLElement {
     @JsxGetter
     @Override
     public HTMLFormElement getForm() {
-        final HtmlForm form = getDomNodeOrDie().getEnclosingForm();
-        if (form == null) {
-            return null;
-        }
-        return (HTMLFormElement) getScriptableFor(form);
+        return super.getForm();
     }
 
     /**
@@ -157,9 +152,7 @@ public class HTMLFieldSetElement extends HTMLElement {
      */
     @JsxGetter
     public ValidityState getValidity() {
-        final ValidityState validityState = initHostObject(new ValidityState());
-        validityState.setDomNode(getDomNodeOrDie());
-        return validityState;
+        return createValidityState();
     }
 
     /**

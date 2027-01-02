@@ -17,7 +17,6 @@ package org.htmlunit.javascript.host.intl;
 import java.util.IllformedLocaleException;
 import java.util.List;
 
-import org.apache.commons.lang3.LocaleUtils;
 import org.htmlunit.corejs.javascript.Context;
 import org.htmlunit.corejs.javascript.Function;
 import org.htmlunit.corejs.javascript.FunctionObject;
@@ -309,32 +308,7 @@ public class Locale extends HtmlUnitScriptable {
      */
     @JsxFunction
     public Locale maximize() {
-        final String region;
-        if (region_ != null) {
-            region = region_;
-        }
-        else {
-            final java.util.List<java.util.Locale> locales =
-                    LocaleUtils.countriesByLanguage(language_);
-            if (!locales.isEmpty()) {
-                region = locales.get(0).getCountry();
-            }
-            else {
-                region = null;
-            }
-        }
-
-        final java.util.Locale locale = new java.util.Locale.Builder()
-                .setLanguage(language_)
-                .setScript(script_)
-                .setRegion(region)
-                .setExtension('u', locale_.getExtension('u'))
-                .build();
-
-        final Locale l = new Locale(locale);
-        l.setParentScope(getTopLevelScope(getParentScope()));
-        l.setPrototype(this.getPrototype());
-        return l;
+        return createLocale(LikelySubtags.maximize(locale_));
     }
 
     /**
@@ -343,14 +317,13 @@ public class Locale extends HtmlUnitScriptable {
      */
     @JsxFunction
     public Locale minimize() {
-        final java.util.Locale locale = new java.util.Locale.Builder()
-                .setLanguage(language_)
-                .setExtension('u', locale_.getExtension('u'))
-                .build();
+        return createLocale(LikelySubtags.minimize(locale_));
+    }
 
+    private Locale createLocale(final java.util.Locale locale) {
         final Locale l = new Locale(locale);
         l.setParentScope(getTopLevelScope(getParentScope()));
-        l.setPrototype(this.getPrototype());
+        l.setPrototype(getPrototype());
         return l;
     }
 

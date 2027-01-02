@@ -332,4 +332,26 @@ public class HtmlUtilsTest {
         assertEquals(7.0, HtmlUtils.parseValidFloatingPointNumber("-1e309", 7));
         assertEquals(0.0, HtmlUtils.parseValidFloatingPointNumber("1e-999", 7));
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    public void parseNonNegativePixelLength() throws Exception {
+        assertEquals(100, HtmlUtils.parseNonNegativePixelLength("100", -1), 0);
+        assertEquals(100, HtmlUtils.parseNonNegativePixelLength("100px", -1), 0);
+        assertEquals(30, HtmlUtils.parseNonNegativePixelLength(" \t30", -1), 0);
+        assertEquals(20.7, HtmlUtils.parseNonNegativePixelLength("20.7", -1), 0);
+        assertEquals(20, HtmlUtils.parseNonNegativePixelLength("20.", -1), 0);
+        assertEquals(0, HtmlUtils.parseNonNegativePixelLength("0", -1), 0);
+
+        assertEquals(-1, HtmlUtils.parseNonNegativePixelLength("50%", -1), 0);
+        assertEquals(-1, HtmlUtils.parseNonNegativePixelLength("33.4%", -1), 0);
+        assertEquals(-1, HtmlUtils.parseNonNegativePixelLength("-7", -1), 0);
+        assertEquals(-1, HtmlUtils.parseNonNegativePixelLength("+7", -1), 0);
+        assertEquals(-1, HtmlUtils.parseNonNegativePixelLength(".7", -1), 0);
+        assertEquals(-1, HtmlUtils.parseNonNegativePixelLength("x", -1), 0);
+        assertEquals(-1, HtmlUtils.parseNonNegativePixelLength("", -1), 0);
+        assertEquals(-1, HtmlUtils.parseNonNegativePixelLength(null, -1), 0);
+    }
 }

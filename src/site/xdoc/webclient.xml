@@ -18,7 +18,7 @@
             </p>
             <p>
                 WebClient implements AutoCloseable; you should always use it with try-with-resources constructs.
-                After a WebClient is closed (see <a href="apidocs/org/htmlunit/WebClient.html#close--">WebClient.close()</a>),
+                After a WebClient is closed (see <a href="apidocs/org/htmlunit/WebClient.html#close()">WebClient.close()</a>),
                 any further use is not supported and might lead to exceptions or incorrect behavior.
             </p>
             <source><![CDATA[
@@ -52,7 +52,7 @@ try (final WebClient webClient = new WebClient()) {
 public void homePage_Firefox() throws Exception {
     try (final WebClient webClient = new WebClient(BrowserVersion.FIREFOX)) {
         final HtmlPage page = webClient.getPage("https://www.htmlunit.org/");
-        Assert.assertEquals("HtmlUnit – Welcome to HtmlUnit", page.getTitleText());
+        Assertions.assertEquals("HtmlUnit – Welcome to HtmlUnit", page.getTitleText());
     }
 }]]></source>
             <p>
@@ -86,7 +86,7 @@ public void homePage_Firefox() throws Exception {
          webClient.getOptions().setCssEnabled(false);
 
         final HtmlPage page = webClient.getPage("https://www.htmlunit.org/");
-        Assert.assertEquals("HtmlUnit – Welcome to HtmlUnit", page.getTitleText());
+        Assertions.assertEquals("HtmlUnit – Welcome to HtmlUnit", page.getTitleText());
     }
 }]]></source>
                 <p>
@@ -105,7 +105,7 @@ public void homePage_Firefox() throws Exception {
          webClient.getOptions().setThrowExceptionOnScriptError(false);
 
         final HtmlPage page = webClient.getPage("https://www.htmlunit.org/");
-        Assert.assertEquals("HtmlUnit – Welcome to HtmlUnit", page.getTitleText());
+        Assertions.assertEquals("HtmlUnit – Welcome to HtmlUnit", page.getTitleText());
     }
 }]]></source>
                 <p>
@@ -203,7 +203,7 @@ webClient.getOptions().setProxyConfig(new ProxyConfig("socks.example.com", 1080,
                 If you wish to be notified when windows are created or pages are loaded, you need to register a
                 <a href="apidocs/org/htmlunit/WebWindowListener.html">WebWindowListener</a> 
                 with the WebClient using
-                <a href="apidocs/org/htmlunit/WebClient.html#addWebWindowListener-org.htmlunit.WebWindowListener-">WebClient.addWebWindowListener(WebWindowListener)</a>.
+                <a href="apidocs/org/htmlunit/WebClient.html#addWebWindowListener(org.htmlunit.WebWindowListener)">WebClient.addWebWindowListener(WebWindowListener)</a>.
             </p>
             <p>
                 When a window is opened either by JavaScript or through the WebClient, a WebWindowEvent will be

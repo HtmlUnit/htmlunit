@@ -413,10 +413,10 @@ public class HtmlImage2Test extends WebDriverTestCase {
             EDGE = {"58", "29", "80", "166"},
             FF = {"58", "29", "70", "119"},
             FF_ESR = {"58", "29", "70", "119"})
-    @HtmlUnitNYI(CHROME = {"8", "8", "16", "147"},
-            EDGE = {"8", "8", "20", "134"},
-            FF = {"8", "8", "16", "94"},
-            FF_ESR = {"8", "8", "16", "94"})
+    @HtmlUnitNYI(CHROME = {"58", "29", "66", "168"},
+            EDGE = {"58", "29", "70", "155"},
+            FF = {"58", "29", "66", "115"},
+            FF_ESR = {"58", "29", "66", "115"})
     public void clickWithCoordinates() throws Exception {
         try (InputStream is = getClass().getClassLoader().getResourceAsStream("testfiles/tiny-gif.img")) {
             final byte[] directBytes = IOUtils.toByteArray(is);

@@ -240,4 +240,12 @@ public class HtmlRangeInput extends HtmlInput implements LabelableElement {
         }
         return true;
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    protected String sanitizeValue(final String value) {
+        return toValueString(HtmlUtils.parseValidFloatingPointNumber(value, getDefaultNumeric()));
+    }
 }

@@ -121,7 +121,7 @@ public class ProxyConfig implements Serializable {
      * @param proxyScheme the scheme (http/https) used to connect to the proxy itself; {@code null} defaults to http
      * @deprecated as of version 6.0.0; use {@link #setProxyScheme(String)} instead
      */
-    @Deprecated
+    @Deprecated(since = "6.0.0", forRemoval = true)
     public void setProxyPort(final String proxyScheme) {
         setProxyScheme(proxyScheme);
     }

@@ -22,7 +22,6 @@ import java.time.temporal.ChronoField;
 import java.util.Locale;
 import java.util.Map;
 
-import org.htmlunit.BrowserVersion;
 import org.htmlunit.SgmlPage;
 import org.htmlunit.util.StringUtils;
 
@@ -131,8 +130,19 @@ public class HtmlDateTimeLocalInput extends HtmlInput implements LabelableElemen
         return true;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
-    protected void adjustValueAfterTypeChange(final HtmlInput oldInput, final BrowserVersion browserVersion) {
-        setValue("");
+    protected String sanitizeValue(final String value) {
+        try {
+            if (!value.isEmpty()) {
+                FORMATTER_.parse(value);
+            }
+            return value;
+        }
+        catch (final DateTimeParseException ignored) {
+            return "";
+        }
     }
 }

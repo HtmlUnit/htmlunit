@@ -13,6 +13,111 @@
                 value starts with '__Secure-' or '__Host-' (RFC 6265bis), like in the browsers.
             </action>
             <action type="fix" dev="rbri">
+                input type number: The step check starts at the value attribute if there is no min; an initial value like 1.5 is valid.
+                input type number: The attributes min, max, and step are ignored if they are not a valid number (e.g. '+2').
+            </action>
+            <action type="fix" dev="rbri">
+                History: back(), forward() and go() to another document fire the beforeunload event of the
+                current page (like every other navigation); the OnbeforeunloadHandler is able to cancel the traversal.
+                A traversal inside of the same document (e.g. entries created by pushState()) does not fire the event.
+            </action>
+            <action type="fix" dev="dayfarer">
+                input type number: step='any' disables the step check; a step that is not greater than zero uses the
+                default step (1), a step of zero no longer throws an ArithmeticException.
+            </action>
+            <action type="fix" dev="rbri">
+                javascript: MutationObserver.takeRecords() returns the records not delivered so far.
+                javascript: The callback of a MutationObserver is called as microtask and only once for all the records queued so far; the
+                observer is the second argument. disconnect() removes the pending records.
+            </action>
+            <action type="fix" dev="rbri">
+                input: The value of a color input is always a valid color in lower case, everything else is replaced by #000000;
+                Chrome and Edge are accepting also css colors (e.g. red or rgb(1, 2, 3)).
+                input: Removing the value attribute or setting it with setAttributeNode() updates the value.
+            </action>
+            <action type="fix" dev="rbri">
+                input: The checked state of check boxes and radio buttons follows the checked attribute (e.g. removeAttribute('checked'))
+                until it is changed by the user or a script.
+                input: The property defaultChecked reflects the checked attribute for all types.
+                input: No change event if a form is reset or if a script sets the checked property of a radio button.
+                input: A radio button that is not part of the document no longer unchecks the ones in the document.
+            </action>
+            <action type="fix" dev="rbri">
+                HtmlForm: a GET form without any data requests the url with an empty query (foo.html?);
+                the query of the page is no longer sent if the form has no action.
+            </action>
+            <action type="fix" dev="rbri">
+                input: Changing the type (type property or the type attribute) keeps the attribute nodes (including the namespace)
+                and the state of the element: checked, indeterminate, the custom validity, the popover target, the focus, the
+                selection, and the registered mutation observers.
+                input: The value after changing the type follows the HTML standard; valid values of type month, week, time, and
+                datetime-local are no longer lost and no empty value attribute is added.
+                input: Changing the type informs the mutation observers; the type attribute has always the value set by the script.
+                input: Removing the type attribute changes the type to text.
+            </action>
+            <action type="fix" dev="rbri" issue="#577">
+                CSS selectors: strings, comments, and brackets that are still open at the end of a selector are closed
+                (e.g. querySelector('[name')).
+            </action>
+            <action type="fix" dev="rbri">
+                Intl.Locale.maximize() and Intl.Locale.minimize() use the likely subtags of the Unicode CLDR like the browsers
+                (e.g. en-Latn-US for en); variants and all extensions are preserved.
+            </action>
+            <action type="fix" dev="rbri">
+                HTMLAnchorElement.referrerPolicy supports all keywords (e.g. same-origin).
+            </action>
+            <action type="update" dev="rbri">
+                BrowserVersion.getPixesPerChar() (deprecated since 5.3.0) removed.
+                The unused internal methods Document.forceDocumentMode(), DomNode.quietlyRemoveAndMoveChildrenTo(), and
+                HtmlScript.resetExecuted() are removed.
+                NotYetImplementedException, Event.TYPE_MOUDEENTER (use TYPE_MOUSEENTER), and some methods no longer used by
+                HtmlUnit are deprecated.
+            </action>
+            <action type="update" dev="rbri">
+                Documentation: outdated versions and links fixed, migration guide for the script lock added.
+            </action>
+            <action type="fix" dev="rbri">
+                DomNode.getVisibleText() no longer throws a NullPointerException if the document has no window
+                (e.g. created by DOMParser).
+            </action>
+            <action type="fix" dev="rbri">
+                HTMLInputElement.width and HTMLInputElement.height return 0 if the input is not an image button.
+            </action>
+            <action type="fix" dev="rbri">
+                The setter of HTMLAnchorElement.referrerPolicy uses the attribute name referrerpolicy.
+            </action>
+            <action type="fix" dev="rbri">
+                img: The width and height attributes are parsed like in the browsers (e.g. width='100px').
+            </action>
+            <action type="fix" dev="rbri">
+                frame, iframe: The properties contentDocument and contentWindow are null as long as the element is not part of
+                the document (e.g. after document.createElement() or if the frame or one of its parents was removed).
+            </action>
+            <action type="fix" dev="rbri">
+                document.getElementsByTagNameNS() respects the namespace; '*' as local name returns the elements with any name.
+                getElementsByTagNameNS(): the empty string selects the elements without a namespace.
+                document.createElementNS(): null, undefined, and the empty string create an element without a namespace.
+            </action>
+            <action type="fix" dev="rbri">
+                Radio button: if the click event is canceled by preventDefault(), the state of the whole group is restored;
+                the radio button checked before is checked again.
+                Radio button and checkbox: no input and change events if the click event is canceled by preventDefault().
+                Radio button and checkbox: a canceled mousedown event no longer changes the state.
+            </action>
+            <action type="update" dev="rbri">
+                cssparser: parsing is about 15 times faster; the lexer is generated by JFlex now.
+            </action>
+            <action type="remove" dev="rbri">
+                cssparser: CssCharStream removed; AbstractCSSParser.ReInit() takes a TokenManager now.
+            </action>
+            <action type="update" dev="rbri">
+                cssparser: the token kinds have changed; error messages list the expected tokens in a different order.
+            </action>
+            <action type="fix" dev="rbri">
+                html parser: processing instructions like &lt;?target data?&gt; are no longer lost. They are processing
+                instructions in Chrome and Edge, and comments in Firefox.
+            </action>
+            <action type="fix" dev="rbri">
                 The property parentNode of an html element that is not part of a document (e.g. document.createElement('html')) is null.
             </action>
             <action type="fix" dev="rbri">

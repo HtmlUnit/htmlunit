@@ -1143,7 +1143,7 @@ public class SVGElement extends Element {
      */
     @JsxGetter
     public Function getOnmouseenter() {
-        return getEventHandler(Event.TYPE_MOUDEENTER);
+        return getEventHandler(Event.TYPE_MOUSEENTER);
     }
 
     /**
@@ -1153,7 +1153,7 @@ public class SVGElement extends Element {
      */
     @JsxSetter
     public void setOnmouseenter(final Object mouseenter) {
-        setEventHandler(Event.TYPE_MOUDEENTER, mouseenter);
+        setEventHandler(Event.TYPE_MOUSEENTER, mouseenter);
     }
 
     /**

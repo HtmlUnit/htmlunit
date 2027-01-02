@@ -979,7 +979,7 @@ public final class StringUtils {
      * @return the escaped value, or {@code null} if the input is {@code null}
      * @deprecated as of version 6.0.0; use {@link XmlUtils#escapeHtmlText(String)}
      */
-    @Deprecated
+    @Deprecated(since = "6.0.0", forRemoval = true)
     public static String escapeHtmlText(final String text) {
         return XmlUtils.escapeHtmlText(text);
     }

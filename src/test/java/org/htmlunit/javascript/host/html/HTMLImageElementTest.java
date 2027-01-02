@@ -1844,4 +1844,29 @@ public class HTMLImageElementTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"100 100 100 100", "100 100 100 100", "30 30 30 30", "21 21 21 21", "20 20 20 20",
+                "0 0 0 0", "0 0 0 0", "0 0 0 0", "0 0 0 0", "0 0 0 0", "1 1 1 1", "10 10 10 10"})
+    public void widthHeightParsing() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "['100', '100px', ' 30', '20.7', '20.', '-7', '.7', 'x', '', '0', '1e2', '10 20'].forEach(function(v) {\n"
+            + "  var img = document.createElement('img');\n"
+            + "  img.setAttribute('width', v);\n"
+            + "  img.setAttribute('height', v);\n"
+            + "  document.body.appendChild(img);\n"
+            + "  log(img.width + ' ' + img.height + ' ' + img.offsetWidth + ' ' + img.offsetHeight);\n"
+            + "  img.remove();\n"
+            + "});\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

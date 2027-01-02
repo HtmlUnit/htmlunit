@@ -286,6 +286,10 @@ public enum BrowserVersionFeatures {
     @BrowserFeature({CHROME, EDGE})
     HTML_LAYER_TAG,
 
+    /** The html parser creates processing instructions, otherwise they are comments. */
+    @BrowserFeature({CHROME, EDGE})
+    HTML_PROCESSING_INSTRUCTION,
+
     /** Additionally support dates in format "d/M/yyyy". */
     @BrowserFeature({FF, FF_ESR})
     HTTP_COOKIE_EXTENDED_DATE_PATTERNS_1,
@@ -495,9 +499,13 @@ public enum BrowserVersionFeatures {
     @BrowserFeature({CHROME, EDGE})
     JS_INNER_TEXT_SVG_NL,
 
-    /** The value is ignored when the type of the week/month input is changed. */
+    /** If the type of an input is changed, a default value (e.g. of a range) is not stored in the value attribute. */
     @BrowserFeature({CHROME, EDGE})
-    JS_INPUT_CHANGE_TYPE_DROPS_VALUE_WEEK_MONTH,
+    JS_INPUT_CHANGE_TYPE_IGNORES_DEFAULT_VALUE,
+
+    /** The value of a color input can be any css color (e.g. 'red'); it is converted to the hexadecimal notation. */
+    @BrowserFeature({CHROME, EDGE})
+    JS_INPUT_COLOR_ACCEPTS_CSS_COLOR,
 
     /** FF accepts all chars. */
     @BrowserFeature({FF, FF_ESR})

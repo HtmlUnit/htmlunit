@@ -420,7 +420,7 @@ public class EventListenersContainer implements Serializable {
                     page = ((HTMLElement) scriptableObj).getDomNodeOrDie().getHtmlPageOrNull();
                 }
                 else {
-                    throw new UnsupportedOperationException("TODO ");
+                    throw new IllegalStateException("No scope for the event target " + jsNode_.getClassName());
                 }
             }
 

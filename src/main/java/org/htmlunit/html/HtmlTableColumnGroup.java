@@ -28,7 +28,7 @@ import org.htmlunit.SgmlPage;
  * @author Ronald Brill
  * @author Frank Danek
  */
-public class HtmlTableColumnGroup extends HtmlElement {
+public class HtmlTableColumnGroup extends BaseTableColumn {
 
     /** The HTML tag represented by this element. */
     public static final String TAG_NAME = "colgroup";
@@ -43,78 +43,6 @@ public class HtmlTableColumnGroup extends HtmlElement {
     HtmlTableColumnGroup(final String qualifiedName, final SgmlPage page,
             final Map<String, DomAttr> attributes) {
         super(qualifiedName, page, attributes);
-    }
-
-    /**
-     * Returns the value of the attribute {@code span}. Refer to the
-     * <a href="http://www.w3.org/TR/html401/">HTML 4.01</a>
-     * documentation for details on the use of this attribute.
-     *
-     * @return the value of the attribute {@code span}
-     *         or an empty string if that attribute isn't defined.
-     */
-    public final String getSpanAttribute() {
-        return getAttributeDirect("span");
-    }
-
-    /**
-     * Returns the value of the attribute {@code width}. Refer to the
-     * <a href="http://www.w3.org/TR/html401/">HTML 4.01</a>
-     * documentation for details on the use of this attribute.
-     *
-     * @return the value of the attribute {@code width}
-     *         or an empty string if that attribute isn't defined.
-     */
-    public final String getWidthAttribute() {
-        return getAttributeDirect("width");
-    }
-
-    /**
-     * Returns the value of the attribute {@code align}. Refer to the
-     * <a href="http://www.w3.org/TR/html401/">HTML 4.01</a>
-     * documentation for details on the use of this attribute.
-     *
-     * @return the value of the attribute {@code align}
-     *         or an empty string if that attribute isn't defined.
-     */
-    public final String getAlignAttribute() {
-        return getAttributeDirect("align");
-    }
-
-    /**
-     * Returns the value of the attribute {@code char}. Refer to the
-     * <a href="http://www.w3.org/TR/html401/">HTML 4.01</a>
-     * documentation for details on the use of this attribute.
-     *
-     * @return the value of the attribute {@code char}
-     *         or an empty string if that attribute isn't defined.
-     */
-    public final String getCharAttribute() {
-        return getAttributeDirect("char");
-    }
-
-    /**
-     * Returns the value of the attribute {@code charoff}. Refer to the
-     * <a href="http://www.w3.org/TR/html401/">HTML 4.01</a>
-     * documentation for details on the use of this attribute.
-     *
-     * @return the value of the attribute {@code charoff}
-     *         or an empty string if that attribute isn't defined.
-     */
-    public final String getCharoffAttribute() {
-        return getAttributeDirect("charoff");
-    }
-
-    /**
-     * Returns the value of the attribute {@code valign}. Refer to the
-     * <a href="http://www.w3.org/TR/html401/">HTML 4.01</a>
-     * documentation for details on the use of this attribute.
-     *
-     * @return the value of the attribute {@code valign}
-     *         or an empty string if that attribute isn't defined.
-     */
-    public final String getValignAttribute() {
-        return getAttributeDirect("valign");
     }
 
     /**

@@ -19,7 +19,6 @@ import static org.htmlunit.BrowserVersionFeatures.HTMLELEMENT_POPOVER_TARGET_ACT
 import org.htmlunit.html.DomElement;
 import org.htmlunit.html.HtmlButton;
 import org.htmlunit.html.HtmlElement;
-import org.htmlunit.javascript.JavaScriptEngine;
 import org.htmlunit.javascript.configuration.JsxAnyReturnType;
 import org.htmlunit.javascript.configuration.JsxClass;
 import org.htmlunit.javascript.configuration.JsxConstructor;
@@ -174,9 +173,7 @@ public class HTMLButtonElement extends HTMLElement {
      */
     @JsxGetter
     public ValidityState getValidity() {
-        final ValidityState validityState = initHostObject(new ValidityState());
-        validityState.setDomNode(getDomNodeOrDie());
-        return validityState;
+        return createValidityState();
     }
 
     /**
@@ -384,15 +381,6 @@ public class HTMLButtonElement extends HTMLElement {
      */
     @JsxSetter
     public void setPopoverTargetElement(final Object element) {
-        HtmlElement target = null;
-        if (element != null && !JavaScriptEngine.isUndefined(element)) {
-            if (!(element instanceof HTMLElement htmlElement)) {
-                throw JavaScriptEngine.typeError(
-                        "Failed to set the 'popoverTargetElement' property on 'HTMLButtonElement': "
-                        + "Failed to convert value to 'Element'.");
-            }
-            target = htmlElement.getDomNodeOrDie();
-        }
-        getDomNodeOrDie().setPopoverTargetElement(target);
+        getDomNodeOrDie().setPopoverTargetElement(toPopoverTarget(element));
     }
 }

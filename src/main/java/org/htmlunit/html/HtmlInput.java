@@ -16,6 +16,7 @@ package org.htmlunit.html;
 
 import static org.htmlunit.BrowserVersionFeatures.HTMLINPUT_TYPE_MONTH_SUPPORTED;
 import static org.htmlunit.BrowserVersionFeatures.HTMLINPUT_TYPE_WEEK_SUPPORTED;
+import static org.htmlunit.BrowserVersionFeatures.JS_INPUT_CHANGE_TYPE_IGNORES_DEFAULT_VALUE;
 import static org.htmlunit.html.HtmlForm.ATTRIBUTE_FORMNOVALIDATE;
 
 import java.io.IOException;
@@ -30,17 +31,17 @@ import org.htmlunit.SgmlPage;
 import org.htmlunit.WebClient;
 import org.htmlunit.corejs.javascript.Context;
 import org.htmlunit.corejs.javascript.regexp.RegExpEngineAccess;
+import org.htmlunit.html.impl.SelectableTextInput;
 import org.htmlunit.javascript.AbstractJavaScriptEngine;
 import org.htmlunit.javascript.HtmlUnitContextFactory;
 import org.htmlunit.javascript.host.event.Event;
 import org.htmlunit.javascript.host.event.MouseEvent;
-import org.htmlunit.javascript.host.html.HTMLInputElement;
 import org.htmlunit.util.HtmlUtils;
 import org.htmlunit.util.NameValuePair;
 import org.htmlunit.util.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.xml.sax.helpers.AttributesImpl;
+import org.w3c.dom.Attr;
 
 /**
  * Wrapper for the HTML element "input".
@@ -86,6 +87,9 @@ public abstract class HtmlInput extends HtmlElement implements DisabledElement, 
     private String customValidity_;
 
     private boolean indeterminate_;
+
+    /** The checkedness or {@code null} if this is not set so far; then the checked attribute is used. */
+    private Boolean checked_;
 
     /** The popover target set by a script. */
     private HtmlElement popoverTargetElement_;
@@ -510,8 +514,25 @@ public abstract class HtmlInput extends HtmlElement implements DisabledElement, 
      * @return the page that occupies this input's window after setting the attribute
      */
     public Page setChecked(final boolean isChecked) {
-        // By default, this returns the current page. Derived classes will override.
+        // By default, this is not visible for the user. Derived classes will override.
+        setCheckedInternal(isChecked);
         return getPage();
+    }
+
+    /**
+     * Sets the checkedness only; no events are fired. From now on, this is independent of the checked attribute.
+     *
+     * @param isChecked the checkedness
+     */
+    void setCheckedInternal(final boolean isChecked) {
+        checked_ = isChecked;
+    }
+
+    /**
+     * Resets the checkedness to the one defined by the checked attribute; no events are fired.
+     */
+    void resetChecked() {
+        checked_ = null;
     }
 
     /**
@@ -533,7 +554,7 @@ public abstract class HtmlInput extends HtmlElement implements DisabledElement, 
      * @return {@code true} if this element is currently selected
      */
     public boolean isChecked() {
-        return hasAttribute(ATTRIBUTE_CHECKED);
+        return checked_ == null ? hasAttribute(ATTRIBUTE_CHECKED) : checked_;
     }
 
     /**
@@ -650,7 +671,7 @@ public abstract class HtmlInput extends HtmlElement implements DisabledElement, 
         final String qualifiedNameLC = StringUtils.toRootLowerCase(qualifiedName);
 
         if (TYPE_ATTRIBUTE.equals(qualifiedNameLC)) {
-            changeType(attributeValue, true);
+            changeType(attributeValue);
             return;
         }
 
@@ -1154,76 +1175,226 @@ public abstract class HtmlInput extends HtmlElement implements DisabledElement, 
      *
      * Changes the type of the current HtmlInput. Because there are several subclasses of HtmlInput,
      * changing the type attribute is not sufficient, this will replace the HtmlInput element in the
-     * DOM tree with a new one (at least of the newType is different from the old one).<br>
-     * The js peer object is still the same (there is only a HTMLInputElement without any sublcasses).<br>
+     * DOM tree with a new one (at least if the newType is different from the old one).<br>
+     * The new element takes over the attributes and the state (e.g. the checkedness, the custom validity, the
+     * listeners, or the focus) of this one. The js peer object is still the same (there is only a HTMLInputElement
+     * without any subclasses).<br>
      * This returns the new (or the old) HtmlInput element to ease the use of this method.
+     *
      * @param newType the new type to set
-     * @param setThroughAttribute set type value through setAttribute()
      * @return the new or the old HtmlInput element
      */
-    public HtmlInput changeType(final String newType, final boolean setThroughAttribute) {
-        final String currentType = getAttributeDirect(TYPE_ATTRIBUTE);
-
-        final SgmlPage page = getPage();
-        final WebClient webClient = page.getWebClient();
-        final BrowserVersion browser = webClient.getBrowserVersion();
-        if (!currentType.equalsIgnoreCase(newType)) {
-            final String type = setThroughAttribute && !isSupported(StringUtils.toRootLowerCase(newType), browser)
-                                    ? "text" : newType;
-
-            final AttributesImpl attributes = new AttributesImpl();
-            boolean typeFound = false;
-            for (final DomAttr entry : getAttributesMap().values()) {
-                final String name = entry.getName();
-                final String value = entry.getValue();
-
-                if (TYPE_ATTRIBUTE.equals(name)) {
-                    attributes.addAttribute(null, name, name, null, type);
-                    typeFound = true;
-                }
-                else {
-                    attributes.addAttribute(null, name, name, null, value);
-                }
-            }
-
-            if (!typeFound) {
-                attributes.addAttribute(null, TYPE_ATTRIBUTE, TYPE_ATTRIBUTE, null, type);
-            }
-
-            // create a new one only if we have a new type
-            if (isAttributeDefined(currentType) || !"text".equalsIgnoreCase(type)) {
-                final HtmlInput newInput = (HtmlInput) webClient.getPageCreator().getHtmlParser()
-                        .getFactory(TAG_NAME)
-                        .createElement(page, TAG_NAME, attributes);
-
-                newInput.adjustValueAfterTypeChange(this, browser);
-
-                // the input hasn't yet been inserted into the DOM tree (likely has been
-                // created via document.createElement()), so simply replace it with the
-                // new Input instance created in the code above
-                if (getParentNode() != null) {
-                    getParentNode().replaceChild(newInput, this);
-                }
-
-                final WebClient client = page.getWebClient();
-                if (client.isJavaScriptEngineEnabled()) {
-                    final HTMLInputElement scriptable = getScriptableObject();
-                    setScriptableObject(null);
-                    scriptable.setDomNode(newInput, true);
-                }
-
-                return newInput;
-            }
-            super.setAttributeNS(null, TYPE_ATTRIBUTE, type, true, true);
+    public HtmlInput changeType(final String newType) {
+        final String oldType = getAttributeDirect(TYPE_ATTRIBUTE);
+        if (getKnownType(oldType).equals(getKnownType(newType))) {
+            super.setAttributeNS(null, TYPE_ATTRIBUTE, newType, true, true);
+            return this;
         }
-        return this;
+
+        final HtmlInput newInput = replaceByType(newType);
+        newInput.attributeChanged(TYPE_ATTRIBUTE, oldType);
+        newInput.adjustValueAfterTypeChange(this, oldType);
+        return newInput;
     }
 
-    protected void adjustValueAfterTypeChange(final HtmlInput oldInput, final BrowserVersion browserVersion) {
-        final String originalValue = oldInput.getValue();
-        if (isAttributeDefined(originalValue)) {
-            setValue(originalValue);
+    /**
+     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     *
+     * @param newType the new type to set
+     * @param setThroughAttribute ignored
+     * @return the new or the old HtmlInput element
+     *
+     * @deprecated as of version 6.0.0; use {@link #changeType(String)} instead
+     */
+    @Deprecated(since = "6.0.0", forRemoval = true)
+    public HtmlInput changeType(final String newType, final boolean setThroughAttribute) {
+        return changeType(newType);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void removeAttribute(final String attributeName) {
+        final String oldType = getAttributeDirect(TYPE_ATTRIBUTE);
+        final boolean valueRemoved = VALUE_ATTRIBUTE.equalsIgnoreCase(attributeName) && hasAttribute(VALUE_ATTRIBUTE);
+        super.removeAttribute(attributeName);
+        if (valueRemoved) {
+            valueAttributeRemoved();
         }
+
+        if (TYPE_ATTRIBUTE.equalsIgnoreCase(attributeName) && !"text".equals(getKnownType(oldType))) {
+            replaceByType(null).adjustValueAfterTypeChange(this, oldType);
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Attr setAttributeNode(final Attr attribute) {
+        final Attr result = super.setAttributeNode(attribute);
+        if (VALUE_ATTRIBUTE.equals(attribute.getName())) {
+            valueAttributeChanged(attribute.getValue(), isValueDirty_ && hasOwnValue());
+        }
+        return result;
+    }
+
+    /**
+     * Called after the value attribute was removed.
+     */
+    void valueAttributeRemoved() {
+        valueAttributeChanged("", isValueDirty_ && hasOwnValue());
+    }
+
+    private boolean hasOwnValue() {
+        return hasOwnValue(getKnownType(getAttributeDirect(TYPE_ATTRIBUTE)));
+    }
+
+    /**
+     * Replaces this element with a new one.
+     *
+     * @param newType the value of the type attribute or {@code null} if there is no such attribute
+     * @return the new element
+     */
+    private HtmlInput replaceByType(final String newType) {
+        final SgmlPage page = getPage();
+        final HtmlPage htmlPage = getHtmlPageOrNull();
+        final boolean hasFocus = htmlPage != null && htmlPage.getFocusedElement() == this;
+        final boolean mapped = htmlPage != null && isAttachedToPage();
+        if (mapped) {
+            htmlPage.removeMappedElement(this, false, false);
+        }
+
+        final Map<String, DomAttr> attributes = releaseAttributes();
+        if (newType != null) {
+            final DomAttr typeAttribute = attributes.get(TYPE_ATTRIBUTE);
+            if (typeAttribute == null) {
+                attributes.put(TYPE_ATTRIBUTE, new DomAttr(page, null, TYPE_ATTRIBUTE, newType, true));
+            }
+            else {
+                typeAttribute.setValue(newType);
+            }
+        }
+
+        final HtmlInput newInput = DefaultElementFactory.createInputElement(getQualifiedName(), page, attributes);
+        newInput.takePlaceOf(this);
+
+        if (mapped) {
+            htmlPage.addMappedElement(newInput, false);
+        }
+        if (hasFocus) {
+            htmlPage.setElementWithFocus(newInput);
+        }
+        newInput.checkedTakenOver();
+        return newInput;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    void takePlaceOf(final DomNode node) {
+        super.takePlaceOf(node);
+        if (node instanceof HtmlInput input) {
+            valueModifiedByJavascript_ = input.valueModifiedByJavascript_;
+            valueAtFocus_ = input.valueAtFocus_;
+            customValidity_ = input.customValidity_;
+            indeterminate_ = input.indeterminate_;
+            checked_ = input.checked_;
+            popoverTargetElement_ = input.popoverTargetElement_;
+        }
+    }
+
+    /**
+     * Called after the type was changed and the checkedness is taken over from the old element.
+     */
+    void checkedTakenOver() {
+        // nothing to do; only one radio button of a group can be checked
+    }
+
+    /**
+     * Sets the value after the type was changed.
+     *
+     * @param oldInput the input with the old type
+     * @param oldTypeAttribute the old value of the type attribute
+     * @see <a href="https://html.spec.whatwg.org/multipage/input.html#input-type-change">HTML Standard -
+     *     type change</a>
+     */
+    private void adjustValueAfterTypeChange(final HtmlInput oldInput, final String oldTypeAttribute) {
+        final String oldType = getKnownType(oldTypeAttribute);
+        final String newType = getKnownType(getAttributeDirect(TYPE_ATTRIBUTE));
+
+        final boolean oldHasOwnValue = hasOwnValue(oldType);
+        if (!hasOwnValue(newType)) {
+            if (oldHasOwnValue && !"file".equals(newType)
+                    && (oldInput.isValueDirty_ || !hasFeature(JS_INPUT_CHANGE_TYPE_IGNORES_DEFAULT_VALUE))) {
+                final String oldValue = oldInput.sanitizeValue(oldInput.getValue());
+                if (!oldValue.isEmpty() && !oldValue.equals(getValueAttribute())) {
+                    setAttribute(VALUE_ATTRIBUTE, oldValue);
+                }
+            }
+            return;
+        }
+
+        if (!oldHasOwnValue) {
+            // starts again with the value of the attribute
+            setRawValue(sanitizeValue(getValueAttribute()));
+            unmarkValueDirty();
+            return;
+        }
+
+        setRawValue(sanitizeValue(oldInput.sanitizeValue(oldInput.getValue())));
+        isValueDirty_ = oldInput.isValueDirty_;
+
+        if (supportsSelection(oldType) && supportsSelection(newType)) {
+            final SelectableTextInput oldText = (SelectableTextInput) oldInput;
+            final SelectableTextInput newText = (SelectableTextInput) this;
+            newText.setSelectionStart(oldText.getSelectionStart());
+            newText.setSelectionEnd(oldText.getSelectionEnd());
+        }
+    }
+
+    /**
+     * Returns whether the value of this type is independent of the value attribute (the mode 'value').
+     *
+     * @param type the type
+     * @return {@code false} if the value is always the one from the attribute or the name of a file
+     */
+    private static boolean hasOwnValue(final String type) {
+        return switch (type) {
+            case "hidden", "submit", "image", "reset", "button", "checkbox", "radio", "file" -> false;
+            default -> true;
+        };
+    }
+
+    private static boolean supportsSelection(final String type) {
+        return switch (type) {
+            case "text", "search", "tel", "url", "password" -> true;
+            default -> false;
+        };
+    }
+
+    /**
+     * Implementation of the value sanitization algorithm used after the type was changed.
+     *
+     * @param value the value
+     * @return the value or a different one if the value is not valid for this type
+     */
+    protected String sanitizeValue(final String value) {
+        return value;
+    }
+
+    /**
+     * Returns the type without regard to the browser.
+     *
+     * @param type the value of the attribute
+     * @return the type in lower case or 'text' if the type is not known
+     */
+    private static String getKnownType(final String type) {
+        final String typeLC = StringUtils.toRootLowerCase(type);
+        // Chrome supports all the types
+        return isSupported(typeLC, BrowserVersion.CHROME) ? typeLC : "text";
     }
 
     /**

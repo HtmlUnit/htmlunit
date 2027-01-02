@@ -20,7 +20,9 @@ import java.io.IOException;
 import java.util.Map;
 
 import org.htmlunit.Page;
+import org.htmlunit.ScriptResult;
 import org.htmlunit.SgmlPage;
+import org.htmlunit.javascript.host.event.Event;
 import org.htmlunit.javascript.host.event.KeyboardEvent;
 
 /**
@@ -44,11 +46,13 @@ public class HtmlCheckBoxInput extends HtmlInput implements LabelableElement {
      */
     private static final String DEFAULT_VALUE = "on";
 
-    private boolean defaultCheckedState_;
-    private boolean checkedState_;
-
     /** The indeterminate state before the click; restored if the click is canceled. */
     private boolean indeterminateBeforeClick_;
+
+    /** True from the state update done by a click until the click event is processed. */
+    private boolean clickInProgress_;
+    private boolean clickCanceled_;
+    private boolean checkedBeforeClick_;
 
     /**
      * Creates an instance.
@@ -67,18 +71,6 @@ public class HtmlCheckBoxInput extends HtmlInput implements LabelableElement {
         if (!isAttributeDefined(getAttributeDirect(VALUE_ATTRIBUTE))) {
             setRawValue(DEFAULT_VALUE);
         }
-
-        defaultCheckedState_ = hasAttribute(ATTRIBUTE_CHECKED);
-        checkedState_ = defaultCheckedState_;
-    }
-
-    /**
-     * Returns {@code true} if this element is currently selected.
-     * @return {@code true} if this element is currently selected
-     */
-    @Override
-    public boolean isChecked() {
-        return checkedState_;
     }
 
     /**
@@ -87,7 +79,7 @@ public class HtmlCheckBoxInput extends HtmlInput implements LabelableElement {
      */
     @Override
     public void reset() {
-        setChecked(defaultCheckedState_);
+        resetChecked();
     }
 
     /**
@@ -95,7 +87,7 @@ public class HtmlCheckBoxInput extends HtmlInput implements LabelableElement {
      */
     @Override
     public Page setChecked(final boolean isChecked) {
-        checkedState_ = isChecked;
+        setCheckedInternal(isChecked);
         return executeOnChangeHandlerIfAppropriate(this);
     }
 
@@ -117,7 +109,10 @@ public class HtmlCheckBoxInput extends HtmlInput implements LabelableElement {
      */
     @Override
     protected boolean doClickStateUpdate(final boolean shiftKey, final boolean ctrlKey) throws IOException {
-        checkedState_ = !isChecked();
+        clickInProgress_ = true;
+        clickCanceled_ = false;
+        checkedBeforeClick_ = isChecked();
+        setCheckedInternal(!checkedBeforeClick_);
         indeterminateBeforeClick_ = isIndeterminate();
         setIndeterminate(false);
         super.doClickStateUpdate(shiftKey, ctrlKey);
@@ -128,7 +123,23 @@ public class HtmlCheckBoxInput extends HtmlInput implements LabelableElement {
      * {@inheritDoc}
      */
     @Override
+    protected ScriptResult doClickFireClickEvent(final Event event) {
+        try {
+            return super.doClickFireClickEvent(event);
+        }
+        finally {
+            clickInProgress_ = false;
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
     protected void doClickFireChangeEvent() {
+        if (clickCanceled_) {
+            return;
+        }
         executeOnInputAndChangeHandlerIfAppropriate(this);
     }
 
@@ -142,11 +153,18 @@ public class HtmlCheckBoxInput extends HtmlInput implements LabelableElement {
     }
 
     /**
+     * Restores the state if the click event is canceled; canceled events of other types
+     * (e.g. mousedown) do not change the state.
      * {@inheritDoc}
      */
     @Override
     protected void preventDefault() {
-        checkedState_ = !checkedState_;
+        if (!clickInProgress_) {
+            return;
+        }
+
+        clickCanceled_ = true;
+        setCheckedInternal(checkedBeforeClick_);
         setIndeterminate(indeterminateBeforeClick_);
     }
 
@@ -177,8 +195,12 @@ public class HtmlCheckBoxInput extends HtmlInput implements LabelableElement {
      */
     @Override
     public void setDefaultChecked(final boolean defaultChecked) {
-        defaultCheckedState_ = defaultChecked;
-        setChecked(isDefaultChecked());
+        if (defaultChecked) {
+            setAttribute(ATTRIBUTE_CHECKED, "");
+        }
+        else {
+            removeAttribute(ATTRIBUTE_CHECKED);
+        }
     }
 
     /**
@@ -187,7 +209,7 @@ public class HtmlCheckBoxInput extends HtmlInput implements LabelableElement {
      */
     @Override
     public boolean isDefaultChecked() {
-        return defaultCheckedState_;
+        return hasAttribute(ATTRIBUTE_CHECKED);
     }
 
     @Override
@@ -215,9 +237,6 @@ public class HtmlCheckBoxInput extends HtmlInput implements LabelableElement {
             return;
         }
 
-        if (ATTRIBUTE_CHECKED.equals(qualifiedNameLC)) {
-            checkedState_ = true;
-        }
         super.setAttributeNS(namespaceURI, qualifiedNameLC, attributeValue, notifyAttributeChangeListeners,
                 notifyMutationObservers);
     }
@@ -233,5 +252,13 @@ public class HtmlCheckBoxInput extends HtmlInput implements LabelableElement {
     @Override
     public boolean isValueMissingValidityState() {
         return hasAttribute(ATTRIBUTE_REQUIRED) && !isChecked();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    void valueAttributeRemoved() {
+        setRawValue(DEFAULT_VALUE);
     }
 }

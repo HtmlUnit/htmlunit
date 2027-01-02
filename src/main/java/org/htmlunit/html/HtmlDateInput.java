@@ -145,4 +145,20 @@ public class HtmlDateInput extends HtmlSelectableTextInput implements LabelableE
             // ignore
         }
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    protected String sanitizeValue(final String value) {
+        try {
+            if (!value.isEmpty()) {
+                FORMATTER_.parse(value);
+            }
+            return value;
+        }
+        catch (final DateTimeParseException ignored) {
+            return "";
+        }
+    }
 }

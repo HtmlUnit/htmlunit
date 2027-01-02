@@ -32,7 +32,7 @@
                     tracker</a>. See the answer on bug reporting for why the database is preferred.
                 </p>
                 <p>
-                    If you're willing to write the feature yourself, you can always send us a pull requests.
+                    If you're willing to write the feature yourself, you can always send us a pull request.
                 </p>
             </answer>
         </faq>
@@ -70,7 +70,7 @@
 
         <faq id="clickNotWorking">
             <question>
-                HtmlElement.click() does not triggering anything (e.g. no Javascript event).
+                HtmlElement.click() does not trigger anything (e.g. no Javascript event).
             </question>
             <answer>
                 <p>The click() processes the click only if the element is visible. Please check the log output - if the element is not visible there should be a warning in the log
@@ -93,7 +93,7 @@ e.g.
             <answer>
                 <p>
                 Because HtmlUnit was designed as testing tool the initial WebClient setup forces this behavior
-                (in contrast to real browsers trying ot eat each and every page/javascript code). You can change this by
+                (in contrast to real browsers trying to handle each and every page/javascript code). You can change this by
             <source><![CDATA[webClient.getOptions().setThrowExceptionOnScriptError(false);]]></source>
                 </p>
             </answer>
@@ -211,7 +211,7 @@ int remainingJobs = webClient.waitForBackgroundJavaScriptStartingBefore(10_000, 
             </question>
             <answer>
                 <p>
-                    You can register you own implementation of a ScriptPreProcessor as:
+                    You can register your own implementation of a ScriptPreProcessor as:
             <source><![CDATA[
 
     // create a ScriptPreProcessor
@@ -297,33 +297,8 @@ int remainingJobs = webClient.waitForBackgroundJavaScriptStartingBefore(10_000, 
             </question>
             <answer>
                 <p>
-                    HtmlUnit relies on <a href="http://hc.apache.org/">HttpClient 5</a> for Cookie handling. 
-                    If you have an issue, please post it to the HtmlUnit mailing list.
-                </p>
-            </answer>
-        </faq>
-
-        <faq id="RedirectionDiagnosticMessages">
-            <question>
-                I get error messages about redirection being disabled but I've turned it on.
-            </question>
-            <answer>
-                <source>
-26.02.2003 16:07:05 org.apache.commons.httpclient.HttpMethodBase   processRedirectResponse
-INFO: Redirect requested but followRedirects is disabled</source>
-                <p>
-                    It's an annoyance that I haven't figured out how to fix yet.
-                </p>
-                <p>
-                    For a variety of reasons, I handle the redirection logic inside HtmlUnit rather than letting
-                    commons-httpclient handle it for me. It's commons-httpclient that is displaying that message
-                    because I have explicitly disabled its redirection support.
-                </p>
-                <p>
-                    I'd like to filter out that warning message but haven't figured out a clean way of doing it.  A
-                    number of people have pointed out that it's easy to disable a message if you know which logger
-                    is being used.  The problem is that there isn't a way to disable the messages without knowing
-                    the logger in use.
+                    HtmlUnit relies on <a href="https://hc.apache.org/">HttpClient 5</a> for Cookie handling. 
+                    If you have an issue, please open a <a href="https://github.com/HtmlUnit/htmlunit/issues">GitHub issue</a>.
                 </p>
             </answer>
         </faq>
@@ -364,8 +339,8 @@ INFO: Redirect requested but followRedirects is disabled</source>
                     Changes to the product (including new features) are implemented by 
                     volunteers in their spare time.  If feature X is important to you 
                     and nobody seems to be working on it then perhaps you should consider 
-                    writing it yourself and <a href="submittingPatches.html">submitting a 
-                    pull requests</a>.
+                    writing it yourself and <a href="contributing.html#submitting_pull_requests">submitting a
+                    pull request</a>.
                 </p>
             </answer>
         </faq>
@@ -379,7 +354,7 @@ INFO: Redirect requested but followRedirects is disabled</source>
                     Make sure
                     <ol>
                       <li>that you are using the latest version of HtmlUnit, and</li>
-                      <li>that you are calling WebClient.close() (or use <a href="http://docs.oracle.com/javase/tutorial/essential/exceptions/tryResourceClose.html">try-with-resources</a>) when you are finished with your WebClient instance.</li>
+                      <li>that you are calling WebClient.close() (or use <a href="https://docs.oracle.com/javase/tutorial/essential/exceptions/tryResourceClose.html">try-with-resources</a>) when you are finished with your WebClient instance.</li>
                     </ol>
                 </p>
                 <p>
@@ -412,12 +387,12 @@ INFO: Redirect requested but followRedirects is disabled</source>
                 </p>
                 <p>
                     For your tests try to exclude the CssParser (and maybe HtmlUnit itself also) from JaCoCo instrumentation.
-                    Usually you like to check the code coverage of your classes and not for HtmlUnit oder the CssParser.
+                    Usually you like to check the code coverage of your classes and not for HtmlUnit or the CssParser.
                 </p>
                 <p>
                     The method to exclude from instrumentation depends on your build tool, there are different ways to do this
                     for maven and gradle. Please check the documentation at <a href="https://github.com/jacoco/jacoco">JaCoCo at GitHub</a>
-                    for more details. There are also several answers available on StackOverflow hot to do this. And please make
+                    for more details. There are also several answers available on StackOverflow how to do this. And please make
                     sure you really exclude from instrumentation and not only from reporting.
                 </p>
             </answer>

@@ -35,7 +35,6 @@ import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxFunction;
 import org.htmlunit.javascript.configuration.JsxGetter;
 import org.htmlunit.javascript.configuration.JsxSetter;
-import org.htmlunit.javascript.host.dom.DOMException;
 
 /**
  * A JavaScript object representing "HTMLTableSectionElement", it is used by
@@ -53,9 +52,6 @@ import org.htmlunit.javascript.host.dom.DOMException;
 @JsxClass(domClass = HtmlTableFooter.class)
 public class HTMLTableSectionElement extends HTMLElement {
 
-    /** The default value of the "vAlign" property. */
-    private static final String VALIGN_DEFAULT_VALUE = "top";
-
     /**
      * JavaScript constructor.
      */
@@ -71,7 +67,7 @@ public class HTMLTableSectionElement extends HTMLElement {
      */
     @JsxGetter
     public String getVAlign() {
-        return getVAlign(getValidVAlignValues(), VALIGN_DEFAULT_VALUE);
+        return getDomNodeOrDie().getAttributeDirect("valign");
     }
 
     /**
@@ -79,16 +75,8 @@ public class HTMLTableSectionElement extends HTMLElement {
      * @param vAlign the value of the {@code vAlign} property
      */
     @JsxSetter
-    public void setVAlign(final Object vAlign) {
-        setVAlign(vAlign, getValidVAlignValues());
-    }
-
-    /**
-     * Returns the valid "vAlign" values for this element, depending on the browser being emulated.
-     * @return the valid "vAlign" values for this element, depending on the browser being emulated
-     */
-    private String[] getValidVAlignValues() {
-        return null;
+    public void setVAlign(final String vAlign) {
+        getDomNodeOrDie().setAttribute("valign", vAlign);
     }
 
     /**
@@ -181,23 +169,7 @@ public class HTMLTableSectionElement extends HTMLElement {
      * @param rowIndex the zero-based index of the row to delete
      */
     public void deleteRow(final int rowIndex) {
-        final HTMLCollection rows = getRows();
-        final int rowCount = rows.getLength();
-        if (rowIndex == -1 && rowCount == 0) {
-            return;
-        }
-
-        final int index = rowIndex == -1 ? rowCount - 1 : rowIndex;
-        final boolean rowIndexValid = index >= 0 && index < rowCount;
-        if (!rowIndexValid) {
-            throw JavaScriptEngine.asJavaScriptException(
-                    getWindow(),
-                    "Index or size is negative or greater than the allowed amount",
-                    DOMException.INDEX_SIZE_ERR);
-        }
-
-        final HtmlUnitScriptable row = (HtmlUnitScriptable) rows.item(Integer.valueOf(index));
-        row.getDomNodeOrDie().remove();
+        HTMLTableElement.deleteRow(this, getRows(), rowIndex);
     }
 
     /**
@@ -211,29 +183,7 @@ public class HTMLTableSectionElement extends HTMLElement {
      */
     @JsxFunction(length = 0)
     public HtmlUnitScriptable insertRow(final Object index) {
-        int rowIndex = -1;
-        if (!JavaScriptEngine.isUndefined(index)) {
-            rowIndex = JavaScriptEngine.toInt32(index);
-        }
-        final HTMLCollection rows = getRows();
-        final int rowCount = rows.getLength();
-        final int r;
-        if (rowIndex == -1 || rowIndex == rowCount) {
-            r = Math.max(0, rowCount);
-        }
-        else {
-            r = rowIndex;
-        }
-
-        if (r < 0 || r > rowCount) {
-            throw JavaScriptEngine.asJavaScriptException(
-                    getWindow(),
-                    "Index or size is negative or greater than the allowed amount "
-                            + "(index: " + rowIndex + ", " + rowCount + " rows)",
-                    DOMException.INDEX_SIZE_ERR);
-        }
-
-        return insertRow(r);
+        return insertRow(HTMLTableElement.toInsertIndex(this, index, getRows().getLength()));
     }
 
     /**
@@ -271,7 +221,7 @@ public class HTMLTableSectionElement extends HTMLElement {
      */
     @JsxGetter
     public String getAlign() {
-        return getAlign(true);
+        return getDomNodeOrDie().getAttributeDirect("align");
     }
 
     /**
@@ -280,6 +230,6 @@ public class HTMLTableSectionElement extends HTMLElement {
      */
     @JsxSetter
     public void setAlign(final String align) {
-        setAlign(align, false);
+        getDomNodeOrDie().setAttribute("align", align);
     }
 }

@@ -109,7 +109,7 @@ public class DomElement extends DomNamespaceNode implements Element {
      *             {@link #ATTRIBUTE_NOT_DEFINED}, check this with {@code value.isEmpty()} after
      *             the check for {@link #ATTRIBUTE_NOT_DEFINED}
      */
-    @Deprecated
+    @Deprecated(since = "5.8.0", forRemoval = true)
     public static final String ATTRIBUTE_VALUE_EMPTY = new String();
 
     /** The map holding the attributes, keyed by name. */
@@ -970,6 +970,39 @@ public class DomElement extends DomNamespaceNode implements Element {
         clone.styleString_ = null;
         clone.styleMap_ = null;
         return clone;
+    }
+
+    /**
+     * Returns the attributes to be used by a different element; this element gets a copy.
+     *
+     * @return the attributes
+     */
+    Map<String, DomAttr> releaseAttributes() {
+        final Map<String, DomAttr> released =
+                new DefaultElementFactory.OrderedFastHashMapWithLowercaseKeys<>(attributes_.size());
+        final NamedAttrNodeMapImpl copy = new NamedAttrNodeMapImpl(this, isAttributeCaseSensitive());
+        for (final Map.Entry<String, DomAttr> entry : attributes_.entrySet()) {
+            final DomAttr attribute = entry.getValue();
+            released.put(entry.getKey(), attribute);
+
+            final DomAttr clone = (DomAttr) attribute.cloneNode(false);
+            clone.setParentNode(this);
+            copy.put(entry.getKey(), clone);
+        }
+        attributes_ = copy;
+        return released;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    void takePlaceOf(final DomNode node) {
+        super.takePlaceOf(node);
+        if (node instanceof DomElement element) {
+            nonce_ = element.nonce_;
+            mouseOver_ = element.mouseOver_;
+        }
     }
 
     /**

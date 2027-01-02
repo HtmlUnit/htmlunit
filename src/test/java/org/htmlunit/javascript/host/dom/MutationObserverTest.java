@@ -579,4 +579,272 @@ public class MutationObserverTest extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"0", "true 2 title title", "null a true", "0"})
+    public void takeRecords() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='d'>x</div>\n"
+            + "<div id='e'>y</div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "var d = document.getElementById('d');\n"
+            + "var e = document.getElementById('e');\n"
+            + "function names(records) {\n"
+            + "  return records.length + ' ' + records.map(function(r) { return r.attributeName || r.type; }).join(' ');\n"
+            + "}\n"
+            + "var observer = new MutationObserver(function(records) { log('callback ' + names(records)); });\n"
+            + "log(observer.takeRecords().length);\n"
+            + "observer.observe(d, { attributes: true, attributeOldValue: true });\n"
+            + "d.title = 'a';\n"
+            + "d.title = 'b';\n"
+            + "var records = observer.takeRecords();\n"
+            + "log(Array.isArray(records) + ' ' + names(records));\n"
+            + "log(records[0].oldValue + ' ' + records[1].oldValue + ' ' + (records[0].target === d));\n"
+            + "log(observer.takeRecords().length);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1 characterData x", "callback 1 characterData"})
+    public void takeRecordsCharacterData() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='d'>x</div>\n"
+            + "<div id='e'>y</div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "var d = document.getElementById('d');\n"
+            + "var e = document.getElementById('e');\n"
+            + "function names(records) {\n"
+            + "  return records.length + ' ' + records.map(function(r) { return r.attributeName || r.type; }).join(' ');\n"
+            + "}\n"
+            + "var observer = new MutationObserver(function(records) { log('callback ' + names(records)); });\n"
+            + "observer.observe(d.firstChild, { characterData: true, characterDataOldValue: true });\n"
+            + "d.firstChild.data = 'new';\n"
+            + "var records = observer.takeRecords();\n"
+            + "log(names(records) + ' ' + records[0].oldValue);\n"
+            + "d.firstChild.data = 'newer';\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"end", "3 title lang title", "true true 2"})
+    public void recordsDeliveredTogether() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='d'>x</div>\n"
+            + "<div id='e'>y</div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "var d = document.getElementById('d');\n"
+            + "var e = document.getElementById('e');\n"
+            + "function names(records) {\n"
+            + "  return records.length + ' ' + records.map(function(r) { return r.attributeName || r.type; }).join(' ');\n"
+            + "}\n"
+            + "var observer = new MutationObserver(function(records, o) {\n"
+            + "  log(names(records));\n"
+            + "  log((this === observer) + ' ' + (o === observer) + ' ' + arguments.length);\n"
+            + "});\n"
+            + "observer.observe(d, { attributes: true });\n"
+            + "d.title = 'a';\n"
+            + "d.lang = 'de';\n"
+            + "d.title = 'b';\n"
+            + "log('end');\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"0", "callback 1 lang"})
+    public void disconnectRemovesRecords() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='d'>x</div>\n"
+            + "<div id='e'>y</div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "var d = document.getElementById('d');\n"
+            + "var e = document.getElementById('e');\n"
+            + "function names(records) {\n"
+            + "  return records.length + ' ' + records.map(function(r) { return r.attributeName || r.type; }).join(' ');\n"
+            + "}\n"
+            + "var observer = new MutationObserver(function(records) { log('callback ' + names(records)); });\n"
+            + "observer.observe(d, { attributes: true });\n"
+            + "d.title = 'a';\n"
+            + "observer.disconnect();\n"
+            + "log(observer.takeRecords().length);\n"
+            + "observer.observe(d, { attributes: true });\n"
+            + "d.lang = 'de';\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"end", "promise 1", "o1 1 title", "o2 1 title", "promise 2", "microtask"})
+    public void callbackIsMicrotask() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='d'>x</div>\n"
+            + "<div id='e'>y</div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "var d = document.getElementById('d');\n"
+            + "var e = document.getElementById('e');\n"
+            + "function names(records) {\n"
+            + "  return records.length + ' ' + records.map(function(r) { return r.attributeName || r.type; }).join(' ');\n"
+            + "}\n"
+            + "var observer1 = new MutationObserver(function(records) { log('o1 ' + names(records)); });\n"
+            + "var observer2 = new MutationObserver(function(records) { log('o2 ' + names(records)); });\n"
+            + "observer1.observe(d, { attributes: true });\n"
+            + "observer2.observe(e, { attributes: true });\n"
+            + "Promise.resolve().then(function() { log('promise 1'); });\n"
+            + "e.title = 'a';\n"
+            + "Promise.resolve().then(function() { log('promise 2'); });\n"
+            + "d.title = 'a';\n"
+            + "queueMicrotask(function() { log('microtask'); });\n"
+            + "log('end');\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"1 title", "2 title lang", "promise", "2 title lang", "promise", "2 title lang", "promise"})
+    public void callbackChangesAgain() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='d'>x</div>\n"
+            + "<div id='e'>y</div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "var d = document.getElementById('d');\n"
+            + "var e = document.getElementById('e');\n"
+            + "function names(records) {\n"
+            + "  return records.length + ' ' + records.map(function(r) { return r.attributeName || r.type; }).join(' ');\n"
+            + "}\n"
+            + "var observer = new MutationObserver(function(records) {\n"
+            + "  log(names(records));\n"
+            + "  if (d.title.length < 4) {\n"
+            + "    d.title += 'x';\n"
+            + "    d.lang = 'de';\n"
+            + "    Promise.resolve().then(function() { log('promise'); });\n"
+            + "  }\n"
+            + "});\n"
+            + "observer.observe(d, { attributes: true });\n"
+            + "d.title = 'a';\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"o1", "onerror", "o2", "promise"})
+    public void callbackThrows() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='d'>x</div>\n"
+            + "<div id='e'>y</div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "var d = document.getElementById('d');\n"
+            + "var e = document.getElementById('e');\n"
+            + "function names(records) {\n"
+            + "  return records.length + ' ' + records.map(function(r) { return r.attributeName || r.type; }).join(' ');\n"
+            + "}\n"
+            + "window.onerror = function() { log('onerror'); return true; };\n"
+            + "var observer1 = new MutationObserver(function() { log('o1'); throw new Error('o1'); });\n"
+            + "var observer2 = new MutationObserver(function() { log('o2'); });\n"
+            + "observer1.observe(d, { attributes: true });\n"
+            + "observer2.observe(d, { attributes: true });\n"
+            + "d.title = 'a';\n"
+            + "Promise.resolve().then(function() { log('promise'); });\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"listener 1", "listener 2", "end", "callback 2 title lang"})
+    public void callbackForEventListener() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='d'>x</div>\n"
+            + "<div id='e'>y</div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "var d = document.getElementById('d');\n"
+            + "var e = document.getElementById('e');\n"
+            + "function names(records) {\n"
+            + "  return records.length + ' ' + records.map(function(r) { return r.attributeName || r.type; }).join(' ');\n"
+            + "}\n"
+            + "var observer = new MutationObserver(function(records) { log('callback ' + names(records)); });\n"
+            + "observer.observe(d, { attributes: true });\n"
+            + "d.addEventListener('click', function() { d.title = 'a'; log('listener 1'); });\n"
+            + "d.addEventListener('click', function() { d.lang = 'de'; log('listener 2'); });\n"
+            + "d.click();\n"
+            + "log('end');\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"listener 1", "callback 1 title", "listener 2", "callback 1 lang"})
+    public void callbackForEventListenerUser() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<div id='d'>x</div>\n"
+            + "<div id='e'>y</div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "var d = document.getElementById('d');\n"
+            + "var e = document.getElementById('e');\n"
+            + "function names(records) {\n"
+            + "  return records.length + ' ' + records.map(function(r) { return r.attributeName || r.type; }).join(' ');\n"
+            + "}\n"
+            + "var observer = new MutationObserver(function(records) { log('callback ' + names(records)); });\n"
+            + "observer.observe(d, { attributes: true });\n"
+            + "d.addEventListener('click', function() { d.title = 'a'; log('listener 1'); });\n"
+            + "d.addEventListener('click', function() { d.lang = 'de'; log('listener 2'); });\n"
+            + "</script></body></html>";
+
+        final WebDriver driver = loadPage2(html);
+        driver.findElement(By.id("d")).click();
+        verifyTitle2(driver, getExpectedAlerts());
+    }
 }

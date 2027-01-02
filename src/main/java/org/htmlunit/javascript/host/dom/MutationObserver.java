@@ -17,6 +17,15 @@ package org.htmlunit.javascript.host.dom;
 import static org.htmlunit.javascript.configuration.SupportedBrowser.CHROME;
 import static org.htmlunit.javascript.configuration.SupportedBrowser.EDGE;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.concurrent.atomic.AtomicLong;
+
+import org.htmlunit.ScriptException;
+import org.htmlunit.corejs.javascript.Context;
 import org.htmlunit.corejs.javascript.Function;
 import org.htmlunit.corejs.javascript.NativeArray;
 import org.htmlunit.corejs.javascript.NativeObject;
@@ -36,6 +45,8 @@ import org.htmlunit.javascript.configuration.JsxConstructor;
 import org.htmlunit.javascript.configuration.JsxConstructorAlias;
 import org.htmlunit.javascript.configuration.JsxFunction;
 import org.htmlunit.javascript.host.Window;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * A JavaScript object for {@code MutationObserver}.
@@ -50,6 +61,13 @@ import org.htmlunit.javascript.host.Window;
 public class MutationObserver extends HtmlUnitScriptable implements HtmlAttributeChangeListener,
         CharacterDataChangeListener {
 
+    private static final Logger LOG = LoggerFactory.getLogger(MutationObserver.class);
+
+    /** Key used to store the observers waiting for the microtask at the context. */
+    private static final String KEY_PENDING_OBSERVERS = "pendingMutationObservers";
+
+    private static final AtomicLong CREATION_COUNTER = new AtomicLong();
+
     private Function function_;
     private Node node_;
     private boolean attributes_;
@@ -58,6 +76,12 @@ public class MutationObserver extends HtmlUnitScriptable implements HtmlAttribut
     private boolean characterData_;
     private boolean characterDataOldValue_;
     private boolean subtree_;
+
+    /** The records not delivered so far. */
+    private final List<MutationRecord> records_ = new ArrayList<>();
+
+    /** The browsers are calling the observers in the order of their creation. */
+    private final long creationOrder_ = CREATION_COUNTER.getAndIncrement();
 
     /**
      * Creates an instance.
@@ -120,15 +144,19 @@ public class MutationObserver extends HtmlUnitScriptable implements HtmlAttribut
         if (characterData_) {
             node_.getDomNodeOrDie().removeCharacterDataChangeListener(this);
         }
+        records_.clear();
     }
 
     /**
-     * Empties the MutationObserver instance's record queue and returns what was in there.
+     * Empties the MutationObserver instance's record queue and returns what was in there. The callback
+     * is not called for these records.
      * @return a {@link NativeArray} of {@link MutationRecord}s
      */
     @JsxFunction
     public Scriptable takeRecords() {
-        return JavaScriptEngine.newArray(getParentScope(), 0);
+        final Scriptable records = JavaScriptEngine.newArray(getParentScope(), records_.toArray());
+        records_.clear();
+        return records;
     }
 
     /**
@@ -149,17 +177,7 @@ public class MutationObserver extends HtmlUnitScriptable implements HtmlAttribut
                 mutationRecord.setOldValue(event.getOldValue());
             }
 
-            final Window window = getWindow();
-            final HtmlPage owningPage = (HtmlPage) window.getDocument().getPage();
-            final JavaScriptEngine jsEngine =
-                    (JavaScriptEngine) window.getWebWindow().getWebClient().getJavaScriptEngine();
-            jsEngine.addPostponedAction(new PostponedAction(owningPage, "MutationObserver.characterDataChanged") {
-                @Override
-                public void execute() {
-                    final Scriptable array = JavaScriptEngine.newArray(scope, new Object[] {mutationRecord});
-                    jsEngine.callFunction(owningPage, function_, scope, MutationObserver.this, new Object[] {array});
-                }
-            });
+            queueRecord(mutationRecord);
         }
     }
 
@@ -168,7 +186,7 @@ public class MutationObserver extends HtmlUnitScriptable implements HtmlAttribut
      */
     @Override
     public void attributeAdded(final HtmlAttributeChangeEvent event) {
-        attributeChanged(event, "MutationObserver.attributeAdded", false);
+        attributeChanged(event, false);
     }
 
     /**
@@ -176,7 +194,7 @@ public class MutationObserver extends HtmlUnitScriptable implements HtmlAttribut
      */
     @Override
     public void attributeRemoved(final HtmlAttributeChangeEvent event) {
-        attributeChanged(event, "MutationObserver.attributeRemoved", true);
+        attributeChanged(event, true);
     }
 
     /**
@@ -184,11 +202,10 @@ public class MutationObserver extends HtmlUnitScriptable implements HtmlAttribut
      */
     @Override
     public void attributeReplaced(final HtmlAttributeChangeEvent event) {
-        attributeChanged(event, "MutationObserver.attributeReplaced", true);
+        attributeChanged(event, true);
     }
 
-    private void attributeChanged(final HtmlAttributeChangeEvent event, final String actionTitle,
-                        final boolean includeOldValue) {
+    private void attributeChanged(final HtmlAttributeChangeEvent event, final boolean includeOldValue) {
         final HtmlElement target = event.getHtmlElement();
         if (subtree_ || target == node_.getDomNodeOrDie()) {
             final String attributeName = event.getName();
@@ -205,19 +222,80 @@ public class MutationObserver extends HtmlUnitScriptable implements HtmlAttribut
                     mutationRecord.setOldValue(event.getValue());
                 }
 
-                final Window window = getWindow();
-                final HtmlPage owningPage = (HtmlPage) window.getDocument().getPage();
-                final JavaScriptEngine jsEngine =
-                        (JavaScriptEngine) window.getWebWindow().getWebClient().getJavaScriptEngine();
-                jsEngine.addPostponedAction(new PostponedAction(owningPage, actionTitle) {
-                    @Override
-                    public void execute() {
-                        final Scriptable array = JavaScriptEngine.newArray(scope, new Object[] {mutationRecord});
-                        jsEngine.callFunction(owningPage, function_,
-                                scope, MutationObserver.this, new Object[] {array});
-                    }
-                });
+                queueRecord(mutationRecord);
             }
         }
+    }
+
+    /**
+     * Queues the record; all the records queued until the running script is done are delivered with one call
+     * of the callback.
+     *
+     * @see <a href="https://dom.spec.whatwg.org/#queue-a-mutation-observer-compound-microtask">DOM Standard -
+     *     queue a mutation observer microtask</a>
+     */
+    private void queueRecord(final MutationRecord mutationRecord) {
+        records_.add(mutationRecord);
+
+        final Context cx = Context.getCurrentContext();
+        if (cx == null) {
+            // changed from outside (e.g. by the user); there is no script and therefore no microtask checkpoint
+            if (records_.size() == 1) {
+                final Window window = getWindow();
+                final HtmlPage owningPage = (HtmlPage) window.getDocument().getPage();
+                getJavaScriptEngine(window).addPostponedAction(
+                        new PostponedAction(owningPage, "MutationObserver.deliverRecords") {
+                            @Override
+                            public void execute() {
+                                deliverRecords();
+                            }
+                        });
+            }
+            return;
+        }
+
+        @SuppressWarnings("unchecked")
+        Set<MutationObserver> pending = (Set<MutationObserver>) cx.getThreadLocal(KEY_PENDING_OBSERVERS);
+        if (pending == null) {
+            pending = new TreeSet<>(Comparator.comparingLong(observer -> observer.creationOrder_));
+            cx.putThreadLocal(KEY_PENDING_OBSERVERS, pending);
+            JavaScriptEngine.enqueueMicrotask(cx, () -> notifyObservers(cx));
+        }
+        pending.add(this);
+    }
+
+    private static void notifyObservers(final Context cx) {
+        @SuppressWarnings("unchecked")
+        final Set<MutationObserver> pending = (Set<MutationObserver>) cx.getThreadLocal(KEY_PENDING_OBSERVERS);
+        // changes done by the callbacks are delivered by the next microtask
+        cx.removeThreadLocal(KEY_PENDING_OBSERVERS);
+
+        for (final MutationObserver observer : pending) {
+            observer.deliverRecords();
+        }
+    }
+
+    private void deliverRecords() {
+        if (records_.isEmpty()) {
+            return;
+        }
+
+        final Window window = getWindow();
+        final HtmlPage owningPage = (HtmlPage) window.getDocument().getPage();
+        final VarScope scope = getParentScope();
+        final Scriptable records = takeRecords();
+        try {
+            getJavaScriptEngine(window).callFunction(owningPage, function_, scope, this, new Object[] {records, this});
+        }
+        catch (final ScriptException e) {
+            // already reported; this must not prevent the other observers from being called
+            if (LOG.isDebugEnabled()) {
+                LOG.debug("Exception in the callback of a MutationObserver", e);
+            }
+        }
+    }
+
+    private static JavaScriptEngine getJavaScriptEngine(final Window window) {
+        return (JavaScriptEngine) window.getWebWindow().getWebClient().getJavaScriptEngine();
     }
 }

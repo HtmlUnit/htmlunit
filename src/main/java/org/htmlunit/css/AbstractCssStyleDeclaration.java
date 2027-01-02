@@ -102,7 +102,7 @@ public abstract class AbstractCssStyleDeclaration implements Serializable {
      *
      * @deprecated as of version 6.0.0; use {@link #getStyleAttribute(Definition, boolean)} instead
      */
-    @Deprecated
+    @Deprecated(since = "6.0.0", forRemoval = true)
     public String getStyleAttribute(final Definition definition1, final Definition definition2) {
         return getStyleAttribute(definition1, false);
     }

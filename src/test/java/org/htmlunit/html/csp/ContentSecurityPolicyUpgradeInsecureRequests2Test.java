@@ -119,7 +119,7 @@ public class ContentSecurityPolicyUpgradeInsecureRequests2Test extends SimpleWeb
     public void form() throws Exception {
         loadPage(UIR, "<form id='f' action='" + OTHER + "submit' method='get'></form>\n"
                 + "<script>document.getElementById('f').submit();</script>\n");
-        assertRequested("https://www.example.org/submit");
+        assertRequested("https://www.example.org/submit?");
     }
 
     /**

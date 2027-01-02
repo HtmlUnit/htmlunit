@@ -770,7 +770,10 @@ public class MouseEvent extends UIEvent {
     /**
      * Returns the mouse event currently firing, or {@code null} if no mouse event is being processed.
      * @return the mouse event currently firing
+     *
+     * @deprecated as of version 6.0.0; this is no longer used by HtmlUnit
      */
+    @Deprecated(since = "6.0.0", forRemoval = true)
     @SuppressWarnings("unchecked")
     public static MouseEvent getCurrentMouseEvent() {
         final Context context = Context.getCurrentContext();
@@ -791,7 +794,10 @@ public class MouseEvent extends UIEvent {
      * Returns {@code true} if the specified event type should be managed as a mouse event.
      * @param type the type of event to check
      * @return {@code true} if the specified event type should be managed as a mouse event
+     *
+     * @deprecated as of version 6.0.0; this is no longer used by HtmlUnit
      */
+    @Deprecated(since = "6.0.0", forRemoval = true)
     public static boolean isMouseEvent(final String type) {
         return TYPE_CLICK.equals(type)
             || TYPE_MOUSE_OVER.equals(type)

@@ -29,7 +29,6 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Objects;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
 
@@ -202,6 +201,17 @@ public class Element extends Node {
     }
 
     /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void setDomNode(final DomNode domNode, final boolean assignScriptObject) {
+        super.setDomNode(domNode, assignScriptObject);
+        if (attributes_ != null && domNode instanceof DomElement element) {
+            attributes_.setElement(element);
+        }
+    }
+
+    /**
      * Creates the JS object for the {@code attributes} property. This object will be cached.
      *
      * @return the JS object
@@ -320,12 +330,7 @@ public class Element extends Node {
      */
     @JsxFunction
     public HTMLCollection getElementsByTagNameNS(final Object namespaceURI, final String localName) {
-        final HTMLCollection elements = new HTMLCollection(getDomNodeOrDie(), false);
-        elements.setIsMatchingPredicate(
-                (Predicate<DomNode> & Serializable)
-                node -> ("*".equals(namespaceURI) || Objects.equals(namespaceURI, node.getNamespaceURI()))
-                                && ("*".equals(localName) || Objects.equals(localName, node.getLocalName())));
-        return elements;
+        return getElementsByTagNameNSImpl(namespaceURI, localName);
     }
 
     /**

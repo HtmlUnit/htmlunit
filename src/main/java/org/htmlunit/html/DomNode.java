@@ -365,7 +365,10 @@ public abstract class DomNode implements Cloneable, Serializable, Node {
      *
      * @param nodes the nodes to check
      * @return {@code true} if this node is an ancestor of the specified nodes
+     *
+     * @deprecated as of version 6.0.0; use {@link #isAncestorOf(DomNode)} instead
      */
+    @Deprecated(since = "6.0.0", forRemoval = true)
     public boolean isAncestorOfAny(final DomNode... nodes) {
         for (final DomNode node : nodes) {
             if (isAncestorOf(node)) {
@@ -1514,25 +1517,61 @@ public abstract class DomNode implements Cloneable, Serializable, Node {
     }
 
     /**
-     * <span style="color:red">INTERNAL API - SUBJECT TO CHANGE AT ANY TIME - USE AT YOUR OWN RISK.</span><br>
+     * Takes the place of the given node in the tree and everything that belongs to it (children, listeners,
+     * script object, ...). For the page (and the scripts) this is still the same node; therefore no node is
+     * removed or added and nobody is informed.
      *
-     * Quietly removes this node and moves its children to the specified destination. "Quietly" means
-     * that no node events are fired. This method is not appropriate for most use cases. It should
-     * only be used in specific cases for HTML parsing hackery.
-     *
-     * @param destination the node to which this node's children should be moved before this node is removed
+     * @param node the node replaced by this one; this is no longer part of the tree
      */
-    public void quietlyRemoveAndMoveChildrenTo(final DomNode destination) {
-        if (destination.getPage() != getPage()) {
-            throw new RuntimeException("Cannot perform quiet move on nodes from different pages.");
-        }
-        for (final DomNode child : getChildren()) {
-            if (child != destination) {
-                child.basicRemove();
-                destination.basicAppend(child);
+    void takePlaceOf(final DomNode node) {
+        parent_ = node.parent_;
+        nextSibling_ = node.nextSibling_;
+        // the previous sibling of the first child is the last one
+        previousSibling_ = node.previousSibling_ == node ? this : node.previousSibling_;
+        if (parent_ != null) {
+            if (nextSibling_ == null) {
+                parent_.firstChild_.previousSibling_ = this;
+            }
+            else {
+                nextSibling_.previousSibling_ = this;
+            }
+            if (parent_.firstChild_ == node) {
+                parent_.firstChild_ = this;
+            }
+            else {
+                previousSibling_.nextSibling_ = this;
             }
         }
-        basicRemove();
+
+        firstChild_ = node.firstChild_;
+        for (DomNode child = firstChild_; child != null; child = child.nextSibling_) {
+            child.parent_ = this;
+        }
+
+        attachedToPage_ = node.attachedToPage_;
+        readyState_ = node.readyState_;
+        startLineNumber_ = node.startLineNumber_;
+        startColumnNumber_ = node.startColumnNumber_;
+        endLineNumber_ = node.endLineNumber_;
+        endColumnNumber_ = node.endColumnNumber_;
+        characterDataListeners_ = node.characterDataListeners_;
+        domListeners_ = node.domListeners_;
+        userData_ = node.userData_;
+
+        final HtmlUnitScriptable scriptObject = node.scriptObject_;
+        node.scriptObject_ = null;
+        if (scriptObject != null) {
+            scriptObject.setDomNode(this);
+        }
+
+        node.parent_ = null;
+        node.nextSibling_ = null;
+        node.previousSibling_ = null;
+        node.firstChild_ = null;
+        node.attachedToPage_ = false;
+        node.characterDataListeners_ = null;
+        node.domListeners_ = null;
+        node.userData_ = null;
     }
 
     /**

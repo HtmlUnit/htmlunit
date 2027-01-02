@@ -829,4 +829,104 @@ public class Document2Test extends WebDriverTestCase {
 
         loadPageVerifyTitle2(html);
     }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"a/xhtml: 2", "a/svg: 1", "a/*: 3", "a/foo: 0", "a/empty: 0", "a/null: 0",
+                "a/undefined: 0", "rect/xhtml: 0", "rect/svg: 1", "rect/*: 1", "rect/foo: 0",
+                "rect/empty: 0", "rect/null: 0", "rect/undefined: 0", "A/xhtml: 0", "A/svg: 0", "A/*: 0",
+                "A/foo: 0", "A/empty: 0", "A/null: 0", "A/undefined: 0", "foo/xhtml: 0", "foo/svg: 0",
+                "foo/*: 2", "foo/foo: 1", "foo/empty: 1", "foo/null: 1", "foo/undefined: 1", "true"})
+    public void getElementsByTagNameNS_namespaces() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<a id='a1'>a</a><div id='d'><a>b</a><svg><a></a><rect></rect></svg></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "var e = document.createElementNS(null, 'foo');\n"
+            + "document.getElementById('d').appendChild(e);\n"
+            + "var p = document.createElementNS('foo', 'x:foo');\n"
+            + "document.getElementById('d').appendChild(p);\n"
+            + "var XHTML = 'http://www.w3.org/1999/xhtml';\n"
+            + "var SVG = 'http://www.w3.org/2000/svg';\n"
+            + "function count(ns, name) {\n"
+            + "  log(name + '/' + (ns === SVG ? 'svg' : ns === XHTML ? 'xhtml' : ns === '' ? 'empty' : ns) + ': ' + document.getElementsByTagNameNS(ns, name).length);\n"
+            + "}\n"
+            + "['a', 'rect', 'A', 'foo'].forEach(function(name) {\n"
+            + "  [XHTML, SVG, '*', 'foo', '', null, undefined].forEach(function(ns) {\n"
+            + "    count(ns, name);\n"
+            + "  });\n"
+            + "});\n"
+            + "log(document.getElementsByTagNameNS('*', '*').length > 8);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"2", "3", "3", "2"})
+    public void getElementsByTagNameNS_live() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "<a id='a1'>a</a><div id='d'><a>b</a><svg><a></a><rect></rect></svg></div>\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "var links = document.getElementsByTagNameNS('http://www.w3.org/1999/xhtml', 'a');\n"
+            + "log(links.length);\n"
+            + "document.body.appendChild(document.createElement('a'));\n"
+            + "log(links.length);\n"
+            + "document.body.appendChild(document.createElementNS(null, 'a'));\n"
+            + "log(links.length);\n"
+            + "document.getElementById('d').remove();\n"
+            + "log(links.length);\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"null foo foo null", "null foo foo null", "null foo foo null"})
+    public void createElementNS_withoutNamespace() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "[null, undefined, ''].forEach(function(ns) {\n"
+            + "  var e = document.createElementNS(ns, 'foo');\n"
+            + "  log(e.namespaceURI + ' ' + e.localName + ' ' + e.tagName + ' ' + e.prefix);\n"
+            + "});\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
+
+    /**
+     * @throws Exception if the test fails
+     */
+    @Test
+    @Alerts({"urn:a 1 2", "urn:b 1 1", " 0 1", "* 2 4"})
+    public void getElementsByTagNameNS_xmlDocument() throws Exception {
+        final String html = DOCTYPE_HTML
+            + "<html><body>\n"
+            + "\n"
+            + "<script>\n"
+            + LOG_TITLE_FUNCTION
+            + "var doc = new DOMParser().parseFromString(\"<r xmlns='urn:a' xmlns:b='urn:b'><x/><b:x/><y xmlns=''/></r>\", 'text/xml');\n"
+            + "['urn:a', 'urn:b', '', '*'].forEach(function(ns) {\n"
+            + "  log(ns + ' ' + doc.getElementsByTagNameNS(ns, 'x').length\n"
+            + "      + ' ' + doc.getElementsByTagNameNS(ns, '*').length);\n"
+            + "});\n"
+            + "</script></body></html>";
+
+        loadPageVerifyTitle2(html);
+    }
 }

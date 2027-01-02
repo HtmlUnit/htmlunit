@@ -52,6 +52,7 @@ import org.htmlunit.javascript.host.fetch.CorsLoader;
 import org.htmlunit.platform.Platform;
 import org.htmlunit.platform.geom.IntDimension2D;
 import org.htmlunit.platform.image.ImageData;
+import org.htmlunit.util.HtmlUtils;
 import org.htmlunit.util.StringUtils;
 import org.htmlunit.util.UrlUtils;
 import org.slf4j.Logger;
@@ -527,46 +528,7 @@ public class HtmlImage extends HtmlElement {
      * @return the value of the {@code height} property
      */
     public int getHeightOrDefault() {
-        final String height = getHeightAttribute();
-
-        if (isAttributeDefined(height)) {
-            try {
-                return Integer.parseInt(height);
-            }
-            catch (final NumberFormatException ignored) {
-                // ignore
-            }
-        }
-
-        final String src = getSrcAttribute();
-        if (!isAttributeDefined(src)) {
-            final BrowserVersion browserVersion = getPage().getWebClient().getBrowserVersion();
-            if (browserVersion.hasFeature(JS_IMAGE_WIDTH_HEIGHT_RETURNS_16x16_0x0)
-                    || browserVersion.hasFeature(JS_IMAGE_WIDTH_HEIGHT_RETURNS_24x24_0x0)) {
-                return 0;
-            }
-            return 24;
-        }
-
-        final WebClient webClient = getPage().getWebClient();
-        final BrowserVersion browserVersion = webClient.getBrowserVersion();
-        if (StringUtils.isEmptyOrNull(src)) {
-            return 0;
-        }
-        if (browserVersion.hasFeature(JS_IMAGE_WIDTH_HEIGHT_RETURNS_16x16_0x0)
-                && StringUtils.isBlank(src)) {
-            return 0;
-        }
-
-        try {
-            return getHeight();
-        }
-        catch (final IOException e) {
-            if (browserVersion.hasFeature(JS_IMAGE_WIDTH_HEIGHT_RETURNS_16x16_0x0)) {
-                return 16;
-            }
-            return 24;
-        }
+        return getSizeOrDefault(getHeightAttribute(), true);
     }
 
     /**
@@ -589,14 +551,14 @@ public class HtmlImage extends HtmlElement {
      * @return the value of the {@code width} property
      */
     public int getWidthOrDefault() {
-        final String widthAttrib = getWidthAttribute();
+        return getSizeOrDefault(getWidthAttribute(), false);
+    }
 
-        if (isAttributeDefined(widthAttrib)) {
-            try {
-                return Integer.parseInt(widthAttrib);
-            }
-            catch (final NumberFormatException ignored) {
-                // ignore
+    private int getSizeOrDefault(final String attribute, final boolean height) {
+        if (isAttributeDefined(attribute)) {
+            final double size = HtmlUtils.parseNonNegativePixelLength(attribute, -1);
+            if (size >= 0) {
+                return (int) Math.round(size);
             }
         }
 
@@ -621,7 +583,7 @@ public class HtmlImage extends HtmlElement {
         }
 
         try {
-            return getWidth();
+            return height ? getHeight() : getWidth();
         }
         catch (final IOException e) {
             if (browserVersion.hasFeature(JS_IMAGE_WIDTH_HEIGHT_RETURNS_16x16_0x0)) {
